@@ -405,25 +405,11 @@ var CAST = {
           { t: "What is Clyde's problem with me?", r: "You are new and everybody likes you. Clyde was new once and nobody liked him. It is not a mystery. It is just mean.", trust: 2, next: "end" },
           { t: "Come with me.", r: "I have got a casserole in the oven and a mother who calls at four. Go on. I will be right here, being right about everything.", trust: 3, next: "end" }
         ] },
-      { say: "COURTNEY: You found it? Let me see. Oh, honey. That screen.<br><br>She turns it over twice and hands it back. Behind her, the light has gone long and gold and the whole park has that look it gets right before everybody comes outside.",
+      { say: "COURTNEY: You found it? Let me see. Oh, honey. That screen.<br><br>She turns it over twice, thumbs through the missed calls like she is counting somebody else\u2019s change, and hands it back. Then her whole face changes.<br><br>COURTNEY: Yay! Let\u2019s go find Mushroom.",
         choices: [
-          { t: "April had it.", r: "April had it. Of course April had it. That girl has been buying other people's bad decisions since high school and fixing half of them.", next: 3 },
-          { t: "Somebody texted from it last night.", r: "...Say that again. No. Do not say it again. Say it to the meeting, not to me, because if you say it to me I will have to have an opinion about it.", heat: 6, next: 3 }
-        ] },
-      { say: "COURTNEY: The meeting is at the pond at dusk. Half these people do not speak to each other and tonight they are all going to stand in the same mud.<br><br>Walk down with me. If you walk down alone, you are a stranger. If you walk down with me, you are mine, and nobody says a word to mine.",
-        choices: [
-          { t: "Let's go to the pond.", r: "All right. Stay close to me and do not say anything clever.", act: "pond" },
-          { t: "Give me a minute.", r: "A minute. Not five. Dusk does not wait on you and neither do I.", next: "end" }
-        ] },
-      { say: "COURTNEY: That was not a raid. That was a pickup.<br><br>She is standing very still with her arms folded, watching the taillights go down Boone Road, and she is not crying and she is not fine.",
-        choices: [
-          { t: "Who was that man?", next: 5, r: "DumNummy. He lives over on Mustang with his mother. I have said hello to him maybe four times in nine years.<br><br>Four times. And they took him in front of everybody like he was the worst man in the county.", heat: 4, next: 5 },
-          { t: "Did somebody here call them?", next: 5, r: "Do not. Do not ask me that out loud, not standing here, not tonight.<br><br>She looks at you for a long second. We have got problems. All of us. Every trailer in this park has got a problem. But we keep the badges out of it. That is the one thing.", heat: 8, next: 5 },
-          { t: "You think it was me.", next: 5, r: "I did not say that.<br><br>She looks at you again, and this time she takes her time about it. You were at every door in this park today. Every single one. What do you think that looks like from where I am standing?", heat: 10, next: 5 }
-        ] },
-      { say: "COURTNEY: Go home. Get off the road before somebody decides something about you.<br><br>The meeting is at the pond. Nobody is going to miss it and nobody is going to be late.",
-        choices: [
-          { t: "I'll be there.", r: "You will be there. And you will not say one word about a phone until I say so.", next: "end" }
+          { t: "Who is Mushroom?", r: "A fish. A big one. He has been in that pond since before I moved here and he has got a face like a mushroom.<br><br>Bring your phone. Bring your manners. You have not got anything else.", act: "fish" },
+          { t: "What about the meeting?", r: "The meeting is at dusk and it is not dusk. I have had a rod in the back of my car since April and I am not walking past that pond one more time without trying.", act: "fish" },
+          { t: "Give me a minute.", r: "A minute. Not five. Mushroom is not getting any younger and neither are you.", next: "end" }
         ] }
     ]
   },
@@ -710,54 +696,90 @@ var INTRO_SHOTS = [
   ] }
 ];
 
-var COPS_SHOTS = [
-  { img: IMG.pond, lines: [
-    { text: "Courtney walks you down to the pond at dusk, and she talks the whole way, and she does not say one word about the phone." },
-    { who: "COURTNEY", text: "Half these people do not speak to each other. Tonight they will all stand in the same mud and be polite. That is what a meeting is." },
-    { text: "The fire ring is stacked. The chairs are out. Nobody is here yet." }
-  ] },
-  { img: IMG.pond, fx: "blue", lines: [
-    { text: "Then the whole west side of the park turns blue." },
-    { text: "No siren. That is the thing you will remember. Two cruisers, no siren, coming up Boone Road slow with the lights going and the windows down." },
-    { who: "SOMEBODY", text: "BADGE.", cls: "cold" },
-    { text: "And the park comes apart. Doors, chairs, a cooler going over. Clyde is gone before you turn your head. April is gone. Bunny Man is standing perfectly still in the middle of it with his arms out like he is drying." }
-  ] },
-  { img: IMG.cops, fx: "red", lines: [
-    { text: "They put a man face down on the gravel by the picnic table. You have never seen him before in your life." },
-    { text: "He is not fighting. He is not even arguing. He keeps saying the same thing into the gravel, over and over, in a voice that does not carry." },
-    { who: "THE MAN", text: "I did not call nobody. I did not call nobody.", cls: "cold" },
-    { who: "A DEPUTY", text: "DumNummy. Keep your hands where I can see them.", cls: "cold" },
-    { text: "DumNummy. That is the whole name. Somebody in the crowd says it back, and then everybody is saying it, and nobody is saying anything else." }
-  ] },
-  { img: IMG.cops, lines: [
-    { text: "Courtney pulls you behind the cinderblock wall by the pump house. Her hand is flat on your chest and she is not being gentle about it." },
-    { who: "COURTNEY", text: "Do not move. Do not say your name. Do not be helpful.", cls: "cold" },
-    { text: "The cruiser goes out the way it came, slow, no siren, with a man in the back who has lived on Mustang Lane for nine years and has said hello to Courtney four times." },
-    { text: "The blue goes off the trailers one at a time. Then it is just dusk again, and a cooler on its side, and forty people standing in the road in the quiet." }
+var FISH_SHOTS = [
+  { img: IMG.pond, fig: "courtney", lines: [
+    { text: "Courtney is already at the pond with a rod and a bucket when you get there, and she has got her shoes off in the mud like this is a holiday." },
+    { who: "COURTNEY", text: "There he is. Mushroom. The big one. You see that swirl out past the cart?" },
+    { who: "YOU", text: "That is a ripple." },
+    { who: "COURTNEY", text: "That is a fish the size of a mailbox. He has been in this pond since before I moved here. He has got a face like a mushroom and he knows it.", cls: "joke" },
+    { text: "The fire ring is stacked for the meeting. The chairs are out. Nobody is here yet. It is just the two of you, a rod, and water the colour of iced tea." },
+    { who: "COURTNEY", text: "One rod. I hold the bucket, you be the fisherman. Do not fall in. I am not going in after you and I mean that in the nicest way." }
   ] }
 ];
 
-var FINAL_SHOTS = [
-  { img: IMG.garageWake, lines: [
-    { text: "You walk back up Tomahawk in the dark. The garage light is on. Leon is in the doorway with his hands up like he is being robbed, and he is not." },
-    { text: "Next to him is a man you have never seen. Work boots. A sheriff's department jacket with the patch cut off the shoulder. He is holding a paper cup and he is not drinking out of it." }
+var CATCH_SHOTS = [
+  { img: IMG.pond, fig: "courtney", lines: [
+    { text: "He comes up out of the water like a wet paper bag full of bricks. Two feet of him. Whiskers like guitar strings. A face that has clearly been through something." },
+    { who: "COURTNEY", text: "Oh my God. Oh my God, look at him. He is bigger than the one on the wall at the bait shop.", cls: "joke" },
+    { text: "You get him up on the bank without falling in, which is more than Courtney expected and she says so with her whole face." },
+    { text: "The hook is through the corner of his mouth. It is not coming out easy. You try. He flaps. You almost drop him. Courtney puts both hands up and backs off with the bucket." },
+    { who: "COURTNEY", text: "I love him. I love him and I am not touching that." },
+    { text: "Gravel crunches on the path behind you." }
   ] },
-  { img: IMG.garageWake, fig: "leon", lines: [
-    { who: "THE MAN", text: "Nobody leaves tonight. Not till the meeting at the pond. Not you, not Leon, not me.", cls: "cold" },
-    { text: "He says it like a weather report. Leon does not look at you. Leon looks at the wrench in his hand." },
-    { who: "LEON", text: "This is Reece. He is DumNummy's people." },
-    { who: "REECE", text: "DumNummy did not call anybody. DumNummy does not own a phone. He has never owned a phone. He thinks they are the devil." },
-    { who: "REECE", text: "Somebody called. Somebody in this park. And I am going to stand at that pond until somebody says a name." }
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "You need some help with that?" },
+    { text: "Clyde. Work pants, a rag in his back pocket, and needle-nose pliers already in his hand, because he had them out before he said anything at all." },
+    { text: "He kneels down in the mud like it is his own kitchen floor. Two fingers under the jaw, one turn, and the hook is out and lying in his palm." },
+    { who: "CLYDE", text: "Hold him like that. Not by the belly. He has got feelings." },
+    { text: "You hold him like that. Clyde rinses the hook in the pond, dries it on his shirt, and puts it back in the box." },
+    { who: "COURTNEY", text: "Clyde Rucker. You just helped somebody." },
+    { who: "CLYDE", text: "I helped the fish. The fish is fine. The fish has never done anything to me." },
+    { text: "He almost smiles. It is small and it is there, and then he looks up at you and it stays there." },
+    { who: "CLYDE", text: "That is a good fish. Nobody has had that fish out of this water in nine years. Put him back before he dies of embarrassment." }
   ] },
-  { img: IMG.garageWake, lines: [
-    { text: "Then he looks at you. Not the way a man looks at a stranger. The way a man looks at a receipt." },
-    { who: "REECE", text: "You are the one who has been knocking on every door in this park all day." },
-    { text: "Behind you, the road is full of people. The whole park has come up Tomahawk in the dark without anybody saying a word about it, and every single one of them is looking at you." },
-    { text: "The phone in your pocket buzzes. One new message. No name on it." }
+  { img: IMG.pond, lines: [
+    { text: "Mushroom goes down slow, turns over once in the brown water, and is gone." },
+    { text: "Courtney is laughing with her hand over her mouth. Clyde is wiping his pliers on the rag. For about four seconds it is the nicest this park has been all day." },
+    { text: "Then the whole west side of the park turns blue." }
+  ] }
+];
+
+var COPS_SHOTS = [
+  { img: IMG.pond, fx: "blue", lines: [
+    { text: "No siren. That is the thing you will remember. Two cruisers, no siren, coming up Boone Road slow with the lights going and the windows down." },
+    { who: "SOMEBODY", text: "BADGE.", cls: "cold" },
+    { text: "Courtney's hand is on your chest before you hear the second word. The rod goes into the mud. The bucket goes over. Clyde is gone before you turn your head." },
+    { text: "Bunny Man is standing perfectly still in the middle of it with his arms out like he is drying." }
+  ] },
+  { img: IMG.cops, fx: "red", lines: [
+    { text: "Behind the cinderblock wall by the pump house you can see the gravel and the headlights and not much else." },
+    { text: "They put a man face down on the ground by the picnic table. You have never seen him before in your life." },
+    { text: "He is not fighting. He is not even arguing. He keeps saying the same thing into the gravel, over and over, in a voice that does not carry." },
+    { who: "THE MAN", text: "I did not call nobody. I did not call nobody.", cls: "cold" },
+    { who: "A DEPUTY", text: "DumNummy. Keep your hands where I can see them.", cls: "cold" },
+    { text: "DumNummy. That is the whole name. You hear it go trailer to trailer in the dark, like somebody passing a plate." }
+  ] },
+  { img: IMG.cops, lines: [
+    { who: "COURTNEY", text: "Do not move. Do not say your name. Do not be helpful.", cls: "cold" },
+    { text: "The cruiser goes out the way it came, slow, no siren, with a man in the back who has lived on Mustang Lane for nine years and has said hello to Courtney four times." },
+    { text: "The blue goes off the trailers one at a time. Then it is just dusk again, and a bucket on its side, and your rod floating in the shallows." }
+  ] }
+];
+
+var POST_COPS = [
+  { img: IMG.pond, lines: [
+    { text: "People come out slow. Somebody stands the bucket up. Somebody wades in for the rod and does not say anything about it." },
+    { text: "Clyde comes down out of the trees with his hands in his pockets and stops at the edge of the light." }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "That means somebody talked to a badge.", cls: "cold" },
+    { who: "COURTNEY", text: "Clyde." },
+    { who: "CLYDE", text: "Do not Clyde me. DumNummy has been here nine years and has not called anybody about anything. That is not a man who calls. That is a man who gets called on." },
+    { text: "He looks at you. Whatever was in his face down at the water is gone, and what is left is the fence and the shelf and the things people lose." },
+    { who: "CLYDE", text: "You were at every door in this park today. Every one. And now we are all standing at the pond with the law in the road." },
+    { who: "YOU", text: "I did not call anybody." },
+    { who: "CLYDE", text: "Everybody says that. Right up until they say it again somewhere else." },
+    { text: "He takes one step back. He does not look angry. He looks like a man closing a door he had just opened." },
+    { who: "CLYDE", text: "On that note... gots to go." },
+    { text: "And he goes. Up the bank, into the trees, without a light." }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { text: "Courtney has not let go of your sleeve since the blue lights came." },
+    { who: "COURTNEY", text: "Wait here.", cls: "cold" }
   ] }
 ];
 /* ------------------------------------------------------------------ STATE --- */
-var SAVE_KEY = "snf:ch0:v6";
+var SAVE_KEY = "snf:ch0:v7";
 var S = fresh();
 
 function fresh() {
@@ -1089,14 +1111,21 @@ function fx(kind) {
 }
 
 /* ---------------------------------------------------------------- TRAVEL ---- */
+function aprilUnlocked() {
+  return has("metCourtney") && has("metMarcus") && has("metLeon") && has("metAli") && has("metClyde");
+}
 function goTo(id) {
   if (S.over) return;
+  if (id === "aprilLot" && !aprilUnlocked()) {
+    sfx("bad");
+    toast("<b>NOT YET.</b> April is the last door on the list. Courtney, Marcus, Leon, Ali, Clyde. Then April.");
+    return;
+  }
   if (id === S.loc) { renderLoc(id); return; }
   tick(9);
   sfx("rattle");
   S.loc = id;
-  if (id === "garage" && has("cops")) { playCine(FINAL_SHOTS, endChapter); return; }
-  if (id === "pond" && has("phone") && !has("cops")) { startCops(); return; }
+  if (id === "pond" && has("phone") && !S.flags.fish) { startFish(); return; }
   renderLoc(id);
 }
 
@@ -1106,7 +1135,7 @@ var TALK = { cid: null, stage: 0, reply: null, next: null, act: null };
 /* how far the day has moved a conversation on, regardless of how many times
    you have knocked. the stored stage handles the rest. */
 function stageFor(cid) {
-  if (cid === "courtney") return has("cops") ? 4 : (has("phone") ? 2 : 0);
+  if (cid === "courtney") return has("phone") ? 2 : 0;
   if (cid === "marcus") return has("bag") ? 3 : 0;
   if (cid === "april") return has("phone") ? 4 : 0;
   if (cid === "ali") return has("bag") ? 2 : 0;
@@ -1182,7 +1211,7 @@ function advanceTalk() {
   var cid = TALK.cid;
   TALK.reply = null;
   if (TALK.act === "chug") { TALK.act = null; openChug(); return; }
-  if (TALK.act === "pond") { TALK.act = null; startCops(); return; }
+  if (TALK.act === "fish") { TALK.act = null; startFish(); return; }
   if (TALK.next === "end" || TALK.next == null) { S.stage[cid] = TALK.stage; renderLoc(S.loc); return; }
   TALK.stage = TALK.next;
   S.stage[cid] = TALK.stage;
@@ -1401,11 +1430,6 @@ function openWho() {
       (met ? '<div class="facts">Standing: ' + trustTier(cid) + '</div>' : '') +
       '</div></div>';
   });
-  if (has("cops")) {
-    html += '<div class="dossier"><img src="' + IMG.garageWake + '" alt="" class="unknown">' +
-      '<div><h4>Reece</h4><div class="sub">DumNummy\u2019s people \u00b7 no lot in this park</div>' +
-      '<p>Standing next to Leon when you got back, wearing a sheriff\u2019s jacket with the patch cut off. Says nobody leaves until the meeting at the pond.</p></div></div>';
-  }
   html += '<div class="center" style="margin-top:.8rem"><button class="btn ghost" onclick="closeSheet()">Back to the park</button></div>' +
     '</div></div>';
   el("body").innerHTML = html;
@@ -1444,11 +1468,12 @@ function openPhone() {
 }
 
 /* ---------------------------------------------------------------- CINE ------ */
-var CINE = { shots: [], i: 0, line: 0, done: null, typing: false, timer: null, active: false };
+var CINE = { shots: [], i: 0, line: 0, done: null, typing: false, ready: false, timer: null, active: false };
 function playCine(shots, done) {
   el("toast").classList.remove("show");
   CINE = { shots: shots, i: 0, line: 0, done: done, typing: false, timer: null, active: true };
   el("cine").classList.remove("hidden");
+  CINE.ready = false;
   showShot();
 }
 function showShot() {
@@ -1477,48 +1502,59 @@ function nextLine() {
   d.innerHTML = who + '<span class="txt"></span>';
   box.appendChild(d);
   box.scrollTop = box.scrollHeight;
+  CINE.ready = false;
   var target = d.querySelector(".txt");
   typeText(target, l.text, function () {
     CINE.line++;
-    var hold = 1300 + Math.min(l.text.length, 220) * 12;
-    setTimeout(function () { if (CINE.active) nextLine(); }, hold);
+    CINE.ready = true;
   });
 }
 function typeText(node, text, cb) {
   var i = 0;
   CINE.typing = true;
+  CINE.ready = false;
   node.textContent = "";
-  clearInterval(CINE.timer);
-  CINE.timer = setInterval(function () {
+  clearTimeout(CINE.timer);
+  function step() {
     i += 1;
     node.textContent = text.slice(0, i);
     if (i >= text.length) {
-      clearInterval(CINE.timer);
       CINE.typing = false;
+      CINE.ready = true;
       cb();
+      return;
     }
-  }, 15);
+    var ch = text.charAt(i - 1);
+    var wait = 20;
+    if (ch === "." || ch === "!" || ch === "?") wait = 140;
+    else if (ch === "," || ch === ";" || ch === ":") wait = 70;
+    CINE.timer = setTimeout(step, wait);
+  }
+  CINE.timer = setTimeout(step, 20);
 }
 function advanceCine() {
   if (!CINE.active) return;
   if (CINE.typing) {
-    clearInterval(CINE.timer);
+    clearTimeout(CINE.timer);
     CINE.typing = false;
+    CINE.ready = true;
     var sh = CINE.shots[CINE.i];
     var l = sh.lines[CINE.line] || { text: "" };
     var box = el("cine-lines");
     var last = box.querySelectorAll(".cline");
-    var node = last[last.length - 1].querySelector(".txt");
+    var node = last.length ? last[last.length - 1].querySelector(".txt") : null;
     if (node) node.textContent = l.text;
     CINE.line++;
-    setTimeout(function () { if (CINE.active) nextLine(); }, 220);
     return;
   }
+  if (!CINE.ready) return;
+  CINE.ready = false;
   nextLine();
 }
 function skipCine() { endCine(); }
 function endCine() {
   CINE.active = false;
+  clearTimeout(CINE.timer);
   clearInterval(CINE.timer);
   el("cine").classList.add("hidden");
   var d = CINE.done; CINE.done = null;
@@ -1526,17 +1562,97 @@ function endCine() {
 }
 
 /* ---------------------------------------------------------------- COPS ------ */
+function startFish() {
+  if (S.flags.fish || S.over) return;
+  S.min = 17 * 60 + 40;
+  S.loc = "pond";
+  playCine(FISH_SHOTS, openFish);
+}
+var FISH = { pos: 5, dir: 1, speed: 1.5, casts: 0, tries: 0, live: false, timer: null, zone: [42, 58] };
+function openFish() {
+  FISH.casts = 0; FISH.tries = 0; FISH.live = false; FISH.pos = 5; FISH.dir = 1; FISH.speed = 1.5;
+  setBg(LOCS.pond.img);
+  setFig("courtney");
+  el("head").innerHTML = headHTML(LOCS.pond);
+  el("body").innerHTML = '<div class="sheet dark"><div class="wrap chug-wrap">' +
+    '<div class="sheet-head"><h3>Mushroom</h3><button class="x" onclick="abortFish()">&times;</button></div>' +
+    '<div class="loc-card" style="width:100%;max-width:100%;margin:0">' +
+    '<div class="eyebrow">The pond &middot; dusk &middot; one rod</div>' +
+    '<p>Courtney has the bucket. You have the rod. Somewhere under that brown water is a fish with a face like a mushroom and no plans tonight.</p>' +
+    '<div class="chug-log" id="fish-log">Cast one. Put it out past the shopping cart.</div>' +
+    '<div id="fish-phase2" style="display:none">' +
+    '<div class="chug-bar"><div class="chug-zone" style="left:42%;width:16%"></div><div class="chug-mark" id="fish-mark" style="left:5%"></div></div>' +
+    '<div class="chug-ticks"><span>too early</span><span>now</span><span>too late</span></div>' +
+    '<button class="btn amber wide" onclick="fishHit()">SET THE HOOK</button>' +
+    '</div>' +
+    '<button class="btn amber wide" id="fish-cast" onclick="fishCast()">CAST</button>' +
+    '<p class="mini-note">Tap when the amber line is in the pale band. He has got a mouth like a mailbox, so be quick.</p>' +
+    '</div></div></div>';
+}
+function fishCast() {
+  if (FISH.casts >= 3) return;
+  FISH.casts++;
+  sfx("can");
+  var log = el("fish-log");
+  if (!log) return;
+  if (FISH.casts === 1) {
+    log.innerHTML = "Cast one. The bobber sits out there like it is thinking about it.<br><br>Nothing. Not even a nibble. Courtney makes a small noise behind you.";
+    return;
+  }
+  if (FISH.casts === 2) {
+    log.innerHTML = "Cast two. The bobber goes under and comes back up with no bait left on it.<br><br><em>COURTNEY:</em> That is him. That is him doing that. He has been doing that to me for two years.";
+    return;
+  }
+  el("fish-phase2").style.display = "block";
+  el("fish-cast").style.display = "none";
+  log.innerHTML = "Cast three. The line goes tight and starts moving sideways, slow, like something down there has all the time in the world.<br><br>Now.";
+  FISH.live = true;
+  clearInterval(FISH.timer);
+  FISH.timer = setInterval(fishTick, 16);
+}
+function fishTick() {
+  if (!FISH.live) return;
+  FISH.pos += FISH.dir * FISH.speed;
+  if (FISH.pos > 96) { FISH.pos = 96; FISH.dir = -1; }
+  if (FISH.pos < 4) { FISH.pos = 4; FISH.dir = 1; }
+  var m = el("fish-mark");
+  if (m) m.style.left = FISH.pos + "%";
+}
+function fishHit() {
+  if (!FISH.live) return;
+  var log = el("fish-log");
+  if (FISH.pos >= FISH.zone[0] && FISH.pos <= FISH.zone[1]) { fishCaught(); return; }
+  FISH.tries++;
+  sfx("bad");
+  if (FISH.tries >= 2) { fishCaught(); return; }
+  FISH.speed += .55;
+  if (log) log.innerHTML = "You yank it out of his mouth. The hook comes back empty and the whole pond goes quiet about it.<br><br><em>COURTNEY:</em> Breathe. Wait for him to take it. He is old. He eats slow.";
+}
+function fishCaught() {
+  FISH.live = false;
+  clearInterval(FISH.timer);
+  S.flags.fish = true;
+  heat(-2);
+  trust("courtney", 6);
+  note("You caught Mushroom, the big one, out of the pond. Clyde came down out of the trees and took the hook out of his mouth for you.");
+  save();
+  el("body").innerHTML = "";
+  playCine(CATCH_SHOTS, startCops);
+}
+function abortFish() {
+  FISH.live = false;
+  clearInterval(FISH.timer);
+  renderLoc("pond");
+}
 function startCops() {
   if (has("cops") || S.over) return;
   S.flags.cops = true;
-  S.min = 18 * 60 + 10;
+  S.min = 18 * 60 + 15;
   heat(22);
   S.loc = "pond";
   playCine(COPS_SHOTS, function () {
     sfx("bad");
-    toast("<b>THE PARK IS NOT LETTING ANYBODY LEAVE.</b> Courtney wants to talk to you. So does Leon.");
-    renderLoc("pond");
-    save();
+    playCine(POST_COPS, endChapter);
   });
 }
 
@@ -1552,11 +1668,11 @@ function endChapter() {
     '<div class="big-title win">Chapter Zero</div>' +
     '<div class="chapter-line">The Phone &middot; end of chapter</div>' +
     '<div class="end-body">' +
-    'You went out this morning looking for a phone and came back with a park.' +
-    '<br><br>Marcus is armed and will not say why. Clyde has got a shelf of things people lose and a grudge he will not explain. April paid forty dollars for your cracked screen and would have given it back on Friday. Courtney drew you a map at two in the morning and stood in front of you when the badge came.' +
-    '<br><br>And DumNummy went face down in the gravel for a phone call he did not make, from a phone that was in your pocket when it made it.' +
-    '<br><br><span class="who">At 4:12 this morning, your phone sent a text that said: he is in the garage.</span>' +
-    '<br><br>Nobody leaves tonight. The meeting is at the pond.' +
+    'You went out this morning looking for a phone and came back with a fish, a park, and a reason to keep your mouth shut.' +
+    '<br><br>Courtney had you laughing at the pond forty seconds before the county came down Boone Road. Clyde had the hook out of Mushroom\u2019s mouth and something almost like a welcome on his face, and then the blue lights did what blue lights do.' +
+    '<br><br>DumNummy went face down in the gravel for a phone call he did not make, from a phone that was in your pocket when it made it.' +
+    '<br><br>Somebody in this park talked to a badge. Clyde is already sure it was you.' +
+    '<br><br><span class="who">And Courtney said: wait here.</span>' +
     '</div>' +
     '<div class="verdict">' +
     '<b>Heat</b> ' + S.heat + ' / 100 &middot; ' + (S.heat >= 70 ? "every door on Tomahawk knows your name" : S.heat >= 45 ? "you have been noticed" : "you are still mostly a stranger") + '<br>' +
