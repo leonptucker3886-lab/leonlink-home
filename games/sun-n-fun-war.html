@@ -40,6 +40,7 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:.6rem}
 .btn{min-height:42px;padding:.55rem 1rem;border:2px solid #000;background:var(--amber);color:#141010;font-family:"Courier New",monospace;font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 var(--red)}
 .btn.ghost{background:transparent;color:#dccfb6;border-color:#4a3f2c;box-shadow:none}
+.btn.fire{background:#b3271e;color:#fff;border-color:#7a1f1a;box-shadow:3px 3px 0 #5c130e}
 .btn:disabled{opacity:.35;cursor:default}
 .btn:hover:not(:disabled){transform:translate(-1px,-1px)}
 /* log */
@@ -75,12 +76,13 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
   <div id="gl-fail" class="gl-fail hidden">The 3D scene did not load. Check your connection and reload — or <a href="sun-n-fun.html">go back to Chapter Zero</a>.</div>
   <div class="cards" id="cards"></div>
   <div class="actions">
+    <button class="btn fire" id="btn-fire" onclick="doFire()">Fire</button>
     <button class="btn" id="btn-ow" onclick="doOverwatch()">Overwatch</button>
     <button class="btn" id="btn-reload" onclick="doReload()">Reload</button>
     <button class="btn" id="btn-end" onclick="endTurn()">End turn</button>
   </div>
   <div class="log" id="log"></div>
-  <p class="fine">Tap a soldier to select. Blue tiles move. Red % shoots. Two actions each — move, shoot, reload, or overwatch. Drag to look around, pinch or scroll to zoom.<br><a href="sun-n-fun.html">&larr; Back to Chapter Zero</a> &middot; <a href="/games.html">More games</a></p>
+  <p class="fine">Tap a soldier to select. Blue tiles move. Tap an enemy to aim, then hit Fire. Two actions each — move, shoot, reload, or overwatch. Drag to look around, pinch or scroll to zoom.<br><a href="sun-n-fun.html">&larr; Back to Chapter Zero</a> &middot; <a href="/games.html">More games</a></p>
 </div>
 
 <div class="overlay" id="brief">
@@ -89,7 +91,7 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
     <h2>The Pond Standoff</h2>
     <p>You crossed the line with what you packed. <b>There is no resupply in Ponderosa.</b> Every bullet you brought is every bullet you have. When the mag runs dry, it is the bat.</p>
     <p>Four of them hold the pond. One of them is a <b>Snitch</b> — if he gets to the road at the bottom of the map, he calls the cops and the heat comes down on all of you.</p>
-    <p><b>Your squad:</b> you, Courtney, and Marcus. Two actions each. Move on blue. Shoot on red. Cover keeps you alive — trailers and rocks stop bullets, trees and fences only slow them down.</p>
+    <p><b>Your squad:</b> you, Courtney, and Marcus. Two actions each. Move on blue. Tap an enemy to aim, then hit Fire. Cover keeps you alive — trailers and rocks stop bullets, trees and fences only slow them down.</p>
     <div class="row"><button class="btn" onclick="startMission()">Deploy</button></div>
   </div>
 </div>
@@ -154,7 +156,7 @@ function blocksLOS(x, y) { return isFull(terr(x, y)); }
 function freshState() {
   return {
     turn: 1, phase: "player", over: false, snitchGone: false, heat: 0,
-    selected: null, log: [],
+    selected: null, target: null, log: [],
     units: [
       { id: "you", side: "squad", name: "YOU", hp: 10, maxHp: 10, x: 1, y: 2, dx: 1, dy: 2, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true },
       { id: "courtney", side: "squad", name: "Courtney", hp: 10, maxHp: 10, x: 1, y: 5, dx: 1, dy: 5, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true },
@@ -589,7 +591,8 @@ function updateOverlays3D() {
     m.rotation.x = -Math.PI / 2;
     m.position.set(f.x + 0.5, 0.015, f.y + 0.5);
     OVERLAY_GROUP.add(m);
-    var pct = textSprite(hitChance(sel, f) + "%", "#ff8a7a");
+    /* the aimed enemy's % shows gold */
+    var pct = textSprite(hitChance(sel, f) + "%", S.target === f.id ? "#ffd23c" : "#ff8a7a");
     pct.position.set(f.x + 0.5, 1.45, f.y + 0.5);
     OVERLAY_GROUP.add(pct);
   });
@@ -830,6 +833,7 @@ function render() {
   heat.textContent = S.snitchGone ? "Heat: the snitch got away" : "Heat: quiet";
   heat.className = "heat" + (S.snitchGone ? " hot" : "");
   var su = sel;
+  el("btn-fire").disabled = !(su && su.alive && su.side === "squad" && su.actions > 0 && S.phase === "player" && !S.over && S.target && canShoot(su, unitById(S.target)));
   el("btn-ow").disabled = !(su && su.alive && su.side === "squad" && su.actions > 0 && S.phase === "player" && !S.over);
   el("btn-reload").disabled = !(su && su.alive && su.side === "squad" && su.actions > 0 && S.phase === "player" && !S.over && WEAPONS[su.weapon].mag !== 99 && su.mag < WEAPONS[su.weapon].mag && su.reserve > 0);
   el("btn-end").disabled = S.phase !== "player" || S.over;
@@ -844,6 +848,7 @@ function selectUnit(id) {
   var u = unitById(id);
   if (!u || !u.alive || u.side !== "squad") return;
   S.selected = id;
+  S.target = null;
   render();
 }
 function tileClick(x, y) {
@@ -853,19 +858,34 @@ function tileClick(x, y) {
   if (u && u.side === "squad" && u.alive) { selectUnit(u.id); return; }
   if (!sel || !sel.alive || sel.actions < 1) return;
   if (u && u.side === "enemy") {
+    /* tap aims — the Fire button shoots. Tapping never fires by itself. */
     if (canShoot(sel, u)) {
-      sel.actions--;
-      shoot(sel, u, 0);
-      afterAction(sel);
+      S.target = u.id;
+      logLine(sel.name + " aims at " + u.name + " — " + hitChance(sel, u) + "%.", "me");
+    } else {
+      S.target = null;
+      logLine("Can't hit " + u.name + " from here.", "dim");
     }
+    render();
     return;
   }
   var bfs = bfsFrom(sel);
   var ok = bfs.reach.some(function (r) { return r.x === x && r.y === y; });
   if (!ok) return;
+  S.target = null;
   sel.x = x; sel.y = y;
   sel.actions--;
   logLine(sel.name + " moves.", "dim");
+  afterAction(sel);
+}
+function doFire() {
+  var sel = S.selected ? unitById(S.selected) : null;
+  var tgt = S.target ? unitById(S.target) : null;
+  if (!sel || !sel.alive || !tgt || !tgt.alive || S.phase !== "player" || S.over) return;
+  if (!canShoot(sel, tgt)) return;
+  S.target = null;
+  sel.actions--;
+  shoot(sel, tgt, 0);
   afterAction(sel);
 }
 function afterAction(u) {
@@ -873,6 +893,7 @@ function afterAction(u) {
   if (u.actions <= 0) {
     var next = squadAlive().find(function (s) { return s.actions > 0; });
     S.selected = next ? next.id : null;
+    S.target = null;
   }
   render();
 }
@@ -898,6 +919,7 @@ function doReload() {
 async function endTurn() {
   if (S.over || S.phase !== "player") return;
   S.selected = null;
+  S.target = null;
   S.phase = "enemy";
   render();
   await sleep(500);
