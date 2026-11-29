@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0907">
 <title>Sun N Fun: War Over Bunny Man — The Pond Standoff | LeonLink</title>
-<meta name="description" content="Turn-based tactical combat at the pond. Your squad crossed over with what it packed — no resupply out here. Eliminate the Ponderosa crew.">
+<meta name="description" content="Turn-based tactical combat at the pond, in 3D. Your squad crossed over with what it packed — no resupply out here. Eliminate the Ponderosa crew.">
 <link rel="canonical" href="https://www.leonlink.net/games/sun-n-fun-war.html">
 <style>
 :root{--amber:#e08a2c;--red:#a5141c;--bone:#ece4d2;--ink:#0a0907}
@@ -22,7 +22,10 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .hud .heat.hot{color:#ff5a4a}
 /* board */
 .board-wrap{display:flex;justify-content:center}
-#board{display:block;width:100%;max-width:560px;height:auto;border:2px solid #3a2f24;box-shadow:0 10px 34px rgba(0,0,0,.7),0 0 0 1px #000;cursor:pointer;background:#33391f;touch-action:manipulation}
+#board{display:block;width:100%;max-width:560px;height:auto;border:2px solid #3a2f24;box-shadow:0 10px 34px rgba(0,0,0,.7),0 0 0 1px #000;cursor:grab;background:#191423;touch-action:none}
+#board:active{cursor:grabbing}
+.gl-fail{max-width:560px;margin:.6rem auto 0;padding:.8rem 1rem;border:2px solid var(--amber);background:#14100c;text-align:center;font-size:.85rem;line-height:1.6;color:#b8ab95}
+.gl-fail a{color:#e8c98a}
 /* cards */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.7rem 0}
 .card{background:#16120d;border:1px solid #3f3527;padding:.55rem .6rem;cursor:pointer;text-align:left;color:var(--bone);font-family:inherit}
@@ -62,13 +65,14 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 <div class="wrap">
   <p class="kicker">Sun N Fun &middot; War Over Bunny Man</p>
   <h1>The Pond Standoff</h1>
-  <p class="sub">Turn-based tactics. <b>Your squad crossed over with what it packed — no resupply out here.</b> Eliminate the Ponderosa crew. If the <b>Snitch</b> reaches the road at the bottom, he calls the cops.</p>
+  <p class="sub">Turn-based tactics, in 3D. <b>Your squad crossed over with what it packed — no resupply out here.</b> Eliminate the Ponderosa crew. If the <b>Snitch</b> reaches the road at the bottom, he calls the cops.</p>
   <div class="hud">
     <span class="turn" id="hud-turn">Turn 1 &middot; Your move</span>
     <span id="hud-foes">Ponderosa left: 4</span>
     <span class="heat" id="hud-heat">Heat: quiet</span>
   </div>
   <div class="board-wrap"><canvas id="board" width="720" height="540"></canvas></div>
+  <div id="gl-fail" class="gl-fail hidden">The 3D scene did not load. Check your connection and reload — or <a href="sun-n-fun.html">go back to Chapter Zero</a>.</div>
   <div class="cards" id="cards"></div>
   <div class="actions">
     <button class="btn" id="btn-ow" onclick="doOverwatch()">Overwatch</button>
@@ -76,7 +80,7 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
     <button class="btn" id="btn-end" onclick="endTurn()">End turn</button>
   </div>
   <div class="log" id="log"></div>
-  <p class="fine">Tap a soldier to select. Blue tiles move. Red % shoots. Two actions each — move, shoot, reload, or overwatch.<br><a href="sun-n-fun.html">&larr; Back to Chapter Zero</a> &middot; <a href="/games.html">More games</a></p>
+  <p class="fine">Tap a soldier to select. Blue tiles move. Red % shoots. Two actions each — move, shoot, reload, or overwatch. Drag to look around, pinch or scroll to zoom.<br><a href="sun-n-fun.html">&larr; Back to Chapter Zero</a> &middot; <a href="/games.html">More games</a></p>
 </div>
 
 <div class="overlay" id="brief">
@@ -102,13 +106,14 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
   </div>
 </div>
 
+<script src="three.min.js"></script>
 <script>
 /* ==========================================================================
    SUN N FUN: WAR OVER BUNNY MAN — THE POND STANDOFF
-   Turn-based tactics, XCOM-style: 2 actions per unit, cover, hit %,
-   overwatch, limited ammo (no resupply out here), a snitch who runs
-   for the road. Canvas battlefield: drawn terrain, portrait tokens,
-   sliding movement, tracers, damage numbers, screen shake. One file.
+   Turn-based tactics, XCOM-style, in real 3D (Three.js): 2 actions per
+   unit, cover, hit %, overwatch, limited ammo (no resupply out here), a
+   snitch who runs for the road. Game logic is grid-based and unchanged;
+   only the rendering is 3D. One file + vendored three.min.js.
    ========================================================================== */
 var W = 12, H = 9;
 var TERRAIN = [
@@ -127,31 +132,9 @@ var WEAPONS = {
   shotgun: { name: "Shotgun", dmg: 5, range: 4, acc: 80, mag: 4 },
   bat:     { name: "Bat",     dmg: 4, range: 1, acc: 90, mag: 99 }
 };
-var IMG = "../img/sun-n-fun/";
 var S = null; /* mission state */
+var THREE_OK = typeof THREE !== "undefined";
 
-/* ---------- canvas ---------- */
-var CELL = 60, BW = W * CELL, BH = H * CELL;
-var CV = null, CTX = null;
-var PORTRAITS = {};
-var FX = [];
-var SHAKE = 0;
-var SPECKLES = [];
-for (var sp = 0; sp < 420; sp++) {
-  SPECKLES.push({ x: Math.random() * BW, y: Math.random() * BH, r: Math.random() * 1.8 + 0.4, l: Math.random() < 0.5 });
-}
-function loadPortraits() {
-  ["courtney", "marcus"].forEach(function (id) {
-    var im = new Image();
-    im.onload = function () { PORTRAITS[id] = im; };
-    im.src = IMG + id + ".jpg";
-  });
-}
-function addFx(f) {
-  f.t0 = performance.now();
-  FX.push(f);
-  if (FX.length > 24) FX.shift();
-}
 function el(id) { return document.getElementById(id); }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -173,13 +156,13 @@ function freshState() {
     turn: 1, phase: "player", over: false, snitchGone: false, heat: 0,
     selected: null, log: [],
     units: [
-      { id: "you", side: "squad", name: "YOU", hp: 10, maxHp: 10, x: 1, y: 2, dx: 1, dy: 2, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true, img: null },
-      { id: "courtney", side: "squad", name: "Courtney", hp: 10, maxHp: 10, x: 1, y: 5, dx: 1, dy: 5, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true, img: "courtney.jpg" },
-      { id: "marcus", side: "squad", name: "Marcus", hp: 12, maxHp: 12, x: 1, y: 7, dx: 1, dy: 7, move: 4, weapon: "shotgun", mag: 4, reserve: 4, actions: 2, overwatch: false, alive: true, img: "marcus.jpg" },
-      { id: "p1", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 1, dx: 9, dy: 1, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
-      { id: "p2", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 4, dx: 9, dy: 4, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
-      { id: "p3", side: "enemy", name: "Ponderosa", hp: 10, maxHp: 10, x: 8, y: 6, dx: 8, dy: 6, move: 6, weapon: "bat", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
-      { id: "snitch", side: "enemy", name: "Snitch", hp: 6, maxHp: 6, x: 10, y: 7, dx: 10, dy: 7, move: 6, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, snitch: true, img: null }
+      { id: "you", side: "squad", name: "YOU", hp: 10, maxHp: 10, x: 1, y: 2, dx: 1, dy: 2, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true },
+      { id: "courtney", side: "squad", name: "Courtney", hp: 10, maxHp: 10, x: 1, y: 5, dx: 1, dy: 5, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true },
+      { id: "marcus", side: "squad", name: "Marcus", hp: 12, maxHp: 12, x: 1, y: 7, dx: 1, dy: 7, move: 4, weapon: "shotgun", mag: 4, reserve: 4, actions: 2, overwatch: false, alive: true },
+      { id: "p1", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 1, dx: 9, dy: 1, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true },
+      { id: "p2", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 4, dx: 9, dy: 4, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true },
+      { id: "p3", side: "enemy", name: "Ponderosa", hp: 10, maxHp: 10, x: 8, y: 6, dx: 8, dy: 6, move: 6, weapon: "bat", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true },
+      { id: "snitch", side: "enemy", name: "Snitch", hp: 6, maxHp: 6, x: 10, y: 7, dx: 10, dy: 7, move: 6, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, snitch: true }
     ]
   };
 }
@@ -287,19 +270,18 @@ function shoot(att, def, accMod) {
   chance = clamp(chance, 5, 95);
   var roll = Math.floor(Math.random() * 100) + 1;
   var hit = roll <= chance;
-  addFx({ kind: "shot", ax: att.x, ay: att.y, bx: def.x, by: def.y });
+  if (THREE_OK) fireTracer(att, def);
   if (hit) {
     def.hp -= w.dmg;
-    SHAKE = 5;
-    addFx({ kind: "float", x: def.x, y: def.y, text: "-" + w.dmg, good: true });
+    if (THREE_OK) { SHAKE = 0.14; damageFloat(def, "-" + w.dmg, true); }
     logLine(att.name + " hits " + def.name + " for " + w.dmg + " (" + chance + "%)", att.side === "squad" ? "good" : "bad");
     if (def.hp <= 0) {
       def.hp = 0; def.alive = false;
-      addFx({ kind: "dead", x: def.x, y: def.y });
+      if (THREE_OK) startDeath(def);
       logLine(def.name + " is down.", "bad");
     }
   } else {
-    addFx({ kind: "float", x: def.x, y: def.y, text: "MISS", good: false });
+    if (THREE_OK) damageFloat(def, "MISS", false);
     logLine(att.name + " misses " + def.name + " (" + chance + "%)", "dim");
   }
   return hit;
@@ -326,224 +308,480 @@ function renderLog() {
   S.log.slice(-6).forEach(function (l) { html += '<div class="' + l.c + '">' + l.t + "</div>"; });
   el("log").innerHTML = html;
 }
-/* ---------- canvas drawing ---------- */
-function draw(t) {
-  var ctx = CTX;
-  if (!ctx || !S) return;
-  ctx.save();
-  if (SHAKE > 0.3) {
-    ctx.translate((Math.random() - 0.5) * SHAKE, (Math.random() - 0.5) * SHAKE);
-    SHAKE *= 0.85;
-    if (SHAKE < 0.3) SHAKE = 0;
+
+/* ==========================================================================
+   3D RENDERING (Three.js) — guarded: everything here no-ops without THREE.
+   ========================================================================== */
+var CV = null, RENDERER = null, SCENE = null, CAMERA = null, GROUND = null;
+var UNIT_GROUP = null, OVERLAY_GROUP = null, SEL_RING = null;
+var PONDS = [];
+var TRACERS = [], FLOATS = [], DYING = [];
+var SHAKE = 0;
+var ORB = { az: 0.35, pol: 0.95, dist: 14, target: null };
+var RAY = null;
+var GEO_TILE = null, MAT_MOVE = null, MAT_TARGET = null;
+
+function mat(color, rough) {
+  return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.9 : rough, metalness: 0 });
+}
+function box(w, h, d, color, x, y, z, parent) {
+  var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color));
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+function makeGroundTexture() {
+  var c = document.createElement("canvas");
+  c.width = 1024; c.height = 768;
+  var g = c.getContext("2d");
+  var CW = 1024 / W, CH = 768 / H;
+  g.fillStyle = "#46542a";
+  g.fillRect(0, 0, 1024, 768);
+  var i;
+  for (i = 0; i < 2600; i++) {
+    g.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,0.10)" : "rgba(255,255,200,0.045)";
+    var r = Math.random() * 2 + 0.6;
+    g.fillRect(Math.random() * 1024, Math.random() * 768, r, r);
   }
-  /* grass */
-  ctx.fillStyle = "#33391f";
-  ctx.fillRect(0, 0, BW, BH);
-  SPECKLES.forEach(function (s) {
-    ctx.fillStyle = s.l ? "rgba(0,0,0,0.14)" : "rgba(255,255,200,0.05)";
-    ctx.fillRect(s.x, s.y, s.r, s.r);
-  });
+  for (i = 0; i < 22; i++) {
+    g.fillStyle = "rgba(90,74,48,0.28)";
+    g.beginPath();
+    g.ellipse(Math.random() * 1024, Math.random() * 768, 20 + Math.random() * 42, 14 + Math.random() * 28, Math.random() * 3, 0, 7);
+    g.fill();
+  }
+  /* dirt clearings under trailers */
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    if (terr(x, y) === "T") {
+      g.fillStyle = "rgba(90,74,48,0.35)";
+      g.beginPath();
+      g.ellipse((x + 0.5) * CW, (y + 0.5) * CH, CW * 0.62, CH * 0.62, 0, 0, 7);
+      g.fill();
+    }
+  }
+  /* pond base */
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+    if (terr(x, y) === "~") {
+      g.fillStyle = "#1e4a5e";
+      g.fillRect(x * CW, y * CH, CW, CH);
+      g.fillStyle = "#2e6a84";
+      g.fillRect(x * CW + 6, y * CH + 6, CW - 12, CH - 12);
+    }
+  }
   /* the road (bottom row) */
-  ctx.fillStyle = "#5b4630";
-  ctx.fillRect(0, 8 * CELL, BW, CELL);
-  ctx.fillStyle = "rgba(0,0,0,0.28)";
-  ctx.fillRect(0, 8 * CELL + 14, BW, 3);
-  ctx.fillRect(0, 8 * CELL + 42, BW, 3);
-  ctx.fillStyle = "rgba(236,228,210,0.55)";
-  ctx.font = "bold 11px 'Courier New', monospace";
-  ctx.textAlign = "left";
-  ctx.fillText("THE ROAD", 8, 8 * CELL + 30);
-  /* pond */
-  for (var y = 0; y < H; y++) {
-    for (var x = 0; x < W; x++) {
-      if (terr(x, y) !== "~") continue;
-      var px = x * CELL, py = y * CELL;
-      var g = ctx.createLinearGradient(px, py, px + CELL, py + CELL);
-      g.addColorStop(0, "#2e6a84");
-      g.addColorStop(1, "#1e4a5e");
-      ctx.fillStyle = g;
-      ctx.fillRect(px, py, CELL, CELL);
-      ctx.strokeStyle = "rgba(180,220,235,0.28)";
-      ctx.lineWidth = 1.5;
-      for (var k = 0; k < 2; k++) {
-        ctx.beginPath();
-        ctx.arc(px + CELL / 2 + Math.sin(t / 500 + k * 2) * 3, py + CELL / 2, 9 + k * 9, 0.3, Math.PI - 0.3);
-        ctx.stroke();
-      }
-    }
+  var ry = 8 * CH;
+  g.fillStyle = "#5b4630";
+  g.fillRect(0, ry, 1024, CH);
+  g.fillStyle = "rgba(0,0,0,0.30)";
+  g.fillRect(0, ry + 16, 1024, 4);
+  g.fillRect(0, ry + 62, 1024, 4);
+  g.fillStyle = "rgba(236,228,210,0.35)";
+  for (var dx = 0; dx < 1024; dx += 48) g.fillRect(dx, ry + 40, 26, 4);
+  var tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
+function makeTrailer() {
+  var g = new THREE.Group();
+  box(0.92, 0.42, 0.5, 0x8a6a45, 0, 0.28, 0, g);           /* body */
+  box(0.96, 0.06, 0.54, 0x6b4a2f, 0, 0.52, 0, g);          /* roof */
+  box(0.14, 0.1, 0.02, 0xcfe8ff, -0.28, 0.34, 0.26, g);    /* windows */
+  box(0.14, 0.1, 0.02, 0xcfe8ff, 0.28, 0.34, 0.26, g);
+  box(0.12, 0.28, 0.02, 0x3a2a18, 0, 0.22, 0.26, g);       /* door */
+  var wheelGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.04, 12);
+  var wheelMat = mat(0x1a1a1a, 0.95);
+  [[-0.28, 0.26], [0.28, 0.26], [-0.28, -0.26], [0.28, -0.26]].forEach(function (p) {
+    var w = new THREE.Mesh(wheelGeo, wheelMat);
+    w.rotation.x = Math.PI / 2;
+    w.position.set(p[0], 0.07, p[1]);
+    w.castShadow = true;
+    g.add(w);
+  });
+  return g;
+}
+function makeTree() {
+  var g = new THREE.Group();
+  var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.3, 8), mat(0x4a3520));
+  trunk.position.y = 0.15; trunk.castShadow = true; g.add(trunk);
+  var f1 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), mat(0x2c4a22));
+  f1.position.y = 0.5; f1.castShadow = true; g.add(f1);
+  var f2 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), mat(0x3f6a30));
+  f2.position.set(0.12, 0.64, 0.05); f2.castShadow = true; g.add(f2);
+  return g;
+}
+function makeFence() {
+  var g = new THREE.Group();
+  [-0.4, 0, 0.4].forEach(function (x) { box(0.05, 0.28, 0.05, 0x5a4023, x, 0.14, 0, g); });
+  box(0.9, 0.04, 0.03, 0x7a5a34, 0, 0.12, 0, g);
+  box(0.9, 0.04, 0.03, 0x7a5a34, 0, 0.22, 0, g);
+  return g;
+}
+function makeRock() {
+  var m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), mat(0x6a655c, 1));
+  m.position.y = 0.18; m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+var LOOKS = {
+  you:      { jacket: 0x3a3f4a, pants: 0x232323, skin: 0xc89878, hair: 0x232323, cap: true,  scale: 1 },
+  courtney: { jacket: 0x3f5a30, pants: 0x2a2f35, skin: 0xd8a878, hair: 0x1a1a1a, cap: false, scale: 1 },
+  marcus:   { jacket: 0x5a3a2a, pants: 0x2f2a26, skin: 0xb08058, hair: 0x1a1a1a, cap: false, scale: 1.14, beard: true },
+  p1:       { jacket: 0x6a2a2a, pants: 0x2a2a2a, skin: 0xc89878, hair: 0x2a1a10, cap: false, scale: 1 },
+  p2:       { jacket: 0x4a4a4a, pants: 0x333333, skin: 0xb08058, hair: 0x1a1a1a, cap: true,  scale: 1 },
+  p3:       { jacket: 0x3a3a3a, pants: 0x2a2a2a, skin: 0xd8a878, hair: 0x3a2a18, cap: false, scale: 1.05 },
+  snitch:   { jacket: 0x7a6a2a, pants: 0x2f2a26, skin: 0xd8a878, hair: 0x4a3520, cap: true,  scale: 0.96 }
+};
+function makeSoldier(u) {
+  var L = LOOKS[u.id] || LOOKS.p1;
+  var g = new THREE.Group();
+  g.scale.setScalar(L.scale);
+  /* legs */
+  box(0.09, 0.24, 0.1, L.pants, -0.06, 0.12, 0, g);
+  box(0.09, 0.24, 0.1, L.pants, 0.06, 0.12, 0, g);
+  /* torso */
+  box(0.26, 0.3, 0.16, L.jacket, 0, 0.39, 0, g);
+  /* arms */
+  var armL = box(0.07, 0.26, 0.07, L.jacket, -0.17, 0.4, 0, g);
+  armL.rotation.z = 0.12;
+  var armR = box(0.07, 0.26, 0.07, L.jacket, 0.17, 0.4, 0.03, g);
+  armR.rotation.z = -0.12;
+  armR.rotation.x = -0.5;
+  /* head + hair / cap */
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 10), mat(L.skin, 0.7));
+  head.position.y = 0.66; head.castShadow = true; g.add(head);
+  if (L.cap) {
+    var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.05, 12), mat(L.hair, 0.9));
+    cap.position.y = 0.73; cap.castShadow = true; g.add(cap);
+    box(0.12, 0.02, 0.08, L.hair, 0, 0.71, 0.12, g);
+  } else {
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), mat(L.hair, 0.9));
+    hair.scale.set(1, 0.62, 1); hair.position.set(0, 0.72, -0.015); hair.castShadow = true; g.add(hair);
   }
-  /* trailers, trees, fences, rocks */
-  for (y = 0; y < H; y++) {
-    for (x = 0; x < W; x++) {
-      var tt = terr(x, y), cx = x * CELL, cy = y * CELL;
-      if (tt === "T") {
-        ctx.fillStyle = "rgba(0,0,0,0.35)";
-        ctx.fillRect(cx + 6, cy + 8, 48, 44);
-        ctx.fillStyle = "#6b4a2f";
-        ctx.fillRect(cx + 3, cy + 4, 54, 46);
-        ctx.fillStyle = "#8a5a34";
-        ctx.fillRect(cx + 3, cy + 4, 54, 14);
-        ctx.fillStyle = "#cfe8ff";
-        ctx.fillRect(cx + 10, cy + 26, 10, 8);
-        ctx.fillRect(cx + 40, cy + 26, 10, 8);
-        ctx.fillStyle = "#3a2a18";
-        ctx.fillRect(cx + 26, cy + 24, 8, 26);
-      } else if (tt === "t") {
-        ctx.fillStyle = "rgba(0,0,0,0.3)";
-        ctx.beginPath(); ctx.arc(cx + 32, cy + 34, 20, 0, 7); ctx.fill();
-        ctx.fillStyle = "#2c4a22";
-        ctx.beginPath(); ctx.arc(cx + 30, cy + 30, 19, 0, 7); ctx.fill();
-        ctx.fillStyle = "#3f6a30";
-        ctx.beginPath(); ctx.arc(cx + 24, cy + 24, 11, 0, 7); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 38, cy + 22, 9, 0, 7); ctx.fill();
-      } else if (tt === "F") {
-        ctx.strokeStyle = "#7a5a34";
-        ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(cx + 2, cy + 18); ctx.lineTo(cx + 58, cy + 18); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(cx + 2, cy + 42); ctx.lineTo(cx + 58, cy + 42); ctx.stroke();
-        ctx.fillStyle = "#5a4023";
-        [6, 30, 54].forEach(function (ox) { ctx.fillRect(cx + ox, cy + 10, 4, 40); });
-      } else if (tt === "R") {
-        ctx.fillStyle = "rgba(0,0,0,0.3)";
-        ctx.beginPath(); ctx.moveTo(cx + 12, cy + 50); ctx.lineTo(cx + 48, cy + 50); ctx.lineTo(cx + 40, cy + 16); ctx.lineTo(cx + 20, cy + 12); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#6a655c";
-        ctx.beginPath(); ctx.moveTo(cx + 10, cy + 48); ctx.lineTo(cx + 46, cy + 48); ctx.lineTo(cx + 38, cy + 14); ctx.lineTo(cx + 18, cy + 10); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#8a857a";
-        ctx.beginPath(); ctx.moveTo(cx + 18, cy + 10); ctx.lineTo(cx + 38, cy + 14); ctx.lineTo(cx + 30, cy + 24); ctx.lineTo(cx + 20, cy + 20); ctx.closePath(); ctx.fill();
-      }
-    }
+  if (L.beard) box(0.14, 0.07, 0.04, L.beard, 0, 0.58, 0.09, g);
+  /* weapon in the right hand */
+  if (u.weapon === "pistol") {
+    box(0.04, 0.05, 0.16, 0x1a1a1a, 0.2, 0.32, 0.14, g);
+  } else if (u.weapon === "shotgun") {
+    var sg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 8), mat(0x222222, 0.6));
+    sg.rotation.x = Math.PI / 2 - 0.35;
+    sg.position.set(0.2, 0.36, 0.16); sg.castShadow = true; g.add(sg);
+  } else {
+    var bat = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.42, 8), mat(0x8a6a3a, 0.8));
+    bat.rotation.x = Math.PI / 2 - 0.5;
+    bat.position.set(0.2, 0.36, 0.14); bat.castShadow = true; g.add(bat);
   }
-  /* grid lines */
-  ctx.strokeStyle = "rgba(0,0,0,0.28)";
-  ctx.lineWidth = 1;
-  for (var gx = 0; gx <= W; gx++) { ctx.beginPath(); ctx.moveTo(gx * CELL, 0); ctx.lineTo(gx * CELL, BH); ctx.stroke(); }
-  for (var gy = 0; gy <= H; gy++) { ctx.beginPath(); ctx.moveTo(0, gy * CELL); ctx.lineTo(BW, gy * CELL); ctx.stroke(); }
-  /* move + target overlays */
+  /* ground ring */
+  var ring = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.37, 24),
+    new THREE.MeshBasicMaterial({ color: u.side === "squad" ? 0xe08a2c : 0xff3b2f, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.02;
+  g.add(ring);
+  g.userData.ring = ring;
+  /* name + HP label */
+  var canvas = document.createElement("canvas");
+  canvas.width = 256; canvas.height = 64;
+  var tex = new THREE.CanvasTexture(canvas);
+  var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  sprite.scale.set(1.15, 0.29, 1);
+  sprite.position.y = 1.05;
+  sprite.renderOrder = 999;
+  g.add(sprite);
+  g.position.set(u.dx + 0.5, 0, u.dy + 0.5);
+  u._g = g;
+  u._label = { canvas: canvas, ctx: canvas.getContext("2d"), tex: tex, sprite: sprite, sig: "" };
+  updateLabel(u);
+  return g;
+}
+function updateLabel(u) {
+  if (!THREE_OK || !u._label) return;
+  var sig = u.hp + "|" + u.overwatch + "|" + !!u.snitch + "|" + u.alive;
+  if (sig === u._label.sig) return;
+  u._label.sig = sig;
+  var c = u._label.ctx;
+  c.clearRect(0, 0, 256, 64);
+  c.font = "bold 26px 'Courier New', monospace";
+  c.textAlign = "center";
+  c.fillStyle = "#000";
+  c.fillText(u.name, 129, 27);
+  c.fillStyle = "#fff";
+  c.fillText(u.name, 128, 26);
+  c.fillStyle = "#111";
+  c.fillRect(28, 38, 200, 12);
+  c.fillStyle = u.hp <= u.maxHp / 3 ? "#e0533a" : "#7dc24a";
+  c.fillRect(28, 38, 200 * (u.hp / u.maxHp), 12);
+  if (u.overwatch) {
+    c.fillStyle = "#e08a2c";
+    c.font = "bold 20px 'Courier New', monospace";
+    c.fillText("OW", 232, 26);
+  }
+  if (u.snitch) {
+    c.fillStyle = "#ff3b2f";
+    c.font = "bold 26px 'Courier New', monospace";
+    c.fillText("!", 20, 27);
+  }
+  u._label.tex.needsUpdate = true;
+}
+function clearEffects() {
+  TRACERS.forEach(function (t) { SCENE.remove(t.line); });
+  FLOATS.forEach(function (f) { SCENE.remove(f.sprite); });
+  TRACERS = []; FLOATS = []; DYING = [];
+}
+function buildUnits() {
+  if (!THREE_OK) return;
+  clearEffects();
+  if (UNIT_GROUP) SCENE.remove(UNIT_GROUP);
+  UNIT_GROUP = new THREE.Group();
+  S.units.forEach(function (u) { UNIT_GROUP.add(makeSoldier(u)); });
+  SCENE.add(UNIT_GROUP);
+}
+function textSprite(text, color) {
+  var canvas = document.createElement("canvas");
+  canvas.width = 128; canvas.height = 64;
+  var c = canvas.getContext("2d");
+  c.font = "bold 40px 'Courier New', monospace";
+  c.textAlign = "center";
+  c.fillStyle = "#000";
+  c.fillText(text, 65, 45);
+  c.fillStyle = color;
+  c.fillText(text, 64, 44);
+  var tex = new THREE.CanvasTexture(canvas);
+  var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  sprite.scale.set(0.7, 0.35, 1);
+  sprite.renderOrder = 998;
+  return sprite;
+}
+function updateOverlays3D() {
+  if (!THREE_OK || !OVERLAY_GROUP) return;
+  while (OVERLAY_GROUP.children.length) OVERLAY_GROUP.remove(OVERLAY_GROUP.children[0]);
   var sel = S.selected ? unitById(S.selected) : null;
-  if (sel && sel.alive && sel.side === "squad" && sel.actions > 0 && S.phase === "player" && !S.over) {
-    bfsFrom(sel).reach.forEach(function (r) {
-      ctx.fillStyle = "rgba(90,163,208,0.30)";
-      ctx.fillRect(r.x * CELL + 1, r.y * CELL + 1, CELL - 2, CELL - 2);
-      ctx.strokeStyle = "rgba(140,200,240,0.7)";
-      ctx.strokeRect(r.x * CELL + 1.5, r.y * CELL + 1.5, CELL - 3, CELL - 3);
-    });
-    foesAlive().forEach(function (f) {
-      if (!canShoot(sel, f)) return;
-      ctx.fillStyle = "rgba(255,60,40,0.28)";
-      ctx.fillRect(f.x * CELL + 1, f.y * CELL + 1, CELL - 2, CELL - 2);
-      ctx.strokeStyle = "#ff5a4a";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(f.x * CELL + 2, f.y * CELL + 2, CELL - 4, CELL - 4);
-      ctx.font = "bold 13px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#000";
-      ctx.fillText(hitChance(sel, f) + "%", f.x * CELL + CELL / 2 + 1, f.y * CELL + 15);
-      ctx.fillStyle = "#ff8a7a";
-      ctx.fillText(hitChance(sel, f) + "%", f.x * CELL + CELL / 2, f.y * CELL + 14);
-    });
+  if (!sel || !sel.alive || sel.side !== "squad" || sel.actions < 1 || S.phase !== "player" || S.over) {
+    if (SEL_RING) SEL_RING.visible = false;
+    return;
   }
-  /* units (display positions lerp toward grid positions) */
+  if (SEL_RING) {
+    SEL_RING.visible = true;
+    SEL_RING.position.set(sel.dx + 0.5, 0.02, sel.dy + 0.5);
+  }
+  bfsFrom(sel).reach.forEach(function (r) {
+    var m = new THREE.Mesh(GEO_TILE, MAT_MOVE);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(r.x + 0.5, 0.015, r.y + 0.5);
+    OVERLAY_GROUP.add(m);
+  });
+  foesAlive().forEach(function (f) {
+    if (!canShoot(sel, f)) return;
+    var m = new THREE.Mesh(GEO_TILE, MAT_TARGET);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(f.x + 0.5, 0.015, f.y + 0.5);
+    OVERLAY_GROUP.add(m);
+    var pct = textSprite(hitChance(sel, f) + "%", "#ff8a7a");
+    pct.position.set(f.x + 0.5, 1.45, f.y + 0.5);
+    OVERLAY_GROUP.add(pct);
+  });
+}
+function fireTracer(att, def) {
+  if (!THREE_OK) return;
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute([
+    att.x + 0.5, 0.55, att.y + 0.5,
+    def.x + 0.5, 0.45, def.y + 0.5
+  ], 3));
+  var line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xffdc78, transparent: true }));
+  SCENE.add(line);
+  TRACERS.push({ line: line, age: 0 });
+  var flash = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0xffc850, transparent: true }));
+  flash.position.set(att.x + 0.5, 0.55, att.y + 0.5);
+  SCENE.add(flash);
+  TRACERS.push({ line: flash, age: 0, flash: true });
+}
+function damageFloat(def, text, good) {
+  if (!THREE_OK) return;
+  var s = textSprite(text, good ? "#ff7a6a" : "#d8d8d8");
+  s.position.set(def.x + 0.5, 0.95, def.y + 0.5);
+  SCENE.add(s);
+  FLOATS.push({ sprite: s, age: 0 });
+}
+function startDeath(u) {
+  if (!THREE_OK || !u._g) return;
+  u._g.userData.ring.visible = false;
+  u._label.sprite.visible = false;
+  DYING.push({ g: u._g, age: 0 });
+}
+function init3D() {
+  CV = el("board");
+  RENDERER = new THREE.WebGLRenderer({ canvas: CV, antialias: true });
+  RENDERER.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  RENDERER.shadowMap.enabled = true;
+  RENDERER.shadowMap.type = THREE.PCFSoftShadowMap;
+  RENDERER.outputEncoding = THREE.sRGBEncoding;
+  SCENE = new THREE.Scene();
+  SCENE.background = new THREE.Color(0x191423);
+  SCENE.fog = new THREE.Fog(0x191423, 20, 38);
+  CAMERA = new THREE.PerspectiveCamera(50, 4 / 3, 0.1, 100);
+  ORB.target = new THREE.Vector3(6, 0, 4.5);
+  RAY = new THREE.Raycaster();
+  var hemi = new THREE.HemisphereLight(0xcfd8ff, 0x3a2f1e, 0.55);
+  SCENE.add(hemi);
+  var sun = new THREE.DirectionalLight(0xffd9a0, 1.15);
+  sun.position.set(14, 18, 10);
+  sun.target.position.set(6, 0, 4.5);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -9; sun.shadow.camera.right = 9;
+  sun.shadow.camera.top = 9; sun.shadow.camera.bottom = -9;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 40;
+  SCENE.add(sun);
+  SCENE.add(sun.target);
+  /* ground */
+  GROUND = new THREE.Mesh(new THREE.PlaneGeometry(W, H),
+    new THREE.MeshStandardMaterial({ map: makeGroundTexture(), roughness: 0.95, metalness: 0 }));
+  GROUND.rotation.x = -Math.PI / 2;
+  GROUND.position.set(W / 2, 0, H / 2);
+  GROUND.receiveShadow = true;
+  SCENE.add(GROUND);
+  /* pond shimmer planes */
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+    if (terr(x, y) !== "~") continue;
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ color: 0x7fb8cc, transparent: true, opacity: 0.22 }));
+    p.rotation.x = -Math.PI / 2;
+    p.position.set(x + 0.5, 0.04, y + 0.5);
+    SCENE.add(p);
+    PONDS.push(p);
+  }
+  /* props */
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+    var t = terr(x, y), prop = null;
+    if (t === "T") prop = makeTrailer();
+    else if (t === "t") prop = makeTree();
+    else if (t === "F") prop = makeFence();
+    else if (t === "R") prop = makeRock();
+    if (prop) { prop.position.set(x + 0.5, 0, y + 0.5); SCENE.add(prop); }
+  }
+  /* grass tufts on open ground */
+  var tuftGeo = new THREE.ConeGeometry(0.07, 0.22, 6);
+  var tuftMat = mat(0x2f4423, 1);
+  for (var i = 0; i < 26; i++) {
+    var tx = Math.floor(Math.random() * W), ty = Math.floor(Math.random() * H);
+    if (terr(tx, ty) !== "." || unitAt(tx, ty)) continue;
+    var tuft = new THREE.Mesh(tuftGeo, tuftMat);
+    tuft.position.set(tx + 0.2 + Math.random() * 0.6, 0.11, ty + 0.2 + Math.random() * 0.6);
+    SCENE.add(tuft);
+  }
+  /* overlays + selection ring */
+  GEO_TILE = new THREE.PlaneGeometry(0.96, 0.96);
+  MAT_MOVE = new THREE.MeshBasicMaterial({ color: 0x5aa3d0, transparent: true, opacity: 0.32, side: THREE.DoubleSide });
+  MAT_TARGET = new THREE.MeshBasicMaterial({ color: 0xff3c28, transparent: true, opacity: 0.3, side: THREE.DoubleSide });
+  OVERLAY_GROUP = new THREE.Group();
+  SCENE.add(OVERLAY_GROUP);
+  SEL_RING = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.47, 32),
+    new THREE.MeshBasicMaterial({ color: 0xe08a2c, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+  SEL_RING.rotation.x = -Math.PI / 2;
+  SEL_RING.visible = false;
+  SCENE.add(SEL_RING);
+  buildUnits();
+  /* input: drag orbits, tap picks a tile, wheel zooms */
+  var downX = 0, downY = 0, downT = 0, dragging = false, moved = false;
+  CV.addEventListener("pointerdown", function (e) {
+    downX = e.clientX; downY = e.clientY; downT = Date.now(); dragging = true; moved = false;
+    CV.setPointerCapture(e.pointerId);
+  });
+  CV.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - downX, dy = e.clientY - downY;
+    if (Math.abs(e.clientX - downX) > 8 || Math.abs(e.clientY - downY) > 8) moved = true;
+    ORB.az -= dx * 0.006;
+    ORB.pol = clamp(ORB.pol - dy * 0.004, 0.55, 1.25);
+    downX = e.clientX; downY = e.clientY;
+  });
+  CV.addEventListener("pointerup", function (e) {
+    dragging = false;
+    if (moved || Date.now() - downT > 400) return;
+    var r = CV.getBoundingClientRect();
+    var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    var ny = -((e.clientY - r.top) / r.height) * 2 + 1;
+    RAY.setFromCamera({ x: nx, y: ny }, CAMERA);
+    var hits = RAY.intersectObject(GROUND);
+    if (!hits.length) return;
+    var pt = hits[0].point;
+    tileClick(Math.floor(pt.x), Math.floor(pt.z));
+  });
+  CV.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    ORB.dist = clamp(ORB.dist * Math.exp(e.deltaY * 0.001), 8, 19);
+  }, { passive: false });
+  window.addEventListener("resize", resize3D);
+  resize3D();
+  requestAnimationFrame(tick);
+}
+function resize3D() {
+  if (!THREE_OK || !RENDERER || !CV) return;
+  var w = CV.clientWidth || 560;
+  var h = Math.round(w * 0.75);
+  RENDERER.setSize(w, h, false);
+  CAMERA.aspect = w / h;
+  CAMERA.updateProjectionMatrix();
+}
+var LAST_T = 0;
+function tick(t) {
+  requestAnimationFrame(tick);
+  if (!THREE_OK || !RENDERER) return;
+  var dt = clamp((t - LAST_T) / 1000, 0, 0.05);
+  LAST_T = t;
+  /* slide units toward their grid tiles */
   S.units.forEach(function (u) {
-    if (!u.alive) return;
-    u.dx += (u.x - u.dx) * 0.28;
-    u.dy += (u.y - u.dy) * 0.28;
+    if (!u._g) return;
+    u.dx += (u.x - u.dx) * 0.22;
+    u.dy += (u.y - u.dy) * 0.22;
     if (Math.abs(u.x - u.dx) < 0.01) u.dx = u.x;
     if (Math.abs(u.y - u.dy) < 0.01) u.dy = u.y;
-    var px = (u.dx + 0.5) * CELL, py = (u.dy + 0.5) * CELL;
-    ctx.fillStyle = "rgba(0,0,0,0.45)";
-    ctx.beginPath(); ctx.ellipse(px, py + 22, 20, 7, 0, 0, 7); ctx.fill();
-    ctx.save();
-    ctx.beginPath(); ctx.arc(px, py, 22, 0, 7); ctx.clip();
-    if (PORTRAITS[u.id]) {
-      ctx.drawImage(PORTRAITS[u.id], px - 22, py - 22, 44, 44);
-    } else {
-      ctx.fillStyle = u.side === "squad" ? "#7d5a1e" : "#5a1d16";
-      ctx.fillRect(px - 22, py - 22, 44, 44);
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 12px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(u.id === "you" ? "YOU" : u.snitch ? "SN" : "P", px, py + 4);
-    }
-    ctx.restore();
-    ctx.strokeStyle = u.side === "squad" ? "#e08a2c" : "#ff3b2f";
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(px, py, 22, 0, 7); ctx.stroke();
-    if (sel && u === sel) {
-      ctx.strokeStyle = "rgba(224,138,44," + (0.55 + 0.45 * Math.sin(t / 200)) + ")";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(px, py, 27, 0, 7); ctx.stroke();
-    }
-    if (u.snitch) {
-      ctx.fillStyle = "#ff3b2f";
-      ctx.font = "bold 15px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("!", px, py - 26);
-    }
-    if (u.overwatch) {
-      ctx.fillStyle = "#e08a2c";
-      ctx.fillRect(px + 10, py - 30, 20, 12);
-      ctx.fillStyle = "#000";
-      ctx.font = "bold 8px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("OW", px + 20, py - 21);
-    }
-    ctx.fillStyle = "#000";
-    ctx.fillRect(px - 18, py + 26, 36, 5);
-    ctx.fillStyle = u.hp <= u.maxHp / 3 ? "#e0533a" : "#7dc24a";
-    ctx.fillRect(px - 18, py + 26, 36 * (u.hp / u.maxHp), 5);
-    ctx.fillStyle = "rgba(236,228,210,0.9)";
-    ctx.font = "9px 'Courier New', monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(u.name, px, py + 42);
+    u._g.position.set(u.dx + 0.5, 0, u.dy + 0.5);
   });
-  /* effects: tracers, muzzle flashes, damage numbers, deaths */
-  var now = performance.now();
-  FX = FX.filter(function (f) { return now - f.t0 < 750; });
-  FX.forEach(function (f) {
-    var a = 1 - (now - f.t0) / 750;
-    if (f.kind === "shot") {
-      var ax = (f.ax + 0.5) * CELL, ay = (f.ay + 0.5) * CELL;
-      var bx = (f.bx + 0.5) * CELL, by = (f.by + 0.5) * CELL;
-      ctx.strokeStyle = "rgba(255,220,120," + a + ")";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
-      ctx.fillStyle = "rgba(255,200,80," + a + ")";
-      ctx.beginPath(); ctx.arc(ax, ay, 9 * a + 2, 0, 7); ctx.fill();
-    } else if (f.kind === "float") {
-      var rise = (now - f.t0) / 25;
-      ctx.font = "bold 16px 'Courier New', monospace";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(0,0,0," + a + ")";
-      ctx.fillText(f.text, (f.x + 0.5) * CELL + 1, (f.y + 0.5) * CELL - rise + 1);
-      ctx.fillStyle = f.good ? "rgba(255,120,100," + a + ")" : "rgba(210,210,210," + a + ")";
-      ctx.fillText(f.text, (f.x + 0.5) * CELL, (f.y + 0.5) * CELL - rise);
-    } else if (f.kind === "dead") {
-      var dxp = (f.x + 0.5) * CELL, dyp = (f.y + 0.5) * CELL;
-      ctx.strokeStyle = "rgba(200,200,200," + a + ")";
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(dxp - 12, dyp - 12); ctx.lineTo(dxp + 12, dyp + 12); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(dxp + 12, dyp - 12); ctx.lineTo(dxp - 12, dyp + 12); ctx.stroke();
-    }
+  /* pond shimmer */
+  PONDS.forEach(function (p, i) {
+    p.material.opacity = 0.18 + 0.08 * Math.sin(t / 600 + i * 1.7);
+    p.position.y = 0.04 + 0.005 * Math.sin(t / 500 + i);
   });
-  /* dusk vignette */
-  var vg = ctx.createRadialGradient(BW / 2, BH / 2, 180, BW / 2, BH / 2, 520);
-  vg.addColorStop(0, "rgba(0,0,0,0)");
-  vg.addColorStop(1, "rgba(5,4,3,0.32)");
-  ctx.fillStyle = vg;
-  ctx.fillRect(0, 0, BW, BH);
-  ctx.restore();
+  /* selection pulse */
+  if (SEL_RING && SEL_RING.visible) {
+    var s = 1 + 0.06 * Math.sin(t / 200);
+    SEL_RING.scale.set(s, s, 1);
+  }
+  /* tracers + muzzle flashes */
+  TRACERS = TRACERS.filter(function (tr) {
+    tr.age += dt;
+    if (tr.flash) tr.line.scale.setScalar(Math.max(0.01, 1 - tr.age / 0.12));
+    else tr.line.material.opacity = Math.max(0, 1 - tr.age / 0.18);
+    if (tr.age > 0.18) { SCENE.remove(tr.line); return false; }
+    return true;
+  });
+  /* floating damage numbers */
+  FLOATS = FLOATS.filter(function (f) {
+    f.age += dt;
+    f.sprite.position.y += dt * 1.4;
+    f.sprite.material.opacity = Math.max(0, 1 - f.age / 0.7);
+    if (f.age > 0.7) { SCENE.remove(f.sprite); return false; }
+    return true;
+  });
+  /* falling bodies */
+  DYING = DYING.filter(function (d) {
+    d.age += dt;
+    var k = Math.min(1, d.age / 0.35);
+    d.g.rotation.x = -Math.PI / 2 * k;
+    return k < 1;
+  });
+  /* camera: orbit + shake */
+  if (SHAKE > 0) SHAKE = Math.max(0, SHAKE - dt * 0.6);
+  var sp = Math.sin(ORB.pol), cp = Math.cos(ORB.pol);
+  CAMERA.position.set(
+    ORB.target.x + Math.sin(ORB.az) * sp * ORB.dist + (Math.random() - 0.5) * SHAKE,
+    ORB.target.y + cp * ORB.dist + (Math.random() - 0.5) * SHAKE,
+    ORB.target.z + Math.cos(ORB.az) * sp * ORB.dist + (Math.random() - 0.5) * SHAKE
+  );
+  CAMERA.lookAt(ORB.target);
+  RENDERER.render(SCENE, CAMERA);
 }
-function loop(t) {
-  draw(t);
-  requestAnimationFrame(loop);
-}
-function onBoardClick(e) {
-  if (!CV) return;
-  var r = CV.getBoundingClientRect();
-  var cx = Math.floor((e.clientX - r.left) / r.width * W);
-  var cy = Math.floor((e.clientY - r.top) / r.height * H);
-  tileClick(cx, cy);
-}
+
 /* ---------- DOM panels (cards, HUD, buttons) ---------- */
 function render() {
   var sel = S.selected ? unitById(S.selected) : null;
@@ -565,6 +803,10 @@ function render() {
   el("btn-ow").disabled = !(su && su.alive && su.side === "squad" && su.actions > 0 && S.phase === "player" && !S.over);
   el("btn-reload").disabled = !(su && su.alive && su.side === "squad" && su.actions > 0 && S.phase === "player" && !S.over && WEAPONS[su.weapon].mag !== 99 && su.mag < WEAPONS[su.weapon].mag && su.reserve > 0);
   el("btn-end").disabled = S.phase !== "player" || S.over;
+  if (THREE_OK) {
+    S.units.forEach(updateLabel);
+    updateOverlays3D();
+  }
 }
 /* ---------- player input ---------- */
 function selectUnit(id) {
@@ -760,6 +1002,7 @@ function endMission(won) {
 function startMission() {
   el("brief").classList.add("hidden");
   S = freshState();
+  if (THREE_OK) buildUnits();
   S.selected = "you";
   logLine("Turn 1 — your move. The pond is ahead. They know you are coming.", "");
   render();
@@ -767,19 +1010,23 @@ function startMission() {
 function restartMission() {
   el("endcard").classList.add("hidden");
   S = freshState();
+  if (THREE_OK) buildUnits();
   S.selected = "you";
   logLine("Turn 1 — your move. The pond is ahead. They know you are coming.", "");
   render();
 }
-CV = el("board");
-if (CV) {
-  CTX = CV.getContext("2d");
-  CV.addEventListener("click", onBoardClick);
-}
-loadPortraits();
 S = freshState();
+if (THREE_OK) {
+  try { init3D(); }
+  catch (err) {
+    THREE_OK = false;
+    el("gl-fail").classList.remove("hidden");
+  }
+} else {
+  el("gl-fail").classList.remove("hidden");
+}
 render();
-requestAnimationFrame(loop);
+if (typeof location !== "undefined" && location.search && location.search.indexOf("deploy") !== -1) startMission();
 </script>
 </body>
 </html>
