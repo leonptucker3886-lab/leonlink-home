@@ -1142,6 +1142,22 @@ function leaveHQ() {
   restart();
 }
 
+
+/* ---------- map variations: each mission rolls one of its layouts at random ---------- */
+var SNF_LAYOUTS = {"construction": {"name": "Construction Site", "map": ["FFFFFF..................", "........................", "......................P.", "...D.....C...S..S..S....", ".....C.....W............", "..........H....H........", "......H.D........H....D.", "....................W...", ".....W.P...D.S.....S....", ".........W...........H..", "......mmmmm.............", "......mmmmm.P.......S...", "......mmmmm...W.........", "....D.mmmmm......P...S..", "..W...........H.........", "==========C=============", "========================"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000022222220000", "000000000000022222220000", "000000000000122222220000", "000000000000122222220000", "000000000000022222220000", "000000000000022222220000", "000000000000000110000000", "000000000000000000000000", "000000000000000000003300", "000000000000000000123300", "000000000000000000003300", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 16, "y": 5}, {"x": 20, "y": 12}, {"x": 14, "y": 4}, {"x": 18, "y": 7}, {"x": 17, "y": 4}, {"x": 22, "y": 4}, {"x": 16, "y": 11}, {"x": 21, "y": 15}, {"x": 12, "y": 13}, {"x": 19, "y": 10}, {"x": 22, "y": 9}, {"x": 14, "y": 7}]}, "motel": {"name": "The Bluebonnet Motel", "map": ["........................", "........................", "==t===t===TTTTTTTTTTTTT=", "========================", "====C=======S==S==S=====", "======================T=", "=====B=====B==========T=", "========C=======D====ST=", "=============C========T=", "===D==============B===T=", "=========D==P===========", "==============D==C======", "======C================t", "===========C=======C====", "=======B=======B========", "====P===============t===", "========================"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000022222222222220", "000000000022222222222220", "000000000122222222222220", "000000000000000000002220", "000000000000000000002220", "000000000000000000002220", "000000000000000000002220", "000000000000000000002220", "000000000000000000000100", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 14, "y": 3}, {"x": 20, "y": 6}, {"x": 17, "y": 3}, {"x": 21, "y": 4}, {"x": 11, "y": 3}, {"x": 19, "y": 3}, {"x": 15, "y": 9}, {"x": 18, "y": 12}, {"x": 21, "y": 13}, {"x": 13, "y": 6}, {"x": 16, "y": 13}, {"x": 20, "y": 11}]}, "feedmill": {"name": "Ponderosa Feed Mill", "map": ["t......................t", ".t......................", "...........C....S...S...", "..D..RR...........H.....", ".....RR.................", "............B.......H...", "........D........S......", "...H...........S........", "............H...........", "......B..........B......", ".............C..D.....S.", "....C....RR.......H.....", ".........RR.............", "..............H.....D..t", "t......H................", "========================", "========================"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000000000111111000", "000000000000000122333000", "000000000000011122333330", "000000000000000122333300", "000000000000000122222300", "000000000000000111111300", "000000000000000000000220", "000000000000000000000220", "000000000000000000000220", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 19, "y": 4}, {"x": 22, "y": 9}, {"x": 17, "y": 4}, {"x": 16, "y": 5}, {"x": 21, "y": 4}, {"x": 19, "y": 6}, {"x": 15, "y": 9}, {"x": 19, "y": 12}, {"x": 13, "y": 12}, {"x": 22, "y": 13}, {"x": 14, "y": 6}, {"x": 11, "y": 9}]}, "truckstop": {"name": "Big Earl's Truck Stop", "map": ["........................", "=============B==========", "======================P=", "===TTT====TTT====TTT====", "=======B================", "====================P===", "====P=========TTT=======", "=======TTT===========C==", "========================", "=B=========P============", "===============SSSSSS===", "======C===============D=", "============C====D======", "=========D==============", "==C=====================", "====================B===", "========================"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000222222000", "000000000000001222222000", "000000000000000222222000", "000000000000000222222000", "000000000000000000100000", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 17, "y": 13}, {"x": 19, "y": 11}, {"x": 16, "y": 11}, {"x": 20, "y": 4}, {"x": 18, "y": 2}, {"x": 13, "y": 5}, {"x": 21, "y": 9}, {"x": 22, "y": 13}, {"x": 15, "y": 8}, {"x": 10, "y": 10}, {"x": 19, "y": 15}, {"x": 12, "y": 2}]}, "flea": {"name": "Saturday Flea Market", "map": ["t......................t", "............C...........", "......J...J...J...J.....", "......J...J...J...J..C..", "................H.......", "........H...............", "......J...J...J...JW....", "......J...J...J...J.....", "......................D.", "............H..W........", ".........W..............", "......J...J...J...J.....", "......J...J...J...J.S.S.", "........................", ".......W.....D..H.......", "....H...................", "t..........t............"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000100", "000000000000000000002220", "000000000000000000002220", "000000000000000000012220", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 21, "y": 13}, {"x": 20, "y": 14}, {"x": 22, "y": 13}, {"x": 16, "y": 8}, {"x": 20, "y": 4}, {"x": 13, "y": 5}, {"x": 17, "y": 11}, {"x": 22, "y": 6}, {"x": 15, "y": 13}, {"x": 19, "y": 1}, {"x": 12, "y": 11}, {"x": 22, "y": 10}]}};
+var SNF_VARIANTS = { 1: ["construction", "truckstop"], 2: ["construction", "feedmill"], 3: ["truckstop", "construction"], 4: ["feedmill", "motel"], 5: ["flea", "motel"], 6: ["feedmill", "construction"], 7: ["motel", "truckstop"], 8: ["flea", "truckstop"], 9: ["motel", "flea"] };
+var SNF_BOSSES = { daryl: 1, catfish: 1, boone: 1, duke: 1 };
+function pickLayout(M) {
+  if (M._place0 === undefined) M._place0 = M.place;
+  var opts = [null].concat(SNF_VARIANTS[MISSIONS.indexOf(M)] || []);
+  var k = opts[Math.floor(Math.random() * opts.length)];
+  var Lo = k && SNF_LAYOUTS[k];
+  if (!Lo) { M.place = M._place0; return { map: M.map, elev: M.elev, squad: M.squad, enemies: M.enemies, struct: false, name: null }; }
+  var foes = M.enemies.slice().sort(function (a, b) { return (SNF_BOSSES[b.kind] ? 1 : 0) - (SNF_BOSSES[a.kind] ? 1 : 0); });
+  var en = foes.map(function (f, i) { var s = Lo.spawns[i % Lo.spawns.length]; return { kind: f.kind, x: s.x, y: s.y, asleep: f.asleep }; });
+  M.place = Lo.name;
+  return { map: Lo.map, elev: Lo.elev, squad: SQ_L, enemies: en, struct: true, name: Lo.name };
+}
 var MISSION = MISSIONS[MI];
 var S = null;
 var THREE_OK = typeof THREE !== "undefined";
@@ -1168,11 +1184,13 @@ function freshState() {
     log: [], units: [], map: [], elev: [], cover: {},
     stats: { shots: 0, hits: 0, kills: 0, dmg: 0, down: 0 }
   };
-  st.map = MISSION.map.map(function (r) { return r.split(""); });
-  st.elev = MISSION.elev.map(function (r) { return r.split("").map(Number); });
+  var LAY = pickLayout(MISSION);
+  st.struct = LAY.struct; st.layoutName = LAY.name;
+  st.map = LAY.map.map(function (r) { return r.split(""); });
+  st.elev = LAY.elev.map(function (r) { return r.split("").map(Number); });
 
   SQUADDEFS.forEach(function (d, i) {
-    var p = MISSION.squad[i], w = WEAPONS[d.weapon];
+    var p = LAY.squad[i], w = WEAPONS[d.weapon];
     st.units.push({
       id: d.id, side: "squad", name: d.name, role: d.role, classId: d.id,
       weapon: d.weapon, portrait: "../img/sun-n-fun/" + d.id + ".jpg",
@@ -1185,7 +1203,7 @@ function freshState() {
     });
   });
 
-  MISSION.enemies.forEach(function (e, i) {
+  LAY.enemies.forEach(function (e, i) {
     var f = FOES[e.kind], w = WEAPONS[f.weapon];
     st.units.push({
       id: "f" + i, side: "enemy", kind: e.kind, name: f.name, short: f.short,
@@ -1333,6 +1351,7 @@ function reachable(u) {
       if (td.mv >= 99) continue;
       if (unitAt(nx, ny)) continue;
       var rise = Math.max(0, elevAt(nx, ny) - elevAt(cur.x, cur.y));
+      if (rise > 1) continue; /* one floor at a time: use the stairs */
       var cost = cur.c + td.mv + rise * 0.7;
       if (cost > u.move + 1e-9) continue;
       var nk = key(nx, ny);
@@ -2326,6 +2345,7 @@ function showEnd(won) {
 }
 function missionIntro() {
   addLog(MISSION.log1, "");
+  if (S && S.layoutName) addLog("Map: " + S.layoutName + ". Higher floors give +AIM. Climb one floor at a time by the stairs.", "");
   addLog(MISSION.log2, "dim");
   renderHUD();
   showBanner(MISSION.banner, MISSION.boss ? "Boss fight" : "Deploy", MISSION.sub, false);
@@ -3943,7 +3963,12 @@ function buildPlateaus() {
   var topMat = new THREE.MeshStandardMaterial({ map: TEX.grassTop, roughness: 1, metalness: 0, envMapIntensity: 0.22 });
   var sideMat = new THREE.MeshStandardMaterial({ map: TEX.dirtSide, roughness: 1, metalness: 0, envMapIntensity: 0.12 });
   var slopeMat = new THREE.MeshStandardMaterial({ map: TEX.slope, roughness: 1, metalness: 0, envMapIntensity: 0.16, side: THREE.DoubleSide });
+  if (S.struct) { /* built floors: plank decks on cinder-block walls */
+    topMat = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.85, metalness: 0 });
+    sideMat = new THREE.MeshStandardMaterial({ color: 0x8f8b84, roughness: 0.95, metalness: 0 });
+  }
   function addBank(x, y, e, dir) {
+    if (S.struct) return;
     var nx = x + dir[0], ny = y + dir[1];
     var ne = elevAt(nx, ny);
     if (ne >= e) return;
@@ -3993,6 +4018,7 @@ function buildPlateaus() {
     if (elevAt(x, y + 1) < e) edges.push([0, 0.5]);
     if (elevAt(x - 1, y) < e) edges.push([-0.5, 0]);
     if (elevAt(x + 1, y) < e) edges.push([0.5, 0]);
+    if (S.struct) edges = [];
     edges.forEach(function (ed) {
       for (var k = 0; k < 2; k++) {
         var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.04 + Math.random() * 0.05, 0), mat(0x4b4539, 1, 0));
