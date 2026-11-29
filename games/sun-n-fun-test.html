@@ -279,6 +279,18 @@ img{display:block}
 .stats b{display:block;font-family:var(--mono);font-size:20px;color:#f7edda}
 .stats span{display:block;font-family:var(--mono);font-size:6px;letter-spacing:.18em;text-transform:uppercase;color:#8d8370;margin-top:2px}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.hq-box{max-width:640px;max-height:92vh;overflow-y:auto;text-align:left}
+.hq-bank{font-family:var(--mono);font-size:13px;color:#ffd27a;text-align:center;margin:4px 0 12px}
+.hq-sub{font-family:var(--mono);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--amber);margin:10px 0 6px}
+.hq-crew{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hq-mate{background:rgba(20,27,35,.7);border:1px solid rgba(255,182,72,.15);padding:6px;text-align:center;font-size:11px;color:#d9cdb7}
+.hq-mate img{width:44px;height:44px;object-fit:cover;border-radius:50%;border:2px solid #c9a24a;display:block;margin:0 auto 4px}
+.hq-mate b{display:block;color:#f0e5d1}.hq-mate span{display:block;color:#ffd27a}.hq-mate i{display:block;font-size:9px;color:#8f8676}
+.hq-cat{font-size:12px;color:#f0e5d1;margin:8px 0 4px;font-weight:bold}
+.hq-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;margin-bottom:5px;background:rgba(20,27,35,.6);border:1px solid rgba(246,239,224,.1)}
+.hq-item b{display:block;color:#f0e5d1;font-size:12px}.hq-item span{display:block;font-size:11px;color:#a89e8c}
+.hq-item.own{opacity:.6}.hq-item em{font-family:var(--mono);font-size:10px;color:#9ad35c}
+.hq-buy{min-width:70px;min-height:30px;padding:4px 10px}.hq-buy[disabled]{opacity:.4;cursor:not-allowed}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:132px;min-height:38px;padding:8px 16px;
   font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;
   background:linear-gradient(180deg,#ffcf7c,#e29526);color:#1a1206;border:1px solid #ffe0a8;
@@ -466,6 +478,19 @@ img{display:block}
       </div>
     </div>
   </div>
+  <div class="overlay hidden" id="hqcard">
+    <div class="box hq-box">
+      <p class="k">Base of operations &middot; 32&times;24 pole barn</p>
+      <h2>Leon's Garage</h2>
+      <p class="lede">Bunny Man's cot is in the corner. The beer fridge hums. Spend your <b>Beer Bucks</b> on gear, then roll out.</p>
+      <div class="hq-bank">&#x1F4B5; <b id="hq-bucks">0</b> Beer Bucks</div>
+      <div class="hq-sub">The Crew</div>
+      <div class="hq-crew" id="hq-crew"></div>
+      <div class="hq-sub">The Shop</div>
+      <div class="hq-shop" id="hq-shop"></div>
+      <div class="row"><button class="btn" id="hq-go" onclick="leaveHQ()">Roll out</button><a class="btn ghost" href="/">LeonLink Home</a></div>
+    </div>
+  </div>
   <div class="hud-bottom">
       <div class="readout" id="readout"></div>
       <div class="deckhint"><span><b>DRAG</b> PAN</span><span><b>ARROWS</b> ORBIT</span><span><b>WHEEL</b> ZOOM</span><span><b>SPACE</b> DUCTED UP</span></div>
@@ -539,6 +564,8 @@ var TILES = {
   "F": { name: "chain fence",mv: 99,   cover: 1, los: 0, h: 8 },
   "B": { name: "barrel",     mv: 99,   cover: 1, los: 0, h: 6, boom: 1 },
   "R": { name: "boulder",    mv: 99,   cover: 2, los: 1, h: 9999 },
+  "P": { name: "propane tank", mv: 99, cover: 1, los: 0, h: 7, boom: 1 },
+  "K": { name: "kiddie pool", mv: 2,  cover: 0, los: 0, h: 0, aim: -10 },
   "t": { name: "tree",       mv: 99,   cover: 1, los: 1, h: 9999 }
 };
 
@@ -550,6 +577,8 @@ var WEAPONS = {
   smg:     { name: "SMG",      dmg: [2, 3], range: 7,  acc: 8,  mag: 7 },
   pipe:    { name: "PIPE RIFLE", dmg: [2, 3], range: 8, acc: -5, mag: 99 },
   nail:    { name: "NAILER",   dmg: [2, 3], range: 10, acc: 0,  mag: 99 },
+  bowie:   { name: "BOWIE",    dmg: [3, 5], range: 1,  acc: 30, mag: 99 },
+  daryl:   { name: "DOUBLE BARREL", dmg: [4, 7], range: 6, acc: 8, mag: 99, falloff: 10, opt: 3 },
   bat:     { name: "BAT",      dmg: [3, 4], range: 1,  acc: 25, mag: 99 }
 };
 
@@ -565,7 +594,9 @@ var SQUADDEFS = [
 var FOES = {
   grunt:    { name: "PONDEROSA RAIDER",   short: "RAIDER",   hp: 6,  aim: 62, move: 4.5, weapon: "pipe", armor: 0 },
   bruiser:  { name: "PONDEROSA BRUISER",  short: "BRUISER",  hp: 10, aim: 66, move: 5,   weapon: "bat",  armor: 1 },
-  marksman: { name: "PONDEROSA MARKSMAN", short: "MARKSMAN", hp: 7,  aim: 72, move: 4,   weapon: "nail", armor: 0 }
+  marksman: { name: "PONDEROSA MARKSMAN", short: "MARKSMAN", hp: 7,  aim: 72, move: 4,   weapon: "nail", armor: 0 },
+  tweaker:  { name: "PONDEROSA TWEAKER",  short: "TWEAKER",  hp: 5,  aim: 56, move: 7.5, weapon: "bowie", armor: 0 },
+  daryl:    { name: "BIG DARYL",          short: "BIG DARYL", hp: 22, aim: 70, move: 4,  weapon: "daryl", armor: 2 }
 };
 
 var ABILITIES = {
@@ -672,7 +703,153 @@ var MISSION_COLD = {
 };
 
 MISSIONS[1] = MISSION_COLD;
-if (MI < 0 || MI > 1) MI = 0;
+var MISSION_BUNNY = {
+  id: "bunny-hunt", num: "03", name: "Silly Rabbit",
+  place: "Ponderosa &middot; Big Daryl's junkyard",
+  objective: "kill",
+  map: [
+    "CC..t....RR.....T...CCtt",
+    "C....P.......B..T....Ctt",
+    "..F.FFF...KK....T..P...t",
+    "..F...F...KK.......DD...",
+    "..F.P.F........S......C.",
+    "......F..C..S.....H.....",
+    ".S..,,,,......P.....F.F.",
+    "....,,,,..B...S.....F.F.",
+    "..H.,,,,......t...P.FFF.",
+    "........D....K......,,..",
+    ".C.....S.....K...C..,,..",
+    "....P......H........,,..",
+    "..S......C.....R..B.....",
+    ".......t....P.....H.....",
+    "..H.......S......mmm..t.",
+    "=====C==================",
+    "========================"
+  ],
+  elev: (function(){var r=[];for(var i=0;i<17;i++)r.push(i>=4&&i<=7?(i===4||i===7?"000000000000000001110000":"000000000000000012210000"):"000000000000000000000000");return r;})(),
+  squad: [
+    { x: 2, y: 9 }, { x: 1, y: 11 }, { x: 3, y: 11 },
+    { x: 1, y: 13 }, { x: 4, y: 13 }, { x: 3, y: 14 }
+  ],
+  enemies: [
+    { kind: "daryl",    x: 18, y: 5 },
+    { kind: "marksman", x: 17, y: 6 },
+    { kind: "tweaker",  x: 12, y: 3 },
+    { kind: "tweaker",  x: 13, y: 11 },
+    { kind: "tweaker",  x: 15, y: 13 },
+    { kind: "grunt",    x: 11, y: 6 },
+    { kind: "grunt",    x: 20, y: 10 },
+    { kind: "bruiser",  x: 21, y: 3 },
+    { kind: "marksman", x: 22, y: 12 }
+  ]
+};
+MISSIONS[2] = MISSION_BUNNY;
+if (MI < 0 || MI > 2) MI = 0;
+
+/* ---------- LEON'S GARAGE: HQ, Beer Bucks, upgrades, ranks ---------- */
+var HQ_KEY = "snf_hq_v1";
+var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0 };
+try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; } } catch (e) {}
+function hqSave() { try { localStorage.setItem(HQ_KEY, JSON.stringify(HQ)); } catch (e) {} }
+var SHOP = [
+  { id: "scopes",   cat: "Workbench", name: "Duct Tape Scopes",  cost: 60,  desc: "+8 AIM for the whole crew. Held on with hope." },
+  { id: "hollow",   cat: "Workbench", name: "Earl's Hand Loads", cost: 90,  desc: "+1 damage on every gun. Earl won't say what's in 'em." },
+  { id: "zipmags",  cat: "Workbench", name: "Zip-Tied Mags",     cost: 50,  desc: "+2 rounds in every magazine." },
+  { id: "choke",    cat: "Workbench", name: "Hacksaw Choke Job", cost: 45,  desc: "Shotguns: +1 range, less falloff." },
+  { id: "deerglass",cat: "Workbench", name: "Deer Stand Glass",  cost: 45,  desc: "Courtney's DMR: +3 range, +5 AIM." },
+  { id: "vests",    cat: "Closet",    name: "Carhartt Vests",    cost: 70,  desc: "+2 max HP for everybody." },
+  { id: "plates",   cat: "Closet",    name: "Tailgate Plates",   cost: 120, desc: "+1 armor for everybody. Ford tough." },
+  { id: "boots",    cat: "Closet",    name: "Steel-Toe Boots",   cost: 60,  desc: "+1 move for everybody." },
+  { id: "m80s",     cat: "Fridge",    name: "Extra M-80s",       cost: 40,  desc: "Marcus carries 2 BOOM MFs instead of 1." },
+  { id: "busch",    cat: "Fridge",    name: "Cooler of Busch",   cost: 55,  desc: "April's PATCH UP heals 8 instead of 5 and recharges faster." },
+  { id: "monster",  cat: "Fridge",    name: "Monster Energy Pallet", cost: 80, desc: "Leon's HOLLER gives +25 AIM instead of +15." }
+];
+var RANKS = [
+  { name: "Rookie",      k: 0,  aim: 0,  hp: 0 },
+  { name: "Porch Sitter",k: 2,  aim: 3,  hp: 1 },
+  { name: "Yard Boss",   k: 5,  aim: 6,  hp: 2 },
+  { name: "Lot Legend",  k: 9,  aim: 10, hp: 3 },
+  { name: "Trailer King",k: 14, aim: 14, hp: 5 }
+];
+function hasUp(id) { return !!HQ.owned[id]; }
+function rankOf(id) { var k = HQ.kills[id] || 0, r = RANKS[0]; RANKS.forEach(function (x) { if (k >= x.k) r = x; }); return r; }
+function wpnOf(u) {
+  var b = WEAPONS[u.weapon];
+  if (u.side !== "squad") return b;
+  var w = { name: b.name, dmg: [b.dmg[0], b.dmg[1]], range: b.range, acc: b.acc || 0, mag: b.mag, falloff: b.falloff, opt: b.opt };
+  if (hasUp("hollow") && b.range > 1) { w.dmg[0]++; w.dmg[1]++; }
+  if (hasUp("zipmags") && b.mag < 50) w.mag += 2;
+  if (hasUp("choke") && u.weapon === "shotgun") { w.range += 1; w.falloff = Math.max(6, (w.falloff || 0) - 5); }
+  if (hasUp("deerglass") && u.weapon === "dmr") { w.range += 3; w.acc += 5; }
+  return w;
+}
+function applyHQ(st) {
+  st.units.forEach(function (u) {
+    if (u.side !== "squad") return;
+    var r = rankOf(u.id);
+    u.rank = r.name;
+    u.aim += r.aim + (hasUp("scopes") ? 8 : 0);
+    u.maxHp += r.hp + (hasUp("vests") ? 2 : 0); u.hp = u.maxHp;
+    if (hasUp("plates")) u.armor += 1;
+    if (hasUp("boots")) u.move += 1;
+    if (hasUp("m80s") && u.ability === "frag") u.frag = 2;
+    u.mag = wpnOf(u).mag;
+  });
+}
+function missionPay(won, rank) {
+  if (!won) return 15;
+  var base = [60, 100, 140][MI] || 100;
+  return base + S.stats.kills * 5 + ({ S: 50, A: 30, B: 15, C: 0 }[rank] || 0);
+}
+function bankMission(won, rank) {
+  var pay = missionPay(won, rank);
+  HQ.bucks += pay;
+  if (won) HQ.ops++;
+  S.units.forEach(function (u) { if (u.side === "squad" && u.kills) HQ.kills[u.id] = (HQ.kills[u.id] || 0) + u.kills; });
+  hqSave();
+  return pay;
+}
+function buyUp(id) {
+  var it = SHOP.filter(function (x) { return x.id === id; })[0];
+  if (!it || hasUp(id) || HQ.bucks < it.cost) return;
+  HQ.bucks -= it.cost; HQ.owned[id] = 1; hqSave();
+  if (typeof sfx === "function") { try { sfx("reload"); } catch (e) {} }
+  renderHQ();
+}
+function renderHQ() {
+  el("hq-bucks").textContent = HQ.bucks;
+  var cats = {}, h = "";
+  SHOP.forEach(function (it) { (cats[it.cat] = cats[it.cat] || []).push(it); });
+  var icons = { Workbench: "\uD83D\uDD27", Closet: "\uD83E\uDDBA", Fridge: "\uD83C\uDF7A" };
+  Object.keys(cats).forEach(function (c) {
+    h += '<div class="hq-cat">' + icons[c] + ' ' + c + '</div>';
+    cats[c].forEach(function (it) {
+      var own = hasUp(it.id), can = HQ.bucks >= it.cost;
+      h += '<div class="hq-item' + (own ? ' own' : '') + '"><div><b>' + it.name + '</b><span>' + it.desc + '</span></div>' +
+        (own ? '<em>OWNED</em>' : '<button class="btn hq-buy"' + (can ? '' : ' disabled') + ' onclick="buyUp(\'' + it.id + '\')">$' + it.cost + '</button>') + '</div>';
+    });
+  });
+  el("hq-shop").innerHTML = h;
+  el("hq-crew").innerHTML = SQUADDEFS.map(function (d) {
+    var r = rankOf(d.id), k = HQ.kills[d.id] || 0, nx = RANKS.filter(function (x) { return x.k > k; })[0];
+    return '<div class="hq-mate"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt=""><b>' + d.name + '</b><span>' + r.name + '</span><i>' + k + ' kills' + (nx ? ' &middot; ' + (nx.k - k) + ' to ' + nx.name : ' &middot; maxed') + '</i></div>';
+  }).join("");
+  var nm = MISSIONS[HQ_NEXT] || MISSIONS[2];
+  el("hq-go").textContent = "Roll out: " + nm.name + " \u25B6";
+}
+var HQ_NEXT = 2;
+function openHQ(next) {
+  HQ_NEXT = next == null ? 2 : next;
+  el("endcard").classList.add("hidden");
+  renderHQ();
+  el("hqcard").classList.remove("hidden");
+}
+function leaveHQ() {
+  el("hqcard").classList.add("hidden");
+  el("btn-again").dataset.next = String(HQ_NEXT);
+  restart();
+}
+
 var MISSION = MISSIONS[MI];
 var S = null;
 var THREE_OK = typeof THREE !== "undefined";
@@ -731,6 +908,7 @@ function freshState() {
     var ch = st.map[y][x], td = TILES[ch];
     if (td && td.h && td.h < 9999) st.cover[key(x, y)] = td.h;
   }
+  applyHQ(st);
   return st;
 }
 
@@ -800,7 +978,7 @@ function adjacentCoverLevel(x, y) {
 
 function shotInfoPos(ax, ay, att, def, opts) {
   opts = opts || {};
-  var w = WEAPONS[att.weapon];
+  var w = wpnOf(att);
   var dx = Math.abs(def.x - ax), dy = Math.abs(def.y - ay);
   var d = Math.max(dx, dy);
   if (d > w.range && !opts.melee) return null;
@@ -970,7 +1148,7 @@ function renderHUD() {
   el("btn-fire").disabled = !(canAct && S.target && canShoot(u, targetUnit()));
   el("btn-ow").disabled = !canAct;
   el("btn-hunker").disabled = !canAct;
-  var w = u ? WEAPONS[u.weapon] : null;
+  var w = u ? wpnOf(u) : null;
   el("btn-reload").disabled = !(canAct && w && u.mag < w.mag);
   el("btn-end").disabled = S.phase !== "player" || S.over;
 
@@ -1051,14 +1229,14 @@ function renderReadout() {
   if (!t || !t.alive) {
     var hint = u.ap > 0 ? "TAP A HOSTILE TO AIM" : "NO ACTIONS LEFT";
     box.innerHTML = '<div class="pct none"><b>AIM</b><span>ready</span></div>' +
-      '<div class="ro-main"><div class="ro-top"><b>' + u.name + ' &middot; ' + WEAPONS[u.weapon].name + '</b><em>' + u.ap + ' AP</em></div>' +
+      '<div class="ro-main"><div class="ro-top"><b>' + u.name + ' &middot; ' + wpnOf(u).name + '</b><em>' + u.ap + ' AP</em></div>' +
       '<div class="chips"><span class="chip">' + hint + '</span><span class="chip">SNEAK AROUND BACK</span></div></div>';
     return;
   }
   var info = shotInfo(u, t);
   if (!info) {
     var noLine = !los(u, t);
-    var far = tileDist(u, t) > WEAPONS[u.weapon].range;
+    var far = tileDist(u, t) > wpnOf(u).range;
     var why = far ? "OUT OF RANGE" : noLine ? "NO LINE OF SIGHT" : "NO SHOT";
     box.innerHTML = '<div class="pct none"><b>' + (far ? "RANGE" : "BLOCKED") + '</b><span>no shot</span></div>' +
       '<div class="ro-main"><div class="ro-top"><b>' + t.short + ' &middot; ' + t.hp + "/" + t.maxHp + ' HP</b><em>' + tileDist(u, t) + ' TILES</em></div>' +
@@ -1351,7 +1529,7 @@ function useRally() {
   u.cd = ABILITIES.rally.cd;
   u.ap = 0;
   squadAlive().forEach(function (s) {
-    s.aimBuff = 15;
+    s.aimBuff = hasUp("monster") ? 25 : 15;
     s.buffTurns = 2;
   });
   addLog("RALLY — every soldier gets +15 AIM for two turns.", "me");
@@ -1385,9 +1563,9 @@ async function doPatchTile(x, y) {
   if (Math.max(Math.abs(t.x - u.x), Math.abs(t.y - u.y)) > 4) { addLog("Too far to patch.", "dim"); return; }
   if (t.hp >= t.maxHp) { addLog(t.name + " is already fit.", "dim"); return; }
   S.mode = null;
-  u.cd = ABILITIES.patch.cd;
+  u.cd = hasUp("busch") ? 2 : ABILITIES.patch.cd;
   u.ap = 0;
-  var heal = Math.min(5, t.maxHp - t.hp);
+  var heal = Math.min(hasUp("busch") ? 8 : 5, t.maxHp - t.hp);
   t.hp += heal;
   addLog(u.name + " patches up " + t.name + " for " + heal + " HP.", "good");
   pulseUnit(t, 0x9ad35c);
@@ -1410,7 +1588,7 @@ async function throwFrag(x, y) {
   S.mode = null;
   S.busy = true;
   u.frag--;
-  u.cd = ABILITIES.frag.cd;
+  u.cd = u.frag > 0 ? 1 : ABILITIES.frag.cd;
   u.ap = 0;
   addLog(u.name + " throws a frag.", "me");
   fragVisual(u, x, y);
@@ -1547,7 +1725,7 @@ function doReload() {
   if (!S || S.phase !== "player" || S.busy || S.moving) return;
   var u = selUnit();
   if (!u || u.ap < 1) return;
-  var w = WEAPONS[u.weapon];
+  var w = wpnOf(u);
   if (u.mag >= w.mag) return;
   u.mag = w.mag;
   u.ap = Math.max(0, u.ap - 1);
@@ -1795,9 +1973,11 @@ function showEnd(won) {
   S.target = null;
   var acc = S.stats.shots ? Math.round((S.stats.hits / S.stats.shots) * 100) : 0;
   el("end-kicker").textContent = won ? "It's beer 30" : "Ahh fuck";
-  var NIGHT = !!MISSION.night;
-  el("end-title").textContent = NIGHT ? (won ? "Clubhouse cleaned out" : "Caught in the act") : (won ? "The pond is yours" : "The pond keeps them");
-  el("end-body").innerHTML = NIGHT ? (won
+  var NIGHT = !!MISSION.night, M3 = MI === 2;
+  el("end-title").textContent = M3 ? (won ? "Big Daryl is down" : "Run off the junkyard") : NIGHT ? (won ? "Clubhouse cleaned out" : "Caught in the act") : (won ? "The pond is yours" : "The pond keeps them");
+  el("end-body").innerHTML = M3 ? (won
+    ? "Big Daryl hits the dirt in a cloud of junkyard dust. Before he passes out he coughs it up: <b>\"Y'all got it all wrong... the silly rabbit ain't here. It's at the chop shop... down by the river.\"</b> The crew loots the junkyard and heads back to the garage."
+    : "Big Daryl and his tweakers ran you off. <b>Shoot the propane tanks near Daryl and keep Clyde between him and the crew.</b>") : NIGHT ? (won
     ? "Both guards are out cold. The crew hauls every last case of beer out of the Ponderosa clubhouse and tapes a note to the fridge:<br><br><i style=\"display:block;padding:10px 14px;background:#f4ecd0;color:#2a2116;border-radius:4px;font-family:'Comic Sans MS','Marker Felt',cursive\">Dear Pond-r-o-sa,<br>We are here to chew gum and get ya all.<br>And we all out of gum!</i>"
     : "Ponderosa woke up and ran you off. <b>Sneak up close and hit them before they wake.</b>") : won
     ? "The Ponderosa crew is off the water. <b>" + (S.stats.down === 0 ? "Nobody went down." : S.stats.down + " of yours went down getting it.") + "</b> The trailer line is next — they will come back for the water."
@@ -1815,11 +1995,15 @@ function showEnd(won) {
     else if (S.stats.down <= 1 && acc >= 50) rank = "A";
     else rank = "B";
   }
-  el("end-next").innerHTML = NIGHT ? ("Rating <b>" + rank + "</b> &middot; " + (won ? "Next: Cold Water. Ponderosa wants payback at the pond." : "Try again, quieter this time.")) : won
+  var pay = bankMission(won, rank);
+  var payTxt = " &middot; <b>+$" + pay + "</b> Beer Bucks";
+  el("end-next").innerHTML = M3 ? ("Rating <b>" + rank + "</b>" + payTxt + (won ? " &middot; Next: the chop shop. Coming soon." : "")) : NIGHT ? ("Rating <b>" + rank + "</b> &middot; " + (won ? "Next: Cold Water. Ponderosa wants payback at the pond." : "Try again, quieter this time.")) : won
     ? "Rating <b>" + rank + "</b> &middot; Next operation: hold the trailer line."
     : "Rating <b>" + rank + "</b> &middot; Try bounding cover to cover and let Clyde soak the first shots.";
-  el("btn-again").textContent = (NIGHT && won) ? "Next: Cold Water \u25B6" : won ? "Redeploy" : "Fight it again";
-  el("btn-again").dataset.next = (NIGHT && won) ? "1" : (!NIGHT && won) ? "0" : "";
+  if (!M3 && !NIGHT && won) el("end-next").innerHTML = "Rating <b>" + rank + "</b>" + payTxt + " &middot; Back to Leon's garage to gear up.";
+  else if (!M3) el("end-next").innerHTML += payTxt;
+  el("btn-again").textContent = (M3 && won) ? "Back to the Garage \u25B6" : (!NIGHT && won) ? "Back to the Garage \u25B6" : (NIGHT && won) ? "Next: Cold Water \u25B6" : won ? "Redeploy" : "Fight it again";
+  el("btn-again").dataset.next = (NIGHT && won) ? "1" : won ? "hq" : "";
   el("endcard").classList.remove("hidden");
 }
 
@@ -1839,7 +2023,10 @@ function deploy() {
   S.selected = "leon";
   S.target = null;
   S.mode = null;
-  if (MISSION.night) {
+  if (MI === 2) {
+    addLog("Turn 1 \u2014 Big Daryl's junkyard. He knows something about the silly rabbit.", "");
+    addLog("Tweakers run fast and cut deep. Propane tanks blow big.", "dim");
+  } else if (MISSION.night) {
     addLog("Turn 1 \u2014 3 AM at the Ponderosa clubhouse. Two guards asleep.", "");
     addLog("Get close and take them out before they wake. Then the beer is ours.", "dim");
   } else {
@@ -1847,12 +2034,13 @@ function deploy() {
     addLog("Cover blocks sight. Sneak around it or blow it up.", "dim");
   }
   renderHUD();
-  showBanner(MISSION.night ? "Operation Beer Run" : "Operation Cold Water", "Deploy", MISSION.night ? "Six of yours \u00b7 two sleeping guards" : "Six operators \u00b7 eight hostiles", false);
+  showBanner((MI === 2 ? "Operation Silly Rabbit" : MISSION.night ? "Operation Beer Run" : "Operation Cold Water"), "Deploy", (MI === 2 ? "Big Daryl \u00b7 tweakers \u00b7 propane everywhere" : MISSION.night ? "Six of yours \u00b7 two sleeping guards" : "Six operators \u00b7 eight hostiles"), false);
   if (THREE_OK) recenterView();
 }
 function restart() {
   var nx = el("btn-again").dataset.next;
-  if (nx === "1" || nx === "0") { MI = parseInt(nx, 10); MISSION = MISSIONS[MI]; el("btn-again").dataset.next = ""; try { sessionStorage.setItem("snf_mission", String(MI)); } catch (e) {} }
+  if (nx === "hq") { el("btn-again").dataset.next = ""; openHQ(2); return; }
+  if (nx === "1" || nx === "0" || nx === "2") { MI = parseInt(nx, 10); MISSION = MISSIONS[MI]; el("btn-again").dataset.next = ""; try { sessionStorage.setItem("snf_mission", String(MI)); } catch (e) {} }
   el("endcard").classList.add("hidden");
   S = freshState();
   placeUnits();
@@ -1860,9 +2048,9 @@ function restart() {
   S.selected = "leon";
   if (THREE_OK) buildScene();
   syncZoom();
-  addLog(MISSION.night ? "Turn 1 \u2014 3 AM at Ponderosa. Two guards asleep by the clubhouse." : "Turn 1 \u2014 Cold Water. Eight hostiles at the water.", "");
+  if (MI === 2) { addLog("Turn 1 \u2014 Big Daryl's junkyard. He knows something about the silly rabbit.", ""); addLog("Tweakers run fast and cut deep. Propane tanks blow big.", "dim"); } else addLog(MISSION.night ? "Turn 1 \u2014 3 AM at Ponderosa. Two guards asleep by the clubhouse." : "Turn 1 \u2014 Cold Water. Eight hostiles at the water.", "");
   renderHUD();
-  showBanner(MISSION.night ? "Operation Beer Run" : "Operation Cold Water", "Deploy", MISSION.night ? "Six of yours \u00b7 two sleeping guards" : "Six operators \u00b7 eight hostiles", false);
+  showBanner((MI === 2 ? "Operation Silly Rabbit" : MISSION.night ? "Operation Beer Run" : "Operation Cold Water"), "Deploy", (MI === 2 ? "Big Daryl \u00b7 tweakers \u00b7 propane everywhere" : MISSION.night ? "Six of yours \u00b7 two sleeping guards" : "Six operators \u00b7 eight hostiles"), false);
   focusOn(4.5, 9);
 }
 function boot() {
@@ -2508,7 +2696,7 @@ function makeGroundTextures() {
         g.stroke();
       }
     }
-    if (ch === "~" || ch === "m") {
+    if (ch === "~" || ch === "m" || ch === "K") {
       g.fillStyle = ch === "~" ? "#33301f" : "#3a2f1e";
       g.fillRect(tx * CW - 1, ty * CH - 1, CW + 2, CH + 2);
       var mg = g.createRadialGradient(cx, cy, 0, cx, cy, CW * 0.8);
@@ -3518,6 +3706,7 @@ function buildProps() {
     else if (ch === "S") g = makeSandbags();
     else if (ch === "B") g = makeBarrel();
     else if (ch === "D") g = makeDumpster();
+    else if (ch === "P") { g = makeBarrel(); g.scale.set(1.15, 1.55, 1.15); g.traverse(function (o) { if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.setHex(0xe8e6df); } }); }
     if (!g) continue;
     g.position.set(x + 0.5, hAt(x, y), y + 0.5);
     if (ch === "T") {
@@ -3861,6 +4050,8 @@ var LOOKS = {
 var FOELOOKS = {
   grunt:    { skin: 0xb07f56, hair: 0x241a12, shirt: 0x5a2c2a, pants: 0x2a2622, bandana: 0x7a1e1c, scale: 1.0 },
   bruiser:  { skin: 0xa06f4e, hair: 0x1b1410, shirt: 0x2f2a2a, pants: 0x242220, bandana: 0x54100f, beard: true, scale: 1.18 },
+  tweaker:  { skin: 0xd0a888, hair: 0x5a4a30, shirt: 0x8a8a7a, pants: 0x3a4a5a, scale: 0.92 },
+  daryl:    { skin: 0xb88660, hair: 0x2a1c12, shirt: 0x24402a, pants: 0x2a2a30, cap: 0x6a1a14, beard: true, scale: 1.38 },
   marksman: { skin: 0xc79a72, hair: 0x2a2118, shirt: 0x3c3a2c, pants: 0x2e2c24, cap: 0x232019, scale: 1.02 }
 };
 
