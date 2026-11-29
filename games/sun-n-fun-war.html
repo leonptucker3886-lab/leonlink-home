@@ -43,6 +43,11 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .zbtn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:1px solid #4a3f2c;background:#1a140d;color:var(--amber2);font-family:"Courier New",monospace;font-size:.9rem;line-height:1;cursor:pointer;padding:0}
 .zbtn:hover{border-color:var(--amber);background:#241a10}
 .zoomctl input[type=range]{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:22px;height:110px;accent-color:var(--amber);cursor:pointer;touch-action:none;background:transparent;margin:0}
+.padctl{display:none;position:absolute;z-index:6;left:8px;bottom:8px;grid-template-columns:repeat(3,24px);grid-template-rows:repeat(3,24px);gap:3px;padding:4px;background:rgba(7,6,5,.78);border:1px solid rgba(236,228,210,.22);backdrop-filter:blur(3px);pointer-events:auto;border-radius:3px}
+.pbtn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:1px solid #4a3f2c;background:#1a140d;color:var(--amber2);font-family:"Courier New",monospace;font-size:.62rem;line-height:1;cursor:pointer;padding:0;touch-action:none;user-select:none}
+.pbtn:active,.pbtn:hover{border-color:var(--amber);background:#2a1e12;color:#ffe3b4}
+.pbtn.up{grid-area:1/2}.pbtn.left{grid-area:2/1}.pbtn.right{grid-area:2/3}.pbtn.down{grid-area:3/2}
+.pcenter{grid-area:2/2;display:flex;align-items:center;justify-content:center;color:#6b573a;font-size:.7rem;user-select:none}
 .gl-fail{max-width:620px;margin:.6rem auto 0;padding:.8rem 1rem;border:2px solid var(--amber);background:#14100c;text-align:center;font-size:.82rem;line-height:1.6;color:#b8ab95}
 .gl-fail a{color:#e8c98a}
 /* ---------- command deck ---------- */
@@ -130,9 +135,12 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
   .feed{display:none}
 }
 @media (max-width:600px){
-  .wrap{padding:.55rem .45rem 1.6rem}
-  h1{font-size:1.5rem;margin:.25rem 0 .14rem}
-  .sub{font-size:.72rem;line-height:1.45;margin-bottom:.45rem}
+  .wrap{padding:.28rem .16rem 1.1rem}
+  .kicker{font-size:.5rem;letter-spacing:.26em}
+  h1{font-size:1.35rem;margin:.18rem 0 .1rem}
+  .sub{display:none}
+  .stage{border-left:0;border-right:0}
+  .feed{display:none}
   .stage-ui{padding:.4rem;gap:.3rem}
   .hudbox{padding:.24rem .4rem .26rem}
   .hudbox .tag{font-size:.4rem;letter-spacing:.16em}
@@ -143,11 +151,36 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
   .mid{gap:.25rem;align-items:flex-start}
   .zoomctl{top:auto;bottom:8px;right:8px;transform:none;flex-direction:row;gap:5px;padding:4px 6px}
   .zoomctl .ztag{font-size:.4rem;order:0}
-  .zoomctl input[type=range]{-webkit-appearance:auto;appearance:auto;writing-mode:horizontal-tb;direction:ltr;width:86px;height:18px}
+  .zoomctl input[type=range]{-webkit-appearance:auto;appearance:auto;writing-mode:horizontal-tb;direction:ltr;width:82px;height:18px}
   #zoom-out{order:1}
   #zoom-range{order:2}
   #zoom-in{order:3}
   .zbtn{width:26px;height:26px}
+  .padctl{display:grid}
+  .command{gap:.28rem;margin-top:.28rem}
+  .orders{padding:.28rem;gap:.24rem}
+  .orders-top{display:none}
+  .readout{min-height:40px;padding:.24rem .34rem;gap:.4rem;font-size:.54rem}
+  .readout .pct{font-size:1.2rem;min-width:44px}
+  .readout .pct small{font-size:.38rem;margin-top:.1rem}
+  .readout .info b{font-size:.58rem}
+  .readout .chips{gap:.16rem;margin-top:.14rem}
+  .chip{font-size:.4rem;padding:.04rem .2rem;letter-spacing:.06em}
+  .btns{gap:.22rem}
+  .btn{min-height:30px;padding:.28rem .2rem;font-size:.54rem;letter-spacing:.06em;box-shadow:1px 1px 0 var(--red)}
+  .btn .cd{font-size:.36rem}
+  .btn.end{min-height:30px;font-size:.54rem}
+  .squad{grid-template-columns:repeat(3,1fr);gap:.24rem}
+  .sq{padding:.2rem;gap:.28rem;min-height:44px}
+  .sq img{width:27px;height:36px}
+  .sq-top{font-size:.52rem}
+  .sq-top span{font-size:.46rem}
+  .sq-role{display:none}
+  .sq-foot{margin-top:.04rem;font-size:.42rem}
+  .bar{height:3px}
+  .apdots i{width:8px;height:8px}
+  .hintbar{display:none}
+  .fine{font-size:.56rem;margin-top:.6rem}
 }
 </style>
 </head>
@@ -164,6 +197,13 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
       <button type="button" class="zbtn" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
       <input id="zoom-range" type="range" min="0" max="100" value="72" aria-label="Zoom in and out">
       <button type="button" class="zbtn" id="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+    </div>
+    <div class="padctl" id="padctl" aria-label="Pan the map">
+      <button type="button" class="pbtn up" data-pan="up" aria-label="Pan up">&#9650;</button>
+      <button type="button" class="pbtn left" data-pan="left" aria-label="Pan left">&#9664;</button>
+      <span class="pcenter" aria-hidden="true">&middot;</span>
+      <button type="button" class="pbtn right" data-pan="right" aria-label="Pan right">&#9654;</button>
+      <button type="button" class="pbtn down" data-pan="down" aria-label="Pan down">&#9660;</button>
     </div>
     <div class="stage-ui">
       <div class="hudbox" id="obj-box">
@@ -701,7 +741,7 @@ function renderReadout() {
   }
   if (!t || !t.alive) {
     box.innerHTML = '<div class="pct none">AIM</div><div class="info"><b>' + u.name + " &middot; " + WEAPONS[u.weapon].name + "</b>" +
-      '<div class="chips"><span class="chip">' + (u.ap > 0 ? "CLICK AN ENEMY TO AIM" : "NO ACTIONS LEFT") + '</span><span class="chip">MOVE TO FLANK</span></div></div>';
+      '<div class="chips"><span class="chip">' + (u.ap > 0 ? (window.innerWidth <= 600 ? "TAP AN ENEMY TO AIM" : "CLICK AN ENEMY TO AIM") : "NO ACTIONS LEFT") + '</span><span class="chip">MOVE TO FLANK</span></div></div>';
     return;
   }
   var info = shotInfo(u, t);
@@ -1369,6 +1409,7 @@ function boot() {
   }
   deploy();
   bindZoom();
+  bindPad();
 }
 
 /* ==========================================================================
@@ -2734,16 +2775,16 @@ function buildScene() {
     pmrem.dispose();
   } catch (e) { /* lights still carry it */ }
   SCENE.fog = new THREE.Fog(0x2a1f22, 20, 64);
-  ORB.target = new THREE.Vector3(W / 2, 0.5, H / 2 + 0.4);
+  ORB.target = new THREE.Vector3(W / 2 - (window.innerWidth <= 600 ? 0.7 : 0), 0.5, H / 2 + 0.4);
   ORB.az = 0.55;
   ORB.pol = 0.96;
-  ORB.dist = 14.9;
+  ORB.dist = defaultDist();
   FOCUS = null;
   INTRO = 1;
   SHAKE = 0;
   HOVER = { x: -1, y: -1 };
 
-  var hemi = new THREE.HemisphereLight(0x9fb0d4, 0x342a1a, 0.19);
+  var hemi = new THREE.HemisphereLight(0x9fb0d4, 0x342a1a, 0.26);
   SCENE.add(hemi);
   var sun = new THREE.DirectionalLight(0xffc08a, 1.78);
   sun.position.set(-9, 13, -6);
@@ -2760,9 +2801,12 @@ function buildScene() {
   sun.shadow.normalBias = 0.025;
   SCENE.add(sun);
   SCENE.add(sun.target);
-  var fill = new THREE.DirectionalLight(0x8fa4d8, 0.22);
-  fill.position.set(-10, 8, 14);
+  var fill = new THREE.DirectionalLight(0x9fb4e8, 0.45);
+  fill.position.set(-9, 9, 15);
   SCENE.add(fill);
+  var front = new THREE.DirectionalLight(0xffd2ac, 0.65);
+  front.position.set(4, 7, 20);
+  SCENE.add(front);
   var rim = new THREE.DirectionalLight(0xff9d5c, 0.62);
   rim.position.set(10, 6, 13);
   SCENE.add(rim);
@@ -2992,12 +3036,12 @@ function buildOverlayMeshes() {
    SOLDIERS
    ========================================================================== */
 var LOOKS = {
-  leon:     { skin: 0xcf9b74, hair: 0x17120f, shirt: 0x25272c, pants: 0x2b2f36, cap: 0x141212, bandana: 0x9e2a26, longHair: false, beard: false, backCap: true, tattoo: true, scale: 1.02 },
-  april:    { skin: 0xe0b08a, hair: 0x5a2f1d, shirt: 0xb5644a, pants: 0x2f3138, cap: null, longHair: true, beard: false, freckles: true, scale: 0.97 },
-  courtney: { skin: 0xd8a878, hair: 0x1a1a1a, shirt: 0x3f5a30, pants: 0x2a2f35, cap: null, longHair: true, beard: false, scale: 1.0 },
-  marcus:   { skin: 0xb08058, hair: 0x1a1a1a, shirt: 0x5a3a2a, pants: 0x2f2a26, cap: null, longHair: false, beard: true, scale: 1.13 },
-  ali:      { skin: 0xe6c3a5, hair: 0x0d0d10, shirt: 0x1b1b1f, pants: 0x24262c, cap: null, longHair: true, beard: false, piercings: true, scale: 0.96 },
-  clyde:    { skin: 0xc08f68, hair: 0x6a6a64, shirt: 0x4a5a32, pants: 0x2c2f2a, cap: 0x121212, longHair: false, beard: true, grayBeard: true, scale: 1.08 }
+  leon:     { skin: 0xcf9b74, hair: 0x17120f, shirt: 0x343a44, pants: 0x3a414b, trim: 0xe0a040, cap: 0x141212, bandana: 0x9e2a26, longHair: false, beard: false, backCap: true, tattoo: true, scale: 1.02 },
+  april:    { skin: 0xe0b08a, hair: 0x5a2f1d, shirt: 0xc06a4e, pants: 0x353840, trim: 0x3fb0a0, cap: null, longHair: true, beard: false, freckles: true, scale: 0.97 },
+  courtney: { skin: 0xd8a878, hair: 0x1a1a1a, shirt: 0x4c6a3a, pants: 0x30353b, trim: 0x9ad35c, cap: null, longHair: true, beard: false, scale: 1.0 },
+  marcus:   { skin: 0xb08058, hair: 0x1a1a1a, shirt: 0x6a4632, pants: 0x38322c, trim: 0xc0503a, cap: null, longHair: false, beard: true, scale: 1.13 },
+  ali:      { skin: 0xe6c3a5, hair: 0x0d0d10, shirt: 0x2a2a34, pants: 0x2f333a, trim: 0x9a7ae0, cap: null, longHair: true, beard: false, piercings: true, scale: 0.96 },
+  clyde:    { skin: 0xc08f68, hair: 0x6a6a64, shirt: 0x56683c, pants: 0x343a2f, trim: 0x86b04e, cap: 0x121212, longHair: false, beard: true, grayBeard: true, scale: 1.08 }
 };
 var FOELOOKS = {
   grunt:    { skin: 0xb07f56, hair: 0x241a12, shirt: 0x5a2c2a, pants: 0x2a2622, bandana: 0x7a1e1c, scale: 1.0 },
@@ -3105,7 +3149,7 @@ function makeSoldier(u) {
   var squad = u.side === "squad";
   var L = squad ? (LOOKS[u.classId] || LOOKS.leon) : (FOELOOKS[u.kind] || FOELOOKS.grunt);
   var g = new THREE.Group();
-  g.scale.setScalar((L.scale || 1) * 1.12);
+  g.scale.setScalar((L.scale || 1) * 1.18);
   var skin = mat(L.skin, 0.72);
 
   /* boots and legs */
@@ -3113,6 +3157,8 @@ function makeSoldier(u) {
   box(0.1, 0.075, 0.15, 0x141210, 0.06, 0.038, 0.02, g);
   box(0.09, 0.28, 0.11, L.pants, -0.06, 0.215, 0, g);
   box(0.09, 0.28, 0.11, L.pants, 0.06, 0.215, 0, g);
+  box(0.095, 0.055, 0.03, 0x1e1c19, -0.06, 0.15, 0.062, g);
+  box(0.095, 0.055, 0.03, 0x1e1c19, 0.06, 0.15, 0.062, g);
   box(0.27, 0.035, 0.17, 0x2a2118, 0, 0.36, 0, g);
 
   /* torso, vest, chest rig */
@@ -3136,6 +3182,11 @@ function makeSoldier(u) {
   var handR = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 6), skin);
   handR.position.set(0.19, 0.4, 0.17);
   g.add(handR);
+  if (L.trim) {
+    box(0.05, 0.035, 0.018, L.trim, 0.06, 0.49, 0.104, g);
+    box(0.086, 0.028, 0.092, L.trim, -0.178, 0.63, 0.01, g);
+    box(0.086, 0.028, 0.092, L.trim, 0.178, 0.585, 0.05, g);
+  }
   if (L.tattoo) {
     [-0.178, 0.178].forEach(function (ax) {
       for (var t = 0; t < 2; t++) {
@@ -3156,6 +3207,17 @@ function makeSoldier(u) {
   var nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), skin);
   nose.position.set(0, 0.79, 0.1);
   g.add(nose);
+  [-0.038, 0.038].forEach(function (ex) {
+    var eye = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 8, 6), mat(0x140f0c, 0.45));
+    eye.position.set(ex, 0.818, 0.098);
+    eye.scale.set(1, 0.75, 0.45);
+    g.add(eye);
+    var brow = box(0.036, 0.008, 0.01, 0x1a1310, ex, 0.841, 0.093, g);
+    brow.rotation.z = ex > 0 ? -0.08 : 0.08;
+  });
+  if (!L.beard) {
+    box(0.042, 0.009, 0.006, 0x6b3a32, 0, 0.771, 0.102, g);
+  }
   var earMat = skin;
   [-0.105, 0.105].forEach(function (ex) {
     var ear = new THREE.Mesh(new THREE.SphereGeometry(0.021, 6, 5), earMat);
@@ -3557,11 +3619,14 @@ function focusOn(x, y) {
     y: clamp(cy + (y + 0.5 - cy) * 0.55, 3.2, H - 2.2)
   };
 }
+function defaultDist() {
+  return (typeof window !== "undefined" && window.innerWidth <= 600) ? 12.2 : 14.9;
+}
 function recenterView() {
-  ORB.target.set(W / 2, 0.5, H / 2 + 0.4);
+  ORB.target.set(W / 2 - (window.innerWidth <= 600 ? 0.7 : 0), 0.5, H / 2 + 0.4);
   ORB.az = 0.55;
   ORB.pol = 0.96;
-  ORB.dist = 14.9;
+  ORB.dist = defaultDist();
   FOCUS = null;
   INTRO = 0.5;
   syncZoom();
@@ -3586,6 +3651,50 @@ function bindZoom() {
   if (zi) zi.addEventListener("click", function () { setZoomDist(ORB.dist - 2); });
   if (zo) zo.addEventListener("click", function () { setZoomDist(ORB.dist + 2); });
   syncZoom();
+}
+var PAN_TIMER = null;
+function panMap(dx, dy) {
+  if (!THREE_OK || !CAMERA || !ORB || !ORB.target) return;
+  var fwd = new THREE.Vector3();
+  CAMERA.getWorldDirection(fwd);
+  fwd.y = 0;
+  if (fwd.lengthSq() < 0.001) return;
+  fwd.normalize();
+  var right = new THREE.Vector3().crossVectors(fwd, CAMERA.up).normalize();
+  var step = clamp(ORB.dist * 0.06, 0.5, 1.15);
+  ORB.target.addScaledVector(right, dx * step);
+  ORB.target.addScaledVector(fwd, -dy * step);
+  ORB.target.x = clamp(ORB.target.x, 3, W - 3);
+  ORB.target.z = clamp(ORB.target.z, 2.6, H - 1.6);
+  ORB.target.y = 0.45;
+  INTRO = 0;
+  FOCUS = null;
+}
+function stopPan() {
+  if (PAN_TIMER) { clearInterval(PAN_TIMER); PAN_TIMER = null; }
+}
+function startPan(dir) {
+  stopPan();
+  var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
+  if (!d) return;
+  panMap(d[0], d[1]);
+  PAN_TIMER = setInterval(function () { panMap(d[0], d[1]); }, 130);
+}
+function bindPad() {
+  var btns = document.querySelectorAll(".pbtn[data-pan]");
+  if (!btns.length) return;
+  btns.forEach(function (b) {
+    b.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch (err) {}
+      startPan(b.getAttribute("data-pan"));
+    });
+    b.addEventListener("pointerup", stopPan);
+    b.addEventListener("pointercancel", stopPan);
+    b.addEventListener("pointerleave", stopPan);
+  });
+  window.addEventListener("pointerup", stopPan);
+  window.addEventListener("blur", stopPan);
 }
 function toggleSpin() {
   SPIN_LOCKED = !SPIN_LOCKED;
@@ -3938,7 +4047,7 @@ function tick(t) {
     var k2 = 1 - INTRO;
     ORB.az += (0.55 - ORB.az) * k2 * 0.05;
     ORB.pol += (0.96 - ORB.pol) * k2 * 0.05;
-    ORB.dist += (14.9 - ORB.dist) * k2 * 0.05;
+    ORB.dist += (defaultDist() - ORB.dist) * k2 * 0.05;
   }
   if (SHAKE > 0) SHAKE = Math.max(0, SHAKE - dt * 1.2);
   var sp = Math.sin(ORB.pol), cp = Math.cos(ORB.pol);
