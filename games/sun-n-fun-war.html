@@ -39,6 +39,8 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .card .acts b{color:var(--amber)}
 /* actions */
 .actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:.6rem}
+.cam-row{margin-top:-.2rem;margin-bottom:.7rem}
+.btn.ghost.on{border-color:var(--amber);color:var(--amber);box-shadow:0 0 0 1px rgba(224,138,44,.5)}
 .btn{min-height:42px;padding:.55rem 1rem;border:2px solid #000;background:var(--amber);color:#141010;font-family:"Courier New",monospace;font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 var(--red)}
 .btn.ghost{background:transparent;color:#dccfb6;border-color:#4a3f2c;box-shadow:none}
 .btn.fire{background:#b3271e;color:#fff;border-color:#7a1f1a;box-shadow:3px 3px 0 #5c130e}
@@ -82,8 +84,12 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
     <button class="btn" id="btn-reload" onclick="doReload()">Reload</button>
     <button class="btn" id="btn-end" onclick="endTurn()">End turn</button>
   </div>
+  <div class="actions cam-row">
+    <button class="btn ghost" id="btn-spin" onclick="toggleSpin()" aria-pressed="false">Spin: locked</button>
+    <button class="btn ghost" id="btn-recenter" onclick="recenterView()">Recenter</button>
+  </div>
   <div class="log" id="log"></div>
-  <p class="fine">Tap a soldier to select. Blue tiles move. Tap an enemy to aim, then hit Fire. Two actions each — move, shoot, reload, or overwatch. Drag to look around, pinch or scroll to zoom.<br><a href="sun-n-fun.html">&larr; Back to Chapter Zero</a> &middot; <a href="/games.html">More games</a></p>
+  <p class="fine">Tap a soldier to select. Blue tiles move. Tap an enemy to aim, then hit Fire. Two actions each — move, shoot, reload, or overwatch. Drag slides the board; unlock Spin to rotate it. Scroll to zoom.<br><a href="sun-n-fun.html">&larr; Back to Chapter Zero</a> &middot; <a href="/games.html">More games</a></p>
 </div>
 
 <div class="overlay" id="brief">
@@ -321,7 +327,8 @@ function renderLog() {
    ========================================================================== */
 var CV = null, RENDERER = null, SCENE = null, CAMERA = null, GROUND = null;
 var SKIRT = null, UNIT_GROUP = null, OVERLAY_GROUP = null, SEL_RING = null;
-var WATER = [], REEDS = [], MOTES = null;
+var WATER = [], REEDS = [], MOTES = null, FIRES = [], CANOPIES = [];
+var SPIN_LOCKED = true;
 /* full-body sprite cutouts (transparent PNGs, keyed from green screen).
    Units without an entry keep the low-poly box figure. */
 var SPRITE_FILES = { you: "sprite-you.png", courtney: "sprite-courtney.png", marcus: "sprite-marcus.png", snitch: "sprite-snitch.png" };
@@ -872,6 +879,17 @@ function makeTrailer() {
   box(0.19, 0.35, 0.012, 0xcfc7b4, 0.3, 0.24, 0.256, g);
   var knob = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mat(0xd8c88a, 0.4, 0.8));
   knob.position.set(0.355, 0.24, 0.285); g.add(knob);
+  /* porch bulb over the door */
+  var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.015, 8, 6),
+    new THREE.MeshBasicMaterial({ color: 0xffe0b0 }));
+  bulb.position.set(0.3, 0.44, 0.285); g.add(bulb);
+  var porchGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: TEX.glow, color: 0xffc478, transparent: true, opacity: 0.5,
+    depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  porchGlow.scale.setScalar(0.32);
+  porchGlow.position.set(0.3, 0.45, 0.3);
+  g.add(porchGlow);
   box(0.16, 0.02, 0.05, 0x8a8477, 0.3, 0.075, 0.3, g);
   box(0.16, 0.02, 0.05, 0x8a8477, 0.3, 0.035, 0.32, g);
   box(0.16, 0.05, 0.2, 0x6c6659, 0.3, 0.025, 0.4, g);
@@ -948,9 +966,12 @@ function makeTree() {
     br.rotation.x = Math.sin(i * 2.2) * 0.5;
     br.castShadow = true; g.add(br);
   }
-  var b1 = leafBlob(0.27, 0x2e4722); b1.position.set(0, 0.56, 0); g.add(b1);
-  var b2 = leafBlob(0.17, 0x3b5a2a); b2.position.set(0.15, 0.68, 0.06); g.add(b2);
-  var b3 = leafBlob(0.14, 0x28401d); b3.position.set(-0.14, 0.63, -0.06); g.add(b3);
+  var canopy = new THREE.Group();
+  var b1 = leafBlob(0.27, 0x2e4722); b1.position.set(0, 0.56, 0); canopy.add(b1);
+  var b2 = leafBlob(0.17, 0x3b5a2a); b2.position.set(0.15, 0.68, 0.06); canopy.add(b2);
+  var b3 = leafBlob(0.14, 0x28401d); b3.position.set(-0.14, 0.63, -0.06); canopy.add(b3);
+  g.add(canopy);
+  CANOPIES.push({ g: canopy, phase: Math.random() * 6.28 });
   g.scale.setScalar(1.22);
   return g;
 }
@@ -1110,7 +1131,7 @@ function buildWater() {
     /* lily pads floating on the surface */
     for (var ly = r.y0; ly < r.y0 + r.h; ly++) for (var lx = r.x0; lx < r.x0 + r.w; lx++) {
       if (Math.random() > 0.75) continue;
-      var pad = new THREE.Mesh(new THREE.CircleGeometry(0.06 + Math.random() * 0.07, 12),
+      var pad = new THREE.Mesh(new THREE.CircleGeometry(0.06 + Math.random() * 0.07, 16, 0.4, 5.5),
         new THREE.MeshStandardMaterial({
           color: 0x33581f, roughness: 0.7, metalness: 0, envMapIntensity: 0.18, side: THREE.DoubleSide
         }));
@@ -1316,6 +1337,22 @@ function buildClutter() {
       log.position.y = 0.035;
       g.add(log);
     }
+    /* embers, a glow card and a real little light: dusk needs a fire */
+    var ember = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0xff8a3a }));
+    ember.position.y = 0.055; ember.scale.y = 0.5;
+    g.add(ember);
+    var glow = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: TEX.glow, color: 0xffa04a, transparent: true, opacity: 0.65,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    }));
+    glow.scale.setScalar(0.55);
+    glow.position.y = 0.1;
+    g.add(glow);
+    var fireLight = new THREE.PointLight(0xff8a3a, 1.2, 2.8, 2);
+    fireLight.position.y = 0.24;
+    g.add(fireLight);
+    FIRES.push({ light: fireLight, glow: glow, ember: ember, phase: Math.random() * 6.28 });
   }
   var makers = [tire, cooler, cans, chair, fireRing];
 
@@ -1330,7 +1367,7 @@ function buildClutter() {
     if (!nearTrailer || Math.random() > 0.5) continue;
     var g = new THREE.Group();
     g.position.set(x + 0.5 + (Math.random() - 0.5) * 0.5, 0, y + 0.5 + (Math.random() - 0.5) * 0.5);
-    makers[(Math.random() * makers.length) | 0](g);
+    makers[(placed === 0 ? makers.length - 1 : (Math.random() * makers.length) | 0)](g);
     g.rotation.y = Math.random() * 3;
     SCENE.add(g);
     placed++;
@@ -1857,8 +1894,21 @@ function init3D() {
     if (!dragging) return;
     var dx = e.clientX - downX, dy = e.clientY - downY;
     if (Math.abs(e.clientX - downX) > 8 || Math.abs(e.clientY - downY) > 8) moved = true;
-    ORB.az -= dx * 0.006;
-    ORB.pol = clamp(ORB.pol - dy * 0.004, 0.5, 1.28);
+    if (SPIN_LOCKED) {
+      /* board stays square to the screen and slides under the drag */
+      var fwd = new THREE.Vector3();
+      CAMERA.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+      var right = new THREE.Vector3().crossVectors(fwd, CAMERA.up).normalize();
+      var step = ORB.dist * 0.0018;
+      ORB.target.addScaledVector(right, -dx * step);
+      ORB.target.addScaledVector(fwd, dy * step);
+      ORB.target.x = clamp(ORB.target.x, 2.4, W - 2.4);
+      ORB.target.z = clamp(ORB.target.z, 2.0, H - 1.4);
+      ORB.target.y = 0.45;
+    } else {
+      ORB.az -= dx * 0.006;
+      ORB.pol = clamp(ORB.pol - dy * 0.004, 0.5, 1.28);
+    }
     downX = e.clientX; downY = e.clientY;
   });
   CV.addEventListener("pointerup", function (e) {
@@ -1878,8 +1928,25 @@ function init3D() {
     ORB.dist = clamp(ORB.dist * Math.exp(e.deltaY * 0.001), 6.5, 18);
   }, { passive: false });
   window.addEventListener("resize", resize3D);
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "r" || e.key === "R") toggleSpin();
+    if (e.key === "c" || e.key === "C") recenterView();
+  });
   resize3D();
   requestAnimationFrame(tick);
+}
+function toggleSpin() {
+  SPIN_LOCKED = !SPIN_LOCKED;
+  var b = el("btn-spin");
+  if (!b) return;
+  b.textContent = SPIN_LOCKED ? "Spin: locked" : "Spin: free";
+  b.classList.toggle("on", !SPIN_LOCKED);
+  b.setAttribute("aria-pressed", String(!SPIN_LOCKED));
+}
+function recenterView() {
+  ORB.target.set(6, 0.45, 5.0);
+  ORB.az = 0.52; ORB.pol = 0.78; ORB.dist = 12.6;
+  INTRO = 0;
 }
 function resize3D() {
   if (!THREE_OK || !RENDERER || !CV) return;
@@ -1920,6 +1987,19 @@ function tick(t) {
   REEDS.forEach(function (r) {
     r.g.rotation.z = Math.sin(t / 900 + r.phase) * 0.035;
     r.g.rotation.x = Math.cos(t / 1100 + r.phase) * 0.025;
+  });
+  /* firelight */
+  FIRES.forEach(function (f) {
+    var k = 0.72 + 0.22 * Math.sin(t / 95 + f.phase) + 0.08 * Math.sin(t / 31 + f.phase * 2.3);
+    f.light.intensity = 0.55 + 0.95 * k;
+    f.glow.material.opacity = 0.35 + 0.4 * k;
+    f.glow.scale.setScalar(0.42 + 0.16 * k);
+    f.ember.scale.set(1, 0.4 + 0.18 * k, 1);
+  });
+  /* canopies breathing in the evening air */
+  CANOPIES.forEach(function (c) {
+    c.g.rotation.z = Math.sin(t / 1500 + c.phase) * 0.02;
+    c.g.rotation.x = Math.cos(t / 2100 + c.phase) * 0.014;
   });
   /* dust motes */
   if (MOTES) {
