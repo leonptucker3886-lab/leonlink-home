@@ -3579,7 +3579,7 @@ function updateOverlays3D() {
     var info = shotInfo(u, tgt);
     if (info) {
       var pct = textSprite(info.hit + "%", info.hit >= 70 ? "#b6ff7a" : info.hit >= 40 ? "#ffd23c" : "#ff8a6a", 0.86);
-      pct.position.set(tgt.x + 0.5, hAt(tgt.x, tgt.y) + 1.62, tgt.y + 0.5);
+      pct.position.set(tgt.x + 0.5, hAt(tgt.x, tgt.y) + (tgt._g && tgt._g.userData.sprite ? 1.95 : 1.62), tgt.y + 0.5);
       OVERLAY_GROUP.add(pct);
     }
   }
@@ -4033,7 +4033,67 @@ function makePortraitSoldier(u) {
 }
 
 /* ---------------------------------------------------------------- raiders */
+/* ==========================================================================
+   FULL-BODY PHOTO SPRITES — batch A: the six named soldiers;
+   batch B: the three Ponderosa kinds (grunt/bruiser/marksman).
+   A sprite replaces the built 3D body; ring, label, muzzle and shadow stay
+   the same so the game logic never knows the difference. Enemy kinds
+   (grunt/bruiser/marksman) hook in the same way once their PNGs land.
+   ========================================================================== */
+var SPRITE_FILES = {
+  leon: "sprite-leon.png", april: "sprite-april.png",
+  courtney: "sprite-courtney.png", marcus: "sprite-marcus.png",
+  ali: "sprite-ali.png", clyde: "sprite-clyde.png",
+  grunt: "sprite-raider.png", bruiser: "sprite-bruiser.png",
+  marksman: "sprite-marksman.png"
+};
+var SPRITE_ASPECT = {
+  leon: 0.508, april: 0.639, courtney: 0.34, marcus: 0.418,
+  ali: 0.43, clyde: 0.594,
+  grunt: 0.455, bruiser: 0.404, marksman: 0.34
+};
+var SPRITE_TEX = {};
+var SPRITE_H = 1.35, SPRITE_LABEL_Y = 1.8;
+
+function makeSpriteBody(u, key, ringColor, rotY) {
+  var g = new THREE.Group();
+  var body = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPRITE_TEX[key], transparent: true, depthWrite: false }));
+  body.scale.set(SPRITE_H * SPRITE_ASPECT[key], SPRITE_H, 1);
+  body.position.y = SPRITE_H / 2;
+  g.add(body);
+  g.userData.sprite = body;
+  var muzzle = new THREE.Object3D();
+  muzzle.position.set(0.0, 0.66, 0.55);
+  g.add(muzzle);
+  g.userData.muzzle = muzzle;
+  addContactShadow(g, 0.8, 0.62);
+  var ring = new THREE.Mesh(new THREE.RingGeometry(0.30, 0.36, 36),
+    new THREE.MeshBasicMaterial({ color: ringColor, side: THREE.DoubleSide, transparent: true, opacity: 0.8, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.025;
+  g.add(ring);
+  g.userData.ring = ring;
+  var canvas = document.createElement("canvas");
+  canvas.width = 512; canvas.height = 128;
+  var ltex = new THREE.CanvasTexture(canvas);
+  ltex.minFilter = THREE.LinearFilter;
+  ltex.anisotropy = MAX_ANISO;
+  var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: ltex, transparent: true, depthTest: false, depthWrite: false }));
+  sprite.scale.set(1.32, 0.33, 1);
+  sprite.position.y = SPRITE_LABEL_Y;
+  sprite.renderOrder = 999;
+  g.add(sprite);
+  g.position.set(u.x + 0.5, hAt(u.x, u.y), u.y + 0.5);
+  if (rotY) g.rotation.y = rotY;
+  u._g = g;
+  u._label = { canvas: canvas, ctx: canvas.getContext("2d"), tex: ltex, sprite: sprite, baseY: SPRITE_LABEL_Y, sig: "" };
+  u._rig = null;
+  updateLabel(u);
+  return g;
+}
+
 function makeRaider(u) {
+  if (SPRITE_TEX[u.kind]) return makeSpriteBody(u, u.kind, 0xff3b2f, 0);
   var F = FOELOOKS[u.kind] || FOELOOKS.grunt;
   var g = new THREE.Group();
   g.scale.setScalar((F.scale || 1) * 1.10);
@@ -4185,6 +4245,7 @@ var OPLOOKS = {
 };
 
 function makeOperator(u) {
+  if (SPRITE_TEX[u.id]) return makeSpriteBody(u, u.id, 0x8fd6ff, Math.PI / 2 - 0.42);
   var F = OPLOOKS[u.id] || OPLOOKS.leon;
   var g = new THREE.Group();
   g.scale.setScalar(1.12);
@@ -4509,7 +4570,7 @@ function updateOverlays3D() {
     var info = shotInfo(u, tgt);
     if (info) {
       var pct = textSprite(info.hit + "%", "#ffd23c", 0.8);
-      pct.position.set(tgt.x + 0.5, hAt(tgt.x, tgt.y) + 1.66, tgt.y + 0.5);
+      pct.position.set(tgt.x + 0.5, hAt(tgt.x, tgt.y) + (tgt._g && tgt._g.userData.sprite ? 1.95 : 1.66), tgt.y + 0.5);
       OVERLAY_GROUP.add(pct);
     }
   }
@@ -4813,7 +4874,7 @@ function floatText(u, text, color) {
 function showFloatingLabel(u, text) {
   if (!THREE_OK || !SCENE) return;
   var s = textSprite(text, "#ff6a5a", 1.05);
-  s.position.set(u.x + 0.5, hAt(u.x, u.y) + 1.45, u.y + 0.5);
+  s.position.set(u.x + 0.5, hAt(u.x, u.y) + (u._g && u._g.userData.sprite ? 1.85 : 1.45), u.y + 0.5);
   SCENE.add(s);
   FLOATS.push({ sprite: s, age: 0, life: 1.1 });
 }
@@ -5097,6 +5158,11 @@ function init3D() {
   TEX.tileMove = tileTex("move");
   TEX.tileTarget = tileTex("target");
   TEX.shield = shieldTex();
+  Object.keys(SPRITE_FILES).forEach(function (k) {
+    var t = new THREE.TextureLoader().load("../img/sun-n-fun/" + SPRITE_FILES[k]);
+    t.encoding = THREE.sRGBEncoding;
+    SPRITE_TEX[k] = t;
+  });
   TEX.farGrass = (function () {
     var c = makeCanvas(512, 512), g = c.getContext("2d");
     g.fillStyle = "#546237";
@@ -5404,8 +5470,13 @@ function tick(t) {
   DYING = DYING.filter(function (d) {
     d.age += dt;
     var k = Math.min(1, d.age / 0.45);
-    d.g.rotation.x = -Math.PI / 2 * k;
-    d.g.position.y = Math.max(0, d.g.position.y - dt * 0.12);
+    if (d.g.userData.sprite) {
+      d.g.userData.sprite.material.opacity = Math.max(0, 1 - k);
+      d.g.position.y = Math.max(0, d.g.position.y - dt * 0.25);
+    } else {
+      d.g.rotation.x = -Math.PI / 2 * k;
+      d.g.position.y = Math.max(0, d.g.position.y - dt * 0.12);
+    }
     return k < 1;
   });
   DYING_PROPS = DYING_PROPS.filter(function (d) {
