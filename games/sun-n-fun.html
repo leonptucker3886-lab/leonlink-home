@@ -1203,7 +1203,7 @@ function renderTalk() {
   el("head").innerHTML = headHTML(LOCS[S.loc]);
   var html = '<div class="dlg">' +
     '<div class="spk">' + c.name + '<span class="tag">' + trustTier(cid) + '</span></div>' +
-    '<div class="say">' + st.say + '</div>';
+    (TALK.reply != null ? '' : '<div class="say">' + st.say + '</div>');
   if (TALK.reply != null) {
     html += '<div class="say" style="border-left:2px solid rgba(232,138,44,.5);padding-left:.7rem">' + TALK.reply + '</div>' +
       '<div class="foot"><button class="btn amber" onclick="advanceTalk()">Continue</button></div>';
