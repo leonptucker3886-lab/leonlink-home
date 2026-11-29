@@ -3273,6 +3273,7 @@ function disposeScene() {
   PATH_GROUP = null;
   PROPS = {};
   WATER = []; REEDS = []; FIRES = []; CANOPIES = []; MOTES = null; PICK_MESHES = [];
+  if (typeof CHUNKS !== "undefined") { CHUNKS = []; SCORCHES = []; BOLTS = []; }
   TRACERS = []; FLOATS = []; DYING = []; IMPACTS = []; EXPLOSIONS = []; DYING_PROPS = []; PULSES = [];
 }
 
@@ -4762,6 +4763,73 @@ function tracerFX(from, to, color, wide) {
   }
 }
 
+
+/* Step 5 FX: solid chunk debris, scorch marks, travelling tracer bolts */
+var CHUNKS = [], SCORCHES = [], BOLTS = [];
+var CHUNK_GEO = null;
+function spawnChunks(x, y, z, color, n, power) {
+  if (!THREE_OK || !SCENE) return;
+  if (!CHUNK_GEO) CHUNK_GEO = new THREE.BoxGeometry(1, 1, 1);
+  power = power || 1;
+  for (var i = 0; i < (n || 8); i++) {
+    var c = new THREE.Color(color || 0x8a7a66);
+    c.offsetHSL(0, 0, (Math.random() - 0.5) * 0.18);
+    var m = new THREE.Mesh(CHUNK_GEO, new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, metalness: 0.05, transparent: true, opacity: 1 }));
+    var sz = 0.035 + Math.random() * 0.07 * power;
+    m.scale.set(sz * (0.6 + Math.random()), sz * (0.5 + Math.random() * 0.8), sz * (0.6 + Math.random()));
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    SCENE.add(m);
+    CHUNKS.push({ m: m, v: new THREE.Vector3((Math.random() - 0.5) * 2.6 * power, (1.2 + Math.random() * 2.2) * power, (Math.random() - 0.5) * 2.6 * power),
+      spin: new THREE.Vector3(Math.random() * 12 - 6, Math.random() * 12 - 6, Math.random() * 12 - 6), age: 0, life: 2.2 + Math.random() * 0.8, ground: hAtW(x, z) + sz * 0.5 });
+  }
+  if (CHUNKS.length > 260) { var old = CHUNKS.splice(0, CHUNKS.length - 260); old.forEach(function (o) { SCENE.remove(o.m); o.m.material.dispose(); }); }
+}
+function hAtW(wx, wz) { try { return hAt(Math.floor(wx), Math.floor(wz)); } catch (e) { return 0; } }
+function scorchAt(x, y, r) {
+  if (!THREE_OK || !SCENE || !TEX.glow) return;
+  var m = new THREE.Mesh(new THREE.CircleGeometry(r || 0.9, 28), new THREE.MeshBasicMaterial({ map: TEX.glow, color: 0x000000, transparent: true, opacity: 0.7, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2;
+  m.rotation.z = Math.random() * 6.28;
+  m.position.set(x + 0.5, hAt(x, y) + 0.012 + SCORCHES.length * 0.0005, y + 0.5);
+  SCENE.add(m);
+  SCORCHES.push(m);
+  if (SCORCHES.length > 14) { var o = SCORCHES.shift(); SCENE.remove(o); }
+}
+function boltFX(from, to, color) {
+  if (!THREE_OK || !SCENE) return;
+  var b = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: color || 0xfff0c0, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false }));
+  b.scale.set(0.5, 0.12, 1);
+  b.position.copy(from);
+  SCENE.add(b);
+  BOLTS.push({ s: b, from: from.clone(), to: to.clone(), age: 0, life: 0.09 + from.distanceTo(to) * 0.012 });
+}
+function updateStep5FX(dt) {
+  CHUNKS = CHUNKS.filter(function (c) {
+    c.age += dt;
+    if (c.m.position.y > c.ground || c.v.y > 0) {
+      c.v.y -= dt * 9.5;
+      c.m.position.addScaledVector(c.v, dt);
+      c.m.rotation.x += c.spin.x * dt; c.m.rotation.y += c.spin.y * dt; c.m.rotation.z += c.spin.z * dt;
+      if (c.m.position.y < c.ground) {
+        c.m.position.y = c.ground;
+        if (Math.abs(c.v.y) > 0.8) { c.v.y = -c.v.y * 0.32; c.v.x *= 0.55; c.v.z *= 0.55; c.spin.multiplyScalar(0.5); }
+        else { c.v.set(0, 0, 0); }
+      }
+    }
+    if (c.age > c.life - 0.6) c.m.material.opacity = Math.max(0, (c.life - c.age) / 0.6);
+    if (c.age > c.life) { SCENE.remove(c.m); c.m.material.dispose(); return false; }
+    return true;
+  });
+  BOLTS = BOLTS.filter(function (b) {
+    b.age += dt;
+    var k = Math.min(1, b.age / b.life);
+    b.s.position.lerpVectors(b.from, b.to, k);
+    if (k >= 1) { SCENE.remove(b.s); b.s.material.dispose(); return false; }
+    return true;
+  });
+}
+
 function fireVisual(att, def, opts) {
   if (!THREE_OK || !SCENE) return;
   actionCam(att, def, false);
@@ -4776,6 +4844,8 @@ function fireVisual(att, def, opts) {
   var to = new THREE.Vector3(def.x + 0.5, hAt(def.x, def.y) + 0.66, def.y + 0.5);
   var shotgun = att.weapon === "shotgun";
   tracerFX(from, to, att.side === "squad" ? 0xfff1c4 : 0xff9a6a, shotgun);
+  boltFX(from, to, att.side === "squad" ? 0xfff6d8 : 0xffb080);
+  if (shotgun) { for (var pb = 0; pb < 3; pb++) boltFX(from, to.clone().add(new THREE.Vector3((Math.random()-0.5)*0.4,(Math.random()-0.5)*0.3,(Math.random()-0.5)*0.4)), 0xffe0a0); }
   var flash = new THREE.Sprite(new THREE.SpriteMaterial({
     map: TEX.glow, color: 0xffc86a, transparent: true, opacity: 0.95,
     blending: THREE.AdditiveBlending, depthWrite: false
@@ -4784,6 +4854,12 @@ function fireVisual(att, def, opts) {
   flash.scale.setScalar(shotgun ? 0.62 : 0.40);
   SCENE.add(flash);
   TRACERS.push({ obj: flash, age: 0, life: 0.1, flash: true, scale0: 1 });
+  var aimV = to.clone().sub(from).normalize();
+  var star = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xfff2b0, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, rotation: Math.random() * 3.14 }));
+  star.position.copy(from).addScaledVector(aimV, shotgun ? 0.22 : 0.15);
+  star.scale.set(shotgun ? 0.9 : 0.6, 0.14, 1);
+  SCENE.add(star);
+  TRACERS.push({ obj: star, age: 0, life: 0.07, flash: true, scale0: shotgun ? 0.9 : 0.6 });
   if (MUZZLE_LIGHT) {
     MUZZLE_LIGHT.position.copy(from);
     MUZZLE_LIGHT.intensity = shotgun ? 4.2 : 2.8;
@@ -4820,6 +4896,8 @@ function spawnDebris(x, y, z, color, n) {
 function coverHitVisual(x, y, ch) {
   var color = ch === "H" ? 0xd8b45a : ch === "F" ? 0xb8bcc0 : 0xa08868;
   spawnDebris(x + 0.5, hAt(x, y) + 0.25, y + 0.5, color, 12);
+  spawnChunks(x + 0.5, hAt(x, y) + 0.35, y + 0.5, color, 6, 0.8);
+  smokePuff(x + 0.5, hAt(x, y) + 0.3, y + 0.5, 0.3, 0xa89a84);
   SHAKE = Math.max(SHAKE, 0.035);
 }
 
@@ -4828,6 +4906,8 @@ function destroyProp(x, y) {
   if (!p || !THREE_OK) return;
   delete PROPS[key(x, y)];
   spawnDebris(x + 0.5, hAt(x, y) + 0.3, y + 0.5, 0x9a8a6a, 20);
+  spawnChunks(x + 0.5, hAt(x, y) + 0.45, y + 0.5, 0x8a7656, 18, 1.2);
+  for (var dp = 0; dp < 3; dp++) smokePuff(x + 0.5 + (Math.random() - 0.5) * 0.5, hAt(x, y) + 0.4, y + 0.5 + (Math.random() - 0.5) * 0.5, 0.5, 0x8c7c68);
   DYING_PROPS.push({ g: p, age: 0, dir: Math.random() < 0.5 ? 1 : -1 });
   SHAKE = Math.max(SHAKE, 0.06);
 }
@@ -4854,6 +4934,8 @@ function explosionVisual(x, y) {
   SCENE.add(ring);
   EXPLOSIONS.push({ ball: ball, glow: glow, light: BLAST_LIGHT, ring: ring, age: 0, life: 0.65 });
   spawnDebris(x + 0.5, py, y + 0.5, 0xffa040, 26);
+  spawnChunks(x + 0.5, py, y + 0.5, 0x5a4a3a, 16, 1.5);
+  scorchAt(x, y, 1.1);
   for (var si = 0; si < 5; si++) smokePuff(x + 0.5 + (Math.random() - 0.5) * 0.7, py + Math.random() * 0.4, y + 0.5 + (Math.random() - 0.5) * 0.7, 0.6, 0x6e5f52);
   sfx("explosion");
   screenFlash(0.5);
@@ -5528,6 +5610,7 @@ function tick(t) {
     }
   }
 
+  updateStep5FX(dt);
   TRACERS = TRACERS.filter(function (tr) {
     tr.age += dt;
     if (tr.muzzle) {
