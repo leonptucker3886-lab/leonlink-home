@@ -483,6 +483,7 @@ img{display:block}
       <p class="k">Base of operations &middot; 32&times;24 pole barn</p>
       <h2>Leon's Garage</h2>
       <p class="lede">Bunny Man's cot is in the corner. The beer fridge hums. Spend your <b>Beer Bucks</b> on gear, then roll out.</p>
+      <div id="hq-test" style="color:#ff9a3a;font-weight:700;font-size:13px;margin:4px 0"></div>
       <div class="hq-bank">&#x1F4B5; <b id="hq-bucks">0</b> Beer Bucks</div>
       <div class="hq-sub">The Crew</div>
       <div class="hq-crew" id="hq-crew"></div>
@@ -566,6 +567,8 @@ var TILES = {
   "R": { name: "boulder",    mv: 99,   cover: 2, los: 1, h: 9999 },
   "P": { name: "propane tank", mv: 99, cover: 1, los: 0, h: 7, boom: 1 },
   "K": { name: "kiddie pool", mv: 2,  cover: 0, los: 0, h: 0, aim: -10 },
+  "J": { name: "picnic table", mv: 99, cover: 1, los: 0, h: 10 },
+  "W": { name: "fireworks crate", mv: 99, cover: 1, los: 0, h: 5, boom: 1 },
   "t": { name: "tree",       mv: 99,   cover: 1, los: 1, h: 9999 }
 };
 
@@ -579,6 +582,13 @@ var WEAPONS = {
   nail:    { name: "NAILER",   dmg: [2, 3], range: 10, acc: 0,  mag: 99 },
   bowie:   { name: "BOWIE",    dmg: [3, 5], range: 1,  acc: 30, mag: 99 },
   daryl:   { name: "DOUBLE BARREL", dmg: [4, 7], range: 6, acc: 8, mag: 99, falloff: 10, opt: 3 },
+  bite:    { name: "BITE", dmg: [2, 4], range: 1, acc: 35, mag: 99 },
+  bb:      { name: "BB GUN", dmg: [1, 3], range: 8, acc: 10, mag: 99 },
+  roman:   { name: "ROMAN CANDLE", dmg: [2, 4], range: 10, acc: -5, mag: 99 },
+  quadgun: { name: "LEVER .30-30", dmg: [2, 4], range: 8, acc: 0, mag: 99 },
+  crossbow:{ name: "CROSSBOW", dmg: [4, 6], range: 11, acc: 5, mag: 99 },
+  pump:    { name: "SHERIFF'S PUMP", dmg: [4, 7], range: 6, acc: 10, mag: 99, falloff: 10, opt: 3 },
+  gold:    { name: "GOLD DESERT EAGLE", dmg: [5, 8], range: 9, acc: 5, mag: 99 },
   bat:     { name: "BAT",      dmg: [3, 4], range: 1,  acc: 25, mag: 99 }
 };
 
@@ -596,7 +606,14 @@ var FOES = {
   bruiser:  { name: "PONDEROSA BRUISER",  short: "BRUISER",  hp: 10, aim: 66, move: 5,   weapon: "bat",  armor: 1 },
   marksman: { name: "PONDEROSA MARKSMAN", short: "MARKSMAN", hp: 7,  aim: 72, move: 4,   weapon: "nail", armor: 0 },
   tweaker:  { name: "PONDEROSA TWEAKER",  short: "TWEAKER",  hp: 5,  aim: 56, move: 7.5, weapon: "bowie", armor: 0 },
-  daryl:    { name: "BIG DARYL",          short: "BIG DARYL", hp: 22, aim: 70, move: 4,  weapon: "daryl", armor: 2 }
+  daryl:    { name: "BIG DARYL",          short: "BIG DARYL", hp: 22, aim: 70, move: 4,  weapon: "daryl", armor: 2 },
+  dog:      { name: "JUNKYARD PIT BULL", short: "PIT BULL", hp: 4, aim: 60, move: 8, weapon: "bite", armor: 0 },
+  granny:   { name: "BINGO GRANNY", short: "GRANNY", hp: 4, aim: 76, move: 3.5, weapon: "bb", armor: 0 },
+  quad:     { name: "FOUR-WHEELER HICK", short: "QUAD HICK", hp: 7, aim: 64, move: 8, weapon: "quadgun", armor: 1 },
+  popper:   { name: "FIREWORKS NUT", short: "POPPER", hp: 6, aim: 60, move: 4.5, weapon: "roman", armor: 0 },
+  catfish:  { name: "CATFISH CARL", short: "CATFISH CARL", hp: 26, aim: 74, move: 4, weapon: "crossbow", armor: 1 },
+  boone:    { name: "DEPUTY BOONE", short: "DEPUTY BOONE", hp: 30, aim: 72, move: 4.5, weapon: "pump", armor: 3 },
+  duke:     { name: "DUKE PONDEROSA", short: "THE DUKE", hp: 40, aim: 76, move: 4, weapon: "gold", armor: 3 }
 };
 
 var ABILITIES = {
@@ -609,7 +626,9 @@ var ABILITIES = {
 };
 
 var MISSION_NIGHT = {
-  id: "beer-run", num: "01", name: "Beer Run", night: true,
+  id: "beer-run", num: "01", name: "Beer Run", night: true, pay: 60,
+  banner: "Operation Beer Run", sub: "Six of yours \u00b7 two sleeping guards",
+  log1: "Turn 1 \u2014 3 AM at the Ponderosa clubhouse. Two guards asleep.", log2: "Get close and take them out before they wake. Then the beer is ours.",
   place: "Ponderosa &middot; the clubhouse, 3 AM",
   objective: "kill",
   map: [
@@ -645,7 +664,9 @@ var MISSIONS = [MISSION_NIGHT, null];
 var MI = 0;
 try { MI = parseInt(sessionStorage.getItem("snf_mission") || "0", 10) || 0; } catch (e) {}
 var MISSION_COLD = {
-  id: "cold-water", num: "02", name: "Cold Water",
+  id: "cold-water", num: "02", name: "Cold Water", pay: 100,
+  banner: "Operation Cold Water", sub: "Six operators \u00b7 eight hostiles",
+  log1: "Turn 1 \u2014 six of yours at the line, eight of theirs at the water.", log2: "Cover blocks sight. Sneak around it or blow it up.",
   place: "Sun N Fun &middot; the pond",
   objective: "kill",
   map: [
@@ -704,7 +725,9 @@ var MISSION_COLD = {
 
 MISSIONS[1] = MISSION_COLD;
 var MISSION_BUNNY = {
-  id: "bunny-hunt", num: "03", name: "Silly Rabbit",
+  id: "bunny-hunt", num: "03", name: "Silly Rabbit", pay: 140,
+  banner: "Operation Silly Rabbit", sub: "Big Daryl \u00b7 tweakers \u00b7 propane everywhere",
+  log1: "Turn 1 \u2014 Big Daryl's junkyard. He knows something about the silly rabbit.", log2: "Tweakers run fast and cut deep. Propane tanks blow big.",
   place: "Ponderosa &middot; Big Daryl's junkyard",
   objective: "kill",
   map: [
@@ -744,12 +767,263 @@ var MISSION_BUNNY = {
   ]
 };
 MISSIONS[2] = MISSION_BUNNY;
-if (MI < 0 || MI > 2) MI = 0;
+function snfElev(){var r=[];for(var i=0;i<17;i++)r.push("000000000000000000000000");return r;}
+var SQ_L = [{ x: 2, y: 6 }, { x: 1, y: 8 }, { x: 3, y: 8 }, { x: 1, y: 10 }, { x: 3, y: 10 }, { x: 2, y: 12 }];
+MISSIONS[3] = {
+  id: "chop-shop", num: "04", name: "Chop Shop", night: true, pay: 160,
+  place: "The river &middot; Ponderosa's chop shop",
+  banner: "Operation Chop Shop", sub: "Pit bulls \u00b7 chop shop crew \u00b7 the river at your back",
+  log1: "Turn 1 \u2014 the chop shop by the river. Daryl said the rabbit's here.", log2: "Pit bulls run fast and bite hard. Kill them before they close in.",
+  winTitle: "Chop shop gutted", loseTitle: "Chased into the river",
+  winBody: "The crew tears the chop shop apart. No rabbit. Just a receipt taped to a crate: <b>\"1 rabbit, holding for the Duke. \u2014 Catfish Carl's Bait & Tackle.\"</b>",
+  loseBody: "The dogs and the mechanics ran you into the river. <b>Keep Clyde up front and shoot the dogs first.</b>",
+  map: [
+    "~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~",
+    "mmmm..mmmmm....mmmm..mmm",
+    "......C.......D.....C...",
+    "..t.........C.....TTT...",
+    "......H...........TTT.B.",
+    "...........S......TTT...",
+    "..S....C..........C.....",
+    ".......,,,...B.........t",
+    "..H....,,,......C..D....",
+    ".......,,,...........B..",
+    ".t.........S.....C......",
+    ".....C..........H.......",
+    "..........B.............",
+    "..t...........t......C..",
+    "========================",
+    "========================"
+  ],
+  elev: snfElev(), squad: SQ_L,
+  enemies: [
+    { kind: "dog", x: 14, y: 6 }, { kind: "dog", x: 15, y: 10 }, { kind: "grunt", x: 17, y: 3 },
+    { kind: "grunt", x: 21, y: 7 }, { kind: "bruiser", x: 16, y: 8 }, { kind: "marksman", x: 22, y: 4 },
+    { kind: "grunt", x: 20, y: 12 }, { kind: "tweaker", x: 13, y: 12 }
+  ]
+};
+MISSIONS[4] = {
+  id: "catfish", num: "05", name: "Catfish Carl", boss: true, pay: 220,
+  place: "Catfish Carl's Bait &amp; Tackle &middot; the dock",
+  banner: "BOSS: Catfish Carl", sub: "Crossbow \u00b7 26 HP \u00b7 bait shack on high ground",
+  log1: "Turn 1 \u2014 BOSS. Catfish Carl and his crossbow. He's holding the rabbit for somebody.", log2: "Carl hits hard from long range. Close the gap through the boats.",
+  winTitle: "Catfish Carl is gutted", loseTitle: "Carl reeled you in",
+  winBody: "Carl drops his crossbow in the mud. <b>\"I just hold stuff for folks! The rabbit went to the rec hall... Bingo Night. The Duke's mama runs it.\"</b> The Duke. Ponderosa's big man.",
+  loseBody: "Carl picked you off from the dock. <b>Stay behind the boats and flank him from both sides.</b>",
+  map: [
+    "~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~TTT~~~~~~~",
+    "~~~~~~~~~~~~~~TTT~~~~~~~",
+    "mmmmm....mmmm.....mmmmmm",
+    "..........C....B....C...",
+    "..t...S.........H.......",
+    "........C...D......S....",
+    "..H............P........",
+    ".......,,,......C...B...",
+    "..S....,,,..S...........",
+    "....t........K......H...",
+    "..........C.....S.......",
+    ".....B...........P......",
+    "..H............C........",
+    ".........t..........t...",
+    "========================",
+    "========================"
+  ],
+  elev: (function(){var r=snfElev();r[4]="000000000000001110000000";r[5]="000000000000012221000000";r[6]="000000000000001110000000";return r;})(),
+  squad: SQ_L,
+  enemies: [
+    { kind: "catfish", x: 15, y: 5 }, { kind: "marksman", x: 18, y: 4 }, { kind: "grunt", x: 13, y: 7 },
+    { kind: "grunt", x: 18, y: 9 }, { kind: "dog", x: 12, y: 10 }, { kind: "bruiser", x: 21, y: 6 },
+    { kind: "marksman", x: 22, y: 11 }, { kind: "tweaker", x: 14, y: 12 }
+  ]
+};
+MISSIONS[5] = {
+  id: "bingo", num: "06", name: "Bingo Night", pay: 240,
+  place: "Ponderosa rec hall &middot; Bingo Night",
+  banner: "Operation Bingo Night", sub: "Grannies with BB guns \u00b7 picnic tables \u00b7 no mercy",
+  log1: "Turn 1 \u2014 Ponderosa rec hall. The grannies have BB guns and they don't miss.", log2: "Picnic tables give half cover. Red fireworks crates blow up.",
+  winTitle: "B-I-N-G-O", loseTitle: "Grannied",
+  winBody: "The last granny yells BINGO out of spite. The Duke's mama spits on Leon's boot: <b>\"My boy gave that rabbit to the boys at the mud bog. Go get stuck.\"</b>",
+  loseBody: "Death by a thousand BBs. <b>Rush the grannies; they're slow and fragile.</b>",
+  map: [
+    "TTT.....TTT......TTT....",
+    "TTT.....TTT......TTT....",
+    "........................",
+    "..J...J.....J...J...J...",
+    "........W...........W...",
+    "..t...J.....J...J...J...",
+    "...........,,,..........",
+    ".S.....D...,,,...C......",
+    "...........,,,..........",
+    "..H...J.....J...J...J...",
+    "........W...............",
+    "..S...J.....J...J...J...",
+    "........................",
+    ".t.....C.......t.....B..",
+    "....................t...",
+    "========================",
+    "========================"
+  ],
+  elev: snfElev(), squad: SQ_L,
+  enemies: [
+    { kind: "granny", x: 13, y: 4 }, { kind: "granny", x: 17, y: 4 }, { kind: "granny", x: 14, y: 10 },
+    { kind: "granny", x: 18, y: 10 }, { kind: "bruiser", x: 15, y: 7 }, { kind: "grunt", x: 20, y: 8 },
+    { kind: "marksman", x: 22, y: 2 }, { kind: "popper", x: 22, y: 12 }, { kind: "granny", x: 21, y: 6 }
+  ]
+};
+MISSIONS[6] = {
+  id: "mud-bog", num: "07", name: "Mud Bog", pay: 260,
+  place: "Ponderosa mud bog &middot; Saturday",
+  banner: "Operation Mud Bog", sub: "Four-wheelers \u00b7 deep mud \u00b7 jacked-up trucks",
+  log1: "Turn 1 \u2014 the mud bog. Four-wheeler hicks move fast and shoot lever guns.", log2: "Mud slows you down and throws off your aim. Use the trucks.",
+  winTitle: "Stuck in the mud", loseTitle: "Bogged down",
+  winBody: "The last quad flips into the mud. A hick crawls out crying: <b>\"Deputy Boone took it! Locked it in the county impound lot!\"</b> Ponderosa's got the law on payroll.",
+  loseBody: "The quads ran circles around you. <b>Stay out of the deep mud and hold firm behind the trucks.</b>",
+  map: [
+    "....t........t........t.",
+    "..C.....mmmmmm.....C....",
+    "......mmmmmmmmmm........",
+    "..S..mmmmC.mmmmmm...H...",
+    ".....mmmmmmmmmmmmm......",
+    "..H...mmmm..mmmmm...C...",
+    "............mmm.........",
+    "...C.....H.......S......",
+    ".......mmmmm.........B..",
+    "..S...mmmmmmmm....C.....",
+    ".....mmmmmCmmmmm........",
+    "......mmmmmmmmm....H....",
+    "B.........mmm...........",
+    ".t.....C........S...C...",
+    "...................t....",
+    "========================",
+    "========================"
+  ],
+  elev: snfElev(), squad: SQ_L,
+  enemies: [
+    { kind: "quad", x: 16, y: 2 }, { kind: "quad", x: 18, y: 6 }, { kind: "quad", x: 17, y: 12 },
+    { kind: "grunt", x: 21, y: 4 }, { kind: "bruiser", x: 14, y: 6 }, { kind: "marksman", x: 22, y: 9 },
+    { kind: "dog", x: 13, y: 12 }, { kind: "popper", x: 22, y: 14 }, { kind: "grunt", x: 20, y: 11 }
+  ]
+};
+MISSIONS[7] = {
+  id: "impound", num: "08", name: "Impound Lot", boss: true, night: true, pay: 320,
+  place: "County impound lot &middot; midnight",
+  banner: "BOSS: Deputy Boone", sub: "Crooked cop \u00b7 30 HP \u00b7 armor 3 \u00b7 sandbag nest",
+  log1: "Turn 1 \u2014 BOSS. Deputy Boone, Ponderosa's crooked cop. Armor 3 and a pump shotgun.", log2: "Shotguns and M-80s cut through his armor. Don't stand next to him.",
+  winTitle: "Boone's badge in the dirt", loseTitle: "Booked and processed",
+  winBody: "Boone goes down behind his own cruiser. The impound locker is empty except for a note in gold ink: <b>\"Want your rabbit? Come get it. \u2014 The Duke.\"</b> The Duke's stocking up at the fireworks stand.",
+  loseBody: "Boone held the lot. <b>Use Leon's M-80s on the sandbag nest and let Clyde soak the shotgun blasts.</b>",
+  map: [
+    "FFFFFFFFFFFFFFFFFFFFFFFF",
+    "F....C...C...C...C.....F",
+    "F......................F",
+    "F..C...C......SSS..C...F",
+    "F.............S.S......F",
+    "...S....D.....SSS....B.F",
+    "........................",
+    "..C....C...C.....C.....F",
+    "......................DF",
+    "..H.....S.....C...S....F",
+    "........................",
+    ".S...C.....B.....C.....F",
+    "...........,,,.........F",
+    "..t....C...,,,...C.....F",
+    "F......................F",
+    "========================",
+    "========================"
+  ],
+  elev: snfElev(), squad: SQ_L,
+  enemies: [
+    { kind: "boone", x: 15, y: 4 }, { kind: "marksman", x: 19, y: 2 }, { kind: "bruiser", x: 13, y: 6 },
+    { kind: "grunt", x: 20, y: 6 }, { kind: "dog", x: 12, y: 10 }, { kind: "dog", x: 16, y: 10 },
+    { kind: "quad", x: 21, y: 12 }, { kind: "marksman", x: 22, y: 9 }, { kind: "grunt", x: 15, y: 13 }
+  ]
+};
+MISSIONS[8] = {
+  id: "fireworks", num: "09", name: "Fireworks Stand", pay: 340,
+  place: "Big Bang Fireworks &middot; Route 9",
+  banner: "Operation Fireworks Stand", sub: "Roman candles \u00b7 crates that explode \u00b7 everything's flammable",
+  log1: "Turn 1 \u2014 the Duke's fireworks stand. Every red crate is a bomb.", log2: "Fireworks nuts shoot roman candles from long range. Blow their crates.",
+  winTitle: "The Fourth came early", loseTitle: "Lit up",
+  winBody: "The stand goes up like the Fourth of July. Through the smoke, a pickup with gold rims peels out toward Ponderosa. <b>The Duke is calling the whole park out. Tomorrow night: the Trailer Park Rumble.</b>",
+  loseBody: "You got lit up. <b>Shoot the red crates next to the fireworks nuts, not the ones next to you.</b>",
+  map: [
+    "....t.....TTTTT.....t...",
+    "..........TTTTT.........",
+    "..S...W.......W....W....",
+    ".......C...W......C.....",
+    "..H.........,,,.....W...",
+    "......W.....,,,.........",
+    "...C.......J....J...S...",
+    "........W........W......",
+    "..S.........C.......C...",
+    ".......W.......W........",
+    "..H.......J.....J...W...",
+    ".....C........W.........",
+    "...........,,,.....C....",
+    ".t.....W...,,,......W...",
+    "..................t.....",
+    "========================",
+    "========================"
+  ],
+  elev: snfElev(), squad: SQ_L,
+  enemies: [
+    { kind: "popper", x: 15, y: 3 }, { kind: "popper", x: 19, y: 8 }, { kind: "popper", x: 17, y: 12 },
+    { kind: "quad", x: 21, y: 5 }, { kind: "bruiser", x: 13, y: 7 }, { kind: "grunt", x: 18, y: 4 },
+    { kind: "tweaker", x: 14, y: 10 }, { kind: "marksman", x: 22, y: 10 }, { kind: "granny", x: 22, y: 2 }
+  ]
+};
+MISSIONS[9] = {
+  id: "rumble", num: "10", name: "Trailer Park Rumble", boss: true, final: true, night: true, pay: 500,
+  place: "Ponderosa main drag &middot; the Duke's double-wide",
+  banner: "FINAL: Trailer Park Rumble", sub: "The Duke \u00b7 40 HP \u00b7 everybody Ponderosa has left",
+  log1: "Turn 1 \u2014 THE RUMBLE. The Duke and all of Ponderosa. The silly rabbit is in his double-wide.", log2: "Bring everybody home if you can. How many make it changes how this ends.",
+  winTitle: "Trailer Park Rumble", loseTitle: "Trailer Park Rumble",
+  map: [
+    "TTT...TTT...TTTTT..TTT..",
+    "TTT...TTT...TTTTT..TTT..",
+    "........................",
+    "..C.....J.....SSS...C...",
+    ".....P......W.....P.....",
+    "..S.....C.........H.....",
+    "........,,,....C........",
+    "..H.....,,,.........W...",
+    ".....B.......S..........",
+    "..C......K.......C...J..",
+    "........P.....W.........",
+    "..S.......C.........S...",
+    "TTT...TTT...TTT...TTT...",
+    "TTT...TTT...TTT...TTT...",
+    "........................",
+    "========================",
+    "========================"
+  ],
+  elev: (function(){var r=snfElev();r[2]="000000000000011111000000";r[3]="000000000000012221000000";r[4]="000000000000011111000000";return r;})(),
+  squad: [{ x: 2, y: 6 }, { x: 1, y: 8 }, { x: 3, y: 8 }, { x: 1, y: 10 }, { x: 3, y: 10 }, { x: 1, y: 14 }],
+  enemies: [
+    { kind: "duke", x: 15, y: 2 }, { kind: "bruiser", x: 13, y: 4 }, { kind: "bruiser", x: 17, y: 5 },
+    { kind: "marksman", x: 20, y: 2 }, { kind: "popper", x: 22, y: 8 }, { kind: "quad", x: 19, y: 11 },
+    { kind: "tweaker", x: 12, y: 8 }, { kind: "dog", x: 14, y: 11 }, { kind: "granny", x: 22, y: 14 },
+    { kind: "grunt", x: 18, y: 8 }, { kind: "marksman", x: 21, y: 14 }
+  ]
+};
+var CH_TEST = null;
+try { var _cm = /[?&]ch=(\d+)/.exec(location.search); if (_cm) { CH_TEST = Math.max(1, Math.min(10, parseInt(_cm[1], 10))); MI = CH_TEST - 1; } } catch (e) {}
+if (MI < 0 || MI > 9) MI = 0;
 
 /* ---------- LEON'S GARAGE: HQ, Beer Bucks, upgrades, ranks ---------- */
-var HQ_KEY = "snf_hq_v1";
+var HQ_KEY = CH_TEST ? "snf_hq_test" : "snf_hq_v1";
 var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0 };
 try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; } } catch (e) {}
+var TEST_BUDGET = [0, 60, 200, 380, 600, 850, 1100, 1400, 1700, 2050];
+var TEST_KILLS = [0, 0, 1, 3, 5, 6, 8, 10, 12, 14];
+if (CH_TEST) {
+  var _bm = /[?&]bucks=(\d+)/.exec(location.search);
+  HQ.bucks = _bm ? parseInt(_bm[1], 10) : TEST_BUDGET[CH_TEST - 1];
+  HQ.owned = {}; HQ.kills = {}; HQ.ops = CH_TEST - 1;
+  ["leon", "april", "courtney", "marcus", "ali", "clyde"].forEach(function (id) { HQ.kills[id] = TEST_KILLS[CH_TEST - 1]; });
+}
 function hqSave() { try { localStorage.setItem(HQ_KEY, JSON.stringify(HQ)); } catch (e) {} }
 var SHOP = [
   { id: "scopes",   cat: "Workbench", name: "Duct Tape Scopes",  cost: 60,  desc: "+8 AIM for the whole crew. Held on with hope." },
@@ -762,7 +1036,15 @@ var SHOP = [
   { id: "boots",    cat: "Closet",    name: "Steel-Toe Boots",   cost: 60,  desc: "+1 move for everybody." },
   { id: "m80s",     cat: "Fridge",    name: "Extra M-80s",       cost: 40,  desc: "Leon carries 2 BOOM MFs instead of 1." },
   { id: "busch",    cat: "Fridge",    name: "Cooler of Busch",   cost: 55,  desc: "April's PATCH UP heals 8 instead of 5 and recharges faster." },
-  { id: "monster",  cat: "Fridge",    name: "Monster Energy Pallet", cost: 80, desc: "Marcus's HOLLER gives +25 AIM instead of +15." }
+  { id: "monster",  cat: "Fridge",    name: "Monster Energy Pallet", cost: 80, desc: "Marcus's HOLLER gives +25 AIM instead of +15." },
+  { id: "aught6",   cat: "Workbench", req: 5, name: "Grandpa's .30-06 Barrel", cost: 140, desc: "Courtney's rifle: +1 damage, +5 AIM." },
+  { id: "sawoff",   cat: "Workbench", req: 5, name: "Sawed-Off & Slugs", cost: 120, desc: "Shotguns (Leon, Clyde): +1 damage." },
+  { id: "fullauto", cat: "Workbench", req: 7, name: "Bubba's Full-Auto Kit", cost: 160, desc: "Ali's SMG: +2 damage, +2 rounds." },
+  { id: "jacket",   cat: "Closet",    req: 6, name: "Kevlar Hunting Jackets", cost: 150, desc: "+3 more max HP for everybody." },
+  { id: "bedliner", cat: "Closet",    req: 8, name: "Bedliner Armor", cost: 200, desc: "Another +1 armor for everybody. Sprayed on thick." },
+  { id: "brick",    cat: "Fridge",    req: 6, name: "Brick of M-80s", cost: 110, desc: "Leon carries 3 BOOM MFs." },
+  { id: "shine",    cat: "Fridge",    req: 7, name: "Uncle Rudy's Moonshine", cost: 130, desc: "+6 AIM for the whole crew. Liquid courage." },
+  { id: "gator",    cat: "Fridge",    req: 9, name: "Gator Jerky", cost: 90, desc: "+1 move for everybody, stacks with boots." }
 ];
 var RANKS = [
   { name: "Rookie",      k: 0,  aim: 0,  hp: 0 },
@@ -781,6 +1063,9 @@ function wpnOf(u) {
   if (hasUp("zipmags") && b.mag < 50) w.mag += 2;
   if (hasUp("choke") && u.weapon === "shotgun") { w.range += 1; w.falloff = Math.max(6, (w.falloff || 0) - 5); }
   if (hasUp("deerglass") && u.weapon === "dmr") { w.range += 3; w.acc += 5; }
+  if (hasUp("aught6") && u.weapon === "dmr") { w.dmg[0]++; w.dmg[1]++; w.acc += 5; }
+  if (hasUp("sawoff") && u.weapon === "shotgun") { w.dmg[0]++; w.dmg[1]++; }
+  if (hasUp("fullauto") && u.weapon === "smg") { w.dmg[0] += 2; w.dmg[1] += 2; w.mag += 2; }
   return w;
 }
 function applyHQ(st) {
@@ -793,12 +1078,17 @@ function applyHQ(st) {
     if (hasUp("plates")) u.armor += 1;
     if (hasUp("boots")) u.move += 1;
     if (hasUp("m80s") && u.ability === "frag") u.frag = 2;
+    if (hasUp("brick") && u.ability === "frag") u.frag = 3;
+    if (hasUp("shine")) u.aim += 6;
+    if (hasUp("jacket")) { u.maxHp += 3; u.hp = u.maxHp; }
+    if (hasUp("bedliner")) u.armor += 1;
+    if (hasUp("gator")) u.move += 1;
     u.mag = wpnOf(u).mag;
   });
 }
 function missionPay(won, rank) {
   if (!won) return 15;
-  var base = [60, 100, 140][MI] || 100;
+  var base = (MISSION && MISSION.pay) || 100;
   return base + S.stats.kills * 5 + ({ S: 50, A: 30, B: 15, C: 0 }[rank] || 0);
 }
 function bankMission(won, rank) {
@@ -824,7 +1114,8 @@ function renderHQ() {
   Object.keys(cats).forEach(function (c) {
     h += '<div class="hq-cat">' + icons[c] + ' ' + c + '</div>';
     cats[c].forEach(function (it) {
-      var own = hasUp(it.id), can = HQ.bucks >= it.cost;
+      var own = hasUp(it.id), can = HQ.bucks >= it.cost, lock = it.req && (HQ_NEXT + 1) < it.req;
+      if (lock) { h += '<div class="hq-item" style="opacity:.45"><div><b>' + it.name + '</b><span>Unlocks before Mission ' + it.req + '</span></div><em>LOCKED</em></div>'; return; }
       h += '<div class="hq-item' + (own ? ' own' : '') + '"><div><b>' + it.name + '</b><span>' + it.desc + '</span></div>' +
         (own ? '<em>OWNED</em>' : '<button class="btn hq-buy"' + (can ? '' : ' disabled') + ' onclick="buyUp(\'' + it.id + '\')">$' + it.cost + '</button>') + '</div>';
     });
@@ -835,6 +1126,7 @@ function renderHQ() {
     return '<div class="hq-mate"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt=""><b>' + d.name + '</b><span>' + r.name + '</span><i>' + k + ' kills' + (nx ? ' &middot; ' + (nx.k - k) + ' to ' + nx.name : ' &middot; maxed') + '</i></div>';
   }).join("");
   var nm = MISSIONS[HQ_NEXT] || MISSIONS[2];
+  if (CH_TEST && el("hq-test")) el("hq-test").textContent = "TEST MODE \u00b7 Chapter " + (HQ_NEXT + 1) + " \u00b7 test budget, separate from your real save";
   el("hq-go").textContent = "Roll out: " + nm.name + " \u25B6";
 }
 var HQ_NEXT = 2;
@@ -850,6 +1142,22 @@ function leaveHQ() {
   restart();
 }
 
+
+/* ---------- map variations: each mission rolls one of its layouts at random ---------- */
+var SNF_LAYOUTS = {"construction": {"name": "Construction Site", "map": ["FFFFFF..................", "........................", "......................P.", "...D.....C...S..S..S....", ".....C.....W............", "..........H....H........", "......H.D........H....D.", "....................W...", ".....W.P...D.S.....S....", ".........W...........H..", "......mmmmm.............", "......mmmmm.P.......S...", "......mmmmm...W.........", "....D.mmmmm......P...S..", "..W...........H.........", "==========C=============", "========================"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000022222220000", "000000000000022222220000", "000000000000122222220000", "000000000000122222220000", "000000000000022222220000", "000000000000022222220000", "000000000000000110000000", "000000000000000000000000", "000000000000000000003300", "000000000000000000123300", "000000000000000000003300", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 16, "y": 5}, {"x": 20, "y": 12}, {"x": 14, "y": 4}, {"x": 18, "y": 7}, {"x": 17, "y": 4}, {"x": 22, "y": 4}, {"x": 16, "y": 11}, {"x": 21, "y": 15}, {"x": 12, "y": 13}, {"x": 19, "y": 10}, {"x": 22, "y": 9}, {"x": 14, "y": 7}]}, "motel": {"name": "The Bluebonnet Motel", "map": ["........................", "........................", "==t===t===TTTTTTTTTTTTT=", "========================", "====C=======S==S==S=====", "======================T=", "=====B=====B==========T=", "========C=======D====ST=", "=============C========T=", "===D==============B===T=", "=========D==P===========", "==============D==C======", "======C================t", "===========C=======C====", "=======B=======B========", "====P===============t===", "========================"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000022222222222220", "000000000022222222222220", "000000000122222222222220", "000000000000000000002220", "000000000000000000002220", "000000000000000000002220", "000000000000000000002220", "000000000000000000002220", "000000000000000000000100", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 14, "y": 3}, {"x": 20, "y": 6}, {"x": 17, "y": 3}, {"x": 21, "y": 4}, {"x": 11, "y": 3}, {"x": 19, "y": 3}, {"x": 15, "y": 9}, {"x": 18, "y": 12}, {"x": 21, "y": 13}, {"x": 13, "y": 6}, {"x": 16, "y": 13}, {"x": 20, "y": 11}]}, "feedmill": {"name": "Ponderosa Feed Mill", "map": ["t......................t", ".t......................", "...........C....S...S...", "..D..RR...........H.....", ".....RR.................", "............B.......H...", "........D........S......", "...H...........S........", "............H...........", "......B..........B......", ".............C..D.....S.", "....C....RR.......H.....", ".........RR.............", "..............H.....D..t", "t......H................", "========================", "========================"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000000000111111000", "000000000000000122333000", "000000000000011122333330", "000000000000000122333300", "000000000000000122222300", "000000000000000111111300", "000000000000000000000220", "000000000000000000000220", "000000000000000000000220", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 19, "y": 4}, {"x": 22, "y": 9}, {"x": 17, "y": 4}, {"x": 16, "y": 5}, {"x": 21, "y": 4}, {"x": 19, "y": 6}, {"x": 15, "y": 9}, {"x": 19, "y": 12}, {"x": 13, "y": 12}, {"x": 22, "y": 13}, {"x": 14, "y": 6}, {"x": 11, "y": 9}]}, "truckstop": {"name": "Big Earl's Truck Stop", "map": ["........................", "=============B==========", "======================P=", "===TTT====TTT====TTT====", "=======B================", "====================P===", "====P=========TTT=======", "=======TTT===========C==", "========================", "=B=========P============", "===============SSSSSS===", "======C===============D=", "============C====D======", "=========D==============", "==C=====================", "====================B===", "========================"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000222222000", "000000000000001222222000", "000000000000000222222000", "000000000000000222222000", "000000000000000000100000", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 17, "y": 13}, {"x": 19, "y": 11}, {"x": 16, "y": 11}, {"x": 20, "y": 4}, {"x": 18, "y": 2}, {"x": 13, "y": 5}, {"x": 21, "y": 9}, {"x": 22, "y": 13}, {"x": 15, "y": 8}, {"x": 10, "y": 10}, {"x": 19, "y": 15}, {"x": 12, "y": 2}]}, "flea": {"name": "Saturday Flea Market", "map": ["t......................t", "............C...........", "......J...J...J...J.....", "......J...J...J...J..C..", "................H.......", "........H...............", "......J...J...J...JW....", "......J...J...J...J.....", "......................D.", "............H..W........", ".........W..............", "......J...J...J...J.....", "......J...J...J...J.S.S.", "........................", ".......W.....D..H.......", "....H...................", "t..........t............"], "elev": ["000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000000", "000000000000000000000100", "000000000000000000002220", "000000000000000000002220", "000000000000000000012220", "000000000000000000000000", "000000000000000000000000"], "spawns": [{"x": 21, "y": 13}, {"x": 20, "y": 14}, {"x": 22, "y": 13}, {"x": 16, "y": 8}, {"x": 20, "y": 4}, {"x": 13, "y": 5}, {"x": 17, "y": 11}, {"x": 22, "y": 6}, {"x": 15, "y": 13}, {"x": 19, "y": 1}, {"x": 12, "y": 11}, {"x": 22, "y": 10}]}};
+var SNF_VARIANTS = { 1: ["construction", "truckstop"], 2: ["construction", "feedmill"], 3: ["truckstop", "construction"], 4: ["feedmill", "motel"], 5: ["flea", "motel"], 6: ["feedmill", "construction"], 7: ["motel", "truckstop"], 8: ["flea", "truckstop"], 9: ["motel", "flea"] };
+var SNF_BOSSES = { daryl: 1, catfish: 1, boone: 1, duke: 1 };
+function pickLayout(M) {
+  if (M._place0 === undefined) M._place0 = M.place;
+  var opts = [null].concat(SNF_VARIANTS[MISSIONS.indexOf(M)] || []);
+  var k = opts[Math.floor(Math.random() * opts.length)];
+  var Lo = k && SNF_LAYOUTS[k];
+  if (!Lo) { M.place = M._place0; return { map: M.map, elev: M.elev, squad: M.squad, enemies: M.enemies, struct: false, name: null }; }
+  var foes = M.enemies.slice().sort(function (a, b) { return (SNF_BOSSES[b.kind] ? 1 : 0) - (SNF_BOSSES[a.kind] ? 1 : 0); });
+  var en = foes.map(function (f, i) { var s = Lo.spawns[i % Lo.spawns.length]; return { kind: f.kind, x: s.x, y: s.y, asleep: f.asleep }; });
+  M.place = Lo.name;
+  return { map: Lo.map, elev: Lo.elev, squad: SQ_L, enemies: en, struct: true, name: Lo.name };
+}
 var MISSION = MISSIONS[MI];
 var S = null;
 var THREE_OK = typeof THREE !== "undefined";
@@ -876,11 +1184,13 @@ function freshState() {
     log: [], units: [], map: [], elev: [], cover: {},
     stats: { shots: 0, hits: 0, kills: 0, dmg: 0, down: 0 }
   };
-  st.map = MISSION.map.map(function (r) { return r.split(""); });
-  st.elev = MISSION.elev.map(function (r) { return r.split("").map(Number); });
+  var LAY = pickLayout(MISSION);
+  st.struct = LAY.struct; st.layoutName = LAY.name;
+  st.map = LAY.map.map(function (r) { return r.split(""); });
+  st.elev = LAY.elev.map(function (r) { return r.split("").map(Number); });
 
   SQUADDEFS.forEach(function (d, i) {
-    var p = MISSION.squad[i], w = WEAPONS[d.weapon];
+    var p = LAY.squad[i], w = WEAPONS[d.weapon];
     st.units.push({
       id: d.id, side: "squad", name: d.name, role: d.role, classId: d.id,
       weapon: d.weapon, portrait: "../img/sun-n-fun/" + d.id + ".jpg",
@@ -893,7 +1203,7 @@ function freshState() {
     });
   });
 
-  MISSION.enemies.forEach(function (e, i) {
+  LAY.enemies.forEach(function (e, i) {
     var f = FOES[e.kind], w = WEAPONS[f.weapon];
     st.units.push({
       id: "f" + i, side: "enemy", kind: e.kind, name: f.name, short: f.short,
@@ -1041,6 +1351,7 @@ function reachable(u) {
       if (td.mv >= 99) continue;
       if (unitAt(nx, ny)) continue;
       var rise = Math.max(0, elevAt(nx, ny) - elevAt(cur.x, cur.y));
+      if (rise > 1) continue; /* one floor at a time: use the stairs */
       var cost = cur.c + td.mv + rise * 0.7;
       if (cost > u.move + 1e-9) continue;
       var nk = key(nx, ny);
@@ -1983,16 +2294,33 @@ function showEnd(won) {
   S.selected = null;
   S.target = null;
   var acc = S.stats.shots ? Math.round((S.stats.hits / S.stats.shots) * 100) : 0;
+  var M = MISSION, NIGHT = MI === 0, FIN = !!M.final;
   el("end-kicker").textContent = won ? "It's beer 30" : "Ahh fuck";
-  var NIGHT = !!MISSION.night, M3 = MI === 2;
-  el("end-title").textContent = M3 ? (won ? "Big Daryl is down" : "Run off the junkyard") : NIGHT ? (won ? "Clubhouse cleaned out" : "Caught in the act") : (won ? "The pond is yours" : "The pond keeps them");
-  el("end-body").innerHTML = M3 ? (won
-    ? "Big Daryl hits the dirt in a cloud of junkyard dust. Before he passes out he coughs it up: <b>\"Y'all got it all wrong... the silly rabbit ain't here. It's at the chop shop... down by the river.\"</b> The crew loots the junkyard and heads back to the garage."
-    : "Big Daryl and his tweakers ran you off. <b>Shoot the propane tanks near Daryl and keep Clyde between him and the crew.</b>") : NIGHT ? (won
-    ? "Both guards are out cold. The crew hauls every last case of beer out of the Ponderosa clubhouse and tapes a note to the fridge:<br><br><i style=\"display:block;padding:10px 14px;background:#f4ecd0;color:#2a2116;border-radius:4px;font-family:'Comic Sans MS','Marker Felt',cursive\">Dear Pond-r-o-sa,<br>We are here to chew gum and get ya all.<br>And we all out of gum!</i>"
-    : "Ponderosa woke up and ran you off. <b>Sneak up close and hit them before they wake.</b>") : won
-    ? "The Ponderosa crew is off the water. <b>" + (S.stats.down === 0 ? "Nobody went down." : S.stats.down + " of yours went down getting it.") + "</b> The trailer line is next — they will come back for the water."
-    : "Six went in; none came out. The pond stays theirs. <b>Redeploy and take the high ground first.</b>";
+  var title, body;
+  if (M.winTitle) { title = won ? M.winTitle : M.loseTitle; body = won ? M.winBody : M.loseBody; }
+  else if (NIGHT) {
+    title = won ? "Clubhouse cleaned out" : "Caught in the act";
+    body = won ? "Both guards are out cold. The crew hauls every last case of beer out of the Ponderosa clubhouse and tapes a note to the fridge:<br><br><i style=\"display:block;padding:10px 14px;background:#f4ecd0;color:#2a2116;border-radius:4px;font-family:'Comic Sans MS','Marker Felt',cursive\">Dear Pond-r-o-sa,<br>We are here to chew gum and get ya all.<br>And we all out of gum!</i>"
+      : "Ponderosa woke up and ran you off. <b>Sneak up close and hit them before they wake.</b>";
+  } else {
+    title = won ? "The pond is yours" : "The pond keeps them";
+    body = won ? "The Ponderosa crew is off the water. <b>" + (S.stats.down === 0 ? "Nobody went down." : S.stats.down + " of yours went down getting it.") + "</b> They'll be back for it."
+      : "Six went in; none came out. The pond stays theirs. <b>Redeploy and take the high ground first.</b>";
+  }
+  var ENDING = null;
+  if (FIN) {
+    if (won && S.stats.down <= 1) ENDING = "king";
+    else if (won) ENDING = "ashes";
+    else ENDING = "koa";
+    var E = {
+      king: ["THE END \u00b7 Ending 1 of 3", "Trailer Kings", "The Duke goes down in his gold-plated glory and Ponderosa throws in the towel. Leon kicks open the double-wide and there it is on the mantel: <b>the silly rabbit</b>, a three-foot ceramic lawn bunny with one ear chipped. Back home, Bunny Man cries real tears, sets it on his porch, and Sun N Fun throws a party that lasts four days. Clyde gets the Duke's gold Desert Eagle. Ponderosa now mows Sun N Fun's lawn every Sunday.<br><br><b>It's beer 30. Forever.</b>"],
+      ashes: ["THE END \u00b7 Ending 2 of 3", "Ashes and Ears", "The Duke is done and Ponderosa is beat, but it cost you. In the last blast, the Duke's double-wide goes up in flames with <b>the silly rabbit</b> inside. All the crew digs out of the ashes is one ceramic ear. Bunny Man glues it to a cinder block and holds a funeral by the pond. Everybody comes. Even Ponderosa. Nobody says a word.<br><br><b>You won the war. Bunny Man lost his rabbit. Bring more of your crew home next time.</b>"],
+      koa: ["THE END \u00b7 Ending 3 of 3", "Exiled to the KOA", "The Duke stands over the crew and laughs. By sunrise Ponderosa's flags fly over Sun N Fun, Leon's garage is a Ponderosa bingo hall, and the crew is hauling what's left in the F-150s to the KOA campground off the interstate. Bunny Man sits on a cooler, staring at nothing. <b>\"They got the silly rabbit... and they got us too.\"</b><br><br><b>Ponderosa wins. Gear up and fight the Rumble again.</b>"]
+    }[ENDING];
+    el("end-kicker").textContent = E[0]; title = E[1]; body = E[2];
+  }
+  el("end-title").textContent = title;
+  el("end-body").innerHTML = body;
   el("end-stats").innerHTML =
     '<div><b>' + S.turn + '</b><span>' + (S.turn === 1 ? "Turn" : "Turns") + '</span></div>' +
     '<div><b>' + S.stats.kills + "</b><span>Kills</span></div>" +
@@ -2008,14 +2336,19 @@ function showEnd(won) {
   }
   var pay = bankMission(won, rank);
   var payTxt = " &middot; <b>+$" + pay + "</b> Beer Bucks";
-  el("end-next").innerHTML = M3 ? ("Rating <b>" + rank + "</b>" + payTxt + (won ? " &middot; Next: the chop shop. Coming soon." : "")) : NIGHT ? ("Rating <b>" + rank + "</b> &middot; " + (won ? "Next: Cold Water. Ponderosa wants payback at the pond." : "Try again, quieter this time.")) : won
-    ? "Rating <b>" + rank + "</b> &middot; Next operation: hold the trailer line."
-    : "Rating <b>" + rank + "</b> &middot; Try bounding cover to cover and let Clyde soak the first shots.";
-  if (!M3 && !NIGHT && won) el("end-next").innerHTML = "Rating <b>" + rank + "</b>" + payTxt + " &middot; Back to Leon's garage to gear up.";
-  else if (!M3) el("end-next").innerHTML += payTxt;
-  el("btn-again").textContent = (M3 && won) ? "Back to the Garage \u25B6" : (!NIGHT && won) ? "Back to the Garage \u25B6" : (NIGHT && won) ? "Next: Cold Water \u25B6" : won ? "Redeploy" : "Fight it again";
-  el("btn-again").dataset.next = (NIGHT && won) ? "1" : won ? "hq" : "";
+  var nxt = MISSIONS[MI + 1];
+  var tail = !won ? " &middot; Gear up and try again." : FIN ? " &middot; Campaign complete." : MI === 0 ? " &middot; Next: Cold Water." : " &middot; Back to Leon's garage, then: " + nxt.name + (nxt.boss ? " (BOSS)" : "") + ".";
+  el("end-next").innerHTML = "Rating <b>" + rank + "</b>" + payTxt + tail;
+  el("btn-again").textContent = !won ? (FIN ? "Fight the Rumble again" : "Fight it again") : FIN ? "Back to the Garage \u25B6" : MI === 0 ? "Next: Cold Water \u25B6" : "Back to the Garage \u25B6";
+  el("btn-again").dataset.next = !won ? "" : FIN ? "hq9" : MI === 0 ? "1" : "hq" + (MI + 1);
   el("endcard").classList.remove("hidden");
+}
+function missionIntro() {
+  addLog(MISSION.log1, "");
+  if (S && S.layoutName) addLog("Map: " + S.layoutName + ". Higher floors give +AIM. Climb one floor at a time by the stairs.", "");
+  addLog(MISSION.log2, "dim");
+  renderHUD();
+  showBanner(MISSION.banner, MISSION.boss ? "Boss fight" : "Deploy", MISSION.sub, false);
 }
 
 /* ---------- boot / mission control ---------- */
@@ -2034,24 +2367,13 @@ function deploy() {
   S.selected = "leon";
   S.target = null;
   S.mode = null;
-  if (MI === 2) {
-    addLog("Turn 1 \u2014 Big Daryl's junkyard. He knows something about the silly rabbit.", "");
-    addLog("Tweakers run fast and cut deep. Propane tanks blow big.", "dim");
-  } else if (MISSION.night) {
-    addLog("Turn 1 \u2014 3 AM at the Ponderosa clubhouse. Two guards asleep.", "");
-    addLog("Get close and take them out before they wake. Then the beer is ours.", "dim");
-  } else {
-    addLog("Turn 1 \u2014 six of yours at the line, eight of theirs at the water.", "");
-    addLog("Cover blocks sight. Sneak around it or blow it up.", "dim");
-  }
-  renderHUD();
-  showBanner((MI === 2 ? "Operation Silly Rabbit" : MISSION.night ? "Operation Beer Run" : "Operation Cold Water"), "Deploy", (MI === 2 ? "Big Daryl \u00b7 tweakers \u00b7 propane everywhere" : MISSION.night ? "Six of yours \u00b7 two sleeping guards" : "Six operators \u00b7 eight hostiles"), false);
+  missionIntro();
   if (THREE_OK) recenterView();
 }
 function restart() {
   var nx = el("btn-again").dataset.next;
-  if (nx === "hq") { el("btn-again").dataset.next = ""; openHQ(2); return; }
-  if (nx === "1" || nx === "0" || nx === "2") { MI = parseInt(nx, 10); MISSION = MISSIONS[MI]; el("btn-again").dataset.next = ""; try { sessionStorage.setItem("snf_mission", String(MI)); } catch (e) {} }
+  if (nx && nx.indexOf("hq") === 0) { el("btn-again").dataset.next = ""; openHQ(parseInt(nx.slice(2), 10) || 2); return; }
+  if (nx && /^\d+$/.test(nx)) { MI = parseInt(nx, 10); MISSION = MISSIONS[MI]; el("btn-again").dataset.next = ""; try { sessionStorage.setItem("snf_mission", String(MI)); } catch (e) {} }
   el("endcard").classList.add("hidden");
   S = freshState();
   placeUnits();
@@ -2059,9 +2381,7 @@ function restart() {
   S.selected = "leon";
   if (THREE_OK) buildScene();
   syncZoom();
-  if (MI === 2) { addLog("Turn 1 \u2014 Big Daryl's junkyard. He knows something about the silly rabbit.", ""); addLog("Tweakers run fast and cut deep. Propane tanks blow big.", "dim"); } else addLog(MISSION.night ? "Turn 1 \u2014 3 AM at Ponderosa. Two guards asleep by the clubhouse." : "Turn 1 \u2014 Cold Water. Eight hostiles at the water.", "");
-  renderHUD();
-  showBanner((MI === 2 ? "Operation Silly Rabbit" : MISSION.night ? "Operation Beer Run" : "Operation Cold Water"), "Deploy", (MI === 2 ? "Big Daryl \u00b7 tweakers \u00b7 propane everywhere" : MISSION.night ? "Six of yours \u00b7 two sleeping guards" : "Six operators \u00b7 eight hostiles"), false);
+  missionIntro();
   focusOn(4.5, 9);
 }
 function boot() {
@@ -2082,6 +2402,7 @@ function boot() {
     el("gl-fail").classList.remove("hidden");
   }
   deploy();
+  if (CH_TEST && CH_TEST >= 2) setTimeout(function () { openHQ(MI); }, 400);
   bindZoom();
   bindPad();
   var bindBtn = function (id, fn) {
@@ -3642,7 +3963,12 @@ function buildPlateaus() {
   var topMat = new THREE.MeshStandardMaterial({ map: TEX.grassTop, roughness: 1, metalness: 0, envMapIntensity: 0.22 });
   var sideMat = new THREE.MeshStandardMaterial({ map: TEX.dirtSide, roughness: 1, metalness: 0, envMapIntensity: 0.12 });
   var slopeMat = new THREE.MeshStandardMaterial({ map: TEX.slope, roughness: 1, metalness: 0, envMapIntensity: 0.16, side: THREE.DoubleSide });
+  if (S.struct) { /* built floors: plank decks on cinder-block walls */
+    topMat = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.85, metalness: 0 });
+    sideMat = new THREE.MeshStandardMaterial({ color: 0x8f8b84, roughness: 0.95, metalness: 0 });
+  }
   function addBank(x, y, e, dir) {
+    if (S.struct) return;
     var nx = x + dir[0], ny = y + dir[1];
     var ne = elevAt(nx, ny);
     if (ne >= e) return;
@@ -3692,6 +4018,7 @@ function buildPlateaus() {
     if (elevAt(x, y + 1) < e) edges.push([0, 0.5]);
     if (elevAt(x - 1, y) < e) edges.push([-0.5, 0]);
     if (elevAt(x + 1, y) < e) edges.push([0.5, 0]);
+    if (S.struct) edges = [];
     edges.forEach(function (ed) {
       for (var k = 0; k < 2; k++) {
         var rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.04 + Math.random() * 0.05, 0), mat(0x4b4539, 1, 0));
@@ -3718,6 +4045,7 @@ function buildProps() {
     else if (ch === "B") g = makeBarrel();
     else if (ch === "D") g = makeDumpster();
     else if (ch === "P") { g = makeBarrel(); g.scale.set(1.15, 1.55, 1.15); g.traverse(function (o) { if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.setHex(0xe8e6df); } }); }
+    else if (ch === "J" || ch === "W") { g = (ch === "J" ? makeHay() : makeDumpster()); if (ch === "W") g.scale.set(0.55, 0.5, 0.55); var tint = ch === "J" ? 0x7a5a3a : 0xc0302a; g.traverse(function (o) { if (o.isMesh && o.material && o.material.color) { o.material = o.material.clone(); o.material.color.setHex(tint); } }); }
     if (!g) continue;
     g.position.set(x + 0.5, hAt(x, y), y + 0.5);
     if (ch === "T") {
@@ -4063,7 +4391,14 @@ var FOELOOKS = {
   bruiser:  { skin: 0xa06f4e, hair: 0x1b1410, shirt: 0x2f2a2a, pants: 0x242220, bandana: 0x54100f, beard: true, scale: 1.18 },
   tweaker:  { skin: 0xd0a888, hair: 0x5a4a30, shirt: 0x8a8a7a, pants: 0x3a4a5a, scale: 0.92 },
   daryl:    { skin: 0xb88660, hair: 0x2a1c12, shirt: 0x24402a, pants: 0x2a2a30, cap: 0x6a1a14, beard: true, scale: 1.38 },
-  marksman: { skin: 0xc79a72, hair: 0x2a2118, shirt: 0x3c3a2c, pants: 0x2e2c24, cap: 0x232019, scale: 1.02 }
+  marksman: { skin: 0xc79a72, hair: 0x2a2118, shirt: 0x3c3a2c, pants: 0x2e2c24, cap: 0x232019, scale: 1.02 },
+  dog:     { skin: 0x8a6a4a, hair: 0x5a4030, shirt: 0x7a5a3a, pants: 0x6a4a30, scale: 0.6 },
+  granny:  { skin: 0xe8c8a8, hair: 0xd8d8d8, shirt: 0xb05a8a, pants: 0x6a5a7a, longHair: true, scale: 0.9 },
+  quad:    { skin: 0xc09070, hair: 0x3a2a1a, shirt: 0xd06a20, pants: 0x3a3a2a, cap: 0x2a4a2a, beard: true, scale: 1.05 },
+  popper:  { skin: 0xd0a080, hair: 0x6a2a1a, shirt: 0x2a3a8a, pants: 0x2a2a2a, bandana: 0xc02020, scale: 1.0 },
+  catfish: { skin: 0xa87a58, hair: 0x4a4a40, shirt: 0x5a6a4a, pants: 0x3a3a30, cap: 0x8a7a40, beard: true, grayBeard: true, scale: 1.32 },
+  boone:   { skin: 0xc8987a, hair: 0x2a2a2a, shirt: 0x8a7a5a, pants: 0x3a3a3a, cap: 0x6a5a3a, scale: 1.3 },
+  duke:    { skin: 0xd0a080, hair: 0xe0e0e0, shirt: 0xf0f0f0, pants: 0x1a1a1a, cap: 0xf0f0f0, beard: true, grayBeard: true, scale: 1.45 }
 };
 
 function makeWeapon(kind) {
@@ -6256,7 +6591,7 @@ document.getElementById("cs-replay").onclick=play;
 addEventListener("keydown",function(e){if((on||(window.SNF3D&&SNF3D.active()))&&(e.key==="Escape"||e.key===" ")){e.preventDefault();e.stopPropagation();end();}},true);
 addEventListener("resize",function(){if(on)size();});
 var seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch(e){}
-if(!seen||/[?&]intro/.test(location.search)){var tries=0;(function wait(){if(IMGN.every(function(n){return IMG[n].complete;})||tries++>60)play();else setTimeout(wait,100);})();}
+if((!seen&&!/[?&]ch=/.test(location.search))||/[?&]intro/.test(location.search)){var tries=0;(function wait(){if(IMGN.every(function(n){return IMG[n].complete;})||tries++>60)play();else setTimeout(wait,100);})();}
 })();
 </script>
 
