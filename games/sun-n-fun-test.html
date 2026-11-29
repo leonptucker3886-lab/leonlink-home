@@ -6024,22 +6024,29 @@ function ez(x){return x<0?0:x>1?1:x*x*(3-2*x);}
 function shk(a){cx.translate((Math.random()-.5)*a,(Math.random()-.5)*a);}
 var crowd=[["#4a6a3a","#a33"],["#3a4a7a",0],["#7a5a3a","#335"],["#5a3a5a",0],["#6a6a4a","#262"],["#3a5a5a",0]];
 function crew(p,t,mad,beer){for(var i=0;i<crowd.length;i++){var x=W*(.2+i*.12),j=mad?Math.sin(t/90+i*2)*4:0;man(x,H*.78+j,H/320,crowd[i][0],{cap:crowd[i][1]||null,beer:beer});}}
+var IMG={},IMGN=["1-park","2-door","3-bunny","4-fall","5-meeting","6-beer","7-clyde","8-convoy"];
+IMGN.forEach(function(n){var i=new Image();i.src="img/snf-intro/"+n+".jpg";IMG[n]=i;});
+function pic(n,z,fx,fy,dx,dy){var im=IMG[n];if(!im||!im.complete||!im.naturalWidth){R("#000",0,0,W,H);return;}var s=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,w=im.naturalWidth*s,h=im.naturalHeight*s;var x=W/2-w*fx+(dx||0)*W,y=H/2-h*fy+(dy||0)*H;x=Math.min(0,Math.max(W-w,x));y=Math.min(0,Math.max(H-h,y));cx.drawImage(im,x,y,w,h);}
+function tint(c,a){cx.globalAlpha=a;R(c,0,0,W,H);cx.globalAlpha=1;}
+function flies(t){for(var i=0;i<26;i++){var x=((i*197.3+Math.sin(t/1400+i)*60)%W+W)%W,y=H*(.55+.35*((i*0.37)%1))+Math.sin(t/700+i*3)*14;cx.globalAlpha=Math.max(0,Math.sin(t/400+i*1.7))*.9;C("#ffe680",x,y,2.2);cx.globalAlpha=.25*cx.globalAlpha;C("#ffe680",x,y,7);}cx.globalAlpha=1;}
+function tv(t,a){var f=.5+.5*Math.sin(t/47)*Math.sin(t/131);tint("#3a5cff",a*f);}
+function fade(p,i,o){var a=0;if(p<i)a=1-p/i;if(p>1-o)a=Math.max(a,(p-(1-o))/o);if(a>0)tint("#000",a);}
+function ttl(p){var a=ez(p*2.5);cx.globalAlpha=a;cx.textAlign="center";cx.shadowColor="#000";cx.shadowBlur=18;cx.fillStyle="#f2d38a";cx.font="600 "+Math.round(Math.min(W/16,46))+"px Georgia";cx.fillText("SUN N FUN",W/2,H*.42);cx.fillStyle="#e33";cx.font="900 "+Math.round(Math.min(W/11,76))+"px Georgia";cx.fillText("WAR OVER BUNNY MAN",W/2,H*.55);cx.shadowBlur=0;cx.globalAlpha=1;}
 var SHOTS=[
-[7500,function(p,t){var z=1+ez(p)*.12;cx.translate(W/2,H*.6);cx.scale(z,z);cx.translate(-W/2,-H*.6);sky("#05071a","#3a2a48");stars(t);var mx=W*.78,my=H*.18;var mg=cx.createRadialGradient(mx,my,10,mx,my,160);mg.addColorStop(0,"rgba(240,235,210,.35)");mg.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=mg;cx.fillRect(0,0,W,H);C("#efe9d2",mx,my,34);C("rgba(200,195,175,.5)",mx-10,my-6,7);C("rgba(200,195,175,.4)",mx+12,my+8,5);cx.fillStyle="#0c1410";for(var k=0;k<26;k++){var px=k*W/25-p*20,ph=H*(.12+.08*Math.abs(Math.sin(k*1.7)));cx.beginPath();cx.moveTo(px-30,H*.62);cx.lineTo(px,H*.62-ph);cx.lineTo(px+30,H*.62);cx.fill();}R("#141a12",0,H*.62,W,H*.38);R("#1a2016",0,H*.72,W,H*.28);lights(t,H*.32);trailer(W*.02-p*40,H*.52,W*.26,H*.16,"#6d7266");trailer(W*.34-p*40,H*.5,W*.24,H*.18,"#7e6c60");trailer(W*.64-p*40,H*.49,W*.3,H*.2,"#8a8f80");var f=.5+.5*Math.sin(t/60)*Math.sin(t/17);R("rgba(120,170,255,"+(.25+.4*f)+")",W*.7-p*40,H*.53,W*.05,H*.05);cx.save();cx.translate(W*.12,H*.86);R("#4a3020",-4,-40,6,40);R("#4a3020",W*.16,-40,6,40);R("#d8c9a0",-14,-78,W*.18+20,42);cx.fillStyle="#7a1a1a";cx.textAlign="center";cx.font="900 "+Math.round(Math.min(W/30,26))+"px Georgia";cx.fillText("SUN N FUN",W*.09,-58);cx.font="italic "+Math.round(Math.min(W/60,13))+"px Georgia";cx.fillStyle="#333";cx.fillText("Trailer Park \u2014 Est. 1987",W*.09,-42);cx.restore();cx.fillStyle="#e46aa0";for(var k=0;k<3;k++){var fx=W*(.42+k*.04);R("#222",fx,H*.8,2,22);cx.beginPath();cx.ellipse(fx+3,H*.79,9,6,0,0,7);cx.fill();}for(var k=0;k<12;k++){cx.globalAlpha=Math.max(0,Math.sin(t/400+k*2));C("#cfff6a",(k*173+t*.02)%W,H*(.6+.25*Math.abs(Math.sin(k))),2);}cx.globalAlpha=1;fog(t,.22);},"Sun N Fun Trailer Park. 2:47 AM."],
-[4500,function(p,t){garage();man(W*.2,H*.76,H/300,"#3a4a6a",{cap:"#222"});var a=.5+.5*Math.sin(t/60);if(p>.3){cx.globalAlpha=ez((p-.3)*3);bunny(W*.78-(p-.3)*W*.12,H*.76+Math.abs(Math.sin(t/180))*6,H/290,.12+Math.sin(t/250)*.08,true);cx.globalAlpha=1;}},"Leon's up late doing the usual. Then the door creaks open..."],
-[5200,function(p,t){garage();man(W*.2,H*.76,H/300,"#3a4a6a",{cap:"#222"});bunny(W*.6,H*.76,H/290,.18+Math.sin(t/200)*.06,true);},"BUNNY MAN: \"Dude... they... they got the silly rabbit.\""],
-[3200,function(p,t){garage();man(W*.2+p*W*.15,H*.76,H/300,"#3a4a6a",{cap:"#222"});var r=.18+ez(p*1.6)*1.4;bunny(W*.6,H*.76,H/290,r,true);if(p>.5)shk(4);},"...and he falls over."],
-[1600,function(p,t){R("#000",0,0,W,H);},"LEON: \"Bunny Man? BUNNY MAN!\""],
-[5000,function(p,t){garage();R("#6b4a2c",W*.15,H*.66,W*.7,14);crew(p,t,true,false);man(W*.5,H*.62,H/280,"#3a4a6a",{cap:"#222"});},"Leon calls a meeting. Everybody's in an uproar. \"What's the silly rabbit?!\" Nobody knows what he meant."],
-[4500,function(p,t){garage();R("#6b4a2c",W*.15,H*.66,W*.7,14);for(var i=0;i<3;i++){var f=1-ez(p*1.3-i*.15);cx.strokeStyle="#ddd";cx.strokeRect(W*(.3+i*.18),H*.66-32,24,32);R("rgba(230,180,60,.85)",W*(.3+i*.18),H*.66-32*f,24,32*f);}crew(p,t,false,true);},"A few pitchers of beer later..."],
-[5000,function(p,t){garage();R("#6b4a2c",W*.15,H*.66,W*.7,14);crew(p,t,false,true);var up=ez(p*2);man(W*.5,H*.78-up*H*.06,H/260*(1+up*.15),"#6a3a2a",{cap:"#b80",up:p>.45});},"CLYDE stands up: \"Fuck it.\""],
-[2600,function(p,t){garage();shk(3);R("#6b4a2c",W*.15,H*.66,W*.7,14);crew(p,t,true,true);man(W*.5,H*.72,H/225,"#6a3a2a",{cap:"#b80",up:true});},"CLYDE: \"LET'S RIDE.\""],
-[5500,function(p,t){sky("#0a0d24","#3a2a30");stars(t);R("#1a1f17",0,H*.72,W,H*.28);shk(2);var x=-W*.3+p*W*1.6;rv(x,H*.8,H/260);truck(x-W*.32,H*.8,H/300,"#2a4a7a");truck(x-W*.6,H*.8,H/300,"#7a1a1a");rv(x-W*.9,H*.8,H/260);truck(x-W*1.15,H*.8,H/300,"#d0d0c8");fog(t,.25);},"They pile into the RVs and F-150s..."],
-[4500,function(p,t){R("#000",0,0,W,H);var a=ez(p*2.5);cx.globalAlpha=a;cx.textAlign="center";cx.fillStyle="#f2d38a";cx.font="600 "+Math.round(Math.min(W/16,46))+"px Georgia";cx.fillText("SUN N FUN",W/2,H*.42);cx.fillStyle="#e33";cx.font="900 "+Math.round(Math.min(W/11,76))+"px Georgia";cx.fillText("WAR OVER BUNNY MAN",W/2,H*.55);cx.globalAlpha=1;},""]];
-var idx=0,ts=0,cur="";
+[7500,function(p,t){pic("1-park",1.04+ez(p)*.14,.5,.55);flies(t);fade(p,.2,.08);},"Sun N Fun Trailer Park. 2:47 AM."],
+[4500,function(p,t){pic("2-door",1.05+ez(p)*.12,.55+p*.12,.45);tv(t,.10);fade(p,.12,0);},"Leon's up late doing the usual. Then the door creaks open..."],
+[5200,function(p,t){pic("3-bunny",1.08+ez(p)*.16,.6,.4,Math.sin(t/600)*.004,Math.sin(t/420)*.006);tv(t,.12);},"BUNNY MAN: \"Dude... they... they got the silly rabbit.\""],
+[3200,function(p,t){if(p>.15)shk(10*(1-p));pic("4-fall",1.25-ez(p)*.15,.45,.5);if(p<.2)tint("#fff",(.2-p)*3);},"...and he falls over."],
+[1600,function(p,t){shk(5);pic("4-fall",1.35,.4,.55);tint("#000",.55);tint("#8a0000",.25+.15*Math.sin(t/60));},"LEON: \"Bunny Man? BUNNY MAN!\""],
+[5000,function(p,t){shk(1.5);pic("5-meeting",1.06+ez(p)*.08,.5-p*.06,.45);fade(p,.15,0);},"Leon calls a meeting. Everybody's in an uproar. \"What's the silly rabbit?!\" Nobody knows what he meant."],
+[4500,function(p,t){pic("6-beer",1.12,.4+p*.2,.5);fade(p,.15,.1);},"A few pitchers of beer later..."],
+[5000,function(p,t){pic("7-clyde",1.18-ez(p)*.1,.5,.6-ez(p)*.25);},"CLYDE stands up: \"Fuck it.\""],
+[2600,function(p,t){shk(6*(1-p));pic("7-clyde",1.12+ez(p*3)*.22,.52,.3);if(p<.12)tint("#fff",(.12-p)*5);},"CLYDE: \"LET'S RIDE.\""],
+[5500,function(p,t){shk(2.5);pic("8-convoy",1.04+ez(p)*.2,.6,.55);fade(p,.1,.15);},"They pile into the RVs and F-150s..."],
+[4500,function(p,t){pic("8-convoy",1.24+p*.04,.6,.55);tint("#000",.55+.25*ez(p));ttl(p);},""]];var idx=0,ts=0,cur="";
 function setSub(s){if(s===cur)return;cur=s;sub.style.opacity=0;setTimeout(function(){sub.textContent=s;sub.style.opacity=s?1:0;},250);}
 function frame(t){if(!on)return;if(!ts)ts=t;var sh=SHOTS[idx],p=(t-ts)/sh[0];if(p>=1){idx++;ts=t;if(idx>=SHOTS.length){end();return;}sh=SHOTS[idx];p=0;}cx.save();sh[1](p,t);cx.restore();var vg=cx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.65)");cx.fillStyle=vg;cx.fillRect(0,0,W,H);cx.globalAlpha=.06;for(var g=0;g<160;g++)R(Math.random()<.5?"#fff":"#000",Math.random()*W,Math.random()*H,2,2);cx.globalAlpha=1;var lb=H*.09;R("#000",0,0,W,lb);R("#000",0,H-lb,W,lb);var f=Math.min(p*6,(1-p)*6,1);if(f<1){cx.fillStyle="rgba(0,0,0,"+(1-f)+")";cx.fillRect(0,0,W,H);}setSub(sh[2]);raf=requestAnimationFrame(frame);}
-function play(){if(window.SNF3D&&SNF3D.ok()){try{root.style.display="block";SNF3D.play(root,sub,cx,end);return;}catch(e){if(window.console)console.error(e);try{SNF3D.stop();}catch(e2){}}}play2d();}
+function play(){if(false&&window.SNF3D&&SNF3D.ok()){try{root.style.display="block";SNF3D.play(root,sub,cx,end);return;}catch(e){if(window.console)console.error(e);try{SNF3D.stop();}catch(e2){}}}play2d();}
 function play2d(){size();idx=0;ts=0;cur="";sub.textContent="";on=true;root.style.display="block";raf=requestAnimationFrame(frame);}
 function end(){try{if(window.SNF3D)SNF3D.stop();}catch(e){}on=false;cancelAnimationFrame(raf);root.style.display="none";try{localStorage.setItem(KEY,"1");}catch(e){}}
 document.getElementById("cs-skip").onclick=end;
@@ -6047,7 +6054,7 @@ document.getElementById("cs-replay").onclick=play;
 addEventListener("keydown",function(e){if((on||(window.SNF3D&&SNF3D.active()))&&(e.key==="Escape"||e.key===" ")){e.preventDefault();e.stopPropagation();end();}},true);
 addEventListener("resize",function(){if(on)size();});
 var seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch(e){}
-if(!seen||/[?&]intro/.test(location.search)){var tries=0;(function wait(){if((window.SNF3D&&SNF3D.ok())||tries++>40)play();else setTimeout(wait,100);})();}
+if(!seen||/[?&]intro/.test(location.search)){var tries=0;(function wait(){if(IMGN.every(function(n){return IMG[n].complete;})||tries++>60)play();else setTimeout(wait,100);})();}
 })();
 </script>
 
