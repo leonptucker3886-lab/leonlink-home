@@ -644,7 +644,8 @@ function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function rand(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
 function key(x, y) { return x + "," + y; }
 function inB(x, y) { return x >= 0 && x < W && y >= 0 && y < H; }
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+var COMBAT_PACE = 1.7; /* >1 = slower combat so the player can follow the action */
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms * COMBAT_PACE); }); }
 function terr(x, y) { return inB(x, y) && S ? S.map[y][x] : "#"; }
 function tdef(ch) { return TILES[ch] || { name: "wall", mv: 99, cover: 2, los: 1, h: 9999 }; }
 function elevAt(x, y) { return inB(x, y) && S ? S.elev[y][x] : 0; }
@@ -1843,12 +1844,37 @@ var CAM_MOBILE = null;
 var MUZZLE_LIGHT = null, BLAST_LIGHT = null;
 
 /* ---------- helpers ---------- */
+/* Phase 2: shared procedural surface detail (grain/weave/pitting) so surfaces read as fabric, concrete or metal instead of flat plastic */
+var _SURF_TEX = null;
+function surfTex() {
+  if (_SURF_TEX) return _SURF_TEX;
+  var N = 256, c = document.createElement("canvas"); c.width = c.height = N;
+  var g = c.getContext("2d"), img = g.createImageData(N, N), d = img.data;
+  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
+    var v = 128 + (Math.random() - 0.5) * 70
+      + Math.sin(x * 0.8) * 10 + Math.sin(y * 0.8) * 10
+      + Math.sin((x + y) * 0.07) * 18;
+    var i = (y * N + x) * 4; d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v)); d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  for (var k = 0; k < 140; k++) { g.fillStyle = "rgba(0,0,0," + (Math.random() * 0.25) + ")"; g.beginPath(); g.arc(Math.random() * N, Math.random() * N, Math.random() * 3 + 0.5, 0, 6.3); g.fill(); }
+  _SURF_TEX = new THREE.CanvasTexture(c);
+  _SURF_TEX.wrapS = _SURF_TEX.wrapT = THREE.RepeatWrapping;
+  _SURF_TEX.repeat.set(3, 3);
+  try { _SURF_TEX.anisotropy = (typeof MAX_ANISO !== "undefined" ? MAX_ANISO : 4); } catch (e) {}
+  return _SURF_TEX;
+}
 function mat(color, rough, metal) {
+  var r = rough == null ? 0.9 : rough, m = metal == null ? 0.02 : metal;
+  var t = surfTex();
   return new THREE.MeshStandardMaterial({
     color: color,
-    roughness: rough == null ? 0.9 : rough,
-    metalness: metal == null ? 0.02 : metal,
-    envMapIntensity: 0.22
+    roughness: r,
+    metalness: m,
+    roughnessMap: t,
+    bumpMap: t,
+    bumpScale: m > 0.4 ? 0.004 : (r > 0.8 ? 0.018 : 0.009),
+    envMapIntensity: m > 0.4 ? 0.55 : 0.28
   });
 }
 function box(w, h, d, color, x, y, z, parent) {
