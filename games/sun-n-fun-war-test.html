@@ -3630,7 +3630,8 @@ function updateOverlays3D() {
     var bestCover = 0;
     foes.forEach(function (f) { var cv = coverLevelAt(t.x, t.y, f.x, f.y); if (cv.lv > bestCover) bestCover = cv.lv; });
     var mt = TEX._matMove.clone();
-    if (bestCover > 0) mt.color.setHex(0x9fe08a);
+    // XCOM 2 style: blue = move and still act, gold = final move of the turn
+    mt.color.setHex(u.ap > 1 ? (bestCover > 0 ? 0x6fd0ff : 0x3f8fff) : (bestCover > 0 ? 0xffe07a : 0xffb02e));
     var m = new THREE.Mesh(TEX._geo, mt);
     m.rotation.x = -Math.PI / 2;
     m.position.set(t.x + 0.5, hAt(t.x, t.y) + 0.026, t.y + 0.5);
@@ -3647,9 +3648,9 @@ function updateOverlays3D() {
     if (best > 0) {
       var sh = new THREE.Sprite(new THREE.SpriteMaterial({
         map: TEX.shield, transparent: true, depthTest: false, depthWrite: false,
-        color: best === 2 ? 0xc9f2a0 : 0x9fce7a
+        color: best === 2 ? 0x8fd8ff : 0x5a8fc0
       }));
-      sh.scale.set(0.22, 0.22, 1);
+      sh.scale.set(best === 2 ? 0.27 : 0.2, best === 2 ? 0.27 : 0.2, 1);
       sh.position.set(t.x + 0.5 + (bestDir && bestDir.tile ? (bestDir.tile.x - t.x) * 0.34 : 0), hAt(t.x, t.y) + 0.30,
         t.y + 0.5 + (bestDir && bestDir.tile ? (bestDir.tile.y - t.y) * 0.34 : 0));
       sh.material.opacity = 0.9;
@@ -3667,7 +3668,8 @@ function updateOverlays3D() {
     OVERLAY_GROUP.add(ring);
     var info = shotInfo(u, tgt);
     if (info) {
-      var pct = textSprite(info.hit + "%", info.hit >= 70 ? "#b6ff7a" : info.hit >= 40 ? "#ffd23c" : "#ff8a6a", 0.86);
+      var dmg = info.w && info.w.dmg ? " \u00b7 " + info.w.dmg[0] + "-" + info.w.dmg[1] + " DMG" : "";
+      var pct = textSprite(info.hit + "%" + dmg + (info.flanked ? " FLANK" : ""), info.hit >= 70 ? "#b6ff7a" : info.hit >= 40 ? "#ffd23c" : "#ff8a6a", dmg ? 1.25 : 0.86);
       pct.position.set(tgt.x + 0.5, hAt(tgt.x, tgt.y) + (tgt._g && tgt._g.userData.sprite ? 1.95 : 1.62), tgt.y + 0.5);
       OVERLAY_GROUP.add(pct);
     }
@@ -4605,66 +4607,6 @@ function textSprite(text, color, scale) {
   return sprite;
 }
 
-function updateOverlays3D() {
-  if (!THREE_OK || !OVERLAY_GROUP || !S) return;
-  var uNow = selUnit(), tNow = targetUnit();
-  var sig = [S.selected, S.target, S.phase, S.busy, S.moving, S.turn, S.coverRev,
-    uNow ? uNow.x + "," + uNow.y + "," + uNow.ap : "-",
-    tNow ? tNow.id + ":" + tNow.alive + ":" + tNow.hp : "-",
-    foesAlive().map(function (f) { return f.x + "," + f.y; }).join(";")].join("|");
-  if (sig === OVERLAY_SIG) return;
-  OVERLAY_SIG = sig;
-  while (OVERLAY_GROUP.children.length) {
-    var oldCh = OVERLAY_GROUP.children[0];
-    if (oldCh.isSprite && oldCh.material) {
-      if (oldCh.material.map && oldCh.material.map !== TEX.shield) oldCh.material.map.dispose();
-      oldCh.material.dispose();
-    }
-    OVERLAY_GROUP.remove(oldCh);
-  }
-  var u = selUnit();
-  var showMoves = u && u.alive && u.ap > 0 && S.phase === "player" && !S.over && !S.busy && !S.moving;
-  if (SEL_RING) {
-    SEL_RING.visible = !!showMoves;
-    if (showMoves) SEL_RING.position.set(u.x + 0.5, hAt(u.x, u.y) + 0.03, u.y + 0.5);
-  }
-  if (!showMoves) return;
-  var r = reachable(u);
-  var foes = foesAlive();
-  r.reach.forEach(function (t) {
-    var m = new THREE.Mesh(TEX._geo, TEX._matMove);
-    m.rotation.x = -Math.PI / 2;
-    m.position.set(t.x + 0.5, hAt(t.x, t.y) + 0.025, t.y + 0.5);
-    OVERLAY_GROUP.add(m);
-    var best = 0;
-    foes.forEach(function (f) {
-      var cov = coverLevelAt(t.x, t.y, f.x, f.y);
-      if (cov.lv > best) best = cov.lv;
-    });
-    if (best > 0) {
-      var sh = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.shield, transparent: true, depthTest: false, depthWrite: false }));
-      sh.scale.set(0.26, 0.26, 1);
-      sh.position.set(t.x + 0.5, hAt(t.x, t.y) + 0.26, t.y + 0.5);
-      sh.material.opacity = best === 2 ? 1 : 0.72;
-      OVERLAY_GROUP.add(sh);
-    }
-  });
-  var tgt = targetUnit();
-  if (tgt && tgt.alive) {
-    var ring = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.48, 40),
-      new THREE.MeshBasicMaterial({ color: 0xff4a34, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthWrite: false }));
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(tgt.x + 0.5, hAt(tgt.x, tgt.y) + 0.03, tgt.y + 0.5);
-    OVERLAY_GROUP.add(ring);
-    var info = shotInfo(u, tgt);
-    if (info) {
-      var pct = textSprite(info.hit + "%", "#ffd23c", 0.8);
-      pct.position.set(tgt.x + 0.5, hAt(tgt.x, tgt.y) + (tgt._g && tgt._g.userData.sprite ? 1.95 : 1.66), tgt.y + 0.5);
-      OVERLAY_GROUP.add(pct);
-    }
-  }
-}
-
 /* ==========================================================================
    EFFECTS
    ========================================================================== */
@@ -5453,6 +5395,39 @@ function renderPostFrame(dt, t) {
   RENDERER.render(POST.scene2, POST.cam);
 }
 
+/* ---------- XCOM-style floating health pips ---------- */
+function hpPipSprite(u) {
+  var n = u.maxHp, w = Math.max(64, n * 18 + 8), c = document.createElement("canvas");
+  c.width = w; c.height = 28;
+  var g = c.getContext("2d");
+  g.fillStyle = "rgba(10,14,20,0.75)"; g.fillRect(0, 0, w, 28);
+  var col = u.side === "squad" ? "#4fc3ff" : "#ff4a34";
+  for (var i = 0; i < n; i++) {
+    g.fillStyle = i < u.hp ? col : "rgba(255,255,255,0.15)";
+    g.fillRect(5 + i * 18, 6, 14, 16);
+  }
+  if (u.armor) { g.fillStyle = "#ffd23c"; g.fillRect(0, 0, Math.min(w, u.armor * 18), 3); }
+  var tex = new THREE.CanvasTexture(c);
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+  var sw = Math.min(1.3, 0.09 * n + 0.1);
+  sp.scale.set(sw, sw * 28 / w, 1);
+  sp.renderOrder = 997;
+  return sp;
+}
+function updateHpPips() {
+  if (!S || !SCENE) return;
+  S.units.forEach(function (u) {
+    if (!u._g) return;
+    var sig = u.alive ? u.hp + "/" + u.maxHp + "/" + (u.armor || 0) : "dead";
+    if (u._pipSig !== sig) {
+      if (u._pip) { SCENE.remove(u._pip); u._pip.material.map.dispose(); u._pip.material.dispose(); u._pip = null; }
+      if (u.alive) { u._pip = hpPipSprite(u); SCENE.add(u._pip); }
+      u._pipSig = sig;
+    }
+    if (u._pip) u._pip.position.set(u._g.position.x, u._g.position.y + (u._g.userData.sprite ? 1.75 : 1.42), u._g.position.z);
+  });
+}
+
 /* ---------- frame loop ---------- */
 function tick(t) {
   requestAnimationFrame(tick);
@@ -5461,6 +5436,7 @@ function tick(t) {
   LAST_T = t;
 
   if (S) {
+    try { updateHpPips(); } catch (e) {}
     S.units.forEach(function (u) {
       if (!u._g) return;
       u.dx += (u.x - u.dx) * 0.2;
