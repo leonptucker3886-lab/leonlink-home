@@ -44,8 +44,14 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .zbtn:hover{border-color:var(--amber);background:#241a10}
 .zoomctl input[type=range]{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:22px;height:110px;accent-color:var(--amber);cursor:pointer;touch-action:none;background:transparent;margin:0}
 .mapnav{display:none}
-.pbtn{display:flex;align-items:center;justify-content:center;width:100%;height:38px;border:1px solid #4a3f2c;background:#1a140d;color:var(--amber2);font-family:"Courier New",monospace;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;touch-action:none;user-select:none}
-.pbtn:active,.pbtn:hover{border-color:var(--amber);background:#2a1e12;color:#ffe3b4}
+.pbtn{display:flex;align-items:center;justify-content:center;width:100%;height:58px;border:1px solid #4a3f2c;background:linear-gradient(180deg,#241b11,#140f09);color:var(--amber2);font-family:"Courier New",monospace;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;touch-action:none;user-select:none}
+.pbtn:active,.pbtn:hover{border-color:var(--amber);background:linear-gradient(180deg,#332515,#1b130b);color:#ffe3b4}
+.pbtn svg{width:46px;height:46px;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.85))}
+.pbtn .pa-right{transform:rotate(0deg)}
+.pbtn .pa-down{transform:rotate(90deg)}
+.pbtn .pa-left{transform:rotate(180deg)}
+.pbtn .pa-up{transform:rotate(-90deg)}
+.icons{position:absolute;width:0;height:0;overflow:hidden}
 .gl-fail{max-width:620px;margin:.6rem auto 0;padding:.8rem 1rem;border:2px solid var(--amber);background:#14100c;text-align:center;font-size:.82rem;line-height:1.6;color:#b8ab95}
 .gl-fail a{color:#e8c98a}
 /* ---------- command deck ---------- */
@@ -155,8 +161,9 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
   #zoom-in{order:3}
   .zbtn{width:26px;height:26px}
   #board{aspect-ratio:auto;height:clamp(290px,46vh,380px)}
-  .mapnav{display:grid;grid-template-columns:repeat(4,1fr);gap:.24rem;margin:.3rem 0 0;position:relative;z-index:7}
-  .mapnav .pbtn{height:38px;font-size:1.05rem;letter-spacing:.12em}
+  .mapnav{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;margin:.32rem 0 0;position:relative;z-index:7}
+  .mapnav .pbtn{height:72px}
+  .mapnav .pbtn svg{width:56px;height:56px}
   .command{gap:.28rem;margin-top:.28rem}
   .orders{padding:.28rem;gap:.24rem}
   .orders-top{display:none}
@@ -220,11 +227,17 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
     <div class="feed" id="feed"></div>
   </div>
   <div id="gl-fail" class="gl-fail hidden">The 3D battlefield did not load. Check your connection and reload — or <a href="sun-n-fun.html">go back to Chapter Zero</a>.</div>
+  <svg class="icons" aria-hidden="true" focusable="false"><defs>
+    <g id="panGlyph">
+      <path d="M9 43C10 20 26 8 45 16" fill="none" stroke="currentColor" stroke-width="7.6" stroke-linecap="round"/>
+      <path d="M43 6 61 18 43 30Z" fill="currentColor"/>
+    </g>
+  </defs></svg>
   <div class="mapnav" id="mapnav" aria-label="Move the map">
-    <button type="button" class="pbtn" data-pan="left" aria-label="Move map left">&#9664;</button>
-    <button type="button" class="pbtn" data-pan="up" aria-label="Move map up">&#9650;</button>
-    <button type="button" class="pbtn" data-pan="down" aria-label="Move map down">&#9660;</button>
-    <button type="button" class="pbtn" data-pan="right" aria-label="Move map right">&#9654;</button>
+    <button type="button" class="pbtn" data-pan="left" aria-label="Move map left"><svg viewBox="0 0 64 64" class="pa-left" aria-hidden="true"><use href="#panGlyph"/></svg></button>
+    <button type="button" class="pbtn" data-pan="up" aria-label="Move map up"><svg viewBox="0 0 64 64" class="pa-up" aria-hidden="true"><use href="#panGlyph"/></svg></button>
+    <button type="button" class="pbtn" data-pan="down" aria-label="Move map down"><svg viewBox="0 0 64 64" class="pa-down" aria-hidden="true"><use href="#panGlyph"/></svg></button>
+    <button type="button" class="pbtn" data-pan="right" aria-label="Move map right"><svg viewBox="0 0 64 64" class="pa-right" aria-hidden="true"><use href="#panGlyph"/></svg></button>
   </div>
 
   <div class="command">
@@ -3144,7 +3157,133 @@ function addContactShadow(g, size, aspect) {
   return m;
 }
 
+/* squad units are portrait standees: the character art itself, held in a
+   brass frame on a weighted base and turned to face the camera each frame */
+var PORTRAIT_TEX = {};
+function portraitTexture(id) {
+  if (PORTRAIT_TEX[id]) return PORTRAIT_TEX[id];
+  var c = document.createElement("canvas");
+  c.width = 384;
+  c.height = 512;
+  var ctx = c.getContext("2d");
+  var tex = new THREE.CanvasTexture(c);
+  tex.minFilter = THREE.LinearFilter;
+  tex.anisotropy = MAX_ANISO;
+  tex.encoding = THREE.sRGBEncoding;
+  PORTRAIT_TEX[id] = tex;
+  var img = new Image();
+  img.onload = function () {
+    drawPortraitCard(ctx, img, c);
+    tex.needsUpdate = true;
+  };
+  img.src = "../img/sun-n-fun/" + id + ".jpg";
+  return tex;
+}
+function drawPortraitCard(ctx, img, canvas) {
+  var w = canvas.width, h = canvas.height, pad = 13, iw = w - pad * 2, ih = h - pad * 2;
+  ctx.clearRect(0, 0, w, h);
+  var brass = ctx.createLinearGradient(0, 0, w * 0.4, h);
+  brass.addColorStop(0, "#f2c681");
+  brass.addColorStop(0.3, "#b5853f");
+  brass.addColorStop(0.62, "#6d491f");
+  brass.addColorStop(1, "#d7a259");
+  ctx.fillStyle = brass;
+  roundRect(ctx, 0, 0, w, h, 14);
+  ctx.fill();
+  ctx.fillStyle = "#0a0806";
+  roundRect(ctx, pad - 3, pad - 3, iw + 6, ih + 6, 8);
+  ctx.fill();
+  ctx.save();
+  roundRect(ctx, pad, pad, iw, ih, 6);
+  ctx.clip();
+  var s = Math.max(iw / img.width, ih / img.height);
+  var dw = img.width * s, dh = img.height * s;
+  ctx.drawImage(img, (iw - dw) / 2, pad + (ih - dh) * 0.42, dw, dh);
+  var vg = ctx.createLinearGradient(0, h * 0.5, 0, h);
+  vg.addColorStop(0, "rgba(8,6,4,0)");
+  vg.addColorStop(0.7, "rgba(8,6,4,0.4)");
+  vg.addColorStop(1, "rgba(8,6,4,0.94)");
+  ctx.fillStyle = vg;
+  ctx.fillRect(pad, h * 0.4, iw, h - h * 0.4);
+  var tg = ctx.createLinearGradient(0, pad, 0, h * 0.17);
+  tg.addColorStop(0, "rgba(8,6,4,0.45)");
+  tg.addColorStop(1, "rgba(8,6,4,0)");
+  ctx.fillStyle = tg;
+  ctx.fillRect(pad, pad, iw, h * 0.17);
+  ctx.restore();
+  ctx.strokeStyle = "rgba(0,0,0,0.55)";
+  ctx.lineWidth = 2;
+  roundRect(ctx, pad, pad, iw, ih, 6);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(255,228,178,0.6)";
+  [[pad + 9, pad + 9], [w - pad - 9, pad + 9]].forEach(function (p) {
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+function makePortraitSoldier(u) {
+  var L = LOOKS[u.classId] || LOOKS.leon;
+  var g = new THREE.Group();
+  g.scale.setScalar((L.scale || 1) * 1.2);
+  g.userData.standee = true;
+
+  var brass = new THREE.MeshStandardMaterial({ color: 0xb5843e, roughness: 0.36, metalness: 0.72, envMapIntensity: 0.55 });
+  var plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, 0.055, 22), mat(0x17130f, 0.5, 0.2));
+  plinth.position.y = 0.027;
+  plinth.castShadow = true;
+  g.add(plinth);
+  var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.062, 0.045, 16), brass);
+  collar.position.y = 0.077;
+  collar.castShadow = true;
+  g.add(collar);
+  var post = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.08, 12), brass);
+  post.position.y = 0.135;
+  g.add(post);
+
+  var pivot = new THREE.Group();
+  pivot.position.y = 0.59;
+  g.add(pivot);
+  var frame = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.95, 0.034), mat(0x3d2c1a, 0.48, 0.4));
+  frame.position.z = -0.026;
+  frame.castShadow = true;
+  pivot.add(frame);
+  var card = new THREE.Mesh(new THREE.PlaneGeometry(0.67, 0.89),
+    new THREE.MeshStandardMaterial({ map: portraitTexture(u.id), roughness: 0.86, metalness: 0.04, envMapIntensity: 0.3, transparent: true, emissive: 0x3a2f24, emissiveMap: portraitTexture(u.id), emissiveIntensity: 0.7 }));
+  card.position.z = 0.002;
+  card.castShadow = true;
+  pivot.add(card);
+
+  addContactShadow(g, 0.6, 0.55);
+
+  var ring = new THREE.Mesh(new THREE.RingGeometry(0.33, 0.41, 32),
+    new THREE.MeshBasicMaterial({ color: 0xe08a2c, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.022;
+  g.add(ring);
+  g.userData.ring = ring;
+
+  var canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 128;
+  var tex = new THREE.CanvasTexture(canvas);
+  tex.minFilter = THREE.LinearFilter;
+  tex.anisotropy = MAX_ANISO;
+  var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+  sprite.scale.set(1.5, 0.375, 1);
+  sprite.position.y = 1.22;
+  sprite.renderOrder = 999;
+  g.add(sprite);
+
+  g.position.set(u.x + 0.5, hAt(u.x, u.y), u.y + 0.5);
+  u._g = g;
+  u._label = { canvas: canvas, ctx: canvas.getContext("2d"), tex: tex, sprite: sprite, baseY: 1.24, sig: "" };
+  updateLabel(u);
+  return g;
+}
+
 function makeSoldier(u) {
+  if (u.side === "squad") return makePortraitSoldier(u);
   var squad = u.side === "squad";
   var L = squad ? (LOOKS[u.classId] || LOOKS.leon) : (FOELOOKS[u.kind] || FOELOOKS.grunt);
   var g = new THREE.Group();
@@ -3332,7 +3471,7 @@ function makeSoldier(u) {
 
   g.position.set(u.x + 0.5, hAt(u.x, u.y), u.y + 0.5);
   u._g = g;
-  u._label = { canvas: canvas, ctx: canvas.getContext("2d"), tex: tex, sprite: sprite, sig: "" };
+  u._label = { canvas: canvas, ctx: canvas.getContext("2d"), tex: tex, sprite: sprite, baseY: 1.3, sig: "" };
   updateLabel(u);
   return g;
 }
@@ -3348,7 +3487,7 @@ function updateLabel(u) {
   if (show) {
     var big = u.side === "enemy" || sel;
     u._label.sprite.scale.set(big ? 1.3 : 1.05, big ? 0.325 : 0.263, 1);
-    u._label.sprite.position.y = 1.3 + (sel ? 0.14 : 0) + (u.x % 2 ? 0.09 : 0);
+    u._label.sprite.position.y = (u._label.baseY || 1.3) + (sel ? 0.14 : 0) + (u.x % 2 ? 0.09 : 0);
   }
   var c = u._label.ctx, CW = 512, CH2 = 128;
   c.clearRect(0, 0, CW, CH2);
@@ -3912,6 +4051,9 @@ function tick(t) {
       var tz = hAt(u.x, u.y);
       u.z += (tz - u.z) * 0.18;
       u._g.position.set(u.dx + 0.5, u.z, u.dy + 0.5);
+      if (u._g.userData.standee && CAMERA) {
+        u._g.rotation.y = Math.atan2(CAMERA.position.x - u._g.position.x, CAMERA.position.z - u._g.position.z);
+      }
       if (u.flinch > 0) {
         u.flinch = Math.max(0, u.flinch - dt * 3.2);
         u._g.rotation.z = Math.sin(u.flinch * 24) * 0.09 * u.flinch;
