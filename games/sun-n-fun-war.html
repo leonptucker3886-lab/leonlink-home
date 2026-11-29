@@ -22,35 +22,7 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .hud .heat.hot{color:#ff5a4a}
 /* board */
 .board-wrap{display:flex;justify-content:center}
-.board{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;width:100%;max-width:560px;background:#000;border:2px solid #3a2f24;padding:2px}
-.tile{position:relative;aspect-ratio:1;background:#221a12;cursor:pointer;overflow:hidden}
-.tile.open{background:#2a2115}
-.tile.water{background:#23414e}
-.tile.trailer{background:#4a3520}
-.tile.tree{background:#2c3a20}
-.tile.fence{background:#3a2f1c}
-.tile.rock{background:#3d3a35}
-.tile.trailer:after,.tile.tree:after,.tile.fence:after,.tile.rock:after{content:"";position:absolute;inset:0;display:grid;place-items:center;font-family:"Courier New",monospace;font-size:9px;color:rgba(236,228,210,.55);letter-spacing:.05em}
-.tile.trailer:after{content:"TRAILER"}
-.tile.tree:after{content:"TREE"}
-.tile.fence:after{content:"FENCE"}
-.tile.rock:after{content:"ROCK"}
-.tile.water:after{content:"~";position:absolute;inset:0;display:grid;place-items:center;color:rgba(180,220,235,.5);font-size:14px}
-.tile.move{background:#274b63;box-shadow:inset 0 0 0 2px #5aa3d0}
-.tile.move:hover{background:#356b8f}
-.tile.target{box-shadow:inset 0 0 0 2px #ff5a4a;cursor:crosshair}
-.tile.target:hover{background:#5a1d16}
-.tile.sel{box-shadow:inset 0 0 0 2px var(--amber)}
-.hitbadge{position:absolute;top:1px;right:2px;z-index:3;font-family:"Courier New",monospace;font-weight:700;font-size:10px;color:#ff8a7a;text-shadow:0 1px 2px #000}
-.unit{position:absolute;inset:6%;z-index:2;border-radius:50%;border:2px solid #000;display:grid;place-items:center;font-family:"Courier New",monospace;font-weight:700;font-size:10px;color:#fff;overflow:hidden;background:#333}
-.unit img{width:100%;height:100%;object-fit:cover}
-.unit.squad{border-color:var(--amber);box-shadow:0 0 8px rgba(224,138,44,.7)}
-.unit.enemy{border-color:#ff3b2f;box-shadow:0 0 8px rgba(255,60,40,.6)}
-.unit.you{background:#7d5a1e}
-.unit.ow:after{content:"OW";position:absolute;bottom:-2px;right:-2px;background:var(--amber);color:#000;font-size:8px;padding:0 2px;border:1px solid #000}
-.hpbar{position:absolute;left:8%;right:8%;bottom:2px;height:3px;background:#000;z-index:3}
-.hpbar i{display:block;height:100%;background:#7dc24a}
-.hpbar.low i{background:#e0533a}
+#board{display:block;width:100%;max-width:560px;height:auto;border:2px solid #3a2f24;box-shadow:0 10px 34px rgba(0,0,0,.7),0 0 0 1px #000;cursor:pointer;background:#33391f;touch-action:manipulation}
 /* cards */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.7rem 0}
 .card{background:#16120d;border:1px solid #3f3527;padding:.55rem .6rem;cursor:pointer;text-align:left;color:var(--bone);font-family:inherit}
@@ -96,7 +68,7 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
     <span id="hud-foes">Ponderosa left: 4</span>
     <span class="heat" id="hud-heat">Heat: quiet</span>
   </div>
-  <div class="board-wrap"><div class="board" id="board"></div></div>
+  <div class="board-wrap"><canvas id="board" width="720" height="540"></canvas></div>
   <div class="cards" id="cards"></div>
   <div class="actions">
     <button class="btn" id="btn-ow" onclick="doOverwatch()">Overwatch</button>
@@ -135,7 +107,8 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
    SUN N FUN: WAR OVER BUNNY MAN — THE POND STANDOFF
    Turn-based tactics, XCOM-style: 2 actions per unit, cover, hit %,
    overwatch, limited ammo (no resupply out here), a snitch who runs
-   for the road. One file, no dependencies.
+   for the road. Canvas battlefield: drawn terrain, portrait tokens,
+   sliding movement, tracers, damage numbers, screen shake. One file.
    ========================================================================== */
 var W = 12, H = 9;
 var TERRAIN = [
@@ -157,6 +130,28 @@ var WEAPONS = {
 var IMG = "../img/sun-n-fun/";
 var S = null; /* mission state */
 
+/* ---------- canvas ---------- */
+var CELL = 60, BW = W * CELL, BH = H * CELL;
+var CV = null, CTX = null;
+var PORTRAITS = {};
+var FX = [];
+var SHAKE = 0;
+var SPECKLES = [];
+for (var sp = 0; sp < 420; sp++) {
+  SPECKLES.push({ x: Math.random() * BW, y: Math.random() * BH, r: Math.random() * 1.8 + 0.4, l: Math.random() < 0.5 });
+}
+function loadPortraits() {
+  ["courtney", "marcus"].forEach(function (id) {
+    var im = new Image();
+    im.onload = function () { PORTRAITS[id] = im; };
+    im.src = IMG + id + ".jpg";
+  });
+}
+function addFx(f) {
+  f.t0 = performance.now();
+  FX.push(f);
+  if (FX.length > 24) FX.shift();
+}
 function el(id) { return document.getElementById(id); }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -178,13 +173,13 @@ function freshState() {
     turn: 1, phase: "player", over: false, snitchGone: false, heat: 0,
     selected: null, log: [],
     units: [
-      { id: "you", side: "squad", name: "YOU", hp: 10, maxHp: 10, x: 1, y: 2, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true, img: null },
-      { id: "courtney", side: "squad", name: "Courtney", hp: 10, maxHp: 10, x: 1, y: 5, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true, img: "courtney.jpg" },
-      { id: "marcus", side: "squad", name: "Marcus", hp: 12, maxHp: 12, x: 1, y: 7, move: 4, weapon: "shotgun", mag: 4, reserve: 4, actions: 2, overwatch: false, alive: true, img: "marcus.jpg" },
-      { id: "p1", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 1, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
-      { id: "p2", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 4, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
-      { id: "p3", side: "enemy", name: "Ponderosa", hp: 10, maxHp: 10, x: 8, y: 6, move: 6, weapon: "bat", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
-      { id: "snitch", side: "enemy", name: "Snitch", hp: 6, maxHp: 6, x: 10, y: 7, move: 6, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, snitch: true, img: null }
+      { id: "you", side: "squad", name: "YOU", hp: 10, maxHp: 10, x: 1, y: 2, dx: 1, dy: 2, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true, img: null },
+      { id: "courtney", side: "squad", name: "Courtney", hp: 10, maxHp: 10, x: 1, y: 5, dx: 1, dy: 5, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true, img: "courtney.jpg" },
+      { id: "marcus", side: "squad", name: "Marcus", hp: 12, maxHp: 12, x: 1, y: 7, dx: 1, dy: 7, move: 4, weapon: "shotgun", mag: 4, reserve: 4, actions: 2, overwatch: false, alive: true, img: "marcus.jpg" },
+      { id: "p1", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 1, dx: 9, dy: 1, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
+      { id: "p2", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 4, dx: 9, dy: 4, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
+      { id: "p3", side: "enemy", name: "Ponderosa", hp: 10, maxHp: 10, x: 8, y: 6, dx: 8, dy: 6, move: 6, weapon: "bat", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
+      { id: "snitch", side: "enemy", name: "Snitch", hp: 6, maxHp: 6, x: 10, y: 7, dx: 10, dy: 7, move: 6, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, snitch: true, img: null }
     ]
   };
 }
@@ -291,17 +286,23 @@ function shoot(att, def, accMod) {
   var chance = hitChance(att, def) + (accMod || 0);
   chance = clamp(chance, 5, 95);
   var roll = Math.floor(Math.random() * 100) + 1;
-  if (roll <= chance) {
+  var hit = roll <= chance;
+  addFx({ kind: "shot", ax: att.x, ay: att.y, bx: def.x, by: def.y });
+  if (hit) {
     def.hp -= w.dmg;
+    SHAKE = 5;
+    addFx({ kind: "float", x: def.x, y: def.y, text: "-" + w.dmg, good: true });
     logLine(att.name + " hits " + def.name + " for " + w.dmg + " (" + chance + "%)", att.side === "squad" ? "good" : "bad");
     if (def.hp <= 0) {
       def.hp = 0; def.alive = false;
+      addFx({ kind: "dead", x: def.x, y: def.y });
       logLine(def.name + " is down.", "bad");
     }
   } else {
+    addFx({ kind: "float", x: def.x, y: def.y, text: "MISS", good: false });
     logLine(att.name + " misses " + def.name + " (" + chance + "%)", "dim");
   }
-  return roll <= chance;
+  return hit;
 }
 function tryOverwatchFire(mover) {
   squadAlive().forEach(function (u) {
@@ -325,35 +326,227 @@ function renderLog() {
   S.log.slice(-6).forEach(function (l) { html += '<div class="' + l.c + '">' + l.t + "</div>"; });
   el("log").innerHTML = html;
 }
-/* ---------- rendering ---------- */
-function render() {
-  var sel = S.selected ? unitById(S.selected) : null;
-  var moveSet = {};
-  if (sel && sel.alive && sel.side === "squad" && sel.actions > 0 && S.phase === "player" && !S.over) {
-    bfsFrom(sel).reach.forEach(function (r) { moveSet[key(r.x, r.y)] = true; });
+/* ---------- canvas drawing ---------- */
+function draw(t) {
+  var ctx = CTX;
+  if (!ctx || !S) return;
+  ctx.save();
+  if (SHAKE > 0.3) {
+    ctx.translate((Math.random() - 0.5) * SHAKE, (Math.random() - 0.5) * SHAKE);
+    SHAKE *= 0.85;
+    if (SHAKE < 0.3) SHAKE = 0;
   }
-  var html = "";
+  /* grass */
+  ctx.fillStyle = "#33391f";
+  ctx.fillRect(0, 0, BW, BH);
+  SPECKLES.forEach(function (s) {
+    ctx.fillStyle = s.l ? "rgba(0,0,0,0.14)" : "rgba(255,255,200,0.05)";
+    ctx.fillRect(s.x, s.y, s.r, s.r);
+  });
+  /* the road (bottom row) */
+  ctx.fillStyle = "#5b4630";
+  ctx.fillRect(0, 8 * CELL, BW, CELL);
+  ctx.fillStyle = "rgba(0,0,0,0.28)";
+  ctx.fillRect(0, 8 * CELL + 14, BW, 3);
+  ctx.fillRect(0, 8 * CELL + 42, BW, 3);
+  ctx.fillStyle = "rgba(236,228,210,0.55)";
+  ctx.font = "bold 11px 'Courier New', monospace";
+  ctx.textAlign = "left";
+  ctx.fillText("THE ROAD", 8, 8 * CELL + 30);
+  /* pond */
   for (var y = 0; y < H; y++) {
     for (var x = 0; x < W; x++) {
-      var t = terr(x, y);
-      var cls = "tile " + (t === "." ? "open" : t === "~" ? "water" : t === "T" ? "trailer" : t === "t" ? "tree" : t === "F" ? "fence" : "rock");
-      var u = unitAt(x, y);
-      var inner = "";
-      if (moveSet[key(x, y)]) cls += " move";
-      if (sel && u && u.side === "enemy" && canShoot(sel, u)) {
-        cls += " target";
-        inner += '<span class="hitbadge">' + hitChance(sel, u) + '%</span>';
+      if (terr(x, y) !== "~") continue;
+      var px = x * CELL, py = y * CELL;
+      var g = ctx.createLinearGradient(px, py, px + CELL, py + CELL);
+      g.addColorStop(0, "#2e6a84");
+      g.addColorStop(1, "#1e4a5e");
+      ctx.fillStyle = g;
+      ctx.fillRect(px, py, CELL, CELL);
+      ctx.strokeStyle = "rgba(180,220,235,0.28)";
+      ctx.lineWidth = 1.5;
+      for (var k = 0; k < 2; k++) {
+        ctx.beginPath();
+        ctx.arc(px + CELL / 2 + Math.sin(t / 500 + k * 2) * 3, py + CELL / 2, 9 + k * 9, 0.3, Math.PI - 0.3);
+        ctx.stroke();
       }
-      if (sel && u === sel) cls += " sel";
-      if (u) {
-        var ucls = "unit " + u.side + (u.id === "you" ? " you" : "") + (u.overwatch ? " ow" : "");
-        inner += '<div class="' + ucls + '">' + (u.img ? '<img src="' + IMG + u.img + '" alt="">' : (u.id === "you" ? "YOU" : u.snitch ? "SN" : "P")) + '</div>' +
-          '<div class="hpbar' + (u.hp <= u.maxHp / 3 ? " low" : "") + '"><i style="width:' + Math.round(100 * u.hp / u.maxHp) + '%"></i></div>';
-      }
-      html += '<div class="' + cls + '" data-x="' + x + '" data-y="' + y + '" onclick="tileClick(' + x + ',' + y + ')">' + inner + "</div>";
     }
   }
-  el("board").innerHTML = html;
+  /* trailers, trees, fences, rocks */
+  for (y = 0; y < H; y++) {
+    for (x = 0; x < W; x++) {
+      var tt = terr(x, y), cx = x * CELL, cy = y * CELL;
+      if (tt === "T") {
+        ctx.fillStyle = "rgba(0,0,0,0.35)";
+        ctx.fillRect(cx + 6, cy + 8, 48, 44);
+        ctx.fillStyle = "#6b4a2f";
+        ctx.fillRect(cx + 3, cy + 4, 54, 46);
+        ctx.fillStyle = "#8a5a34";
+        ctx.fillRect(cx + 3, cy + 4, 54, 14);
+        ctx.fillStyle = "#cfe8ff";
+        ctx.fillRect(cx + 10, cy + 26, 10, 8);
+        ctx.fillRect(cx + 40, cy + 26, 10, 8);
+        ctx.fillStyle = "#3a2a18";
+        ctx.fillRect(cx + 26, cy + 24, 8, 26);
+      } else if (tt === "t") {
+        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        ctx.beginPath(); ctx.arc(cx + 32, cy + 34, 20, 0, 7); ctx.fill();
+        ctx.fillStyle = "#2c4a22";
+        ctx.beginPath(); ctx.arc(cx + 30, cy + 30, 19, 0, 7); ctx.fill();
+        ctx.fillStyle = "#3f6a30";
+        ctx.beginPath(); ctx.arc(cx + 24, cy + 24, 11, 0, 7); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 38, cy + 22, 9, 0, 7); ctx.fill();
+      } else if (tt === "F") {
+        ctx.strokeStyle = "#7a5a34";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx + 2, cy + 18); ctx.lineTo(cx + 58, cy + 18); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx + 2, cy + 42); ctx.lineTo(cx + 58, cy + 42); ctx.stroke();
+        ctx.fillStyle = "#5a4023";
+        [6, 30, 54].forEach(function (ox) { ctx.fillRect(cx + ox, cy + 10, 4, 40); });
+      } else if (tt === "R") {
+        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        ctx.beginPath(); ctx.moveTo(cx + 12, cy + 50); ctx.lineTo(cx + 48, cy + 50); ctx.lineTo(cx + 40, cy + 16); ctx.lineTo(cx + 20, cy + 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#6a655c";
+        ctx.beginPath(); ctx.moveTo(cx + 10, cy + 48); ctx.lineTo(cx + 46, cy + 48); ctx.lineTo(cx + 38, cy + 14); ctx.lineTo(cx + 18, cy + 10); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#8a857a";
+        ctx.beginPath(); ctx.moveTo(cx + 18, cy + 10); ctx.lineTo(cx + 38, cy + 14); ctx.lineTo(cx + 30, cy + 24); ctx.lineTo(cx + 20, cy + 20); ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+  /* grid lines */
+  ctx.strokeStyle = "rgba(0,0,0,0.28)";
+  ctx.lineWidth = 1;
+  for (var gx = 0; gx <= W; gx++) { ctx.beginPath(); ctx.moveTo(gx * CELL, 0); ctx.lineTo(gx * CELL, BH); ctx.stroke(); }
+  for (var gy = 0; gy <= H; gy++) { ctx.beginPath(); ctx.moveTo(0, gy * CELL); ctx.lineTo(BW, gy * CELL); ctx.stroke(); }
+  /* move + target overlays */
+  var sel = S.selected ? unitById(S.selected) : null;
+  if (sel && sel.alive && sel.side === "squad" && sel.actions > 0 && S.phase === "player" && !S.over) {
+    bfsFrom(sel).reach.forEach(function (r) {
+      ctx.fillStyle = "rgba(90,163,208,0.30)";
+      ctx.fillRect(r.x * CELL + 1, r.y * CELL + 1, CELL - 2, CELL - 2);
+      ctx.strokeStyle = "rgba(140,200,240,0.7)";
+      ctx.strokeRect(r.x * CELL + 1.5, r.y * CELL + 1.5, CELL - 3, CELL - 3);
+    });
+    foesAlive().forEach(function (f) {
+      if (!canShoot(sel, f)) return;
+      ctx.fillStyle = "rgba(255,60,40,0.28)";
+      ctx.fillRect(f.x * CELL + 1, f.y * CELL + 1, CELL - 2, CELL - 2);
+      ctx.strokeStyle = "#ff5a4a";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(f.x * CELL + 2, f.y * CELL + 2, CELL - 4, CELL - 4);
+      ctx.font = "bold 13px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#000";
+      ctx.fillText(hitChance(sel, f) + "%", f.x * CELL + CELL / 2 + 1, f.y * CELL + 15);
+      ctx.fillStyle = "#ff8a7a";
+      ctx.fillText(hitChance(sel, f) + "%", f.x * CELL + CELL / 2, f.y * CELL + 14);
+    });
+  }
+  /* units (display positions lerp toward grid positions) */
+  S.units.forEach(function (u) {
+    if (!u.alive) return;
+    u.dx += (u.x - u.dx) * 0.28;
+    u.dy += (u.y - u.dy) * 0.28;
+    if (Math.abs(u.x - u.dx) < 0.01) u.dx = u.x;
+    if (Math.abs(u.y - u.dy) < 0.01) u.dy = u.y;
+    var px = (u.dx + 0.5) * CELL, py = (u.dy + 0.5) * CELL;
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+    ctx.beginPath(); ctx.ellipse(px, py + 22, 20, 7, 0, 0, 7); ctx.fill();
+    ctx.save();
+    ctx.beginPath(); ctx.arc(px, py, 22, 0, 7); ctx.clip();
+    if (PORTRAITS[u.id]) {
+      ctx.drawImage(PORTRAITS[u.id], px - 22, py - 22, 44, 44);
+    } else {
+      ctx.fillStyle = u.side === "squad" ? "#7d5a1e" : "#5a1d16";
+      ctx.fillRect(px - 22, py - 22, 44, 44);
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 12px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(u.id === "you" ? "YOU" : u.snitch ? "SN" : "P", px, py + 4);
+    }
+    ctx.restore();
+    ctx.strokeStyle = u.side === "squad" ? "#e08a2c" : "#ff3b2f";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(px, py, 22, 0, 7); ctx.stroke();
+    if (sel && u === sel) {
+      ctx.strokeStyle = "rgba(224,138,44," + (0.55 + 0.45 * Math.sin(t / 200)) + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 27, 0, 7); ctx.stroke();
+    }
+    if (u.snitch) {
+      ctx.fillStyle = "#ff3b2f";
+      ctx.font = "bold 15px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("!", px, py - 26);
+    }
+    if (u.overwatch) {
+      ctx.fillStyle = "#e08a2c";
+      ctx.fillRect(px + 10, py - 30, 20, 12);
+      ctx.fillStyle = "#000";
+      ctx.font = "bold 8px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("OW", px + 20, py - 21);
+    }
+    ctx.fillStyle = "#000";
+    ctx.fillRect(px - 18, py + 26, 36, 5);
+    ctx.fillStyle = u.hp <= u.maxHp / 3 ? "#e0533a" : "#7dc24a";
+    ctx.fillRect(px - 18, py + 26, 36 * (u.hp / u.maxHp), 5);
+    ctx.fillStyle = "rgba(236,228,210,0.9)";
+    ctx.font = "9px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(u.name, px, py + 42);
+  });
+  /* effects: tracers, muzzle flashes, damage numbers, deaths */
+  var now = performance.now();
+  FX = FX.filter(function (f) { return now - f.t0 < 750; });
+  FX.forEach(function (f) {
+    var a = 1 - (now - f.t0) / 750;
+    if (f.kind === "shot") {
+      var ax = (f.ax + 0.5) * CELL, ay = (f.ay + 0.5) * CELL;
+      var bx = (f.bx + 0.5) * CELL, by = (f.by + 0.5) * CELL;
+      ctx.strokeStyle = "rgba(255,220,120," + a + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = "rgba(255,200,80," + a + ")";
+      ctx.beginPath(); ctx.arc(ax, ay, 9 * a + 2, 0, 7); ctx.fill();
+    } else if (f.kind === "float") {
+      var rise = (now - f.t0) / 25;
+      ctx.font = "bold 16px 'Courier New', monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(0,0,0," + a + ")";
+      ctx.fillText(f.text, (f.x + 0.5) * CELL + 1, (f.y + 0.5) * CELL - rise + 1);
+      ctx.fillStyle = f.good ? "rgba(255,120,100," + a + ")" : "rgba(210,210,210," + a + ")";
+      ctx.fillText(f.text, (f.x + 0.5) * CELL, (f.y + 0.5) * CELL - rise);
+    } else if (f.kind === "dead") {
+      var dxp = (f.x + 0.5) * CELL, dyp = (f.y + 0.5) * CELL;
+      ctx.strokeStyle = "rgba(200,200,200," + a + ")";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(dxp - 12, dyp - 12); ctx.lineTo(dxp + 12, dyp + 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(dxp + 12, dyp - 12); ctx.lineTo(dxp - 12, dyp + 12); ctx.stroke();
+    }
+  });
+  /* dusk vignette */
+  var vg = ctx.createRadialGradient(BW / 2, BH / 2, 180, BW / 2, BH / 2, 520);
+  vg.addColorStop(0, "rgba(0,0,0,0)");
+  vg.addColorStop(1, "rgba(5,4,3,0.32)");
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, BW, BH);
+  ctx.restore();
+}
+function loop(t) {
+  draw(t);
+  requestAnimationFrame(loop);
+}
+function onBoardClick(e) {
+  if (!CV) return;
+  var r = CV.getBoundingClientRect();
+  var cx = Math.floor((e.clientX - r.left) / r.width * W);
+  var cy = Math.floor((e.clientY - r.top) / r.height * H);
+  tileClick(cx, cy);
+}
+/* ---------- DOM panels (cards, HUD, buttons) ---------- */
+function render() {
+  var sel = S.selected ? unitById(S.selected) : null;
   var ch = "";
   squadAlive().concat(S.units.filter(function (u) { return u.side === "squad" && !u.alive; })).forEach(function (u) {
     var w = WEAPONS[u.weapon];
@@ -578,8 +771,15 @@ function restartMission() {
   logLine("Turn 1 — your move. The pond is ahead. They know you are coming.", "");
   render();
 }
+CV = el("board");
+if (CV) {
+  CTX = CV.getContext("2d");
+  CV.addEventListener("click", onBoardClick);
+}
+loadPortraits();
 S = freshState();
 render();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
