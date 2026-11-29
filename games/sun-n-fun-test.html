@@ -577,8 +577,44 @@ var ABILITIES = {
   bulwark: { name: "TAILGATE WALL",  cd: 3, desc: "+40 DEF to Clyde, +20 to adjacent allies, until next turn." }
 };
 
-var MISSION = {
-  id: "cold-water", num: "01", name: "Cold Water",
+var MISSION_NIGHT = {
+  id: "beer-run", num: "01", name: "Beer Run", night: true,
+  place: "Ponderosa &middot; the clubhouse, 3 AM",
+  objective: "kill",
+  map: [
+    "......t..........t....tt",
+    "..t.......F..F.......ttt",
+    "..........F..F........t.",
+    "....H.....F..F...TTT....",
+    "..........FFFF...TTT..B.",
+    ".t...............TTT....",
+    "........C.....H.........",
+    "..S..............C...t..",
+    "...........,,,..........",
+    ".....t....,,,,,.....H...",
+    "..........,,,,,.........",
+    "..H.......D.............",
+    "............B......t....",
+    ".....t..................",
+    "...............H....t...",
+    "========================",
+    "========================"
+  ],
+  elev: (function(){var r=[];for(var i=0;i<17;i++)r.push("000000000000000000000000");return r;})(),
+  squad: [
+    { x: 2, y: 6 }, { x: 1, y: 8 }, { x: 3, y: 8 },
+    { x: 1, y: 10 }, { x: 3, y: 10 }, { x: 2, y: 12 }
+  ],
+  enemies: [
+    { kind: "grunt", x: 16, y: 4, asleep: true },
+    { kind: "grunt", x: 20, y: 5, asleep: true }
+  ]
+};
+var MISSIONS = [MISSION_NIGHT, null];
+var MI = 0;
+try { MI = parseInt(sessionStorage.getItem("snf_mission") || "0", 10) || 0; } catch (e) {}
+var MISSION_COLD = {
+  id: "cold-water", num: "02", name: "Cold Water",
   place: "Sun N Fun &middot; the pond",
   objective: "kill",
   map: [
@@ -635,6 +671,9 @@ var MISSION = {
   ]
 };
 
+MISSIONS[1] = MISSION_COLD;
+if (MI < 0 || MI > 1) MI = 0;
+var MISSION = MISSIONS[MI];
 var S = null;
 var THREE_OK = typeof THREE !== "undefined";
 
@@ -684,7 +723,7 @@ function freshState() {
       weapon: f.weapon, hp: f.hp, maxHp: f.hp, aim: f.aim, move: f.move, armor: f.armor || 0,
       x: e.x, y: e.y, dx: e.x, dy: e.y, z: 0, ap: 2, mag: 99,
       alive: true, ow: false, hunker: false, stagger: 0,
-      aimBuff: 0, buffTurns: 0, bulwark: 0, cd: 0, flinch: 0
+      aimBuff: 0, buffTurns: 0, bulwark: 0, cd: 0, flinch: 0, asleep: !!e.asleep
     });
   });
 
@@ -1147,6 +1186,7 @@ function applyDamage(u, dmg, label, src) {
   dmg = Math.max(1, Math.round(dmg));
   u.hp -= dmg;
   u.flinch = 1;
+  if (u.asleep) { u.asleep = false; if (typeof addLog === "function") addLog(u.short + " wakes up swinging!", "bad"); }
   if (src && src.x !== undefined) {
     var hdx = u.x - src.x, hdy = u.y - src.y, hl = Math.sqrt(hdx * hdx + hdy * hdy) || 1;
     u._hitDir = [hdx / hl, hdy / hl];
@@ -1636,6 +1676,12 @@ async function enemyAct(e) {
   if (!e || !e.alive) return;
   focusOn(e.x, e.y);
   if (!e || !e.alive || S.over) return;
+  if (e.asleep) {
+    var near = squadAlive().some(function (q) { return tileDist(q, e) <= 2; });
+    if (!near) { addLog(e.short + " is snoring. Zzz...", "dim"); await sleep(250); return; }
+    e.asleep = false;
+    addLog(e.short + " wakes up! \"Who the hell's out there?\"", "bad");
+  }
   e.ap = 2;
   e.ow = false;
   focusOn(e.x, e.y);
@@ -1749,8 +1795,11 @@ function showEnd(won) {
   S.target = null;
   var acc = S.stats.shots ? Math.round((S.stats.hits / S.stats.shots) * 100) : 0;
   el("end-kicker").textContent = won ? "It's beer 30" : "Ahh fuck";
-  el("end-title").textContent = won ? "The pond is yours" : "The pond keeps them";
-  el("end-body").innerHTML = won
+  var NIGHT = !!MISSION.night;
+  el("end-title").textContent = NIGHT ? (won ? "Clubhouse cleaned out" : "Caught in the act") : (won ? "The pond is yours" : "The pond keeps them");
+  el("end-body").innerHTML = NIGHT ? (won
+    ? "Both guards are out cold. The crew hauls every last case of beer out of the Ponderosa clubhouse and tapes a note to the fridge:<br><br><i style=\"display:block;padding:10px 14px;background:#f4ecd0;color:#2a2116;border-radius:4px;font-family:'Comic Sans MS','Marker Felt',cursive\">Dear Pond-r-o-sa,<br>We are here to chew gum and get ya all.<br>And we all out of gum!</i>"
+    : "Ponderosa woke up and ran you off. <b>Sneak up close and hit them before they wake.</b>") : won
     ? "The Ponderosa crew is off the water. <b>" + (S.stats.down === 0 ? "Nobody went down." : S.stats.down + " of yours went down getting it.") + "</b> The trailer line is next — they will come back for the water."
     : "Six went in; none came out. The pond stays theirs. <b>Redeploy and take the high ground first.</b>";
   el("end-stats").innerHTML =
@@ -1766,10 +1815,11 @@ function showEnd(won) {
     else if (S.stats.down <= 1 && acc >= 50) rank = "A";
     else rank = "B";
   }
-  el("end-next").innerHTML = won
+  el("end-next").innerHTML = NIGHT ? ("Rating <b>" + rank + "</b> &middot; " + (won ? "Next: Cold Water. Ponderosa wants payback at the pond." : "Try again, quieter this time.")) : won
     ? "Rating <b>" + rank + "</b> &middot; Next operation: hold the trailer line."
     : "Rating <b>" + rank + "</b> &middot; Try bounding cover to cover and let Clyde soak the first shots.";
-  el("btn-again").textContent = won ? "Redeploy" : "Fight it again";
+  el("btn-again").textContent = (NIGHT && won) ? "Next: Cold Water \u25B6" : won ? "Redeploy" : "Fight it again";
+  el("btn-again").dataset.next = (NIGHT && won) ? "1" : (!NIGHT && won) ? "0" : "";
   el("endcard").classList.remove("hidden");
 }
 
@@ -1789,13 +1839,20 @@ function deploy() {
   S.selected = "leon";
   S.target = null;
   S.mode = null;
-  addLog("Turn 1 — six of yours at the line, eight of theirs at the water.", "");
-  addLog("Cover blocks sight. Sneak around it or blow it up.", "dim");
+  if (MISSION.night) {
+    addLog("Turn 1 \u2014 3 AM at the Ponderosa clubhouse. Two guards asleep.", "");
+    addLog("Get close and take them out before they wake. Then the beer is ours.", "dim");
+  } else {
+    addLog("Turn 1 \u2014 six of yours at the line, eight of theirs at the water.", "");
+    addLog("Cover blocks sight. Sneak around it or blow it up.", "dim");
+  }
   renderHUD();
-  showBanner("Operation Cold Water", "Deploy", "Six operators · eight hostiles", false);
+  showBanner(MISSION.night ? "Operation Beer Run" : "Operation Cold Water", "Deploy", MISSION.night ? "Six of yours \u00b7 two sleeping guards" : "Six operators \u00b7 eight hostiles", false);
   if (THREE_OK) recenterView();
 }
 function restart() {
+  var nx = el("btn-again").dataset.next;
+  if (nx === "1" || nx === "0") { MI = parseInt(nx, 10); MISSION = MISSIONS[MI]; el("btn-again").dataset.next = ""; try { sessionStorage.setItem("snf_mission", String(MI)); } catch (e) {} }
   el("endcard").classList.add("hidden");
   S = freshState();
   placeUnits();
@@ -1803,8 +1860,9 @@ function restart() {
   S.selected = "leon";
   if (THREE_OK) buildScene();
   syncZoom();
-  addLog("Turn 1 — redeployed. Eight hostiles at the water.", "");
+  addLog(MISSION.night ? "Turn 1 \u2014 3 AM at Ponderosa. Two guards asleep by the clubhouse." : "Turn 1 \u2014 Cold Water. Eight hostiles at the water.", "");
   renderHUD();
+  showBanner(MISSION.night ? "Operation Beer Run" : "Operation Cold Water", "Deploy", MISSION.night ? "Six of yours \u00b7 two sleeping guards" : "Six operators \u00b7 eight hostiles", false);
   focusOn(4.5, 9);
 }
 function boot() {
@@ -3289,6 +3347,8 @@ function buildScene() {
     pmrem.dispose();
   } catch (e) { /* lights still carry it */ }
   SCENE.fog = new THREE.Fog(0x3a3038, 26, 108);
+  var NGT = !!(MISSION && MISSION.night);
+  if (NGT) { SCENE.background = new THREE.Color(0x060914); SCENE.fog = new THREE.Fog(0x070b18, 18, 70); }
   ORB.target = new THREE.Vector3(window.innerWidth <= 900 ? 4.6 : W / 2, 0.5, camTZ());
   ORB.az = 0.55;
   ORB.pol = camPol();
@@ -3327,6 +3387,16 @@ function buildScene() {
   var rim = new THREE.DirectionalLight(0xff7c38, 0.95);
   rim.position.set(10, 6, 13);
   SCENE.add(rim);
+  if (NGT) {
+    hemi.color.set(0x5470b0); hemi.groundColor.set(0x10141c); hemi.intensity = 0.42;
+    sun.color.set(0xa8c0ff); sun.intensity = 0.85;
+    fill.intensity = 0.28; front.color.set(0x8fa8e0); front.intensity = 0.22;
+    rim.color.set(0xffa040); rim.intensity = 0.35;
+    if (SCENE.environmentIntensity !== undefined) SCENE.environmentIntensity = 0.25;
+    var porch = new THREE.PointLight(0xffb060, 3.2, 9, 2);
+    porch.position.set(17.5, 2.4, 6.6);
+    SCENE.add(porch);
+  }
   MUZZLE_LIGHT = new THREE.PointLight(0xffb05a, 0, 3.6, 2);
   SCENE.add(MUZZLE_LIGHT);
   BLAST_LIGHT = new THREE.PointLight(0xff8a3a, 0, 7, 2);
