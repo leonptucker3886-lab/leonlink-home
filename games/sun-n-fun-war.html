@@ -37,6 +37,12 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .feed div.me{border-left-color:var(--amber);color:#ffdfae}
 .feed div.dim{color:#8d816d}
 @keyframes feedIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+/* ---------- zoom rail ---------- */
+.zoomctl{position:absolute;z-index:5;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 4px;background:rgba(7,6,5,.78);border:1px solid rgba(236,228,210,.22);backdrop-filter:blur(3px);pointer-events:auto;border-radius:3px}
+.zoomctl .ztag{font-family:"Courier New",monospace;font-size:.42rem;letter-spacing:.14em;color:var(--amber)}
+.zbtn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:1px solid #4a3f2c;background:#1a140d;color:var(--amber2);font-family:"Courier New",monospace;font-size:.9rem;line-height:1;cursor:pointer;padding:0}
+.zbtn:hover{border-color:var(--amber);background:#241a10}
+.zoomctl input[type=range]{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:22px;height:110px;accent-color:var(--amber);cursor:pointer;touch-action:none;background:transparent;margin:0}
 .gl-fail{max-width:620px;margin:.6rem auto 0;padding:.8rem 1rem;border:2px solid var(--amber);background:#14100c;text-align:center;font-size:.82rem;line-height:1.6;color:#b8ab95}
 .gl-fail a{color:#e8c98a}
 /* ---------- command deck ---------- */
@@ -99,13 +105,6 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .overlay p{font-size:.86rem;line-height:1.62;color:#b8ab95;margin-bottom:.65rem;text-align:left}
 .overlay p b{color:#e3d6bd}
 .overlay .lede{text-align:center}
-.roster{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.6rem 0 .7rem}
-.rec{display:flex;gap:.45rem;align-items:center;background:#16110c;border:1px solid #3a2f24;padding:.35rem;text-align:left}
-.rec img{width:44px;height:56px;object-fit:cover;object-position:top center;border:1px solid #4a3f2c;filter:saturate(.9)}
-.rec .rn{font-family:"Courier New",monospace;font-size:.62rem;letter-spacing:.05em;color:#f0e4c9;font-weight:700}
-.rec .rr{font-family:"Courier New",monospace;font-size:.45rem;letter-spacing:.1em;text-transform:uppercase;color:#8a7a5f;margin:.05rem 0}
-.rec .ra{font-size:.62rem;color:#c9bda6;line-height:1.25}
-.rec .ra b{color:var(--amber2);font-weight:700}
 .row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}
 .row .btn{min-width:150px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.6rem 0 .3rem;font-family:"Courier New",monospace}
@@ -122,15 +121,33 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
   .orders{order:1}
   .feed{max-width:64%;font-size:.56rem}
   .stage-ui{font-size:.9em}
-  .roster{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-width:520px){
   .squad{grid-template-columns:repeat(2,1fr)}
   .hudbox b{font-size:.64rem}
   .hudbox span{font-size:.5rem}
   .stats{grid-template-columns:repeat(2,1fr)}
-  .roster{grid-template-columns:1fr}
   .feed{display:none}
+}
+@media (max-width:600px){
+  .wrap{padding:.55rem .45rem 1.6rem}
+  h1{font-size:1.5rem;margin:.25rem 0 .14rem}
+  .sub{font-size:.72rem;line-height:1.45;margin-bottom:.45rem}
+  .stage-ui{padding:.4rem;gap:.3rem}
+  .hudbox{padding:.24rem .4rem .26rem}
+  .hudbox .tag{font-size:.4rem;letter-spacing:.16em}
+  .hudbox b{font-size:.58rem;line-height:1.15}
+  .hudbox span{font-size:.45rem;line-height:1.25}
+  #obj-box{max-width:60%}
+  #obj-sub{display:none}
+  .mid{gap:.25rem;align-items:flex-start}
+  .zoomctl{top:auto;bottom:8px;right:8px;transform:none;flex-direction:row;gap:5px;padding:4px 6px}
+  .zoomctl .ztag{font-size:.4rem;order:0}
+  .zoomctl input[type=range]{-webkit-appearance:auto;appearance:auto;writing-mode:horizontal-tb;direction:ltr;width:86px;height:18px}
+  #zoom-out{order:1}
+  #zoom-range{order:2}
+  #zoom-in{order:3}
+  .zbtn{width:26px;height:26px}
 }
 </style>
 </head>
@@ -142,6 +159,12 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 
   <div class="stage" id="stage">
     <canvas id="board"></canvas>
+    <div class="zoomctl" id="zoomctl" aria-label="Map zoom">
+      <span class="ztag">ZOOM</span>
+      <button type="button" class="zbtn" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+      <input id="zoom-range" type="range" min="0" max="100" value="72" aria-label="Zoom in and out">
+      <button type="button" class="zbtn" id="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+    </div>
     <div class="stage-ui">
       <div class="hudbox" id="obj-box">
         <span class="tag">Objective</span>
@@ -184,19 +207,8 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
       <button class="btn end" id="btn-end" onclick="endTurn()">End turn</button>
     </div>
   </div>
-  <p class="hintbar">Tap a soldier, click blue tiles to move, click an enemy to aim. Drag pans &middot; wheel zooms &middot; T unlocks map spin &middot; 1-6 select &middot; F fire &middot; O overwatch &middot; H hunker &middot; R reload &middot; Q ability &middot; Space end turn</p>
+  <p class="hintbar">Tap a soldier, click blue tiles to move, click an enemy to aim. Drag pans &middot; zoom rail or wheel zooms &middot; double-tap recenters &middot; T unlocks map spin &middot; 1-6 select &middot; F fire &middot; O overwatch &middot; H hunker &middot; R reload &middot; Q ability &middot; Space end turn</p>
   <p class="fine"><a href="sun-n-fun.html">&larr; Back to Chapter Zero</a> &middot; <a href="/games.html">More games</a></p>
-</div>
-
-<div class="overlay" id="brief">
-  <div class="box">
-    <p class="kicker">Mission 01 &middot; Sun N Fun</p>
-    <h2>Cold Water</h2>
-    <p class="lede">Ponderosa took the pond. <b>Five of theirs are dug in on the bank</b>, one of them up on the high ground with a rifle. You have <b>six</b> and no resupply.</p>
-    <div class="roster" id="roster"></div>
-    <p><b>How it works.</b> Every soldier gets <b>two actions</b>. Move on blue tiles; firing ends that soldier's turn. <b>Half cover</b> costs the enemy 20 AIM, <b>full cover</b> costs 40 and blocks sight — if you cannot see them, flank them or blow the cover off. <b>High ground</b> adds +12 AIM per level and ignores low cover. Overwatch fires at anything that moves in your line. Marcus carries one frag; walls, hay and barrels all come apart.</p>
-    <div class="row"><button class="btn" onclick="deploy()">Deploy six</button></div>
-  </div>
 </div>
 
 <div class="overlay hidden" id="endcard">
@@ -572,14 +584,6 @@ function buildDock() {
   });
   el("squad").innerHTML = h;
 
-  var rh = "";
-  SQUADDEFS.forEach(function (d) {
-    var a = ABILITIES[d.ability];
-    rh += '<div class="rec"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt="' + d.name + '">' +
-      '<div><div class="rn">' + d.name + '</div><div class="rr">' + d.role + '</div>' +
-      '<div class="ra"><b>' + a.name + '</b> — ' + a.desc + '</div></div></div>';
-  });
-  el("roster").innerHTML = rh;
 }
 
 function pips(n, max) {
@@ -1323,7 +1327,6 @@ function placeUnits() {
 }
 function deploy() {
   if (!S) return;
-  el("brief").classList.add("hidden");
   S.phase = "player";
   S.turn = 1;
   squadAlive().forEach(function (u) { u.ap = 2; });
@@ -1333,7 +1336,7 @@ function deploy() {
   addLog("Turn 1 — six of yours at the line, five of theirs at the water.", "");
   addLog("Cover blocks sight. Flank it or blow it.", "dim");
   renderHUD();
-  recenterView();
+  if (THREE_OK) recenterView();
 }
 function restart() {
   el("endcard").classList.add("hidden");
@@ -1342,6 +1345,7 @@ function restart() {
   S.phase = "player";
   S.selected = "leon";
   if (THREE_OK) buildScene();
+  syncZoom();
   addLog("Turn 1 — redeployed. Five hostiles at the water.", "");
   renderHUD();
   focusOn(3, 5);
@@ -1349,7 +1353,8 @@ function restart() {
 function boot() {
   S = freshState();
   placeUnits();
-  S.phase = "briefing";
+  S.phase = "player";
+  S.selected = "leon";
   buildDock();
   renderHUD();
   if (THREE_OK) {
@@ -1362,9 +1367,8 @@ function boot() {
   } else {
     el("gl-fail").classList.remove("hidden");
   }
-  if (typeof location !== "undefined" && location.search && location.search.indexOf("deploy") !== -1) {
-    setTimeout(deploy, 60);
-  }
+  deploy();
+  bindZoom();
 }
 
 /* ==========================================================================
@@ -3560,6 +3564,28 @@ function recenterView() {
   ORB.dist = 14.9;
   FOCUS = null;
   INTRO = 0.5;
+  syncZoom();
+}
+function syncZoom() {
+  var s = el("zoom-range");
+  if (!s) return;
+  s.value = String(clamp(Math.round((30 - ORB.dist) / 21 * 100), 0, 100));
+}
+function setZoomDist(d) {
+  ORB.dist = clamp(d, 9, 30);
+  INTRO = 0;
+  syncZoom();
+}
+function bindZoom() {
+  var s = el("zoom-range");
+  if (!s) return;
+  s.addEventListener("input", function () {
+    setZoomDist(30 - (+s.value / 100) * 21);
+  });
+  var zi = el("zoom-in"), zo = el("zoom-out");
+  if (zi) zi.addEventListener("click", function () { setZoomDist(ORB.dist - 2); });
+  if (zo) zo.addEventListener("click", function () { setZoomDist(ORB.dist + 2); });
+  syncZoom();
 }
 function toggleSpin() {
   SPIN_LOCKED = !SPIN_LOCKED;
@@ -3635,6 +3661,8 @@ function setupInput() {
   CV.addEventListener("wheel", function (e) {
     e.preventDefault();
     ORB.dist = clamp(ORB.dist * Math.exp(e.deltaY * 0.001), 9, 30);
+    INTRO = 0;
+  syncZoom();
   }, { passive: false });
   CV.addEventListener("contextmenu", function (e) {
     e.preventDefault();
@@ -3646,10 +3674,8 @@ function setupInput() {
   });
   window.addEventListener("resize", resize3D);
   window.addEventListener("keydown", function (e) {
-    if (el("brief") && !el("brief").classList.contains("hidden")) {
-      if (e.key === "Enter") deploy();
-      return;
-    }
+    var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
     if (el("endcard") && !el("endcard").classList.contains("hidden")) return;
     var k = e.key.toLowerCase();
     if (k >= "1" && k <= "6") {
