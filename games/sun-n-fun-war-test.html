@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070605">
 <title>Sun N Fun: War Over Bunny Man — Cold Water | LeonLink</title>
-<meta name="description" content="XCOM-style turn-based tactics at the Sun N Fun pond, in 3D. Six of yours, eight of theirs, and no resupply. Cover, high ground and angles decide it.">
+<meta name="description" content="Turn-based trailer park tactics at the Sun N Fun pond, in 3D. Six of yours, eight of theirs, and no resupply. Cover, high ground and angles decide it.">
 <link rel="canonical" href="https://www.leonlink.net/games/sun-n-fun-war.html">
 <style>
 :root{
@@ -429,7 +429,7 @@ img{display:block}
 
     <div class="banner" id="banner">
       <div class="wrapb">
-        <div class="b-k" id="banner-k">Squad initiative</div>
+        <div class="b-k" id="banner-k">Crew's up</div>
         <div class="b-t" id="banner-t">Your turn</div>
         <div class="b-s" id="banner-s">Six operators ready</div>
       </div>
@@ -454,7 +454,7 @@ img{display:block}
 
     <div class="overlay hidden" id="endcard">
       <div class="box">
-        <p class="k" id="end-kicker">Mission complete</p>
+        <p class="k" id="end-kicker">Lot cleared</p>
         <h2 id="end-title">The pond is yours</h2>
         <p id="end-body" class="lede"></p>
         <div class="stats" id="end-stats"></div>
@@ -468,24 +468,24 @@ img{display:block}
   </div>
   <div class="hud-bottom">
       <div class="readout" id="readout"></div>
-      <div class="deckhint"><span><b>DRAG</b> PAN</span><span><b>ARROWS</b> ORBIT</span><span><b>WHEEL</b> ZOOM</span><span><b>SPACE</b> END TURN</span></div>
+      <div class="deckhint"><span><b>DRAG</b> PAN</span><span><b>ARROWS</b> ORBIT</span><span><b>WHEEL</b> ZOOM</span><span><b>SPACE</b> CRACK A COLD ONE</span></div>
       <div class="commandrow">
         <div class="actions" id="actions">
           <button class="act fire" id="btn-fire" title="Fire (F)">
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="6.2"/><path d="M12 1.6v5.2M12 17.2v5.2M1.6 12h5.2M17.2 12h5.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
             <span class="lb">Fire</span>
           </button>
-          <button class="act" id="btn-ow" title="Overwatch (O)">
+          <button class="act" id="btn-ow" title="Porch Watch (O)">
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.8 12S5.6 5.4 12 5.4 22.2 12 22.2 12 18.4 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></span>
-            <span class="lb">Overwatch</span>
+            <span class="lb">Porch Watch</span>
           </button>
-          <button class="act" id="btn-hunker" title="Hunker down (H)">
+          <button class="act" id="btn-hunker" title="Duck & Cover (H)">
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2.4 20.2 5v7.1c0 4.6-3.4 7.9-8.2 9.5-4.8-1.6-8.2-4.9-8.2-9.5V5L12 2.4Z"/><path d="M8.6 12.1h6.8"/></svg></span>
-            <span class="lb">Hunker</span>
+            <span class="lb">Duck & Cover</span>
           </button>
-          <button class="act" id="btn-reload" title="Reload (R)">
+          <button class="act" id="btn-reload" title="Load Up (R)">
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.6 3.4v5.2h-5.2"/></svg></span>
-            <span class="lb">Reload</span>
+            <span class="lb">Load Up</span>
           </button>
           <button class="act ability" id="btn-ability" title="Ability (Q)">
             <span class="disc"><svg id="ab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13.4 2 5 13.2h5.2L9.6 22 19 10.4h-5.4L13.4 2Z"/></svg><span class="cdbadge" id="ab-badge"></span></span>
@@ -509,7 +509,7 @@ img{display:block}
 <script>
 /* ==========================================================================
    SUN N FUN: WAR OVER BUNNY MAN — OPERATION COLD WATER
-   XCOM-style turn-based tactics in real 3D (Three.js). One mission, built
+   Turn-based trailer park tactics in real 3D (Three.js). One mission, built
    to grow mission by mission: six named soldiers (Leon, April, Courtney,
    Marcus, Ali, Clyde), two actions each, cover and flanking, elevation,
    destructible cover, overwatch, class abilities and enemy AI.
@@ -554,12 +554,12 @@ var WEAPONS = {
 };
 
 var SQUADDEFS = [
-  { id: "leon",     name: "LEON",     role: "Squad Leader", weapon: "rifle",   hp: 11, aim: 74, move: 5,   armor: 0, ability: "rally" },
+  { id: "leon",     name: "LEON",     role: "Park Boss", weapon: "rifle",   hp: 11, aim: 74, move: 5,   armor: 0, ability: "rally" },
   { id: "april",    name: "APRIL",    role: "Field Medic",  weapon: "carbine", hp: 10, aim: 70, move: 5,   armor: 0, ability: "patch" },
   { id: "courtney", name: "COURTNEY", role: "Marksman",     weapon: "dmr",     hp: 9,  aim: 78, move: 4.5, armor: 0, ability: "deadeye" },
   { id: "marcus",   name: "MARCUS",   role: "Heavy",        weapon: "shotgun", hp: 13, aim: 66, move: 4,   armor: 1, ability: "frag" },
   { id: "ali",      name: "ALI",      role: "Engineer",     weapon: "smg",     hp: 10, aim: 72, move: 5,   armor: 0, ability: "breach" },
-  { id: "clyde",    name: "CLYDE",    role: "Breacher",     weapon: "shotgun", hp: 16, aim: 64, move: 4,   armor: 2, ability: "bulwark" }
+  { id: "clyde",    name: "CLYDE",    role: "Door Kicker",     weapon: "shotgun", hp: 16, aim: 64, move: 4,   armor: 2, ability: "bulwark" }
 ];
 
 var FOES = {
@@ -569,12 +569,12 @@ var FOES = {
 };
 
 var ABILITIES = {
-  rally:   { name: "RALLY",    cd: 4, desc: "+15 AIM to every soldier for 2 turns." },
-  patch:   { name: "PATCH UP", cd: 3, desc: "Heal an ally within 4 tiles for 5 HP." },
-  deadeye: { name: "DEADEYE",  cd: 3, desc: "Aimed shot: +70% damage, -20 AIM." },
-  frag:    { name: "FRAG OUT", cd: 99, desc: "Grenade: 4-6 damage in a 3x3, shreds cover. Once per mission." },
-  breach:  { name: "BREACH",   cd: 3, desc: "Destroy the target's cover and stagger them." },
-  bulwark: { name: "BULWARK",  cd: 3, desc: "+40 DEF to Clyde, +20 to adjacent allies, until next turn." }
+  rally:   { name: "HOLLER",    cd: 4, desc: "+15 AIM to the whole crew for 2 turns." },
+  patch:   { name: "DUCT TAPE", cd: 3, desc: "Heal an ally within 4 tiles for 5 HP." },
+  deadeye: { name: "SQUIRREL SHOT",  cd: 3, desc: "Aimed shot: +70% damage, -20 AIM." },
+  frag:    { name: "M-80 OUT", cd: 99, desc: "M-80: 4-6 damage in a 3x3, shreds cover. Once per lot." },
+  breach:  { name: "KICK IN",   cd: 3, desc: "Destroy the target's cover and stagger them." },
+  bulwark: { name: "TAILGATE WALL",  cd: 3, desc: "+40 DEF to Clyde, +20 to adjacent allies, until next turn." }
 };
 
 var MISSION = {
@@ -901,10 +901,10 @@ function renderSquad() {
     var frac = Math.max(0, u.hp / u.maxHp) * 100;
     bar.style.width = frac + "%";
     bar.className = "hp" + (frac <= 34 ? " low" : "");
-    var status = !u.alive ? "KIA" : u.ow ? "OVERWATCH" : u.hunker ? "HUNKERED" : u.bulwark ? "BULWARK" : u.aimBuff ? "+" + u.aimBuff + " AIM" : "";
+    var status = !u.alive ? "OUT COLD" : u.ow ? "PORCH WATCH" : u.hunker ? "DUCKED" : u.bulwark ? "TAILGATE WALL" : u.aimBuff ? "+" + u.aimBuff + " AIM" : "";
     var st = el("st-" + d.id);
     st.textContent = status;
-    st.style.color = status === "OVERWATCH" ? "#ffd23c" : status === "KIA" ? "#ff7a63" : "#9fe06a";
+    st.style.color = status === "PORCH WATCH" ? "#ffd23c" : status === "OUT COLD" ? "#ff7a63" : "#9fe06a";
     var ap = el("ap-" + d.id);
     ap.innerHTML = u.alive ? '<i class="' + (u.ap > 0 ? "on" : "") + '"></i><i class="' + (u.ap > 1 ? "on" : "") + '"></i>' : "";
   });
@@ -921,7 +921,7 @@ function renderHUD() {
   renderSquad();
 
   el("turn-num").textContent = (S.turn < 10 ? "0" : "") + S.turn;
-  el("phase-text").textContent = S.over ? "Mission over" : S.phase === "enemy" ? "Hostile move" : "Your move";
+  el("phase-text").textContent = S.over ? "Lot's done" : S.phase === "enemy" ? "Hostile move" : "Your move";
   el("foe-num").textContent = foesAlive().length;
   el("obj-sub").textContent = foesAlive().length + " hostiles holding the water";
 
@@ -976,9 +976,9 @@ function canUseAbilityNow(u) {
 function coverChips(info) {
   if (!info) return "";
   var h = "";
-  if (info.coverAim === 40) h += '<span class="chip bad">FULL COVER &minus;40</span>';
-  else if (info.coverAim === 20) h += '<span class="chip warn">HALF COVER &minus;20</span>';
-  if (info.flanked) h += '<span class="chip good">FLANKED +25 CRIT</span>';
+  if (info.coverAim === 40) h += '<span class="chip bad">HUNKERED BEHIND THE TRUCK &minus;40</span>';
+  else if (info.coverAim === 20) h += '<span class="chip warn">BEHIND THE HAY &minus;20</span>';
+  if (info.flanked) h += '<span class="chip good">BLINDSIDED +25 WALLOP</span>';
   if (!info.coverAim && !info.flanked) h += '<span class="chip bad">EXPOSED</span>';
   if (info.dh > 0) h += '<span class="chip good">HIGH GROUND +' + (12 * info.dh) + " AIM</span>";
   else if (info.dh < 0) h += '<span class="chip bad">LOW GROUND</span>';
@@ -1013,7 +1013,7 @@ function renderReadout() {
     var hint = u.ap > 0 ? "TAP A HOSTILE TO AIM" : "NO ACTIONS LEFT";
     box.innerHTML = '<div class="pct none"><b>AIM</b><span>ready</span></div>' +
       '<div class="ro-main"><div class="ro-top"><b>' + u.name + ' &middot; ' + WEAPONS[u.weapon].name + '</b><em>' + u.ap + ' AP</em></div>' +
-      '<div class="chips"><span class="chip">' + hint + '</span><span class="chip">MOVE TO FLANK</span></div></div>';
+      '<div class="chips"><span class="chip">' + hint + '</span><span class="chip">SNEAK AROUND BACK</span></div></div>';
     return;
   }
   var info = shotInfo(u, t);
@@ -1023,16 +1023,16 @@ function renderReadout() {
     var why = far ? "OUT OF RANGE" : noLine ? "NO LINE OF SIGHT" : "NO SHOT";
     box.innerHTML = '<div class="pct none"><b>' + (far ? "RANGE" : "BLOCKED") + '</b><span>no shot</span></div>' +
       '<div class="ro-main"><div class="ro-top"><b>' + t.short + ' &middot; ' + t.hp + "/" + t.maxHp + ' HP</b><em>' + tileDist(u, t) + ' TILES</em></div>' +
-      '<div class="chips"><span class="chip bad">' + why + '</span>' + (noLine ? '<span class="chip warn">FLANK THE COVER</span>' : "") + "</div></div>";
+      '<div class="chips"><span class="chip bad">' + why + '</span>' + (noLine ? '<span class="chip warn">GO AROUND BACK</span>' : "") + "</div></div>";
     return;
   }
   if (u.mag < 1) {
     box.innerHTML = '<div class="pct none"><b>EMPTY</b><span>magazine</span></div>' +
-      '<div class="ro-main"><div class="ro-top"><b>' + t.short + '</b></div><div class="chips"><span class="chip bad">RELOAD</span></div></div>';
+      '<div class="ro-main"><div class="ro-top"><b>' + t.short + '</b></div><div class="chips"><span class="chip bad">LOAD UP</span></div></div>';
     return;
   }
   box.innerHTML = '<div class="pct"><b>' + info.hit + '<small>%</small></b><span>to hit</span></div>' +
-    '<div class="ro-main"><div class="ro-top"><b>' + t.short + ' &middot; ' + t.hp + "/" + t.maxHp + ' HP</b><em>' + info.d + ' TILES &middot; ' + info.crit + '% CRIT</em></div>' +
+    '<div class="ro-main"><div class="ro-top"><b>' + t.short + ' &middot; ' + t.hp + "/" + t.maxHp + ' HP</b><em>' + info.d + ' TILES &middot; ' + info.crit + '% WALLOP</em></div>' +
     '<div class="chips">' + coverChips(info) + '</div></div>' +
     '<div class="ro-side"><button class="ghostbtn" onclick="cancelMode()">Clear</button></div>';
 }
@@ -1220,7 +1220,7 @@ async function resolveShot(att, def, opts) {
     if (crit) dmg = Math.round(dmg * 1.6);
     dmg = Math.max(1, dmg - (def.armor || 0));
     if (att.side === "squad") S.stats.hits++;
-    applyDamage(def, dmg, crit ? "CRIT" : "", att);
+    applyDamage(def, dmg, crit ? "WALLOP" : "", att);
     if (att.side === "squad") addLog("Hit " + def.short + " for " + dmg + (crit ? " — crit." : "."), "good");
     else addLog(def.name + " takes " + dmg + (crit ? " — crit." : "."), "bad");
   } else {
@@ -1287,7 +1287,7 @@ async function useBreach() {
   if (!u || !t || !t.alive) return;
   var cov = coverLevelAt(t.x, t.y, u.x, u.y);
   var canSee = los(u, t) || !!(cov.tile && losPos(u.x, u.y, cov.tile.x, cov.tile.y));
-  if (tileDist(u, t) > 5 || !canSee) { addLog("Breach needs sight of the target or its cover, within 5 tiles.", "dim"); return; }
+  if (tileDist(u, t) > 5 || !canSee) { addLog("Kick In needs sight of the target or its cover, within 5 tiles.", "dim"); return; }
   S.busy = true;
   u.cd = ABILITIES.breach.cd;
   u.ap = 0;
@@ -1299,7 +1299,7 @@ async function useBreach() {
     addLog("Cover destroyed.", "good");
   }
   t.stagger = 1;
-  applyDamage(t, 1, "BREACH", u);
+  applyDamage(t, 1, "KICK IN", u);
   await sleep(300);
   S.busy = false;
   afterAction(u);
@@ -1359,7 +1359,7 @@ function startFragMode() {
   var u = selUnit();
   if (!u || u.frag < 1) return;
   S.mode = "frag";
-  addLog("Frag out — pick a blast tile within 7.", "me");
+  addLog("M-80 out — pick a blast tile within 7.", "me");
   renderHUD();
 }
 
@@ -1442,8 +1442,8 @@ async function clickTile(x, y) {
     S.target = other.id;
     var info = shotInfo(u, other);
     if (info && u.mag > 0) addLog(u.name + " aims at " + other.short + " — " + info.hit + "%.", "me");
-    else if (!los(u, other)) addLog("No line of sight — flank the cover.", "dim");
-    else if (u.mag < 1) addLog("Empty. Reload.", "dim");
+    else if (!los(u, other)) addLog("No line of sight — sneak around back.", "dim");
+    else if (u.mag < 1) addLog("Empty. Load up.", "dim");
     renderHUD();
     return;
   }
@@ -1572,7 +1572,7 @@ async function reactionFire(mover) {
     if (!w.alive || !mover.alive || S.over) return;
     if (!shotInfo(w, mover)) continue;
     w.ow = false;
-    addLog("OVERWATCH — " + (w.side === "squad" ? w.name : w.short) + " fires!", "me");
+    addLog("PORCH WATCH — " + (w.side === "squad" ? w.name : w.short) + " fires!", "me");
     await resolveShot(w, mover, { aimMod: -15 });
     updateLabel(w);
     renderHUD();
@@ -1729,7 +1729,7 @@ function startPlayerTurn() {
   S.mode = null;
   addLog("Turn " + S.turn + " — your move.", "");
   renderHUD();
-  showBanner("Squad initiative", "Your turn", "Turn " + S.turn + " · two actions each", false);
+  showBanner("Crew's up", "Your turn", "Turn " + S.turn + " · two actions each", false);
   sfx("turn");
   if (first) focusOn(first.x, first.y);
 }
@@ -1748,7 +1748,7 @@ function showEnd(won) {
   S.selected = null;
   S.target = null;
   var acc = S.stats.shots ? Math.round((S.stats.hits / S.stats.shots) * 100) : 0;
-  el("end-kicker").textContent = won ? "Mission 01 complete" : "Mission failed";
+  el("end-kicker").textContent = won ? "Lot 01 cleared" : "Got run off the lot";
   el("end-title").textContent = won ? "The pond is yours" : "The pond keeps them";
   el("end-body").innerHTML = won
     ? "The Ponderosa crew is off the water. <b>" + (S.stats.down === 0 ? "Nobody went down." : S.stats.down + " of yours went down getting it.") + "</b> The trailer line is next — they will come back for the water."
@@ -1759,7 +1759,7 @@ function showEnd(won) {
     '<div><b>' + acc + '%</b><span>Accuracy</span></div>' +
     '<div><b>' + S.stats.shots + "</b><span>Shots fired</span></div>" +
     '<div><b>' + S.stats.dmg + "</b><span>Damage taken</span></div>" +
-    '<div><b>' + S.stats.down + "</b><span>Soldiers down</span></div>";
+    '<div><b>' + S.stats.down + "</b><span>Cousins down</span></div>";
   var rank = "C";
   if (won) {
     if (S.stats.down === 0 && acc >= 65) rank = "S";
@@ -1790,7 +1790,7 @@ function deploy() {
   S.target = null;
   S.mode = null;
   addLog("Turn 1 — six of yours at the line, eight of theirs at the water.", "");
-  addLog("Cover blocks sight. Flank it or blow it.", "dim");
+  addLog("Cover blocks sight. Sneak around it or blow it up.", "dim");
   renderHUD();
   showBanner("Operation Cold Water", "Deploy", "Six operators · eight hostiles", false);
   if (THREE_OK) recenterView();
@@ -3669,7 +3669,7 @@ function updateOverlays3D() {
     var info = shotInfo(u, tgt);
     if (info) {
       var dmg = info.w && info.w.dmg ? " \u00b7 " + info.w.dmg[0] + "-" + info.w.dmg[1] + " DMG" : "";
-      var pct = textSprite(info.hit + "%" + dmg + (info.flanked ? " FLANK" : ""), info.hit >= 70 ? "#b6ff7a" : info.hit >= 40 ? "#ffd23c" : "#ff8a6a", dmg ? 1.25 : 0.86);
+      var pct = textSprite(info.hit + "%" + dmg + (info.flanked ? " BLINDSIDE" : ""), info.hit >= 70 ? "#b6ff7a" : info.hit >= 40 ? "#ffd23c" : "#ff8a6a", dmg ? 1.25 : 0.86);
       pct.position.set(tgt.x + 0.5, hAt(tgt.x, tgt.y) + (tgt._g && tgt._g.userData.sprite ? 1.95 : 1.62), tgt.y + 0.5);
       OVERLAY_GROUP.add(pct);
     }
