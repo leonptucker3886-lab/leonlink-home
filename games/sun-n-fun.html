@@ -399,7 +399,7 @@ var CAST = {
           { t: "Where is my phone, Courtney?", r: "If I had your phone I would have called you on it to tell you I had it.", trust: 4, flag: "metCourtney", next: 1 },
           { t: "Why are you being nice to me?", r: "Because you say thank you. That is the whole reason. It is a low bar and you cleared it.", trust: 5, flag: "metCourtney", next: 1 }
         ] },
-      { say: "COURTNEY: Here is the loop, so listen once. Marcus is the first lot down the row. April is just past him, last one before the trees. Clyde is back past the fence, in the trees. Ali lives at the back, past the fence, but she is at the garage and she is not going to help you, she is going to watch you.<br><br>Start with Marcus. He had his hands on you at one point.",
+      { say: "COURTNEY: Here is the loop, so listen once. Marcus is the first lot down the row. April is just past him, last one before the trees. Clyde is back past the fence, in the trees. Ali lives at the back, past the fence. She is not going to help you, she is going to watch you.<br><br>Start with Marcus. He had his hands on you at one point.",
         choices: [
           { t: "Marcus first, then.", r: "Marcus first. He has got your bag of green in his truck, by the way. He showed me. He was very proud of it.", flag: "leadMarcus", note: "Courtney: Marcus had you by the shirt at the party, and he has your bag of green in his truck.", next: "end" },
           { t: "What is Clyde's problem with me?", r: "You are new and everybody likes you. Clyde was new once and nobody liked him. It is not a mystery. It is just mean.", trust: 2, next: "end" },
@@ -506,7 +506,7 @@ var CAST = {
 
   ali: {
     name: "Ali", real: "Ali Reyes", age: "26",
-    img: IMG.aliP, where: "garage",
+    img: IMG.aliP, where: "aliPlace",
     note: "Lives at the back of the park. Owns the four-wheeler. Cautious, and right about most things.",
     facts: "Lives at the back of the park · owns the only four-wheeler that runs · watches the garage",
     stages: [
@@ -585,7 +585,7 @@ var LOCS = {
     name: "The Garage", addr: "Leon's garage", img: IMG.garageWake,
     desc: "The garage door is up and the light is on and the whole place smells like a warm cooler. Your mattress is against the wall with a blanket you do not own on it. Leon's tool wall has a painted shadow behind every wrench, so he can tell when one walks off. Three shadows have nothing in them.",
     look: "A shop fan turning its head, a folding chair, a pizza box with the top torn off (Courtney's map came off that box), and a coffee can of bolts sorted by size. Leon sorts bolts when he is worried. There are a lot of bolts.",
-    chars: ["leon", "ali"]
+    chars: ["leon"]
   },
   wampum: {
     name: "Courtney's", addr: "The trailer with the blue trim", img: IMG.wampum,
@@ -604,6 +604,12 @@ var LOCS = {
     desc: "White trailer, purple door, curtains closed at two in the afternoon. A plastic flamingo by the steps. A satellite dish pointed at nothing. On the windowsill, face down, plugged into a charger that runs through a cracked window: a phone.",
     look: "The router in the window has one light on and it is the wrong colour. A laptop on the kitchen table with a crack in the screen. A stack of unopened mail from the county property office, and one envelope that has been opened and then taped back shut.",
     chars: ["april"]
+  },
+  aliPlace: {
+    name: "Ali's", addr: "Her place \u00b7 back of the park", img: IMG.lot,
+    desc: "A single-wide at the back of the park, past the fence, with the porch light on in the middle of the day. The four-wheeler is parked by the steps, still ticking cool. A pair of boots by the door and a milk crate of paperbacks nobody has ever seen her read.",
+    look: "A lawn chair facing the fence, not the road. A string of lights along the porch that has never once been plugged in. A hopscotch grid chalked on the concrete pad, stopped halfway through.",
+    chars: ["ali"]
   },
   woods: {
     name: "The Woods", addr: "Past the fence · the trees behind Ali's", img: IMG.woods,
@@ -1336,6 +1342,7 @@ function mapSVG() {
   }
   s += node("garage", 268, 152, "THE GARAGE", "Leon's garage \u00b7 your mattress", "start", 12, -6);
   s += node("woods", 416, 104, "THE WOODS", "Clyde \u00b7 past the fence", "end", -10, -18);
+  s += node("aliPlace", 340, 138, "ALI'S", "her place \u00b7 back of the park", "middle", 0, 24);
   s += node("wampum", 168, 468, "COURTNEY", "the blue trim", "middle", 0, 20);
   s += node("cochise", 312, 450, "MARCUS", "first lot", "start", 10, 16);
   s += node("aprilLot", 350, 320, "APRIL", "last lot", "middle", 0, -14);
