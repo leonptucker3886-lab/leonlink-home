@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0907">
+<title>Sun N Fun: War Over Bunny Man — The Pond Standoff | LeonLink</title>
+<meta name="description" content="Turn-based tactical combat at the pond. Your squad crossed over with what it packed — no resupply out here. Eliminate the Ponderosa crew.">
+<link rel="canonical" href="https://www.leonlink.net/games/sun-n-fun-war.html">
+<style>
+:root{--amber:#e08a2c;--red:#a5141c;--bone:#ece4d2;--ink:#0a0907}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0907;color:var(--bone);font-family:Georgia,"Times New Roman",serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:.8rem .7rem 2rem}
+.kicker{font-size:.6rem;letter-spacing:.32em;text-transform:uppercase;color:var(--amber);text-align:center}
+h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(1.3rem,5vw,1.9rem);line-height:1.05;margin:.35rem 0 .2rem}
+.sub{text-align:center;color:#a99e8b;font-size:.85rem;line-height:1.5;margin-bottom:.7rem}
+.sub b{color:#e3d6bd}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-family:"Courier New",monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#b4a486;margin-bottom:.55rem;flex-wrap:wrap}
+.hud .turn{color:#f0e4c9}
+.hud .heat{color:#ffb14a}
+.hud .heat.hot{color:#ff5a4a}
+/* board */
+.board-wrap{display:flex;justify-content:center}
+.board{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;width:100%;max-width:560px;background:#000;border:2px solid #3a2f24;padding:2px}
+.tile{position:relative;aspect-ratio:1;background:#221a12;cursor:pointer;overflow:hidden}
+.tile.open{background:#2a2115}
+.tile.water{background:#23414e}
+.tile.trailer{background:#4a3520}
+.tile.tree{background:#2c3a20}
+.tile.fence{background:#3a2f1c}
+.tile.rock{background:#3d3a35}
+.tile.trailer:after,.tile.tree:after,.tile.fence:after,.tile.rock:after{content:"";position:absolute;inset:0;display:grid;place-items:center;font-family:"Courier New",monospace;font-size:9px;color:rgba(236,228,210,.55);letter-spacing:.05em}
+.tile.trailer:after{content:"TRAILER"}
+.tile.tree:after{content:"TREE"}
+.tile.fence:after{content:"FENCE"}
+.tile.rock:after{content:"ROCK"}
+.tile.water:after{content:"~";position:absolute;inset:0;display:grid;place-items:center;color:rgba(180,220,235,.5);font-size:14px}
+.tile.move{background:#274b63;box-shadow:inset 0 0 0 2px #5aa3d0}
+.tile.move:hover{background:#356b8f}
+.tile.target{box-shadow:inset 0 0 0 2px #ff5a4a;cursor:crosshair}
+.tile.target:hover{background:#5a1d16}
+.tile.sel{box-shadow:inset 0 0 0 2px var(--amber)}
+.hitbadge{position:absolute;top:1px;right:2px;z-index:3;font-family:"Courier New",monospace;font-weight:700;font-size:10px;color:#ff8a7a;text-shadow:0 1px 2px #000}
+.unit{position:absolute;inset:6%;z-index:2;border-radius:50%;border:2px solid #000;display:grid;place-items:center;font-family:"Courier New",monospace;font-weight:700;font-size:10px;color:#fff;overflow:hidden;background:#333}
+.unit img{width:100%;height:100%;object-fit:cover}
+.unit.squad{border-color:var(--amber);box-shadow:0 0 8px rgba(224,138,44,.7)}
+.unit.enemy{border-color:#ff3b2f;box-shadow:0 0 8px rgba(255,60,40,.6)}
+.unit.you{background:#7d5a1e}
+.unit.ow:after{content:"OW";position:absolute;bottom:-2px;right:-2px;background:var(--amber);color:#000;font-size:8px;padding:0 2px;border:1px solid #000}
+.hpbar{position:absolute;left:8%;right:8%;bottom:2px;height:3px;background:#000;z-index:3}
+.hpbar i{display:block;height:100%;background:#7dc24a}
+.hpbar.low i{background:#e0533a}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.7rem 0}
+.card{background:#16120d;border:1px solid #3f3527;padding:.55rem .6rem;cursor:pointer;text-align:left;color:var(--bone);font-family:inherit}
+.card.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.card.dead{opacity:.35;cursor:default}
+.card .nm{font-family:"Courier New",monospace;font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between}
+.card .nm .hp{color:#9db98a}
+.card .wp{font-size:.72rem;color:#a99e8b;margin-top:.25rem}
+.card .acts{margin-top:.35rem;font-family:"Courier New",monospace;font-size:.62rem;letter-spacing:.14em;color:#8a7a5f}
+.card .acts b{color:var(--amber)}
+/* actions */
+.actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-bottom:.6rem}
+.btn{min-height:42px;padding:.55rem 1rem;border:2px solid #000;background:var(--amber);color:#141010;font-family:"Courier New",monospace;font-weight:700;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 var(--red)}
+.btn.ghost{background:transparent;color:#dccfb6;border-color:#4a3f2c;box-shadow:none}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px)}
+/* log */
+.log{background:#100d09;border:1px solid #2c251b;padding:.6rem .7rem;font-family:"Courier New",monospace;font-size:.72rem;line-height:1.6;color:#b8ab95;min-height:96px}
+.log .me{color:#e8c98a}
+.log .bad{color:#ff8a7a}
+.log .good{color:#9db98a}
+.log .dim{color:#6f6555}
+/* overlays */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(5,4,3,.92);display:flex;align-items:center;justify-content:center;padding:1.2rem}
+.overlay .box{max-width:520px;width:100%;background:#14100c;border:2px solid #c97b2e;outline:1px solid rgba(201,123,46,.45);outline-offset:5px;padding:1.6rem 1.4rem;text-align:center}
+.overlay h2{font-family:"Times New Roman",Georgia,serif;text-transform:uppercase;font-size:clamp(1.4rem,6vw,2rem);line-height:1.05;margin:.4rem 0 .7rem}
+.overlay p{font-size:.9rem;line-height:1.65;color:#b8ab95;margin-bottom:.8rem}
+.overlay p b{color:#e3d6bd}
+.overlay .row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.9rem}
+.hidden{display:none}
+.fine{font-size:.68rem;color:#6f6555;text-align:center;margin-top:1rem;line-height:1.7}
+.fine a{color:#9a8b70}
+@media (max-width:420px){.cards{grid-template-columns:1fr 1fr 1fr;gap:.35rem}.card{padding:.45rem .4rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Sun N Fun &middot; War Over Bunny Man</p>
+  <h1>The Pond Standoff</h1>
+  <p class="sub">Turn-based tactics. <b>Your squad crossed over with what it packed — no resupply out here.</b> Eliminate the Ponderosa crew. If the <b>Snitch</b> reaches the road at the bottom, he calls the cops.</p>
+  <div class="hud">
+    <span class="turn" id="hud-turn">Turn 1 &middot; Your move</span>
+    <span id="hud-foes">Ponderosa left: 4</span>
+    <span class="heat" id="hud-heat">Heat: quiet</span>
+  </div>
+  <div class="board-wrap"><div class="board" id="board"></div></div>
+  <div class="cards" id="cards"></div>
+  <div class="actions">
+    <button class="btn" id="btn-ow" onclick="doOverwatch()">Overwatch</button>
+    <button class="btn" id="btn-reload" onclick="doReload()">Reload</button>
+    <button class="btn" id="btn-end" onclick="endTurn()">End turn</button>
+  </div>
+  <div class="log" id="log"></div>
+  <p class="fine">Tap a soldier to select. Blue tiles move. Red % shoots. Two actions each — move, shoot, reload, or overwatch.<br><a href="sun-n-fun.html">&larr; Back to Chapter Zero</a> &middot; <a href="/games.html">More games</a></p>
+</div>
+
+<div class="overlay" id="brief">
+  <div class="box">
+    <p class="kicker">Chapter One &middot; First battle</p>
+    <h2>The Pond Standoff</h2>
+    <p>You crossed the line with what you packed. <b>There is no resupply in Ponderosa.</b> Every bullet you brought is every bullet you have. When the mag runs dry, it is the bat.</p>
+    <p>Four of them hold the pond. One of them is a <b>Snitch</b> — if he gets to the road at the bottom of the map, he calls the cops and the heat comes down on all of you.</p>
+    <p><b>Your squad:</b> you, Courtney, and Marcus. Two actions each. Move on blue. Shoot on red. Cover keeps you alive — trailers and rocks stop bullets, trees and fences only slow them down.</p>
+    <div class="row"><button class="btn" onclick="startMission()">Deploy</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endcard">
+  <div class="box">
+    <p class="kicker" id="end-kicker">Mission complete</p>
+    <h2 id="end-title">The pond is yours</h2>
+    <p id="end-body"></p>
+    <div class="row">
+      <button class="btn" onclick="restartMission()">Fight it again</button>
+      <a class="btn ghost" href="sun-n-fun.html" style="text-decoration:none;display:inline-flex;align-items:center">Back to Chapter Zero</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   SUN N FUN: WAR OVER BUNNY MAN — THE POND STANDOFF
+   Turn-based tactics, XCOM-style: 2 actions per unit, cover, hit %,
+   overwatch, limited ammo (no resupply out here), a snitch who runs
+   for the road. One file, no dependencies.
+   ========================================================================== */
+var W = 12, H = 9;
+var TERRAIN = [
+  "....T.......",
+  "....T..t..~~",
+  "..........~~",
+  "....F.....~~",
+  "......t.....",
+  "....F....t..",
+  "....T..R....",
+  "............",
+  ".........~~."
+];
+var WEAPONS = {
+  pistol:  { name: "Pistol",  dmg: 3, range: 7, acc: 70, mag: 6 },
+  shotgun: { name: "Shotgun", dmg: 5, range: 4, acc: 80, mag: 4 },
+  bat:     { name: "Bat",     dmg: 4, range: 1, acc: 90, mag: 99 }
+};
+var IMG = "../img/sun-n-fun/";
+var S = null; /* mission state */
+
+function el(id) { return document.getElementById(id); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function key(x, y) { return x + "," + y; }
+function inB(x, y) { return x >= 0 && x < W && y >= 0 && y < H; }
+function terr(x, y) { return inB(x, y) ? TERRAIN[y][x] : "#"; }
+function isFull(t) { return t === "T" || t === "R"; }
+function isHalf(t) { return t === "t" || t === "F"; }
+function blocksMove(x, y) {
+  if (!inB(x, y)) return true;
+  var t = terr(x, y);
+  if (t !== ".") return true;
+  return !!unitAt(x, y);
+}
+function blocksLOS(x, y) { return isFull(terr(x, y)); }
+
+function freshState() {
+  return {
+    turn: 1, phase: "player", over: false, snitchGone: false, heat: 0,
+    selected: null, log: [],
+    units: [
+      { id: "you", side: "squad", name: "YOU", hp: 10, maxHp: 10, x: 1, y: 2, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true, img: null },
+      { id: "courtney", side: "squad", name: "Courtney", hp: 10, maxHp: 10, x: 1, y: 5, move: 5, weapon: "pistol", mag: 6, reserve: 6, actions: 2, overwatch: false, alive: true, img: "courtney.jpg" },
+      { id: "marcus", side: "squad", name: "Marcus", hp: 12, maxHp: 12, x: 1, y: 7, move: 4, weapon: "shotgun", mag: 4, reserve: 4, actions: 2, overwatch: false, alive: true, img: "marcus.jpg" },
+      { id: "p1", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 1, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
+      { id: "p2", side: "enemy", name: "Ponderosa", hp: 8, maxHp: 8, x: 9, y: 4, move: 5, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
+      { id: "p3", side: "enemy", name: "Ponderosa", hp: 10, maxHp: 10, x: 8, y: 6, move: 6, weapon: "bat", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, img: null },
+      { id: "snitch", side: "enemy", name: "Snitch", hp: 6, maxHp: 6, x: 10, y: 7, move: 6, weapon: "pistol", mag: 99, reserve: 99, actions: 2, overwatch: false, alive: true, snitch: true, img: null }
+    ]
+  };
+}
+function unitAt(x, y) {
+  for (var i = 0; i < S.units.length; i++) {
+    var u = S.units[i];
+    if (u.alive && u.x === x && u.y === y) return u;
+  }
+  return null;
+}
+function unitById(id) {
+  for (var i = 0; i < S.units.length; i++) if (S.units[i].id === id) return S.units[i];
+  return null;
+}
+function squadAlive() { return S.units.filter(function (u) { return u.side === "squad" && u.alive; }); }
+function foesAlive() { return S.units.filter(function (u) { return u.side === "enemy" && u.alive; }); }
+function dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
+
+/* ---------- line of sight (Bresenham, skips endpoints) ---------- */
+function los(a, b) {
+  var x0 = a.x, y0 = a.y, x1 = b.x, y1 = b.y;
+  var dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+  var sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+  var err = dx - dy, x = x0, y = y0;
+  while (!(x === x1 && y === y1)) {
+    var e2 = 2 * err;
+    if (e2 > -dy) { err -= dy; x += sx; }
+    if (e2 < dx) { err += dx; y += sy; }
+    if (x === x1 && y === y1) break;
+    if (blocksLOS(x, y)) return false;
+  }
+  return true;
+}
+/* ---------- cover: obstacle adjacent to the defender, on the attacker's side ---------- */
+function coverFor(att, def) {
+  var dx = att.x > def.x ? 1 : att.x < def.x ? -1 : 0;
+  var dy = att.y > def.y ? 1 : att.y < def.y ? -1 : 0;
+  var best = 0;
+  function check(x, y) {
+    if (!inB(x, y)) return;
+    var t = terr(x, y);
+    if (isFull(t)) best = Math.max(best, 40);
+    else if (isHalf(t)) best = Math.max(best, 20);
+  }
+  if (dx !== 0 && dy !== 0) { check(def.x + dx, def.y); check(def.x, def.y + dy); }
+  else { check(def.x + dx, def.y + dy); }
+  return best;
+}
+function hitChance(att, def) {
+  var w = WEAPONS[att.weapon];
+  var d = dist(att, def);
+  if (w.range === 1) return 90;
+  var c = w.acc - coverFor(att, def);
+  if (att.weapon === "shotgun") c -= 8 * Math.max(0, d - 2);
+  else c -= 2 * Math.max(0, d - 3);
+  return clamp(c, 5, 95);
+}
+function canShoot(att, def) {
+  if (!att.alive || !def.alive || att.side === def.side) return false;
+  if (att.actions < 1) return false;
+  var w = WEAPONS[att.weapon];
+  if (dist(att, def) > w.range) return false;
+  if (att.mag < 1 && w.mag !== 99) return false;
+  if (!los(att, def)) return false;
+  return true;
+}
+/* ---------- movement: BFS within range, 4-directional ---------- */
+function bfsFrom(u) {
+  var seen = {}, prev = {}, q = [{ x: u.x, y: u.y, d: 0 }];
+  seen[key(u.x, u.y)] = true;
+  var reach = [];
+  while (q.length) {
+    var cur = q.shift();
+    if (cur.d > 0) reach.push({ x: cur.x, y: cur.y, d: cur.d });
+    if (cur.d >= u.move) continue;
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (dir) {
+      var nx = cur.x + dir[0], ny = cur.y + dir[1], k = key(nx, ny);
+      if (seen[k]) return;
+      if (blocksMove(nx, ny)) return;
+      seen[k] = true;
+      prev[k] = key(cur.x, cur.y);
+      q.push({ x: nx, y: ny, d: cur.d + 1 });
+    });
+  }
+  return { reach: reach, prev: prev };
+}
+function pathTo(u, tx, ty) {
+  var bfs = bfsFrom(u), prev = bfs.prev, k = key(tx, ty);
+  if (k === key(u.x, u.y)) return [];
+  if (!prev[k] && !(tx === u.x && ty === u.y)) return null;
+  var path = [], cur = k;
+  while (cur !== key(u.x, u.y)) {
+    var parts = cur.split(",");
+    path.unshift({ x: +parts[0], y: +parts[1] });
+    cur = prev[cur];
+    if (!cur) return null;
+  }
+  return path;
+}
+/* ---------- combat ---------- */
+function shoot(att, def, accMod) {
+  var w = WEAPONS[att.weapon];
+  if (w.mag !== 99) att.mag--;
+  var chance = hitChance(att, def) + (accMod || 0);
+  chance = clamp(chance, 5, 95);
+  var roll = Math.floor(Math.random() * 100) + 1;
+  if (roll <= chance) {
+    def.hp -= w.dmg;
+    logLine(att.name + " hits " + def.name + " for " + w.dmg + " (" + chance + "%)", att.side === "squad" ? "good" : "bad");
+    if (def.hp <= 0) {
+      def.hp = 0; def.alive = false;
+      logLine(def.name + " is down.", "bad");
+    }
+  } else {
+    logLine(att.name + " misses " + def.name + " (" + chance + "%)", "dim");
+  }
+  return roll <= chance;
+}
+function tryOverwatchFire(mover) {
+  squadAlive().forEach(function (u) {
+    if (!u.overwatch || !u.alive) return;
+    if (u.owFired) return;
+    if (dist(u, mover) > WEAPONS[u.weapon].range) return;
+    if (!los(u, mover)) return;
+    u.owFired = true;
+    logLine(u.name + " fires on overwatch!", "me");
+    shoot(u, mover, -10);
+  });
+}
+/* ---------- log ---------- */
+function logLine(text, cls) {
+  S.log.push({ t: text, c: cls || "" });
+  if (S.log.length > 40) S.log.shift();
+  renderLog();
+}
+function renderLog() {
+  var html = "";
+  S.log.slice(-6).forEach(function (l) { html += '<div class="' + l.c + '">' + l.t + "</div>"; });
+  el("log").innerHTML = html;
+}
+/* ---------- rendering ---------- */
+function render() {
+  var sel = S.selected ? unitById(S.selected) : null;
+  var moveSet = {};
+  if (sel && sel.alive && sel.side === "squad" && sel.actions > 0 && S.phase === "player" && !S.over) {
+    bfsFrom(sel).reach.forEach(function (r) { moveSet[key(r.x, r.y)] = true; });
+  }
+  var html = "";
+  for (var y = 0; y < H; y++) {
+    for (var x = 0; x < W; x++) {
+      var t = terr(x, y);
+      var cls = "tile " + (t === "." ? "open" : t === "~" ? "water" : t === "T" ? "trailer" : t === "t" ? "tree" : t === "F" ? "fence" : "rock");
+      var u = unitAt(x, y);
+      var inner = "";
+      if (moveSet[key(x, y)]) cls += " move";
+      if (sel && u && u.side === "enemy" && canShoot(sel, u)) {
+        cls += " target";
+        inner += '<span class="hitbadge">' + hitChance(sel, u) + '%</span>';
+      }
+      if (sel && u === sel) cls += " sel";
+      if (u) {
+        var ucls = "unit " + u.side + (u.id === "you" ? " you" : "") + (u.overwatch ? " ow" : "");
+        inner += '<div class="' + ucls + '">' + (u.img ? '<img src="' + IMG + u.img + '" alt="">' : (u.id === "you" ? "YOU" : u.snitch ? "SN" : "P")) + '</div>' +
+          '<div class="hpbar' + (u.hp <= u.maxHp / 3 ? " low" : "") + '"><i style="width:' + Math.round(100 * u.hp / u.maxHp) + '%"></i></div>';
+      }
+      html += '<div class="' + cls + '" data-x="' + x + '" data-y="' + y + '" onclick="tileClick(' + x + ',' + y + ')">' + inner + "</div>";
+    }
+  }
+  el("board").innerHTML = html;
+  var ch = "";
+  squadAlive().concat(S.units.filter(function (u) { return u.side === "squad" && !u.alive; })).forEach(function (u) {
+    var w = WEAPONS[u.weapon];
+    ch += '<button class="card' + (S.selected === u.id ? " sel" : "") + (!u.alive ? " dead" : "") + '" onclick="selectUnit(\'' + u.id + '\')">' +
+      '<div class="nm"><span>' + u.name + '</span><span class="hp">' + u.hp + "/" + u.maxHp + " HP</span></div>" +
+      '<div class="wp">' + w.name + " &middot; " + (w.mag === 99 ? "&infin;" : u.mag + "/" + u.reserve + " rounds") + "</div>" +
+      '<div class="acts">Actions: <b>' + "■".repeat(u.actions) + "□".repeat(Math.max(0, 2 - u.actions)) + "</b>" + (u.overwatch ? " &middot; OVERWATCH" : "") + "</div></button>";
+  });
+  el("cards").innerHTML = ch;
+  el("hud-turn").textContent = "Turn " + S.turn + " · " + (S.phase === "player" ? "Your move" : "Ponderosa moves…");
+  el("hud-foes").textContent = "Ponderosa left: " + foesAlive().length;
+  var heat = el("hud-heat");
+  heat.textContent = S.snitchGone ? "Heat: the snitch got away" : "Heat: quiet";
+  heat.className = "heat" + (S.snitchGone ? " hot" : "");
+  var su = sel;
+  el("btn-ow").disabled = !(su && su.alive && su.side === "squad" && su.actions > 0 && S.phase === "player" && !S.over);
+  el("btn-reload").disabled = !(su && su.alive && su.side === "squad" && su.actions > 0 && S.phase === "player" && !S.over && WEAPONS[su.weapon].mag !== 99 && su.mag < WEAPONS[su.weapon].mag && su.reserve > 0);
+  el("btn-end").disabled = S.phase !== "player" || S.over;
+}
+/* ---------- player input ---------- */
+function selectUnit(id) {
+  if (S.over || S.phase !== "player") return;
+  var u = unitById(id);
+  if (!u || !u.alive || u.side !== "squad") return;
+  S.selected = id;
+  render();
+}
+function tileClick(x, y) {
+  if (S.over || S.phase !== "player") return;
+  var sel = S.selected ? unitById(S.selected) : null;
+  var u = unitAt(x, y);
+  if (u && u.side === "squad" && u.alive) { selectUnit(u.id); return; }
+  if (!sel || !sel.alive || sel.actions < 1) return;
+  if (u && u.side === "enemy") {
+    if (canShoot(sel, u)) {
+      sel.actions--;
+      shoot(sel, u, 0);
+      afterAction(sel);
+    }
+    return;
+  }
+  var bfs = bfsFrom(sel);
+  var ok = bfs.reach.some(function (r) { return r.x === x && r.y === y; });
+  if (!ok) return;
+  sel.x = x; sel.y = y;
+  sel.actions--;
+  logLine(sel.name + " moves.", "dim");
+  afterAction(sel);
+}
+function afterAction(u) {
+  if (checkEnd()) return;
+  if (u.actions <= 0) {
+    var next = squadAlive().find(function (s) { return s.actions > 0; });
+    S.selected = next ? next.id : null;
+  }
+  render();
+}
+function doOverwatch() {
+  var sel = S.selected ? unitById(S.selected) : null;
+  if (!sel || !sel.alive || sel.actions < 1 || S.phase !== "player") return;
+  sel.overwatch = true;
+  sel.actions = 0;
+  logLine(sel.name + " holds overwatch.", "me");
+  afterAction(sel);
+}
+function doReload() {
+  var sel = S.selected ? unitById(S.selected) : null;
+  if (!sel || !sel.alive || sel.actions < 1 || S.phase !== "player") return;
+  var w = WEAPONS[sel.weapon];
+  if (w.mag === 99 || sel.mag >= w.mag || sel.reserve < 1) return;
+  var need = w.mag - sel.mag, take = Math.min(need, sel.reserve);
+  sel.mag += take; sel.reserve -= take;
+  sel.actions--;
+  logLine(sel.name + " reloads (" + sel.mag + " in the mag, " + sel.reserve + " left).", "me");
+  afterAction(sel);
+}
+async function endTurn() {
+  if (S.over || S.phase !== "player") return;
+  S.selected = null;
+  S.phase = "enemy";
+  render();
+  await sleep(500);
+  await enemyPhase();
+  if (S.over) return;
+  S.turn++;
+  S.phase = "player";
+  squadAlive().forEach(function (u) { u.actions = 2; u.overwatch = false; u.owFired = false; });
+  var first = squadAlive().find(function (u) { return u.actions > 0; });
+  S.selected = first ? first.id : null;
+  logLine("Turn " + S.turn + " — your move.", "");
+  render();
+}
+/* ---------- enemy AI ---------- */
+async function enemyPhase() {
+  var foes = foesAlive();
+  for (var i = 0; i < foes.length; i++) {
+    var e = foes[i];
+    if (!e.alive || S.over) continue;
+    e.actions = 2;
+    await sleep(450);
+    if (e.snitch) {
+      if (e.y === H - 1) { snitchEscapes(e); continue; }
+      var path = pathToRow(e, H - 1);
+      if (path && path.length) {
+        await stepAlong(e, path.slice(0, e.move));
+        if (e.y === H - 1) { snitchEscapes(e); continue; }
+      }
+      var tgt = bestTarget(e);
+      if (tgt && e.actions > 0) { e.actions--; shoot(e, tgt, 0); render(); await sleep(350); }
+      if (checkEnd()) return;
+      continue;
+    }
+    var target = bestTarget(e);
+    if (target && e.actions > 0) {
+      e.actions--;
+      shoot(e, target, 0);
+      render();
+      await sleep(350);
+      if (checkEnd()) return;
+      continue;
+    }
+    var dest = approachTile(e);
+    if (dest) {
+      var p = pathTo(e, dest.x, dest.y);
+      if (p && p.length) {
+        await stepAlong(e, p.slice(0, e.move));
+        e.actions--;
+      }
+    }
+    target = bestTarget(e);
+    if (target && e.actions > 0) {
+      e.actions--;
+      shoot(e, target, 0);
+      render();
+      await sleep(350);
+    }
+    if (checkEnd()) return;
+  }
+}
+function bestTarget(e) {
+  var best = null, bestScore = -1;
+  squadAlive().forEach(function (s) {
+    if (!canShoot(e, s)) return;
+    var score = hitChance(e, s) - s.hp * 2;
+    if (score > bestScore) { bestScore = score; best = s; }
+  });
+  return best;
+}
+function nearestSquad(e) {
+  var best = null, bd = 999;
+  squadAlive().forEach(function (s) { var d = dist(e, s); if (d < bd) { bd = d; best = s; } });
+  return best;
+}
+function approachTile(e) {
+  var tgt = nearestSquad(e);
+  if (!tgt) return null;
+  var bfs = bfsFrom(e);
+  var best = null, bd = 999;
+  bfs.reach.forEach(function (r) {
+    var d = Math.abs(r.x - tgt.x) + Math.abs(r.y - tgt.y);
+    if (d < bd) { bd = d; best = r; }
+  });
+  if (best && bd < dist(e, tgt)) return best;
+  return null;
+}
+function pathToRow(e, row) {
+  var bfs = bfsFrom(e);
+  var best = null, bd = 999;
+  bfs.reach.forEach(function (r) {
+    var d = Math.abs(row - r.y);
+    if (d < bd) { bd = d; best = r; }
+  });
+  if (!best) return null;
+  return pathTo(e, best.x, best.y);
+}
+async function stepAlong(e, path) {
+  for (var i = 0; i < path.length; i++) {
+    if (!e.alive || S.over) return;
+    e.x = path[i].x; e.y = path[i].y;
+    render();
+    tryOverwatchFire(e);
+    render();
+    if (!e.alive || checkEnd()) return;
+    await sleep(220);
+  }
+}
+function snitchEscapes(e) {
+  e.alive = false;
+  S.snitchGone = true;
+  logLine("The Snitch reaches the road and runs. He is calling the cops.", "bad");
+}
+/* ---------- win / lose ---------- */
+function checkEnd() {
+  if (S.over) return true;
+  if (!squadAlive().length) { endMission(false); return true; }
+  if (!foesAlive().length) { endMission(true); return true; }
+  return false;
+}
+function endMission(won) {
+  S.over = true;
+  S.selected = null;
+  el("end-kicker").textContent = won ? "Mission complete" : "Squad down";
+  el("end-title").textContent = won ? "The pond is yours" : "The pond keeps them";
+  el("end-body").innerHTML = won
+    ? "The Ponderosa crew is down. The pond is yours — for now." + (S.snitchGone ? " But the Snitch got to the road. The cops will be watching the park." : " Nobody got away to call the cops. Clean.") + " Go home, re-arm, and come back for the next lot."
+    : "Everybody is down. The war is not over — it just costs more now. Back at the garage, you pack again.";
+  el("endcard").classList.remove("hidden");
+  render();
+}
+/* ---------- boot ---------- */
+function startMission() {
+  el("brief").classList.add("hidden");
+  S = freshState();
+  S.selected = "you";
+  logLine("Turn 1 — your move. The pond is ahead. They know you are coming.", "");
+  render();
+}
+function restartMission() {
+  el("endcard").classList.add("hidden");
+  S = freshState();
+  S.selected = "you";
+  logLine("Turn 1 — your move. The pond is ahead. They know you are coming.", "");
+  render();
+}
+S = freshState();
+render();
+</script>
+</body>
+</html>
