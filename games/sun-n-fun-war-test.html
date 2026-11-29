@@ -429,7 +429,7 @@ img{display:block}
 
     <div class="banner" id="banner">
       <div class="wrapb">
-        <div class="b-k" id="banner-k">Crew's up</div>
+        <div class="b-k" id="banner-k">Let's ride</div>
         <div class="b-t" id="banner-t">Your turn</div>
         <div class="b-s" id="banner-s">Six operators ready</div>
       </div>
@@ -454,7 +454,7 @@ img{display:block}
 
     <div class="overlay hidden" id="endcard">
       <div class="box">
-        <p class="k" id="end-kicker">Lot cleared</p>
+        <p class="k" id="end-kicker">It's beer 30</p>
         <h2 id="end-title">The pond is yours</h2>
         <p id="end-body" class="lede"></p>
         <div class="stats" id="end-stats"></div>
@@ -468,7 +468,7 @@ img{display:block}
   </div>
   <div class="hud-bottom">
       <div class="readout" id="readout"></div>
-      <div class="deckhint"><span><b>DRAG</b> PAN</span><span><b>ARROWS</b> ORBIT</span><span><b>WHEEL</b> ZOOM</span><span><b>SPACE</b> CRACK A COLD ONE</span></div>
+      <div class="deckhint"><span><b>DRAG</b> PAN</span><span><b>ARROWS</b> ORBIT</span><span><b>WHEEL</b> ZOOM</span><span><b>SPACE</b> DUCTED UP</span></div>
       <div class="commandrow">
         <div class="actions" id="actions">
           <button class="act fire" id="btn-fire" title="Fire (F)">
@@ -496,9 +496,9 @@ img{display:block}
             <span class="lb">Cancel</span>
           </button>
         </div>
-        <button class="endpill" id="btn-end" title="End turn (Space)">
+        <button class="endpill" id="btn-end" title="Ducted up (Space)">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 5.5 11 12l-6 6.5M12.6 5.5 18.6 12l-6 6.5"/></svg>
-          End turn
+          Ducted up
         </button>
       </div>
       <div class="squad" id="squad"></div>
@@ -554,12 +554,12 @@ var WEAPONS = {
 };
 
 var SQUADDEFS = [
-  { id: "leon",     name: "LEON",     role: "Park Boss", weapon: "rifle",   hp: 11, aim: 74, move: 5,   armor: 0, ability: "rally" },
+  { id: "leon",     name: "LEON",     role: "Stonewall", weapon: "rifle",   hp: 11, aim: 74, move: 5,   armor: 0, ability: "rally" },
   { id: "april",    name: "APRIL",    role: "Field Medic",  weapon: "carbine", hp: 10, aim: 70, move: 5,   armor: 0, ability: "patch" },
   { id: "courtney", name: "COURTNEY", role: "Marksman",     weapon: "dmr",     hp: 9,  aim: 78, move: 4.5, armor: 0, ability: "deadeye" },
   { id: "marcus",   name: "MARCUS",   role: "Heavy",        weapon: "shotgun", hp: 13, aim: 66, move: 4,   armor: 1, ability: "frag" },
   { id: "ali",      name: "ALI",      role: "Engineer",     weapon: "smg",     hp: 10, aim: 72, move: 5,   armor: 0, ability: "breach" },
-  { id: "clyde",    name: "CLYDE",    role: "Door Kicker",     weapon: "shotgun", hp: 16, aim: 64, move: 4,   armor: 2, ability: "bulwark" }
+  { id: "clyde",    name: "CLYDE",    role: "Shit Kicker",     weapon: "shotgun", hp: 16, aim: 64, move: 4,   armor: 2, ability: "bulwark" }
 ];
 
 var FOES = {
@@ -570,9 +570,9 @@ var FOES = {
 
 var ABILITIES = {
   rally:   { name: "HOLLER",    cd: 4, desc: "+15 AIM to the whole crew for 2 turns." },
-  patch:   { name: "DUCT TAPE", cd: 3, desc: "Heal an ally within 4 tiles for 5 HP." },
+  patch:   { name: "PATCH UP", cd: 3, desc: "Heal an ally within 4 tiles for 5 HP." },
   deadeye: { name: "SQUIRREL SHOT",  cd: 3, desc: "Aimed shot: +70% damage, -20 AIM." },
-  frag:    { name: "M-80 OUT", cd: 99, desc: "M-80: 4-6 damage in a 3x3, shreds cover. Once per lot." },
+  frag:    { name: "BOOM MF", cd: 99, desc: "M-80: 4-6 damage in a 3x3, shreds cover. Once per lot." },
   breach:  { name: "KICK IN",   cd: 3, desc: "Destroy the target's cover and stagger them." },
   bulwark: { name: "TAILGATE WALL",  cd: 3, desc: "+40 DEF to Clyde, +20 to adjacent allies, until next turn." }
 };
@@ -1359,7 +1359,7 @@ function startFragMode() {
   var u = selUnit();
   if (!u || u.frag < 1) return;
   S.mode = "frag";
-  addLog("M-80 out — pick a blast tile within 7.", "me");
+  addLog("Boom mf — pick a blast tile within 7.", "me");
   renderHUD();
 }
 
@@ -1729,7 +1729,7 @@ function startPlayerTurn() {
   S.mode = null;
   addLog("Turn " + S.turn + " — your move.", "");
   renderHUD();
-  showBanner("Crew's up", "Your turn", "Turn " + S.turn + " · two actions each", false);
+  showBanner("Let's ride", "Your turn", "Turn " + S.turn + " · two actions each", false);
   sfx("turn");
   if (first) focusOn(first.x, first.y);
 }
@@ -1748,7 +1748,7 @@ function showEnd(won) {
   S.selected = null;
   S.target = null;
   var acc = S.stats.shots ? Math.round((S.stats.hits / S.stats.shots) * 100) : 0;
-  el("end-kicker").textContent = won ? "Lot 01 cleared" : "Got run off the lot";
+  el("end-kicker").textContent = won ? "It's beer 30" : "Ahh fuck";
   el("end-title").textContent = won ? "The pond is yours" : "The pond keeps them";
   el("end-body").innerHTML = won
     ? "The Ponderosa crew is off the water. <b>" + (S.stats.down === 0 ? "Nobody went down." : S.stats.down + " of yours went down getting it.") + "</b> The trailer line is next — they will come back for the water."
@@ -1759,7 +1759,7 @@ function showEnd(won) {
     '<div><b>' + acc + '%</b><span>Accuracy</span></div>' +
     '<div><b>' + S.stats.shots + "</b><span>Shots fired</span></div>" +
     '<div><b>' + S.stats.dmg + "</b><span>Damage taken</span></div>" +
-    '<div><b>' + S.stats.down + "</b><span>Cousins down</span></div>";
+    '<div><b>' + S.stats.down + "</b><span>Honkeys down</span></div>";
   var rank = "C";
   if (won) {
     if (S.stats.down === 0 && acc >= 65) rank = "S";
