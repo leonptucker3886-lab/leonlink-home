@@ -43,11 +43,9 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
 .zbtn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:1px solid #4a3f2c;background:#1a140d;color:var(--amber2);font-family:"Courier New",monospace;font-size:.9rem;line-height:1;cursor:pointer;padding:0}
 .zbtn:hover{border-color:var(--amber);background:#241a10}
 .zoomctl input[type=range]{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:22px;height:110px;accent-color:var(--amber);cursor:pointer;touch-action:none;background:transparent;margin:0}
-.padctl{display:none;position:absolute;z-index:6;left:8px;bottom:8px;grid-template-columns:repeat(3,24px);grid-template-rows:repeat(3,24px);gap:3px;padding:4px;background:rgba(7,6,5,.78);border:1px solid rgba(236,228,210,.22);backdrop-filter:blur(3px);pointer-events:auto;border-radius:3px}
-.pbtn{width:24px;height:24px;display:flex;align-items:center;justify-content:center;border:1px solid #4a3f2c;background:#1a140d;color:var(--amber2);font-family:"Courier New",monospace;font-size:.62rem;line-height:1;cursor:pointer;padding:0;touch-action:none;user-select:none}
+.mapnav{display:none}
+.pbtn{display:flex;align-items:center;justify-content:center;width:100%;height:38px;border:1px solid #4a3f2c;background:#1a140d;color:var(--amber2);font-family:"Courier New",monospace;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;touch-action:none;user-select:none}
 .pbtn:active,.pbtn:hover{border-color:var(--amber);background:#2a1e12;color:#ffe3b4}
-.pbtn.up{grid-area:1/2}.pbtn.left{grid-area:2/1}.pbtn.right{grid-area:2/3}.pbtn.down{grid-area:3/2}
-.pcenter{grid-area:2/2;display:flex;align-items:center;justify-content:center;color:#6b573a;font-size:.7rem;user-select:none}
 .gl-fail{max-width:620px;margin:.6rem auto 0;padding:.8rem 1rem;border:2px solid var(--amber);background:#14100c;text-align:center;font-size:.82rem;line-height:1.6;color:#b8ab95}
 .gl-fail a{color:#e8c98a}
 /* ---------- command deck ---------- */
@@ -156,7 +154,9 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
   #zoom-range{order:2}
   #zoom-in{order:3}
   .zbtn{width:26px;height:26px}
-  .padctl{display:grid}
+  #board{aspect-ratio:auto;height:clamp(290px,46vh,380px)}
+  .mapnav{display:grid;grid-template-columns:repeat(4,1fr);gap:.24rem;margin:.3rem 0 0;position:relative;z-index:7}
+  .mapnav .pbtn{height:38px;font-size:1.05rem;letter-spacing:.12em}
   .command{gap:.28rem;margin-top:.28rem}
   .orders{padding:.28rem;gap:.24rem}
   .orders-top{display:none}
@@ -198,13 +198,6 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
       <input id="zoom-range" type="range" min="0" max="100" value="72" aria-label="Zoom in and out">
       <button type="button" class="zbtn" id="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
     </div>
-    <div class="padctl" id="padctl" aria-label="Pan the map">
-      <button type="button" class="pbtn up" data-pan="up" aria-label="Pan up">&#9650;</button>
-      <button type="button" class="pbtn left" data-pan="left" aria-label="Pan left">&#9664;</button>
-      <span class="pcenter" aria-hidden="true">&middot;</span>
-      <button type="button" class="pbtn right" data-pan="right" aria-label="Pan right">&#9654;</button>
-      <button type="button" class="pbtn down" data-pan="down" aria-label="Pan down">&#9660;</button>
-    </div>
     <div class="stage-ui">
       <div class="hudbox" id="obj-box">
         <span class="tag">Objective</span>
@@ -227,6 +220,12 @@ h1{font-family:"Times New Roman",Georgia,serif;text-align:center;text-transform:
     <div class="feed" id="feed"></div>
   </div>
   <div id="gl-fail" class="gl-fail hidden">The 3D battlefield did not load. Check your connection and reload — or <a href="sun-n-fun.html">go back to Chapter Zero</a>.</div>
+  <div class="mapnav" id="mapnav" aria-label="Move the map">
+    <button type="button" class="pbtn" data-pan="left" aria-label="Move map left">&#9664;</button>
+    <button type="button" class="pbtn" data-pan="up" aria-label="Move map up">&#9650;</button>
+    <button type="button" class="pbtn" data-pan="down" aria-label="Move map down">&#9660;</button>
+    <button type="button" class="pbtn" data-pan="right" aria-label="Move map right">&#9654;</button>
+  </div>
 
   <div class="command">
     <div class="squad" id="squad"></div>
@@ -2775,7 +2774,7 @@ function buildScene() {
     pmrem.dispose();
   } catch (e) { /* lights still carry it */ }
   SCENE.fog = new THREE.Fog(0x2a1f22, 20, 64);
-  ORB.target = new THREE.Vector3(W / 2 - (window.innerWidth <= 600 ? 0.7 : 0), 0.5, H / 2 + 0.4);
+  ORB.target = new THREE.Vector3(W / 2 - (window.innerWidth <= 600 ? 3.6 : 0), 0.5, H / 2 + 0.4);
   ORB.az = 0.55;
   ORB.pol = 0.96;
   ORB.dist = defaultDist();
@@ -3149,20 +3148,30 @@ function makeSoldier(u) {
   var squad = u.side === "squad";
   var L = squad ? (LOOKS[u.classId] || LOOKS.leon) : (FOELOOKS[u.kind] || FOELOOKS.grunt);
   var g = new THREE.Group();
-  g.scale.setScalar((L.scale || 1) * 1.18);
+  g.scale.setScalar((L.scale || 1) * 1.2);
   var skin = mat(L.skin, 0.72);
 
   /* boots and legs */
   box(0.1, 0.075, 0.15, 0x141210, -0.06, 0.038, 0.02, g);
   box(0.1, 0.075, 0.15, 0x141210, 0.06, 0.038, 0.02, g);
-  box(0.09, 0.28, 0.11, L.pants, -0.06, 0.215, 0, g);
-  box(0.09, 0.28, 0.11, L.pants, 0.06, 0.215, 0, g);
+  var legL = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.057, 0.28, 10), mat(L.pants, 0.86));
+  legL.position.set(-0.06, 0.215, 0);
+  legL.castShadow = true;
+  g.add(legL);
+  var legR = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.057, 0.28, 10), mat(L.pants, 0.86));
+  legR.position.set(0.06, 0.215, 0);
+  legR.castShadow = true;
+  g.add(legR);
   box(0.095, 0.055, 0.03, 0x1e1c19, -0.06, 0.15, 0.062, g);
   box(0.095, 0.055, 0.03, 0x1e1c19, 0.06, 0.15, 0.062, g);
   box(0.27, 0.035, 0.17, 0x2a2118, 0, 0.36, 0, g);
 
   /* torso, vest, chest rig */
-  box(0.28, 0.32, 0.18, L.shirt, 0, 0.53, 0, g);
+  var torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.05, 6, 12), mat(L.shirt, 0.82));
+  torso.position.set(0, 0.53, 0);
+  torso.scale.set(1, 1, 0.68);
+  torso.castShadow = true;
+  g.add(torso);
   box(0.24, 0.2, 0.02, 0x1c1a17, 0, 0.55, 0.092, g);
   box(0.3, 0.07, 0.19, 0x232620, 0, 0.4, 0, g);
   box(0.07, 0.06, 0.02, 0x3c4234, 0, 0.45, 0.1, g);
@@ -3171,11 +3180,23 @@ function makeSoldier(u) {
   box(0.21, 0.05, 0.15, L.shirt, 0, 0.695, 0, g);
 
   /* arms */
-  var armL = box(0.078, 0.28, 0.085, L.shirt, -0.178, 0.52, 0.01, g);
+  var armL = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.043, 0.27, 10), mat(L.shirt, 0.82));
+  armL.position.set(-0.178, 0.52, 0.01);
   armL.rotation.z = 0.12;
-  var armR = box(0.078, 0.27, 0.085, L.shirt, 0.178, 0.52, 0.05, g);
+  armL.castShadow = true;
+  g.add(armL);
+  var armR = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.043, 0.26, 10), mat(L.shirt, 0.82));
+  armR.position.set(0.178, 0.52, 0.05);
   armR.rotation.z = -0.12;
   armR.rotation.x = -0.62;
+  armR.castShadow = true;
+  g.add(armR);
+  var shoulderL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(L.shirt, 0.78));
+  shoulderL.position.set(-0.16, 0.645, 0.01);
+  g.add(shoulderL);
+  var shoulderR = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), mat(L.shirt, 0.78));
+  shoulderR.position.set(0.16, 0.645, 0.05);
+  g.add(shoulderR);
   var handL = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 6), skin);
   handL.position.set(-0.19, 0.385, 0.03);
   g.add(handL);
@@ -3198,7 +3219,10 @@ function makeSoldier(u) {
     });
   }
 
-  /* head */
+  /* neck + head */
+  var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.06, 10), skin);
+  neck.position.y = 0.7;
+  g.add(neck);
   var head = new THREE.Mesh(new THREE.SphereGeometry(0.107, 18, 14), skin);
   head.position.y = 0.8;
   head.scale.set(0.94, 1.06, 0.96);
@@ -3623,7 +3647,7 @@ function defaultDist() {
   return (typeof window !== "undefined" && window.innerWidth <= 600) ? 12.2 : 14.9;
 }
 function recenterView() {
-  ORB.target.set(W / 2 - (window.innerWidth <= 600 ? 0.7 : 0), 0.5, H / 2 + 0.4);
+  ORB.target.set(W / 2 - (window.innerWidth <= 600 ? 3.6 : 0), 0.5, H / 2 + 0.4);
   ORB.az = 0.55;
   ORB.pol = 0.96;
   ORB.dist = defaultDist();
