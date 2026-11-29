@@ -475,13 +475,13 @@ img{display:block}
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="6.2"/><path d="M12 1.6v5.2M12 17.2v5.2M1.6 12h5.2M17.2 12h5.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>
             <span class="lb">Fire</span>
           </button>
-          <button class="act" id="btn-ow" title="Porch Watch (O)">
+          <button class="act" id="btn-ow" title="Defense (O)">
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.8 12S5.6 5.4 12 5.4 22.2 12 22.2 12 18.4 18.6 12 18.6 1.8 12 1.8 12Z"/><circle cx="12" cy="12" r="3.1"/></svg></span>
-            <span class="lb">Porch Watch</span>
+            <span class="lb">Defense</span>
           </button>
-          <button class="act" id="btn-hunker" title="Duck & Cover (H)">
+          <button class="act" id="btn-hunker" title="Git' Down (H)">
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2.4 20.2 5v7.1c0 4.6-3.4 7.9-8.2 9.5-4.8-1.6-8.2-4.9-8.2-9.5V5L12 2.4Z"/><path d="M8.6 12.1h6.8"/></svg></span>
-            <span class="lb">Duck & Cover</span>
+            <span class="lb">Git' Down</span>
           </button>
           <button class="act" id="btn-reload" title="Load Up (R)">
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.2 12a8.2 8.2 0 1 1-2.4-5.8"/><path d="M20.6 3.4v5.2h-5.2"/></svg></span>
@@ -901,10 +901,10 @@ function renderSquad() {
     var frac = Math.max(0, u.hp / u.maxHp) * 100;
     bar.style.width = frac + "%";
     bar.className = "hp" + (frac <= 34 ? " low" : "");
-    var status = !u.alive ? "OUT COLD" : u.ow ? "PORCH WATCH" : u.hunker ? "DUCKED" : u.bulwark ? "TAILGATE WALL" : u.aimBuff ? "+" + u.aimBuff + " AIM" : "";
+    var status = !u.alive ? "OUT COLD" : u.ow ? "DEFENSE" : u.hunker ? "GIT' DOWN" : u.bulwark ? "TAILGATE WALL" : u.aimBuff ? "+" + u.aimBuff + " AIM" : "";
     var st = el("st-" + d.id);
     st.textContent = status;
-    st.style.color = status === "PORCH WATCH" ? "#ffd23c" : status === "OUT COLD" ? "#ff7a63" : "#9fe06a";
+    st.style.color = status === "DEFENSE" ? "#ffd23c" : status === "OUT COLD" ? "#ff7a63" : "#9fe06a";
     var ap = el("ap-" + d.id);
     ap.innerHTML = u.alive ? '<i class="' + (u.ap > 0 ? "on" : "") + '"></i><i class="' + (u.ap > 1 ? "on" : "") + '"></i>' : "";
   });
@@ -1499,7 +1499,7 @@ function doHunker() {
   u.ow = false;
   S.target = null;
   S.mode = null;
-  addLog(u.name + " hunkers down (+30 DEF).", "me");
+  addLog(u.name + " gits down (+30 DEF).", "me");
   afterAction(u);
 }
 
@@ -1572,7 +1572,7 @@ async function reactionFire(mover) {
     if (!w.alive || !mover.alive || S.over) return;
     if (!shotInfo(w, mover)) continue;
     w.ow = false;
-    addLog("PORCH WATCH — " + (w.side === "squad" ? w.name : w.short) + " fires!", "me");
+    addLog("DEFENSE — " + (w.side === "squad" ? w.name : w.short) + " fires!", "me");
     await resolveShot(w, mover, { aimMod: -15 });
     updateLabel(w);
     renderHUD();
