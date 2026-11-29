@@ -402,16 +402,16 @@ var CAST = {
         ] },
       { say: "COURTNEY: Marcus first, down the row. April last, before the trees. Clyde past the fence. Ali at the back. She watches. She does not help.",
         choices: [
-          { t: "Marcus first, then.", r: "He has your bag in his truck. Showed me. Very proud.", flag: "leadMarcus", note: "Courtney: Marcus has your bag of green in his truck.", next: "end" },
+          { t: "Marcus first, then.", r: "He has your bag in his truck. Showed me. Very proud. Get it, then take it to April.", flag: "leadMarcus", note: "Courtney: Marcus has your bag of green in his truck.", next: "end" },
           { t: "What is Clyde's problem with me?", r: "You are new and everybody likes you. Clyde was new once. Nobody liked him.", trust: 2, next: "end" },
           { t: "Come with me.", r: "Casserole in the oven. Mother calls at four. Go on.", trust: 3, next: "end" },
           { t: "You always feed people?", r: "Somebody has to. This park runs on casseroles and gossip.", trust: 2, next: "end" }
         ] },
-      { say: "COURTNEY: You found it? Oh, honey. That screen. Yay! Let's go find Mushroom.",
+      { say: "COURTNEY: You found it? Oh, honey. That screen. Yay! Let's go find Bubba.",
         choices: [
-          { t: "Who is Mushroom?", r: "A fish. A big one. Face like a mushroom. Bring your phone and your manners.", act: "fish" },
+          { t: "Who is Bubba?", r: "A fish. A big one. Face like a mushroom. Bring your phone and your manners.", act: "fish" },
           { t: "What about the meeting?", r: "Meeting is at dusk. It is not dusk. I have had a rod in my car for months.", act: "fish" },
-          { t: "Give me a minute.", r: "A minute. Not five. Mushroom is not getting younger.", next: "end" },
+          { t: "Give me a minute.", r: "A minute. Not five. Bubba is not getting younger.", next: "end" },
           { t: "Check the water first.", r: "Brown. Still. Something moves past the cart. Or nothing does.", act: "fish" }
         ] }
     ]
@@ -467,7 +467,7 @@ var CAST = {
       { say: "APRIL: I do not know anything about a phone. People have knocked all day. The phone buzzes. Neither of you looks.",
         choices: [
           { t: "That is my ringtone.", r: "That could be anybody's ringtone. The screen lights her curtains. She closes her eyes.", next: 2 },
-          { t: "I have got something to trade.", r: "Come back when your hands are not empty. I hear you have the good stuff.", next: "end" },
+          { t: "I have got something to trade.", req: "bag", r: "Her eyes go to the bag. 'Well. Come in, then.'", next: 2 },
           { t: "Who did you buy it from?", r: "I did not buy anything. Go home.", trust: -4, heat: 3, next: "end" },
           { t: "It buzzed again.", r: "It does that. It buzzes and I do not answer it. That is called boundaries.", next: 1 }
         ] },
@@ -553,7 +553,8 @@ var CAST = {
           { t: "Who is coming over?", r: "A guy. You do not know him. That is the whole point of a guy.", flag: "leonGuy", next: 1 },
           { t: "I still cannot find my phone.", flag: "metLeon", r: "A phone is a leash with a screen. I got rid of mine in 2019. Best year of my life.", trust: 3, next: 1 },
           { t: "Thanks for letting me crash.", flag: "metLeon", r: "You did not crash. You were placed. There is a difference.", trust: 5, next: 1 },
-          { t: "Search the mattress.", r: "A spring, a smell, and a sock that is not yours. No phone.", next: 1 }
+          { t: "Search the mattress.", r: "A spring, a smell, and a sock that is not yours. No phone.", next: 1 },
+          { t: "Tell me a joke, Leon.", r: "What do you call a fish with no eyes? A fsh.", trust: 3, next: 1 }
         ] },
       { say: "LEON: Do not look for the phone. Look for the charger. Everybody has a phone. Nobody has a charger.",
         choices: [
@@ -587,7 +588,8 @@ var CAST = {
           { t: "April.", r: "I did not say a name. You said a name. I am not responsible for what you say.", trust: 3, next: "end" },
           { t: "What were you doing in the garage this morning?", r: "Counting. Fingers. Yours. You have got all of them. Some people wake up with fewer.", next: "end" },
           { t: "Are you all right?", r: "That is a nice thing to ask. Nobody has asked me that since 2019 either.", trust: 6, next: "end" },
-          { t: "You ever take the mask off?", r: "Once. To eat. Everybody looked at the ceiling. I put it back on.", next: "end" }
+          { t: "You ever take the mask off?", r: "Once. To eat. Everybody looked at the ceiling. I put it back on.", next: "end" },
+          { t: "Tell him the scarecrow joke.", r: "You tell it. He laughs so hard the mask slips. 'Outstanding in his field. I have heard that one. From a scarecrow.'", trust: 4, next: "end" }
         ] }
     ]
   }
@@ -600,7 +602,7 @@ var LOCS = {
   garage: {
     name: "The Garage", addr: "Leon's garage", img: IMG.garageWake,
     desc: "Garage door up, light on, smells like a warm cooler. Your mattress is against the wall. Three wrench shadows are empty.",
-    look: "A shop fan, a folding chair, a torn pizza box, and a coffee can of bolts sorted by size. Leon sorts bolts when he is worried.",
+    look: "A shop fan, a folding chair, a torn pizza box, and a coffee can of bolts sorted by size. Leon sorts bolts when he is worried. Mushroom the dog is asleep on the folding chair.",
     chars: ["leon"]
   },
   wampum: {
@@ -720,7 +722,7 @@ var INTRO_SHOTS = [
 
 var FISH_SHOTS = [
   { img: IMG.pond, fig: "courtney", lines: [
-    { who: "COURTNEY", text: "There he is. Mushroom. The big one. See that swirl?" }
+    { who: "COURTNEY", text: "There he is. Bubba. The big one. See that swirl?" }
   ] },
   { img: IMG.pond, fig: "courtney", lines: [
     { who: "YOU", text: "That is a ripple." }
@@ -759,7 +761,7 @@ var CATCH_SHOTS = [
     { who: "CLYDE", text: "Nobody has had that fish out in nine years. Put him back." }
   ] },
   { img: IMG.pond, lines: [
-    { text: "Mushroom goes down slow. Then the whole west side turns blue." }
+    { text: "Bubba goes down slow. Then the whole west side turns blue." }
   ] }
 ];
 
@@ -1099,6 +1101,9 @@ function renderLoc(id) {
   var html = '<div class="loc-card">' +
     '<div class="eyebrow">' + L.addr + '</div>' +
     '<p>' + desc + '</p>';
+  if (has("withCourtney") && id !== "wampum" && !(id === "pond" && has("cops"))) {
+    html += '<p><em>' + (id === "aprilLot" ? "Courtney waits at the road." : "Courtney is with you.") + '</em></p>';
+  }
   if (S.looked[id]) html += '<p><em>You look around.</em> ' + L.look + '</p>';
   html += '<div class="rows">';
   chars.forEach(function (cid) {
@@ -1209,7 +1214,7 @@ function renderTalk() {
       '<div class="foot"><button class="btn amber" onclick="advanceTalk()">Continue</button></div>';
   } else {
     st.choices.forEach(function (ch, i) {
-      if (ch.once && S.flags["used:" + cid + ":" + TALK.stage + ":" + i]) return;
+      if (S.flags["used:" + cid + ":" + TALK.stage + ":" + i]) return;
       var locked = ch.req === "bag" && !has("bag");
       html += '<button class="choice' + (locked ? ' locked' : '') + '" ' +
         (locked ? '' : 'onclick="choose(' + i + ')"') + '>' + ch.t +
@@ -1227,10 +1232,11 @@ function choose(i) {
   var ch = st.choices[i];
   if (!ch) return;
   if (ch.req === "bag" && !has("bag")) { toast("<b>NOT YET.</b> She is not going to take a promise."); return; }
-  if (ch.once) S.flags["used:" + cid + ":" + TALK.stage + ":" + i] = true;
+  if (!ch.act) S.flags["used:" + cid + ":" + TALK.stage + ":" + i] = true;
   if (ch.trust) trust(cid, ch.trust);
   if (ch.heat) heat(ch.heat);
   if (ch.flag) S.flags[ch.flag] = true;
+  if (cid === "courtney" && TALK.stage === 1) S.flags.withCourtney = true;
   if (ch.note) note(ch.note);
   if (ch.gave === "phone") {
     S.flags.phone = true;
@@ -1303,7 +1309,7 @@ function endChug(won) {
   S.flags.chug = won ? "won" : "lost";
   heat(won ? -2 : 3);
   trust("marcus", won ? 8 : 4);
-  note(won ? "You beat Marcus at beer. He respects you now." : "You lost the rematch. Marcus gave you the bag anyway.");
+  note(won ? "You beat Marcus at beer. He respects you now. Take the bag to April." : "You lost the rematch. Marcus gave you the bag anyway. Take it to April.");
   el("body").innerHTML = '<div class="sheet dark"><div class="wrap">' +
     '<div class="sheet-head"><h3>' + (won ? "You Win" : "You Lose") + '</h3><button class="x" onclick="renderLoc(\'cochise\')">&times;</button></div>' +
     '<div class="loc-card" style="width:100%;max-width:100%;margin:0">' +
@@ -1614,7 +1620,7 @@ function openFish() {
   setFig("courtney");
   el("head").innerHTML = headHTML(LOCS.pond);
   el("body").innerHTML = '<div class="sheet dark"><div class="wrap chug-wrap">' +
-    '<div class="sheet-head"><h3>Mushroom</h3><button class="x" onclick="abortFish()">&times;</button></div>' +
+    '<div class="sheet-head"><h3>Bubba</h3><button class="x" onclick="abortFish()">&times;</button></div>' +
     '<div class="loc-card" style="width:100%;max-width:100%;margin:0">' +
     '<div class="eyebrow">The pond &middot; dusk &middot; one rod</div>' +
     '<p>Courtney has the bucket. You have the rod. Under that brown water: a fish with a face like a mushroom.</p>' +
@@ -1673,7 +1679,7 @@ function fishCaught() {
   S.flags.fish = true;
   heat(-2);
   trust("courtney", 6);
-  note("You caught Mushroom. Clyde took the hook out.");
+  note("You caught Bubba. Clyde took the hook out.");
   save();
   el("body").innerHTML = "";
   playCine(CATCH_SHOTS, startCops);
