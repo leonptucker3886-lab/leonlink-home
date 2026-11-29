@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#070605">
 <title>Sun N Fun: War Over Bunny Man — Cold Water | LeonLink</title>
-<meta name="description" content="XCOM-style turn-based tactics at the Sun N Fun pond, in 3D. Six of yours, five of theirs, and no resupply. Cover, high ground and angles decide it.">
+<meta name="description" content="XCOM-style turn-based tactics at the Sun N Fun pond, in 3D. Six of yours, eight of theirs, and no resupply. Cover, high ground and angles decide it.">
 <link rel="canonical" href="https://www.leonlink.net/games/sun-n-fun-war.html">
 <style>
 :root{
@@ -98,16 +98,18 @@ img{display:block}
 
 /* ================= pan cluster ================= */
 .mapnav{position:absolute;z-index:8;right:calc(8px + var(--safe-r));bottom:14px;
-  display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,30px);gap:2px;opacity:.82}
-.pbtn{display:flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;
+  display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:2px;opacity:.82}
+.pbtn{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;
   border:1px solid rgba(246,239,224,.16);background:linear-gradient(180deg,rgba(24,30,38,.82),rgba(7,10,14,.86));
   color:var(--amber2);backdrop-filter:blur(6px);box-shadow:0 3px 12px rgba(0,0,0,.55);touch-action:none;user-select:none}
 .pbtn:active{background:linear-gradient(180deg,rgba(60,44,22,.95),rgba(24,16,8,.95));border-color:var(--amber);color:#fff}
 .pbtn svg{width:19px;height:19px;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
-.pbtn[data-pan=up]{grid-area:1/2}
-.pbtn[data-pan=left]{grid-area:2/1}
-.pbtn[data-pan=right]{grid-area:2/3}
-.pbtn[data-pan=down]{grid-area:3/2}
+.pbtn[data-view=up]{grid-area:1/2}
+.pbtn[data-view=left]{grid-area:2/1}
+.pbtn[data-view=right]{grid-area:2/3}
+.pbtn[data-view=down]{grid-area:3/2}
+.pbtn[data-view=center]{grid-area:2/2;color:#ffe0a8;border-color:rgba(255,182,72,.42)}
+.pbtn[data-view=center] svg{width:15px;height:15px}
 .pbtn .pa-right{transform:rotate(0deg)}
 .pbtn .pa-down{transform:rotate(90deg)}
 .pbtn .pa-left{transform:rotate(180deg)}
@@ -362,7 +364,6 @@ img{display:block}
   .feed div.bad{border-right-color:var(--red)}
   .feed div.good{border-right-color:#7dab4a}
   .feed div.me{border-right-color:var(--amber)}
-  .mapnav{display:none}
   .minimap{width:150px;height:104px}
   .mapside{top:82px;left:16px}
   .zoomctl{bottom:auto;top:210px;right:16px}
@@ -391,7 +392,7 @@ img{display:block}
       <div class="obj" id="obj-box">
         <span class="k">Objective</span>
         <b id="obj-text">Eliminate the Ponderosa crew</b>
-        <span id="obj-sub">5 hostiles holding the water</span>
+        <span id="obj-sub">8 hostiles holding the water</span>
       </div>
       <div class="meters">
         <button class="mutebtn" id="btn-mute" type="button" aria-label="Mute audio" aria-pressed="false" title="Sound on/off">
@@ -404,7 +405,7 @@ img{display:block}
         </div>
         <div class="meter hostiles">
           <span class="k">Hostiles</span>
-          <b id="foe-num">5</b>
+          <b id="foe-num">8</b>
           <i id="foe-sub">in the AO</i>
         </div>
       </div>
@@ -441,11 +442,12 @@ img{display:block}
         <path d="M43 6 61 18 43 30Z" fill="currentColor"/>
       </g>
     </defs></svg>
-    <div class="mapnav" id="mapnav" aria-label="Move the map">
-      <button type="button" class="pbtn" data-pan="up" aria-label="Move map up"><svg viewBox="0 0 64 64" class="pa-up" aria-hidden="true"><use href="#panGlyph"/></svg></button>
-      <button type="button" class="pbtn" data-pan="left" aria-label="Move map left"><svg viewBox="0 0 64 64" class="pa-left" aria-hidden="true"><use href="#panGlyph"/></svg></button>
-      <button type="button" class="pbtn" data-pan="right" aria-label="Move map right"><svg viewBox="0 0 64 64" class="pa-right" aria-hidden="true"><use href="#panGlyph"/></svg></button>
-      <button type="button" class="pbtn" data-pan="down" aria-label="Move map down"><svg viewBox="0 0 64 64" class="pa-down" aria-hidden="true"><use href="#panGlyph"/></svg></button>
+    <div class="mapnav" id="mapnav" aria-label="Rotate the battlefield">
+      <button type="button" class="pbtn" data-view="up" aria-label="Tilt camera overhead" title="Tilt overhead"><svg viewBox="0 0 64 64" class="pa-up" aria-hidden="true"><use href="#panGlyph"/></svg></button>
+      <button type="button" class="pbtn" data-view="left" aria-label="Orbit map left" title="Orbit left"><svg viewBox="0 0 64 64" class="pa-left" aria-hidden="true"><use href="#panGlyph"/></svg></button>
+      <button type="button" class="pbtn" data-view="center" aria-label="Recenter the view" title="Recenter view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 1.8v4M12 18.2v4M1.8 12h4M18.2 12h4"/></svg></button>
+      <button type="button" class="pbtn" data-view="right" aria-label="Orbit map right" title="Orbit right"><svg viewBox="0 0 64 64" class="pa-right" aria-hidden="true"><use href="#panGlyph"/></svg></button>
+      <button type="button" class="pbtn" data-view="down" aria-label="Tilt camera to the horizon" title="Tilt to horizon"><svg viewBox="0 0 64 64" class="pa-down" aria-hidden="true"><use href="#panGlyph"/></svg></button>
     </div>
 
     <div id="gl-fail" class="gl-fail hidden">The 3D battlefield did not load. Check your connection and reload &mdash; or <a href="sun-n-fun.html">go back to Chapter Zero</a>.</div>
@@ -466,7 +468,7 @@ img{display:block}
   </div>
   <div class="hud-bottom">
       <div class="readout" id="readout"></div>
-      <div class="deckhint"><span><b>DRAG</b> PAN</span><span><b>WHEEL</b> ZOOM</span><span><b>SPACE</b> END TURN</span></div>
+      <div class="deckhint"><span><b>DRAG</b> PAN</span><span><b>ARROWS</b> ORBIT</span><span><b>WHEEL</b> ZOOM</span><span><b>SPACE</b> END TURN</span></div>
       <div class="commandrow">
         <div class="actions" id="actions">
           <button class="act fire" id="btn-fire" title="Fire (F)">
@@ -513,7 +515,7 @@ img{display:block}
    destructible cover, overwatch, class abilities and enemy AI.
    ========================================================================== */
 
-var W = 16, H = 11;
+var W = 24, H = 17;
 
 /* ---------- terrain ----------
    mv   movement points to enter (99 = impassable)
@@ -580,41 +582,56 @@ var MISSION = {
   place: "Sun N Fun &middot; the pond",
   objective: "kill",
   map: [
-    "TT....t.....~~~~",
-    "TT..........~~~~",
-    ".....R......~~~~",
-    ".F..........~~~~",
-    "......,..S..~~~~",
-    "....B.,.....~m~~",
-    ".......H....~~m~",
-    ".T..S..H...HD...",
-    "........C.......",
-    "================",
-    "================"
+    "TT....t.....R......~~~~~",
+    "TT.....t...........~~~~~",
+    "....B......C.H..R..~~~~~",
+    ".F.....Ft.......F.m~~~~~",
+    "....T....B....D....m~~~~",
+    "..S............BD..m~~~~",
+    ".......H..S..S....Rm~~~~",
+    ".T..S....R..H.H.....m~~~",
+    "........R.S..S....t.m~~~",
+    "....S.....H.....R.F.m~~~",
+    "..S...B....R......B..m~~",
+    ".............H...S...m~~",
+    "..T.....C.D.B....t.F.m~~",
+    ".............F.......m~~",
+    "...B.CH...S....t.....m~~",
+    "===================C====",
+    "========================"
   ],
   elev: [
-    "0000000000000000",
-    "0000000000000000",
-    "0000000000000000",
-    "0000001110000000",
-    "0000001210000000",
-    "0000001210000000",
-    "0000001110000000",
-    "0000000000000000",
-    "0000000000000000",
-    "0000000000000000",
-    "0000000000000000"
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000111110000000000",
+    "000000000122210000000000",
+    "000000000122210000000000",
+    "000000000122210000000000",
+    "000000000111110000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000",
+    "000000000000000000000000"
   ],
   squad: [
-    { x: 4, y: 3 }, { x: 3, y: 4 }, { x: 5, y: 4 },
-    { x: 3, y: 6 }, { x: 5, y: 5 }, { x: 4, y: 8 }
+    { x: 5, y: 6 }, { x: 3, y: 8 }, { x: 6, y: 8 },
+    { x: 3, y: 10 }, { x: 7, y: 10 }, { x: 3, y: 12 }
   ],
   enemies: [
-    { kind: "marksman", x: 8,  y: 5 },
-    { kind: "grunt",    x: 11, y: 2 },
-    { kind: "grunt",    x: 10, y: 6 },
-    { kind: "grunt",    x: 12, y: 8 },
-    { kind: "bruiser",  x: 13, y: 7 }
+    { kind: "marksman", x: 17, y: 2 },
+    { kind: "grunt",    x: 15, y: 6 },
+    { kind: "grunt",    x: 12, y: 9 },
+    { kind: "grunt",    x: 17, y: 10 },
+    { kind: "bruiser",  x: 18, y: 13 },
+    { kind: "marksman", x: 14, y: 12 },
+    { kind: "bruiser",  x: 13, y: 5 },
+    { kind: "grunt",    x: 11, y: 6 }
   ]
 };
 
@@ -1737,10 +1754,10 @@ function deploy() {
   S.selected = "leon";
   S.target = null;
   S.mode = null;
-  addLog("Turn 1 — six of yours at the line, five of theirs at the water.", "");
+  addLog("Turn 1 — six of yours at the line, eight of theirs at the water.", "");
   addLog("Cover blocks sight. Flank it or blow it.", "dim");
   renderHUD();
-  showBanner("Operation Cold Water", "Deploy", "Six operators · five hostiles", false);
+  showBanner("Operation Cold Water", "Deploy", "Six operators · eight hostiles", false);
   if (THREE_OK) recenterView();
 }
 function restart() {
@@ -1751,9 +1768,9 @@ function restart() {
   S.selected = "leon";
   if (THREE_OK) buildScene();
   syncZoom();
-  addLog("Turn 1 — redeployed. Five hostiles at the water.", "");
+  addLog("Turn 1 — redeployed. Eight hostiles at the water.", "");
   renderHUD();
-  focusOn(3, 5);
+  focusOn(4.5, 9);
 }
 function boot() {
   S = freshState();
@@ -2276,10 +2293,10 @@ function makeSkyTexture() {
 }
 
 function makeGroundTextures() {
-  var TW = 2048, TH = 1408, CW = TW / W, CH = TH / H;
+  var TW = 2560, TH = 1808, CW = TW / W, CH = TH / H;
   var alb = makeCanvas(TW, TH), g = alb.getContext("2d");
-  var hgt = makeCanvas(1024, 704), h = hgt.getContext("2d");
-  var rgh = makeCanvas(1024, 704), r = rgh.getContext("2d");
+  var hgt = makeCanvas(1280, 904), h = hgt.getContext("2d");
+  var rgh = makeCanvas(1280, 904), r = rgh.getContext("2d");
   var i, x, y, ty, tx;
 
   g.fillStyle = "#2f3b1a";
@@ -3190,7 +3207,7 @@ function buildScene() {
     pmrem.dispose();
   } catch (e) { /* lights still carry it */ }
   SCENE.fog = new THREE.Fog(0x3a3038, 26, 108);
-  ORB.target = new THREE.Vector3(window.innerWidth <= 900 ? 4.4 : W / 2, 0.5, camTZ());
+  ORB.target = new THREE.Vector3(window.innerWidth <= 900 ? 4.6 : W / 2, 0.5, camTZ());
   ORB.az = 0.55;
   ORB.pol = camPol();
   ORB.dist = defaultDist();
@@ -3387,7 +3404,8 @@ function buildClutter() {
       g.add(leg);
     });
   }
-  var spots = [[0, 3], [0, 5], [0, 9], [3, 8], [2, 9], [0, 7], [4, 2], [13, 9], [10, 9]];
+  var spots = [[0, 3], [0, 5], [0, 9], [3, 8], [2, 9], [0, 7], [4, 2], [13, 9], [10, 9],
+    [7, 11], [9, 12], [11, 14], [15, 15], [17, 8], [16, 12], [12, 6], [6, 5], [2, 14], [18, 11], [14, 9]];
   spots.forEach(function (sp, i) {
     if (sp[0] >= W || sp[1] >= H) return;
     if (terr(sp[0], sp[1]) !== "." && terr(sp[0], sp[1]) !== "=") return;
@@ -4818,10 +4836,10 @@ function focusOn(x, y) {
   };
 }
 function defaultDist() {
-  return (typeof window !== "undefined" && window.innerWidth <= 900) ? 13.6 : 15.4;
+  return (typeof window !== "undefined" && window.innerWidth <= 900) ? 17.2 : 21.5;
 }
 function camPol() { return window.innerWidth <= 900 ? 0.64 : 0.78; }
-function camTZ() { return window.innerWidth <= 900 ? 5.5 : H / 2 + 0.2; }
+function camTZ() { return window.innerWidth <= 900 ? 9.4 : H / 2 + 0.2; }
 function applyCameraProfile(force) {
   if (!CAMERA) return;
   var mob = window.innerWidth <= 900;
@@ -4833,13 +4851,13 @@ function applyCameraProfile(force) {
   ORB.pol = camPol();
   ORB.dist = defaultDist();
   ORB.az = 0.55;
-  ORB.target.set(mob ? 4.4 : W / 2, 0.5, camTZ());
+  ORB.target.set(mob ? 4.6 : W / 2, 0.5, camTZ());
   ORB.target.y = 0.5;
   FOCUS = null;
   INTRO = 0;
 }
 function recenterView() {
-  ORB.target.set(window.innerWidth <= 900 ? 4.4 : W / 2, 0.5, camTZ());
+  ORB.target.set(window.innerWidth <= 900 ? 4.6 : W / 2, 0.5, camTZ());
   ORB.az = 0.55;
   ORB.pol = camPol();
   ORB.dist = defaultDist();
@@ -4850,20 +4868,40 @@ function recenterView() {
 function syncZoom() {
   var s = el("zoom-range");
   if (!s) return;
-  s.value = String(clamp(Math.round((30 - ORB.dist) / 21 * 100), 0, 100));
+  s.value = String(clamp(Math.round((38 - ORB.dist) / 29 * 100), 0, 100));
 }
 function setZoomDist(d) {
-  ORB.dist = clamp(d, 9, 30);
+  ORB.dist = clamp(d, 9, 38);
   INTRO = 0;
   syncZoom();
 }
 function bindZoom() {
   var s = el("zoom-range");
-  if (s) s.addEventListener("input", function () { setZoomDist(30 - (+s.value / 100) * 21); });
+  if (s) s.addEventListener("input", function () { setZoomDist(38 - (+s.value / 100) * 29); });
   var zi = el("zoom-in"), zo = el("zoom-out");
   if (zi) zi.addEventListener("click", function () { setZoomDist(ORB.dist - 1.8); });
   if (zo) zo.addEventListener("click", function () { setZoomDist(ORB.dist + 1.8); });
   syncZoom();
+}
+var VIEW_TIMER = null;
+var VIEW_STEP = { left: [0.42, 0], right: [-0.42, 0], up: [0, -0.11], down: [0, 0.11] };
+function nudgeView(dir) {
+  if (!THREE_OK || !ORB) return;
+  if (dir === "center") { recenterView(); return; }
+  var s = VIEW_STEP[dir];
+  if (!s) return;
+  ORB.az += s[0];
+  ORB.pol = clamp(ORB.pol + s[1], 0.38, 1.18);
+  INTRO = 0;
+  FOCUS = null;
+}
+function stopView() {
+  if (VIEW_TIMER) { clearInterval(VIEW_TIMER); VIEW_TIMER = null; }
+}
+function startView(dir) {
+  stopView();
+  nudgeView(dir);
+  if (dir !== "center") VIEW_TIMER = setInterval(function () { nudgeView(dir); }, 120);
 }
 var PAN_TIMER = null;
 function panMap(dx, dy) {
@@ -4886,28 +4924,22 @@ function panMap(dx, dy) {
 function stopPan() {
   if (PAN_TIMER) { clearInterval(PAN_TIMER); PAN_TIMER = null; }
 }
-function startPan(dir) {
-  stopPan();
-  var d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[dir];
-  if (!d) return;
-  panMap(d[0], d[1]);
-  PAN_TIMER = setInterval(function () { panMap(d[0], d[1]); }, 130);
-}
 function bindPad() {
-  var btns = document.querySelectorAll(".pbtn[data-pan]");
+  var btns = document.querySelectorAll(".pbtn[data-view]");
   if (!btns.length) return;
   btns.forEach(function (b) {
     b.addEventListener("pointerdown", function (e) {
       e.preventDefault();
       try { b.setPointerCapture(e.pointerId); } catch (err) {}
-      startPan(b.getAttribute("data-pan"));
+      startView(b.getAttribute("data-view"));
     });
-    b.addEventListener("pointerup", stopPan);
-    b.addEventListener("pointercancel", stopPan);
-    b.addEventListener("pointerleave", stopPan);
+    b.addEventListener("pointerup", stopView);
+    b.addEventListener("pointercancel", stopView);
+    b.addEventListener("pointerleave", stopView);
+    b.addEventListener("pointerout", stopView);
   });
-  window.addEventListener("pointerup", stopPan);
-  window.addEventListener("blur", stopPan);
+  window.addEventListener("pointerup", stopView);
+  window.addEventListener("blur", stopView);
 }
 function toggleSpin() {
   SPIN_LOCKED = !SPIN_LOCKED;
@@ -4984,7 +5016,7 @@ function setupInput() {
   CV.addEventListener("pointerleave", function () { HOVER = { x: -1, y: -1 }; });
   CV.addEventListener("wheel", function (e) {
     e.preventDefault();
-    ORB.dist = clamp(ORB.dist * Math.exp(e.deltaY * 0.001), 9, 30);
+    ORB.dist = clamp(ORB.dist * Math.exp(e.deltaY * 0.001), 9, 38);
     INTRO = 0;
   syncZoom();
   }, { passive: false });
@@ -5010,6 +5042,11 @@ function setupInput() {
     else if (k === "h") doHunker();
     else if (k === "r") doReload();
     else if (k === "q") doAbility();
+    else if (k === "arrowleft") { e.preventDefault(); nudgeView("left"); }
+    else if (k === "arrowright") { e.preventDefault(); nudgeView("right"); }
+    else if (k === "arrowup") { e.preventDefault(); nudgeView("up"); }
+    else if (k === "arrowdown") { e.preventDefault(); nudgeView("down"); }
+    else if (k === "c") recenterView();
     else if (k === "t") toggleSpin();
     else if (k === "escape") cancelMode();
     else if (e.code === "Space") { e.preventDefault(); endTurn(); }
