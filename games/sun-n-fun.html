@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0907">
 <title>Sun N Fun — Chapter Zero: The Phone | LeonLink</title>
-<meta name="description" content="You wake up in a garage at Sun N Fun Estates with no phone. Walk the park, ask the wrong people, and get it back before the cops roll in. Chapter Zero of a long story.">
+<meta name="description" content="You wake up in a garage at Sun N Fun Estates with no phone. Everybody is at the pond. Get it back before the cops roll in. Chapter Zero of a long story.">
 <link rel="canonical" href="https://www.leonlink.net/games/sun-n-fun.html">
 <meta property="og:title" content="Sun N Fun — Chapter Zero: The Phone">
-<meta property="og:description" content="You wake up in Leon's garage with no phone and no idea. Everybody in the park knows something. Nobody's telling.">
+<meta property="og:description" content="You wake up in Leon's garage with no phone and no idea. Everybody is at the pond. Then the phone rings.">
 <meta property="og:image" content="https://www.leonlink.net/img/sun-n-fun/party.jpg">
 <meta property="og:type" content="website">
 <style>
@@ -301,7 +301,7 @@ button{font-family:inherit;color:inherit}
   <div class="in">
     <h2 class="display">Sun N Fun</h2>
     <div class="tag">Chapter Zero &middot; The Phone</div>
-    <p class="lede" id="menu-lede">You wake up on a mattress in <b>Leon's garage</b> with a mouth full of pennies and no phone. Last night there was a cookout, a beer contest, and a map drawn on a pizza box. This morning there is a rabbit mask in your face and a hole in your pocket.<br><br>Walk the park. Ask the wrong people. Get it back before dark.</p>
+    <p class="lede" id="menu-lede">You wake up on a mattress in <b>Leon's garage</b> with a mouth full of pennies and no phone. Last night there was a cookout and a beer contest. This morning Bunny Man is staring at you, and everybody is at the pond.<br><br>Get the phone back. Find out who is coming for the park.</p>
     <p class="save hidden" id="menu-save"></p>
     <div class="actions">
       <button class="btn amber" id="btn-start" onclick="startNewDay()">Start the day</button>
@@ -357,7 +357,7 @@ button{font-family:inherit;color:inherit}
    Sun & Fun Estates, Rineyville, Kentucky. Nobody manages this park.
    Everybody owns their lot. The roads are the county's problem and the
    county gave up in 1998.
-   You wake up in Leon's garage with no phone. That's the whole chapter.
+   You wake up in Leon's garage with no phone. Bunny Man is staring at you. Everybody is at the pond.
    ========================================================================== */
 
 var IMG = {
@@ -674,50 +674,20 @@ var INTRO_SHOTS = [
   ] },
   { img: IMG.garageWake, fx: "flash", lines: [
     { text: "11:40 in the morning. The garage smells like a warm cooler and a bad decision." },
-    { text: "Somebody is yelling. Two somebodies. You keep your eyes shut and hope it is a dream about two other people." }
-  ] },
-  { img: IMG.garageWake, fig: "leon", lines: [
-    { who: "LEON", text: "You had it last." },
-    { who: "BUNNY MAN", text: "I had it last? I had it last in 2019." },
-    { who: "LEON", text: "Well you had it in 2019 and you did not give it back, so who is the problem here?" },
-    { who: "BUNNY MAN", text: "You are saying I took the—" },
-    { who: "LEON", text: "I am saying you HAD it." },
-    { who: "BUNNY MAN", text: "The what? Say the what." },
-    { text: "Then Leon sees you. His whole face changes gear." },
-    { who: "LEON", text: "The boy is awake.", cls: "joke" },
-    { who: "YOU", text: "...Did somebody say gun?" },
-    { who: "LEON", text: "Nobody said gun." },
-    { who: "BUNNY MAN", text: "I heard gun." },
-    { who: "LEON", text: "Nobody said gun!" }
+    { text: "You open your eyes. Bunny Man is standing over you, staring." }
   ] },
   { img: IMG.garageWake, fig: "bunny", lines: [
-    { text: "Bunny Man crouches down. The mask has a crack through one eye. He smells like gasoline and birthday cake." },
-    { who: "BUNNY MAN", text: "I counted your fingers while you slept. You have got all of them. Good. Some people wake up with fewer.", cls: "joke" },
-    { who: "BUNNY MAN", text: "Your phone was ringing. It rang like it knew something." },
-    { text: "He laughs at his own joke. Nobody else does. He does not seem to notice." }
+    { who: "BUNNY MAN", text: "You are awake." }
   ] },
-  { img: IMG.garageWake, fig: "leon", lines: [
-    { text: "You ask Leon if he has seen your phone." },
-    { who: "LEON", text: "Your phone. Your phone. Boy, I have not seen my own phone since 2019. That is why I bought a garage. Now I have got somewhere to be when nobody can call me.", cls: "joke" },
-    { who: "LEON", text: "Check your pockets. Check the mattress. Check the bunny." },
-    { who: "BUNNY MAN", text: "I do not have it." },
-    { who: "LEON", text: "Nobody said you did." },
-    { text: "Leon looks at the door. Then at the wrench. Then at the door." },
-    { who: "LEON", text: "All right. Both of you out. I have got somebody coming over and he does not like a crowd." },
-    { who: "YOU", text: "Who?" },
-    { who: "LEON", text: "A guy." },
-    { who: "YOU", text: "What guy?" },
-    { who: "LEON", text: "A guy, man. Out. Go find your phone. It is a trailer park, not a corn maze." }
+  { img: IMG.garageWake, fig: "bunny", pick: [
+    { t: "What are you looking at?", r: "You. You snore like a chainsaw.", who: "BUNNY MAN" },
+    { t: "Morning.", r: "It is not morning. It is almost noon. You missed the whole morning.", who: "BUNNY MAN" },
+    { t: "Where is my phone?", r: "Not here. Pond. Everybody is at the pond.", who: "BUNNY MAN" }
   ] },
-  { img: IMG.road, fig: "ali", lines: [
-    { text: "Outside, gravel crunches. Ali rolls up on the four-wheeler and kills it without looking at you, the way she does everything." },
-    { who: "ALI", text: "You look rough." },
-    { who: "ALI", text: "Last time I saw you with a phone, you were having a beer contest with Marcus." },
-    { who: "ALI", text: "He won. You cried a little. It was funny.", cls: "joke" },
-    { text: "She pulls a folded paper out of her jacket. The back of a pizza box. Greasy. Covered in Courtney's round handwriting." },
-    { who: "ALI", text: "Courtney wrote this out for you last night. In case you got lost." },
-    { who: "ALI", text: "You get lost a lot." }
+  { img: IMG.garageWake, fig: "bunny", lines: [
+    { text: "He does not blink. You get up. The pond, then." }
   ] }
+
 ];
 
 var FISH_SHOTS = [
@@ -818,8 +788,104 @@ var POST_COPS = [
     { who: "COURTNEY", text: "Wait here.", cls: "cold" }
   ] }
 ];
+
+var POND_SHOTS = [
+  { img: IMG.pond, fig: "leon", lines: [
+    { text: "The pond. Clyde and Leon have two rods in the water and no fish between them." },
+    { who: "LEON", text: "You are late. The fish knew." }
+  ] },
+  { img: IMG.pond, fig: "marcus", lines: [
+    { text: "Marcus is under an RV, working on something that is already leaking." },
+    { who: "MARCUS", text: "It runs. It just runs loud. Like me." }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { text: "April and Courtney are playing with Mushroom. He has the stick. He is not giving it back." },
+    { who: "COURTNEY", text: "He has had that stick since March." }
+  ] },
+  { img: IMG.pond, fig: "ali", lines: [
+    { text: "Ali pulls in on the four-wheeler and kills it without looking at you." },
+    { who: "ALI", text: "You found the pond. Good. You were the last one." }
+  ] },
+  { img: IMG.pond, fig: "april", lines: [
+    { text: "April comes up and holds out your phone. And a joint." },
+    { who: "APRIL", text: "Here. Both of them. Do not lose either one this time." }
+  ] },
+  { img: IMG.pond, fig: "april", pick: [
+    { t: "Take the phone.", r: "You take the phone and the joint. She nods.", who: "" },
+    { t: "Thank you, April.", r: "Do not thank me. Just do not lose it again.", who: "APRIL" }
+  ] }
+];
+
+var ARREST_SHOTS = [
+  { img: IMG.pond, fx: "blue", lines: [
+    { text: "Two county cars roll in. No siren. Doors open." }
+  ] },
+  { img: IMG.cops, fx: "red", lines: [
+    { text: "They put Bunny Man against the car. He does not fight it." },
+    { who: "BUNNY MAN", text: "I told you guys. It's—", cls: "cold" }
+  ] },
+  { img: IMG.cops, fx: "red", lines: [
+    { text: "The cop shuts the door." }
+  ] },
+  { img: IMG.pond, lines: [
+    { text: "Everybody goes. Fast. Marcus is in the RV before the doors close. Ali is gone on the wheeler. April walks off like she was never here." }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { text: "You look around. Only Courtney is left. And Mushroom." },
+    { text: "She looks at the fishing poles, still in the water." },
+    { who: "COURTNEY", text: "Looks like it's up to us.", cls: "cold" }
+  ] }
+];
+
+var NIGHT_SHOTS = [
+  { img: IMG.pondNight, lines: [
+    { text: "The park goes quiet. Too quiet. The crickets stop, then start again, wrong." },
+    { text: "Mushroom growls at nothing. The hair on your arms stands up." }
+  ] },
+  { img: IMG.pondNight, lines: [
+    { text: "Night falls. A light flickers on the far side of the pond. Then it is out." },
+    { text: "You say goodbye to Courtney. She stays with the poles." }
+  ] }
+];
+
+var LEON_SHOTS = [
+  { img: IMG.garageWake, lines: [
+    { text: "Leon's garage is an uproar. Everybody is talking at once. Marcus is shouting about the RV. April is shouting about the cops. Nobody is listening to anybody." }
+  ] },
+  { img: IMG.garageWake, fig: "courtney", lines: [
+    { text: "A hand on your shoulder. Courtney, behind you. She holds out your phone." },
+    { who: "COURTNEY", text: "You dropped this at the pond." },
+    { text: "It rings. Everybody looks at you." }
+  ] },
+  { img: IMG.garageWake, fig: "courtney", pick: [
+    { t: "Answer it.", r: "Uh, hello.", who: "YOU" },
+    { t: "Let it ring.", r: "You let it ring. It rings again. You pick it up.", who: "" }
+  ] },
+  { img: IMG.garageWake, lines: [
+    { who: "CALLER", text: "Better watch out.", cls: "cold" },
+    { who: "CALLER", text: "Better be sharp.", cls: "cold" },
+    { who: "CALLER", text: "Comes axes knives and bats.", cls: "cold" },
+    { who: "CALLER", text: "Are coming out in the park.", cls: "cold" },
+    { text: "They laugh. You hang up." }
+  ] },
+  { img: IMG.garageWake, fig: "leon", lines: [
+    { who: "LEON", text: "Looks like it's the other trailer park. We better arm up." }
+  ] }
+];
+
+function playPond() {
+  playCine(POND_SHOTS, function () {
+    playCine(ARREST_SHOTS, function () {
+      S.min = 19 * 60 + 30;
+      playCine(NIGHT_SHOTS, function () {
+        playCine(LEON_SHOTS, endChapter);
+      });
+    });
+  });
+}
+
 /* ------------------------------------------------------------------ STATE --- */
-var SAVE_KEY = "snf:ch0:v7";
+var SAVE_KEY = "snf:ch0:v8";
 var S = fresh();
 
 function fresh() {
@@ -1002,9 +1068,7 @@ function startNewDay() {
   setBg(IMG.party);
   playCine(INTRO_SHOTS, function () {
     sfx("chapter");
-    toast("<b>THE HUNT.</b> You have a map and no phone. Start with Courtney.");
-    renderLoc("garage");
-    save();
+    playPond();
   });
 }
 function resumeDay() {
@@ -1513,10 +1577,10 @@ function openPhone() {
 }
 
 /* ---------------------------------------------------------------- CINE ------ */
-var CINE = { shots: [], i: 0, line: 0, done: null, typing: false, ready: false, timer: null, active: false };
+var CINE = { shots: [], i: 0, line: 0, done: null, typing: false, ready: false, timer: null, active: false, pickOpen: false, pickDone: false };
 function playCine(shots, done) {
   el("toast").classList.remove("show");
-  CINE = { shots: shots, i: 0, line: 0, done: done, typing: false, timer: null, active: true };
+  CINE = { shots: shots, i: 0, line: 0, done: done, typing: false, timer: null, active: true, pickOpen: false, pickDone: false };
   el("cine").classList.remove("hidden");
   CINE.ready = false;
   showShot();
@@ -1530,6 +1594,18 @@ function showShot() {
   else { fig.classList.remove("show"); fig.removeAttribute("src"); }
   el("cine-lines").innerHTML = "";
   CINE.line = 0;
+  if (sh.pick) {
+    CINE.pickOpen = true;
+    CINE.ready = false;
+    sh.pick.forEach(function (p, i) {
+      var b = document.createElement("button");
+      b.className = "choice";
+      b.textContent = p.t;
+      b.onclick = function () { cinePick(i); };
+      el("cine-lines").appendChild(b);
+    });
+    return;
+  }
   if (sh.fx) { fx(sh.fx); if (sh.fx === "blue" || sh.fx === "red") setTimeout(function () { fx(null); }, 700); }
   nextLine();
 }
@@ -1579,6 +1655,8 @@ function typeText(node, text, cb) {
 }
 function advanceCine() {
   if (!CINE.active) return;
+  if (CINE.pickOpen) return;
+  if (CINE.pickDone) { CINE.pickDone = false; CINE.i++; showShot(); return; }
   if (CINE.typing) {
     clearTimeout(CINE.timer);
     CINE.typing = false;
@@ -1595,6 +1673,26 @@ function advanceCine() {
   if (!CINE.ready) return;
   CINE.ready = false;
   nextLine();
+}
+function cinePick(i) {
+  var sh = CINE.shots[CINE.i];
+  var p = sh.pick[i];
+  var box = el("cine-lines");
+  box.innerHTML = "";
+  var d1 = document.createElement("div");
+  d1.className = "cline on";
+  d1.innerHTML = '<span class="who">YOU:</span> <span class="txt">' + p.t + '</span>';
+  box.appendChild(d1);
+  if (p.r) {
+    var d2 = document.createElement("div");
+    d2.className = "cline on";
+    d2.innerHTML = (p.who ? '<span class="who">' + p.who + ':</span> ' : "") + '<span class="txt">' + p.r + '</span>';
+    box.appendChild(d2);
+  }
+  box.scrollTop = box.scrollHeight;
+  CINE.pickOpen = false;
+  CINE.pickDone = true;
+  CINE.ready = true;
 }
 function skipCine() { endCine(); }
 function endCine() {
@@ -1713,19 +1811,12 @@ function endChapter() {
     '<div class="big-title win">Chapter Zero</div>' +
     '<div class="chapter-line">The Phone &middot; end of chapter</div>' +
     '<div class="end-body">' +
-    'You went out looking for a phone and came back with a fish, a park, and a reason to keep your mouth shut.' +
-    '<br><br>DumNummy went face down in the gravel for a call he did not make, from a phone that was in your pocket when it made it.' +
-    '<br><br>Somebody talked to a badge. Clyde is already sure it was you.' +
-    '<br><br><span class="who">And Courtney said: wait here.</span>' +
-    '</div>' +
-    '<div class="verdict">' +
-    '<b>Heat</b> ' + S.heat + ' / 100 &middot; ' + (S.heat >= 70 ? "every door in the park knows your name" : S.heat >= 45 ? "you have been noticed" : "you are still mostly a stranger") + '<br>' +
-    '<b>Phone</b> recovered &middot; <b>Doors knocked</b> ' + (S.knock || 0) + ' &middot; <b>People who would stand in front of you</b> ' + (trustTier("courtney") === "Kin" || trustTier("courtney") === "Warm" ? "Courtney" : "maybe nobody") + '<br>' +
-    '<b>You still have not told anyone about the message.</b>' +
+    'It is time to go to war with Ponderosa trailer park. They are known for snitching. Now you got to watch out for cops and the other park members.' +
+    '<br><br><span class="who">Leon said: we better arm up.</span>' +
     '</div>' +
     '<div class="center"><button class="btn amber" onclick="restartGame()">Play Chapter Zero again</button>' +
     '<a class="btn ghost" href="/games.html">Games hub</a></div>' +
-    '<p class="mini-note" style="margin-top:1rem">Chapter One &mdash; <b>The Meeting at the Pond</b> &mdash; is not written yet. Who trusts you, what you know, and what you did with that message all carry forward.</p>' +
+    '<p class="mini-note" style="margin-top:1rem">Chapter One &mdash; coming soon.</p>' +
     '</div></div>';
   el("body").innerHTML = html;
   el("head").innerHTML = "";
@@ -1743,8 +1834,7 @@ function restartGame() {
   setBg(IMG.party);
   playCine(INTRO_SHOTS, function () {
     sfx("chapter");
-    renderLoc("garage");
-    save();
+    playPond();
   });
 }
 
