@@ -583,10 +583,10 @@ var WEAPONS = {
 };
 
 var SQUADDEFS = [
-  { id: "leon",     name: "LEON",     role: "Stonewall", weapon: "rifle",   hp: 11, aim: 74, move: 5,   armor: 0, ability: "rally" },
+  { id: "leon",     name: "LEON",     role: "Stonewall", weapon: "shotgun", hp: 11, aim: 74, move: 5,   armor: 0, ability: "rally" },
   { id: "april",    name: "APRIL",    role: "Field Medic",  weapon: "carbine", hp: 10, aim: 70, move: 5,   armor: 0, ability: "patch" },
   { id: "courtney", name: "COURTNEY", role: "Marksman",     weapon: "dmr",     hp: 9,  aim: 78, move: 4.5, armor: 0, ability: "deadeye" },
-  { id: "marcus",   name: "MARCUS",   role: "Heavy",        weapon: "shotgun", hp: 13, aim: 66, move: 4,   armor: 1, ability: "frag" },
+  { id: "marcus",   name: "MARCUS",   role: "Heavy",        weapon: "rifle",   hp: 13, aim: 66, move: 4,   armor: 1, ability: "frag" },
   { id: "ali",      name: "ALI",      role: "Engineer",     weapon: "smg",     hp: 10, aim: 72, move: 5,   armor: 0, ability: "breach" },
   { id: "clyde",    name: "CLYDE",    role: "Shit Kicker",     weapon: "shotgun", hp: 16, aim: 64, move: 4,   armor: 2, ability: "bulwark" }
 ];
@@ -600,7 +600,7 @@ var FOES = {
 };
 
 var ABILITIES = {
-  rally:   { name: "HOLLER",    cd: 4, desc: "+15 AIM to the whole crew for 2 turns." },
+  rally:   { name: "HOLLER",    cd: 4, desc: "Leon yells the crew into focus: everyone gets +15 AIM (better hit chance) for 2 turns. Uses Leon's action; ready again 4 turns later." },
   patch:   { name: "PATCH UP", cd: 3, desc: "Heal an ally within 4 tiles for 5 HP." },
   deadeye: { name: "SQUIRREL SHOT",  cd: 3, desc: "Aimed shot: +70% damage, -20 AIM." },
   frag:    { name: "BOOM MF", cd: 99, desc: "M-80: 4-6 damage in a 3x3, shreds cover. Once per lot." },
@@ -1532,7 +1532,7 @@ function useRally() {
     s.aimBuff = hasUp("monster") ? 25 : 15;
     s.buffTurns = 2;
   });
-  addLog("RALLY — every soldier gets +15 AIM for two turns.", "me");
+  addLog("HOLLER! Every crew member gets +" + (hasUp("monster") ? 25 : 15) + " AIM for two turns.", "me");
   pulseUnit(u, 0xe08a2c);
   afterAction(u);
 }
@@ -1653,13 +1653,15 @@ async function clickTile(x, y) {
   var u = selUnit();
   var other = unitAt(x, y);
 
-  if (other && other.side === "squad" && other.alive) { selectUnit(other.id); return; }
+  if (other && other.side === "squad" && other.alive) { S.pendingMove = null; selectUnit(other.id); return; }
 
   if (other && other.side === "enemy" && other.alive) {
     if (!u) { addLog("Select one of ours first.", "dim"); return; }
+    S.pendingMove = null;
+    if (S.target === other.id && canShoot(u, other)) { await doFire(); return; }
     S.target = other.id;
     var info = shotInfo(u, other);
-    if (info && u.mag > 0) addLog(u.name + " aims at " + other.short + " — " + info.hit + "%.", "me");
+    if (info && u.mag > 0) addLog(u.name + " aims at " + other.short + " — " + info.hit + "%. Tap again to shoot.", "me");
     else if (!los(u, other)) addLog("No line of sight — sneak around back.", "dim");
     else if (u.mag < 1) addLog("Empty. Load up.", "dim");
     renderHUD();
@@ -1669,10 +1671,19 @@ async function clickTile(x, y) {
   if (!u || u.ap < 1) return;
   var r = reachable(u);
   var ok = r.reach.some(function (t) { return t.x === x && t.y === y; });
-  if (!ok) return;
+  if (!ok) { S.pendingMove = null; return; }
   var path = pathTo(u, x, y);
   if (!path) return;
   if (unitAt(x, y)) return;
+  var pm = S.pendingMove;
+  if (!pm || pm.x !== x || pm.y !== y || pm.id !== u.id) {
+    S.pendingMove = { x: x, y: y, id: u.id };
+    HOVER = { x: x, y: y };
+    addLog("Tap that spot again to move there.", "dim");
+    renderHUD();
+    return;
+  }
+  S.pendingMove = null;
   S.target = null;
   S.selected = u.id;
   focusOn(x, y);
