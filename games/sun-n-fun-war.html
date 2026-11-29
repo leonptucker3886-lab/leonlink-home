@@ -317,6 +317,11 @@ function renderLog() {
 var CV = null, RENDERER = null, SCENE = null, CAMERA = null, GROUND = null;
 var UNIT_GROUP = null, OVERLAY_GROUP = null, SEL_RING = null;
 var PONDS = [];
+/* full-body sprite cutouts (transparent PNGs, keyed from green screen).
+   Units without an entry keep the low-poly box figure. */
+var SPRITE_FILES = { you: "sprite-you.png", courtney: "sprite-courtney.png", marcus: "sprite-marcus.png", snitch: "sprite-snitch.png" };
+var SPRITE_ASPECT = { you: 0.309, courtney: 0.34, marcus: 0.418, snitch: 0.285 };
+var SPRITE_TEX = {};
 var TRACERS = [], FLOATS = [], DYING = [];
 var SHAKE = 0;
 var ORB = { az: 0.55, pol: 0.8, dist: 11, target: null };
@@ -450,6 +455,16 @@ function makeSoldier(u) {
   var L = LOOKS[u.id] || LOOKS.p1;
   var g = new THREE.Group();
   g.scale.setScalar(L.scale * 1.28);
+  /* real-person sprite when one exists, else the box figure */
+  var hasSprite = !!SPRITE_TEX[u.id];
+  if (hasSprite) {
+    var body = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPRITE_TEX[u.id], transparent: true }));
+    body.scale.set(1.35 * SPRITE_ASPECT[u.id], 1.35, 1);
+    body.position.y = 0.68;
+    g.add(body);
+    g.userData.sprite = body;
+  }
+  if (!hasSprite) {
   /* legs */
   box(0.09, 0.24, 0.1, L.pants, -0.06, 0.12, 0, g);
   box(0.09, 0.24, 0.1, L.pants, 0.06, 0.12, 0, g);
@@ -485,6 +500,7 @@ function makeSoldier(u) {
     bat.rotation.x = Math.PI / 2 - 0.5;
     bat.position.set(0.2, 0.36, 0.14); bat.castShadow = true; g.add(bat);
   }
+  }
   /* ground ring */
   var ring = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.42, 24),
     new THREE.MeshBasicMaterial({ color: u.side === "squad" ? 0xe08a2c : 0xff3b2f, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
@@ -498,7 +514,7 @@ function makeSoldier(u) {
   var tex = new THREE.CanvasTexture(canvas);
   var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
   sprite.scale.set(1.45, 0.45, 1);
-  sprite.position.y = 1.22;
+  sprite.position.y = hasSprite ? 1.5 : 1.22;
   sprite.renderOrder = 999;
   g.add(sprite);
   g.position.set(u.dx + 0.5, 0, u.dy + 0.5);
@@ -591,9 +607,9 @@ function updateOverlays3D() {
     m.rotation.x = -Math.PI / 2;
     m.position.set(f.x + 0.5, 0.015, f.y + 0.5);
     OVERLAY_GROUP.add(m);
-    /* the aimed enemy's % shows gold */
+    /* the aimed enemy's % shows gold; sprite people are taller, so their % floats higher */
     var pct = textSprite(hitChance(sel, f) + "%", S.target === f.id ? "#ffd23c" : "#ff8a7a");
-    pct.position.set(f.x + 0.5, 1.45, f.y + 0.5);
+    pct.position.set(f.x + 0.5, SPRITE_TEX[f.id] ? 1.95 : 1.45, f.y + 0.5);
     OVERLAY_GROUP.add(pct);
   });
 }
@@ -634,6 +650,11 @@ function init3D() {
   RENDERER.shadowMap.type = THREE.PCFSoftShadowMap;
   RENDERER.outputEncoding = THREE.sRGBEncoding;
   SCENE = new THREE.Scene();
+  Object.keys(SPRITE_FILES).forEach(function (id) {
+    var tex = new THREE.TextureLoader().load("../img/sun-n-fun/" + SPRITE_FILES[id]);
+    tex.encoding = THREE.sRGBEncoding;
+    SPRITE_TEX[id] = tex;
+  });
   SCENE.background = makeSkyTexture();
   SCENE.fog = new THREE.Fog(0x2a1830, 22, 40);
   CAMERA = new THREE.PerspectiveCamera(55, 4 / 3, 0.1, 100);
@@ -796,11 +817,16 @@ function tick(t) {
     if (f.age > 0.7) { SCENE.remove(f.sprite); return false; }
     return true;
   });
-  /* falling bodies */
+  /* falling bodies: box figures tip over, sprite people fade and sink */
   DYING = DYING.filter(function (d) {
     d.age += dt;
     var k = Math.min(1, d.age / 0.35);
-    d.g.rotation.x = -Math.PI / 2 * k;
+    if (d.g.userData.sprite) {
+      d.g.userData.sprite.material.opacity = 1 - k;
+      d.g.position.y = -0.25 * k;
+    } else {
+      d.g.rotation.x = -Math.PI / 2 * k;
+    }
     return k < 1;
   });
   /* camera: orbit + shake */
