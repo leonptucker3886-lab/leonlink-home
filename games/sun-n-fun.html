@@ -390,26 +390,29 @@ var CAST = {
   courtney: {
     name: "Courtney", real: "Courtney Hale", age: "31",
     img: IMG.courtneyP, where: "wampum",
-    note: "Down the low road. Drew your map. Feeds people on purpose.",
-    facts: "The low road · nursing home aide · drew the map on a pizza box",
+    note: "Drew your map. Feeds people on purpose.",
+    facts: "The low road · aide · drew the map on a pizza box",
     stages: [
-      { say: "COURTNEY: There he is. The survivor.<br><br>She is on her porch with two cups of coffee and hands you one before you ask. The wind chimes over her head are made out of butter knives. She has been up a while.",
+      { say: "COURTNEY: There he is. The survivor. She hands you a coffee before you ask.",
         choices: [
-          { t: "You drew me a map?", r: "I drew you a map. Two in the morning. On the back of a pizza box, because you kept asking where everybody lives, and then you forgot, and then you asked me again. Nine times.<br><br>She says it like it is the funniest thing that has happened to her all year.", trust: 8, flag: "metCourtney", note: "Courtney drew the map. She is the only person in this park who is glad to see you.", next: 1 },
-          { t: "Where is my phone, Courtney?", r: "If I had your phone I would have called you on it to tell you I had it.", trust: 4, flag: "metCourtney", next: 1 },
-          { t: "Why are you being nice to me?", r: "Because you say thank you. That is the whole reason. It is a low bar and you cleared it.", trust: 5, flag: "metCourtney", next: 1 }
+          { t: "You drew me a map?", r: "I drew it at two in the morning. Pizza box. You asked nine times.", trust: 8, flag: "metCourtney", note: "Courtney drew the map. She is glad to see you.", next: 1 },
+          { t: "Where is my phone, Courtney?", r: "If I had it, I would have called you to say so.", trust: 4, flag: "metCourtney", next: 1 },
+          { t: "Why are you being nice to me?", r: "Because you say thank you. Low bar. You cleared it.", trust: 5, flag: "metCourtney", next: 1 },
+          { t: "Nice wind chimes.", r: "Butter knives. Do not touch them. They are load-bearing.", trust: 2, next: 1 }
         ] },
-      { say: "COURTNEY: Here is the loop, so listen once. Marcus is the first lot down the row. April is just past him, last one before the trees. Clyde is back past the fence, in the trees. Ali lives at the back, past the fence. She is not going to help you, she is going to watch you.<br><br>Start with Marcus. He had his hands on you at one point.",
+      { say: "COURTNEY: Marcus first, down the row. April last, before the trees. Clyde past the fence. Ali at the back. She watches. She does not help.",
         choices: [
-          { t: "Marcus first, then.", r: "Marcus first. He has got your bag of green in his truck, by the way. He showed me. He was very proud of it.", flag: "leadMarcus", note: "Courtney: Marcus had you by the shirt at the party, and he has your bag of green in his truck.", next: "end" },
-          { t: "What is Clyde's problem with me?", r: "You are new and everybody likes you. Clyde was new once and nobody liked him. It is not a mystery. It is just mean.", trust: 2, next: "end" },
-          { t: "Come with me.", r: "I have got a casserole in the oven and a mother who calls at four. Go on. I will be right here, being right about everything.", trust: 3, next: "end" }
+          { t: "Marcus first, then.", r: "He has your bag in his truck. Showed me. Very proud.", flag: "leadMarcus", note: "Courtney: Marcus has your bag of green in his truck.", next: "end" },
+          { t: "What is Clyde's problem with me?", r: "You are new and everybody likes you. Clyde was new once. Nobody liked him.", trust: 2, next: "end" },
+          { t: "Come with me.", r: "Casserole in the oven. Mother calls at four. Go on.", trust: 3, next: "end" },
+          { t: "You always feed people?", r: "Somebody has to. This park runs on casseroles and gossip.", trust: 2, next: "end" }
         ] },
-      { say: "COURTNEY: You found it? Let me see. Oh, honey. That screen.<br><br>She turns it over twice, thumbs through the missed calls like she is counting somebody else\u2019s change, and hands it back. Then her whole face changes.<br><br>COURTNEY: Yay! Let\u2019s go find Mushroom.",
+      { say: "COURTNEY: You found it? Oh, honey. That screen. Yay! Let's go find Mushroom.",
         choices: [
-          { t: "Who is Mushroom?", r: "A fish. A big one. He has been in that pond since before I moved here and he has got a face like a mushroom.<br><br>Bring your phone. Bring your manners. You have not got anything else.", act: "fish" },
-          { t: "What about the meeting?", r: "The meeting is at dusk and it is not dusk. I have had a rod in the back of my car since April and I am not walking past that pond one more time without trying.", act: "fish" },
-          { t: "Give me a minute.", r: "A minute. Not five. Mushroom is not getting any younger and neither are you.", next: "end" }
+          { t: "Who is Mushroom?", r: "A fish. A big one. Face like a mushroom. Bring your phone and your manners.", act: "fish" },
+          { t: "What about the meeting?", r: "Meeting is at dusk. It is not dusk. I have had a rod in my car for months.", act: "fish" },
+          { t: "Give me a minute.", r: "A minute. Not five. Mushroom is not getting younger.", next: "end" },
+          { t: "Check the water first.", r: "Brown. Still. Something moves past the cart. Or nothing does.", act: "fish" }
         ] }
     ]
   },
@@ -420,27 +423,30 @@ var CAST = {
     note: "First lot down the row. Always armed. Nobody asks anymore.",
     facts: "Owns his lot · axe, knife, stick, and one decorative sword",
     stages: [
-      { say: "MARCUS: Look who is alive. You want a beer? It is warm. That was the bet.<br><br>He is splitting wood and does not stop to talk. There is an axe in the block, a knife on the tailgate, a stick by the door with a nail in it, and a sword on the porch that has never been outside.",
+      { say: "MARCUS: Look who is alive. Want a beer? It is warm. That was the bet.",
         choices: [
-          { t: "Why are you always carrying a weapon?", r: "Snakes. Dogs. People. Pick one.<br><br>He sets another round on the block. Last summer somebody walked into my place at two in the morning and stole a chainsaw. A chainsaw. You cannot sneak a chainsaw, man. That is how I know they wanted me to hear it.", heat: 3, flag: "metMarcus", note: "Marcus keeps a weapon on him at all times. Somebody stole a chainsaw out of his place last summer, on purpose, loudly.", next: 1 },
-          { t: "You had my phone last night.", r: "I had your arm. You were holding your phone up over your head yelling I am a lighthouse.", heat: 2, flag: "metMarcus", next: 1 },
-          { t: "Where is my bag of green?", r: "In my truck. You left it on the hood. You said, and I quote, guard this with your life, it is the good stuff.<br><br>He splits a round one-handed and does not look up.", flag: "metMarcus", next: 1 }
+          { t: "Why are you always carrying a weapon?", r: "Snakes. Dogs. People. Somebody stole my chainsaw last summer. A chainsaw. You cannot sneak a chainsaw.", heat: 3, flag: "metMarcus", note: "Marcus is always armed. Somebody stole his chainsaw. Loudly.", next: 1 },
+          { t: "You had my phone last night.", r: "I had your arm. You held your phone up yelling, I am a lighthouse.", heat: 2, flag: "metMarcus", next: 1 },
+          { t: "Where is my bag of green?", r: "In my truck. You said, guard this with your life. It is the good stuff.", flag: "metMarcus", next: 1 },
+          { t: "You ever sleep?", r: "Sleep is for people with no chainsaw to guard.", next: 1 }
         ] },
-      { say: "MARCUS: So what do you need? And do not say my phone, because I have heard my phone, and I do not have your phone.",
+      { say: "MARCUS: So what do you need? Do not say my phone. I do not have your phone.",
         choices: [
-          { t: "Fine. My phone.", r: "You had it at the fire. Then April had it. She gave you forty dollars for it and you said that is the most anybody has ever given me. I watched the whole thing. I was eating a hot dog.<br><br>He points the axe at the far end of the court without looking. Last lot before the trees. Do not let her shut the door on you.", flag: "leadApril", trust: 6, heat: 3, note: "Marcus: April bought your phone off you at two in the morning for forty dollars. You thought it was a compliment.", next: 2 },
-          { t: "Give me my bag back.", r: "You can have it. But rules are rules and the rules say you owe me a rematch first. One warm beer. Ten seconds. No stopping.<br><br>He is already grinning, which is the most dangerous thing about him.", next: 2 },
-          { t: "What is the sword for?", r: "It was my granddad's. It is decorative. Do not touch it.<br><br>He watches you not touch it for a while, then goes back to the wood.", trust: 3, next: 1, once: true }
+          { t: "Fine. My phone.", r: "You had it at the fire. April bought it off you for forty dollars. Last lot before the trees. Do not let her shut the door on you.", flag: "leadApril", trust: 6, heat: 3, note: "Marcus: April bought your phone at 2 AM. Forty dollars.", next: 2 },
+          { t: "Give me my bag back.", r: "You can have it. Rules say you owe me a rematch first. One warm beer. Ten seconds.", next: 2 },
+          { t: "What is the sword for?", r: "Granddad's. Decorative. Do not touch it.", trust: 3, next: 1, once: true }
         ] },
-      { say: "MARCUS: Bag is in the truck. Ten seconds, warm, no stopping. You beat the clock you get your bag and my respect. You do not beat the clock, you get your bag anyway, and I get to tell this story for the rest of my life.<br><br>He cracks the can and sets it on the tailgate. It has been in the sun.",
+      { say: "MARCUS: Ten seconds, warm, no stopping. Beat the clock, get the bag and my respect. Lose, I tell this story forever.",
         choices: [
           { t: "Rematch.", r: "That is the spirit. That is a stupid spirit, but it is a spirit.", act: "chug" },
-          { t: "Not right now.", r: "Then it is not right now. It will be right now later. It is always right now later with you.", next: "end" }
+          { t: "Not right now.", r: "It will be right now later. It is always right now later with you.", next: "end" },
+          { t: "Warm beer? Really?", r: "Warm beer builds character. Cold beer builds nothing.", next: 2 }
         ] },
-      { say: "MARCUS: There he is. Bag in one hand, phone in the other. You want a machete? I have got a machete you can borrow. I am not using it.",
+      { say: "MARCUS: Bag in one hand, phone in the other. Want a machete? I am not using it.",
         choices: [
           { t: "I'm good.", r: "Everybody says that right up until they need a machete.", trust: 3, next: "end" },
-          { t: "Why do you have a machete?", r: "Why do you not have a machete?", trust: 2, next: "end" }
+          { t: "Why do you have a machete?", r: "Why do you not have a machete?", trust: 2, next: "end" },
+          { t: "You ever lose a contest?", r: "Once. I do not talk about it. It was to a goose.", trust: 2, next: "end" }
         ] }
     ]
   },
@@ -449,35 +455,37 @@ var CAST = {
     name: "April", real: "April Vinson", age: "28",
     img: IMG.aprilP, where: "aprilLot",
     note: "Last lot before the trees. Guarded. Has your phone.",
-    facts: "Last lot before the trees · internet cut off till Friday · has a charger, which is the whole problem",
+    facts: "Last lot before the trees · internet cut off till Friday · has a charger",
     stages: [
-      { say: "APRIL: Do not stand on my grass.<br><br>She is on the steps with her arms folded. Behind her, face down on the windowsill, a phone is charging. She does not look at it. You both hear it buzz.",
+      { say: "APRIL: Do not stand on my grass. Behind her, a phone charges on the windowsill. Face down. It buzzes.",
         choices: [
-          { t: "I am looking for my phone.", r: "Have not seen it.<br><br>She says it a half-beat too fast and then hates herself for it. Her jaw works once.", heat: 4, trust: -3, flag: "metApril", next: 1 },
-          { t: "April. I know you bought it.", r: "Who told you that. Marcus? Marcus cannot keep a secret for a hot second.<br><br>She looks at the sky, then at the phone, then at you, and something in her gives up about six percent.", heat: 5, flag: "metApril", next: 1 },
-          { t: "Nice flamingo.", r: "His name is Gerald. He is the only man on this street who has never lied to me.<br><br>She almost smiles. It is gone before it lands.", trust: 4, flag: "metApril", next: 0, once: true }
+          { t: "I am looking for my phone.", r: "Have not seen it. She says it too fast.", heat: 4, trust: -3, flag: "metApril", next: 1 },
+          { t: "April. I know you bought it.", r: "Who told you that. Marcus? He cannot keep a secret for a hot second.", heat: 5, flag: "metApril", next: 1 },
+          { t: "Nice flamingo.", r: "His name is Gerald. Only man on this street who never lied to me.", trust: 4, flag: "metApril", next: 0, once: true },
+          { t: "Your internet really off?", r: "Till Friday. That is why I needed the hotspot. That is why we are here.", trust: 1, next: 1 }
         ] },
-      { say: "APRIL: Look. I do not know anything about a phone. I know I have had it up to here with people knocking on my door all day.<br><br>The phone on the windowsill buzzes again, face down. Neither of you looks at it. Both of you hear it.",
+      { say: "APRIL: I do not know anything about a phone. People have knocked all day. The phone buzzes. Neither of you looks.",
         choices: [
-          { t: "That is my ringtone.", r: "...That could be anybody's ringtone.<br><br>A pause. The screen lights up and puts a bar of white across her curtains, and she closes her eyes like it personally betrayed her.", next: 2 },
-          { t: "I have got something to trade.", r: "She looks at your empty hands, and then at your face, and then at your hands again.<br><br>Come back when your hands are not empty. I hear you have got a bag of green. I hear it is the good stuff.", next: "end" },
-          { t: "Who did you buy it from?", r: "I did not buy anything. Go home.", trust: -4, heat: 3, next: "end" }
+          { t: "That is my ringtone.", r: "That could be anybody's ringtone. The screen lights her curtains. She closes her eyes.", next: 2 },
+          { t: "I have got something to trade.", r: "Come back when your hands are not empty. I hear you have the good stuff.", next: "end" },
+          { t: "Who did you buy it from?", r: "I did not buy anything. Go home.", trust: -4, heat: 3, next: "end" },
+          { t: "It buzzed again.", r: "It does that. It buzzes and I do not answer it. That is called boundaries.", next: 1 }
         ] },
-      { say: "APRIL: Fine. Fine. I bought it.<br><br>Forty dollars, off you, at two in the morning. You said you needed gas money. I said I needed a wifi hotspot because my internet is cut off till Friday, and you said, and I quote, that is the most anybody has ever given me.<br><br>She rubs her face. It is cracked. I was not going to keep it. I was going to give it back when the internet came on.",
+      { say: "APRIL: Fine. I bought it. Forty dollars, two in the morning. You needed gas money, I needed a hotspot. Internet is off till Friday. I was going to give it back.",
         choices: [
-          { t: "Trade you. The bag.", req: "bag", r: "She takes the bag, opens it, smells it, and nods once like a pharmacist.<br><br>Take it. And do not tell Courtney. She will make it a whole thing. She will make it a whole meeting.<br><br>She hands you the phone. It is warm. It has forty-one missed calls on it.", gave: "phone", trust: 8, heat: 2, next: 4 },
-          { t: "Just give it back.", r: "No. I paid forty dollars. I am not the bad guy in this and I am not eating forty dollars to prove it.", next: 3 },
-          { t: "Why did it keep lighting up?", r: "Because somebody will not stop texting you. It was going all night. I put it face down. One of them was your mother. She called eleven times and left a voicemail I did not listen to.<br><br>She looks at the phone, then at you. There is one from a number with no name. I did not read it. I am not a monster.", flag: "aprilSawText", next: 3 }
+          { t: "Trade you. The bag.", req: "bag", r: "She smells it, nods like a pharmacist. Take it. Do not tell Courtney.", gave: "phone", trust: 8, heat: 2, next: 4 },
+          { t: "Just give it back.", r: "No. I paid forty dollars. I am not eating forty dollars to prove a point.", next: 3 },
+          { t: "Why did it keep lighting up?", r: "Somebody texted all night. Your mother, eleven times. One number with no name. I did not read it.", flag: "aprilSawText", next: 3 }
         ] },
-      { say: "APRIL: Forty dollars. That is what I have got in it. You want to stand on my steps and be principled, that is a forty-dollar principle.",
+      { say: "APRIL: Forty dollars. That is what I have in it. Principles cost forty dollars here.",
         choices: [
-          { t: "Fine. The bag.", r: "She takes the bag and hands you the phone in the same motion, like a woman closing a business she is tired of.", gave: "phone", trust: 6, req: "bag", next: 4 },
+          { t: "Fine. The bag.", r: "She takes the bag, hands you the phone. Same motion. Business closed.", gave: "phone", trust: 6, req: "bag", next: 4 },
           { t: "I will come back with the bag.", r: "You know where I live. Unfortunately.", next: "end" },
-          { t: "Keep it, then.", r: "She does not say thank you. She does not say anything. She goes inside and the door does not slam, which is somehow worse.", trust: -4, next: "end" }
+          { t: "Keep it, then.", r: "She says nothing. Goes inside. The door does not slam, which is worse.", trust: -4, next: "end" }
         ] },
-      { say: "APRIL: Your screen is cracked, by the way. It was cracked when I got it. Do not try to blame that on me.<br><br>She folds her arms again, but she has not gone inside, and that is as close to an apology as this street gets.",
+      { say: "APRIL: Your screen is cracked. It was cracked when I got it. Do not blame that on me.",
         choices: [
-          { t: "Who else has been texting me?", r: "Everybody. Your mother. Courtney, four times, all in capital letters. And one number with no name at 4:12 in the morning.<br><br>She looks at the ground. I did not read it. But it made my stomach feel funny and I do not know why.", flag: "aprilSawText", next: "end" },
+          { t: "Who else has been texting me?", r: "Your mother. Courtney, four times, all caps. One number with no name, 4:12 AM.", flag: "aprilSawText", next: "end" },
           { t: "Thank you, April.", r: "Do not thank me. Just do not tell Courtney.", trust: 4, next: "end" }
         ] }
     ]
@@ -487,19 +495,21 @@ var CAST = {
     name: "Clyde", real: "Clyde Rucker", age: "46",
     img: IMG.clydeP, where: "woods",
     note: "Back past the fence, in the trees. Does not like you.",
-    facts: "In the trees, past the fence · no lot number · keeps a shelf of things people lose",
+    facts: "Past the fence · no lot number · shelf of lost things",
     stages: [
-      { say: "CLYDE: You are on my side of the fence.<br><br>A tarp is strung over a work table. On a shelf behind him: keys, a radio, a set of dentures, and a phone that is not yours. He does not stop working and he does not offer you a chair.",
+      { say: "CLYDE: You are on my side of the fence. Behind him, a shelf: keys, a radio, dentures, a phone that is not yours.",
         choices: [
-          { t: "I am looking for my phone.", r: "So you are knocking on every door in the park. In order. Like a census.<br><br>He sets the tool down and looks at you for the first time. You were the last one with it. That is all I know. That is all anybody knows.", heat: 6, trust: -6, flag: "metClyde", note: "Clyde: you were the last one seen with your phone. He says that like it is a fact about you.", next: 1 },
-          { t: "Why do you not like me?", r: "Nothing personal. I do not like most people. The ones I do like are dead.<br><br>He says it flat, without drama, and goes back to his work.", trust: -2, flag: "metClyde", next: 1 },
-          { t: "What is on the shelf?", r: "Things people lose back here. Keys. Radios. A fella's teeth. That phone is not yours, before you ask. I know whose it is. They are not coming back for it.<br><br>He lets that sit there until it gets uncomfortable, and then he keeps working.", heat: 2, flag: "metClyde", next: 1, once: true }
+          { t: "I am looking for my phone.", r: "Every door, in order. Like a census. You were the last one with it.", heat: 6, trust: -6, flag: "metClyde", note: "Clyde: you were the last one with your phone.", next: 1 },
+          { t: "Why do you not like me?", r: "Nothing personal. I do not like most people. The ones I did are dead.", trust: -2, flag: "metClyde", next: 1 },
+          { t: "What is on the shelf?", r: "Things people lose. That phone is not yours. They are not coming back for it.", heat: 2, flag: "metClyde", next: 1, once: true },
+          { t: "Peek at the shelf.", r: "Keys. A radio. Dentures. A phone that is not yours. Clyde watches you count them.", next: 1, once: true }
         ] },
-      { say: "CLYDE: I will tell you one thing and then you get off my fence.<br><br>April has been buying junk all week. Phones. Radios. A bread machine. She calls it inventory. That is what I know. Now go be somebody else's problem.",
+      { say: "CLYDE: One thing, then off my fence. April buys junk all week. Phones. Radios. A bread machine. She calls it inventory.",
         choices: [
-          { t: "Why tell me?", r: "Because I want you gone, and because she is going to lie to you about it, and I would like to see your face when she does.", trust: 3, flag: "leadApril", note: "Clyde: April has been buying junk all week. He told you because he wants to watch you find out.", next: "end" },
+          { t: "Why tell me?", r: "Because I want you gone. And she will lie to you about it.", trust: 3, flag: "leadApril", note: "Clyde: April buys junk all week.", next: "end" },
           { t: "Thanks.", r: "Do not thank me. Go.", next: "end" },
-          { t: "What did I ever do to you?", r: "You showed up.<br><br>He turns his back. The conversation is over in a way that has nothing to do with you leaving.", trust: -3, next: "end" }
+          { t: "What did I ever do to you?", r: "You showed up.", trust: -3, next: "end" },
+          { t: "Bread machine?", r: "A bread machine. Who buys a bread machine in this park. Inventory, she says.", next: "end" }
         ] }
     ]
   },
@@ -507,25 +517,27 @@ var CAST = {
   ali: {
     name: "Ali", real: "Ali Reyes", age: "26",
     img: IMG.aliP, where: "aliPlace",
-    note: "Lives at the back of the park. Owns the four-wheeler. Cautious, and right about most things.",
-    facts: "Lives at the back of the park · owns the only four-wheeler that runs · watches the garage",
+    note: "Back of the park. Owns the four-wheeler. Cautious. Usually right.",
+    facts: "Back of the park · only four-wheeler that runs · watches the garage",
     stages: [
-      { say: "ALI: You find it yet?<br><br>She is sitting sideways on the four-wheeler with her boots on the footwell, letting the engine tick itself cool. She has not offered to help and she has not left either.",
+      { say: "ALI: You find it yet? She sits sideways on the four-wheeler, engine ticking cool. Not helping. Not leaving.",
         choices: [
-          { t: "Where do I start?", r: "Courtney. She likes you, she knows where everybody lives, and she drew you a map, which you are holding.<br><br>She nods at the paper in your hand. You look at the paper in your hand.", trust: 4, flag: "metAli", next: 1 },
-          { t: "You could help me look.", r: "I could. I am not going to. I am the only thing around here that does not move. Somebody has got to watch the garage.", trust: 2, flag: "metAli", next: 1 },
-          { t: "What is wrong with Clyde?", r: "Clyde has got a bad feeling about you. Clyde has got a bad feeling about everybody. Do not go back there alone.<br><br>She thinks about it. Actually, go back there alone. He respects it.", trust: 3, flag: "metAli", next: 1 }
+          { t: "Where do I start?", r: "Courtney. She likes you and drew you that map. You are holding it.", trust: 4, flag: "metAli", next: 1 },
+          { t: "You could help me look.", r: "I could. I am not going to. Somebody has to watch the garage.", trust: 2, flag: "metAli", next: 1 },
+          { t: "What is wrong with Clyde?", r: "Clyde has a bad feeling about everybody. Go back alone. He respects it.", trust: 3, flag: "metAli", next: 1 },
+          { t: "Nice wheeler.", r: "Only one in the park that runs. I do not lend it. Do not ask.", next: 1 }
         ] },
-      { say: "ALI: Anything?<br><br>She has got a cigarette going that she is not smoking, just holding, like a small dog she has to keep an eye on.",
+      { say: "ALI: Anything? She holds a lit cigarette she is not smoking. Like a small dog.",
         choices: [
-          { t: "Marcus put me in a beer contest.", r: "He puts everybody in a beer contest. It is how he says hello. It is also how he says goodbye, congratulations, and I am sorry about your mother.", trust: 3, next: "end" },
-          { t: "April has got it.", r: "Yeah. I saw it charging on her sill this morning. Do not tell her I told you. She will key my wheeler and she will do it slow so I have to watch.", trust: 5, flag: "confirmApril", next: "end" },
-          { t: "Clyde told me to get off his fence.", r: "That is him being polite.", trust: 2, next: "end" }
+          { t: "Marcus put me in a beer contest.", r: "He puts everybody in a beer contest. Hello, goodbye, sorry about your mother. All beer contests.", trust: 3, next: "end" },
+          { t: "April has got it.", r: "Yeah. Saw it charging on her sill. Do not tell her. She will key my wheeler. Slow.", trust: 5, flag: "confirmApril", next: "end" },
+          { t: "Clyde told me to get off his fence.", r: "That is him being polite.", trust: 2, next: "end" },
+          { t: "You smoke that or just hold it?", r: "Holding it. Smoking it would mean I care. I do not care.", next: "end" }
         ] },
-      { say: "ALI: You got the bag? Take it to April. Do not be cute about it. She has had a bad year and she has got a good memory.<br><br>She finally lights the cigarette, takes one pull, and puts it out on the frame of the four-wheeler like it personally disappointed her.",
+      { say: "ALI: You got the bag? Take it to April. Do not be cute. She has had a bad year and a good memory.",
         choices: [
-          { t: "You know what happened to her year?", r: "Her mama died in March and the county raised her lot rent in April. That is the whole story. That is the whole county.", trust: 3, next: "end" },
-          { t: "On my way.", r: "Go on. And do not let Leon talk you into anything. He is not even good at the things he is good at.", next: "end" }
+          { t: "You know what happened to her year?", r: "Her mama died in March. County raised her lot rent in April. That is the whole county.", trust: 3, next: "end" },
+          { t: "On my way.", r: "Go on. Do not let Leon talk you into anything. He is bad at the things he is good at.", next: "end" }
         ] }
     ]
   },
@@ -536,21 +548,23 @@ var CAST = {
     note: "Owns the garage. Talks in jokes. Has somebody coming over.",
     facts: "Owns the garage · no phone since 2019",
     stages: [
-      { say: "LEON: You are still here. I thought I threw you out.<br><br>He is wiping a wrench that is already clean. There is a coffee can of bolts by his boot and he keeps putting the wrench down and picking it back up.",
+      { say: "LEON: You are still here. I thought I threw you out. He wipes a wrench that is already clean.",
         choices: [
-          { t: "Who is coming over?", next: 1, r: "A guy.<br><br>What guy?<br><br>A guy, man. You do not know him. That is the whole point of a guy.<br><br>He looks at the door and then at the wrench and then at the door.", flag: "leonGuy", next: 1 },
-          { t: "I still cannot find my phone.", flag: "metLeon", next: 1, r: "You know what a phone is? It is a leash with a screen. That is why I got rid of mine. 2019. Best year of my life and I do not remember a minute of it.", trust: 3, next: 1 },
-          { t: "Thanks for letting me crash.", flag: "metLeon", next: 1, r: "You did not crash. You were placed. There is a difference.<br><br>He almost smiles. It is the first honest thing he has done all morning.", trust: 5, next: 1 }
+          { t: "Who is coming over?", r: "A guy. You do not know him. That is the whole point of a guy.", flag: "leonGuy", next: 1 },
+          { t: "I still cannot find my phone.", flag: "metLeon", r: "A phone is a leash with a screen. I got rid of mine in 2019. Best year of my life.", trust: 3, next: 1 },
+          { t: "Thanks for letting me crash.", flag: "metLeon", r: "You did not crash. You were placed. There is a difference.", trust: 5, next: 1 },
+          { t: "Search the mattress.", r: "A spring, a smell, and a sock that is not yours. No phone.", next: 1 }
         ] },
-      { say: "LEON: Look. You want to find a phone in this park? Do not look for the phone. Look for who has got a charger. Everybody has got a phone. Nobody has got a charger.",
+      { say: "LEON: Do not look for the phone. Look for the charger. Everybody has a phone. Nobody has a charger.",
         choices: [
           { t: "That is actually helpful.", r: "I know. It is disgusting. Do not tell anybody.", trust: 4, next: 2 },
-          { t: "You are no help at all.", r: "I am a lot of help. I am just not the help you want.<br><br>He puts the wrench down and picks it up again.", next: 2 }
+          { t: "You are no help at all.", r: "I am a lot of help. Just not the help you want.", next: 2 },
+          { t: "Whose bolts are those?", r: "Mine. Sorted by size. I sort them when I am worried. There are a lot of bolts.", next: 2 }
         ] },
-      { say: "LEON: Still here?<br><br>He has stopped wiping the wrench. He is holding it like a man holding a wrench he has forgotten the purpose of.",
+      { say: "LEON: Still here? He holds the wrench like he forgot what it is for.",
         choices: [
-          { t: "Who is the guy?", r: "You will meet him. That is not me being mysterious, that is me being tired.<br><br>He looks at the door again. Do not be in here when he gets here. I am serious about that one.", heat: 3, next: "end" },
-          { t: "Leon. What is going on?", r: "Nothing. Nothing is going on. It is two in the afternoon in a trailer park in November. Nothing has ever gone on here.<br><br>He says it too fast, and then goes back to the wrench.", flag: "leonEdge", next: "end" }
+          { t: "Who is the guy?", r: "You will meet him. That is not mysterious, that is tired. Do not be here when he gets here.", heat: 3, next: "end" },
+          { t: "Leon. What is going on?", r: "Nothing. Two in the afternoon, November. Nothing has ever gone on here. Too fast.", flag: "leonEdge", next: "end" }
         ] }
     ]
   },
@@ -561,17 +575,19 @@ var CAST = {
     note: "No address. No job. Wears the mask. Nobody knows where he sleeps.",
     facts: "No lot · no phone · no pockets, apparently",
     stages: [
-      { say: "BUNNY MAN: Careful. That is not a puddle. That is the dip.<br><br>He is sitting in a folding lawn chair in six inches of brown water, in the ditch where the road gives up. He has a fishing rod with no line on it. The mask is on.",
+      { say: "BUNNY MAN: Careful. That is not a puddle. That is the dip. He sits in six inches of brown water, holding a rod with no line.",
         choices: [
-          { t: "Why are you sitting in the road?", r: "Because the road is sitting in the road. I am keeping it company.<br><br>He nods, satisfied, like he has explained a difficult concept to a child.", trust: 4, flag: "metBunny", next: 1 },
-          { t: "Did you take my phone?", r: "I do not have pockets.<br><br>He stands up to prove it. He has pockets. They are full of rocks. He sits back down.<br><br>These are for later.", trust: 2, flag: "metBunny", next: 1 },
-          { t: "Somebody said my phone rang last night.", r: "4:12. I answered it.<br><br>He holds the rod up like it is still ringing. Nobody said anything. But somebody was breathing. I said hello three times. Rude.", heat: 3, flag: "metBunny", flag2: "bunnyCall", note: "Bunny Man answered your phone at 4:12 AM. Nobody spoke. Somebody was breathing.", next: 1 }
+          { t: "Why are you sitting in the road?", r: "Because the road is sitting in the road. I am keeping it company.", trust: 4, flag: "metBunny", next: 1 },
+          { t: "Did you take my phone?", r: "I do not have pockets. He stands. He has pockets. Full of rocks. These are for later.", trust: 2, flag: "metBunny", next: 1 },
+          { t: "Somebody said my phone rang last night.", r: "4:12. I answered it. Nobody said anything. Somebody was breathing. I said hello three times. Rude.", heat: 3, flag: "metBunny", flag2: "bunnyCall", note: "Bunny Man answered your phone at 4:12 AM. Somebody was breathing.", next: 1 },
+          { t: "Why rocks?", r: "For later. Everything is for later. Later is coming.", next: 1 }
         ] },
-      { say: "BUNNY MAN: The girl with the purple hair has got a charger.<br><br>He says it to the water. Everybody has got a charger but me. I charge myself.",
+      { say: "BUNNY MAN: The girl with the purple hair has a charger. Everybody has a charger but me. I charge myself.",
         choices: [
           { t: "April.", r: "I did not say a name. You said a name. I am not responsible for what you say.", trust: 3, next: "end" },
-          { t: "What were you doing in the garage this morning?", r: "Counting.<br><br>Counting what?<br><br>Fingers. Yours. You have got all of them. Some people wake up with fewer, and nobody ever says anything about it.", next: "end" },
-          { t: "Are you all right?", r: "He looks at you for a long time. The mask does not move but somehow his face behind it does.<br><br>That is a nice thing to ask. Nobody has asked me that since 2019 either.", trust: 6, next: "end" }
+          { t: "What were you doing in the garage this morning?", r: "Counting. Fingers. Yours. You have got all of them. Some people wake up with fewer.", next: "end" },
+          { t: "Are you all right?", r: "That is a nice thing to ask. Nobody has asked me that since 2019 either.", trust: 6, next: "end" },
+          { t: "You ever take the mask off?", r: "Once. To eat. Everybody looked at the ceiling. I put it back on.", next: "end" }
         ] }
     ]
   }
@@ -583,50 +599,50 @@ var WHO_ORDER = ["courtney", "marcus", "leon", "ali", "clyde", "april", "bunny"]
 var LOCS = {
   garage: {
     name: "The Garage", addr: "Leon's garage", img: IMG.garageWake,
-    desc: "The garage door is up and the light is on and the whole place smells like a warm cooler. Your mattress is against the wall with a blanket you do not own on it. Leon's tool wall has a painted shadow behind every wrench, so he can tell when one walks off. Three shadows have nothing in them.",
-    look: "A shop fan turning its head, a folding chair, a pizza box with the top torn off (Courtney's map came off that box), and a coffee can of bolts sorted by size. Leon sorts bolts when he is worried. There are a lot of bolts.",
+    desc: "Garage door up, light on, smells like a warm cooler. Your mattress is against the wall. Three wrench shadows are empty.",
+    look: "A shop fan, a folding chair, a torn pizza box, and a coffee can of bolts sorted by size. Leon sorts bolts when he is worried.",
     chars: ["leon"]
   },
   wampum: {
     name: "Courtney's", addr: "The trailer with the blue trim", img: IMG.wampum,
-    desc: "A swept porch, a hand-painted sign by the steps that says WELCOME, Y'ALL, AND YES I MEAN IT. Wind chimes made out of butter knives. Pepper plants in buckets. Courtney has the only lot in Sun N Fun that looks like somebody is winning.",
-    look: "Two chairs on the porch and only one of them is hers. A casserole dish soaking in the sink. A calendar with everybody's birthdays on it in three different pens. Your birthday is on it. You have never told her your birthday.",
+    desc: "Swept porch, wind chimes made of butter knives, pepper plants in buckets. The only lot that looks like somebody is winning.",
+    look: "Two porch chairs, one casserole soaking, a calendar with everybody's birthdays. Yours is on it. You never told her.",
     chars: ["courtney"]
   },
   cochise: {
     name: "Marcus's", addr: "First lot off the road", img: IMG.cochise,
-    desc: "A tan double-wide with a plywood porch. A pickup with the hood up. A chopping block with an axe in it. A target on the fence with a tight little group of holes and one hole way off in the corner that nobody talks about.",
-    look: "A knife on the tailgate, a stick by the door with a nail through it, a sword on the porch that has never been outside. Under the porch: a chainsaw with a brand-new chain and no bar oil. Marcus does not own a chainsaw. He used to.",
+    desc: "Tan double-wide, plywood porch, pickup with the hood up. A target on the fence with one hole nobody talks about.",
+    look: "A knife on the tailgate, a stick with a nail in it, a sword that has never been outside. Under the porch: a chainsaw with no bar oil.",
     chars: ["marcus"]
   },
   aprilLot: {
     name: "April's", addr: "Last lot before the trees", img: IMG.aprilLot,
-    desc: "White trailer, purple door, curtains closed at two in the afternoon. A plastic flamingo by the steps. A satellite dish pointed at nothing. On the windowsill, face down, plugged into a charger that runs through a cracked window: a phone.",
-    look: "The router in the window has one light on and it is the wrong colour. A laptop on the kitchen table with a crack in the screen. A stack of unopened mail from the county property office, and one envelope that has been opened and then taped back shut.",
+    desc: "White trailer, purple door, curtains closed at two in the afternoon. A plastic flamingo. On the windowsill, face down: a phone.",
+    look: "The router has one light on, the wrong colour. A stack of unopened county mail. One envelope opened, then taped shut.",
     chars: ["april"]
   },
   aliPlace: {
     name: "Ali's", addr: "Her place \u00b7 back of the park", img: IMG.lot,
-    desc: "A single-wide at the back of the park, past the fence, with the porch light on in the middle of the day. The four-wheeler is parked by the steps, still ticking cool. A pair of boots by the door and a milk crate of paperbacks nobody has ever seen her read.",
-    look: "A lawn chair facing the fence, not the road. A string of lights along the porch that has never once been plugged in. A hopscotch grid chalked on the concrete pad, stopped halfway through.",
+    desc: "A single-wide past the fence, porch light on at midday. The four-wheeler ticks cool by the steps.",
+    look: "A lawn chair facing the fence, not the road. A string of lights never plugged in. Hopscotch chalk, stopped halfway.",
     chars: ["ali"]
   },
   woods: {
     name: "The Woods", addr: "Past the fence · the trees behind Ali's", img: IMG.woods,
-    desc: "The gravel ends and the ground goes to pine needles. A chain-link fence with a gate bent open. A brown camper wedged between the trees with one window lit. A tarp over a work table. The park feels very far away from here and it is maybe four hundred feet.",
-    look: "A shelf of things people lose back here: keys, a radio, a set of dentures, a phone that is not yours and has not rung in a long time. A coffee can of screws. A radio playing a station that went off the air years ago, which is to say it is playing static and Clyde is listening to it.",
+    desc: "Gravel ends, pine needles start. A brown camper between the trees, one window lit. A tarp over a work table.",
+    look: "A shelf of lost things: keys, a radio, dentures, a phone that is not yours. A radio plays static. Clyde listens to it.",
     chars: ["clyde"]
   },
   dip: {
     name: "The Dip", addr: "The low end", img: IMG.road,
-    desc: "The low spot where the road holds water for a week after every rain. Gravel, mud, a hubcap, a crawdad chimney. Somebody has put a lawn chair in the middle of it and somebody is sitting in the lawn chair.",
-    look: "A beer can with a bite out of it. A hubcap off a car that is not in this park. A single boot, size eleven, standing up in the mud like it is waiting for the rest of the man. The county has put a sign here. The sign says WATER OVER ROAD. The water is over the sign.",
+    desc: "The low spot where the road holds water for a week after rain. A lawn chair in the middle of it. Somebody is sitting in it.",
+    look: "A beer can with a bite out of it. One boot, size eleven, standing in the mud. The sign says WATER OVER ROAD. The water is over the sign.",
     chars: ["bunny"]
   },
   pond: {
     name: "The Pond", addr: "The meeting place", img: IMG.pond,
-    desc: "The park's one pretty thing, if you do not look at the bank. Brown-green water, a half-sunk shopping cart, a picnic table somebody dragged down here in 2004 and nobody has dragged back. A fire ring with the wood already stacked in it for tonight.",
-    look: "Chairs around the fire ring, none of them matching. A cooler with a brick on the lid. Somebody has raked the bank. Nobody rakes the bank. Somebody wanted tonight to look like it was organized by somebody with a plan.",
+    desc: "Brown-green water, a half-sunk cart, a fire ring stacked for tonight. The park's one pretty thing.",
+    look: "Chairs around the fire ring, none matching. A cooler with a brick on the lid. Somebody raked the bank. Nobody rakes the bank.",
     chars: []
   }
 };
@@ -634,153 +650,159 @@ var LOCS = {
 /* ------------------------------------------------------------------ CINE --- */
 var INTRO_SHOTS = [
   { img: IMG.party, lines: [
-    { text: "Six weeks ago you moved a mattress into the back of Leon's garage and called it moving in." },
-    { text: "Sun N Fun Estates. Rineyville, Kentucky. Eleven trailers, one pond, and a road the county gave up on in 1998." },
-    { text: "Nobody manages this park. Everybody owns their own lot, which means everybody is the boss of exactly one patch of gravel, and nobody is the boss of anybody." }
+    { text: "Six weeks ago you moved a mattress into the back of Leon's garage and called it moving in." }
   ] },
   { img: IMG.party, lines: [
-    { text: "Last night the crew came over. It started as a cookout and turned into a contest, the way it always does." },
-    { who: "MARCUS", text: "Twelve cans. Twelve. I will give you a head start and still beat you.", cls: "joke" },
-    { text: "You did not beat him. You did, however, finish. Courtney says that counts. Courtney is the only one who says that counts." },
-    { who: "APRIL", text: "I am filming this. This is going on the internet. This is going on the internet forever." },
-    { text: "Clyde stood by the fence the whole night with a cup he never drank out of, watching the road like the road owed him money." },
-    { text: "Ali came late on the four-wheeler, said she was not staying, and stayed." },
-    { text: "Bunny Man was there. Nobody invited him. Nobody knows where he lives. He took the mask off to eat and everybody looked at the ceiling.", cls: "joke" }
+    { who: "MARCUS", text: "Twelve cans. I will give you a head start and still beat you.", cls: "joke" }
   ] },
   { img: IMG.party, lines: [
-    { text: "Somebody put on a song. Somebody put on the same song forty times." },
-    { text: "You remember the fire going low. You remember Leon saying do not put that out, that is the good part." },
-    { text: "You remember Courtney drawing on the back of a pizza box at two in the morning, because you kept asking where everybody lives." },
-    { text: "You remember Bunny Man counting your fingers.", cls: "cold" },
-    { text: "Then nothing." }
+    { text: "Courtney drew your map on a pizza box at 2 AM." }
+  ] },
+  { img: IMG.party, lines: [
+    { text: "Bunny Man counted your fingers." }
   ] },
   { img: IMG.garageWake, fx: "flash", lines: [
-    { text: "11:40 in the morning. The garage smells like a warm cooler and a bad decision." },
-    { text: "Somebody is yelling. Two somebodies. You keep your eyes shut and hope it is a dream about two other people." }
+    { text: "11:40 AM. Somebody is yelling. Two somebodies." }
   ] },
   { img: IMG.garageWake, fig: "leon", lines: [
-    { who: "LEON", text: "You had it last." },
-    { who: "BUNNY MAN", text: "I had it last? I had it last in 2019." },
-    { who: "LEON", text: "Well you had it in 2019 and you did not give it back, so who is the problem here?" },
-    { who: "BUNNY MAN", text: "You are saying I took the—" },
-    { who: "LEON", text: "I am saying you HAD it." },
-    { who: "BUNNY MAN", text: "The what? Say the what." },
-    { text: "Then Leon sees you. His whole face changes gear." },
-    { who: "LEON", text: "The boy is awake.", cls: "joke" },
-    { who: "YOU", text: "...Did somebody say gun?" },
-    { who: "LEON", text: "Nobody said gun." },
-    { who: "BUNNY MAN", text: "I heard gun." },
-    { who: "LEON", text: "Nobody said gun!" }
+    { who: "LEON", text: "You had it last." }
   ] },
   { img: IMG.garageWake, fig: "bunny", lines: [
-    { text: "Bunny Man crouches down. The mask has a crack through one eye. He smells like gasoline and birthday cake." },
-    { who: "BUNNY MAN", text: "I counted your fingers while you slept. You have got all of them. Good. Some people wake up with fewer.", cls: "joke" },
-    { who: "BUNNY MAN", text: "Your phone was ringing. It rang like it knew something." },
-    { text: "He laughs at his own joke. Nobody else does. He does not seem to notice." }
+    { who: "BUNNY MAN", text: "I had it last in 2019." }
   ] },
   { img: IMG.garageWake, fig: "leon", lines: [
-    { text: "You ask Leon if he has seen your phone." },
-    { who: "LEON", text: "Your phone. Your phone. Boy, I have not seen my own phone since 2019. That is why I bought a garage. Now I have got somewhere to be when nobody can call me.", cls: "joke" },
-    { who: "LEON", text: "Check your pockets. Check the mattress. Check the bunny." },
-    { who: "BUNNY MAN", text: "I do not have it." },
-    { who: "LEON", text: "Nobody said you did." },
-    { text: "Leon looks at the door. Then at the wrench. Then at the door." },
-    { who: "LEON", text: "All right. Both of you out. I have got somebody coming over and he does not like a crowd." },
-    { who: "YOU", text: "Who?" },
-    { who: "LEON", text: "A guy." },
-    { who: "YOU", text: "What guy?" },
-    { who: "LEON", text: "A guy, man. Out. Go find your phone. It is a trailer park, not a corn maze." }
+    { who: "LEON", text: "And you never gave it back." }
+  ] },
+  { img: IMG.garageWake, fig: "leon", lines: [
+    { who: "YOU", text: "...Did somebody say gun?" }
+  ] },
+  { img: IMG.garageWake, fig: "leon", lines: [
+    { who: "LEON", text: "Nobody said gun." }
+  ] },
+  { img: IMG.garageWake, fig: "bunny", lines: [
+    { who: "BUNNY MAN", text: "I counted your fingers. You have got all of them." }
+  ] },
+  { img: IMG.garageWake, fig: "bunny", lines: [
+    { who: "BUNNY MAN", text: "Your phone was ringing. It rang like it knew something." }
+  ] },
+  { img: IMG.garageWake, fig: "leon", lines: [
+    { who: "LEON", text: "I have not seen my own phone since 2019. Check the bunny." }
+  ] },
+  { img: IMG.garageWake, fig: "leon", lines: [
+    { who: "LEON", text: "Out. I have got a guy coming over." }
+  ] },
+  { img: IMG.garageWake, fig: "leon", lines: [
+    { who: "YOU", text: "What guy?" }
+  ] },
+  { img: IMG.garageWake, fig: "leon", lines: [
+    { who: "LEON", text: "A guy, man. Go find your phone. It is a trailer park, not a corn maze." }
   ] },
   { img: IMG.road, fig: "ali", lines: [
-    { text: "Outside, gravel crunches. Ali rolls up on the four-wheeler and kills it without looking at you, the way she does everything." },
-    { who: "ALI", text: "You look rough." },
-    { who: "ALI", text: "Last time I saw you with a phone, you were having a beer contest with Marcus." },
-    { who: "ALI", text: "He won. You cried a little. It was funny.", cls: "joke" },
-    { text: "She pulls a folded paper out of her jacket. The back of a pizza box. Greasy. Covered in Courtney's round handwriting." },
-    { who: "ALI", text: "Courtney wrote this out for you last night. In case you got lost." },
+    { who: "ALI", text: "You look rough." }
+  ] },
+  { img: IMG.road, fig: "ali", lines: [
+    { who: "ALI", text: "Courtney drew this for you last night. In case you got lost." }
+  ] },
+  { img: IMG.road, fig: "ali", lines: [
     { who: "ALI", text: "You get lost a lot." }
   ] }
 ];
 
 var FISH_SHOTS = [
   { img: IMG.pond, fig: "courtney", lines: [
-    { text: "Courtney is already at the pond with a rod and a bucket when you get there, and she has got her shoes off in the mud like this is a holiday." },
-    { who: "COURTNEY", text: "There he is. Mushroom. The big one. You see that swirl out past the cart?" },
-    { who: "YOU", text: "That is a ripple." },
-    { who: "COURTNEY", text: "That is a fish the size of a mailbox. He has been in this pond since before I moved here. He has got a face like a mushroom and he knows it.", cls: "joke" },
-    { text: "The fire ring is stacked for the meeting. The chairs are out. Nobody is here yet. It is just the two of you, a rod, and water the colour of iced tea." },
-    { who: "COURTNEY", text: "One rod. I hold the bucket, you be the fisherman. Do not fall in. I am not going in after you and I mean that in the nicest way." }
+    { who: "COURTNEY", text: "There he is. Mushroom. The big one. See that swirl?" }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { who: "YOU", text: "That is a ripple." }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { who: "COURTNEY", text: "That is a fish the size of a mailbox. Face like a mushroom.", cls: "joke" }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { who: "COURTNEY", text: "One rod. I hold the bucket. Do not fall in." }
   ] }
 ];
 
 var CATCH_SHOTS = [
   { img: IMG.pond, fig: "courtney", lines: [
-    { text: "He comes up out of the water like a wet paper bag full of bricks. Two feet of him. Whiskers like guitar strings. A face that has clearly been through something." },
-    { who: "COURTNEY", text: "Oh my God. Oh my God, look at him. He is bigger than the one on the wall at the bait shop.", cls: "joke" },
-    { text: "You get him up on the bank without falling in, which is more than Courtney expected and she says so with her whole face." },
-    { text: "The hook is through the corner of his mouth. It is not coming out easy. You try. He flaps. You almost drop him. Courtney puts both hands up and backs off with the bucket." },
-    { who: "COURTNEY", text: "I love him. I love him and I am not touching that." },
-    { text: "Gravel crunches on the path behind you." }
+    { who: "COURTNEY", text: "Oh my God. Look at him. Bigger than the one at the bait shop.", cls: "joke" }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { text: "The hook is stuck. He flaps. You almost drop him." }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { who: "COURTNEY", text: "I love him. I am not touching that." }
   ] },
   { img: IMG.pond, fig: "clyde", lines: [
-    { who: "CLYDE", text: "You need some help with that?" },
-    { text: "Clyde. Work pants, a rag in his back pocket, and needle-nose pliers already in his hand, because he had them out before he said anything at all." },
-    { text: "He kneels down in the mud like it is his own kitchen floor. Two fingers under the jaw, one turn, and the hook is out and lying in his palm." },
-    { who: "CLYDE", text: "Hold him like that. Not by the belly. He has got feelings." },
-    { text: "You hold him like that. Clyde rinses the hook in the pond, dries it on his shirt, and puts it back in the box." },
-    { who: "COURTNEY", text: "Clyde Rucker. You just helped somebody." },
-    { who: "CLYDE", text: "I helped the fish. The fish is fine. The fish has never done anything to me." },
-    { text: "He almost smiles. It is small and it is there, and then he looks up at you and it stays there." },
-    { who: "CLYDE", text: "That is a good fish. Nobody has had that fish out of this water in nine years. Put him back before he dies of embarrassment." }
+    { who: "CLYDE", text: "You need some help with that?" }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "Hold him like that. Not by the belly. He has got feelings." }
+  ] },
+  { img: IMG.pond, fig: "courtney", lines: [
+    { who: "COURTNEY", text: "Clyde Rucker. You just helped somebody." }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "I helped the fish. The fish has never done anything to me." }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "Nobody has had that fish out in nine years. Put him back." }
   ] },
   { img: IMG.pond, lines: [
-    { text: "Mushroom goes down slow, turns over once in the brown water, and is gone." },
-    { text: "Courtney is laughing with her hand over her mouth. Clyde is wiping his pliers on the rag. For about four seconds it is the nicest this park has been all day." },
-    { text: "Then the whole west side of the park turns blue." }
+    { text: "Mushroom goes down slow. Then the whole west side turns blue." }
   ] }
 ];
 
 var COPS_SHOTS = [
   { img: IMG.pond, fx: "blue", lines: [
-    { text: "No siren. That is the thing you will remember. Two cruisers, no siren, coming up the paved road slow with the lights going and the windows down." },
-    { who: "SOMEBODY", text: "BADGE.", cls: "cold" },
-    { text: "Courtney's hand is on your chest before you hear the second word. The rod goes into the mud. The bucket goes over. Clyde is gone before you turn your head." },
-    { text: "Bunny Man is standing perfectly still in the middle of it with his arms out like he is drying." }
+    { text: "No siren. Two cruisers, lights going, coming up the road slow." }
+  ] },
+  { img: IMG.pond, fx: "blue", lines: [
+    { who: "SOMEBODY", text: "BADGE.", cls: "cold" }
+  ] },
+  { img: IMG.pond, fx: "blue", lines: [
+    { text: "Bunny Man stands in the middle of it with his arms out." }
   ] },
   { img: IMG.cops, fx: "red", lines: [
-    { text: "Behind the cinderblock wall by the pump house you can see the gravel and the headlights and not much else." },
-    { text: "They put a man face down on the ground by the picnic table. You have never seen him before in your life." },
-    { text: "He is not fighting. He is not even arguing. He keeps saying the same thing into the gravel, over and over, in a voice that does not carry." },
-    { who: "THE MAN", text: "I did not call nobody. I did not call nobody.", cls: "cold" },
-    { who: "A DEPUTY", text: "DumNummy. Keep your hands where I can see them.", cls: "cold" },
-    { text: "DumNummy. That is the whole name. You hear it go trailer to trailer in the dark, like somebody passing a plate." }
+    { text: "They put a man face down by the picnic table. You have never seen him." }
+  ] },
+  { img: IMG.cops, fx: "red", lines: [
+    { who: "THE MAN", text: "I did not call nobody. I did not call nobody.", cls: "cold" }
+  ] },
+  { img: IMG.cops, fx: "red", lines: [
+    { who: "A DEPUTY", text: "DumNummy. Keep your hands where I can see them.", cls: "cold" }
   ] },
   { img: IMG.cops, lines: [
-    { who: "COURTNEY", text: "Do not move. Do not say your name. Do not be helpful.", cls: "cold" },
-    { text: "The cruiser goes out the way it came, slow, no siren, with a man in the back who has lived on Mustang Lane for nine years and has said hello to Courtney four times." },
-    { text: "The blue goes off the trailers one at a time. Then it is just dusk again, and a bucket on its side, and your rod floating in the shallows." }
+    { who: "COURTNEY", text: "Do not move. Do not say your name. Do not be helpful.", cls: "cold" }
+  ] },
+  { img: IMG.cops, lines: [
+    { text: "The cruiser leaves, slow, no siren. Your rod floats in the shallows." }
   ] }
 ];
 
 var POST_COPS = [
   { img: IMG.pond, lines: [
-    { text: "People come out slow. Somebody stands the bucket up. Somebody wades in for the rod and does not say anything about it." },
-    { text: "Clyde comes down out of the trees with his hands in his pockets and stops at the edge of the light." }
+    { text: "Clyde comes down out of the trees, hands in his pockets." }
   ] },
   { img: IMG.pond, fig: "clyde", lines: [
-    { who: "CLYDE", text: "That means somebody talked to a badge.", cls: "cold" },
-    { who: "COURTNEY", text: "Clyde." },
-    { who: "CLYDE", text: "Do not Clyde me. DumNummy has been here nine years and has not called anybody about anything. That is not a man who calls. That is a man who gets called on." },
-    { text: "He looks at you. Whatever was in his face down at the water is gone, and what is left is the fence and the shelf and the things people lose." },
-    { who: "CLYDE", text: "You were at every door in this park today. Every one. And now we are all standing at the pond with the law in the road." },
-    { who: "YOU", text: "I did not call anybody." },
-    { who: "CLYDE", text: "Everybody says that. Right up until they say it again somewhere else." },
-    { text: "He takes one step back. He does not look angry. He looks like a man closing a door he had just opened." },
-    { who: "CLYDE", text: "On that note... gots to go." },
-    { text: "And he goes. Up the bank, into the trees, without a light." }
+    { who: "CLYDE", text: "That means somebody talked to a badge.", cls: "cold" }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "DumNummy has been here nine years. That is not a man who calls.", cls: "cold" }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "You were at every door in this park today. Every one." }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "YOU", text: "I did not call anybody." }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "Everybody says that." }
+  ] },
+  { img: IMG.pond, fig: "clyde", lines: [
+    { who: "CLYDE", text: "On that note... gots to go." }
   ] },
   { img: IMG.pond, fig: "courtney", lines: [
-    { text: "Courtney has not let go of your sleeve since the blue lights came." },
     { who: "COURTNEY", text: "Wait here.", cls: "cold" }
   ] }
 ];
@@ -951,7 +973,7 @@ function goMenu() {
   if (s && s.started && !s.ended) {
     b.classList.remove("hidden");
     m.classList.remove("hidden");
-    m.innerHTML = "Day in progress &middot; " + clockText(s.min) + " &middot; " + LOCS[s.loc].name + " &middot; still no phone if the phone is what you are missing";
+    m.innerHTML = "Day in progress &middot; " + clockText(s.min) + " &middot; " + LOCS[s.loc].name + " &middot; still no phone";
   } else {
     b.classList.add("hidden");
     m.classList.add("hidden");
@@ -968,7 +990,7 @@ function startNewDay() {
   setBg(IMG.party);
   playCine(INTRO_SHOTS, function () {
     sfx("chapter");
-    toast("<b>THE HUNT.</b> You have a map and no phone. Start with Courtney at her place.");
+    toast("<b>THE HUNT.</b> You have a map and no phone. Start with Courtney.");
     renderLoc("garage");
     save();
   });
@@ -1059,10 +1081,10 @@ function renderLoc(id) {
   var desc = L.desc;
   if (id === "pond" && has("cops")) {
     chars = ["courtney"];
-    desc = "The cooler is on its side. Somebody\u2019s chair is in the water. The fire ring is still stacked and nobody has lit it, because nobody is going to have a meeting now without knowing who is going to be standing in it. Courtney has not moved from the pump house wall.";
+    desc = "The cooler is on its side. A chair is in the water. The fire ring is stacked and nobody has lit it. Courtney has not moved.";
   }
   if (id === "garage" && has("cops")) {
-    desc = "The garage light is on and Leon is in the doorway and there is a man next to him who does not belong to this park.";
+    desc = "Leon is in the doorway. A man next to him who does not belong to this park.";
   }
   var html = '<div class="loc-card">' +
     '<div class="eyebrow">' + L.addr + '</div>' +
@@ -1232,7 +1254,7 @@ function openChug() {
     '<div class="sheet-head"><h3>The Rematch</h3><button class="x" onclick="cancelChug()">&times;</button></div>' +
     '<div class="loc-card" style="width:100%;max-width:100%;margin:0">' +
     '<div class="eyebrow">Marcus &middot; warm beer &middot; ten seconds</div>' +
-    '<p>Three gulps. Every one of them has to land in the window. Marcus is counting out loud and he is not being quiet about it.</p>' +
+    '<p>Three gulps. Every one has to land in the window. Marcus is counting out loud.</p>' +
     '<div class="chug-bar"><div class="chug-zone" style="left:40%;width:20%"></div><div class="chug-mark" id="chug-mark" style="left:6%"></div></div>' +
     '<div class="chug-ticks"><span>choke</span><span>perfect</span><span>choke</span></div>' +
     '<div class="chug-log" id="chug-log">Gulp one. Do not think about it.</div>' +
@@ -1258,7 +1280,7 @@ function chugHit() {
     sfx("can");
     CHUG.speed += .35;
     if (CHUG.hits >= 3) { endChug(true); return; }
-    if (log) log.innerHTML = CHUG.hits === 1 ? "Gulp one. Down. Marcus stops talking.<br><br>Two more." : "Gulp two. Somebody in the yard says oh my God.<br><br>One more.";
+    if (log) log.innerHTML = CHUG.hits === 1 ? "Gulp one. Down. Two more." : "Gulp two. One more.";
   } else {
     sfx("bad");
     endChug(false);
@@ -1271,13 +1293,13 @@ function endChug(won) {
   S.flags.chug = won ? "won" : "lost";
   heat(won ? -2 : 3);
   trust("marcus", won ? 8 : 4);
-  note(won ? "You beat Marcus at his own beer contest. He respects you now, which is its own kind of problem." : "You lost the rematch. Marcus gave you the bag anyway and will tell this story until one of you dies.");
+  note(won ? "You beat Marcus at beer. He respects you now." : "You lost the rematch. Marcus gave you the bag anyway.");
   el("body").innerHTML = '<div class="sheet dark"><div class="wrap">' +
     '<div class="sheet-head"><h3>' + (won ? "You Win" : "You Lose") + '</h3><button class="x" onclick="renderLoc(\'cochise\')">&times;</button></div>' +
     '<div class="loc-card" style="width:100%;max-width:100%;margin:0">' +
     (won
-      ? '<p><em>MARCUS:</em> ...Huh.<br><br>He takes the empty can out of your hand and looks at it like it insulted him. He does not say anything for a while. Then he goes to the truck and comes back with a bag of green the size of a softball and puts it in your chest with both hands, the way you hand somebody a baby.</p><p><em>MARCUS:</em> Do not tell anybody. I have got a reputation. You have got a bag.</p>'
-      : '<p><em>MARCUS:</em> That was the saddest thing I have ever seen.<br><br>He is laughing so hard he has to sit down on the tailgate. He waves the bag at you without looking, and you take it, and he keeps laughing, and a man in the next lot comes out to see what is happening.</p><p><em>MARCUS:</em> Take your bag. I cannot look at you. Go on. Get.</p>') +
+      ? '<p><em>MARCUS:</em> ...Huh.<br><br>He looks at the can like it insulted him. Then he goes to the truck and comes back with a bag the size of a softball.</p><p><em>MARCUS:</em> Do not tell anybody. I have got a reputation. You have got a bag.</p>'
+      : '<p><em>MARCUS:</em> That was the saddest thing I have ever seen.<br><br>He laughs so hard he has to sit down. He waves the bag at you.</p><p><em>MARCUS:</em> Take your bag. I cannot look at you. Go on. Get.</p>') +
     '<button class="btn amber wide" onclick="renderLoc(\'cochise\')">Take the bag</button>' +
     '<p class="mini-note">April is the last lot before the trees. She has got a charger.</p>' +
     '</div></div></div>';
@@ -1383,19 +1405,19 @@ function openMap() {
     '</div></div>';
   setFig(null);
   el("head").innerHTML = headHTML(LOCS[S.loc]);
-  if (!S.flags.seenMap) { S.flags.seenMap = true; toast("<b>THE PARK.</b> One road in here is paved. The loop doubles back on itself, which is how Marcus likes it."); }
+  if (!S.flags.seenMap) { S.flags.seenMap = true; toast("<b>THE PARK.</b> One road is paved. The loop doubles back on itself."); }
   save();
 }
 function closeSheet() { renderLoc(S.loc); }
 
 /* ---------------------------------------------------------------- NOTES ----- */
 function phoneLead() {
-  if (has("phone")) return "Got it back. Cracked, warm, forty-one missed calls, and one message with no name on it.";
+  if (has("phone")) return "Got it back. Cracked, warm, 41 missed calls. One message with no name.";
   if (has("metApril")) return "April has it and will not say so. She wants something for it.";
-  if (has("leadApril") || has("confirmApril")) return "April bought it off you at 2am for forty dollars. She is the last lot before the trees.";
-  if (has("metMarcus")) return "You had it at the fire, holding it up like a lighthouse. Then you sold it. Ask Marcus who to.";
-  if (has("metCourtney")) return "Last seen in your hand at the party. Somebody in this park has got a charger and a reason.";
-  return "You had it last night at the party. That is as far as you have got.";
+  if (has("leadApril") || has("confirmApril")) return "April bought it at 2 AM for forty dollars. Last lot before the trees.";
+  if (has("metMarcus")) return "You had it at the fire, like a lighthouse. Then you sold it.";
+  if (has("metCourtney")) return "Last seen in your hand at the party. Somebody has a charger.";
+  return "You had it last night at the party. That is all you know.";
 }
 function openNotes() {
   if (S.over) return;
@@ -1403,14 +1425,14 @@ function openNotes() {
   var html = '<div class="sheet"><div class="wrap">' +
     '<div class="sheet-head"><h3>Your Notes</h3><button class="x" onclick="closeSheet()">&times;</button></div>' +
     '<div class="clue"><b>The phone</b><p>' + phoneLead() + '</p></div>' +
-    '<div class="clue"><b>The morning</b><p>You woke up on Leon\u2019s mattress at 11:40 with a mouth full of pennies. Leon and the Bunny Man were arguing about who had something last. Nobody would say what.</p></div>';
+    '<div class="clue"><b>The morning</b><p>You woke up on Leon\u2019s mattress at 11:40. Leon and Bunny Man were arguing about who had something last.</p></div>';
   if (has("phone")) {
-    html += '<div class="clue"><b>The phone itself</b><p>Cracked screen, forty-one missed calls, thirteen percent. You have not read the messages.' +
+    html += '<div class="clue"><b>The phone itself</b><p>Cracked screen, 41 missed calls, 13%. You have not read the messages.' +
       (has("readPhone") ? ' <em>Actually, you have.</em>' : '') + '</p>' +
       '<button class="btn ghost" style="margin-top:.4rem;font-size:.6rem" onclick="openPhone()">' + (has("readPhone") ? 'Read it again' : 'Open the phone') + '</button></div>';
   }
   if (has("readPhone")) {
-    html += '<div class="clue" style="border-left-color:#a5141c"><b>The message</b><p>At 4:12 this morning your phone sent a text to a number with no name: <em>he\u2019s in the garage</em>. At 4:19 the number answered <em>ok</em>. You did not send it.</p></div>';
+    html += '<div class="clue" style="border-left-color:#a5141c"><b>The message</b><p>4:12 AM: your phone texted a number with no name: <em>he\u2019s in the garage</em>. 4:19: <em>ok</em>. You did not send it.</p></div>';
   }
   html += '<div class="sheet-head" style="margin-top:.9rem"><h3>What people told you</h3></div>';
   if (!S.notes.length) html += '<p class="empty">Nothing yet. Go knock on something.</p>';
@@ -1426,14 +1448,14 @@ function openWho() {
   sfx("page");
   var html = '<div class="sheet dark"><div class="wrap">' +
     '<div class="sheet-head"><h3>Who\u2019s Who</h3><button class="x" onclick="closeSheet()">&times;</button></div>' +
-    '<p class="empty">Nobody manages Sun N Fun. Everybody owns their own lot, so the politics are simple and they are not: the crew, the badge, and the buyers from Louisville quietly offering cash for lots nobody is selling.</p>';
+    '<p class="empty">Nobody manages Sun N Fun. Everybody owns their own lot. The crew, the badge, and buyers from Louisville offering cash for lots nobody is selling.</p>';
   WHO_ORDER.forEach(function (cid) {
     var c = CAST[cid], met = S.met[cid] || S.flags["met" + cid.charAt(0).toUpperCase() + cid.slice(1)];
     html += '<div class="dossier">' +
       '<img src="' + c.img + '" alt="" class="' + (met ? "" : "unknown") + '">' +
       '<div><h4>' + (met ? c.name : "Somebody in a mask") + '</h4>' +
       '<div class="sub">' + (met ? c.facts : "you have not met this one properly") + '</div>' +
-      '<p>' + (met ? c.note : "Ask around. Everybody in this park knows everybody, and everybody is related to somebody.") + '</p>' +
+      '<p>' + (met ? c.note : "Ask around. Everybody here knows everybody.") + '</p>' +
       (met ? '<div class="facts">Standing: ' + trustTier(cid) + '</div>' : '') +
       '</div></div>';
   });
@@ -1464,13 +1486,13 @@ function openPhone() {
     '<div class="msg"><span class="from">Mom</span>I am not mad. I am worried. Call me.<span class="t">7:40 AM</span></div>' +
     '<div class="cracked"></div>' +
     '</div></div>' +
-    '<p class="mini-note" style="margin-top:.8rem">The cracked screen makes the words look like they are underwater. One of those messages came from this phone. You did not send it.</p>' +
+    '<p class="mini-note" style="margin-top:.8rem">One of those messages came from this phone. You did not send it.</p>' +
     '<div class="center" style="margin-top:.6rem"><button class="btn ghost" onclick="closeSheet()">Put it away</button></div>' +
     '</div></div>';
   el("body").innerHTML = html;
   setFig(null);
   el("head").innerHTML = headHTML(LOCS[S.loc]);
-  note("At 4:12 AM your phone texted a number with no name: he is in the garage. At 4:19 the number answered ok.");
+  note("4:12 AM: your phone texted a number with no name. 4:19: it answered ok.");
   save();
 }
 
@@ -1585,7 +1607,7 @@ function openFish() {
     '<div class="sheet-head"><h3>Mushroom</h3><button class="x" onclick="abortFish()">&times;</button></div>' +
     '<div class="loc-card" style="width:100%;max-width:100%;margin:0">' +
     '<div class="eyebrow">The pond &middot; dusk &middot; one rod</div>' +
-    '<p>Courtney has the bucket. You have the rod. Somewhere under that brown water is a fish with a face like a mushroom and no plans tonight.</p>' +
+    '<p>Courtney has the bucket. You have the rod. Under that brown water: a fish with a face like a mushroom.</p>' +
     '<div class="chug-log" id="fish-log">Cast one. Put it out past the shopping cart.</div>' +
     '<div id="fish-phase2" style="display:none">' +
     '<div class="chug-bar"><div class="chug-zone" style="left:42%;width:16%"></div><div class="chug-mark" id="fish-mark" style="left:5%"></div></div>' +
@@ -1593,7 +1615,7 @@ function openFish() {
     '<button class="btn amber wide" onclick="fishHit()">SET THE HOOK</button>' +
     '</div>' +
     '<button class="btn amber wide" id="fish-cast" onclick="fishCast()">CAST</button>' +
-    '<p class="mini-note">Tap when the amber line is in the pale band. He has got a mouth like a mailbox, so be quick.</p>' +
+    '<p class="mini-note">Tap when the amber line is in the pale band. He eats slow. Be quick.</p>' +
     '</div></div></div>';
 }
 function fishCast() {
@@ -1603,16 +1625,16 @@ function fishCast() {
   var log = el("fish-log");
   if (!log) return;
   if (FISH.casts === 1) {
-    log.innerHTML = "Cast one. The bobber sits out there like it is thinking about it.<br><br>Nothing. Not even a nibble. Courtney makes a small noise behind you.";
+    log.innerHTML = "Cast one. The bobber sits there thinking about it. Nothing. Not even a nibble.";
     return;
   }
   if (FISH.casts === 2) {
-    log.innerHTML = "Cast two. The bobber goes under and comes back up with no bait left on it.<br><br><em>COURTNEY:</em> That is him. That is him doing that. He has been doing that to me for two years.";
+    log.innerHTML = "Cast two. The bobber goes under and comes back with no bait. <em>COURTNEY:</em> That is him. He has done that to me for two years.";
     return;
   }
   el("fish-phase2").style.display = "block";
   el("fish-cast").style.display = "none";
-  log.innerHTML = "Cast three. The line goes tight and starts moving sideways, slow, like something down there has all the time in the world.<br><br>Now.";
+  log.innerHTML = "Cast three. The line goes tight and moves sideways. Now.";
   FISH.live = true;
   clearInterval(FISH.timer);
   FISH.timer = setInterval(fishTick, 16);
@@ -1633,7 +1655,7 @@ function fishHit() {
   sfx("bad");
   if (FISH.tries >= 2) { fishCaught(); return; }
   FISH.speed += .55;
-  if (log) log.innerHTML = "You yank it out of his mouth. The hook comes back empty and the whole pond goes quiet about it.<br><br><em>COURTNEY:</em> Breathe. Wait for him to take it. He is old. He eats slow.";
+  if (log) log.innerHTML = "You yank it out of his mouth. Empty hook. <em>COURTNEY:</em> Breathe. Wait for him to take it. He eats slow.";
 }
 function fishCaught() {
   FISH.live = false;
@@ -1641,7 +1663,7 @@ function fishCaught() {
   S.flags.fish = true;
   heat(-2);
   trust("courtney", 6);
-  note("You caught Mushroom, the big one, out of the pond. Clyde came down out of the trees and took the hook out of his mouth for you.");
+  note("You caught Mushroom. Clyde took the hook out.");
   save();
   el("body").innerHTML = "";
   playCine(CATCH_SHOTS, startCops);
@@ -1675,10 +1697,9 @@ function endChapter() {
     '<div class="big-title win">Chapter Zero</div>' +
     '<div class="chapter-line">The Phone &middot; end of chapter</div>' +
     '<div class="end-body">' +
-    'You went out this morning looking for a phone and came back with a fish, a park, and a reason to keep your mouth shut.' +
-    '<br><br>Courtney had you laughing at the pond forty seconds before the county came down the paved road. Clyde had the hook out of Mushroom\u2019s mouth and something almost like a welcome on his face, and then the blue lights did what blue lights do.' +
-    '<br><br>DumNummy went face down in the gravel for a phone call he did not make, from a phone that was in your pocket when it made it.' +
-    '<br><br>Somebody in this park talked to a badge. Clyde is already sure it was you.' +
+    'You went out looking for a phone and came back with a fish, a park, and a reason to keep your mouth shut.' +
+    '<br><br>DumNummy went face down in the gravel for a call he did not make, from a phone that was in your pocket when it made it.' +
+    '<br><br>Somebody talked to a badge. Clyde is already sure it was you.' +
     '<br><br><span class="who">And Courtney said: wait here.</span>' +
     '</div>' +
     '<div class="verdict">' +
