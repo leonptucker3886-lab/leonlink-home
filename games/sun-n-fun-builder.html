@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Sun N Fun · Match Builder</title>
+<style>
+body{background:#14100a;color:#eadfc8;font:15px/1.4 system-ui,sans-serif;padding:14px;max-width:900px;margin:auto}
+h1{color:#f2d38a;font-size:22px}h2{color:#ffb648;font-size:16px;margin:18px 0 6px;border-bottom:1px solid #4a3a20}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:end;background:#1f1810;border:1px solid #3a2c18;border-radius:8px;padding:8px;margin:6px 0}
+label{font-size:11px;color:#b9a882;display:flex;flex-direction:column}
+input,select{background:#0e0b07;color:#f2e6cc;border:1px solid #5a4626;border-radius:5px;padding:5px}
+input[type=number]{width:58px}.nm{width:130px}
+button{background:#ffb648;color:#1a1208;border:0;border-radius:7px;padding:8px 14px;font-weight:700;margin:3px}
+.x{background:#5a2a20;color:#fdd}.sec{background:#3a2c18;color:#f2d38a}
+.go{font-size:18px;padding:14px;width:100%;margin-top:16px;background:#ffd23c}
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.ups label{flex-direction:row;gap:6px;font-size:13px;color:#eadfc8}
+</style></head><body>
+<h1>🔫 Sun N Fun · Match Builder</h1>
+<div style="font-size:13px;opacity:.8">Pick the map, your crew and their gear, and who you're fighting, bosses included. It plays in the test game and doesn't touch your saves.</div>
+<h2>Presets</h2><div id="presets"></div>
+<h2>Battle</h2><div class="row"><label>Name<input id="bname" class="nm" oninput="st.name=this.value"></label><label>Map<select id="bmap" onchange="st.map=this.value"></select></label><label>Night<select id="bnight" onchange="st.night=this.value==1"><option value="0">No</option><option value="1">Yes</option></select></label></div>
+<h2>Your crew (up to 6)</h2><div id="squad"></div><button class="sec" onclick="if(st.squad.length<6){st.squad.push(sqDef('leon'));render()}">+ Add crew member</button>
+<h2>Enemies</h2><div id="foes"></div><button class="sec" onclick="st.enemies.push(foeDef('grunt',2));render()">+ Add enemy group</button>
+<h2>Garage upgrades</h2><div class="ups" id="ups"></div>
+<button class="go" onclick="go()">FIGHT ▶</button>
+<p style="font-size:12px;opacity:.6">Your last build is saved on this device. Blank enemy stats use the defaults.</p>
+<script>
+var MAPS=[["0","M1 · Ponderosa clubhouse"],["1","M2 · Cold Water pond"],["2","M3 · Big Daryl's junkyard"],["3","M4 · Chop Shop"],["4","M5 · Bait shack"],["5","M6 · Bingo Night"],["6","M7 · Mud Bog"],["7","M8 · Impound lot"],["8","M9 · Fireworks Stand"],["9","M10 · Trailer Park"],["L:construction","Construction Site (multi-level)"],["L:motel","Bluebonnet Motel (2 floors)"],["L:feedmill","Feed Mill (3 levels)"],["L:truckstop","Big Earl's Truck Stop"],["L:flea","Saturday Flea Market"]];
+var CREW={leon:["LEON","shotgun","frag",11,74,5,0],april:["APRIL","carbine","patch",10,70,5,0],courtney:["COURTNEY","dmr","deadeye",9,78,4.5,0],marcus:["MARCUS","rifle","rally",13,66,4,1],ali:["ALI","smg","breach",10,72,5,0],clyde:["CLYDE","shotgun","bulwark",16,64,4,2],Shotgunner:["Recruit: Shotgunner","shotgun","bulwark",10,66,5,1],Marksman:["Recruit: Marksman","dmr","deadeye",8,72,4.5,0],Bruiser:["Recruit: Bruiser","rifle","rally",12,62,4,1],Medic:["Recruit: Medic","carbine","patch",9,66,5,0]};
+var WPN={rifle:"Rifle",carbine:"Carbine",dmr:"DMR",shotgun:"Shotgun",smg:"SMG",daryl:"Double Barrel",pump:"Sheriff's Pump",crossbow:"Crossbow",gold:"Gold Desert Eagle",quadgun:"Lever .30-30",roman:"Roman Candle",bb:"BB Gun",nail:"Nailer",pipe:"Pipe Rifle",bowie:"Bowie Knife",bat:"Bat",bite:"Bite"};
+var ABL={frag:"BOOM MF (M-80s)",patch:"PATCH UP",deadeye:"SQUIRREL SHOT",rally:"HOLLER",breach:"KICK IN",bulwark:"TAILGATE WALL"};
+var FOE={grunt:["Ponderosa Raider",6,62],bruiser:["Ponderosa Bruiser",10,66],marksman:["Ponderosa Marksman",7,72],tweaker:["Tweaker",5,56],dog:["Pit Bull",4,60],granny:["Bingo Granny",4,76],quad:["Four-Wheeler Hick",8,68],popper:["Fireworks Nut",6,60],daryl:["BOSS Big Daryl",22,70],catfish:["BOSS Catfish Carl",32,74],boone:["BOSS Deputy Boone",30,72],duke:["BOSS Duke Ponderosa",50,76]};
+var BOSS={daryl:1,catfish:1,boone:1,duke:1};
+var UPS=[["scopes","Duct Tape Scopes"],["vests","Carhartt Vests"],["plates","Tailgate Plates"],["boots","Steel-Toe Boots"],["m80s","Extra M-80s"],["brick","Brick of M-80s"],["busch","Cooler of Busch"],["monster","Monster Energy Pallet"],["jacket","Kevlar Hunting Jackets"],["bedliner","Bedliner Armor"],["shine","Uncle Rudy's Moonshine"],["gator","Gator Jerky"]];
+var ORIG=["leon","april","courtney","marcus","ali","clyde"];
+function opts(o,sel){return Object.keys(o).map(function(k){var v=o[k];return'<option value="'+k+'"'+(k==sel?' selected':'')+'>'+(Array.isArray(v)?v[0]:v)+'</option>'}).join("")}
+function sqDef(b){var c=CREW[b];return{base:b,name:c[0].indexOf("Recruit")==0?"":c[0],weapon:c[1],ability:c[2],hp:c[3],aim:c[4],move:c[5],armor:c[6]}}
+function foeDef(k,n){return{kind:k,count:n||1,name:"",hp:"",aim:"",armor:"",weapon:"",boss:!!BOSS[k]}}
+function chBase(i,b){st.squad[i]=sqDef(b);render()}
+function chFoe(i,k){st.enemies[i]=foeDef(k,st.enemies[i].count);render()}
+function num(L,i,f,ph){var a=L=="st.squad"?st.squad:st.enemies;return'<label>'+f.toUpperCase()+'<input type="number" step="'+(f=="move"?0.5:1)+'" placeholder="'+(ph||"")+'" value="'+a[i][f]+'" oninput="'+L+'['+i+'].'+f+'=this.value"></label>'}
+function sel(L,i,f,o,extra){return'<select onchange="'+L+'['+i+'].'+f+'=this.value">'+(extra||"")+opts(o,(L=="st.squad"?st.squad:st.enemies)[i][f])+'</select>'}
+function del(L,i){return'<button class="x" onclick="'+L+'.splice('+i+',1);render()">✕</button>'}
+function tgUp(id,on){st.upgrades=st.upgrades.filter(function(x){return x!=id});if(on)st.upgrades.push(id)}
+function render(){
+ bname.value=st.name;bnight.value=st.night?"1":"0";
+ bmap.innerHTML=MAPS.map(function(m){return'<option value="'+m[0]+'"'+(m[0]==st.map?' selected':'')+'>'+m[1]+'</option>'}).join("");
+ squad.innerHTML=st.squad.map(function(q,i){var L="st.squad";return'<div class="row"><label>Character<select onchange="chBase('+i+',this.value)">'+opts(CREW,q.base)+'</select></label><label>Name<input class="nm" value="'+(q.name||"")+'" oninput="st.squad['+i+'].name=this.value"></label><label>Weapon'+sel(L,i,"weapon",WPN)+'</label><label>Ability'+sel(L,i,"ability",ABL)+'</label>'+num(L,i,"hp")+num(L,i,"aim")+num(L,i,"move")+num(L,i,"armor")+del(L,i)+'</div>'}).join("");
+ foes.innerHTML=st.enemies.map(function(e,i){var L="st.enemies",F=FOE[e.kind];return'<div class="row"><label>Enemy<select onchange="chFoe('+i+',this.value)">'+opts(FOE,e.kind)+'</select></label><label>How many<input type="number" min="1" max="20" value="'+e.count+'" oninput="st.enemies['+i+'].count=this.value"></label><label>Custom name<input class="nm" placeholder="'+F[0]+'" value="'+(e.name||"")+'" oninput="st.enemies['+i+'].name=this.value"></label><label>Weapon'+sel(L,i,"weapon",WPN,'<option value="">Default</option>')+'</label>'+num(L,i,"hp",F[1])+num(L,i,"aim",F[2])+num(L,i,"armor")+'<label>Boss<select onchange="st.enemies['+i+'].boss=this.value==1"><option value="0">No</option><option value="1"'+(e.boss?' selected':'')+'>Yes</option></select></label>'+del(L,i)+'</div>'}).join("");
+ ups.innerHTML=UPS.map(function(u){return'<label><input type="checkbox"'+(st.upgrades.indexOf(u[0])>=0?' checked':'')+' onchange="tgUp(\''+u[0]+'\',this.checked)">'+u[1]+'</label>'}).join("");
+}
+function crew(ids){return ids.map(sqDef)}
+var PRESETS={
+ "Crew vs raiders":function(){return{name:"Pond Brawl",map:"1",night:0,squad:crew(ORIG),enemies:[foeDef("grunt",4),foeDef("bruiser",2),foeDef("marksman",2)],upgrades:[]}},
+ "Boss rush (all 4 bosses)":function(){return{name:"Boss Rush",map:"L:construction",night:0,squad:crew(ORIG),enemies:[foeDef("daryl"),foeDef("catfish"),foeDef("boone"),foeDef("duke")],upgrades:["scopes","vests","plates","m80s"]}},
+ "Leon solo vs the Duke":function(){var s=sqDef("leon");s.hp=30;return{name:"Leon vs The Duke",map:"9",night:0,squad:[s],enemies:[foeDef("duke")],upgrades:[]}},
+ "Granny horde at night":function(){return{name:"Granny Horde",map:"L:motel",night:1,squad:crew(ORIG),enemies:[foeDef("granny",12)],upgrades:[]}},
+ "Pit bull swarm":function(){return{name:"Who Let The Dogs Out",map:"3",night:0,squad:crew(["clyde","leon","marcus","april"]),enemies:[foeDef("dog",14)],upgrades:[]}}
+};
+presets.innerHTML=Object.keys(PRESETS).map(function(k){return'<button class="sec" onclick="st=PRESETS[\''+k+'\']();render()">'+k+'</button>'}).join("");
+var st=null;try{st=JSON.parse(localStorage.getItem("snf_custom_ui")||"null")}catch(e){}
+if(!st||!st.squad)st=PRESETS["Crew vs raiders"]();
+render();
+function go(){
+ if(!st.squad.length){alert("Add at least one crew member.");return}
+ if(!st.enemies.length){alert("Add at least one enemy.");return}
+ var m=String(st.map),cfg={name:st.name,night:!!st.night,base:m.indexOf("L:")==0?1:+m,layout:m.indexOf("L:")==0?m.slice(2):null,squad:st.squad,enemies:st.enemies,upgrades:st.upgrades};
+ try{localStorage.setItem("snf_custom",JSON.stringify(cfg));localStorage.setItem("snf_custom_ui",JSON.stringify(st))}catch(e){}
+ location.href="sun-n-fun-test.html?custom=1";
+}
+</script></body></html>
