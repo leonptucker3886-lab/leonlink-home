@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dragon's Hoard · AFTERGLOW social casino</title>
+<meta name="description" content="Dragon's Hoard: land 6+ coins to enter the Hoard Link — lock coins across respins, fill the grid for the Grand. Play money only.">
+<meta name="theme-color" content="#1a0b06"><link rel="icon" href="/casino/favicon.svg">
+<link rel="canonical" href="https://www.leonlink.net/casino/games/dragons-hoard.html">
+<meta property="og:title" content="Dragon's Hoard · AFTERGLOW social casino">
+<meta property="og:description" content="Hold & win Hoard Link with Mini, Minor, Major and Grand prizes. Play money only.">
+<meta property="og:image" content="https://www.leonlink.net/casino/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/casino/core/ag.css">
+<link rel="stylesheet" href="/casino/games/engine/v2/slots-v2.css">
+<style>
+:root{--acc:#ff9a3d;--acc2:#e0244e}
+.s2-stage{background:radial-gradient(120% 100% at 50% 0%,#2a1208 0%,#0d0603 70%)}
+.s2-cell{background:rgba(255,154,61,.05);border-color:rgba(255,154,61,.16)}
+.s2-spin{background:linear-gradient(180deg,#ffc98a,#f58a1e);box-shadow:0 0 22px #ff9a3d66}
+.s2-linkbar{background:linear-gradient(90deg,#3a1408,#1a0b06);border-color:var(--acc)}
+.s2-cell.coinlock{box-shadow:0 0 0 2px var(--acc),0 0 18px #ff9a3d99}
+</style></head>
+<body>
+<script src="https://www.leonlink.net/ll-beats.js" defer></script><script src="https://www.leonlink.net/ll-intro.js" data-cat="casino" defer></script>
+<main class="game">
+  <section class="panel" id="panel">
+    <div class="sl-spinrow">
+      <button class="btn big pri s2-spin" id="spin" aria-label="Spin (space bar)">SPIN</button>
+      <button class="btn pt" id="ptbtn" aria-label="Paytable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+    </div>
+    <div id="betslot"></div>
+    <div class="sl-opt"><span>Turbo<small>Faster reels</small></span><label class="toggle"><input type="checkbox" id="turbo" aria-label="Turbo spins"><i></i></label></div>
+    <div class="field"><label>Autoplay <span class="faint" style="text-transform:none;letter-spacing:0;font-weight:500">stops on Hoard Link or 20×+</span></label>
+      <div class="sl-auto"><div class="seg" id="aseg"><button data-n="10" class="on">10</button><button data-n="25">25</button><button data-n="50">50</button><button data-n="100">100</button></div><button class="btn" id="auto">Auto</button></div>
+    </div>
+  </section>
+  <section class="stage sl" id="stage">
+    <div class="s2-wrap">
+      <div class="s2-head"><h1>DRAGON'S <span class="em">HOARD</span></h1></div>
+      <div class="s2-linkbar" id="linkbar"><span>Hoard Link</span><span>Respins <b id="fsleft">0</b></span><span>Coins <b id="fslock">0</b>/15</span><span>Won <b id="fswon">0</b></span></div>
+      <div class="s2-stage" id="s2stage">
+        <div class="s2-mult" id="mult"></div>
+        <div class="s2-grid" id="grid"></div>
+        <div class="s2-overlay" id="overlay"></div>
+      </div>
+      <div class="s2-winbox" id="winbox" aria-live="polite"><small id="winmsg">30 lines · 6+ coins enter the Hoard Link</small><b id="winamt">0</b></div>
+      <div class="s2-msg" id="msg"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/casino/games/hoard.js"></script>
+</body></html>

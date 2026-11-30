@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Neon Heist</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#05050d;color:#cfe;font-family:ui-monospace,monospace;display:flex;flex-direction:column;align-items:center;min-height:100vh;touch-action:manipulation}
+h1{color:#f0f;text-shadow:0 0 10px #f0f;margin:8px;font-size:22px}#hud{display:flex;gap:12px;font-size:13px;margin-bottom:6px}canvas{width:min(96vw,460px);height:min(96vw,460px);border:1px solid #0ff4;border-radius:8px;background:#0a0a18}
+#pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;margin:10px}#pad button,.b{font:inherit;background:#12122a;color:#0ff;border:1px solid #0ff6;border-radius:10px;height:56px;font-size:20px}
+#msg{min-height:20px;font-size:13px;color:#ff0;text-align:center;padding:0 10px}.ov{position:fixed;inset:0;background:#000e;display:flex;align-items:center;justify-content:center;padding:20px}.card{max-width:400px;border:1px solid #f0f;border-radius:14px;padding:18px;background:#0b0b1a}.b{width:100%;margin:4px 0;font-size:15px;padding:0 8px}.hide{display:none}</style></head><body>
+<h1>NEON HEIST</h1><div id="hud"></div><canvas id="c" width="460" height="460"></canvas><div id="msg"></div>
+<div id="pad"><span></span><button data-d="0,-1">▲</button><span></span><button data-d="-1,0">◀</button><button id="wait">⏸</button><button data-d="1,0">▶</button><span></span><button data-d="0,1">▼</button><button id="emp" style="font-size:13px">EMP</button></div>
+<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+<script>
+const N=13,cv=document.getElementById('c'),x=cv.getContext('2d'),T=460/N;
+let G,P,guards,loot,exit,cams,floor,S=JSON.parse(localStorage.neonheist||'null')||{best:0,creds:0,perks:{emp:1,stealth:0,hp:0}},run;
+const $=i=>document.getElementById(i);const R=n=>Math.random()*n|0;
+function newRun(){run={floor:1,hp:3+S.perks.hp,emp:S.perks.emp,score:0};gen()}
+function gen(){floor=run.floor;G=[];for(let y=0;y<N;y++){G[y]=[];for(let i=0;i<N;i++)G[y][i]=(i==0||y==0||i==N-1||y==N-1)?1:0}
+// rooms via random walls with gaps
+for(let k=0;k<6+floor;k++){const v=Math.random()<.5,p=2+R(N-4),a=1+R(4),b=a+3+R(5);for(let q=a;q<Math.min(b,N-1);q++){if(Math.random()<.2)continue;v?G[q][p]=1:G[p][q]=1}}
+const free=()=>{let a,b;do{a=1+R(N-2);b=1+R(N-2)}while(G[b][a]);return{x:a,y:b}};
+P=free();G[P.y][P.x]=0;exit=free();loot=[];for(let i=0;i<3+floor/2;i++)loot.push(free());
+guards=[];for(let i=0;i<2+Math.floor(floor*.7);i++){let g=free();if(Math.abs(g.x-P.x)+Math.abs(g.y-P.y)<5){i--;continue}g.d=[[1,0],[-1,0],[0,1],[0,-1]][R(4)];g.stun=0;g.alert=0;guards.push(g)}
+cams=[];for(let i=0;i<Math.floor(floor/3);i++){let c=free();c.r=0;cams.push(c)}
+if(!reach())return gen();msg(`Floor ${floor}: grab the data chips, reach the exit.`);draw()}
+function reach(){const s=[[P.x,P.y]],seen=new Set([P.x+','+P.y]);while(s.length){const[a,b]=s.pop();for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(a+dx)+','+(b+dy);if(!G[b+dy][a+dx]&&!seen.has(k)){seen.add(k);s.push([a+dx,b+dy])}}}return seen.has(exit.x+','+exit.y)&&loot.every(l=>seen.has(l.x+','+l.y))}
+function sees(g,tx,ty){if(g.stun)return false;const range=4-S.perks.stealth*.5;let cx=g.x,cy=g.y;for(let i=0;i<range;i++){cx+=g.d[0];cy+=g.d[1];if(G[cy]?.[cx]!==0)return false;if(cx==tx&&cy==ty)return true;
+for(const s of[-1,1]){if(i>0){const sx=cx+g.d[1]*s,sy=cy+g.d[0]*s;if(sx==tx&&sy==ty&&!G[sy]?.[sx])return true}}}return false}
+function camSees(c,tx,ty){const dirs=[[1,0],[0,1],[-1,0],[0,-1]];const d=dirs[c.r];let cx=c.x,cy=c.y;for(let i=0;i<6;i++){cx+=d[0];cy+=d[1];if(G[cy]?.[cx]!==0)return false;if(cx==tx&&cy==ty)return true}return false}
+function step(dx,dy){if(!run)return;const nx=P.x+dx,ny=P.y+dy;if(G[ny][nx])return;if(guards.some(g=>g.x==nx&&g.y==ny&&!g.stun))return msg('A guard blocks the way.');P.x=nx;P.y=ny;turn()}
+function turn(){const li=loot.findIndex(l=>l.x==P.x&&l.y==P.y);if(li>=0){loot.splice(li,1);run.score+=50*floor;msg('💾 Chip secured.')}
+if(P.x==exit.x&&P.y==exit.y){if(loot.length)msg(`Need ${loot.length} more chip(s).`);else{run.score+=100*floor;run.floor++;if(run.floor%3==1)run.emp++;return gen()}}
+for(const g of guards){if(g.stun){g.stun--;continue}
+if(g.alert){const dx=Math.sign(P.x-g.x),dy=Math.sign(P.y-g.y);const opts=[[dx,0],[0,dy]].filter(([a,b])=>(a||b)&&!G[g.y+b][g.x+a]);if(opts.length){const[a,b]=opts[R(opts.length)];g.x+=a;g.y+=b;g.d=[a,b]}g.alert--}
+else{let nx=g.x+g.d[0],ny=g.y+g.d[1];if(G[ny][nx]||Math.random()<.15){const ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>!G[g.y+b][g.x+a]);g.d=ds[R(ds.length)]||g.d}else{g.x=nx;g.y=ny}}}
+cams.forEach(c=>c.r=(c.r+1)%4);
+let caught=guards.some(g=>!g.stun&&((g.x==P.x&&g.y==P.y)||sees(g,P.x,P.y)))||cams.some(c=>camSees(c,P.x,P.y));
+if(caught){run.hp--;guards.forEach(g=>g.alert=4);msg(`🚨 Spotted! Integrity ${run.hp}`);if(run.hp<=0)return over();
+// knockback teleport to random safe tile
+let t=0;do{P.x=1+R(N-2);P.y=1+R(N-2);t++}while((G[P.y][P.x]||guards.some(g=>sees(g,P.x,P.y)))&&t<200)}
+draw()}
+function emp(){if(!run||run.emp<=0)return msg('No EMP charges.');run.emp--;guards.forEach(g=>{if(Math.abs(g.x-P.x)+Math.abs(g.y-P.y)<=4)g.stun=4});msg('⚡ EMP pulse! Nearby guards offline.');draw()}
+function over(){const c=Math.floor(run.score/40);S.creds+=c;S.best=Math.max(S.best,run.score);localStorage.neonheist=JSON.stringify(S);
+show(`<h2>BUSTED</h2><p>Reached floor ${run.floor}. Score ${run.score}. +${c} creds.</p>`+shopH());run=null}
+const PK={emp:['Start EMP charges',30],stealth:['Shadow suit: shorter guard sight',60],hp:['Extra integrity',50]};
+function shopH(){return `<p>Creds: ${S.creds} • Best: ${S.best}</p>`+Object.keys(PK).map(k=>`<button class="b" onclick="buy('${k}')">${PK[k][0]} (Lv${S.perks[k]}) — ${PK[k][1]*(S.perks[k]+1)}c</button>`).join('')+'<button class="b" style="color:#f0f" onclick="go()">▶ New Heist</button>'}
+function buy(k){const c=PK[k][1]*(S.perks[k]+1);if(S.creds>=c&&S.perks[k]<4){S.creds-=c;S.perks[k]++;localStorage.neonheist=JSON.stringify(S)}$('ovc').innerHTML='<h2>BLACK MARKET</h2>'+shopH()}
+function go(){$('ov').classList.add('hide');newRun()}
+function draw(){x.fillStyle='#0a0a18';x.fillRect(0,0,460,460);
+for(const g of guards){if(g.stun)continue;let cx=g.x,cy=g.y;x.fillStyle=g.alert?'#f004':'#ff03';for(let i=0;i<4-S.perks.stealth*.5;i++){cx+=g.d[0];cy+=g.d[1];if(G[cy]?.[cx]!==0)break;x.fillRect(cx*T,cy*T,T,T)}}
+for(const c of cams){const d=[[1,0],[0,1],[-1,0],[0,-1]][c.r];let cx=c.x,cy=c.y;x.fillStyle='#f803';for(let i=0;i<6;i++){cx+=d[0];cy+=d[1];if(G[cy]?.[cx]!==0)break;x.fillRect(cx*T,cy*T,T,T)}}
+for(let y=0;y<N;y++)for(let i=0;i<N;i++)if(G[y][i]){x.fillStyle='#1a1a3a';x.fillRect(i*T,y*T,T,T);x.strokeStyle='#0ff3';x.strokeRect(i*T+1,y*T+1,T-2,T-2)}
+const dot=(o,c,s,e)=>{x.shadowBlur=12;x.shadowColor=c;x.fillStyle=c;x.font=`${T*.7}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(e,o.x*T+T/2,o.y*T+T/2);x.shadowBlur=0};
+dot(exit,'#0f0',0,loot.length?'🔒':'🚪');loot.forEach(l=>dot(l,'#0ff',0,'💾'));cams.forEach(c=>dot(c,'#f80',0,'📷'));guards.forEach(g=>dot(g,'#f44',0,g.stun?'💤':'👮'));dot(P,'#f0f',0,'🕶️');
+$('hud').innerHTML=run?`FLOOR ${run.floor} | ❤ ${run.hp} | ⚡${run.emp} | $${run.score}`:''}
+function msg(m){$('msg').textContent=m}function show(h){$('ovc').innerHTML=h;$('ov').classList.remove('hide')}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.d.split(',').map(Number);step(a,c)});$('wait').onclick=()=>run&&turn();$('emp').onclick=emp;
+let sx,sy;cv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;Math.abs(dx)>Math.abs(dy)?step(Math.sign(dx),0):step(0,Math.sign(dy))});
+addEventListener('keydown',e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m)step(...m);if(e.key==' ')emp()});
+show(`<h2>NEON HEIST</h2><p>Turn-based stealth roguelite. Every move you make, the city's security moves too. Steal every data chip on a floor, then hit the exit. Floors get deadlier forever — how deep can you go?</p><p><small>Swipe or D-pad to move. ⏸ waits a turn. EMP stuns guards within 4 tiles. Yellow = guard sight, orange = rotating cameras. Creds persist between runs.</small></p>`+shopH());
+</script></body></html>

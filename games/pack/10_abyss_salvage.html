@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Abyss Salvage</title>
+<style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(#022a3a,#000814);color:#d8f4ff;font-family:system-ui;display:flex;justify-content:center;min-height:100vh;user-select:none}#a{max-width:440px;width:100%;padding:10px}
+h1{text-align:center;margin:4px;font-size:20px;color:#6df;letter-spacing:3px}.top{display:flex;justify-content:space-between;font-size:13px;background:#03202e;padding:8px;border-radius:10px}#g{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin:8px 0}
+.t{aspect-ratio:1;border-radius:5px;background:#0a4560;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}.t.o{background:#021822}.t.m{background:#0a4560;color:#ff6}
+button{font:inherit;width:100%;padding:11px;margin:3px 0;border-radius:10px;border:1px solid #6df;background:#033448;color:#d8f4ff}#log{text-align:center;font-size:12px;min-height:16px}
+.ov{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.card{max-width:400px;width:100%;background:#03202e;border:1px solid #6df;border-radius:14px;padding:16px}.hide{display:none}.tb{display:flex;gap:6px}</style></head><body><div id="a"><h1>ABYSS SALVAGE</h1><div class="top" id="top"></div><div id="g"></div><div id="log"></div>
+<div class="tb"><button id="mk" onclick="mark=!mark;rend()"></button><button onclick="sonar()" id="so"></button></div></div><div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+<script>
+const $=i=>document.getElementById(i),W=9,H=12,EM=['','🦐','🐡','🦀','🐙','🦈','🐋','🦑'],XPN=[0,4,8,14,22,32,45,60];
+let S=JSON.parse(localStorage.abyss||'null')||{depth:1,best:1,pearls:0,up:{hull:0,sonar:0,lamp:0}},D,mark=false;
+function dive(){const d=S.depth;const cells=Array.from({length:W*H},()=>({lv:0,open:false,mk:0,item:null}));const maxLv=Math.min(7,2+Math.floor(d/2));
+for(let lv=1;lv<=maxLv;lv++){const cnt=Math.max(1,Math.round((maxLv-lv+1)*3+d*.5-lv*.3));for(let k=0;k<cnt;k++){let i;do{i=Math.random()*W*H|0}while(cells[i].lv);cells[i].lv=lv}}
+let i;do{i=Math.random()*W*H|0}while(cells[i].lv);cells[i].item='💎';for(let k=0;k<2+S.up.lamp;k++){do{i=Math.random()*W*H|0}while(cells[i].lv||cells[i].item);cells[i].item='🫧'}
+D={cells,hp:5+S.up.hull*2,max:5+S.up.hull*2,lv:1,xp:0,sonar:1+S.up.sonar,found:false,maxLv};
+let s;do{s=Math.random()*W*H|0}while(cells[s].lv||num(s));open(s);$('ov').classList.add('hide');rend()}
+function nb(i){const x=i%W,y=i/W|0,r=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<W&&b<H)r.push(b*W+a)}return r}
+function num(i){return nb(i).reduce((s,j)=>s+Math.max(0,D.cells[j].lv),0)}
+function open(i){const c=D.cells[i];if(c.open)return;c.open=true;if(c.item=='💎'){D.found=true;log('💎 Black pearl salvaged! Surface is unlocked.')}if(c.item=='🫧'){D.hp=Math.min(D.max,D.hp+2);log('🫧 Air pocket: +2 hull')}
+if(c.lv){if(c.lv>=D.lv+0&&c.lv>D.lv){}D.hp-=c.lv;D.xp+=XPN[c.lv]?Math.max(1,c.lv*c.lv):0;log(`${EM[c.lv]} Fought a level ${c.lv} creature: -${c.lv} hull`);c.lv=-c.lv;if(D.hp<=0)return lose();lvl()}
+else if(!num(i))nb(i).forEach(j=>{if(!D.cells[j].open&&!D.cells[j].lv)open(j)})}
+function lvl(){while(D.xp>=XPN[D.lv]&&D.lv<7){D.xp-=XPN[D.lv];D.lv++;D.max+=1;D.hp=D.max;log(`⬆ Diver level ${D.lv}! Hull restored.`)}}
+function tap(i){const c=D.cells[i];if(c.open){if(c.lv<0){c.lv=0;rend()}return}if(mark){c.mk=(c.mk+1)%(D.maxLv+1);return rend()}open(i);if(D.hp>0)rend();if(D.cells.every(c=>c.open||c.lv>0)&&D.found)return win()}
+function sonar(){if(D.sonar<=0)return;D.sonar--;const hid=D.cells.map((c,i)=>i).filter(i=>!D.cells[i].open&&D.cells[i].lv>0);hid.sort((a,b)=>D.cells[b].lv-D.cells[a].lv);hid.slice(0,2).forEach(i=>D.cells[i].mk=D.cells[i].lv);log('📡 Sonar pinged the two biggest threats.');rend()}
+function rend(){$('top').innerHTML=`<span>Depth ${S.depth*100}m</span><span>🛠 ${D.hp}/${D.max}</span><span>Lv ${D.lv} (${D.xp}/${XPN[D.lv]||'—'})</span><span>${D.found?'💎':'◻'}</span>`;
+$('g').innerHTML=D.cells.map((c,i)=>{if(!c.open)return `<div class="t m" onclick="tap(${i})">${c.mk?'<small>'+c.mk+'</small>':''}</div>`;if(c.lv<0)return `<div class="t o" onclick="tap(${i})">${EM[-c.lv]}</div>`;const n=num(i);return `<div class="t o" onclick="tap(${i})" style="color:hsl(${190-n*12},90%,65%)">${c.item&&c.item!='x'?'':''}${n||''}</div>`}).join('');
+$('mk').textContent=mark?'✏ Marking ON':'✏ Mark mode';$('so').textContent=`📡 Sonar (${D.sonar})`;
+if(D.found&&!$('sf'))$('a').insertAdjacentHTML('beforeend','<button id="sf" onclick="win()">⬆ Surface with the pearl</button>');if(!D.found&&$('sf'))$('sf').remove()}
+function log(m){$('log').textContent=m}
+function win(){const p=5+S.depth*2+D.cells.filter(c=>c.lv<0).length;S.pearls+=p;S.depth++;S.best=Math.max(S.best,S.depth);save();show(`<h2>⬆ Surfaced</h2><p>+${p} pearls. Deeper waters await.</p>`+menuH())}
+function lose(){S.depth=Math.max(1,S.depth-2);save();show(`<h2>💥 Hull Breach</h2><p>The rescue line drags you up. You slip back to ${S.depth*100}m.</p>`+menuH())}
+const UP={hull:['🛠 Reinforced hull (+2)',15],sonar:['📡 Extra sonar',20],lamp:['🫧 Air caches',12]};const cost=k=>Math.round(UP[k][1]*Math.pow(1.7,S.up[k]));
+function buy(k){if(S.pearls>=cost(k)&&S.up[k]<6){S.pearls-=cost(k);S.up[k]++;save()}show('<h2>Dive Shop</h2>'+menuH())}
+function menuH(){return `<p>Pearls ${S.pearls} • Deepest ${S.best*100}m</p>`+Object.keys(UP).map(k=>`<button onclick="buy('${k}')">${UP[k][0]} Lv${S.up[k]}/6 — ${cost(k)}</button>`).join('')+`<button style="background:#6df;color:#012" onclick="dive()">Dive to ${S.depth*100}m</button>`}
+function save(){localStorage.abyss=JSON.stringify(S)}function show(h){$('ovc').innerHTML=h;$('ov').classList.remove('hide')}
+show(`<h2>🌊 Abyss Salvage</h2><p>A logic-dungeon dive. Each number shows the <b>total level</b> of creatures around that tile. Fighting a creature costs hull equal to its level but earns XP — level up to fully repair and take on bigger beasts. Find the 💎 black pearl, then surface or clear the whole wreck for bonus pearls.</p><p><small>Tap a defeated creature to clear its icon and reveal its number. Mark mode lets you note suspected levels.</small></p>`+menuH());
+</script></body></html>

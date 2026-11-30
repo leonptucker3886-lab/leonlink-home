@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Drift Signal</title>
+<style>body{margin:0;background:#000;overflow:hidden;font-family:system-ui;color:#fff;touch-action:none;user-select:none}canvas{display:block;width:100vw;height:100vh}
+.ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;padding:20px}.card{max-width:380px;background:#081420;border:1px solid #4cf;border-radius:16px;padding:18px}.hide{display:none}
+button{font:inherit;width:100%;margin:4px 0;padding:12px;border-radius:10px;border:1px solid #4cf;background:#0c2236;color:#cff}</style></head><body><canvas id="c"></canvas><div class="ov" id="ov"><div class="card" id="ovc"></div></div>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),$=i=>document.getElementById(i);let W,H;function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}rs();onresize=rs;
+let S=JSON.parse(localStorage.drift||'null')||{best:0,shards:0,up:{magnet:0,shield:0,slow:0},mis:0};
+const MIS=[['Score 500',r=>r.score>=500],['Collect 30 shards in a run',r=>r.got>=30],['Hop 40 times',r=>r.hops>=40],['Score 1500',r=>r.score>=1500],['Survive 90s',r=>r.time>=90*60],['Score 3000',r=>r.score>=3000],['Collect 80 shards',r=>r.got>=80],['Score 6000',r=>r.score>=6000]];
+let r=null;const U=()=>Math.min(W,H)/400;
+function newRun(){const u=U();r={nodes:[],p:{n:0,a:0,dir:1,free:false,x:0,y:0,vx:0,vy:0},cam:0,score:0,got:0,hops:0,time:0,shards:[],deb:[],shield:S.up.shield,dead:false};
+let y=H*.75;for(let i=0;i<8;i++){addNode(y);y-=170*u}$('ov').classList.add('hide')}
+function addNode(y){const u=U();r.nodes.push({x:W*.2+Math.random()*W*.6,y,rad:(34+Math.random()*30)*u,spd:.03+Math.random()*.02+r.score/40000});for(let i=0;i<3;i++)r.shards.push({x:W*.1+Math.random()*W*.8,y:y-Math.random()*150*u});if(r.score>200&&Math.random()<.6)r.deb.push({x:Math.random()*W,y:y-80*u,vx:(Math.random()-.5)*3*u,s:(8+Math.random()*10)*u})}
+function tap(){if(!r||r.dead)return;const p=r.p;if(!p.free){const n=r.nodes[p.n];const sp=n.spd*n.rad*p.dir;p.free=true;p.vx=-Math.sin(p.a)*sp;p.vy=Math.cos(p.a)*sp;r.hops++}}
+cv.addEventListener('pointerdown',tap);addEventListener('keydown',e=>e.key==' '&&tap());
+function step(){const u=U(),p=r.p,sl=1-S.up.slow*.06;r.time++;
+if(!p.free){const n=r.nodes[p.n];p.a+=n.spd*p.dir*sl;p.x=n.x+Math.cos(p.a)*n.rad;p.y=n.y+Math.sin(p.a)*n.rad}
+else{p.x+=p.vx*1.4*sl;p.y+=p.vy*1.4*sl;for(let i=0;i<r.nodes.length;i++){if(i==p.n)continue;const n=r.nodes[i],d=Math.hypot(p.x-n.x,p.y-n.y);if(d<n.rad*1.05){p.free=false;p.dir=Math.random()<.5?1:-1;p.a=Math.atan2(p.y-n.y,p.x-n.x);if(i!=p.n){r.score+=Math.max(0,Math.round((r.nodes[p.n].y-n.y)/u/2));}p.n=i;break}}
+if(p.x<0||p.x>W)p.vx*=-1;if(p.y>r.cam+H+20*u)return die()}
+const target=r.nodes[p.n].y-H*.65;r.cam+=(target-r.cam)*.05;
+while(r.nodes[r.nodes.length-1].y>r.cam-200*u)addNode(r.nodes[r.nodes.length-1].y-(150+Math.random()*60)*u);
+const mg=(18+S.up.magnet*14)*u;r.shards=r.shards.filter(s=>{const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<mg){r.got++;r.score+=10;return false}return s.y<r.cam+H+50*u});
+for(const d of r.deb){d.x+=d.vx;if(d.x<0||d.x>W)d.vx*=-1;if(Math.hypot(d.x-p.x,d.y-p.y)<d.s+6*u){if(r.shield>0){r.shield--;d.y=-1e9}else return die()}}
+r.deb=r.deb.filter(d=>d.y<r.cam+H+50*u);const cur=r.nodes[p.n];r.nodes=r.nodes.filter(n=>n===cur||n.y<r.cam+H+200*u);p.n=r.nodes.indexOf(cur)}
+function die(){r.dead=true;const gain=r.got;S.shards+=gain;S.best=Math.max(S.best,r.score);let done='';while(S.mis<MIS.length&&MIS[S.mis][1](r)){done+=`<p>✅ Mission: ${MIS[S.mis][0]} (+50◆)</p>`;S.shards+=50;S.mis++}
+localStorage.drift=JSON.stringify(S);menu(`<h2>Signal Lost</h2><p>Score ${r.score} • Best ${S.best} • +${gain}◆</p>${done}`)}
+function draw(){const u=U();x.fillStyle='#02040a';x.fillRect(0,0,W,H);x.save();x.translate(0,-r.cam);
+for(let i=0;i<60;i++){const sy=((i*977)%H)+Math.floor(r.cam/H)*H;x.fillStyle='#fff3';x.fillRect((i*631)%W,sy,2,2);x.fillRect((i*631)%W,sy+H,2,2)}
+const hue=(r.score/20)%360;for(const n of r.nodes){x.strokeStyle=`hsla(${hue},90%,60%,.6)`;x.lineWidth=2*u;x.beginPath();x.arc(n.x,n.y,n.rad,0,7);x.stroke();x.fillStyle=`hsla(${hue},90%,60%,.9)`;x.beginPath();x.arc(n.x,n.y,6*u,0,7);x.fill()}
+x.fillStyle='#ff5';for(const s of r.shards){x.beginPath();x.moveTo(s.x,s.y-6*u);x.lineTo(s.x+5*u,s.y);x.lineTo(s.x,s.y+6*u);x.lineTo(s.x-5*u,s.y);x.fill()}
+x.fillStyle='#f45';for(const d of r.deb){x.beginPath();x.arc(d.x,d.y,d.s,0,7);x.fill()}
+const p=r.p;x.shadowBlur=20*u;x.shadowColor='#4cf';x.fillStyle='#cff';x.beginPath();x.arc(p.x,p.y,7*u,0,7);x.fill();if(r.shield){x.strokeStyle='#4cf';x.beginPath();x.arc(p.x,p.y,12*u,0,7);x.stroke()}x.shadowBlur=0;x.restore();
+x.fillStyle='#fff';x.font=`${20*u}px system-ui`;x.fillText(r.score,16*u,30*u);x.font=`${12*u}px system-ui`;x.fillText(`◆${r.got}  next: ${MIS[S.mis]?.[0]||'all missions done'}`,16*u,50*u)}
+function loop(){if(r&&!r.dead){step();if(!r.dead)draw()}requestAnimationFrame(loop)}loop();
+const UP={magnet:['Shard magnet',40],shield:['Debris shield',80],slow:['Time dilation',60]};
+function buy(k){const c=UP[k][1]*(S.up[k]+1);if(S.shards>=c&&S.up[k]<5){S.shards-=c;S.up[k]++;localStorage.drift=JSON.stringify(S)}menu()}
+function menu(h=`<h2>📡 Drift Signal</h2><p>A lost probe hops orbit to orbit, climbing toward home. Tap to break orbit and fling yourself to the next ring. Collect ◆, dodge debris, chase the climb.</p>`){$('ovc').innerHTML=h+`<p>◆ ${S.shards} • Missions ${S.mis}/${MIS.length}</p>`+Object.keys(UP).map(k=>`<button onclick="buy('${k}')">${UP[k][0]} Lv${S.up[k]}/5 — ${UP[k][1]*(S.up[k]+1)}◆</button>`).join('')+'<button style="background:#4cf;color:#012" onclick="newRun()">Launch</button>';$('ov').classList.remove('hide')}menu();
+</script></body></html>

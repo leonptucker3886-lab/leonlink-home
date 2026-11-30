@@ -1,5 +1,5 @@
 (function(){
-var D=[["Home","/"],["Games","/games.html"],["Arcadeline","https://arcadeline.leonlink.net/"],["Glowline","https://glowline.leonlink.net/"],["Blog","/blog.html"],["Top 5","/lineup/"],["Watchline","/watchline/"],["Software","/software.html"],["How-To","/how-to/"],["Kids Corner","/kids/"],["SNES","/games/snes/"],["Casino","https://afterglow.leonlink.net/"],["Botline","/botline/"],["Series","/series.html"],["Ebooks","/ebooks.html"],["Tarots+","/games/tarots-plus.html"]];
+var D=[["Home","/"],["Games","/games.html"],["Arcadeline","https://www.leonlink.net/arcadeline/"],["Glowline","https://www.leonlink.net/lobby/"],["Blog","/blog.html"],["Top 5","/lineup/"],["Watchline","/watchline/"],["Software","/software.html"],["How-To","/how-to/"],["Kids Corner","/kids/"],["SNES","/games/snes/"],["Casino","https://www.leonlink.net/casino/"],["Botline","/botline/"],["Series","/series.html"],["Ebooks","/ebooks.html"],["Tarots+","/games/tarots-plus.html"]];
 var G=D.slice(1,8);
 var p=location.pathname;
 function on(h){return h=="/"?(p=="/"||p=="/index.html"):p.indexOf(h.replace(/\/$/,""))==0;}
