@@ -592,7 +592,7 @@ var WEAPONS = {
   bat:     { name: "BAT",      dmg: [3, 4], range: 1,  acc: 25, mag: 99 }
 };
 
-var SQUADDEFS = [
+var ORIG_DEFS = [
   { id: "leon",     name: "LEON",     role: "Stonewall", weapon: "shotgun", hp: 11, aim: 74, move: 5,   armor: 0, ability: "frag" },
   { id: "april",    name: "APRIL",    role: "Field Medic",  weapon: "carbine", hp: 10, aim: 70, move: 5,   armor: 0, ability: "patch" },
   { id: "courtney", name: "COURTNEY", role: "Marksman",     weapon: "dmr",     hp: 9,  aim: 78, move: 4.5, armor: 0, ability: "deadeye" },
@@ -600,6 +600,7 @@ var SQUADDEFS = [
   { id: "ali",      name: "ALI",      role: "Engineer",     weapon: "smg",     hp: 10, aim: 72, move: 5,   armor: 0, ability: "breach" },
   { id: "clyde",    name: "CLYDE",    role: "Shit Kicker",     weapon: "shotgun", hp: 16, aim: 64, move: 4,   armor: 2, ability: "bulwark" }
 ];
+var SQUADDEFS = ORIG_DEFS.slice();
 
 var FOES = {
   grunt:    { name: "PONDEROSA RAIDER",   short: "RAIDER",   hp: 6,  aim: 62, move: 4.5, weapon: "pipe", armor: 0 },
@@ -1013,14 +1014,14 @@ if (MI < 0 || MI > 9) MI = 0;
 
 /* ---------- LEON'S GARAGE: HQ, Beer Bucks, upgrades, ranks ---------- */
 var HQ_KEY = CH_TEST ? "snf_hq_test" : "snf_hq_v1";
-var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0, inj: {} };
-try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; HQ.inj = _h.inj || {}; } } catch (e) {}
+var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0, inj: {}, recruits: [], dead: [], bench: {}, board: null, rseq: 0 };
+try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; HQ.inj = _h.inj || {}; HQ.recruits = _h.recruits || []; HQ.dead = _h.dead || []; HQ.bench = _h.bench || {}; HQ.board = _h.board || null; HQ.rseq = _h.rseq || 0; } } catch (e) {}
 var TEST_BUDGET = [0, 60, 200, 380, 600, 850, 1100, 1400, 1700, 2050];
 var TEST_KILLS = [0, 0, 1, 3, 5, 6, 8, 10, 12, 14];
 if (CH_TEST) {
   var _bm = /[?&]bucks=(\d+)/.exec(location.search);
   HQ.bucks = _bm ? parseInt(_bm[1], 10) : TEST_BUDGET[CH_TEST - 1];
-  HQ.owned = {}; HQ.kills = {}; HQ.inj = {}; HQ.ops = CH_TEST - 1;
+  HQ.owned = {}; HQ.kills = {}; HQ.inj = {}; HQ.recruits = []; HQ.dead = []; HQ.bench = {}; HQ.board = null; HQ.ops = CH_TEST - 1;
   ["leon", "april", "courtney", "marcus", "ali", "clyde"].forEach(function (id) { HQ.kills[id] = TEST_KILLS[CH_TEST - 1]; });
 }
 function hqSave() { try { localStorage.setItem(HQ_KEY, JSON.stringify(HQ)); } catch (e) {} }
@@ -1052,6 +1053,70 @@ var RANKS = [
   { name: "Lot Legend",  k: 9,  aim: 10, hp: 3 },
   { name: "Trailer King",k: 14, aim: 14, hp: 5 }
 ];
+
+/* ---------- roster: permadeath, recruits, bench, memorial ---------- */
+var DEATH_CHANCE = 0.25, ROSTER_MAX = 10, SQUAD_MAX = 6;
+var RCLASS = {
+  Shotgunner: { weapon: "shotgun", hp: 10, aim: 66, move: 5,   armor: 1, ability: "bulwark", col: "#c0602a" },
+  Marksman:   { weapon: "dmr",     hp: 8,  aim: 72, move: 4.5, armor: 0, ability: "deadeye", col: "#3a7bc0" },
+  Bruiser:    { weapon: "rifle",   hp: 12, aim: 62, move: 4,   armor: 1, ability: "rally",   col: "#8a3ac0" },
+  Medic:      { weapon: "carbine", hp: 9,  aim: 66, move: 5,   armor: 0, ability: "patch",   col: "#2a9a5a" }
+};
+var RFIRST = ["Skeeter","Wayne","Tammy","Bobby Ray","Darlene","Cletus","Earlene","Junior","Lurleen","Dwayne","Rhonda","Buck","Crystal","Hoss","Lyle","Shawna","Travis","Wanda","Jimbo","Tonya"];
+var RNICK = ["Two-Beers","Big","Lil'","Possum","Tailgate","Catfish","Dip Can","Mullet","Boom Box","Bait Shop","No-Teeth","Deer Camp","Hubcap","Gas Can","Tater"];
+function isDead(id) { return HQ.dead.some(function (d) { return d.id === id; }); }
+function rosterDefs() { return ORIG_DEFS.concat(HQ.recruits).filter(function (d) { return !isDead(d.id); }); }
+function rebuildSquad() {
+  var all = rosterDefs();
+  var pick = all.filter(function (d) { return !HQ.bench[d.id]; }).slice(0, SQUAD_MAX);
+  all.forEach(function (d) { if (pick.length < SQUAD_MAX && pick.indexOf(d) < 0) pick.push(d); });
+  SQUADDEFS.length = 0; pick.forEach(function (d) { SQUADDEFS.push(d); });
+}
+function portraitSrc(d) {
+  if (!d.rclass) return "../img/sun-n-fun/" + d.id + ".jpg";
+  var c = (RCLASS[d.rclass] || {}).col || "#777", ini = (d.nick || d.name).replace(/[^A-Za-z]/g, "").slice(0, 2).toUpperCase();
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="' + c + '"/><circle cx="60" cy="46" r="24" fill="#1b1b1b"/><path d="M14 120c4-30 24-44 46-44s42 14 46 44z" fill="#1b1b1b"/><path d="M34 34h52l-4-12H38z" fill="#d8c08a"/><text x="60" y="112" font-family="Arial" font-weight="700" font-size="20" fill="#fff" text-anchor="middle">' + ini + '</text></svg>';
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+function portraitById(id) { var d = null; ORIG_DEFS.concat(HQ.recruits).forEach(function (x) { if (x.id === id) d = x; }); return d ? portraitSrc(d) : "../img/sun-n-fun/" + id + ".jpg"; }
+function makeRecruit() {
+  var ks = Object.keys(RCLASS), k = ks[Math.floor(Math.random() * ks.length)], c = RCLASS[k];
+  var first = RFIRST[Math.floor(Math.random() * RFIRST.length)], nick = RNICK[Math.floor(Math.random() * RNICK.length)];
+  HQ.rseq = (HQ.rseq || 0) + 1;
+  return { id: "r" + HQ.rseq + "_" + Math.floor(Math.random() * 1e4), name: (nick + " " + first).toUpperCase(), nick: nick, role: k, rclass: k, weapon: c.weapon, hp: c.hp, aim: c.aim + Math.floor(Math.random() * 7) - 3, move: c.move, armor: c.armor, ability: c.ability, cost: 80 + 10 * Math.floor(Math.random() * 8) };
+}
+function ensureBoard() { if (!HQ.board || HQ.board.ops !== HQ.ops) { HQ.board = { ops: HQ.ops, list: [makeRecruit(), makeRecruit(), makeRecruit()] }; hqSave(); } }
+function squadCount() { return rosterDefs().filter(function (d) { return !HQ.bench[d.id]; }).length; }
+function hireRecruit(i) {
+  var r = HQ.board && HQ.board.list[i];
+  if (!r || HQ.bucks < r.cost || rosterDefs().length >= ROSTER_MAX) return;
+  HQ.bucks -= r.cost; delete r.cost; HQ.recruits.push(r); HQ.board.list.splice(i, 1);
+  if (squadCount() > SQUAD_MAX) HQ.bench[r.id] = 1;
+  hqSave(); if (typeof sfx === "function") { try { sfx("reload"); } catch (e) {} } renderHQ();
+}
+function toggleBench(id) {
+  if (HQ.bench[id]) { if (squadCount() >= SQUAD_MAX) return; delete HQ.bench[id]; }
+  else HQ.bench[id] = 1;
+  hqSave(); renderHQ();
+}
+function resolveFallen(won) {
+  if (S._fallen) return S._fallen;
+  var out = { dead: [], hurt: [] };
+  S.units.forEach(function (u) {
+    if (u.side !== "squad" || u.alive) return;
+    if (won && Math.random() < DEATH_CHANCE) {
+      out.dead.push(u.name);
+      HQ.dead.push({ id: u.id, name: u.name, role: u.role, orig: !/^r\d/.test(u.id), mission: (MISSION && MISSION.name) || "", rank: u.rank || "" });
+      delete HQ.inj[u.id]; delete HQ.bench[u.id];
+    } else out.hurt.push(u.name);
+  });
+  /* never leave the crew too small to field: Leon's cousins show up for free */
+  while (rosterDefs().length < 4) { var r = makeRecruit(); delete r.cost; HQ.recruits.push(r); }
+  hqSave();
+  S._fallen = out;
+  return out;
+}
+function origLost() { return HQ.dead.filter(function (d) { return d.orig; }).length; }
 function hasUp(id) { return !!HQ.owned[id]; }
 function rankOf(id) { var k = HQ.kills[id] || 0, r = RANKS[0]; RANKS.forEach(function (x) { if (k >= x.k) r = x; }); return r; }
 function wpnOf(u) {
@@ -1093,10 +1158,11 @@ function missionPay(won, rank) {
 }
 function bankMission(won, rank) {
   var pay = missionPay(won, rank);
+  resolveFallen(won);
   HQ.bucks += pay;
   if (won) HQ.ops++;
   HQ.inj = HQ.inj || {};
-  S.units.forEach(function (u) { if (u.side !== "squad") return; if (!won) return; if (u.wounded) delete HQ.inj[u.id]; if (!u.alive) HQ.inj[u.id] = 1; });
+  S.units.forEach(function (u) { if (u.side !== "squad") return; if (!won) return; if (u.wounded) delete HQ.inj[u.id]; if (!u.alive && !isDead(u.id)) HQ.inj[u.id] = 1; });
   S.units.forEach(function (u) { if (u.side === "squad" && u.kills) HQ.kills[u.id] = (HQ.kills[u.id] || 0) + u.kills; });
   hqSave();
   return pay;
@@ -1123,11 +1189,27 @@ function renderHQ() {
     });
   });
   el("hq-shop").innerHTML = h;
-  el("hq-crew").innerHTML = SQUADDEFS.map(function (d) {
+  ensureBoard();
+  var full = rosterDefs().length >= ROSTER_MAX, sc = squadCount();
+  el("hq-crew").innerHTML = '<div style="grid-column:1/-1;font-size:12px;opacity:.8;margin-bottom:2px">Roster ' + rosterDefs().length + '/' + ROSTER_MAX + ' &middot; Squad ' + Math.min(sc, SQUAD_MAX) + '/' + SQUAD_MAX + ' &middot; tap a name to bench or deploy</div>' + rosterDefs().map(function (d) {
     var r = rankOf(d.id), k = HQ.kills[d.id] || 0, nx = RANKS.filter(function (x) { return x.k > k; })[0];
-    if (HQ.inj && HQ.inj[d.id]) return '<div class="hq-mate" style="border-color:#c0392b"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt="" style="filter:grayscale(.7)"><b>' + d.name + '</b><span style="color:#ff6b5b">WOUNDED</span><i>Half HP, -10 AIM next mission</i><button class="btn hq-buy"' + (HQ.bucks >= 40 ? '' : ' disabled') + ' onclick="patchUp(\'' + d.id + '\')" style="margin-top:4px;font-size:10px">Patch up $40</button></div>';
-    return '<div class="hq-mate"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt=""><b>' + d.name + '</b><span>' + r.name + '</span><i>' + k + ' kills' + (nx ? ' &middot; ' + (nx.k - k) + ' to ' + nx.name : ' &middot; maxed') + '</i></div>';
+    var benched = !!HQ.bench[d.id], wnd = HQ.inj && HQ.inj[d.id];
+    var tag = benched ? '<span style="color:#aaa">BENCHED</span>' : (wnd ? '<span style="color:#ff6b5b">WOUNDED</span>' : '<span>' + r.name + '</span>');
+    var info = wnd ? 'Half HP, -10 AIM next mission' : (d.rclass ? d.rclass + ' &middot; ' : '') + k + ' kills' + (nx ? ' &middot; ' + (nx.k - k) + ' to ' + nx.name : ' &middot; maxed');
+    var btn = wnd ? '<button class="btn hq-buy"' + (HQ.bucks >= 40 ? '' : ' disabled') + ' onclick="event.stopPropagation();patchUp(\'' + d.id + '\')" style="margin-top:4px;font-size:10px">Patch up $40</button>' : '';
+    return '<div class="hq-mate" onclick="toggleBench(\'' + d.id + '\')" style="cursor:pointer;' + (wnd ? 'border-color:#c0392b;' : '') + (benched ? 'opacity:.5;' : '') + '"><img src="' + portraitSrc(d) + '" alt=""' + (wnd ? ' style="filter:grayscale(.7)"' : '') + '><b>' + d.name + '</b>' + tag + '<i>' + info + '</i>' + btn + '</div>';
   }).join("");
+  var rb = '<div class="hq-cat">&#x1F4CB; Recruit Board' + (full ? ' (roster full)' : '') + '</div>';
+  if (!HQ.board.list.length) rb += '<div class="hq-item"><div><span>Nobody else is looking for work this week.</span></div></div>';
+  HQ.board.list.forEach(function (r, i) {
+    rb += '<div class="hq-item"><div style="display:flex;gap:8px;align-items:center"><img src="' + portraitSrc(r) + '" alt="" style="width:40px;height:40px;border-radius:4px"><div><b>' + r.name + '</b><span>' + r.rclass + ' &middot; ' + WEAPONS[r.weapon].name + ' &middot; ' + r.hp + ' HP, ' + r.aim + ' AIM</span></div></div><button class="btn hq-buy"' + (HQ.bucks >= r.cost && !full ? '' : ' disabled') + ' onclick="hireRecruit(' + i + ')">Hire $' + r.cost + '</button></div>';
+  });
+  if (HQ.dead.length) {
+    rb += '<div class="hq-cat">&#x1FAA6; Memorial Wall</div>';
+    HQ.dead.forEach(function (d) { rb += '<div class="hq-item" style="opacity:.8"><div><b>' + d.name + '</b><span>' + (d.rank ? d.rank + ' &middot; ' : '') + 'Fell at ' + d.mission + '</span></div><em>RIP</em></div>'; });
+  }
+  el("hq-shop").innerHTML = rb + el("hq-shop").innerHTML;
+
   var nm = MISSIONS[HQ_NEXT] || MISSIONS[2];
   if (CH_TEST && el("hq-test")) el("hq-test").textContent = "TEST MODE \u00b7 Chapter " + (HQ_NEXT + 1) + " \u00b7 test budget, separate from your real save";
   el("hq-go").textContent = "Roll out: " + nm.name + " \u25B6";
@@ -1188,6 +1270,7 @@ function freshState() {
     log: [], units: [], map: [], elev: [], cover: {},
     stats: { shots: 0, hits: 0, kills: 0, dmg: 0, down: 0 }
   };
+  rebuildSquad();
   var LAY = pickLayout(MISSION);
   st.struct = LAY.struct; st.layoutName = LAY.name;
   st.map = LAY.map.map(function (r) { return r.split(""); });
@@ -1196,8 +1279,8 @@ function freshState() {
   SQUADDEFS.forEach(function (d, i) {
     var p = LAY.squad[i], w = WEAPONS[d.weapon];
     st.units.push({
-      id: d.id, side: "squad", name: d.name, role: d.role, classId: d.id,
-      weapon: d.weapon, portrait: "../img/sun-n-fun/" + d.id + ".jpg",
+      id: d.id, side: "squad", name: d.name, role: d.role, classId: d.rclass ? ({ Shotgunner: "clyde", Marksman: "courtney", Bruiser: "marcus", Medic: "april" }[d.rclass] || "leon") : d.id,
+      weapon: d.weapon, portrait: portraitSrc(d),
       hp: d.hp, maxHp: d.hp, aim: d.aim, move: d.move, armor: d.armor || 0,
       x: p.x, y: p.y, dx: p.x, dy: p.y, z: 0, ap: 2, mag: w.mag,
       alive: true, ow: false, hunker: false, stagger: 0,
@@ -1411,7 +1494,7 @@ function buildDock() {
   var h = "";
   SQUADDEFS.forEach(function (d, i) {
     h += '<button class="sq" id="sq-' + d.id + '" onclick="selectUnit(\'' + d.id + '\')" aria-label="Select ' + d.name + '">' +
-      '<img src="../img/sun-n-fun/' + d.id + '.jpg" alt="' + d.name + '">' +
+      '<img src="' + portraitSrc(d) + '" alt="' + d.name + '">' +
       '<span class="veil"></span>' +
       '<span class="nm">' + d.name + '</span>' +
       '<span class="num">0' + (i + 1) + '</span>' +
@@ -2311,9 +2394,10 @@ function showEnd(won) {
     body = won ? "The Ponderosa crew is off the water. <b>" + (S.stats.down === 0 ? "Nobody went down." : S.stats.down + " of yours went down getting it.") + "</b> They'll be back for it."
       : "Six went in; none came out. The pond stays theirs. <b>Redeploy and take the high ground first.</b>";
   }
+  var FALLEN = resolveFallen(won);
   var ENDING = null;
   if (FIN) {
-    if (won && S.stats.down <= 1) ENDING = "king";
+    if (won && origLost() <= 1) ENDING = "king";
     else if (won) ENDING = "ashes";
     else ENDING = "koa";
     var E = {
@@ -2324,6 +2408,9 @@ function showEnd(won) {
     el("end-kicker").textContent = E[0]; title = E[1]; body = E[2];
   }
   el("end-title").textContent = title;
+  if (FALLEN.dead.length) body += '<div style="margin-top:10px;color:#ff6b5b"><b>KILLED IN ACTION:</b> ' + FALLEN.dead.join(", ") + '. Their names go on the Memorial Wall.</div>';
+  if (FALLEN.hurt.length) body += '<div style="margin-top:6px;color:#f2d38a">Knocked out but pulled through: ' + FALLEN.hurt.join(", ") + '.</div>';
+  if (FIN) body += '<div style="margin-top:6px;opacity:.85">Original crew lost this campaign: <b>' + origLost() + ' of 6</b>.</div>';
   el("end-body").innerHTML = body;
   el("end-stats").innerHTML =
     '<div><b>' + S.turn + '</b><span>' + (S.turn === 1 ? "Turn" : "Turns") + '</span></div>' +
@@ -2368,7 +2455,7 @@ function deploy() {
   S.phase = "player";
   S.turn = 1;
   squadAlive().forEach(function (u) { u.ap = 2; });
-  S.selected = "leon";
+  S.selected = SQUADDEFS[0].id;
   S.target = null;
   S.mode = null;
   missionIntro();
@@ -2380,9 +2467,10 @@ function restart() {
   if (nx && /^\d+$/.test(nx)) { MI = parseInt(nx, 10); MISSION = MISSIONS[MI]; el("btn-again").dataset.next = ""; try { sessionStorage.setItem("snf_mission", String(MI)); } catch (e) {} }
   el("endcard").classList.add("hidden");
   S = freshState();
+  buildDock();
   placeUnits();
   S.phase = "player";
-  S.selected = "leon";
+  S.selected = SQUADDEFS[0].id;
   if (THREE_OK) buildScene();
   syncZoom();
   missionIntro();
@@ -2392,7 +2480,7 @@ function boot() {
   S = freshState();
   placeUnits();
   S.phase = "player";
-  S.selected = "leon";
+  S.selected = SQUADDEFS[0].id;
   buildDock();
   renderHUD();
   if (THREE_OK) {
@@ -4520,7 +4608,7 @@ function portraitTexture(id) {
     drawPortraitCard(ctx, img, c, id);
     tex.needsUpdate = true;
   };
-  img.src = "../img/sun-n-fun/" + id + ".jpg";
+  img.src = portraitById(id);
   return tex;
 }
 
@@ -4529,6 +4617,7 @@ function drawPortraitCard(ctx, img, canvas, id) {
   var pad = 16, iw = w - pad * 2, ih = h - pad * 2;
   var def = null;
   SQUADDEFS.forEach(function (d) { if (d.id === id) def = d; });
+  if (!def) HQ.recruits.forEach(function (d) { if (d.id === id) def = d; });
   var name = def ? def.name : (id || "").toUpperCase();
   var role = def ? def.role.toUpperCase() : "OPERATOR";
 
@@ -4949,7 +5038,7 @@ var OPLOOKS = {
 
 function makeOperator(u) {
   if (SPRITE_TEX[u.id]) return makeSpriteBody(u, u.id, 0x8fd6ff, Math.PI / 2 - 0.42);
-  var F = OPLOOKS[u.id] || OPLOOKS.leon;
+  var F = OPLOOKS[u.id] || OPLOOKS[u.classId] || OPLOOKS.leon;
   var g = new THREE.Group();
   g.scale.setScalar(1.12);
   var cloth = mat(F.shirt, 0.92);
