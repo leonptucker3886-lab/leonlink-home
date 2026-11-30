@@ -609,11 +609,11 @@ var FOES = {
   daryl:    { name: "BIG DARYL",          short: "BIG DARYL", hp: 22, aim: 70, move: 4,  weapon: "daryl", armor: 2 },
   dog:      { name: "JUNKYARD PIT BULL", short: "PIT BULL", hp: 4, aim: 60, move: 8, weapon: "bite", armor: 0 },
   granny:   { name: "BINGO GRANNY", short: "GRANNY", hp: 4, aim: 76, move: 3.5, weapon: "bb", armor: 0 },
-  quad:     { name: "FOUR-WHEELER HICK", short: "QUAD HICK", hp: 7, aim: 64, move: 8, weapon: "quadgun", armor: 1 },
+  quad:     { name: "FOUR-WHEELER HICK", short: "QUAD HICK", hp: 8, aim: 68, move: 8, weapon: "quadgun", armor: 1 },
   popper:   { name: "FIREWORKS NUT", short: "POPPER", hp: 6, aim: 60, move: 4.5, weapon: "roman", armor: 0 },
-  catfish:  { name: "CATFISH CARL", short: "CATFISH CARL", hp: 26, aim: 74, move: 4, weapon: "crossbow", armor: 1 },
-  boone:    { name: "DEPUTY BOONE", short: "DEPUTY BOONE", hp: 30, aim: 72, move: 4.5, weapon: "pump", armor: 3 },
-  duke:     { name: "DUKE PONDEROSA", short: "THE DUKE", hp: 40, aim: 76, move: 4, weapon: "gold", armor: 3 }
+  catfish:  { name: "CATFISH CARL", short: "CATFISH CARL", hp: 32, aim: 74, move: 4, weapon: "crossbow", armor: 1 },
+  boone:    { name: "DEPUTY BOONE", short: "DEPUTY BOONE", hp: 30, aim: 72, move: 4.5, weapon: "pump", armor: 4 },
+  duke:     { name: "DUKE PONDEROSA", short: "THE DUKE", hp: 50, aim: 76, move: 4, weapon: "gold", armor: 3 }
 };
 
 var ABILITIES = {
@@ -759,7 +759,6 @@ var MISSION_BUNNY = {
     { kind: "marksman", x: 17, y: 6 },
     { kind: "tweaker",  x: 12, y: 3 },
     { kind: "tweaker",  x: 13, y: 11 },
-    { kind: "tweaker",  x: 15, y: 13 },
     { kind: "grunt",    x: 11, y: 6 },
     { kind: "grunt",    x: 20, y: 10 },
     { kind: "bruiser",  x: 21, y: 3 },
@@ -770,7 +769,7 @@ MISSIONS[2] = MISSION_BUNNY;
 function snfElev(){var r=[];for(var i=0;i<17;i++)r.push("000000000000000000000000");return r;}
 var SQ_L = [{ x: 2, y: 6 }, { x: 1, y: 8 }, { x: 3, y: 8 }, { x: 1, y: 10 }, { x: 3, y: 10 }, { x: 2, y: 12 }];
 MISSIONS[3] = {
-  id: "chop-shop", num: "04", name: "Chop Shop", night: true, pay: 160,
+  id: "chop-shop", num: "04", name: "Chop Shop", night: true, pay: 110,
   place: "The river &middot; Ponderosa's chop shop",
   banner: "Operation Chop Shop", sub: "Pit bulls \u00b7 chop shop crew \u00b7 the river at your back",
   log1: "Turn 1 \u2014 the chop shop by the river. Daryl said the rabbit's here.", log2: "Pit bulls run fast and bite hard. Kill them before they close in.",
@@ -800,13 +799,13 @@ MISSIONS[3] = {
   enemies: [
     { kind: "dog", x: 14, y: 6 }, { kind: "dog", x: 15, y: 10 }, { kind: "grunt", x: 17, y: 3 },
     { kind: "grunt", x: 21, y: 7 }, { kind: "bruiser", x: 16, y: 8 }, { kind: "marksman", x: 22, y: 4 },
-    { kind: "grunt", x: 20, y: 12 }, { kind: "tweaker", x: 13, y: 12 }
+    { kind: "grunt", x: 20, y: 12 }, { kind: "tweaker", x: 13, y: 12 }, { kind: "bruiser", x: 18, y: 9 }, { kind: "marksman", x: 22, y: 11 }
   ]
 };
 MISSIONS[4] = {
-  id: "catfish", num: "05", name: "Catfish Carl", boss: true, pay: 220,
+  id: "catfish", num: "05", name: "Catfish Carl", boss: true, pay: 150,
   place: "Catfish Carl's Bait &amp; Tackle &middot; the dock",
-  banner: "BOSS: Catfish Carl", sub: "Crossbow \u00b7 26 HP \u00b7 bait shack on high ground",
+  banner: "BOSS: Catfish Carl", sub: "Crossbow \u00b7 32 HP \u00b7 bait shack on high ground",
   log1: "Turn 1 \u2014 BOSS. Catfish Carl and his crossbow. He's holding the rabbit for somebody.", log2: "Carl hits hard from long range. Close the gap through the boats.",
   winTitle: "Catfish Carl is gutted", loseTitle: "Carl reeled you in",
   winBody: "Carl drops his crossbow in the mud. <b>\"I just hold stuff for folks! The rabbit went to the rec hall... Bingo Night. The Duke's mama runs it.\"</b> The Duke. Ponderosa's big man.",
@@ -839,7 +838,7 @@ MISSIONS[4] = {
   ]
 };
 MISSIONS[5] = {
-  id: "bingo", num: "06", name: "Bingo Night", pay: 240,
+  id: "bingo", num: "06", name: "Bingo Night", pay: 170,
   place: "Ponderosa rec hall &middot; Bingo Night",
   banner: "Operation Bingo Night", sub: "Grannies with BB guns \u00b7 picnic tables \u00b7 no mercy",
   log1: "Turn 1 \u2014 Ponderosa rec hall. The grannies have BB guns and they don't miss.", log2: "Picnic tables give half cover. Red fireworks crates blow up.",
@@ -869,11 +868,11 @@ MISSIONS[5] = {
   enemies: [
     { kind: "granny", x: 13, y: 4 }, { kind: "granny", x: 17, y: 4 }, { kind: "granny", x: 14, y: 10 },
     { kind: "granny", x: 18, y: 10 }, { kind: "bruiser", x: 15, y: 7 }, { kind: "grunt", x: 20, y: 8 },
-    { kind: "marksman", x: 22, y: 2 }, { kind: "popper", x: 22, y: 12 }, { kind: "granny", x: 21, y: 6 }
+    { kind: "marksman", x: 22, y: 2 }, { kind: "popper", x: 22, y: 12 }, { kind: "granny", x: 21, y: 6 }, { kind: "granny", x: 16, y: 2 }, { kind: "granny", x: 19, y: 13 }, { kind: "granny", x: 19, y: 4 }, { kind: "marksman", x: 22, y: 9 }, { kind: "bruiser", x: 17, y: 11 }
   ]
 };
 MISSIONS[6] = {
-  id: "mud-bog", num: "07", name: "Mud Bog", pay: 260,
+  id: "mud-bog", num: "07", name: "Mud Bog", pay: 180,
   place: "Ponderosa mud bog &middot; Saturday",
   banner: "Operation Mud Bog", sub: "Four-wheelers \u00b7 deep mud \u00b7 jacked-up trucks",
   log1: "Turn 1 \u2014 the mud bog. Four-wheeler hicks move fast and shoot lever guns.", log2: "Mud slows you down and throws off your aim. Use the trucks.",
@@ -903,14 +902,14 @@ MISSIONS[6] = {
   enemies: [
     { kind: "quad", x: 16, y: 2 }, { kind: "quad", x: 18, y: 6 }, { kind: "quad", x: 17, y: 12 },
     { kind: "grunt", x: 21, y: 4 }, { kind: "bruiser", x: 14, y: 6 }, { kind: "marksman", x: 22, y: 9 },
-    { kind: "dog", x: 13, y: 12 }, { kind: "popper", x: 22, y: 14 }, { kind: "grunt", x: 20, y: 11 }
+    { kind: "dog", x: 13, y: 12 }, { kind: "popper", x: 22, y: 14 }, { kind: "grunt", x: 20, y: 11 }, { kind: "quad", x: 18, y: 5 }, { kind: "marksman", x: 22, y: 12 }
   ]
 };
 MISSIONS[7] = {
-  id: "impound", num: "08", name: "Impound Lot", boss: true, night: true, pay: 320,
+  id: "impound", num: "08", name: "Impound Lot", boss: true, night: true, pay: 220,
   place: "County impound lot &middot; midnight",
-  banner: "BOSS: Deputy Boone", sub: "Crooked cop \u00b7 30 HP \u00b7 armor 3 \u00b7 sandbag nest",
-  log1: "Turn 1 \u2014 BOSS. Deputy Boone, Ponderosa's crooked cop. Armor 3 and a pump shotgun.", log2: "Shotguns and M-80s cut through his armor. Don't stand next to him.",
+  banner: "BOSS: Deputy Boone", sub: "Crooked cop \u00b7 30 HP \u00b7 armor 4 \u00b7 sandbag nest",
+  log1: "Turn 1 \u2014 BOSS. Deputy Boone, Ponderosa's crooked cop. Armor 4 and a pump shotgun.", log2: "Shotguns and M-80s cut through his armor. Don't stand next to him.",
   winTitle: "Boone's badge in the dirt", loseTitle: "Booked and processed",
   winBody: "Boone goes down behind his own cruiser. The impound locker is empty except for a note in gold ink: <b>\"Want your rabbit? Come get it. \u2014 The Duke.\"</b> The Duke's stocking up at the fireworks stand.",
   loseBody: "Boone held the lot. <b>Use Leon's M-80s on the sandbag nest and let Clyde soak the shotgun blasts.</b>",
@@ -941,7 +940,7 @@ MISSIONS[7] = {
   ]
 };
 MISSIONS[8] = {
-  id: "fireworks", num: "09", name: "Fireworks Stand", pay: 340,
+  id: "fireworks", num: "09", name: "Fireworks Stand", pay: 240,
   place: "Big Bang Fireworks &middot; Route 9",
   banner: "Operation Fireworks Stand", sub: "Roman candles \u00b7 crates that explode \u00b7 everything's flammable",
   log1: "Turn 1 \u2014 the Duke's fireworks stand. Every red crate is a bomb.", log2: "Fireworks nuts shoot roman candles from long range. Blow their crates.",
@@ -971,13 +970,13 @@ MISSIONS[8] = {
   enemies: [
     { kind: "popper", x: 15, y: 3 }, { kind: "popper", x: 19, y: 8 }, { kind: "popper", x: 17, y: 12 },
     { kind: "quad", x: 21, y: 5 }, { kind: "bruiser", x: 13, y: 7 }, { kind: "grunt", x: 18, y: 4 },
-    { kind: "tweaker", x: 14, y: 10 }, { kind: "marksman", x: 22, y: 10 }, { kind: "granny", x: 22, y: 2 }
+    { kind: "tweaker", x: 14, y: 10 }, { kind: "marksman", x: 22, y: 10 }, { kind: "granny", x: 22, y: 2 }, { kind: "quad", x: 17, y: 3 }, { kind: "marksman", x: 22, y: 9 }, { kind: "bruiser", x: 16, y: 12 }
   ]
 };
 MISSIONS[9] = {
-  id: "rumble", num: "10", name: "Trailer Park Rumble", boss: true, final: true, night: true, pay: 500,
+  id: "rumble", num: "10", name: "Trailer Park Rumble", boss: true, final: true, night: true, pay: 350,
   place: "Ponderosa main drag &middot; the Duke's double-wide",
-  banner: "FINAL: Trailer Park Rumble", sub: "The Duke \u00b7 40 HP \u00b7 everybody Ponderosa has left",
+  banner: "FINAL: Trailer Park Rumble", sub: "The Duke \u00b7 50 HP \u00b7 everybody Ponderosa has left",
   log1: "Turn 1 \u2014 THE RUMBLE. The Duke and all of Ponderosa. The silly rabbit is in his double-wide.", log2: "Bring everybody home if you can. How many make it changes how this ends.",
   winTitle: "Trailer Park Rumble", loseTitle: "Trailer Park Rumble",
   map: [
@@ -1005,7 +1004,7 @@ MISSIONS[9] = {
     { kind: "duke", x: 15, y: 2 }, { kind: "bruiser", x: 13, y: 4 }, { kind: "bruiser", x: 17, y: 5 },
     { kind: "marksman", x: 20, y: 2 }, { kind: "popper", x: 22, y: 8 }, { kind: "quad", x: 19, y: 11 },
     { kind: "tweaker", x: 12, y: 8 }, { kind: "dog", x: 14, y: 11 }, { kind: "granny", x: 22, y: 14 },
-    { kind: "grunt", x: 18, y: 8 }, { kind: "marksman", x: 21, y: 14 }
+    { kind: "grunt", x: 18, y: 8 }, { kind: "marksman", x: 21, y: 14 }, { kind: "bruiser", x: 16, y: 7 }, { kind: "marksman", x: 22, y: 4 }, { kind: "quad", x: 20, y: 10 }
   ]
 };
 var CH_TEST = null;
@@ -1014,37 +1013,37 @@ if (MI < 0 || MI > 9) MI = 0;
 
 /* ---------- LEON'S GARAGE: HQ, Beer Bucks, upgrades, ranks ---------- */
 var HQ_KEY = CH_TEST ? "snf_hq_test" : "snf_hq_v1";
-var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0 };
-try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; } } catch (e) {}
+var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0, inj: {} };
+try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; HQ.inj = _h.inj || {}; } } catch (e) {}
 var TEST_BUDGET = [0, 60, 200, 380, 600, 850, 1100, 1400, 1700, 2050];
 var TEST_KILLS = [0, 0, 1, 3, 5, 6, 8, 10, 12, 14];
 if (CH_TEST) {
   var _bm = /[?&]bucks=(\d+)/.exec(location.search);
   HQ.bucks = _bm ? parseInt(_bm[1], 10) : TEST_BUDGET[CH_TEST - 1];
-  HQ.owned = {}; HQ.kills = {}; HQ.ops = CH_TEST - 1;
+  HQ.owned = {}; HQ.kills = {}; HQ.inj = {}; HQ.ops = CH_TEST - 1;
   ["leon", "april", "courtney", "marcus", "ali", "clyde"].forEach(function (id) { HQ.kills[id] = TEST_KILLS[CH_TEST - 1]; });
 }
 function hqSave() { try { localStorage.setItem(HQ_KEY, JSON.stringify(HQ)); } catch (e) {} }
 var SHOP = [
-  { id: "scopes",   cat: "Workbench", name: "Duct Tape Scopes",  cost: 60,  desc: "+8 AIM for the whole crew. Held on with hope." },
-  { id: "hollow",   cat: "Workbench", name: "Earl's Hand Loads", cost: 90,  desc: "+1 damage on every gun. Earl won't say what's in 'em." },
-  { id: "zipmags",  cat: "Workbench", name: "Zip-Tied Mags",     cost: 50,  desc: "+2 rounds in every magazine." },
-  { id: "choke",    cat: "Workbench", name: "Hacksaw Choke Job", cost: 45,  desc: "Shotguns: +1 range, less falloff." },
-  { id: "deerglass",cat: "Workbench", name: "Deer Stand Glass",  cost: 45,  desc: "Courtney's DMR: +3 range, +5 AIM." },
-  { id: "vests",    cat: "Closet",    name: "Carhartt Vests",    cost: 70,  desc: "+2 max HP for everybody." },
-  { id: "plates",   cat: "Closet",    name: "Tailgate Plates",   cost: 120, desc: "+1 armor for everybody. Ford tough." },
-  { id: "boots",    cat: "Closet",    name: "Steel-Toe Boots",   cost: 60,  desc: "+1 move for everybody." },
-  { id: "m80s",     cat: "Fridge",    name: "Extra M-80s",       cost: 40,  desc: "Leon carries 2 BOOM MFs instead of 1." },
-  { id: "busch",    cat: "Fridge",    name: "Cooler of Busch",   cost: 55,  desc: "April's PATCH UP heals 8 instead of 5 and recharges faster." },
-  { id: "monster",  cat: "Fridge",    name: "Monster Energy Pallet", cost: 80, desc: "Marcus's HOLLER gives +25 AIM instead of +15." },
-  { id: "aught6",   cat: "Workbench", req: 5, name: "Grandpa's .30-06 Barrel", cost: 140, desc: "Courtney's rifle: +1 damage, +5 AIM." },
-  { id: "sawoff",   cat: "Workbench", req: 5, name: "Sawed-Off & Slugs", cost: 120, desc: "Shotguns (Leon, Clyde): +1 damage." },
-  { id: "fullauto", cat: "Workbench", req: 7, name: "Bubba's Full-Auto Kit", cost: 160, desc: "Ali's SMG: +2 damage, +2 rounds." },
-  { id: "jacket",   cat: "Closet",    req: 6, name: "Kevlar Hunting Jackets", cost: 150, desc: "+3 more max HP for everybody." },
-  { id: "bedliner", cat: "Closet",    req: 8, name: "Bedliner Armor", cost: 200, desc: "Another +1 armor for everybody. Sprayed on thick." },
-  { id: "brick",    cat: "Fridge",    req: 6, name: "Brick of M-80s", cost: 110, desc: "Leon carries 3 BOOM MFs." },
-  { id: "shine",    cat: "Fridge",    req: 7, name: "Uncle Rudy's Moonshine", cost: 130, desc: "+6 AIM for the whole crew. Liquid courage." },
-  { id: "gator",    cat: "Fridge",    req: 9, name: "Gator Jerky", cost: 90, desc: "+1 move for everybody, stacks with boots." }
+  { id: "scopes",   cat: "Workbench", name: "Duct Tape Scopes",  cost: 105,  desc: "+8 AIM for the whole crew. Held on with hope." },
+  { id: "hollow",   cat: "Workbench", name: "Earl's Hand Loads", cost: 160,  desc: "+1 damage on every gun. Earl won't say what's in 'em." },
+  { id: "zipmags",  cat: "Workbench", name: "Zip-Tied Mags",     cost: 90,  desc: "+2 rounds in every magazine." },
+  { id: "choke",    cat: "Workbench", name: "Hacksaw Choke Job", cost: 80,  desc: "Shotguns: +1 range, less falloff." },
+  { id: "deerglass",cat: "Workbench", name: "Deer Stand Glass",  cost: 80,  desc: "Courtney's DMR: +3 range, +5 AIM." },
+  { id: "vests",    cat: "Closet",    name: "Carhartt Vests",    cost: 120,  desc: "+2 max HP for everybody." },
+  { id: "plates",   cat: "Closet",    name: "Tailgate Plates",   cost: 210, desc: "+1 armor for everybody. Ford tough." },
+  { id: "boots",    cat: "Closet",    name: "Steel-Toe Boots",   cost: 105,  desc: "+1 move for everybody." },
+  { id: "m80s",     cat: "Fridge",    name: "Extra M-80s",       cost: 70,  desc: "Leon carries 2 BOOM MFs instead of 1." },
+  { id: "busch",    cat: "Fridge",    name: "Cooler of Busch",   cost: 95,  desc: "April's PATCH UP heals 8 instead of 5 and recharges faster." },
+  { id: "monster",  cat: "Fridge",    name: "Monster Energy Pallet", cost: 140, desc: "Marcus's HOLLER gives +25 AIM instead of +15." },
+  { id: "aught6",   cat: "Workbench", req: 5, name: "Grandpa's .30-06 Barrel", cost: 245, desc: "Courtney's rifle: +1 damage, +5 AIM." },
+  { id: "sawoff",   cat: "Workbench", req: 5, name: "Sawed-Off & Slugs", cost: 210, desc: "Shotguns (Leon, Clyde): +1 damage." },
+  { id: "fullauto", cat: "Workbench", req: 7, name: "Bubba's Full-Auto Kit", cost: 280, desc: "Ali's SMG: +2 damage, +2 rounds." },
+  { id: "jacket",   cat: "Closet",    req: 6, name: "Kevlar Hunting Jackets", cost: 260, desc: "+3 more max HP for everybody." },
+  { id: "bedliner", cat: "Closet",    req: 8, name: "Bedliner Armor", cost: 350, desc: "Another +1 armor for everybody. Sprayed on thick." },
+  { id: "brick",    cat: "Fridge",    req: 6, name: "Brick of M-80s", cost: 190, desc: "Leon carries 3 BOOM MFs." },
+  { id: "shine",    cat: "Fridge",    req: 7, name: "Uncle Rudy's Moonshine", cost: 230, desc: "+6 AIM for the whole crew. Liquid courage." },
+  { id: "gator",    cat: "Fridge",    req: 9, name: "Gator Jerky", cost: 160, desc: "+1 move for everybody, stacks with boots." }
 ];
 var RANKS = [
   { name: "Rookie",      k: 0,  aim: 0,  hp: 0 },
@@ -1084,6 +1083,7 @@ function applyHQ(st) {
     if (hasUp("bedliner")) u.armor += 1;
     if (hasUp("gator")) u.move += 1;
     u.mag = wpnOf(u).mag;
+    if (HQ.inj && HQ.inj[u.id]) { u.hp = Math.max(1, Math.ceil(u.maxHp / 2)); u.aim -= 10; u.wounded = true; }
   });
 }
 function missionPay(won, rank) {
@@ -1095,6 +1095,8 @@ function bankMission(won, rank) {
   var pay = missionPay(won, rank);
   HQ.bucks += pay;
   if (won) HQ.ops++;
+  HQ.inj = HQ.inj || {};
+  S.units.forEach(function (u) { if (u.side !== "squad") return; if (!won) return; if (u.wounded) delete HQ.inj[u.id]; if (!u.alive) HQ.inj[u.id] = 1; });
   S.units.forEach(function (u) { if (u.side === "squad" && u.kills) HQ.kills[u.id] = (HQ.kills[u.id] || 0) + u.kills; });
   hqSave();
   return pay;
@@ -1123,12 +1125,14 @@ function renderHQ() {
   el("hq-shop").innerHTML = h;
   el("hq-crew").innerHTML = SQUADDEFS.map(function (d) {
     var r = rankOf(d.id), k = HQ.kills[d.id] || 0, nx = RANKS.filter(function (x) { return x.k > k; })[0];
+    if (HQ.inj && HQ.inj[d.id]) return '<div class="hq-mate" style="border-color:#c0392b"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt="" style="filter:grayscale(.7)"><b>' + d.name + '</b><span style="color:#ff6b5b">WOUNDED</span><i>Half HP, -10 AIM next mission</i><button class="btn hq-buy"' + (HQ.bucks >= 40 ? '' : ' disabled') + ' onclick="patchUp(\'' + d.id + '\')" style="margin-top:4px;font-size:10px">Patch up $40</button></div>';
     return '<div class="hq-mate"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt=""><b>' + d.name + '</b><span>' + r.name + '</span><i>' + k + ' kills' + (nx ? ' &middot; ' + (nx.k - k) + ' to ' + nx.name : ' &middot; maxed') + '</i></div>';
   }).join("");
   var nm = MISSIONS[HQ_NEXT] || MISSIONS[2];
   if (CH_TEST && el("hq-test")) el("hq-test").textContent = "TEST MODE \u00b7 Chapter " + (HQ_NEXT + 1) + " \u00b7 test budget, separate from your real save";
   el("hq-go").textContent = "Roll out: " + nm.name + " \u25B6";
 }
+function patchUp(id) { if (HQ.bucks < 40 || !HQ.inj[id]) return; HQ.bucks -= 40; delete HQ.inj[id]; hqSave(); renderHQ(); }
 var HQ_NEXT = 2;
 function openHQ(next) {
   HQ_NEXT = next == null ? 2 : next;
