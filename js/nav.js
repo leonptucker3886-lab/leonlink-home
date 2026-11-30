@@ -32,3 +32,11 @@ document.body.appendChild(f)}catch(e){}})();
 (function(){try{var s=document.createElement('style');s.textContent='.lnx,.gh{isolation:isolate;overflow:hidden}.lnx::before,.gh::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/cards/group-portrait.jpg) center 38%/cover no-repeat;opacity:.3;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 70%,transparent 100%)}';document.head.appendChild(s);}catch(e){}})();
 
 ;(function(){if(!document.getElementById("ll-glow")){var s=document.createElement("script");s.id="ll-glow";s.src="/js/glow-account.js?v=1";s.defer=true;(document.body||document.head).appendChild(s)}})();
+
+/* LeonLink unified skin: shared theme + per-zone accents (arcade, casino, blog keep their own flavour) */
+;(function(){try{var p=location.pathname,h=location.hostname;
+if(/onetruck|ledger/i.test(h+p))return;
+if(/^\/games\/(?!tarots)/.test(p)&&!/\/games\/?$|index\.html$/.test(p))return;
+var z=/arcade/i.test(p)?"arcade":/casino|afterglow/i.test(p)?"casino":/tarot/i.test(p)?"tarot":/^\/(blog|journal|ebooks|series|read)/.test(p)?"blog":/watch|clock|lineup/.test(p)?"watch":/game|snes|kids|pack|glowline/.test(p)?"games":"core";
+var r=document.documentElement;r.setAttribute("data-ll-skin","1");r.setAttribute("data-ll-zone",z);
+if(!document.getElementById("ll-theme")){var l=document.createElement("link");l.id="ll-theme";l.rel="stylesheet";l.href="/css/ll-theme.css?v=1";document.head.appendChild(l)}}catch(e){}})();
