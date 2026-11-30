@@ -1019,13 +1019,13 @@ if (MI < 0 || MI > 9) MI = 0;
 /* ---------- LEON'S GARAGE: HQ, Beer Bucks, upgrades, ranks ---------- */
 var HQ_KEY = CH_TEST ? "snf_hq_test" : "snf_hq_v1";
 var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0, inj: {}, recruits: [], dead: [], bench: {}, board: null, rseq: 0 };
-try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; HQ.inj = _h.inj || {}; HQ.recruits = _h.recruits || []; HQ.dead = _h.dead || []; HQ.bench = _h.bench || {}; HQ.board = _h.board || null; HQ.rseq = _h.rseq || 0; } } catch (e) {}
+try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; HQ.inj = _h.inj || {}; HQ.recruits = _h.recruits || []; HQ.dead = _h.dead || []; HQ.bench = _h.bench || {}; HQ.board = _h.board || null; HQ.rseq = _h.rseq || 0; HQ.loadout = _h.loadout || {}; } } catch (e) {}
 var TEST_BUDGET = [0, 60, 200, 380, 600, 850, 1100, 1400, 1700, 2050];
 var TEST_KILLS = [0, 0, 1, 3, 5, 6, 8, 10, 12, 14];
 if (CH_TEST) {
   var _bm = /[?&]bucks=(\d+)/.exec(location.search);
   HQ.bucks = _bm ? parseInt(_bm[1], 10) : TEST_BUDGET[CH_TEST - 1];
-  HQ.owned = {}; HQ.kills = {}; HQ.inj = {}; HQ.recruits = []; HQ.dead = []; HQ.bench = {}; HQ.board = null; HQ.ops = CH_TEST - 1;
+  HQ.owned = {}; HQ.kills = {}; HQ.inj = {}; HQ.recruits = []; HQ.dead = []; HQ.bench = {}; HQ.board = null; HQ.loadout = {}; HQ.ops = CH_TEST - 1;
   ["leon", "april", "courtney", "marcus", "ali", "clyde"].forEach(function (id) { HQ.kills[id] = TEST_KILLS[CH_TEST - 1]; });
 }
 function hqSave() { try { localStorage.setItem(HQ_KEY, JSON.stringify(HQ)); } catch (e) {} }
@@ -1070,11 +1070,34 @@ var RFIRST = ["Skeeter","Wayne","Tammy","Bobby Ray","Darlene","Cletus","Earlene"
 var RNICK = ["Two-Beers","Big","Lil'","Possum","Tailgate","Catfish","Dip Can","Mullet","Boom Box","Bait Shop","No-Teeth","Deer Camp","Hubcap","Gas Can","Tater"];
 function isDead(id) { return HQ.dead.some(function (d) { return d.id === id; }); }
 function rosterDefs() { return ORIG_DEFS.concat(HQ.recruits).filter(function (d) { return !isDead(d.id); }); }
+var PLAYER_WEAPONS = ["rifle", "carbine", "dmr", "shotgun", "smg", "daryl"];
+function withLoadout(d) {
+  var L = (HQ.loadout || {})[d.id]; if (!L) return d;
+  var c = {}; for (var k in d) c[k] = d[k];
+  if (L.weapon && WEAPONS[L.weapon]) c.weapon = L.weapon;
+  if (L.ability && ABILITIES[L.ability]) c.ability = L.ability;
+  return c;
+}
+function setLoadout(id, field, val) {
+  HQ.loadout = HQ.loadout || {}; HQ.loadout[id] = HQ.loadout[id] || {};
+  HQ.loadout[id][field] = val; hqSave(); renderHQ();
+}
+function loadoutSelects(d) {
+  var e = withLoadout(d), stop = ' onclick="event.stopPropagation()"';
+  var w = '<select' + stop + ' onchange="setLoadout(\'' + d.id + '\',\'weapon\',this.value)" style="width:100%;margin-top:3px;font-size:10px;background:#111;color:#ffd27a;border:1px solid #6a5426">' +
+    PLAYER_WEAPONS.map(function (k) { return '<option value="' + k + '"' + (k === e.weapon ? ' selected' : '') + '>' + WEAPONS[k].name + '</option>'; }).join("") + '</select>';
+  var a = '<select' + stop + ' onchange="setLoadout(\'' + d.id + '\',\'ability\',this.value)" style="width:100%;margin-top:2px;font-size:10px;background:#111;color:#9fe;border:1px solid #2a5a54">' +
+    Object.keys(ABILITIES).map(function (k) { return '<option value="' + k + '"' + (k === e.ability ? ' selected' : '') + '>' + ABILITIES[k].name + '</option>'; }).join("") + '</select>';
+  return w + a;
+}
 function rebuildSquad() {
   var all = rosterDefs();
-  var pick = all.filter(function (d) { return !HQ.bench[d.id]; }).slice(0, SQUAD_MAX);
-  all.forEach(function (d) { if (pick.length < SQUAD_MAX && pick.indexOf(d) < 0) pick.push(d); });
-  SQUADDEFS.length = 0; pick.forEach(function (d) { SQUADDEFS.push(d); });
+  var CAP = (typeof MI !== "undefined" && MI === 0) ? 4 : SQUAD_MAX;
+  var pick = all.filter(function (d) { return !HQ.bench[d.id]; }).slice(0, CAP);
+  all.forEach(function (d) { if (pick.length < CAP && pick.indexOf(d) < 0) pick.push(d); });
+  SQUADDEFS.length = 0;
+  if (typeof CUSTOM !== "undefined" && CUSTOM) { CUSTOM.squadDefs.forEach(function (d) { SQUADDEFS.push(d); }); return; }
+  pick.forEach(function (d) { SQUADDEFS.push(withLoadout(d)); });
 }
 function portraitSrc(d) {
   if (!d.rclass) return "../img/sun-n-fun/" + d.id + ".jpg";
@@ -1195,13 +1218,13 @@ function renderHQ() {
   el("hq-shop").innerHTML = h;
   ensureBoard();
   var full = rosterDefs().length >= ROSTER_MAX, sc = squadCount();
-  el("hq-crew").innerHTML = '<div style="grid-column:1/-1;font-size:12px;opacity:.8;margin-bottom:2px">Roster ' + rosterDefs().length + '/' + ROSTER_MAX + ' &middot; Squad ' + Math.min(sc, SQUAD_MAX) + '/' + SQUAD_MAX + ' &middot; tap a name to bench or deploy</div>' + rosterDefs().map(function (d) {
+  el("hq-crew").innerHTML = '<div style="grid-column:1/-1;font-size:12px;opacity:.8;margin-bottom:2px">Roster ' + rosterDefs().length + '/' + ROSTER_MAX + ' &middot; Squad ' + Math.min(sc, SQUAD_MAX) + '/' + SQUAD_MAX + ' &middot; tap a card to bench or deploy &middot; use the dropdowns to swap weapons and abilities</div>' + rosterDefs().map(function (d) {
     var r = rankOf(d.id), k = HQ.kills[d.id] || 0, nx = RANKS.filter(function (x) { return x.k > k; })[0];
     var benched = !!HQ.bench[d.id], wnd = HQ.inj && HQ.inj[d.id];
     var tag = benched ? '<span style="color:#aaa">BENCHED</span>' : (wnd ? '<span style="color:#ff6b5b">WOUNDED</span>' : '<span>' + r.name + '</span>');
     var info = wnd ? 'Half HP, -10 AIM next mission' : (d.rclass ? d.rclass + ' &middot; ' : '') + k + ' kills' + (nx ? ' &middot; ' + (nx.k - k) + ' to ' + nx.name : ' &middot; maxed');
     var btn = wnd ? '<button class="btn hq-buy"' + (HQ.bucks >= 40 ? '' : ' disabled') + ' onclick="event.stopPropagation();patchUp(\'' + d.id + '\')" style="margin-top:4px;font-size:10px">Patch up $40</button>' : '';
-    return '<div class="hq-mate" onclick="toggleBench(\'' + d.id + '\')" style="cursor:pointer;' + (wnd ? 'border-color:#c0392b;' : '') + (benched ? 'opacity:.5;' : '') + '"><img src="' + portraitSrc(d) + '" alt=""' + (wnd ? ' style="filter:grayscale(.7)"' : '') + '><b>' + d.name + '</b>' + tag + '<i>' + info + '</i>' + btn + '</div>';
+    return '<div class="hq-mate" onclick="toggleBench(\'' + d.id + '\')" style="cursor:pointer;' + (wnd ? 'border-color:#c0392b;' : '') + (benched ? 'opacity:.5;' : '') + '"><img src="' + portraitSrc(d) + '" alt=""' + (wnd ? ' style="filter:grayscale(.7)"' : '') + '><b>' + d.name + '</b>' + tag + '<i>' + info + '</i>' + loadoutSelects(d) + btn + '</div>';
   }).join("");
   var rb = '<div class="hq-cat">&#x1F4CB; Recruit Board' + (full ? ' (roster full)' : '') + '</div>';
   if (!HQ.board.list.length) rb += '<div class="hq-item"><div><span>Nobody else is looking for work this week.</span></div></div>';
@@ -1249,6 +1272,53 @@ function pickLayout(M) {
   return { map: Lo.map, elev: Lo.elev, squad: SQ_L, enemies: en, struct: true, name: Lo.name };
 }
 var MISSION = MISSIONS[MI];
+/* ---------- MATCH BUILDER: ?custom=1 plays a battle set up in sun-n-fun-builder.html ---------- */
+var CUSTOM = null;
+try {
+  if (/[?&]custom=1/.test(location.search)) {
+    var _cc = JSON.parse(localStorage.getItem("snf_custom") || "null");
+    if (_cc && _cc.squad && _cc.squad.length && _cc.enemies && _cc.enemies.length) CUSTOM = _cc;
+  }
+} catch (e) { CUSTOM = null; }
+if (CUSTOM) (function () {
+  var b = Math.max(0, Math.min(9, CUSTOM.base | 0)), src = MISSIONS[b], M = {};
+  for (var k in src) M[k] = src[k];
+  var Lo = CUSTOM.layout && SNF_LAYOUTS[CUSTOM.layout];
+  if (Lo) { M.map = Lo.map; M.elev = Lo.elev; M.squad = SQ_L; M.place = Lo.name; }
+  M.night = !!CUSTOM.night; M.final = false; M.boss = CUSTOM.enemies.some(function (e) { return e.boss; });
+  M.name = CUSTOM.name || "Custom Battle"; M.num = "C";
+  M.banner = M.name; M.sub = "Custom battle \u00b7 built in the Match Builder";
+  M.log1 = "Turn 1 \u2014 " + M.name + ". Custom battle."; M.log2 = "Clear every enemy to win.";
+  M.winTitle = M.name + ": WON"; M.loseTitle = M.name + ": LOST";
+  M.winBody = "Every enemy is down. Tweak the match in the builder and run it again."; M.loseBody = "Your crew got wiped. Adjust the match in the builder or fight it again.";
+  // squad
+  var used = {}, RC = { Shotgunner: 1, Marksman: 1, Bruiser: 1, Medic: 1 };
+  CUSTOM.squadDefs = CUSTOM.squad.slice(0, 6).map(function (q, i) {
+    var base = null; ORIG_DEFS.forEach(function (d) { if (d.id === q.base) base = d; });
+    var d = { id: base ? base.id : "cx" + i, name: (q.name || (base ? base.name : q.base || "RECRUIT")).toUpperCase().slice(0, 16), role: base ? base.role : (q.base || "Bruiser"),
+      weapon: WEAPONS[q.weapon] ? q.weapon : (base ? base.weapon : "rifle"), ability: ABILITIES[q.ability] ? q.ability : (base ? base.ability : "rally"),
+      hp: +q.hp || (base ? base.hp : 10), aim: +q.aim || (base ? base.aim : 66), move: +q.move || (base ? base.move : 4.5), armor: q.armor != null ? +q.armor : (base ? base.armor : 0) };
+    if (!base) d.rclass = RC[q.base] ? q.base : "Bruiser";
+    if (used[d.id]) { d.rclass = d.rclass || ({ clyde: "Shotgunner", courtney: "Marksman", marcus: "Bruiser", april: "Medic" }[d.id] || "Bruiser"); d.id = "cx" + i; }
+    used[d.id] = 1; return d;
+  });
+  // enemies: spread over open tiles on the right side
+  var list = []; CUSTOM.enemies.forEach(function (e) { if (!FOES[e.kind]) return; for (var n = 0; n < Math.max(1, Math.min(20, e.count | 0 || 1)); n++) list.push(e); });
+  list = list.slice(0, 30);
+  list.sort(function (a, b2) { return (b2.boss ? 1 : 0) - (a.boss ? 1 : 0); });
+  var free = [], sq = {}; M.squad.forEach(function (p) { sq[p.x + "," + p.y] = 1; });
+  for (var y = 0; y < M.map.length; y++) for (var x = 11; x < M.map[y].length; x++) { var t = TILES[M.map[y][x]]; if (t && t.mv < 99 && !sq[x + "," + y]) free.push({ x: x, y: y }); }
+  for (var i = free.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tt = free[i]; free[i] = free[j]; free[j] = tt; }
+  free.sort(function (a, c) { return c.x - a.x; }); free = free.slice(0, Math.max(list.length * 3, 20));
+  for (var i2 = free.length - 1; i2 > 0; i2--) { var j2 = Math.floor(Math.random() * (i2 + 1)), t2 = free[i2]; free[i2] = free[j2]; free[j2] = t2; }
+  M.enemies = list.map(function (e, i) { var p = free[i % free.length]; return { kind: e.kind, x: p.x, y: p.y, asleep: !!e.asleep, ov: e }; });
+  M._place0 = M.place;
+  MISSION = M; MI = b === 0 ? 1 : b;
+  // test wallet + chosen upgrades
+  HQ_KEY = "snf_hq_custom";
+  HQ.bucks = 0; HQ.kills = {}; HQ.inj = {}; HQ.recruits = []; HQ.dead = []; HQ.bench = {}; HQ.board = null; HQ.loadout = {}; HQ.owned = {};
+  (CUSTOM.upgrades || []).forEach(function (u) { HQ.owned[u] = 1; });
+})();
 var S = null;
 var THREE_OK = typeof THREE !== "undefined";
 
@@ -1267,7 +1337,23 @@ function hAt(x, y) { return elevAt(x, y) * ELEV_STEP; }
 function tileDist(a, b) { return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); }
 
 /* ---------- state ---------- */
-function freshState() {
+function applyCustomFoes(st) {
+  if (!CUSTOM) return st;
+  var en = st.units.filter(function (u) { return u.side === "enemy"; });
+  MISSION.enemies.forEach(function (e, i) {
+    var u = en[i], o = e.ov; if (!u || !o) return;
+    if (o.name) { u.name = String(o.name).toUpperCase().slice(0, 22); u.short = u.name; }
+    if (+o.hp > 0) { u.hp = u.maxHp = +o.hp; }
+    if (+o.aim > 0) u.aim = +o.aim;
+    if (o.armor !== "" && o.armor != null && !isNaN(+o.armor)) u.armor = +o.armor;
+    if (+o.move > 0) u.move = +o.move;
+    if (o.weapon && WEAPONS[o.weapon]) u.weapon = o.weapon;
+    if (o.boss) u.boss = true;
+  });
+  return st;
+}
+function freshState() { return applyCustomFoes(freshState0()); }
+function freshState0() {
   var st = {
     turn: 1, phase: "player", busy: false, over: false,
     selected: null, target: null, mode: null, moving: false, coverRev: 0,
@@ -2436,6 +2522,10 @@ function showEnd(won) {
   el("end-next").innerHTML = "Rating <b>" + rank + "</b>" + payTxt + tail;
   el("btn-again").textContent = !won ? (FIN ? "Fight the Rumble again" : "Fight it again") : FIN ? "Back to the Garage \u25B6" : MI === 0 ? "Next: Cold Water \u25B6" : "Back to the Garage \u25B6";
   el("btn-again").dataset.next = !won ? "" : FIN ? "hq9" : MI === 0 ? "1" : "hq" + (MI + 1);
+  if (CUSTOM) {
+    el("end-next").innerHTML = "Custom battle &middot; Rating <b>" + rank + "</b> &middot; <a href=\"sun-n-fun-builder.html\" style=\"color:#ffd23c\">Back to the Match Builder</a>";
+    el("btn-again").textContent = "Run it again \u25B6"; el("btn-again").dataset.next = "";
+  }
   el("endcard").classList.remove("hidden");
 }
 function missionIntro() {
@@ -6707,6 +6797,43 @@ function upd(){var w=sub.style.opacity!=="0"&&sub.textContent?who(sub.textConten
  if(w){var src="../img/sun-n-fun/"+w+".jpg";if(img.getAttribute("src")!==src)img.src=src;nm.textContent=w.toUpperCase();root.classList.add("has-p");box.style.opacity=1;}
  else{root.classList.remove("has-p");box.style.opacity=0;}}
 new MutationObserver(upd).observe(sub,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["style"]});})();
+</script>
+<div id="tut" style="display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,520px);background:rgba(18,14,8,.94);border:2px solid #ffd23c;border-radius:10px;padding:10px 14px;color:#fff;font:15px/1.35 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.6)">
+<div style="font-weight:800;color:#ffd23c;font-size:12px;letter-spacing:.08em;margin-bottom:4px">TUTORIAL &middot; <span id="tut-n"></span></div>
+<div id="tut-t"></div>
+<div style="text-align:right;margin-top:6px"><button id="tut-next" style="display:none;background:#ffd23c;border:0;border-radius:6px;padding:5px 12px;font-weight:700;margin-right:6px">Got it</button><button id="tut-skip" style="background:none;border:1px solid #888;color:#ccc;border-radius:6px;padding:4px 10px">Skip tutorial</button></div></div>
+<script>
+(function(){
+  if (typeof MI === "undefined" || MI !== 0) return;
+  var STEPS = [
+    {t:"Welcome to the Beer Run. Only 4 of the crew rolled out tonight, and both Ponderosa raiders are <b>asleep</b> on the right side of the map. Let's learn the ropes.", btn:1},
+    {t:"<b>Select a crew member.</b> Tap a portrait at the bottom, or tap one of your guys on the map."},
+    {t:"<b>Move.</b> Tap a lit-up tile to mark it, then tap the <b>same tile again</b> to go. Tapping the wrong tile only marks it, so nothing is wasted."},
+    {t:"Nice. Each crew member gets <b>2 actions</b> per turn (the dots on their portrait). Moving next to walls, trucks or hay gives <b>cover</b> and makes you harder to hit. Creep toward the raiders.", btn:1},
+    {t:"<b>Target an enemy.</b> When a raider is in sight, tap him once. The log shows your <b>hit %</b>. Closer and flanking means a better chance."},
+    {t:"<b>Shoot.</b> Tap the same raider again, or hit <b>Fire</b>. Firing usually ends that crew member's turn."},
+    {t:"<b>Abilities.</b> Every crew member has a special move on the action bar: Leon's <b>BOOM MF</b> M-80, April's patch-up, Courtney's Deadeye, Marcus's <b>HOLLER</b> (+15 AIM for the crew). Use them when it counts.", btn:1},
+    {t:"When everyone has acted, tap <b>End Turn</b>. Then Ponderosa gets to move."},
+    {t:"That's the enemy's turn. Keep it up: take out both raiders to grab the beer. After Mission 2 you'll visit <b>Leon's Garage</b> for upgrades. Good luck!", btn:1}
+  ];
+  var i = -1, box, tt, nn, nb;
+  function show(n){ i=n; if(i>=STEPS.length){done();return;} box.style.display="block"; tt.innerHTML=STEPS[i].t; nn.textContent=(i+1)+"/"+STEPS.length; nb.style.display=STEPS[i].btn?"inline-block":"none"; }
+  function done(){ i=99; box.style.display="none"; }
+  function at(n){ if(i===n) show(n+1); }
+  function wrap(name, after){ var f=window[name]; if(typeof f!=="function")return; window[name]=function(){ var r=f.apply(this,arguments); var go=function(){ try{after.apply(null,[].slice.call(arguments));}catch(e){} }; if(r&&r.then) r.then(go); else go(); return r; }; }
+  function init(){
+    box=document.getElementById("tut"); tt=document.getElementById("tut-t"); nn=document.getElementById("tut-n"); nb=document.getElementById("tut-next");
+    nb.onclick=function(){ show(i+1); };
+    document.getElementById("tut-skip").onclick=done;
+    wrap("selectUnit", function(){ if(S&&S.selected) at(1); });
+    wrap("moveUnit", function(){ if(S&&S.phase==="player") at(2); });
+    wrap("clickTile", function(){ if(S&&S.target&&i>=3&&i<=4) show(5); });
+    wrap("doFire", function(){ if(i===5) show(6); });
+    wrap("endTurn", function(){ if(i>=3&&i<=7) show(8); });
+    var wait=setInterval(function(){ if(typeof S!=="undefined"&&S&&S.phase==="player"){ clearInterval(wait); show(0);} },500);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
 </script>
 </body>
 </html>
