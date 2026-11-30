@@ -9,6 +9,14 @@ Every game here is free, independent SNES homebrew. Its authors released it unde
 | Poachermon | Eoin Jordan / SNES Studio | MIT | https://github.com/eoinjordan/snes-studio |
 | Pocket Bugs | Eoin Jordan / SNES Studio | MIT | https://github.com/eoinjordan/snes-studio |
 | Coin Dash | Loic Laopane | MIT | https://github.com/loic-laopane/Snes-game |
+| Kit's Rooftop Run | OpenSNES Contributors | MIT | https://github.com/k0b3n4irb/opensnes/tree/main/examples/games/rooftop_run |
+| Neon Breaker | OpenSNES Contributors | MIT | https://github.com/k0b3n4irb/opensnes/tree/main/examples/games/breakout |
+| Blocks | OpenSNES Contributors | MIT | https://github.com/k0b3n4irb/opensnes/tree/main/examples/games/blocks |
+| Shard Dash | OpenSNES Contributors | MIT | https://github.com/k0b3n4irb/opensnes/tree/main/examples/games/shard_dash |
+| Night Glider | OpenSNES Contributors | MIT | https://github.com/k0b3n4irb/opensnes/tree/main/examples/demos/shmup |
+| Rooftop GP | OpenSNES Contributors | MIT | https://github.com/k0b3n4irb/opensnes/tree/main/examples/mode7/mode7_racing |
+
+OpenSNES games are prebuilt example ROMs from the OpenSNES v0.56.0 release (MIT). Their music and art were made by the project; Blocks uses Korobeiniki, a public-domain folk song. Full credits: https://github.com/k0b3n4irb/opensnes/blob/main/ATTRIBUTION.md
 
 ## Sharing
 - MIT: you can use, copy, modify and share the game, as long as the copyright and license notice stay with it.
