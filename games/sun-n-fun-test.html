@@ -799,7 +799,7 @@ MISSIONS[3] = {
   enemies: [
     { kind: "dog", x: 14, y: 6 }, { kind: "dog", x: 15, y: 10 }, { kind: "grunt", x: 17, y: 3 },
     { kind: "grunt", x: 21, y: 7 }, { kind: "bruiser", x: 16, y: 8 }, { kind: "marksman", x: 22, y: 4 },
-    { kind: "grunt", x: 20, y: 12 }, { kind: "tweaker", x: 13, y: 12 }
+    { kind: "grunt", x: 20, y: 12 }, { kind: "tweaker", x: 13, y: 12 }, { kind: "bruiser", x: 18, y: 9 }, { kind: "marksman", x: 22, y: 11 }
   ]
 };
 MISSIONS[4] = {
@@ -868,7 +868,7 @@ MISSIONS[5] = {
   enemies: [
     { kind: "granny", x: 13, y: 4 }, { kind: "granny", x: 17, y: 4 }, { kind: "granny", x: 14, y: 10 },
     { kind: "granny", x: 18, y: 10 }, { kind: "bruiser", x: 15, y: 7 }, { kind: "grunt", x: 20, y: 8 },
-    { kind: "marksman", x: 22, y: 2 }, { kind: "popper", x: 22, y: 12 }, { kind: "granny", x: 21, y: 6 }, { kind: "granny", x: 16, y: 2 }, { kind: "granny", x: 19, y: 13 }
+    { kind: "marksman", x: 22, y: 2 }, { kind: "popper", x: 22, y: 12 }, { kind: "granny", x: 21, y: 6 }, { kind: "granny", x: 16, y: 2 }, { kind: "granny", x: 19, y: 13 }, { kind: "granny", x: 19, y: 4 }, { kind: "marksman", x: 22, y: 9 }, { kind: "bruiser", x: 17, y: 11 }
   ]
 };
 MISSIONS[6] = {
@@ -902,7 +902,7 @@ MISSIONS[6] = {
   enemies: [
     { kind: "quad", x: 16, y: 2 }, { kind: "quad", x: 18, y: 6 }, { kind: "quad", x: 17, y: 12 },
     { kind: "grunt", x: 21, y: 4 }, { kind: "bruiser", x: 14, y: 6 }, { kind: "marksman", x: 22, y: 9 },
-    { kind: "dog", x: 13, y: 12 }, { kind: "popper", x: 22, y: 14 }, { kind: "grunt", x: 20, y: 11 }
+    { kind: "dog", x: 13, y: 12 }, { kind: "popper", x: 22, y: 14 }, { kind: "grunt", x: 20, y: 11 }, { kind: "quad", x: 18, y: 5 }, { kind: "marksman", x: 22, y: 12 }
   ]
 };
 MISSIONS[7] = {
@@ -970,7 +970,7 @@ MISSIONS[8] = {
   enemies: [
     { kind: "popper", x: 15, y: 3 }, { kind: "popper", x: 19, y: 8 }, { kind: "popper", x: 17, y: 12 },
     { kind: "quad", x: 21, y: 5 }, { kind: "bruiser", x: 13, y: 7 }, { kind: "grunt", x: 18, y: 4 },
-    { kind: "tweaker", x: 14, y: 10 }, { kind: "marksman", x: 22, y: 10 }, { kind: "granny", x: 22, y: 2 }
+    { kind: "tweaker", x: 14, y: 10 }, { kind: "marksman", x: 22, y: 10 }, { kind: "granny", x: 22, y: 2 }, { kind: "quad", x: 17, y: 3 }, { kind: "marksman", x: 22, y: 9 }, { kind: "bruiser", x: 16, y: 12 }
   ]
 };
 MISSIONS[9] = {
@@ -1013,14 +1013,14 @@ if (MI < 0 || MI > 9) MI = 0;
 
 /* ---------- LEON'S GARAGE: HQ, Beer Bucks, upgrades, ranks ---------- */
 var HQ_KEY = CH_TEST ? "snf_hq_test" : "snf_hq_v1";
-var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0 };
-try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; } } catch (e) {}
+var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0, inj: {} };
+try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; HQ.inj = _h.inj || {}; } } catch (e) {}
 var TEST_BUDGET = [0, 60, 200, 380, 600, 850, 1100, 1400, 1700, 2050];
 var TEST_KILLS = [0, 0, 1, 3, 5, 6, 8, 10, 12, 14];
 if (CH_TEST) {
   var _bm = /[?&]bucks=(\d+)/.exec(location.search);
   HQ.bucks = _bm ? parseInt(_bm[1], 10) : TEST_BUDGET[CH_TEST - 1];
-  HQ.owned = {}; HQ.kills = {}; HQ.ops = CH_TEST - 1;
+  HQ.owned = {}; HQ.kills = {}; HQ.inj = {}; HQ.ops = CH_TEST - 1;
   ["leon", "april", "courtney", "marcus", "ali", "clyde"].forEach(function (id) { HQ.kills[id] = TEST_KILLS[CH_TEST - 1]; });
 }
 function hqSave() { try { localStorage.setItem(HQ_KEY, JSON.stringify(HQ)); } catch (e) {} }
@@ -1083,6 +1083,7 @@ function applyHQ(st) {
     if (hasUp("bedliner")) u.armor += 1;
     if (hasUp("gator")) u.move += 1;
     u.mag = wpnOf(u).mag;
+    if (HQ.inj && HQ.inj[u.id]) { u.hp = Math.max(1, Math.ceil(u.maxHp / 2)); u.aim -= 10; u.wounded = true; }
   });
 }
 function missionPay(won, rank) {
@@ -1094,6 +1095,8 @@ function bankMission(won, rank) {
   var pay = missionPay(won, rank);
   HQ.bucks += pay;
   if (won) HQ.ops++;
+  HQ.inj = HQ.inj || {};
+  S.units.forEach(function (u) { if (u.side !== "squad") return; if (!won) return; if (u.wounded) delete HQ.inj[u.id]; if (!u.alive) HQ.inj[u.id] = 1; });
   S.units.forEach(function (u) { if (u.side === "squad" && u.kills) HQ.kills[u.id] = (HQ.kills[u.id] || 0) + u.kills; });
   hqSave();
   return pay;
@@ -1122,12 +1125,14 @@ function renderHQ() {
   el("hq-shop").innerHTML = h;
   el("hq-crew").innerHTML = SQUADDEFS.map(function (d) {
     var r = rankOf(d.id), k = HQ.kills[d.id] || 0, nx = RANKS.filter(function (x) { return x.k > k; })[0];
+    if (HQ.inj && HQ.inj[d.id]) return '<div class="hq-mate" style="border-color:#c0392b"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt="" style="filter:grayscale(.7)"><b>' + d.name + '</b><span style="color:#ff6b5b">WOUNDED</span><i>Half HP, -10 AIM next mission</i><button class="btn hq-buy"' + (HQ.bucks >= 40 ? '' : ' disabled') + ' onclick="patchUp(\'' + d.id + '\')" style="margin-top:4px;font-size:10px">Patch up $40</button></div>';
     return '<div class="hq-mate"><img src="../img/sun-n-fun/' + d.id + '.jpg" alt=""><b>' + d.name + '</b><span>' + r.name + '</span><i>' + k + ' kills' + (nx ? ' &middot; ' + (nx.k - k) + ' to ' + nx.name : ' &middot; maxed') + '</i></div>';
   }).join("");
   var nm = MISSIONS[HQ_NEXT] || MISSIONS[2];
   if (CH_TEST && el("hq-test")) el("hq-test").textContent = "TEST MODE \u00b7 Chapter " + (HQ_NEXT + 1) + " \u00b7 test budget, separate from your real save";
   el("hq-go").textContent = "Roll out: " + nm.name + " \u25B6";
 }
+function patchUp(id) { if (HQ.bucks < 40 || !HQ.inj[id]) return; HQ.bucks -= 40; delete HQ.inj[id]; hqSave(); renderHQ(); }
 var HQ_NEXT = 2;
 function openHQ(next) {
   HQ_NEXT = next == null ? 2 : next;
