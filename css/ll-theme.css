@@ -1,0 +1,29 @@
+/* LeonLink unified skin — one family, per-zone accents */
+:root{--ll-bg:#06060b;--ll-panel:#0d0f17;--ll-line:#1f2335;--ll-text:#e6e8f0;--ll-dim:#9aa0b4;--ll-a:#39ff88;--ll-b:#22f0ff;--ll-mono:"JetBrains Mono","Fira Code",ui-monospace,Menlo,Consolas,monospace;--ll-head:"Bebas Neue","Space Grotesk",system-ui,sans-serif}
+html[data-ll-zone="arcade"]{--ll-a:#ff3df2;--ll-b:#ffe600}
+html[data-ll-zone="casino"]{--ll-a:#ffc940;--ll-b:#ff3b5c}
+html[data-ll-zone="blog"]{--ll-a:#ffb86b;--ll-b:#22f0ff}
+html[data-ll-zone="games"]{--ll-a:#a46bff;--ll-b:#22f0ff}
+html[data-ll-zone="watch"]{--ll-a:#e8c979;--ll-b:#22f0ff}
+html[data-ll-zone="tarot"]{--ll-a:#c89bff;--ll-b:#ffd36b}
+html[data-ll-skin] body{background-color:var(--ll-bg);color:var(--ll-text);accent-color:var(--ll-a)}
+html[data-ll-skin] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9990;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px)}
+html[data-ll-skin] ::selection{background:var(--ll-a);color:#06060b}
+html[data-ll-skin] main a:not([class]),html[data-ll-skin] article a:not([class]){color:var(--ll-b);text-decoration-color:color-mix(in srgb,var(--ll-b) 45%,transparent);text-underline-offset:3px}
+html[data-ll-skin] main a:not([class]):hover,html[data-ll-skin] article a:not([class]):hover{color:var(--ll-a)}
+html[data-ll-skin] main h1,html[data-ll-skin] main h2{letter-spacing:.02em}
+html[data-ll-skin] main h1::before{content:"> ";color:var(--ll-a);font-family:var(--ll-mono);font-size:.7em;vertical-align:middle}
+html[data-ll-skin] [class*="card"]:not(.lnx *){border-color:var(--ll-line);transition:border-color .2s,box-shadow .2s,transform .2s}
+html[data-ll-skin] [class*="card"]:not(.lnx *):hover{border-color:var(--ll-a);box-shadow:0 0 0 1px var(--ll-a),0 0 22px color-mix(in srgb,var(--ll-a) 30%,transparent)}
+html[data-ll-skin] main button:not([class*="game"]),html[data-ll-skin] main .btn,html[data-ll-skin] main [class*="btn"]{font-family:var(--ll-mono);letter-spacing:.03em}
+html[data-ll-skin] code,html[data-ll-skin] pre,html[data-ll-skin] kbd{font-family:var(--ll-mono)}
+html[data-ll-skin] hr{border:0;border-top:1px dashed var(--ll-line)}
+html[data-ll-skin] footer{border-top:1px solid var(--ll-line);font-family:var(--ll-mono);color:var(--ll-dim)}
+html[data-ll-skin]{scrollbar-color:var(--ll-a) var(--ll-bg)}
+/* zone flavour */
+html[data-ll-zone="arcade"] main h1,html[data-ll-zone="arcade"] main h2{font-family:"Press Start 2P",var(--ll-head);text-shadow:2px 2px 0 var(--ll-a),-1px -1px 0 var(--ll-b)}
+html[data-ll-zone="arcade"] body::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+html[data-ll-zone="casino"] main h1,html[data-ll-zone="casino"] main h2{color:var(--ll-a);text-shadow:0 0 14px rgba(255,201,64,.45)}
+html[data-ll-zone="blog"] article p,html[data-ll-zone="blog"] main p{line-height:1.75}
+html[data-ll-zone="blog"] body::after{display:none}
+.lnx{border-bottom-color:color-mix(in srgb,var(--ll-a) 35%,#1f1f35)!important}
