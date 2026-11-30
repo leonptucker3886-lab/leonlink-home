@@ -102,5 +102,14 @@ document.querySelectorAll('.track').forEach(function(tr){var st=tr.querySelector
 tr.querySelector('.l').onclick=function(){st.scrollBy({left:-st.clientWidth*.8,behavior:'smooth'})};
 tr.querySelector('.r').onclick=function(){st.scrollBy({left:st.clientWidth*.8,behavior:'smooth'})}})})();
 </script>
+<script type="module">
+import { GAMES, art } from '/casino/core/games.js';
+const lite = s => s.replace(/filter:\s*drop-shadow\([^)]*\);?/g, '');
+document.querySelectorAll('#casino a.gc').forEach(a => {
+  const u = a.getAttribute('href'); const g = GAMES.find(x => x.url && (x.url === u || u.endsWith(x.url.replace(/^\.?\/?/, '/')) || x.url.endsWith(u.split('/').pop())));
+  if (!g) return; const d = a.querySelector('.art'); if (!d) return;
+  if (g.bg) d.style.background = g.bg; d.innerHTML = lite(art(g.id));
+});
+</script>
 </body>
 </html>
