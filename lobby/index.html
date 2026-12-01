@@ -62,8 +62,9 @@ header{background:#12002b !important;border-bottom:3px solid #ff2d95 !important}
 .nsky .ins{font:12px 'Press Start 2P',monospace;color:#2de2ff;animation:nb 1s steps(2) infinite}
 @keyframes nb{50%{opacity:0}}
 .nsky .g{height:100px;margin-top:26px;background:repeating-linear-gradient(90deg,#ff2d95 0 2px,transparent 2px 60px),repeating-linear-gradient(0deg,#ff2d95 0 2px,transparent 2px 22px);transform:perspective(200px) rotateX(55deg);transform-origin:top}
-@media (prefers-reduced-motion:reduce){.nsky .ins{animation:none}
-.nsky{position:relative;z-index:0;margin-top:0!important;padding-top:56px!important}}
+@media (prefers-reduced-motion:reduce){.nsky .ins{animation:none}}
+.nsky{position:relative;z-index:0;margin-top:0!important;padding-top:34px}
+header.lln{flex-direction:row!important;flex-wrap:nowrap!important;gap:0}
 
 .rh h2{font:14px/1.6 'Press Start 2P',monospace !important;color:#ff2d95 !important;text-shadow:2px 2px 0 #000}
 .rs{font:20px 'VT323',monospace !important;color:#2de2ff !important}
@@ -117,7 +118,7 @@ document.querySelectorAll('#casino a.gc').forEach(a => {
   if (g.bg) d.style.background = g.bg; d.innerHTML = lite(art(g.id));
 });
 </script>
-<script src="/js/glow-account.js?v=2" defer></script>
+<script src="/js/glow-account.js?v=3" defer></script>
 <script id="two-rows-js">(function(){function setup(){document.querySelectorAll('.row').forEach(function(r){var st=r.querySelector('.strip');if(!st)return;var cards=[].slice.call(st.querySelectorAll('.gc'));var b=document.createElement('button');b.className='seemore';b.type='button';st.parentNode.parentNode.insertBefore(b,st.parentNode.nextSibling);var open=false;function lay(){var cols=getComputedStyle(st).gridTemplateColumns.split(' ').filter(Boolean).length||1;var lim=cols*4;cards.forEach(function(c,i){c.classList.toggle('hid',!open&&i>=lim)});b.style.display=cards.length>lim?'':'none';b.textContent=open?'Show less':'See all '+cards.length+' games'}b.onclick=function(){open=!open;lay();if(!open)r.scrollIntoView({block:'start',behavior:'smooth'})};lay();addEventListener('resize',lay)})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup()})();</script>
 </body>
 </html>
