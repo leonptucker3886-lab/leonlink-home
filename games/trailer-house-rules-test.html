@@ -127,6 +127,7 @@ input{border:2px solid #1b1712;border-radius:2px;font-family:'Courier Prime',mon
 <section id="v-menu">
  <div class="hero" id="hero"></div>
  <div class="panel"><h2>Your character</h2><div id="meCard"></div><button class="btn" onclick="openMaker()">Make your character</button></div>
+ <div class="panel"><h2>Your record</h2><div id="statCard" class="dim"></div><p class="dim" style="margin-top:6px">Saved on this phone: your beer, character, Hold 'Em table and record.</p></div>
  <div class="panel"><h2>The crew</h2><div class="cast" id="cast"></div></div>
  <div class="panel"><h2>Card night at Leon's. Bring beer.</h2>
  <p>The crew plays cards, and everything costs <b>beer</b>. Run dry and you're cut off. Get more at the <b>Beer Fridge</b> by trading in your <b>Glow</b> from Afterglow and Arcadeline.</p></div>
@@ -196,9 +197,10 @@ function drawPics(){document.getElementById('mkPics').innerHTML=Object.keys(PLOO
 function saveMaker(){const n=(document.getElementById('mkName').value||'').trim()||mkPic;S.me={name:n.slice(0,18),pic:mkPic};saveS();closeM();paintMe();toast('Saved. Starts next time you sit down.')}
 function resetMaker(){delete S.me;saveS();closeM();paintMe()}
 const LS='thr:v1';let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
-if(!S)S={beer:12,rode:false,chick:0};
-function saveS(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}paintBeer()}
-function paintBeer(){document.getElementById('beerTop').textContent='🍺 '+S.beer}
+if(!S)S={beer:12,rode:false,chick:0};S.stats=Object.assign({hands:0,won:0,bjHands:0,bjWon:0,bigPot:0,peak:S.beer||0},S.stats||{});
+function saveS(){if(S.beer>(S.stats.peak||0))S.stats.peak=S.beer;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}paintBeer()}
+function paintStats(){const e=document.getElementById('statCard');if(!e)return;const t=S.stats;e.innerHTML=`Hold 'Em: <b>${t.won}</b> won of <b>${t.hands}</b> hands · biggest pot <b>${t.bigPot}</b><br>Beerjack: <b>${t.bjWon}</b> won of <b>${t.bjHands}</b> hands<br>Most beer ever: <b>${t.peak}</b>`+(S.table?'<br>Your Hold \'Em table is saved and waiting.':'')}
+function paintBeer(){paintStats();document.getElementById('beerTop').textContent='🍺 '+S.beer}
 const $=id=>document.getElementById(id);
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function modal(html){$('mbox').innerHTML=html;$('modal').classList.add('on')}
@@ -269,9 +271,12 @@ let H=null,crewIdx=0;
 function newBot(){let c=CREW[crewIdx++%CREW.length];if(c[0]===meP().pic)c=CREW[crewIdx++%CREW.length];return{name:c[0],em:c[1],beer:20,bot:1}}
 function hlog(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;$('hLog').appendChild(d);$('hLog').scrollTop=1e9}
 function startHoldem(){go('holdem');S.rode=false;S.chick=S.chick||0;saveS();$('hLog').innerHTML='';
- crewIdx=Math.random()*CREW.length|0;H={p:[{name:'You',me:1}].concat([newBot(),newBot(),newBot()]),dealer:0,running:false};
+ const T=S.table;if(T&&T.p&&T.p.length===3){crewIdx=T.crewIdx||0;H={p:[{name:'You',me:1}].concat(T.p.map(b=>({name:b.name,em:b.em,beer:b.beer,bot:1}))),dealer:T.dealer||0,running:false};
+ hlog('You sit back down where you left off.','hr');hlog(H.p.slice(1).map(b=>b.name+' ('+b.beer+' 🍺)').join(', ')+' kept your chair warm.');setCtl([['Deal 🃏','dealHand()'],['Fresh table','S.table=null;saveS();startHoldem()','alt']]);renderH();return}
+ crewIdx=Math.random()*CREW.length|0;H={p:[{name:'You',me:1}].concat([newBot(),newBot(),newBot()]),dealer:0,running:false};saveTable();
  hlog('You pull up a lawn chair at Leon\'s card table.','hr');hlog(H.p.slice(1).map(b=>b.em+' '+b.name).join(', ')+' are already three deep.');
  setCtl([['Deal 🃏','dealHand()']]);renderH()}
+function saveTable(){if(!H)return;S.table={p:H.p.slice(1).map(b=>({name:b.name,em:b.em,beer:b.beer})),dealer:H.dealer,crewIdx};saveS()}
 function stack(p){return p.me?S.beer:p.beer}
 function take(p,n){n=Math.min(n,stack(p));if(p.me){S.beer-=n;saveS()}else p.beer-=n;p.in=(p.in||0)+n;p.bet=(p.bet||0)+n;H.pot+=n;return n}
 function give(p,n){if(p.me){S.beer+=n;saveS()}else p.beer+=n}
@@ -361,12 +366,13 @@ async function showdown(){H.turn=-1;const lv=live();let winners;
  // The Shotgun
  winners.forEach(w=>{const rs=w.hole.filter(c=>!c.j).map(c=>c.r).sort();if(rs.length===2&&rs[0]===2&&rs[1]===7){let got=0;H.p.forEach(p=>{if(p!==w){const n=Math.min(2,stack(p));if(p.me){S.beer-=n;saveS()}else p.beer-=n;got+=n}});give(w,got);hlog('🔫 THE SHOTGUN! '+w.name+' won with 7-2. Everybody pays 2 beers for the disrespect (+'+got+').','hr')}});
  if(H.rider&&winners.some(w=>w.me)){S.beer+=3;saveS();hlog('🤠 You rode and won. Clyde buys you 3 beers!','hr')}H.rider=false;
+ S.stats.hands++;if(winners.some(w=>w.me)){S.stats.won++;}if((H.pot||0)>S.stats.bigPot&&winners.some(w=>w.me))S.stats.bigPot=H.pot;saveTable();
  H.running=false;renderH(lv.length>1);setCtl([['Deal next hand 🃏','dealHand()'],['Leave table','go(\'menu\')','alt']])}
 /* ---------- Beerjack (blackjack) ---------- */
 let B=null;
 function blog(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;$('bLog').appendChild(d);$('bLog').scrollTop=1e9}
 function bCtl(a){$('bCtl').innerHTML=a.map(([t,f,cls,dis])=>`<button class="btn ${cls||''}" ${dis?'disabled':''} onclick="${f}">${t}</button>`).join('')}
-function startBJ(){go('bj');$('bLog').innerHTML='';B={bet:2,deck:deck()};blog('Bunny Man shuffles. Twice. Drops a card. Shuffles again.','hr');betScreen()}
+function startBJ(){go('bj');$('bLog').innerHTML='';B={bet:S.bjBet||2,deck:deck()};blog('Bunny Man shuffles. Twice. Drops a card. Shuffles again.','hr');betScreen()}
 function betScreen(){B.p=[];B.d=[];B.active=false;renderB();bCtl([['− bet','bBet(-1)','alt'],['Bet '+B.bet+' 🍺 → Deal','bDeal()'],['+ bet','bBet(1)','alt']])}
 function bBet(n){B.bet=Math.max(1,Math.min(20,B.bet+n));betScreen()}
 function draw(){if(B.deck.length<12){B.deck=deck();blog('Bunny Man grabs a fresh deck from under the couch.')}return B.deck.pop()}
@@ -399,7 +405,7 @@ function bEnd(bust){B.active=false;renderB();const p=val(B.p),d=val(B.d),bj=B.p.
  else if(p>d){win=B.stake*2;blog(p+' beats '+d+'. You win!')}
  else if(p===d){win=B.stake;blog('Push at '+p+'.')}
  else blog(d+' beats '+p+'. You lose '+B.stake+' 🍺.');
- if(win){S.beer+=win;saveS()}bCtl([['Next hand','betScreen()'],['Leave table','go(\'menu\')','alt']])}
+ S.stats.bjHands++;if(win>B.stake)S.stats.bjWon++;S.bjBet=B.bet;if(win){S.beer+=win;saveS()}else saveS();bCtl([['Next hand','betScreen()'],['Leave table','go(\'menu\')','alt']])}
 paintBeer();
 
 hdInit();
