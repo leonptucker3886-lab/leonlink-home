@@ -160,7 +160,7 @@ input{border:2px solid #1b1712;border-radius:2px;font-family:'Courier Prime',mon
   <div class="seats" id="botSeats"></div>
   <div class="pot" id="pot">Pot: 0 🍺</div>
   <div class="cards" id="board"></div>
-  <div class="seat" id="meSeat" style="margin:0 auto;max-width:260px"><span id="meAv"></span><div class="nm meNm">Bunny Man (You)</div><div class="st" id="meSt"></div><div class="cards" id="meCards"></div><div class="act" id="meAct"></div></div>
+  <div class="seat" id="meSeat" style="margin:0 auto;max-width:260px"><span id="meAv"></span><div class="nm meNm">Player (You)</div><div class="st" id="meSt"></div><div class="cards" id="meCards"></div><div class="act" id="meAct"></div></div>
  </div>
  <div class="controls" id="hCtl"></div>
  <div class="log" id="hLog"></div>
@@ -168,7 +168,7 @@ input{border:2px solid #1b1712;border-radius:2px;font-family:'Courier Prime',mon
 <section id="v-bj" class="hide">
  <div class="table">
   <div class="seat" style="margin:0 auto;max-width:300px"><span id="bunAv"></span><div class="nm">Bunny Man (dealer)</div><div class="cards" id="dCards"></div><div class="act" id="dTot"></div></div>
-  <div class="seat" style="margin:10px auto 0;max-width:300px"><div class="nm meNm">Bunny Man (You)</div><div class="cards" id="pCards"></div><div class="act" id="pTot"></div></div>
+  <div class="seat" style="margin:10px auto 0;max-width:300px"><div class="nm meNm">Player (You)</div><div class="cards" id="pCards"></div><div class="act" id="pTot"></div></div>
  </div>
  <div class="controls" id="bCtl"></div>
  <div class="log" id="bLog"></div>
@@ -188,10 +188,10 @@ function hdInit(){const h=document.getElementById('hero');if(h)h.innerHTML=heroS
 
 /* ---------- wallet ---------- */
 
-function meP(){const m=S&&S.me;return (m&&(PLOOKS[m.pic]||m.pic==='Bunny Man'))?m:{name:(m&&m.name)||'Bunny Man',pic:'Bunny Man'}}
+function meP(){const m=S&&S.me;return (m&&PLOOKS[m.pic])?m:{name:(m&&m.name)||'Player',pic:'Camo Mullet'}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function paintMe(){const m=meP();document.querySelectorAll('.meNm').forEach(e=>e.textContent=m.name+' (You)');const a=document.getElementById('meAv');if(a)a.innerHTML=portrait(m.pic);const c=document.getElementById('meCard');if(c)c.innerHTML=`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${portrait(m.pic)}<div><b>${esc(m.name)}</b><br><span class="dim">${S&&S.me?'Your character':'Default: Bunny Man'}</span></div></div>`}
-let mkPic;function openMaker(){const m=meP();mkPic=PLOOKS[m.pic]?m.pic:Object.keys(PLOOKS)[0];modal(`<h2>Make your character</h2><p>Name</p><input id="mkName" maxlength="18" value="${esc(m.name)}" style="width:100%;padding:8px;font-size:16px"><p>Pick a look</p><div id="mkPics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div><p><button class="btn" onclick="saveMaker()">Save</button> <button class="btn alt" onclick="resetMaker()">Use Bunny Man</button> <button class="btn alt" onclick="closeM()">Cancel</button></p>`);drawPics()}
+function paintMe(){const m=meP();document.querySelectorAll('.meNm').forEach(e=>e.textContent=m.name+' (You)');const a=document.getElementById('meAv');if(a)a.innerHTML=portrait(m.pic);const c=document.getElementById('meCard');if(c)c.innerHTML=`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${portrait(m.pic)}<div><b>${esc(m.name)}</b><br><span class="dim">${S&&S.me?'Your character':'Default look'}</span></div></div>`}
+let mkPic;function openMaker(){const m=meP();mkPic=PLOOKS[m.pic]?m.pic:Object.keys(PLOOKS)[0];modal(`<h2>Make your character</h2><p>Name</p><input id="mkName" maxlength="18" value="${esc(m.name)}" style="width:100%;padding:8px;font-size:16px"><p>Pick a look</p><div id="mkPics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div><p><button class="btn" onclick="saveMaker()">Save</button> <button class="btn alt" onclick="resetMaker()">Use default</button> <button class="btn alt" onclick="closeM()">Cancel</button></p>`);drawPics()}
 function drawPics(){document.getElementById('mkPics').innerHTML=Object.keys(PLOOKS).map(n=>`<div onclick="mkPic='${n}';drawPics()" style="text-align:center;cursor:pointer;padding:3px;border:3px solid ${n===mkPic?'#e0b020':'transparent'}">${portrait(n)}<div style="font-size:11px">${n}</div></div>`).join('')}
 function saveMaker(){const n=(document.getElementById('mkName').value||'').trim()||mkPic;S.me={name:n.slice(0,18),pic:mkPic};saveS();closeM();paintMe();toast('Saved. Starts next time you sit down.')}
 function resetMaker(){delete S.me;saveS();closeM();paintMe()}
