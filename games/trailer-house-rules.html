@@ -55,7 +55,7 @@ h1{font-family:Rye,serif;font-size:22px;background:linear-gradient(180deg,#fff3c
 .seat.turn{border-color:#ffd35a;box-shadow:0 0 0 2px #ffd35a,0 0 26px #ffd35a99}
 .pot{position:relative;z-index:1;font-family:'Playfair Display',serif;font-size:22px;text-shadow:0 2px 6px #000}
 .cards{position:relative;z-index:1}
-.card{width:58px;height:84px;position:relative;display:block;border-radius:7px;background:linear-gradient(160deg,#fff,#f1ebdd);box-shadow:inset 0 1px 0 #fff,0 2px 3px #0006,0 8px 16px #0007;font-family:'Playfair Display',serif;animation:deal .35s cubic-bezier(.2,.9,.3,1.2) both}
+.card{width:58px;height:84px;position:relative;display:block;border-radius:7px;background:linear-gradient(160deg,#fff,#f1ebdd);box-shadow:inset 0 1px 0 #fff,0 2px 3px #0006,0 8px 16px #0007;font-family:'Playfair Display',serif;}
 @keyframes deal{from{transform:translateY(-40px) rotate(-12deg) scale(.6);opacity:0}}
 .card .ci{position:absolute;left:5px;top:3px;line-height:.95;font-size:17px;text-align:center}.card .ci.b{left:auto;top:auto;right:5px;bottom:3px;transform:rotate(180deg)}
 .card .ci i{display:block;font-style:normal;font-size:13px}
@@ -156,6 +156,17 @@ header .beer{color:#f2d38a}
 .toast{background:#000e;color:#f2d38a;border:1px solid #f2d38a;border-radius:8px;font-family:Georgia,serif;box-shadow:0 0 20px #ff9d2e55}
 input{background:#000a;color:#f2d38a;border:1px solid #f2d38a88;border-radius:6px}
 .grid button.sel{background:#f2d38a;outline:0}
+
+/* AFTERGLOW Neon 21 card art */
+.card{animation:none!important;background:linear-gradient(160deg,#fff 0%,#f1f2fb 70%,#e2e4f4)!important;color:#14142a;border-radius:7px!important;box-shadow:0 6px 14px #0009,0 0 0 1px #0002!important;font-family:Inter,system-ui,sans-serif!important;font-weight:900}
+.card.r{color:#e81ea8}
+.card .ci{font-weight:900}
+.card.r .pip{text-shadow:0 0 10px #ff3dc866}
+.card .face{inset:22% 20%!important;border:2px solid currentColor!important;border-radius:6px;flex-direction:column;font-weight:900;line-height:1;background:linear-gradient(160deg,#8b5cff22,#22f0ff22)!important}
+.card.r .face{background:linear-gradient(160deg,#ff3dc822,#ffd84d22)!important}
+.card .face small{font-size:.5em;margin-top:2px}
+.card.back{border:2px solid #ff3dc8;box-shadow:0 6px 14px #0009,0 0 12px #ff3dc866!important;background:radial-gradient(circle at 50% 50%,#22f0ff55 0 10%,transparent 11%),repeating-linear-gradient(45deg,#ff3dc833 0 3px,transparent 3px 9px),repeating-linear-gradient(-45deg,#22f0ff33 0 3px,transparent 3px 9px),linear-gradient(160deg,#2a0f4a,#120624)!important}
+.card.back:after{content:""!important;inset:7%!important;border-radius:5px;border:1px solid #22f0ff88;box-shadow:inset 0 0 10px #22f0ff44}
 </style></head><body>
 <header><h1>Trailer House Rules</h1>
 <div><span class="beer" id="beerTop">🍺 0</span> <button class="btn" onclick="openFridge()">Beer Fridge</button> <button class="btn alt" onclick="go('menu')">Menu</button></div></header>
@@ -284,7 +295,7 @@ function deck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push({r,s
 function cardHTML(c,opt={}){if(opt.back)return`<div class="card back ${opt.sm?'sm':''}"></div>`;
  if(c.j){const a=c.as;return`<div class="card joker ${opt.sm?'sm':''}" ${opt.click?`onclick="${opt.click}"`:''}>🃏<br>${a?(a.v!=null?a.v:rn(a.r)+SU[a.s]):(opt.click?'tap to<br>assign':'joker')}</div>`}
  const r=rn(c.r),u=SU[c.s],ci=`<span class="ci">${r}<i>${u}</i></span>`;
- return`<div class="card ${c.s===1||c.s===2?'r':''} ${opt.sm?'sm':''}">${ci}${c.r>10&&c.r<14?`<span class="face">${{11:'🤠',12:'👸',13:'🤴'}[c.r]}</span>`:`<span class="pip">${u}</span>`}${ci.replace('"ci"','"ci b"')}</div>`}
+ return`<div class="card ${c.s===1||c.s===2?'r':''} ${opt.sm?'sm':''}">${ci}${c.r>10&&c.r<14?`<span class="face">${r}<small>${u}</small></span>`:`<span class="pip">${u}</span>`}${ci.replace('"ci"','"ci b"')}</div>`}
 
 /* ---------- poker evaluator ---------- */
 function ev5(cs){const rs=cs.map(c=>c.r).sort((a,b)=>b-a),fl=cs.every(c=>c.s===cs[0].s);
