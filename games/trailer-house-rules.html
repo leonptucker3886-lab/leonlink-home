@@ -42,7 +42,7 @@ input{width:100%;padding:9px;border-radius:8px;border:0;margin:4px 0;font-size:1
  <p>The crew plays cards, and everything costs <b>beer</b>. Run dry and you're cut off. Get more at the <b>Beer Fridge</b> by trading in your <b>Glow</b> from Afterglow and Arcadeline.</p></div>
  <div class="menu">
   <div class="panel"><h2>♠ Trailer Hold 'Em</h2><p class="dim">Texas Hold 'Em against 3 of the crew. Jokers are in the deck and the house rules are law.</p><button class="btn" onclick="startHoldem()">Sit down</button></div>
-  <div class="panel"><h2>🐰 Twenty-Bud</h2><p class="dim">Blackjack with Bunny Man dealing. He's had a few. Jokers are in this deck too.</p><button class="btn" onclick="startBJ()">Sit down</button></div>
+  <div class="panel"><h2>🐰 Beerjack</h2><p class="dim">Blackjack with Bunny Man dealing. He's had a few. Jokers are in this deck too.</p><button class="btn" onclick="startBJ()">Sit down</button></div>
   <div class="panel"><h2>📜 The House Rules</h2><p class="dim">Clyde wrote 'em on a pizza box. They are legally binding in Sun N Fun.</p><button class="btn alt" onclick="go('rules')">Read the box</button></div>
  </div>
 </section>
@@ -58,10 +58,12 @@ input{width:100%;padding:9px;border-radius:8px;border:0;margin:4px 0;font-size:1
 <li><b>🐔 No Chickens.</b> Fold before the flop 3 hands in a row and you pay 1 beer into the next pot. Play some cards, coward.</li>
 <li><b>💔 Cracked Aces.</b> Lose a showdown holding pocket aces and the winner owes you 1 sympathy beer.</li>
 <li><b>🤠 Fuck It, Let's Ride.</b> Once per sitting you can yell it and go all in. If you win, Clyde buys you 3 beers.</li></ul>
-<h3>Twenty-Bud</h3><ul class="rules">
+<h3>Beerjack</h3><ul class="rules">
 <li><b>🐰 Bunny Math.</b> Bunny Man busting at exactly 22 is a push. He swears he had 21.</li>
 <li><b>🖐 Five-Can Charlie.</b> 5 cards without busting pays 2 to 1.</li>
-<li><b>🃏 Joker in Twenty-Bud.</b> Forfeit 1 beer to make it worth anything from 1 to 11. Don't pay and it's worth 0.</li></ul>
+<li><b>🍻 Pair of Cans.</b> Get dealt a pair (two 8s, two Kings...) and Bunny Man hands you 1 free beer on the spot.</li>
+<li><b>🎰 Triple Sevens.</b> Hit 21 with three 7s and it pays 5 to 1. Bunny Man has to chug.</li>
+<li><b>🃏 Joker in Beerjack.</b> Forfeit 1 beer to make it worth anything from 1 to 11. Don't pay and it's worth 0.</li></ul>
 <button class="btn" onclick="go('menu')">Back</button></div></section>
 <section id="v-holdem" class="hide">
  <div class="table">
@@ -247,7 +249,7 @@ async function showdown(){H.turn=-1;const lv=live();let winners;
  winners.forEach(w=>{const rs=w.hole.filter(c=>!c.j).map(c=>c.r).sort();if(rs.length===2&&rs[0]===2&&rs[1]===7){let got=0;H.p.forEach(p=>{if(p!==w){const n=Math.min(2,stack(p));if(p.me){S.beer-=n;saveS()}else p.beer-=n;got+=n}});give(w,got);hlog('🔫 THE SHOTGUN! '+w.name+' won with 7-2. Everybody pays 2 beers for the disrespect (+'+got+').','hr')}});
  if(H.rider&&winners.some(w=>w.me)){S.beer+=3;saveS();hlog('🤠 You rode and won. Clyde buys you 3 beers!','hr')}H.rider=false;
  H.running=false;renderH(lv.length>1);setCtl([['Deal next hand 🃏','dealHand()'],['Leave table','go(\'menu\')','alt']])}
-/* ---------- Twenty-Bud (blackjack) ---------- */
+/* ---------- Beerjack (blackjack) ---------- */
 let B=null;
 function blog(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;$('bLog').appendChild(d);$('bLog').scrollTop=1e9}
 function bCtl(a){$('bCtl').innerHTML=a.map(([t,f,cls,dis])=>`<button class="btn ${cls||''}" ${dis?'disabled':''} onclick="${f}">${t}</button>`).join('')}
@@ -261,7 +263,7 @@ function renderB(hide){$('dCards').innerHTML=B.d.map((c,i)=>cardHTML(c,{back:hid
  $('dTot').textContent=B.d.length?(hide?'showing '+val([B.d[0]]):'total '+val(B.d)):'';$('pTot').textContent=B.p.length?'total '+val(B.p):''}
 function bDeal(){if(S.beer<B.bet){toast('Not enough beer. Hit the Beer Fridge.');openFridge();return}
  S.beer-=B.bet;saveS();B.stake=B.bet;B.p=[draw(),draw()];B.d=[draw(),draw()];B.d.forEach(c=>{if(c.j)c.as={v:10}});B.active=true;
- blog('--- You bet '+B.stake+' 🍺 ---','hr');if(B.p.some(c=>c.j))blog('🃏 Joker! Tap it and forfeit 1 beer to set it 1-11, or it counts as 0.');
+ blog('--- You bet '+B.stake+' 🍺 ---','hr');if(!B.p[0].j&&!B.p[1].j&&B.p[0].r===B.p[1].r){S.beer++;saveS();blog('🍻 PAIR OF CANS! Bunny Man slides you a free beer.','hr')}if(B.p.some(c=>c.j))blog('🃏 Joker! Tap it and forfeit 1 beer to set it 1-11, or it counts as 0.');
  if(val(B.p)===21){renderB();return bEnd()}
  renderB(true);bTurn()}
 function bTurn(){const canD=B.p.length===2&&S.beer>=B.stake;bCtl([['Hit','bHit()'],['Stand','bStand()'],['Double','bDouble()','alt',!canD]])}
@@ -276,7 +278,8 @@ async function bStand(){bCtl([]);B.active=false;renderB();await sleep(600);
  bEnd()}
 function bEnd(bust){B.active=false;renderB();const p=val(B.p),d=val(B.d),bj=B.p.length===2&&p===21,five=B.p.length>=5&&p<=21;let win=0;
  if(bust||p>21){blog('You lose '+B.stake+' 🍺.')}
- else if(bj){win=Math.floor(B.stake*2.5);blog('🍻 TWENTY-BUD! Blackjack pays 3 to 2.','hr')}
+ else if(B.p.length===3&&B.p.every(c=>!c.j&&c.r===7)){win=B.stake*6;blog('🎰 TRIPLE SEVENS! Pays 5 to 1. Bunny Man chugs.','hr')}
+ else if(bj){win=Math.floor(B.stake*2.5);blog('🍻 BEERJACK! Blackjack pays 3 to 2.','hr')}
  else if(five){win=B.stake*3;blog('Five-Can Charlie pays 2 to 1.')}
  else if(d===22){win=B.stake;blog('🐰 BUNNY MATH: Bunny Man busts at exactly 22. "That\'s 21, dude." It\'s a push.','hr')}
  else if(d>21){win=B.stake*2;blog('Bunny Man busts at '+d+'. You win!')}
