@@ -40,3 +40,6 @@ if(/^\/games\/(?!tarots)/.test(p)&&!/\/games\/?$|index\.html$/.test(p))return;
 var z=/arcade/i.test(p)?"arcade":/casino|afterglow/i.test(p)?"casino":/tarot/i.test(p)?"tarot":/^\/(blog|journal|ebooks|series|read)/.test(p)?"blog":/watch|clock|lineup/.test(p)?"watch":/game|snes|kids|pack|glowline/.test(p)?"games":"core";
 var r=document.documentElement;r.setAttribute("data-ll-skin","1");r.setAttribute("data-ll-zone",z);
 if(!document.getElementById("ll-theme")){var l=document.createElement("link");l.id="ll-theme";l.rel="stylesheet";l.href="/css/ll-theme.css?v=1";document.head.appendChild(l)}}catch(e){}})();
+
+/* One site: Games menu shows only the combined lobby */
+;(function(){function f(){try{document.querySelectorAll(".lln .dd ul a").forEach(function(a){var h=a.getAttribute("href")||"";if(/^(https:\/\/www\.leonlink\.net)?\/(casino|arcadeline)\/?$/.test(h)){var li=a.closest("li");if(li)li.remove()}})}catch(e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",f);else f()})();

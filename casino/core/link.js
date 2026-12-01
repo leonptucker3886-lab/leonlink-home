@@ -146,7 +146,7 @@ async function linkFor(u) {
   clearInterval(flushTimer);
   flushTimer = setInterval(() => flush('tick'), FLUSH_MS);
   paintAcct();
-  toast('Glow linked — your balance syncs with Arcadeline.', 'l');
+  toast('Glow linked — your balance is saved to your account.', 'l');
 }
 
 function stopSync() {
