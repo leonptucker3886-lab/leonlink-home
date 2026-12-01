@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#070605">
+<title>Sun N Fun Park: Life on the Lot | LeonLink</title>
+<meta name="description" content="Walk the Sun N Fun trailer park in 3D. Hang out, gamble, fish, play games and buy trailers with Glow. 21+.">
+<style>
+:root{--amber:#ffb648;--cream:#f6efe0;--dim:#a49a86;--red:#ff4b36;--panel:#15120f;--line:#3a3128}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#070605;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none;z-index:5}
+.chip{background:rgba(21,18,15,.85);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-weight:700;font-size:14px;pointer-events:auto;height:max-content}
+.chip b{color:var(--amber)}
+#clock{color:var(--dim);font-size:12px}
+#menuBtn{cursor:pointer}
+#prompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:rgba(21,18,15,.9);border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;display:none;z-index:5;white-space:nowrap}
+#joy{position:fixed;left:24px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:120px;height:120px;border-radius:50%;background:rgba(255,182,72,.08);border:2px solid rgba(255,182,72,.35);z-index:5}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,182,72,.55)}
+#act{position:fixed;right:24px;bottom:calc(env(safe-area-inset-bottom) + 40px);width:84px;height:84px;border-radius:50%;background:var(--amber);color:#1a140e;border:none;font-weight:900;font-size:16px;z-index:5;box-shadow:0 4px 0 #b96f16}
+#act.off{opacity:.35}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+#modal.on{display:flex}
+#sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);touch-action:pan-y}
+#sheet h2{margin:0 0 4px;color:var(--amber);font-size:22px}
+#sheet h3{margin:14px 0 6px;font-size:15px}
+.dim{color:var(--dim);font-size:13px;line-height:1.45}
+.btn{display:block;width:100%;background:var(--amber);color:#1a140e;border:none;border-radius:10px;padding:13px;font-weight:800;font-size:15px;margin:8px 0;cursor:pointer}
+.btn.alt{background:#2a241e;color:var(--amber);border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e0c0a;color:var(--cream);font-size:16px;margin:5px 0}
+.reels{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.reel{width:76px;height:84px;background:#0e0c0a;border:2px solid var(--amber);border-radius:10px;font-size:44px;display:flex;align-items:center;justify-content:center}
+.cards{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.card{width:46px;height:64px;background:var(--cream);color:#1a140e;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
+.card.r{color:#c0281a}.card.back{background:repeating-linear-gradient(45deg,#7d1409,#7d1409 6px,#b96f16 6px,#b96f16 12px)}
+.meter{position:relative;height:30px;background:#0e0c0a;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0}
+.meter .zone{position:absolute;top:0;bottom:0;background:rgba(159,224,106,.45)}
+.meter .zone.p{background:rgba(255,182,72,.85)}
+.meter .needle{position:absolute;top:0;bottom:0;width:4px;background:var(--red)}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
+.grid5 div{background:#0e0c0a;border:1px solid var(--line);border-radius:6px;text-align:center;padding:9px 0;font-weight:800}
+.grid5 div.hit{background:var(--amber);color:#1a140e}
+.tgt{position:relative;height:260px;background:#0e0c0a;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.can{position:absolute;font-size:34px;cursor:pointer}
+.big{font-size:22px;font-weight:900;text-align:center;margin:8px 0}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:50%;transform:translateX(-50%);background:var(--amber);color:#1a140e;font-weight:800;padding:9px 16px;border-radius:999px;display:none;z-index:30;max-width:90vw;text-align:center}
+#talk{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 170px);max-width:500px;margin:0 auto;background:rgba(21,18,15,.94);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:none;z-index:6;font-size:14px;line-height:1.4}
+#talk b{color:var(--amber)}
+#mini{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 56px);width:110px;height:110px;border-radius:12px;border:1px solid var(--line);z-index:5}
+#intro{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2a1a0a,#070605 70%);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#intro h1{color:var(--amber);font-size:34px;margin:0;text-shadow:0 0 18px rgba(255,182,72,.5)}
+#intro p{color:var(--dim);max-width:380px}
+#intro .btn{max-width:300px}
+@media (min-width:900px){#joy{display:none}}
+</style></head>
+<body>
+<div id="intro">
+  <div style="font-size:13px;letter-spacing:3px;color:#b96f16;font-weight:800">SUN N FUN · AFTER THE WAR</div>
+  <h1>Life on the Lot</h1>
+  <p>The Ponderosa crew is gone and Bunny Man's back on his cot. Walk the park, hang out by the fire, hit the casino trailer, fish the pond and buy your own single-wide. Chips trade 1:1 with Glow. 21+ only.</p>
+  <button class="btn" id="startBtn">Roll in</button>
+  <p style="font-size:12px">Phone: drag the left pad to walk, tap the gold button to use things.<br>Desktop: WASD or arrows to walk, E to use, drag to turn.</p>
+</div>
+<div id="hud">
+  <div class="chip"><span>🪙 <b id="chips">0</b> chips</span><div id="clock"></div></div>
+  <div class="chip" id="menuBtn">☰ My Lot</div>
+</div>
+<canvas id="mini" width="220" height="220"></canvas>
+<div id="prompt"></div>
+<div id="talk"></div>
+<div id="joy"><div id="knob"></div></div>
+<button id="act" class="off">USE</button>
+<div id="modal"><div id="sheet"></div></div>
+<div id="toast"></div>
+<script src="three.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let paused=true, game=null;
+
+/* ---------- save ---------- */
+const KEY='snf_park_v1';
+const DEF={chips:0,practice:500,guest:true,owned:{},upg:{},day:1,lastDay:'',stats:{won:0,lost:0,fish:0,bingo:0,hang:0,cans:0,shoes:0}};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'));
+S.stats=Object.assign({},DEF.stats,S.stats||{});S.owned=S.owned||{};S.upg=S.upg||{};
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function bal(){return S.guest?S.practice:S.chips}
+function addChips(n){if(S.guest)S.practice=Math.max(0,S.practice+n);else S.chips=Math.max(0,S.chips+n);save();hud()}
+function hud(){$('chips').textContent=bal().toLocaleString()+(S.guest?' practice':'');$('clock').textContent='Day '+S.day+' · '+(S.guest?'practice mode':'Glow chips')}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2400)}
+function modal(h){$('sheet').innerHTML=h;$('modal').classList.add('on');paused=true}
+function closeM(){$('modal').classList.remove('on');paused=false;game=null}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
+function take(n){if(bal()<n){toast('Not enough chips');return false}addChips(-n);return true}
+function pay(n,staked){if(n>0)addChips(n);if(n>staked)S.stats.won+=n-staked;else S.stats.lost+=staked-n;save()}
+function betRow(fn){return `<div class="row">${[10,50,100,250].map(b=>`<button class="btn alt" ${bal()<b?'disabled':''} onclick="${fn}(${b})">${b}</button>`).join('')}</div>`}
+const close=`<button class="btn alt" onclick="closeM()">Walk away</button>`;
+
+/* ---------- new day: rent from owned trailers ---------- */
+function dayTick(){const d=new Date().toDateString();if(S.lastDay===d)return;
+ if(S.lastDay){S.day++;let rent=0;for(const id in S.owned){const L=LOTS.find(l=>l.id===id);if(L)rent+=Math.round(L.price*0.02*(1+0.25*(S.upg[id]||[]).length))}
+  if(rent>0){addChips(rent);setTimeout(()=>toast('Rent day: +'+rent+' chips from your trailers'),1500)}}
+ S.lastDay=d;save()}
+
+/* ---------- Glow bank (shared Glow Link account, same as Trailer House Rules) ---------- */
+const PROJECT_URL='https://cjtutkvhyzjsgclqvylg.supabase.co';
+const PUB_KEY='sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz';
+const CASHOUT_RATE=0.9; // 10% house cut on cash-out
+let sb=null,glowUser=null;
+async function getSB(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(PROJECT_URL,PUB_KEY);const {data}=await sb.auth.getSession();glowUser=data&&data.session?data.session.user:null;return sb}
+async function glowBal(){const {data,error}=await sb.from('arc_profiles').select('tokens').eq('id',glowUser.id).single();if(error)throw error;return Math.floor(data.tokens||0)}
+async function openBank(){
+ modal('<h2>🏦 Leon\'s Garage · Glow Bank</h2><p class="dim">Opening the safe...</p>');
+ try{await getSB()}catch(e){modal(`<h2>🏦 Glow Bank</h2><p class="dim">Can't reach Glow Link right now (you need internet for this one). Practice chips still work offline.</p>${practiceHTML()}${close}`);return}
+ if(!glowUser){modal(`<h2>🏦 Glow Bank</h2><p class="dim">Sign in with your Afterglow / Arcadeline account to swap Glow for chips. <b>1 Glow = 1 chip.</b> Cash out at ${Math.round(CASHOUT_RATE*100)}%.</p>
+  <input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password">
+  <button class="btn" onclick="glowLogin()">Sign in</button><p class="dim" id="lerr"></p>${practiceHTML()}${close}`);return}
+ let g='?';try{g=await glowBal()}catch(e){}
+ const buys=[100,500,1000,5000];
+ modal(`<h2>🏦 Glow Bank</h2><p>You have <b>${g} Glow</b> and <b>${S.chips} chips</b>.</p>
+  <h3>Buy chips</h3><div class="row">${buys.slice(0,2).map(n=>`<button class="btn" ${g!=='?'&&g<n?'disabled':''} onclick="buyChips(${n})">${n}</button>`).join('')}</div>
+  <div class="row">${buys.slice(2).map(n=>`<button class="btn" ${g!=='?'&&g<n?'disabled':''} onclick="buyChips(${n})">${n}</button>`).join('')}</div>
+  <h3>Cash out</h3><p class="dim">Chips back to Glow at ${Math.round(CASHOUT_RATE*100)}%.</p>
+  <div class="row">${[100,500].map(n=>`<button class="btn alt" ${S.chips<n?'disabled':''} onclick="cashOut(${n})">${n}</button>`).join('')}<button class="btn alt" ${S.chips<1?'disabled':''} onclick="cashOut(${S.chips})">All</button></div>
+  <button class="btn alt" onclick="useMode(${S.guest?'false':'true'})">${S.guest?'Play with Glow chips':'Switch to practice chips'}</button>
+  <button class="btn alt" onclick="glowOut()">Sign out</button>${close}`)}
+function practiceHTML(){return `<h3>Practice chips</h3><p class="dim">Free chips that never touch Glow. You have ${S.practice}.</p>${S.practice<100?'<button class="btn alt" onclick="refill()">Bunny Man spots you 500</button>':''}${!S.guest?'<button class="btn alt" onclick="useMode(true)">Use practice chips</button>':''}`}
+function refill(){S.practice+=500;save();hud();toast('Bunny Man slid you 500. "Don\'t tell nobody."');closeM()}
+function useMode(g){S.guest=g;save();hud();toast(g?'Practice chips on':'Glow chips on');closeM()}
+async function glowLogin(){const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return}glowUser=data.user;S.guest=false;save();hud();openBank()}
+async function glowOut(){await sb.auth.signOut();glowUser=null;S.guest=true;save();hud();closeM()}
+async function buyChips(n){try{const g=await glowBal();if(g<n){toast('Not enough Glow');return}
+ const {error}=await sb.rpc('arc_glow_delta',{p_delta:-n,p_reason:'sun-n-fun-park chips x'+n});if(error){toast('Trade failed: '+(error.message||'error'));return}
+ S.chips+=n;S.guest=false;save();hud();toast('+'+n+' chips');openBank()}catch(e){toast('Trade failed')}}
+async function cashOut(n){n=Math.floor(n);if(!(n>0)||S.chips<n){toast('Not enough chips');return}const g=Math.floor(n*CASHOUT_RATE);
+ S.chips-=n;save();hud();
+ try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:g,p_reason:'sun-n-fun-park cashout x'+n});if(error){S.chips+=n;save();hud();toast('Cash out failed');return}
+  toast('+'+g+' Glow added');openBank()}catch(e){S.chips+=n;save();hud();toast('Cash out failed')}}
+</script>
+<script>
+/* ---------- Lucky Lot Casino trailer ---------- */
+function openCasino(){modal(`<h2>🎰 Lucky Lot Casino</h2><p class="dim">A double-wide with the walls knocked out. Christmas lights, a window unit and a sign that says NO CREDIT. Uncle Rudy runs the floor.</p>
+ <button class="btn" onclick="slots()">Busch Bandit slots</button>
+ <button class="btn" onclick="bjStart()">Beerjack (Bunny Man deals)</button>
+ <button class="btn" onclick="dice()">Porch Dice: over / under 7</button>
+ <button class="btn" onclick="scratch()">Gas-station scratchers (25)</button>${close}`)}
+
+/* Slots */
+const SYM=['🍺','🐰','🎣','🔥','🚚','💵'],PAYS={'💵':50,'🐰':20,'🚚':12,'🔥':8,'🎣':6,'🍺':4};
+function slots(r){r=r||['🍺','🐰','💵'];modal(`<h2>Busch Bandit</h2><p class="dim">Three of a kind pays: 💵 x50, 🐰 x20, 🚚 x12, 🔥 x8, 🎣 x6, 🍺 x4. Any two 🍺 pays x1.5.</p>
+ <div class="reels">${r.map((s,i)=>`<div class="reel" id="rl${i}">${s}</div>`).join('')}</div><div class="big" id="sres">Pick a bet</div>${betRow('spin')}<button class="btn alt" onclick="openCasino()">Back</button>`)}
+const W=[30,14,18,16,12,5];
+function wpick(){let t=W.reduce((a,b)=>a+b),x=Math.random()*t;for(let i=0;i<W.length;i++){x-=W[i];if(x<0)return SYM[i]}return SYM[0]}
+async function spin(b){if(game)return;if(!take(b))return;game='slots';const out=[wpick(),wpick(),wpick()];
+ for(let k=0;k<12;k++){for(let i=0;i<3;i++)if(k<4+i*3)$('rl'+i).textContent=pick(SYM);else $('rl'+i).textContent=out[i];await sleep(70)}
+ let p=0;if(out[0]===out[1]&&out[1]===out[2])p=b*PAYS[out[0]];else if(out.filter(s=>s==='🍺').length===2)p=Math.floor(b*1.5);
+ pay(p,b);$('sres').textContent=p?'Pays '+p+'!':'Nothing. Rudy grins.';game=null;
+ document.querySelectorAll('#sheet .row .btn').forEach((e,i)=>e.disabled=bal()<[10,50,100,250][i])}
+
+/* Beerjack */
+let BJ=null;const SU=['♠','♥','♦','♣'];
+function draw(){const r=RI(1,13),s=RI(0,3);return{r,s}}
+function cv(c){return c.r===1?11:Math.min(10,c.r)}
+function tot(h){let t=0,a=0;h.forEach(c=>{t+=cv(c);if(c.r===1)a++});while(t>21&&a){t-=10;a--}return t}
+function cardH(c,hide){if(hide)return'<div class="card back"></div>';const n={1:'A',11:'J',12:'Q',13:'K'}[c.r]||c.r;return`<div class="card ${c.s%3?'r':''}">${n}${SU[c.s]}</div>`}
+function bjStart(){BJ=null;modal(`<h2>Beerjack</h2><p class="dim">Bunny Man deals. Blackjack pays 3:2, dealer stands on 17. He's had a few, so he pays a push on 22.</p>${betRow('bjDeal')}<button class="btn alt" onclick="openCasino()">Back</button>`)}
+function bjDeal(b){if(!take(b))return;BJ={b,p:[draw(),draw()],d:[draw(),draw()],done:false};if(tot(BJ.p)===21)return bjEnd();bjDraw()}
+function bjDraw(msg){const h=BJ;modal(`<h2>Beerjack · bet ${h.b}</h2><h3>Bunny Man ${h.done?tot(h.d):''}</h3><div class="cards">${h.d.map((c,i)=>cardH(c,i===1&&!h.done)).join('')}</div>
+ <h3>You ${tot(h.p)}</h3><div class="cards">${h.p.map(c=>cardH(c)).join('')}</div><div class="big">${msg||''}</div>
+ ${h.done?`<button class="btn" onclick="bjStart()">Deal again</button><button class="btn alt" onclick="openCasino()">Back</button>`:
+ `<div class="row"><button class="btn" onclick="bjHit()">Hit</button><button class="btn" onclick="bjEnd()">Stand</button></div>${h.p.length===2&&bal()>=h.b?'<button class="btn alt" onclick="bjDouble()">Double down</button>':''}`}`)}
+function bjHit(){BJ.p.push(draw());if(tot(BJ.p)>21){BJ.done=true;pay(0,BJ.b);bjDraw('Bust. Bunny Man burps.')}else bjDraw()}
+function bjDouble(){addChips(-BJ.b);BJ.b*=2;BJ.p.push(draw());if(tot(BJ.p)>21){BJ.done=true;pay(0,BJ.b);bjDraw('Bust on the double.')}else bjEnd()}
+function bjEnd(){const h=BJ;h.done=true;const pt=tot(h.p);
+ if(pt===21&&h.p.length===2){pay(Math.floor(h.b*2.5),h.b);return bjDraw('Beerjack! Pays 3:2')}
+ while(tot(h.d)<17)h.d.push(draw());const dt=tot(h.d);let m,p=0;
+ if(dt===22){p=h.b;m='Dealer 22. Push, he\'s drunk.'}else if(dt>21||pt>dt){p=h.b*2;m='You win '+h.b*2}else if(pt===dt){p=h.b;m='Push'}else m='House wins';
+ pay(p,h.b);bjDraw(m)}
+
+/* Porch dice */
+function dice(res){modal(`<h2>Porch Dice</h2><p class="dim">Two dice on an upside-down cooler. Over 7 or under 7 pays 2x. Exactly 7 pays 5x.</p><div class="big" id="dres">${res||'🎲 🎲'}</div>
+ <div class="row">${['under','seven','over'].map(k=>`<button class="btn ${DS.k===k?'':'alt'}" onclick="DS.k='${k}';dice($('dres').textContent)">${{under:'Under 7',seven:'7',over:'Over 7'}[k]}</button>`).join('')}</div>${betRow('roll')}<button class="btn alt" onclick="openCasino()">Back</button>`)}
+const DS={k:'over'};
+function roll(b){if(!take(b))return;const a=RI(1,6),c=RI(1,6),t=a+c;const w=(DS.k==='over'&&t>7)||(DS.k==='under'&&t<7)||(DS.k==='seven'&&t===7);
+ const p=w?b*(DS.k==='seven'?5:2):0;pay(p,b);dice(`${'⚀⚁⚂⚃⚄⚅'[a-1]} ${'⚀⚁⚂⚃⚄⚅'[c-1]} = ${t} · ${w?'+'+p:'lost'}`)}
+
+/* Scratchers */
+function scratch(){if(!take(25))return;const prizes=[0,0,0,0,0,10,25,25,50,100,500];const cells=Array.from({length:9},()=>pick(prizes));
+ let open=0;modal(`<h2>Lucky Lot Scratcher</h2><p class="dim">Scratch all 9. Match three of the same amount to win it.</p><div class="grid5" style="grid-template-columns:repeat(3,1fr)">${cells.map((v,i)=>`<div id="sc${i}" onclick="scr(${i})">?</div>`).join('')}</div><div class="big" id="scr"></div><button class="btn alt" onclick="openCasino()">Back</button>`);
+ window.scr=i=>{const e=$('sc'+i);if(e.dataset.o)return;e.dataset.o=1;e.textContent=cells[i]||'—';e.classList.add('hit');if(++open===9){const c={};cells.forEach(v=>{if(v)c[v]=(c[v]||0)+1});const w=Math.max(0,...Object.keys(c).filter(k=>c[k]>=3).map(Number));pay(w,25);$('scr').innerHTML=w?'Winner: '+w+'!':'Nope.'+(bal()>=25?' <button class="btn" onclick="scratch()">Another (25)</button>':'')}}}
+</script>
+<script>
+/* ---------- timing meter shared by fishing & horseshoes ---------- */
+let MT=null;
+function meterHTML(z,p){return `<div class="meter"><div class="zone" style="left:${z[0]}%;width:${z[1]}%"></div><div class="zone p" style="left:${p[0]}%;width:${p[1]}%"></div><div class="needle" id="ndl"></div></div>`}
+function runMeter(speed,cb){game='meter';let x=0,d=1;MT={stop:()=>{game=null;cancelAnimationFrame(MT.raf);cb(x)}};
+ const f=()=>{x+=d*speed;if(x>=99||x<=0)d*=-1;const n=$('ndl');if(n)n.style.left=x+'%';MT.raf=requestAnimationFrame(f)};f()}
+
+/* Fishing */
+const FISH=[['Bluegill',15],['Bass',40],['Catfish',70],['Snapping turtle (let it go)',0],['Old boot',2],['Carl\'s lost cooler',150]];
+function fish(msg){const zs=R(10,70),ps=zs+R(4,12);modal(`<h2>🎣 Cold Water Pond</h2><p class="dim">Where the war started. Tap REEL when the needle's in the green. Gold is a trophy fish. Costs 5 for bait.</p>${meterHTML([zs,18],[ps,5])}<div class="big" id="fres">${msg||''}</div>
+ <button class="btn" id="fbtn" onclick="cast(${zs},${ps})">Cast (5)</button>${close}`)}
+function cast(zs,ps){if(game==='meter'){MT.stop();return}if(!take(5))return;$('fbtn').textContent='REEL';
+ runMeter(R(1.4,2.4),x=>{let m;if(x>=ps&&x<=ps+5){const f=pick(FISH.slice(1,3).concat([FISH[5]]));const v=f[1]*3;pay(v,5);m='Trophy '+f[0]+'! +'+v}
+  else if(x>=zs&&x<=zs+18){const f=pick(FISH.slice(0,5));pay(f[1],5);m=f[0]+(f[1]?' +'+f[1]:'')}else{pay(0,5);m='It got away.'}
+  S.stats.fish++;save();fish(m)})}
+
+/* Horseshoes */
+let HS=null;
+function shoes(){HS={t:0,pts:0,b:0};modal(`<h2>🐴 Horseshoe Pit</h2><p class="dim">Big Daryl bets you can't beat 6 points in 5 throws. Ringer (gold) = 3, leaner (green) = 1. Beat him and double your bet.</p>${betRow('shoeBet')}${close}`)}
+function shoeBet(b){if(!take(b))return;HS.b=b;shoeDraw('')}
+function shoeDraw(m){const zs=R(15,65),ps=zs+R(5,14);modal(`<h2>Horseshoes · ${HS.pts} pts · throw ${HS.t+1}/5</h2>${meterHTML([zs,20],[ps,6])}<div class="big">${m}</div><button class="btn" id="hbtn" onclick="shoeGo(${zs},${ps})">Wind up</button>`)}
+function shoeGo(zs,ps){if(game==='meter'){MT.stop();return}$('hbtn').textContent='THROW';runMeter(1.6+HS.t*0.35,x=>{let m;if(x>=ps&&x<=ps+6){HS.pts+=3;m='RINGER!'}else if(x>=zs&&x<=zs+20){HS.pts+=1;m='Leaner'}else m='In the dirt';
+ HS.t++;if(HS.t<5)return shoeDraw(m);const w=HS.pts>6;pay(w?HS.b*2:0,HS.b);S.stats.shoes++;save();
+ modal(`<h2>Horseshoes</h2><div class="big">${HS.pts} points. ${w?'You beat Daryl! +'+HS.b*2:'Daryl takes it.'}</div><button class="btn" onclick="shoes()">Again</button>${close}`)})}
+
+/* Can shoot */
+function cans(){modal(`<h2>🥫 Can Shoot</h2><p class="dim">BB gun, fence post, 20 seconds. Entry 20. Every can is 3 chips. Don't hit the flamingo.</p><button class="btn" onclick="canGo()">Load up (20)</button>${close}`)}
+function canGo(){if(!take(20))return;let hits=0,left=20,miss=0;modal(`<h2>Can Shoot · <span id="ct">20</span>s</h2><div class="tgt" id="tg"></div><div class="big" id="ch">0 cans</div>`);game='cans';
+ const tg=$('tg');const spawn=()=>{if(game!=='cans')return;const e=document.createElement('div');e.className='can';const fl=Math.random()<.15;e.textContent=fl?'🦩':'🥫';
+  e.style.left=R(4,82)+'%';e.style.top=R(4,78)+'%';e.onpointerdown=ev=>{ev.stopPropagation();e.remove();if(fl){miss++;hits=Math.max(0,hits-3)}else hits++;$('ch').textContent=hits+' cans'};
+  tg.appendChild(e);setTimeout(()=>e.remove(),Math.max(500,1100-hits*15));setTimeout(spawn,R(250,520))};spawn();
+ const iv=setInterval(()=>{left--;const c=$('ct');if(c)c.textContent=left;if(left<=0){clearInterval(iv);game=null;const p=hits*3;pay(p,20);S.stats.cans=Math.max(S.stats.cans,hits);save();
+  modal(`<h2>Can Shoot</h2><div class="big">${hits} cans · +${p}</div><p class="dim">Best: ${S.stats.cans}</p><button class="btn" onclick="canGo()">Again (20)</button>${close}`)}},1000)}
+
+/* Bingo */
+function bingo(){modal(`<h2>🎱 Bingo Night</h2><p class="dim">The grannies put the BB guns down for this. Card costs 30. 25 balls get called. Line pays 120, two lines pay 400, blackout pays 3000.</p><button class="btn" onclick="bingoGo()">Buy a card (30)</button>${close}`)}
+async function bingoGo(){if(!take(30))return;game='bingo';const card=[];for(let c=0;c<5;c++){const col=[];while(col.length<5){const n=c*15+RI(1,15);if(!col.includes(n))col.push(n)}card.push(col)}
+ const g=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)g.push(r===2&&c===2?0:card[c][r]);
+ const hit=new Set([12]);modal(`<h2>Bingo</h2><div class="big" id="ball">Eyes down...</div><div class="grid5">${'BINGO'.split('').map(l=>`<div style="background:none;border:none;color:#ffb648">${l}</div>`).join('')}${g.map((n,i)=>`<div id="bg${i}" class="${i===12?'hit':''}">${n||'★'}</div>`).join('')}</div><div class="dim" id="bl"></div>`);
+ const balls=[];while(balls.length<25){const n=RI(1,75);if(!balls.includes(n))balls.push(n)}
+ for(const b of balls){if(game!=='bingo')return;$('ball').textContent='BINGO'[Math.floor((b-1)/15)]+'-'+b;const i=g.indexOf(b);if(i>=0){hit.add(i);$('bg'+i).classList.add('hit')}await sleep(550)}
+ let lines=0;for(let r=0;r<5;r++){if([0,1,2,3,4].every(c=>hit.has(r*5+c)))lines++}for(let c=0;c<5;c++){if([0,1,2,3,4].every(r=>hit.has(r*5+c)))lines++}
+ if([0,6,12,18,24].every(i=>hit.has(i)))lines++;if([4,8,12,16,20].every(i=>hit.has(i)))lines++;
+ const p=hit.size===25?3000:lines>=2?400:lines===1?120:0;pay(p,30);if(p)S.stats.bingo++;save();game=null;
+ $('bl').innerHTML=`<div class="big">${p?'BINGO! +'+p:'No line. Granny Jo won.'}</div><button class="btn" onclick="bingoGo()">Another card (30)</button>${close}`}
+
+/* Fire pit hangout */
+const STORIES=["Bunny Man swears he saw a gator in the pond in '09. Nobody believes him. Everybody checks the water anyway.","Big Daryl's building a hot tub out of a stock tank. It's going about how you'd think.","Catfish Carl's out on parole. He brought a cooler of Busch to say sorry.","Deputy Boone drove by twice. Waved both times. Weird.","Somebody set off an M-80 in the bingo hall. The grannies have suspects.","Leon's talking about paving the road again. Third year in a row.","April's selling plates out of her trailer Fridays. The ribs are no joke."];
+function hang(){const t=new Date().toDateString();const paid=S.hangDay===t;modal(`<h2>🔥 Fire Pit</h2><p class="dim">Lawn chairs, a burn barrel and whatever's on the radio.</p><p>"${pick(STORIES)}"</p>
+ ${paid?'<p class="dim">You already got your porch pay today.</p>':'<p class="dim">Sit a while and the crew tips you in (+75, once a day).</p>'}<button class="btn" onclick="hang()">Another story</button>${paid?'':'<button class="btn alt" onclick="sit()">Pull up a chair</button>'}${close}`)}
+async function sit(){modal('<h2>🔥 Fire Pit</h2><div class="big" id="sitt">Sitting... 5</div>');for(let i=5;i>0;i--){$('sitt').textContent='Sitting... '+i;await sleep(1000)}
+ S.hangDay=new Date().toDateString();S.stats.hang++;addChips(75);modal(`<h2>🔥 Fire Pit</h2><div class="big">+75 porch pay</div><p class="dim">"${pick(STORIES)}"</p>${close}`)}
+</script>
+<script>
+/* ---------- property ---------- */
+const LOTS=[
+ {id:'l1',name:'Lot 3 · Rusty Single-Wide',price:800,x:-30,z:-22,c:0xb9a47a},
+ {id:'l2',name:'Lot 7 · Pond-View Camper',price:1500,x:-34,z:20,c:0x7fa3a0},
+ {id:'l3',name:'Lot 11 · Turquoise Single',price:2500,x:30,z:-30,c:0x4fb3a8},
+ {id:'l4',name:'Lot 14 · Double-Wide',price:5000,x:34,z:22,c:0xd9c9a0},
+ {id:'l5',name:'Lot 19 · Corner Double w/ Carport',price:9000,x:6,z:38,c:0xc96f4a},
+ {id:'l6',name:'Lot 1 · The Trailer King Estate',price:20000,x:-6,z:-40,c:0xf2d38a}];
+const UPG=[['porch','Wood porch',300],['flamingo','Pink flamingos',120],['tub','Stock-tank hot tub',900],['dish','Satellite dish',400],['lights','String lights',200]];
+function lotMenu(L){const own=S.owned[L.id];const u=S.upg[L.id]||[];const rent=Math.round(L.price*0.02*(1+0.25*u.length));
+ if(!own)return modal(`<h2>🏠 ${L.name}</h2><p class="dim">For sale by owner (the owner is Leon). Owners collect about <b>${rent} chips</b> rent every new day, and more with upgrades.</p><div class="big">${L.price.toLocaleString()} chips</div>
+  <button class="btn" ${bal()<L.price?'disabled':''} onclick="buyLot('${L.id}')">Buy it</button>${S.guest?'<p class="dim">You\'re on practice chips, so this is a practice deed. Swap to Glow chips at Leon\'s Garage to own it for real.</p>':''}${close}`);
+ modal(`<h2>🏠 ${L.name}</h2><p class="dim">Yours. Rent: ${rent} chips a day.</p><h3>Fix it up</h3>${UPG.map(([k,n,p])=>u.includes(k)?`<button class="btn alt" disabled>${n} ✓</button>`:`<button class="btn alt" ${bal()<p?'disabled':''} onclick="buyUpg('${L.id}','${k}',${p})">${n} · ${p}</button>`).join('')}
+  <button class="btn" onclick="nap()">Take a nap (new day)</button><button class="btn alt" onclick="sellLot('${L.id}')">Sell back for ${Math.floor(L.price*0.7)}</button>${close}`)}
+function buyLot(id){const L=LOTS.find(l=>l.id===id);if(!take(L.price))return;S.owned[id]=S.guest?'practice':'glow';save();buildLot(L);toast('You own '+L.name.split('·')[1].trim()+'!');lotMenu(L)}
+function sellLot(id){const L=LOTS.find(l=>l.id===id);if(!confirm('Sell '+L.name+'?'))return;delete S.owned[id];delete S.upg[id];addChips(Math.floor(L.price*0.7));save();buildLot(L);closeM()}
+function buyUpg(id,k,p){if(!take(p))return;(S.upg[id]=S.upg[id]||[]).push(k);save();buildLot(LOTS.find(l=>l.id===id));lotMenu(LOTS.find(l=>l.id===id))}
+function nap(){S.lastDay='nap'+Date.now();dayTick();S.lastDay=new Date().toDateString();save();hud();closeM();toast('You slept like a rock. Day '+S.day)}
+/* Nap is limited to once per real day to keep rent fair */
+const _nap=nap;nap=function(){const t=new Date().toDateString();if(S.napDay===t){toast('You already napped today');return}S.napDay=t;_nap()};
+
+/* ---------- my lot menu ---------- */
+$('menuBtn').onclick=()=>{const o=Object.keys(S.owned);const st=S.stats;modal(`<h2>☰ My Lot</h2>
+ <p>🪙 <b>${bal().toLocaleString()}</b> ${S.guest?'practice chips':'Glow chips'} · Day ${S.day}</p>
+ <h3>Property (${o.length}/${LOTS.length})</h3><p class="dim">${o.length?o.map(id=>LOTS.find(l=>l.id===id).name).join('<br>'):'Nothing yet. Look for the FOR SALE signs.'}</p>
+ <h3>Record</h3><p class="dim">Won ${st.won} · Lost ${st.lost} · Fish ${st.fish} · Bingos ${st.bingo} · Best cans ${st.cans} · Fire pit visits ${st.hang}</p>
+ <h3>Where things are</h3><p class="dim">🏦 Leon's Garage (Glow bank) · 🎰 Lucky Lot Casino · 🔥 Fire pit · 🎣 Pond · 🎱 Bingo hall · 🐴 Horseshoe pit · 🥫 Can shoot fence</p>
+ <button class="btn alt" onclick="location.href='../index.html'">LeonLink home</button>${close}`)};
+
+/* ---------- people ---------- */
+const NPCS=[
+ {n:'Bunny Man',c:0xe8e0d0,lines:["Bunny Man adjusts his ears. \"They ain't costume ears. Don't ask.\"","\"Garage fridge is open. Beer's on Leon.\"","\"We won the war. Now we gotta live here.\"","\"Casino's rigged. I'm the one who rigged it. Still go.\""]},
+ {n:'Big Daryl',c:0x6b4a2e,lines:["\"Horseshoes. You and me. Bring money.\"","\"My junkyard's open if you need parts. Or a couch.\"","\"Lot 19's got a carport. Real estate, baby.\""]},
+ {n:'Catfish Carl',c:0x5d7a4a,lines:["\"No hard feelings about the crossbow thing.\"","\"Gold needle on the reel. That's where the big ones bite.\"","\"I lost a cooler in that pond. Finders keepers.\""]},
+ {n:'Granny Jo',c:0xc8a2c8,lines:["\"Bingo's at the hall. Leave the BB gun at the door. I won't.\"","\"Blackout pays three thousand. I've done it twice.\""]},
+ {n:'Deputy Boone',c:0x3a5070,lines:["\"Just doing a wellness check.\" He's eating your chips.","\"I don't see any gambling. I see... a social club.\""]},
+ {n:'April',c:0xd96c6c,lines:["\"Ribs Friday. Bring your own plate.\"","\"String lights make a trailer a home. Trust me.\""]}];
+let talkT=0;function talk(p){const e=$('talk');e.innerHTML=`<b>${p.n}</b><br>${pick(p.lines)}`;e.style.display='block';clearTimeout(talkT);talkT=setTimeout(()=>e.style.display='none',4200)}
+</script>
+<script>
+/* ---------- 3D world ---------- */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xf0a868);scene.fog=new THREE.Fog(0xf0a868,45,120);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;document.body.prepend(renderer.domElement);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+scene.add(new THREE.HemisphereLight(0xffe2b8,0x3a2a1a,0.85));
+const sun=new THREE.DirectionalLight(0xffc27a,0.9);sun.position.set(40,60,20);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70});scene.add(sun);
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+function box(w,h,d,c,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||scene).add(m);return m}
+function cyl(rt,rb,h,c,x,y,z,p,s){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s||12),M(c));m.position.set(x,y,z);m.castShadow=true;(p||scene).add(m);return m}
+const solids=[];function solid(x,z,w,d){solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2})}
+function sign(text,x,y,z,ry,col,p){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#15120f';g.fillRect(0,0,512,128);
+ g.strokeStyle=col||'#ffb648';g.lineWidth=8;g.strokeRect(4,4,504,120);g.fillStyle=col||'#ffb648';g.font='bold 50px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry||0;(p||scene).add(m);return m}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),M(0x8a8a4a));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+for(let i=0;i<220;i++){const t=box(0.25,R(.3,.8),0.25,pick([0x6f7a38,0x9a9450,0x7d8a40]),R(-90,90),0.2,R(-90,90));t.castShadow=false}
+const road=M(0x5d554a);[[0,-12,64,6],[0,12,64,6],[-32,0,6,30],[32,0,6,30],[0,30,6,30],[0,-30,6,30]].forEach(([x,z,w,d])=>{const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),road);r.rotation.x=-Math.PI/2;r.position.set(x,0.02,z);r.receiveShadow=true;scene.add(r)});
+const pond=new THREE.Mesh(new THREE.CircleGeometry(9,32),new THREE.MeshLambertMaterial({color:0x3f6f7a,transparent:true,opacity:.92}));pond.rotation.x=-Math.PI/2;pond.position.set(-52,0.05,8);scene.add(pond);solid(-52,8,15,15);
+box(1.4,.5,4,0x8a6a42,-44,.3,8);
+for(let a=-68;a<=68;a+=4){[[a,-62],[a,62],[-70,a*.9],[70,a*.9]].forEach(([x,z])=>cyl(.12,.12,1.6,0x777068,x,.8,z,null,5))}
+for(let i=0;i<45;i++){const a=R(0,Math.PI*2),r=R(50,66),x=Math.cos(a)*r,z=Math.sin(a)*r*.85;if(Math.hypot(x+52,z-8)<12)continue;cyl(.35,.5,3,0x5a3f26,x,1.5,z);const l=new THREE.Mesh(new THREE.ConeGeometry(R(2,3),R(4,6),7),M(pick([0x3f5a2a,0x4a6a30,0x56702f])));l.position.set(x,R(4.5,5.5),z);l.castShadow=true;scene.add(l);solid(x,z,1.4,1.4)}
+function trailer(x,z,len,col,ry,dbl,p){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;(p||scene).add(g);const w=dbl?7:3.6;
+ box(len,2.6,w,col,0,1.7,0,g);box(len+.2,.2,w+.2,0x9a9a9a,0,3.05,0,g);box(len,.4,w,0x333030,0,.2,0,g);
+ for(let i=-len/2+1.5;i<len/2-1;i+=2.4)box(1,.8,.05,0x8fc6e0,i,2,w/2+.01,g);box(.9,1.9,.06,0x5a3a22,len/2-1.2,1.35,w/2+.02,g);return g}
+function trailerSolid(x,z,len,ry,dbl){const w=dbl?7:3.6;const s=Math.abs(Math.sin(ry||0))>.5;solid(x,z,s?w:len,s?len:w)}
+[[-14,-22,0xd8cfb6],[14,-22,0xa8c0a0],[-16,22,0xe0b080],[16,22,0xb0b8c8],[-46,-34,0xc8b090],[46,-4,0xd0a8a8],[-20,46,0xa0b8b0],[22,46,0xc0c0a0],[46,40,0xb8a090]].forEach(([x,z,c],i)=>{const ry=i%2?Math.PI/2:0;trailer(x,z,10,c,ry);trailerSolid(x,z,10,ry)});
+const SPOTS=[];function spot(name,x,z,r,fn,label){SPOTS.push({name,x,z,r,fn,label})}
+</script>
+<script>
+/* landmarks */
+box(12,5,9,0x7a3a2a,-48,2.5,-14);box(13,.4,10,0x9a9a9a,-48,5.2,-14);box(4,3.6,.1,0x2a2622,-48,1.8,-9.45);solid(-48,-14,12,9);sign("LEON'S GARAGE",-48,6.2,-9.3,0);spot("Leon's Garage · Glow Bank",-48,-8,4,openBank,'Open the Glow bank');
+trailer(48,-24,14,0x2a1a3a,0,true);solid(48,-24,14,7);sign('LUCKY LOT CASINO',48,4.4,-20.3,0,'#ff4b36');
+const bulbs=[];for(let i=-6;i<=6;i+=1.5){const b=new THREE.Mesh(new THREE.SphereGeometry(.18,6,6),new THREE.MeshBasicMaterial({color:0xffd060}));b.position.set(48+i,3.3,-20.4);scene.add(b);bulbs.push(b)}
+spot('Lucky Lot Casino',48,-18.5,4,openCasino,'Step inside');
+box(14,4,8,0xe8dcc0,6,2,-50);solid(6,-50,14,8);sign('BINGO TONIGHT',6,4.8,-45.9,0,'#6ad9ff');spot('Bingo Hall',6,-44,4,bingo,'Grab a card');
+cyl(1.2,1.4,.7,0x4a4440,0,.35,0);const fire=new THREE.PointLight(0xff7a2a,1.6,14);fire.position.set(0,1.5,0);scene.add(fire);
+const flame=new THREE.Mesh(new THREE.ConeGeometry(.7,1.6,8),new THREE.MeshBasicMaterial({color:0xff8a2a}));flame.position.set(0,1.4,0);scene.add(flame);solid(0,0,2.6,2.6);
+for(let i=0;i<6;i++){const a=i/6*Math.PI*2;box(.9,.9,.9,[0x3a7ad0,0x30a050,0xd04040][i%3],Math.cos(a)*3.6,.45,Math.sin(a)*3.6)}spot('Fire Pit',0,0,5.5,hang,'Hang out');
+box(1.2,.1,6,0xb08a5a,20,.05,-4);cyl(.06,.06,.6,0x777777,20,.3,-6.5);cyl(.06,.06,.6,0x777777,20,.3,-1.5);spot('Horseshoe Pit',20,-4,3.5,shoes,'Throw shoes');
+box(8,1.2,.15,0x8a6a42,20,.6,6);for(let i=-3;i<=3;i+=1.5)cyl(.15,.15,.4,0xc0c0c0,20+i,1.4,6);solid(20,6,8,.4);spot('Can Shoot',20,8,3,cans,'Grab the BB gun');
+spot('Cold Water Pond',-43,8,3.5,fish,'Go fishing');
+sign('SUN N FUN',0,3,-60,0);cyl(.15,.15,3,0x555555,-2,1.5,-60.2);cyl(.15,.15,3,0x555555,2,1.5,-60.2);
+
+/* lots */
+const lotObj={};
+function buildLot(L){if(lotObj[L.id])scene.remove(lotObj[L.id]);const g=new THREE.Group();g.position.set(L.x,0,L.z);scene.add(g);lotObj[L.id]=g;
+ const own=S.owned[L.id],u=S.upg[L.id]||[],big=L.price>=5000,len=big?13:9,w=big?7:3.6;
+ box(len+4,.06,w+5,own?0x6f8a3a:0x8a7a5a,0,.03,0,g);
+ trailer(0,0,len,own?L.c:0x777068,0,big,g);
+ if(!own){const s=sign('FOR SALE '+L.price,0,1.6,w/2+2.2,0,'#9fe06a',g);cyl(.08,.08,1.2,0x555555,0,.6,w/2+2.25,g)}
+ else{cyl(.06,.06,4,0xdddddd,-len/2-1,2,w/2+1,g);box(1.2,.7,.05,0x2a78d6,-len/2-.4,3.6,w/2+1,g)}
+ if(u.includes('porch'))box(3,.5,2,0x9a7040,len/2-1.2,.25,w/2+1,g);
+ if(u.includes('flamingo'))for(let i=0;i<3;i++){cyl(.03,.03,.8,0x222222,-2+i*1.2,.4,w/2+2.2,g);box(.35,.3,.18,0xff6fae,-2+i*1.2,.9,w/2+2.2,g)}
+ if(u.includes('tub')){cyl(1,1,.8,0xa0a8b0,-len/2+1.5,.4,-w/2-1.6,g,16);const wt=cyl(.95,.95,.05,0x4fc0e0,-len/2+1.5,.82,-w/2-1.6,g,16)}
+ if(u.includes('dish')){const d=new THREE.Mesh(new THREE.SphereGeometry(.7,10,6,0,Math.PI*2,0,1.1),M(0xdddddd));d.position.set(len/2-1,3.6,0);d.rotation.x=-1;g.add(d)}
+ if(u.includes('lights'))for(let i=-len/2;i<=len/2;i+=.8){const b=new THREE.Mesh(new THREE.SphereGeometry(.09,5,5),new THREE.MeshBasicMaterial({color:[0xff5050,0xffd060,0x60c0ff,0x80ff80][Math.abs(Math.round(i*1.25))%4]}));b.position.set(i,2.95,w/2+.12);g.add(b)}}
+LOTS.forEach(L=>{buildLot(L);const big=L.price>=5000;solid(L.x,L.z,big?13:9,big?7:3.6);spot(L.name,L.x,L.z+(big?7:3.6)/2+2.4,2.6,()=>lotMenu(L),S.owned[L.id]?'Go home':'Check the price')});
+
+/* people */
+function person(col,head){const g=new THREE.Group();box(.8,1.1,.5,col,0,1.15,0,g);box(.7,.7,.4,0x30302a,0,.35,0,g);const h=box(.55,.55,.55,head||0xe0b890,0,2,0,g);return g}
+const player=person(0x2a78d6);player.add(new THREE.Mesh(new THREE.BoxGeometry(.65,.15,.65),M(0x1a1a1a)));player.children[3].position.y=2.33;scene.add(player);player.position.set(4,0,8);
+const npcObjs=NPCS.map((p,i)=>{const o=person(p.c);if(p.n==='Bunny Man'){box(.14,.8,.1,0xf0f0f0,-.15,2.6,0,o);box(.14,.8,.1,0xf0f0f0,.15,2.6,0,o)}
+ const homes=[[-46,-10],[18,-8],[-41,12],[8,-42],[0,-18],[-10,4]];o.position.set(homes[i][0],0,homes[i][1]);o.userData={p,home:homes[i],tx:homes[i][0],tz:homes[i][1],wait:0};scene.add(o);return o});
+</script>
+<script>
+/* ---------- controls ---------- */
+const keys={};let yaw=0,joyV={x:0,y:0},near=null;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if((e.key==='e'||e.key===' ')&&!paused)useNear();if(e.key==='Escape'&&$('modal').classList.contains('on'))closeM()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const joy=$('joy'),knob=$('knob');let jid=null;
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jm(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
+const jend=e=>{if(e.pointerId!==jid)return;jid=null;joyV={x:0,y:0};knob.style.left='35px';knob.style.top='35px'};
+joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+function jm(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-60,y=e.clientY-r.top-60;const d=Math.hypot(x,y),m=45;if(d>m){x*=m/d;y*=m/d}knob.style.left=35+x+'px';knob.style.top=35+y+'px';joyV={x:x/m,y:y/m}}
+let drag=null;renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,id:e.pointerId}});
+addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*0.006;drag.x=e.clientX}});
+addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)drag=null});
+$('act').onclick=()=>{if(!paused)useNear()};
+function useNear(){if(!near)return;if(near.npc)talk(near.npc);else near.fn()}
+
+function blocked(x,z){if(Math.abs(x)>67||Math.abs(z)>59)return true;for(const s of solids)if(x>s.x0-.4&&x<s.x1+.4&&z>s.z0-.4&&z<s.z1+.4)return true;return false}
+
+/* ---------- minimap ---------- */
+const mm=$('mini').getContext('2d');
+function mini(){mm.fillStyle='rgba(21,18,15,.92)';mm.fillRect(0,0,220,220);const k=1.5,c=110;
+ mm.fillStyle='#3f6f7a';mm.beginPath();mm.arc(c-52*k,c+8*k,9*k,0,7);mm.fill();
+ SPOTS.forEach(s=>{mm.fillStyle=s.label==='Go home'?'#2a78d6':s.label==='Check the price'?'#9fe06a':'#ffb648';mm.fillRect(c+s.x*k-3,c+s.z*k-3,6,6)});
+ npcObjs.forEach(o=>{mm.fillStyle='#f6efe0';mm.fillRect(c+o.position.x*k-2,c+o.position.z*k-2,4,4)});
+ mm.save();mm.translate(c+player.position.x*k,c+player.position.z*k);mm.rotate(-yaw);mm.fillStyle='#ff4b36';mm.beginPath();mm.moveTo(0,-7);mm.lineTo(5,5);mm.lineTo(-5,5);mm.fill();mm.restore()}
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();let t=0,mmT=0;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);t+=dt;
+ if(!paused){let f=0,s=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a)s-=1;if(keys.d)s+=1;if(keys.arrowleft)yaw+=dt*2.2;if(keys.arrowright)yaw-=dt*2.2;
+  f-=joyV.y;s+=joyV.x;const mag=Math.min(1,Math.hypot(f,s));
+  if(mag>.08){const spd=(keys.shift?11:7)*mag*dt;const a=Math.atan2(s,f);const dx=-Math.sin(yaw-a)*spd,dz=-Math.cos(yaw-a)*spd;
+   const p=player.position;if(!blocked(p.x+dx,p.z))p.x+=dx;if(!blocked(p.x,p.z+dz))p.z+=dz;player.rotation.y=yaw-a;player.position.y=Math.abs(Math.sin(t*10))*.12;
+   if(joyV.x&&Math.abs(joyV.y)<.3)yaw-=joyV.x*dt*1.2}else player.position.y=0;
+  npcObjs.forEach(o=>{const u=o.userData;if(u.wait>0){u.wait-=dt;return}const dx=u.tx-o.position.x,dz=u.tz-o.position.z,d=Math.hypot(dx,dz);
+   if(d<.3){u.wait=R(2,6);u.tx=u.home[0]+R(-5,5);u.tz=u.home[1]+R(-5,5);if(blocked(u.tx,u.tz)){u.tx=u.home[0];u.tz=u.home[1]}return}
+   const nx=o.position.x+dx/d*dt*1.6,nz=o.position.z+dz/d*dt*1.6;if(blocked(nx,nz)){u.tx=u.home[0];u.tz=u.home[1];o.position.x+=dx/d*dt*1.6;o.position.z+=dz/d*dt*1.6}else{o.position.x=nx;o.position.z=nz}o.rotation.y=Math.atan2(dx,dz)});
+  near=null;let best=99;const p=player.position;
+  npcObjs.forEach(o=>{const d=Math.hypot(o.position.x-p.x,o.position.z-p.z);if(d<2.6&&d<best){best=d;near={npc:o.userData.p,label:'Talk to '+o.userData.p.n}}});
+  SPOTS.forEach(s=>{const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<s.r&&d<best){best=d;near=s}});
+  const pr=$('prompt');if(near){pr.textContent=(near.npc?'💬 ':'')+(near.npc?near.label:near.name+' · '+near.label);pr.style.display='block';$('act').classList.remove('off')}else{pr.style.display='none';$('act').classList.add('off')}}
+ flame.scale.y=1+Math.sin(t*12)*.15;fire.intensity=1.4+Math.sin(t*17)*.3;bulbs.forEach((b,i)=>b.visible=Math.floor(t*3+i)%2===0);
+ const p=player.position,cd=9;camera.position.set(p.x+Math.sin(yaw)*cd,6.5,p.z+Math.cos(yaw)*cd);camera.lookAt(p.x,1.6,p.z);
+ renderer.render(scene,camera);mmT+=dt;if(mmT>.1){mmT=0;mini()}}
+
+$('startBtn').onclick=()=>{$('intro').style.display='none';paused=false;dayTick();hud();setTimeout(()=>talk(NPCS[0]),600)};
+hud();loop();
+</script>
+</body></html>
