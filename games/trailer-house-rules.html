@@ -167,6 +167,8 @@ input{background:#000a;color:#f2d38a;border:1px solid #f2d38a88;border-radius:6p
 .card .face small{font-size:.5em;margin-top:2px}
 .card.back{border:2px solid #ff3dc8;box-shadow:0 6px 14px #0009,0 0 12px #ff3dc866!important;background:radial-gradient(circle at 50% 50%,#22f0ff55 0 10%,transparent 11%),repeating-linear-gradient(45deg,#ff3dc833 0 3px,transparent 3px 9px),repeating-linear-gradient(-45deg,#22f0ff33 0 3px,transparent 3px 9px),linear-gradient(160deg,#2a0f4a,#120624)!important}
 .card.back:after{content:""!important;inset:7%!important;border-radius:5px;border:1px solid #22f0ff88;box-shadow:inset 0 0 10px #22f0ff44}
+.cupbr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}.cupcol{display:flex;flex-direction:column;justify-content:space-around;gap:4px}.cuprh{color:#f2d38a;font-family:Georgia,serif;font-size:12px;text-align:center;letter-spacing:1px;text-transform:uppercase}.cupslot{background:linear-gradient(180deg,#000b,#0007);border:1px solid #f2d38a44;border-radius:8px;padding:5px 4px;font-size:12px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cupslot.me{border-color:#f2d38a;box-shadow:0 0 10px #f2d38a66}.cupslot.ko{opacity:.4;text-decoration:line-through}.cupgap{height:6px}.cupvs{display:grid;grid-template-columns:1fr;gap:8px}.cupmid{text-align:center}.cupsc{font:bold 26px Georgia,serif;color:#f2d38a;text-shadow:0 0 10px #f2a83a}
+@media(min-width:700px){.cupvs{grid-template-columns:1fr 1.2fr 1fr;align-items:center}}
 </style></head><body>
 <header><h1>Trailer House Rules</h1>
 <div><span class="beer" id="beerTop">🍺 0</span> <button class="btn" onclick="openFridge()">Beer Fridge</button> <button class="btn alt" onclick="go('menu')">Menu</button></div></header>
@@ -181,6 +183,7 @@ input{background:#000a;color:#f2d38a;border:1px solid #f2d38a88;border-radius:6p
  <div class="menu">
   <div class="panel"><h2>Trailer Hold 'Em</h2><p class="dim">Texas Hold 'Em against 3 of the crew. Jokers are in the deck and the house rules are law.</p><button class="btn" onclick="startHoldem()">Sit down</button></div>
   <div class="panel"><h2>Beerjack</h2><p class="dim">Blackjack with Bunny Man dealing. He's had a few. Jokers are in this deck too.</p><button class="btn" onclick="startBJ()">Sit down</button></div>
+  <div class="panel"><h2>🏆 The Beer Cup</h2><p class="dim">Knockout tournament with 8 of the crew. Beerjack, then Hold 'Em, then a final with both. Lose and you go home.</p><button class="btn" onclick="startCup()">Enter the Cup</button></div>
   <div class="panel"><h2>The House Rules</h2><p class="dim">Clyde wrote 'em on a pizza box. They are legally binding in Sun N Fun.</p><button class="btn alt" onclick="go('rules')">Read the box</button></div>
  </div>
 </section>
@@ -212,6 +215,12 @@ input{background:#000a;color:#f2d38a;border:1px solid #f2d38a88;border-radius:6p
  </div>
  <div class="controls" id="hCtl"></div>
  <div class="log" id="hLog"></div>
+</section>
+<section id="v-cup" class="hide">
+ <div id="cupBr"></div>
+ <div id="cupTbl"></div>
+ <div class="controls" id="cCtl"></div>
+ <div class="log" id="cLog"></div>
 </section>
 <section id="v-bj" class="hide">
  <div class="table">
@@ -246,13 +255,13 @@ function resetMaker(){delete S.me;saveS();closeM();paintMe()}
 const LS='thr:v1';let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S)S={beer:12,rode:false,chick:0};S.stats=Object.assign({hands:0,won:0,bjHands:0,bjWon:0,bigPot:0,peak:S.beer||0},S.stats||{});
 function saveS(){if(S.beer>(S.stats.peak||0))S.stats.peak=S.beer;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}paintBeer()}
-function paintStats(){const e=document.getElementById('statCard');if(!e)return;const t=S.stats;e.innerHTML=`Hold 'Em: <b>${t.won}</b> won of <b>${t.hands}</b> hands · biggest pot <b>${t.bigPot}</b><br>Beerjack: <b>${t.bjWon}</b> won of <b>${t.bjHands}</b> hands<br>Most beer ever: <b>${t.peak}</b>`+(S.table?'<br>Your Hold \'Em table is saved and waiting.':'')}
+function paintStats(){const e=document.getElementById('statCard');if(!e)return;const t=S.stats;e.innerHTML=`Hold 'Em: <b>${t.won}</b> won of <b>${t.hands}</b> hands · biggest pot <b>${t.bigPot}</b><br>Beerjack: <b>${t.bjWon}</b> won of <b>${t.bjHands}</b> hands<br>Beer Cup: <b>${t.cups||0}</b> won of <b>${t.cupRuns||0}</b> entered<br>Most beer ever: <b>${t.peak}</b>`+(S.table?'<br>Your Hold \'Em table is saved and waiting.':'')}
 function paintBeer(){paintStats();document.getElementById('beerTop').textContent='🍺 '+S.beer}
 const $=id=>document.getElementById(id);
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function modal(html){$('mbox').innerHTML=html;$('modal').classList.add('on')}
 function closeM(){$('modal').classList.remove('on')}
-function go(v){['menu','rules','holdem','bj'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));window.scrollTo(0,0)}
+function go(v){['menu','rules','holdem','bj','cup'].forEach(x=>$('v-'+x).classList.toggle('hide',x!==v));window.scrollTo(0,0)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- Glow -> Beer (shared Glow Link account) ---------- */
@@ -360,7 +369,7 @@ async function betRound(unit,first,cur){let raises=0,i=first,acted=new Set(),gua
   if(act.length===1&&acted.has(act[0])&&act[0].bet>=cur)return;
   const p=H.p[i];i=(i+1)%4;if(p.folded||p.allin||stack(p)<=0)continue;if(acted.has(p)&&p.bet>=cur)continue;
   const toCall=cur-p.bet;H.turn=H.p.indexOf(p);renderH();
-  const d=p.me?await myMove(toCall,unit,raises<3):botMove(p,toCall,raises<3);
+  const d=p.me?await myMove(toCall,unit,raises<1):botMove(p,toCall,raises<1);
   if(!p.me)await sleep(600);
   if(d==='fold'){p.folded=true;p.act='folded';hlog(p.name+' folds.');if(p.me&&H.board.length===0){S.chick++;saveS();if(S.chick===2)hlog('🐔 That\'s 2 folds in a row. One more and you pay the chicken tax.')}}
   else if(d==='ride'){S.rode=true;H.rider=true;const n=take(p,stack(p));p.allin=true;p.act='ALL IN 🤠';if(p.bet>cur){cur=p.bet;raises++;acted=new Set()}hlog('🤠 "FUCK IT, LET\'S RIDE!" You shove '+n+' beers in.','hr')}
@@ -381,10 +390,10 @@ function strength(p){const h=p.hole,bd=H.board;
  if(bd.length===0){const rs=h.map(c=>c.j?14:c.r).sort((a,b)=>b-a);let s=(rs[0]+rs[1])/40;if(rs[0]===rs[1])s+=.35+rs[0]/60;if(!h[0].j&&!h[1].j&&h[0].s===h[1].s)s+=.06;if(rs[0]-rs[1]<3)s+=.04;if(h.some(c=>c.j))s+=.2;return Math.min(1,s)}
  const t=h.map(c=>c.j?{j:1}:c);botJokers(t,bd);const v=best(t.concat(bd)).v,cat=Math.floor(v/759375);
  return Math.min(1,[.15,.4,.6,.72,.8,.85,.92,.97,1,1][cat]+(cat===1?((v/50625|0)%15)/60:0))}
-function botMove(p,toCall,canRaise){const s=strength(p)+(Math.random()-.5)*.2,pot=H.pot;
- if(canRaise&&s>.72&&p.beer>toCall)return'raise';
- if(toCall===0)return(canRaise&&Math.random()<.08)?'raise':'call';
- if(s>.3||toCall<=pot/6||Math.random()<.1)return'call';return'fold'}
+function botMove(p,toCall,canRaise){const s=strength(p)+(Math.random()-.5)*.15,pot=H.pot;
+ if(canRaise&&s>.8&&p.beer>toCall*2)return'raise';
+ if(toCall===0)return(canRaise&&Math.random()<.04)?'raise':'call';
+ if(s>.5||(s>.35&&toCall<=pot/5)||Math.random()<.04)return'call';return'fold'}
 /* joker assignment (player) */
 let jSel={r:14,s:0},jCtx=null;
 function assignJoker(game,i){if(S.beer<1){toast('You need 1 beer to assign a joker.');return}jCtx={game,i};
@@ -453,6 +462,74 @@ function bEnd(bust){B.active=false;renderB();const p=val(B.p),d=val(B.d),bj=B.p.
  else if(p===d){win=B.stake;blog('Push at '+p+'.')}
  else blog(d+' beats '+p+'. You lose '+B.stake+' 🍺.');
  S.stats.bjHands++;if(win>B.stake)S.stats.bjWon++;S.bjBet=B.bet;if(win){S.beer+=win;saveS()}else saveS();bCtl([['Next hand','betScreen()'],['Leave table','go(\'menu\')','alt']])}
+/* ---------- The Beer Cup (knockout tournament) ---------- */
+/*CUPCORE*/
+const CUP_FEE=5,CUP_WIN=30,CUP_RU=8,CUP_TO=3;
+const CUP_NAMES=['Leon','Clyde','April','Marcus','Courtney','Ali','Bunny Man'];
+const CUPSK={Leon:17,Clyde:16,April:17,Marcus:15,Courtney:17,Ali:16,'Bunny Man':14};
+const CUPAG={Leon:.6,Clyde:.75,April:.4,Marcus:.65,Courtney:.5,Ali:.55,'Bunny Man':.85};
+const CUPRN=['Quarterfinal','Semifinal','The Final'];
+function cupGame(round,k){return round===0?'bj':round===1?'he':(k%2?'he':'bj')}
+function cupJ(h){h.forEach(c=>{if(c.j)delete c.as});h.forEach(c=>{if(c.j){const r=val(h.filter(x=>x!==c&&(!x.j||x.as)));c.as={v:Math.max(1,Math.min(11,21-r))}}})}
+function bjTot(h){cupJ(h);return val(h)}
+function botBJ(h,n,dk){while(bjTot(h)<(CUPSK[n]||16))h.push(dk.pop());return bjTot(h)}
+function heVal(hole,board){const h=hole.map(c=>c.j?{j:1}:c);botJokers(h,board);return best(h.concat(board)).v}
+function heS(hole,flop){const v=heVal(hole,flop),cat=Math.floor(v/759375);return[.15,.4,.6,.72,.8,.85,.92,.97,1,1][cat]+(cat===1?((v/50625|0)%15)/60:0)}
+function botHE(n,hole,flop){const s=heS(hole,flop)+(Math.random()-.5)*.2;if(s>.74)return'double';if(s<.3*(1-(CUPAG[n]||.5))+.12)return'fold';return'play'}
+function bjRes(a,b){if(a>21&&b>21)return 0;if(a>21)return-1;if(b>21)return 1;return a>b?1:a<b?-1:0}
+function cupHand(a,b,type){const dk=deck();if(type==='bj'){const A=[dk.pop(),dk.pop()],Bh=[dk.pop(),dk.pop()];return bjRes(botBJ(A,a,dk),botBJ(Bh,b,dk))}
+ const ha=[dk.pop(),dk.pop()],hb=[dk.pop(),dk.pop()],bd=[dk.pop(),dk.pop(),dk.pop()];const da=botHE(a,ha,bd),db=botHE(b,hb,bd);
+ if(da==='fold'&&db==='fold')return 0;if(da==='fold')return-1;if(db==='fold')return 1;bd.push(dk.pop(),dk.pop());const st=(da==='double'||db==='double')?2:1;const va=heVal(ha,bd),vb=heVal(hb,bd);return va>vb?st:va<vb?-st:0}
+function simMatch(a,b,round){let pa=0,pb=0,k=0,g=0;while(pa<CUP_TO&&pb<CUP_TO&&g++<200){const r=cupHand(a,b,cupGame(round,k));if(r>0)pa+=r;else if(r<0)pb-=r;if(r)k++}return pa>=CUP_TO?a:b}
+/*END*/
+let C=null,M=null;
+function clog(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;$('cLog').appendChild(d);$('cLog').scrollTop=1e9}
+function cCtl(a){$('cCtl').innerHTML=a.map(([t,f,cls,dis])=>`<button class="btn ${cls||''}" ${dis?'disabled':''} onclick="${f}">${t}</button>`).join('')}
+function cNm(x){return x==='ME'?esc(meP().name)+' (You)':x}
+function cPic(x){return x==='ME'?portrait(meP().pic):portrait(x)}
+function cupBracket(){const cols=C.r.map((r,i)=>`<div class="cupcol"><div class="cuprh">${['Quarters','Semis','Final','Champ'][i]}</div>${r.length?r.map((n,j)=>`<div class="cupslot ${n==='ME'?'me':''} ${C.r[i+1]&&C.r[i+1].length&&!C.r[i+1].includes(n)?'ko':''}">${i===3?'🏆 ':''}${cNm(n)}</div>${i<3&&j%2===1?'<div class="cupgap"></div>':''}`).join(''):'<div class="cupslot dim">?</div>'}</div>`).join('');$('cupBr').innerHTML=`<div class="cupbr">${cols}</div>`}
+function startCup(){go('cup');$('cLog').innerHTML='';$('cupTbl').innerHTML='';C=S.cup&&!S.cup.done?S.cup:null;
+ if(C){clog('Your Beer Cup run is still going. The bracket kept your spot.','hr');return cupLobby()}
+ $('cupBr').innerHTML=`<div class="panel" style="text-align:center"><div style="font-size:54px">🏆</div><h2>The Beer Cup</h2><p>8 of the crew, one bracket, every game. Lose a match and you go home.</p><p class="dim">Quarterfinal: Beerjack · Semifinal: Hold 'Em · Final: both, switching every hand. First to ${CUP_TO} points wins the match.</p><p>Entry: <b>${CUP_FEE} 🍺</b> · Champion: <b>${CUP_WIN} 🍺</b> + the Beer Cup · Runner-up: <b>${CUP_RU} 🍺</b></p><p class="dim">Cups won: <b>${S.stats.cups||0}</b></p></div>`;
+ cCtl([['Pay '+CUP_FEE+' 🍺 and enter','cupEnter()'],['Back','go(\'menu\')','alt']])}
+function cupEnter(){if(S.beer<CUP_FEE){toast('Entry is '+CUP_FEE+' beer. Hit the Beer Fridge.');openFridge();return}
+ S.beer-=CUP_FEE;const b=['ME'].concat(CUP_NAMES);for(let i=b.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[b[i],b[k]]=[b[k],b[i]]}
+ C={r:[b,[],[],[]],round:0};S.cup=C;S.stats.cupRuns=(S.stats.cupRuns||0)+1;saveS();clog('You slap '+CUP_FEE+' beers on the cooler. Clyde writes the bracket on the back of a pizza box.','hr');cupLobby()}
+function cupOpp(){const r=C.r[C.round],i=r.indexOf('ME');return r[i^1]}
+function cupLobby(){cupBracket();$('cupTbl').innerHTML='';cCtl([[CUPRN[C.round]+' vs '+cupOpp()+' ▶','cupPlay()'],['Menu','go(\'menu\')','alt']])}
+function cupPlay(){M={opp:cupOpp(),pa:0,pb:0,k:0};clog('--- '+CUPRN[C.round]+': you vs '+M.opp+' ('+(C.round===0?'Beerjack':C.round===1?'Hold \'Em':'Beerjack + Hold \'Em')+') ---','hr');cupNext()}
+function cRender(hide){const h=M.h;let mc='',oc='',mid='',mt='',ot='';
+ if(h){mc=h.me.map(c=>cardHTML(c)).join('');if(h.t==='bj'){oc=h.op.map((c,i)=>cardHTML(c,{back:hide&&i>0})).join('');mt='total '+bjTot(h.me);ot=hide?'':'total '+bjTot(h.op)}
+  else{oc=h.op.map(c=>cardHTML(c,{back:hide})).join('');mid=h.bd.map(c=>cardHTML(c)).join('')}}
+ $('cupTbl').innerHTML=`<div class="table"><div class="cupvs"><div class="seat">${cPic(M.opp)}<div class="nm">${M.opp}</div><div class="cupsc">${M.pb}</div><div class="cards">${oc}</div><div class="act">${ot}</div></div><div class="cupmid"><div class="dim">${CUPRN[C.round]} · first to ${CUP_TO}</div><div class="cards">${mid}</div><div class="act">${h?(h.t==='bj'?'🍺 Beerjack':'🃏 Hold \'Em'):''}</div></div><div class="seat">${cPic('ME')}<div class="nm">${cNm('ME')}</div><div class="cupsc">${M.pa}</div><div class="cards">${mc}</div><div class="act">${mt}</div></div></div></div>`}
+function cupNext(){if(M.pa>=CUP_TO)return cupWon();if(M.pb>=CUP_TO)return cupLost();const t=cupGame(C.round,M.k),dk=deck();M.dbl=0;
+ if(t==='bj'){M.h={t,dk,me:[dk.pop(),dk.pop()],op:[dk.pop(),dk.pop()]};cRender(true);if(bjTot(M.h.me)===21){clog('🍻 Beerjack on the deal!');return cStand()}cCtl([['Hit','cHit()'],['Stand','cStand()'],['Double (2 pts)','cDbl()','alt']])}
+ else{M.h={t,dk,me:[dk.pop(),dk.pop()],op:[dk.pop(),dk.pop()],bd:[dk.pop(),dk.pop(),dk.pop()]};cRender(true);cCtl([['Play it','cHE(\'play\')'],['Double (2 pts)','cHE(\'double\')','alt'],['Fold (they get 1)','cHE(\'fold\')','red']])}
+ if(M.h.me.some(c=>c.j))clog('🃏 Cup rules: jokers are free in the Beer Cup and always play as your best card.')}
+function cHit(){M.h.me.push(M.h.dk.pop());cRender(true);const t=bjTot(M.h.me);if(t>=21||M.h.me.length>=5)return cStand();cCtl([['Hit','cHit()'],['Stand','cStand()']])}
+function cDbl(){M.dbl=1;clog('You double. This hand is worth 2.');M.h.me.push(M.h.dk.pop());cStand()}
+async function cStand(){cCtl([]);const h=M.h,me=bjTot(h.me);cRender(false);await sleep(500);
+ if(me<=21){while(bjTot(h.op)<(CUPSK[M.opp]||16)){h.op.push(h.dk.pop());cRender(false);await sleep(550)}}
+ const op=bjTot(h.op);cApply(bjRes(me,op)*(M.dbl?2:1),'You '+(me>21?'bust at '+me:'have '+me)+', '+M.opp+' '+(op>21?'busts at '+op:'has '+op)+'.')}
+async function cHE(d){cCtl([]);const h=M.h,db=botHE(M.opp,h.op,h.bd);
+ if(d==='fold')return cApply(-1,'You fold. '+M.opp+' takes the point.');
+ if(db==='fold')return cApply(1,M.opp+' throws the cards at the TV and folds. Free point.');
+ if(db==='double')clog(M.opp+' doubles. This hand is worth 2.');if(d==='double')clog('You double. This hand is worth 2.');
+ h.bd.push(h.dk.pop());cRender(true);await sleep(600);h.bd.push(h.dk.pop());cRender(false);await sleep(400);
+ const st=(d==='double'||db==='double')?2:1,va=heVal(h.me,h.bd),vb=heVal(h.op,h.bd),nm=v=>CAT[Math.floor(v/759375)];
+ cApply(va>vb?st:va<vb?-st:0,'You: '+nm(va)+'. '+M.opp+': '+nm(vb)+'.')}
+function cApply(r,msg){if(r>0)M.pa+=r;else if(r<0)M.pb-=r;if(r)M.k++;
+ clog(msg+(r>0?' You get '+r+'.':r<0?' '+M.opp+' gets '+(-r)+'.':' No points. Run it back.'));clog('Score: you '+M.pa+', '+M.opp+' '+M.pb+'.');
+ cRender(false);cCtl([[M.pa>=CUP_TO||M.pb>=CUP_TO?'Finish match':'Next hand','cupNext()']])}
+function cupAdv(myW){const r=C.round,cur=C.r[r],nx=[];for(let i=0;i<cur.length;i+=2){const a=cur[i],b=cur[i+1];let w;
+ if(a==='ME'||b==='ME')w=myW;else{w=simMatch(a,b,r);clog(CUPRN[r]+': '+w+' knocks out '+(w===a?b:a)+'.')}nx.push(w)}C.r[r+1]=nx;C.round++}
+function cupWon(){clog('🍺 You knock out '+M.opp+'!','hr');cupAdv('ME');
+ if(C.round===3){C.done=true;S.beer+=CUP_WIN;S.stats.cups=(S.stats.cups||0)+1;saveS();cupBracket();$('cupTbl').innerHTML=`<div class="panel" style="text-align:center"><div style="font-size:70px">🏆</div><h2>BEER CUP CHAMPION</h2><p>Clyde hands you the Beer Cup: a Solo cup duct-taped to a bowling trophy. <b>+${CUP_WIN} 🍺</b></p></div>`;clog('🏆 You won the Beer Cup! +'+CUP_WIN+' beer.','hr');return cCtl([['Enter again','startCup()'],['Menu','go(\'menu\')','alt']])}
+ saveS();cupLobby()}
+function cupLost(){const r0=C.round;clog(M.opp+' knocks you out of the '+CUPRN[r0]+'.','hr');cupAdv(M.opp);while(C.round<3)cupAdv(null);C.done=true;
+ const champ=C.r[3][0];let t='🏆 '+champ+' wins the Beer Cup and drinks out of it immediately.';if(r0===2){S.beer+=CUP_RU;t+=' Runner-up gets you +'+CUP_RU+' 🍺.'}saveS();clog(t,'hr');cupBracket();$('cupTbl').innerHTML='';
+ cCtl([['Enter again','startCup()'],['Menu','go(\'menu\')','alt']])}
+
 paintBeer();
 
 hdInit();
