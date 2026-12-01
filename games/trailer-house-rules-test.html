@@ -139,7 +139,7 @@ input{border:2px solid #1b1712;border-radius:2px;font-family:'Courier Prime',mon
 <section id="v-rules" class="hide"><div class="panel"><h2>House Rules (written on a pizza box)</h2>
 <h3>Every game</h3><ul class="rules">
 <li><b>🃏 Jokers Fair Play.</b> Two jokers are in every deck. A joker is worth nothing until you tap it and <b>forfeit 1 beer</b> to make it any card you want. Two jokers, two beers. Don't pay, it's a coaster.</li>
-<li><b>🍺 Beer is money.</b> Every bet, ante and fine is in beer. Trade Glow for beer at the fridge.</li>
+<li><b>🍺 Beer is money.</b> Every bet, ante and fine is in beer. Trade Glow for beer at the fridge, and cash beer back out to Glow there too.</li>
 <li><b>🚽 Bathroom Break.</b> Nobody's allowed to touch your beer while you're gone. (This one's honor system.)</li></ul>
 <h3>Trailer Hold 'Em</h3><ul class="rules">
 <li><b>🏠 Lot Rent.</b> Whoever has the most beer pays 1 extra into every pot. Rich folks pay rent.</li>
@@ -210,6 +210,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const PROJECT_URL='https://cjtutkvhyzjsgclqvylg.supabase.co';
 const PUB_KEY='sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz';
 const GLOW_PER_BEER=100;
+const GLOW_BACK=50,CASH=[1,6,12];
 const PACKS=[[1,100,'Single can'],[6,550,'Six-pack'],[12,1000,'12-pack'],[30,2250,'30-rack']];
 let sb=null,glowUser=null;
 async function getSB(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(PROJECT_URL,PUB_KEY);const {data}=await sb.auth.getSession();glowUser=data&&data.session?data.session.user:null;return sb}
@@ -223,7 +224,7 @@ async function openFridge(){
  let bal='?';try{bal=await glowBal()}catch(e){}
  modal(`<h2>🧊 Beer Fridge</h2><p>You have <b>${bal} Glow</b> and <b>${S.beer} 🍺</b>.</p>`+
  PACKS.map((p,i)=>`<button class="btn" style="width:100%" ${bal!=='?'&&bal<p[1]?'disabled':''} onclick="buyBeer(${i})">${p[2]}: ${p[0]} 🍺 for ${p[1]} Glow</button>`).join('')+
- `<p class="dim">Glow comes out of the same pile you use in Afterglow and Arcadeline. Beer can't be turned back into Glow.</p><button class="btn alt" onclick="glowOut()">Sign out</button> <button class="btn alt" onclick="closeM()">Close</button>`)
+ `<h3 style="margin-top:14px">Cash out</h3><p class="dim">Turn beer back into Glow: <b>${GLOW_BACK} Glow per beer</b>.</p>`+CASH.map(n=>`<button class="btn alt" style="width:100%" ${S.beer<n?'disabled':''} onclick="cashOut(${n})">Cash out ${n} \u{1F37A} for ${n*GLOW_BACK} Glow</button>`).join('')+(S.beer>0?`<button class="btn alt" style="width:100%" onclick="cashOut(${S.beer})">Cash out all ${S.beer} \u{1F37A} for ${S.beer*GLOW_BACK} Glow</button>`:'')+`<p class="dim">Glow goes to and from the same pile you use in Afterglow and Arcadeline.</p><button class="btn alt" onclick="glowOut()">Sign out</button> <button class="btn alt" onclick="closeM()">Close</button>`)
 }
 async function glowLogin(){const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return}glowUser=data.user;openFridge()}
 async function glowOut(){await sb.auth.signOut();glowUser=null;closeM()}
@@ -232,6 +233,11 @@ async function buyBeer(i){const p=PACKS[i];
   const {error}=await sb.rpc('arc_glow_delta',{p_delta:-p[1],p_reason:'trailer-house-rules beer x'+p[0]});
   if(error){toast('Trade failed: '+(error.message||'error'));return}
   S.beer+=p[0];saveS();toast('+'+p[0]+' 🍺 cracked open!');openFridge()}catch(e){toast('Trade failed')}}
+async function cashOut(n){n=Math.floor(n);if(!(n>0)||S.beer<n){toast('Not enough beer');return}
+ S.beer-=n;saveS();
+ try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:n*GLOW_BACK,p_reason:'trailer-house-rules cashout x'+n});
+  if(error){S.beer+=n;saveS();toast('Cash out failed: '+(error.message||'error'));return}
+  toast('+'+(n*GLOW_BACK)+' Glow added to your account');openFridge()}catch(e){S.beer+=n;saveS();toast('Cash out failed')}}
 
 /* ---------- cards ---------- */
 const SU=['♠','♥','♦','♣'],RN={11:'J',12:'Q',13:'K',14:'A',10:'10'};
