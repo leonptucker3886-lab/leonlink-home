@@ -175,12 +175,17 @@ function paintAcct() {
 
 function mountAcctBtn() {
   try {
-    const bar = $('.topbar');
-    if (!bar || acctBtn) return;
-    acctBtn = h('<button class="gacct" aria-label="Account">Sign in</button>');
+    if (acctBtn) return;
+    const mn = $('.lln .mn'), bar = $('.topbar');
+    if (mn) {
+      // Profile / Sign in lives up top in the shared LeonLink header.
+      acctBtn = h('<button class="gacct si" aria-label="Account" style="display:flex;align-items:center;gap:6px;padding:9px 12px;border-radius:8px;background:none;font:inherit;cursor:pointer">Sign in</button>');
+      const li = document.createElement('li'); li.appendChild(acctBtn); mn.appendChild(li);
+    } else if (bar) {
+      acctBtn = h('<button class="gacct" aria-label="Account">Sign in</button>');
+      bar.insertBefore(acctBtn, $('.bal', bar));
+    } else return;
     acctBtn.onclick = openAcctModal;
-    const bal = $('.bal', bar);
-    bar.insertBefore(acctBtn, bal);
     paintAcct();
   } catch (e) {}
 }
