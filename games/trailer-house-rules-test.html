@@ -126,6 +126,7 @@ input{border:2px solid #1b1712;border-radius:2px;font-family:'Courier Prime',mon
 <main>
 <section id="v-menu">
  <div class="hero" id="hero"></div>
+ <div class="panel"><h2>Your character</h2><div id="meCard"></div><button class="btn" onclick="openMaker()">Make your character</button></div>
  <div class="panel"><h2>The crew</h2><div class="cast" id="cast"></div></div>
  <div class="panel"><h2>Card night at Leon's. Bring beer.</h2>
  <p>The crew plays cards, and everything costs <b>beer</b>. Run dry and you're cut off. Get more at the <b>Beer Fridge</b> by trading in your <b>Glow</b> from Afterglow and Arcadeline.</p></div>
@@ -159,7 +160,7 @@ input{border:2px solid #1b1712;border-radius:2px;font-family:'Courier Prime',mon
   <div class="seats" id="botSeats"></div>
   <div class="pot" id="pot">Pot: 0 🍺</div>
   <div class="cards" id="board"></div>
-  <div class="seat" id="meSeat" style="margin:0 auto;max-width:260px"><span id="meAv"></span><div class="nm">Leon (You)</div><div class="st" id="meSt"></div><div class="cards" id="meCards"></div><div class="act" id="meAct"></div></div>
+  <div class="seat" id="meSeat" style="margin:0 auto;max-width:260px"><span id="meAv"></span><div class="nm meNm">Bunny Man (You)</div><div class="st" id="meSt"></div><div class="cards" id="meCards"></div><div class="act" id="meAct"></div></div>
  </div>
  <div class="controls" id="hCtl"></div>
  <div class="log" id="hLog"></div>
@@ -167,7 +168,7 @@ input{border:2px solid #1b1712;border-radius:2px;font-family:'Courier Prime',mon
 <section id="v-bj" class="hide">
  <div class="table">
   <div class="seat" style="margin:0 auto;max-width:300px"><span id="bunAv"></span><div class="nm">Bunny Man (dealer)</div><div class="cards" id="dCards"></div><div class="act" id="dTot"></div></div>
-  <div class="seat" style="margin:10px auto 0;max-width:300px"><div class="nm">Leon (You)</div><div class="cards" id="pCards"></div><div class="act" id="pTot"></div></div>
+  <div class="seat" style="margin:10px auto 0;max-width:300px"><div class="nm meNm">Bunny Man (You)</div><div class="cards" id="pCards"></div><div class="act" id="pTot"></div></div>
  </div>
  <div class="controls" id="bCtl"></div>
  <div class="log" id="bLog"></div>
@@ -182,9 +183,17 @@ const PIMG={Leon:'leon',Clyde:'clyde',April:'april',Marcus:'marcus',Courtney:'co
 function portrait(n,cls){const f=PIMG[n]||'leon';return`<img class="av ${cls||''}" src="../img/sun-n-fun/${f}.jpg" alt="${n}" style="object-fit:cover;object-position:center top">`}
 function heroSVG(){let st='';for(let i=0;i<60;i++)st+=`<circle cx="${(i*137)%800}" cy="${(i*53)%170}" r="${i%5?0.8:1.6}" fill="#fff" opacity=".8"/>`;
 return`<svg viewBox="0 0 800 320"><defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0f2e"/><stop offset=".6" stop-color="#3a1a4a"/><stop offset="1" stop-color="#ff7a3a"/></linearGradient><radialGradient id="hw"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs><rect width="800" height="320" fill="url(#hs)"/>${st}<circle cx="660" cy="70" r="30" fill="#fff4d6"/><path d="M0 250Q200 220 400 245T800 235V320H0Z" fill="#160a14"/><rect x="170" y="170" width="380" height="100" rx="14" fill="#c9c2b0"/><rect x="170" y="200" width="380" height="10" fill="#3a6a9a"/><circle cx="265" cy="233" r="70" fill="url(#hw)" opacity=".6"/><circle cx="435" cy="233" r="70" fill="url(#hw)" opacity=".6"/><rect x="230" y="215" width="70" height="36" rx="3" fill="#ffc45a"/><rect x="400" y="215" width="70" height="36" rx="3" fill="#ffc45a"/><rect x="325" y="205" width="42" height="65" fill="#5a3a1e"/><circle cx="240" cy="276" r="14" fill="#111"/><circle cx="480" cy="276" r="14" fill="#111"/><rect x="570" y="236" width="90" height="34" rx="8" fill="#2a4a7a"/><rect x="590" y="216" width="50" height="24" rx="6" fill="#2a4a7a"/><circle cx="590" cy="272" r="9" fill="#111"/><circle cx="645" cy="272" r="9" fill="#111"/><text x="80" y="160" font-family="Rye,serif" font-size="26" fill="#ff5ab0" style="filter:drop-shadow(0 0 6px #ff5ab0)">OPEN</text></svg><div class="ht">Card night at Leon's trailer</div>`}
-function hdInit(){const h=document.getElementById('hero');if(h)h.innerHTML=heroSVG();const c=document.getElementById('cast');if(c)c.innerHTML=['Leon','Clyde','April','Marcus','Courtney','Ali','Bunny Man'].map(n=>`<div>${portrait(n)}${n}</div>`).join('');const m=document.getElementById('meAv');if(m)m.innerHTML=portrait('Leon');const b=document.getElementById('bunAv');if(b)b.innerHTML=portrait('Bunny Man','big')}
+function hdInit(){const h=document.getElementById('hero');if(h)h.innerHTML=heroSVG();const c=document.getElementById('cast');if(c)c.innerHTML=['Leon','Clyde','April','Marcus','Courtney','Ali','Bunny Man'].map(n=>`<div>${portrait(n)}${n}</div>`).join('');paintMe();const b=document.getElementById('bunAv');if(b)b.innerHTML=portrait('Bunny Man','big')}
 
 /* ---------- wallet ---------- */
+
+function meP(){return (S&&S.me)||{name:'Bunny Man',pic:'Bunny Man'}}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function paintMe(){const m=meP();document.querySelectorAll('.meNm').forEach(e=>e.textContent=m.name+' (You)');const a=document.getElementById('meAv');if(a)a.innerHTML=portrait(m.pic);const c=document.getElementById('meCard');if(c)c.innerHTML=`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">${portrait(m.pic)}<div><b>${esc(m.name)}</b><br><span class="dim">${S&&S.me?'Your character':'Default: Bunny Man'}</span></div></div>`}
+let mkPic;function openMaker(){const m=meP();mkPic=m.pic;modal(`<h2>Make your character</h2><p>Name</p><input id="mkName" maxlength="18" value="${esc(m.name)}" style="width:100%;padding:8px;font-size:16px"><p>Pick a look</p><div id="mkPics" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div><p><button class="btn" onclick="saveMaker()">Save</button> <button class="btn alt" onclick="resetMaker()">Use Bunny Man</button> <button class="btn alt" onclick="closeM()">Cancel</button></p>`);drawPics()}
+function drawPics(){document.getElementById('mkPics').innerHTML=Object.keys(PIMG).map(n=>`<div onclick="mkPic='${n}';drawPics()" style="text-align:center;cursor:pointer;padding:3px;border:3px solid ${n===mkPic?'#e0b020':'transparent'}">${portrait(n)}<div style="font-size:11px">${n}</div></div>`).join('')}
+function saveMaker(){const n=(document.getElementById('mkName').value||'').trim()||mkPic;S.me={name:n.slice(0,18),pic:mkPic};saveS();closeM();paintMe();toast('Saved. Starts next time you sit down.')}
+function resetMaker(){delete S.me;saveS();closeM();paintMe()}
 const LS='thr:v1';let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S)S={beer:12,rode:false,chick:0};
 function saveS(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}paintBeer()}
@@ -250,7 +259,7 @@ function botJokers(hole,board){const js=hole.filter(c=>c.j);if(!js.length)return
 /* ---------- Trailer Hold 'Em ---------- */
 const CREW=[['Clyde','🧔'],['April','👩‍⚕️'],['Marcus','💪'],['Courtney','🎯'],['Ali','😎'],['Bunny Man','🐰']];
 let H=null,crewIdx=0;
-function newBot(){const c=CREW[crewIdx++%CREW.length];return{name:c[0],em:c[1],beer:20,bot:1}}
+function newBot(){let c=CREW[crewIdx++%CREW.length];if(c[0]===meP().pic)c=CREW[crewIdx++%CREW.length];return{name:c[0],em:c[1],beer:20,bot:1}}
 function hlog(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;$('hLog').appendChild(d);$('hLog').scrollTop=1e9}
 function startHoldem(){go('holdem');S.rode=false;S.chick=S.chick||0;saveS();$('hLog').innerHTML='';
  crewIdx=Math.random()*CREW.length|0;H={p:[{name:'You',me:1}].concat([newBot(),newBot(),newBot()]),dealer:0,running:false};
