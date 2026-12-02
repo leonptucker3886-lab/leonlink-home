@@ -189,7 +189,7 @@ input{background:#000a;color:#f2d38a;border:1px solid #f2d38a88;border-radius:6p
  <p>The crew plays cards, and everything costs <b>beer</b>. Run dry and you're cut off. Get more at the <b>Beer Fridge</b> by trading in your <b>Glow</b> from Afterglow and Arcadeline.</p></div>
  <div class="menu">
   <div class="panel"><h2>Trailer Hold 'Em</h2><p class="dim">Texas Hold 'Em against 3 of the crew. Jokers are in the deck and the house rules are law.</p><button class="btn" onclick="HR=0;startHoldem()">Sit down</button></div>
-  <div class="panel hrpanel"><h2>💎 High Rollers Table</h2><p class="dim">Members only. Blinds 10/20, bets 20/40, 2 raises a round, and the crew plays the old mean way, bluffs and all. Each seat sits with 400 beers. You get your own kiddie pool to dip your feet in and you run the AM/FM radio.</p><p><b>Buy-in: at least 200 🍺 to sit.</b></p><button class="btn" onclick="enterHR()">Step behind the rope</button></div>
+  <div class="panel hrpanel"><h2>💎 High Rollers Table</h2><p class="dim">Members only. Blinds 5/10, bets 10/20, 2 raises a round, and the crew plays the old mean way, bluffs and all. Each seat sits with 400 beers. You get your own kiddie pool to dip your feet in and you run the AM/FM radio.</p><p><b>Buy-in: at least 200 🍺 to sit.</b></p><button class="btn" onclick="enterHR()">Step behind the rope</button></div>
   <div class="panel"><h2>Beerjack</h2><p class="dim">Blackjack with Bunny Man dealing. He's had a few. Jokers are in this deck too.</p><button class="btn" onclick="startBJ()">Sit down</button></div>
   <div class="panel"><h2>🏆 The Beer Cup</h2><p class="dim">Knockout tournament with 8 of the crew. Beerjack, then Hold 'Em, then a final with both. Lose and you go home.</p><button class="btn" onclick="startCup()">Enter the Cup</button></div>
   <div class="panel"><h2>The House Rules</h2><p class="dim">Clyde wrote 'em on a pizza box. They are legally binding in Sun N Fun.</p><button class="btn alt" onclick="go('rules')">Read the box</button></div>
@@ -346,7 +346,7 @@ function botJokers(hole,board){const js=hole.filter(c=>c.j);if(!js.length)return
 /* ---------- Trailer Hold 'Em ---------- */
 const CREW=[['Clyde','🧔'],['April','👩‍⚕️'],['Marcus','💪'],['Courtney','🎯'],['Ali','😎'],['Bunny Man','🐰']];
 let H=null,crewIdx=0;
-function newBot(){let c=CREW[crewIdx++%CREW.length];if(c[0]===meP().pic)c=CREW[crewIdx++%CREW.length];return{name:c[0],em:c[1],beer:HR?400:40,bot:1}}
+function newBot(){let c=CREW[crewIdx++%CREW.length];if(c[0]===meP().pic)c=CREW[crewIdx++%CREW.length];return{name:c[0],em:c[1],beer:HR?Math.max(200,Math.min(S.beer,400)):Math.max(15,Math.min(S.beer,40)),bot:1}}
 function hlog(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;$('hLog').appendChild(d);$('hLog').scrollTop=1e9}
 function startHoldem(){go('holdem');S.rode=false;S.chick=S.chick||0;saveS();$('hLog').innerHTML='';
  const T=HR?S.tableHR:S.table;if(T&&T.p&&T.p.length===3){crewIdx=T.crewIdx||0;H={p:[{name:'You',me:1}].concat(T.p.map(b=>({name:b.name,em:b.em,beer:b.beer,bot:1}))),dealer:T.dealer||0,running:false};
@@ -368,21 +368,21 @@ function renderH(show){if(!H)return;
 async function dealHand(){if(H.running)return;
  H.p=H.p.map(b=>b.bot&&b.beer<=0?(hlog(b.name+' is cut off and stumbles home. Somebody new sits down.','hr'),newBot()):b);
  if(S.beer<=0){hlog('You\'re out of beer. Hit the Beer Fridge.','hr');openFridge();return}
- if(HR&&S.beer<20){hlog('💎 The bouncer taps your shoulder. You need at least 20 🍺 to cover the big blind up here.','hr');return}
+ if(HR&&S.beer<10){hlog('💎 The bouncer taps your shoulder. You need at least 10 🍺 to cover the big blind up here.','hr');return}
  H.running=true;setCtl([]);H.deck=deck();H.board=[];H.pot=0;H.p.forEach(p=>{p.hole=[H.deck.pop(),H.deck.pop()];p.folded=false;p.in=0;p.bet=0;p.act='';p.allin=false});
  H.dealer=(H.dealer+1)%4;hlog('--- New hand ---','hr');
  const rich=H.p.reduce((a,b)=>stack(b)>stack(a)?b:a);take(rich,1);rich.bet=0;hlog('🏠 Lot Rent: '+rich.name+' has the most beer and pays 1 into the pot.');
  if(S.chick>=3){take(H.p[0],1);H.p[0].bet=0;S.chick=0;saveS();hlog('🐔 No Chickens: you folded 3 in a row. 1 beer in the pot, coward.')}
- const sbP=H.p[(H.dealer+1)%4],bbP=H.p[(H.dealer+2)%4];take(sbP,HR?10:1);take(bbP,HR?20:2);sbP.act='small blind';bbP.act='big blind';
+ const sbP=H.p[(H.dealer+1)%4],bbP=H.p[(H.dealer+2)%4];take(sbP,HR?5:1);take(bbP,HR?10:2);sbP.act='small blind';bbP.act='big blind';
  if(H.p[0].hole.some(c=>c.j))hlog('🃏 You got a JOKER. Tap it and forfeit 1 beer to make it any card.');
  renderH();
- for(let si=0;si<4;si++){const unit=HR?(si<2?20:40):(si<2?2:4),first=si===0?(H.dealer+3)%4:(H.dealer+1)%4;
+ for(let si=0;si<4;si++){const unit=HR?(si<2?10:20):2,first=si===0?(H.dealer+3)%4:(H.dealer+1)%4;
   if(si>0){H.p.forEach(p=>{p.bet=0;if(!p.folded&&!p.allin)p.act=''});const n=si===1?3:1;for(let i=0;i<n;i++)H.board.push(H.deck.pop());
    hlog(['','Flop','Turn','River'][si]+': '+H.board.map(c=>c.j?'🃏':rn(c.r)+SU[c.s]).join(' '));
    if(H.board.slice(-n).some(c=>c.j))hlog('🃏 Joker on the board. Nobody paid for it, so it\'s a coaster.');
    if(si===3){const r=H.board[4];if(!r.j&&r.r===12&&r.s===1){live().filter(p=>stack(p)>0).forEach(p=>{take(p,1);p.bet=0});hlog('👑 MOMMA\'S CALLING! Queen of Hearts on the river. Everyone still in throws 1 beer in for Momma.','hr')}}
    renderH();await sleep(800)}
-  await betRound(unit,first,si===0?(HR?20:2):0);
+  await betRound(unit,first,si===0?(HR?10:2):0);
   if(live().length<2)break}
  await showdown()}
 function live(){return H.p.filter(p=>!p.folded)}
