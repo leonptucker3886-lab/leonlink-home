@@ -43,16 +43,16 @@ input[type=number]{width:90px;padding:8px;border-radius:8px;border:1px solid var
 <div id="wrap"><div id="stage"><div id="who"></div></div>
 <main><div id="tabs"></div><div id="view"></div></main></div>
 <div id="modal"><div class="card" id="mbox"></div></div><div id="toast"></div>
-<script src="three.min.js"></script><script src="snf-avatar.js"></script><script src="snf-rpg.js"></script>
+<script src="three.min.js"></script><script src="snf-avatar.js"></script><script src="snf-rpg.js"></script><script src="snf-story.js"></script>
 <script>
-const G=window.SNFRPG,A=window.SNF3D,$=id=>document.getElementById(id);let S=G.load(),tab='work';
+const G=window.SNFRPG,A=window.SNF3D,$=id=>document.getElementById(id);let S=G.load(),tab='work',storySub='story';
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
 const money=n=>'$'+Math.round(n).toLocaleString();
 function act(r){if(r)toast(r);render()}
 function hud(){const me=G.maxEnergy(S);$('hud').innerHTML=`<a class="chip" href="sun-n-fun-park.html">◀ Park</a><span class="chip">💵 <b>${money(S.bucks)}</b></span><span class="chip">📅 Day ${S.day}</span>
 <span class="chip">⚡ <span id="bar"><i style="width:${S.energy/me*100}%"></i></span> ${S.energy}/${me}</span><span class="chip">🤝 ${S.rep} · ${G.title(S)}</span>
 <span class="chip">💼 ${S.career?G.CAREERS[S.career].e+' '+G.CAREERS[S.career].ranks[G.rank(S,S.career)]:'Unemployed'}</span><a class="chip" href="sun-n-fun-residents.html">👤 Wardrobe</a>`}
-const TABS={work:'💼 Careers',home:'🏠 Trailer',market:'🛒 Market',bank:'🏦 Bank',rare:'★ Rare',log:'📜 Journal'};
+const TABS={work:'💼 Careers',home:'🏠 Trailer',market:'🛒 Market',bank:'🏦 Bank',rare:'★ Rare',story:'⚔️ Story',log:'📜 Journal'};
 function tabs(){$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button class="tab ${tab===k?'on':''}" onclick="tab='${k}';render()">${v}${k==='rare'&&S.moe?' 🧳':''}</button>`).join('')}
 function vWork(){const c=S.career,C=c&&G.CAREERS[c];let h='';
  if(C){const r=G.rank(S,c),x=S.careers[c].xp,nx=G.RANKS[r+1];h+=`<div class="card on"><div class="row"><div><b style="font-size:18px">${C.e} ${C.ranks[r]}</b><div class="dim">${C.n} for ${C.boss} · ${money(G.payFor(S,c))} a shift · ${C.en} energy</div></div></div>
@@ -97,7 +97,7 @@ function vRare(){let h='';
  return h+'</div>'}
 function vLog(){const st=S.stats;return `<div class="card"><div class="dim">Earned ${money(st.earned)} · spent ${money(st.spent)} · ${st.shifts} shifts · best sale ${money(st.best)}</div></div><div class="card log">${S.log.map(t=>`<div>${t}</div>`).join('')}</div>
  <button class="btn alt" onclick="if(confirm('Start over? Your Home Base progress will be wiped. Residents you built are kept.')){S=G.fresh();G.save(S);render()}">Start over</button>`}
-function render(){hud();tabs();$('view').innerHTML={work:vWork,home:vHome,market:vMarket,bank:vBank,rare:vRare,log:vLog}[tab]();who()}
+function render(){hud();tabs();$('view').innerHTML={work:vWork,home:vHome,market:vMarket,bank:vBank,rare:vRare,log:vLog,story:()=>SNFSTORY.view(S,storySub)}[tab]();who()}
 function who(){const c=S.career&&G.CAREERS[S.career];$('who').innerHTML=`<b>${me.name||'Leon'}</b> · ${G.title(S)}<br><span class="dim">${c?c.ranks[G.rank(S,S.career)]+' · works for '+c.boss:'Looking for work'} · net worth ${money(G.worth(S))}</span>`}
 /* ---------- 3D yard ---------- */
 const DB=A.load(),me=(DB.player&&DB.list.find(r=>r.id===DB.player))||A.BASE.leon;
