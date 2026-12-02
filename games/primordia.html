@@ -232,7 +232,7 @@ function cellUpdate(dt){const p=G.pl,st=stats(),v=inputVec();
   if(d<pr+er){ // contact
    if(st.carn&&e.hit<=0){const dmg=(8+st.bite*7)*(p.dashT>0?1.6:1);e.hp-=dmg;e.hit=.4;puff(e.x,e.y,'#ff6b6b');if(st.poison)e.poisoned=3}
    if(st.spike&&e.hit<=0){e.hp-=6*st.spike;e.hit=.4}
-   if(e.aggro&&e.cd<=0&&p.inv<=0){let dmg=(6+e.s.bite*5)*e.size;if(st.spike&&Math.abs(((Math.atan2(e.y-p.y,e.x-p.x)-p.ang+9.42)%6.28)-3.14)>1.6)dmg*=.5;hurt(dmg);e.cd=.9;if(e.s.spike&&!st.spike)hurt(3)}
+   if(e.aggro&&e.cd<=0&&p.inv<=0){let dmg=(9+e.s.bite*7)*e.size*(bigger?1.35:1);if(st.spike&&Math.abs(((Math.atan2(e.y-p.y,e.x-p.x)-p.ang+9.42)%6.28)-3.14)>1.6)dmg*=.5;hurt(dmg);e.cd=.9;if(e.s.spike&&!st.spike)hurt(3)}
    const push=(pr+er-d)/2,nx=(e.x-p.x)/(d||1),ny=(e.y-p.y)/(d||1);e.x+=nx*push;e.y+=ny*push;p.x-=nx*push;p.y-=ny*push}
   if(e.poisoned>0){e.poisoned-=dt;e.hp-=8*dt}
   if(e.hp<=0){G.ents.splice(i,1);for(let k=0;k<3+e.lv;k++)G.food.push({x:e.x+R(-20,20),y:e.y+R(-20,20),meat:true,r:R(5,9),ph:0});gain(0,4+e.lv*2);S.kills++;setTimeout(()=>{if(S.stage==='cell'&&G.pl)addCellNPC()},4000)}}
@@ -248,8 +248,8 @@ function floatTxt(x,y,t,c){G.fx.push({txt:t,x,y,c,t:.8,vy:-50})}
 function markWant(k){document.querySelectorAll('.act').forEach(b=>b.classList.toggle('want',!!k&&b.textContent.toLowerCase().includes(k)))}
 function objective(){if(!G.pl)return '';const st=stats();if(S.stage==='cell'){const left=CELL_MAX-S.lvl;return `🎯 Grow ${left} more time${left>1?'s':''} to leave the ocean`+(st.carn?' · hunt red':' · eat green')}
  if(S.stage==='tribe'){if(S.chief)return '🗿 Tribal Chief · Civilization coming soon';const left=G.nests.filter(n=>n.state!=='ally'&&n.state!=='extinct').length;return `🎯 Win over or conquer ${left} rival tribe${left>1?'s':''} · 🎁 gift = 6 food`}
- const wild=(G.nests||[]).filter(n=>n.state!=='ally'&&n.state!=='extinct').length;if(S.apex)return '👑 Apex of the island · Tribe stage coming soon';
- return wild?`🎯 ${wild} species left to befriend or defeat`+(S.lvl<6?` · reach Lv 7 (now ${S.lvl+1})`:''):`🎯 Reach Lv 7 to become Apex (now ${S.lvl+1})`}
+ const wild=(G.nests||[]).filter(n=>n.state!=='ally'&&n.state!=='extinct'&&!(S.alphaDn||{})[n.nm]).length;if(S.apex)return '👑 Apex of the island · Tribe stage coming soon';
+ return wild?`🎯 ${wild} species left to befriend or beat their Alpha`+(S.lvl<6?` · reach Lv 7 (now ${S.lvl+1})`:''):`🎯 Reach Lv 7 to become Apex (now ${S.lvl+1})`}
 function puff(x,y,c){for(let i=0;i<6;i++)G.fx.push({x,y,vx:R(-60,60),vy:R(-60,60),c,t:.5})}
 function gain(gr,dna){S.dna+=dna;if(S.stage!=='cell'&&S.lvl>=9){S.grow=0;hud();save();return}S.grow+=gr+dna*1.5;const need=needGrow();if(S.grow>=need){S.grow-=need;levelUp()}hud();save()}
 function needGrow(){return S.stage==='cell'?50+S.lvl*18:90+S.lvl*40}
@@ -280,16 +280,17 @@ function creatureActs(){const st=stats();setActs([
  ...SOCIAL.map((s,i)=>({e:s.e,n:s.k[0].toUpperCase()+s.k.slice(1),k:String(i+1),f:b=>cool(b,'soc',.5,()=>{SFX[s.k]();social(s.k)})}))])}
 function attack(kind,dmg,range){const p=G.pl;let hit=false;for(const e of G.ents){if(e.ally||e.nest.state==='ally')continue;const d=Math.hypot(e.x-p.x,e.y-p.y);const fa=Math.abs(((Math.atan2(e.y-p.y,e.x-p.x)-p.ang+9.42)%6.28)-3.14);
  if(d<range+30*e.size&&fa<1.3){e.hp-=dmg;e.hit=.3;floatTxt(e.x,e.y-30,Math.round(dmg),'#ffe66b');e.vx+=Math.cos(p.ang)*200;e.vy+=Math.sin(p.ang)*200;puff(e.x,e.y,'#ff6b6b');hit=true;provoke(e.nest)}}if(hit){G.shake=4;SFX.hit()}}
-function provoke(n){if(n.state==='ally'||n.state==='hostile')return;n.state='hostile';n.rel=0;if(n.tribe)S.rivals[n.i]='hostile';else S.nests[n.nm]='hostile';save()}
+function provoke(n){n.hostT=G.t;if(n.state==='ally'||n.state==='hostile')return;n.state='hostile';n.rel=0;if(n.tribe)S.rivals[n.i]='hostile';else S.nests[n.nm]='hostile';save()}
+function calm(n){n.state='wild';n.rel=0;n.want=null;if(n.tribe)S.rivals[n.i]='wild';else S.nests[n.nm]='wild';save()}
 function social(k){if(S.stage==='tribe')return gift();const e=nearest();if(!e||e.ally){toast('Get closer to another creature to socialise');return}const n=e.nest;
- if(n.state==='hostile'){toast(`The ${n.nm} are hostile now. They won't listen.`);return}if(n.state==='ally')return;
+ if(n.state==='hostile'){if(Math.random()<.3){calm(n);SFX.good();toast(`The ${n.nm} calm down. Try making friends again.`)}else{SFX.bad();toast(`The ${n.nm} are still angry. Keep trying, or leave them alone for a minute.`)}return}if(n.state==='ally')return;
  if(!n.want){n.want=SOCIAL[Math.floor(Math.random()*4)].k;n.wantT=5;toast(`${n.nm} want to see you <b>${n.want}</b>`);markWant(n.want);return}
  const st=stats();if(k!==n.want){toast(`Wrong move, they wanted <b>${n.want}</b>. No harm done, try again.`);SFX.bad();n.want=null;markWant(null);return}
  const chance=clamp(.45+(st[k]-n.st[k]*.5)*.22+S.lvl*.03-n.lv*.03,.3,.95);
  if(Math.random()<chance){n.rel++;puff(e.x,e.y-30,'#ff9ad5');toast(`${'💖'.repeat(n.rel)} ${n.nm} like that! (${n.rel}/3)`);SFX.good();gain(2,2)}else toast(`Not quite. Add more ${k} parts to impress them.`);
  n.want=null;markWant(null);if(n.rel>=3){SFX.lvl();n.state='ally';S.nests[n.nm]='ally';S.allies++;gain(10,15+n.lv*5);toast(`🤝 The ${n.nm} are your allies! One joins your pack.`,3000);if(G.allies.length<3){e.ally=true;G.allies.push(e);G.ents.splice(G.ents.indexOf(e),1)}save();recheck();checkApex()}}
 function nearRival(){let b=null,bd=260;for(const n of G.nests){const d=Math.hypot(n.x-G.pl.x,n.y-G.pl.y);if(d<bd&&n.state!=='extinct'){bd=d;b=n}}return b}
-function gift(){const n=nearRival();if(!n){toast('Walk to a rival village to offer a gift');return}if(n.state==='ally')return toast(`The ${n.nm} are already your friends`);if(n.state==='hostile')return toast(`The ${n.nm} are at war with you. Defeat or outlast them.`);
+function gift(){const n=nearRival();if(!n){toast('Walk to a rival village to offer a gift');return}if(n.state==='ally')return toast(`The ${n.nm} are already your friends`);if(n.state==='hostile'){if(S.tribe.food>=6&&Math.random()<.3){S.tribe.food-=6;calm(n);SFX.good();return toast(`🕊️ The ${n.nm} accept a peace offering. Try gifts again.`)}return toast(`The ${n.nm} are at war with you. A gift may make peace (6 🍖), or leave them alone for a minute.`)}
  if(S.tribe.food<6){SFX.bad();return toast('A gift costs 6 \ud83c\udf56 food. Gather fruit or hunt.')}S.tribe.food-=6;n.rel++;SFX.good();puff(n.x,n.y-30,'#ff9ad5');toast(`\ud83c\udf81 ${'\ud83d\udc96'.repeat(n.rel)} The ${n.nm} accept your gift (${n.rel}/3)`);
  if(n.rel>=3){n.state='ally';S.rivals[n.i]='ally';SFX.lvl();gain(10,30);toast(`\ud83e\udd1d The ${n.nm} join your tribe's alliance!`,3000);checkChief()}save()}
 function feast(){if(S.tribe.food<10){SFX.bad();return toast('A feast costs 10 \ud83c\udf56 food')}if(S.tribe.pop>=8)return toast('Your village is full (8)');S.tribe.food-=10;S.tribe.pop++;G.allies.push(mkMember(G.home,G.pl.x,G.pl.y,true));G.pl.hp=G.pl.maxhp;G.allies.forEach(a=>a.hp=a.maxhp);SFX.lvl();toast(`\ud83c\udf56 Feast! A new tribe member is born (${S.tribe.pop}/8)`);save()}
@@ -297,7 +298,7 @@ function raid(){const n=nearRival()||G.nests.filter(o=>o.state!=='extinct'&&o.st
 function checkChief(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct')&&!S.chief){S.chief=1;save();recheck();modal(`<h1>\ud83d\uddff Tribal Chief!</h1><p>Every rival tribe has joined you or been conquered. Your people rule the land.</p><p class="dim">Civilization stage is next on the roadmap. Your progress is saved.</p>${CLOSE}`)}}
 function tribePow(){const t=stats();return clamp(1+(t.bite+t.hp+t.charge+t.spit+t.speed*.5)*.12,1,3.5)}
 function foundTribe(){S.stage='tribe';S.tribe=S.tribe||{food:10,pop:3};S.rivals={};save();closeM();startStage()}
-function checkApex(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct')&&S.lvl>=6&&!S.apex){S.apex=1;save();recheck();modal(`<h1>Apex!</h1><p>Every species on the island has joined you or been wiped out. Your kind rules the island.</p><p class="dim">Your kind is ready to gather into a tribe.</p><button class="btn" onclick="foundTribe()">\ud83d\udd25 Found a tribe \u25b6</button>${CLOSE}`)}}
+function checkApex(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct'||(S.alphaDn||{})[n.nm])&&S.lvl>=6&&!S.apex){S.apex=1;save();recheck();modal(`<h1>Apex!</h1><p>Every species on the island has joined you or bowed to you. Your kind rules the island.</p><p class="dim">Your kind is ready to gather into a tribe.</p><button class="btn" onclick="foundTribe()">\ud83d\udd25 Found a tribe \u25b6</button>${CLOSE}`)}}
 function moveEnt(e,tx,ty,spd,dt){const a=Math.atan2(ty-e.y,tx-e.x),d=Math.hypot(tx-e.x,ty-e.y),s=d<20?0:spd;e.vx+=(Math.cos(a)*s-e.vx)*dt*3;e.vy+=(Math.sin(a)*s-e.vy)*dt*3;if(Math.hypot(e.vx,e.vy)>5)e.ang=Math.atan2(e.vy,e.vx);const w=G.world/2;e.x=clamp(e.x+e.vx*dt,-w,w);e.y=clamp(e.y+e.vy*dt,-w,w)}
 function creatureUpdate(dt){const p=G.pl,st=stats(),v=inputVec(),w=G.world/2;
  const spd=(110+st.speed*30)*(p.dashT>0?2.8:1);p.vx+=(v.x*spd-p.vx)*Math.min(1,dt*6);p.vy+=(v.y*spd-p.vy)*Math.min(1,dt*6);
@@ -315,9 +316,10 @@ function creatureUpdate(dt){const p=G.pl,st=stats(),v=inputVec(),w=G.world/2;
  // enemies
  for(let i=G.ents.length-1;i>=0;i--){const e=G.ents[i],n=e.nest;e.cd-=dt;e.hit-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);
   let tx=n.x+Math.cos(G.t*.3+i)*80,ty=n.y+Math.sin(G.t*.3+i)*80,sp=60;
-  if(n.beh==='ambush'&&e.hide&&n.state!=='ally'){tx=e.x;ty=e.y;sp=0;if(d<150){e.hide=0;e.lunge=1;if(n.state==='wild')provoke(n);toast(`\u26a0\ufe0f ${n.nm} ambush!`)}}
+  if(n.beh==='ambush'&&e.hide&&n.state!=='ally'){tx=e.x;ty=e.y;sp=0;if(d<150){e.hide=0;e.lunge=1;toast(`\u26a0\ufe0f ${n.nm} ambush!`)}}
   const terr=n.beh==='territorial'&&n.state==='wild'&&!n.want&&Math.hypot(p.x-n.x,p.y-n.y)<190;
-  const hostile=n.state==='hostile'||terr||(n.aggro&&n.state==='wild'&&d<260&&n.lv>S.lvl);
+  if(n.state==='hostile'&&G.t-(n.hostT||0)>60&&G.raidTgt!==n){calm(n);toast(`The ${n.nm} have cooled off. They're willing to listen again.`)}
+   const hostile=n.state==='hostile'||e.lunge>0||terr||(n.aggro&&n.state==='wild'&&d<260&&n.lv>S.lvl);
   if(hostile&&d<520){tx=p.x;ty=p.y;sp=95+e.s.speed*22;if(n.beh==='pack'){const fl=(i%3-1)*.9,ang=Math.atan2(e.y-p.y,e.x-p.x)+fl;tx=p.x+Math.cos(ang)*30;ty=p.y+Math.sin(ang)*30;sp*=1.2}if(e.lunge>0){sp*=1.9;e.lunge-=dt}if(n.state!=='hostile')provoke(n)}
   if(n.beh==='herd'&&n.state!=='ally'&&!e.alpha&&(n.state==='hostile'||st.carn)&&d<230){tx=e.x+(e.x-p.x);ty=e.y+(e.y-p.y);sp=105+e.s.speed*15}
   if(n.raid&&n.state==='hostile'&&!e.alpha&&i%2===0){tx=0;ty=0;sp=90;if(Math.hypot(e.x,e.y)<90&&e.cd<=0){S.tribe.food=Math.max(0,S.tribe.food-3);e.cd=2;toast(`\ud83d\udd25 ${n.nm} raiders are stealing food!`)}}
@@ -327,7 +329,7 @@ function creatureUpdate(dt){const p=G.pl,st=stats(),v=inputVec(),w=G.world/2;
   if(hostile&&e.cd<=0){const a=G.allies.find(a=>Math.hypot(a.x-e.x,a.y-e.y)<45);if(a){a.hp-=4+n.lv*2;e.cd=1.2;a.hit=.3}}
   // allies fight
   for(const a of G.allies){if(n.state==='hostile'&&Math.hypot(a.x-e.x,a.y-e.y)<50&&a.cd<=0){e.hp-=8+a.lv*3;a.cd=1;puff(e.x,e.y,'#ff6b6b')}}
-  if(e.hp<=0){G.ents.splice(i,1);for(let k=0;k<2;k++)G.food.push({x:e.x+R(-15,15),y:e.y+R(-15,15),meat:true,r:9});gain(5,8+n.lv*3);S.kills++;if(S.stage==='tribe')S.tribe.food+=2;if(e.alpha){S.alphas=(S.alphas||0)+1;gain(10,25+n.lv*5);toast(`\ud83d\udc51 You defeated the ${n.nm} Alpha!`,3000);recheck()}
+  if(e.hp<=0){G.ents.splice(i,1);for(let k=0;k<2;k++)G.food.push({x:e.x+R(-15,15),y:e.y+R(-15,15),meat:true,r:9});gain(5,8+n.lv*3);S.kills++;if(S.stage==='tribe')S.tribe.food+=2;if(e.alpha){S.alphas=(S.alphas||0)+1;if(!n.tribe){S.alphaDn=S.alphaDn||{};S.alphaDn[n.nm]=1;setTimeout(checkApex,0)}gain(10,25+n.lv*5);toast(`\ud83d\udc51 You defeated the ${n.nm} Alpha!`,3000);recheck()}
    if(!G.ents.some(o=>o.nest===n)){if(n.tribe&&n.state!=='extinct'){toast(`\ud83c\udff4 You conquered the ${n.nm}!`,3000)}n.state='extinct';if(n.tribe){S.rivals[n.i]='extinct'}else S.nests[n.nm]='extinct';gain(10,20+n.lv*5);if(!n.tribe)toast(`💀 The ${n.nm} are extinct.`,3000);save();n.tribe?checkChief():checkApex()}}}
  // allies follow
  G.allies=G.allies.filter(a=>{if(a.hp<=0){if(a.nest===G.home){S.tribe.pop=Math.max(0,S.tribe.pop-1);save();toast('\u2620\ufe0f A tribe member fell. Feast to grow your village.')}else toast(`Your ${a.nest.nm} ally was hurt and went home to heal.`);return false}a.hp=Math.min(a.maxhp,a.hp+dt*2);return true});G.allies.forEach((a,i)=>{a.cd-=dt;const ang=p.ang+2.4+i*.7;moveEnt(a,p.x+Math.cos(ang)*70,p.y+Math.sin(ang)*70,150,dt);
@@ -384,9 +386,9 @@ function levelUp(){S.lvl++;S.unlock=Math.max(S.unlock,S.lvl);save();recheck();
  $('edB').classList.add('pulse');toast(`🧬 <b>Level ${S.lvl+1}!</b> ${np?'New parts: '+np+'. ':''}Tap 🧬 to evolve.`,3500);return;
  const msg='';
  modal(`<h2>🧬 Level ${S.lvl+1}</h2><p>${msg}</p><p class="dim">You have ${S.dna} DNA to spend in the editor.</p><button class="btn" onclick="closeM();openEditor()">Open editor</button><button class="btn alt" onclick="closeM();G.pl=Object.assign(G.pl,newPlayer(),{x:G.pl.x,y:G.pl.y})">Keep playing</button>`)}
-function toLand(){S.stage='creature';S.lvl=0;S.unlock=0;S.grow=0;S.dna+=40;
+function toLand(){const bought=S.parts.length>3;S.stage='creature';S.lvl=0;S.unlock=0;S.grow=0;S.dna+=40;
  const diet=S.parts.filter(q=>PARTS.Mouth.some(m=>m.id===q.id))[0];S.spine=[{x:-36,y:0},{x:-12,y:-4},{x:12,y:-4},{x:36,y:0}];
- S.parts=[{id:diet?diet.id:'filter',x:52,y:0},{id:'eye',x:40,y:-14},{id:'leg',x:-24,y:16},{id:'leg',x:20,y:16}];save();closeM();recheck();openEditor()}
+ S.parts=[{id:diet?diet.id:'filter',x:52,y:0},{id:'eye',x:40,y:-14},{id:'leg',x:-24,y:16},{id:'leg',x:20,y:16}];if(!bought){const carn=diet&&ALL[diet.id].st.carn;S.parts.push(carn?{id:'claw',x:44,y:12}:{id:'throat',x:30,y:10});setTimeout(()=>toast(carn?'Free starter part: 🦀 Claw':'Free starter part: 🎵 Song Sac',3000),400)}save();closeM();recheck();openEditor()}
 /* ================= EDITOR ================= */
 const ED={open:false,tab:'Mouth',sel:null,drag:-1,pend:null,undo:[],shape:false,down:null};const ec=$('ec'),ex=ec.getContext('2d');
 function edResize(){const r=$('edwrap').getBoundingClientRect();ec.width=r.width*DPR;ec.height=r.height*DPR;ED.w=r.width;ED.h=r.height;ED.k=clamp(Math.min(r.width/240,r.height/150),1,3)}
