@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>TEST - Sun N Fun: The Silly Rabbit</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:Georgia,serif;overflow:hidden;touch-action:none}
+canvas{display:block}
+#ui{position:fixed;top:8px;left:10px;font:14px monospace;color:#bbb;pointer-events:none}
+#msg{position:fixed;bottom:14%;width:100%;text-align:center;font-size:20px;color:#e8d8b0;pointer-events:none;padding:0 20px;box-sizing:border-box}
+#screen{position:fixed;inset:0;background:rgba(0,0,0,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+#screen h1{color:#b22;font-size:34px;margin:0 0 10px}
+#screen p{max-width:560px;line-height:1.5}
+button{background:#311;color:#eee;border:1px solid #a33;padding:12px 26px;font-size:18px;margin-top:12px}
+#pad{position:fixed;bottom:20px;left:20px;width:120px;height:120px;border-radius:50%;border:2px solid #555;opacity:.5;display:none}
+#tb{position:fixed;bottom:24px;right:20px;display:none}
+#tb button{display:block;margin:8px 0;padding:14px;opacity:.75}
+</style></head><body>
+<canvas id="c"></canvas><div id="ui"></div><div id="msg"></div>
+<div id="pad"></div><div id="tb"><button id="bf">Light</button><button id="bh">Hide</button><button id="br">Run</button></div>
+<div id="screen"><h1>THE SILLY RABBIT</h1><p><i>Sun N Fun: Bunny Man's Past</i></p>
+<p>Florida, 1994. Before he was Bunny Man, he was a kid named Danny who went into the pines behind the lot after dark. Something in a rabbit mask followed him out.</p>
+<p>Find the 6 torn pages, then get back to the trailer. Keep your flashlight charged. If you hear breathing, hide.</p>
+<p style="font-size:14px;color:#999">WASD/arrows move, Shift run, F flashlight, E hide in bushes or under trailers.<br>Phone: drag the circle and use the buttons. Headphones recommended.</p>
+<button id="start">Go into the woods</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H;
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();onresize=rs;
+const T=40,MW=60,MH=60;let map,pages,batts,hides,P,R,state='title',keys={},flash=true,battery=100,found=0,msgT=0,stam=100,hidden=false,t=0,exitP,tv={x:0,y:0},runT=false,AC,breath,lastBeat=0;
+const PAGES=["\"Mom says don't go past the pond after dark. Clyde dared me.\"","\"There's a man in the pines wearing a rabbit head. He waved at me.\"","\"He knows my name. He says he's the SILLY RABBIT and he wants to play.\"","\"Clyde ran. I didn't. The rabbit says I'm his now.\"","\"I put on ears so he'd think I was one of his. It worked. I think.\"","\"If anyone finds this: the rabbit never left. It moved to Ponderosa.\""];
+const rnd=a=>Math.floor(Math.random()*a);
+function gen(){map=[];for(let y=0;y<MH;y++){map[y]=[];for(let i=0;i<MW;i++)map[y][i]=(i==0||y==0||i==MW-1||y==MH-1||Math.random()<.13)?1:0}
+for(let y=1;y<8;y++)for(let i=1;i<9;i++)map[y][i]=0;
+pages=[];batts=[];hides=[];
+const free=()=>{let p;do{p={x:rnd(MW),y:rnd(MH)}}while(map[p.y][p.x]||(p.x<12&&p.y<12));return p};
+for(let i=0;i<6;i++){let p=free();pages.push({x:p.x*T+20,y:p.y*T+20})}
+for(let i=0;i<9;i++){let p=free();batts.push({x:p.x*T+20,y:p.y*T+20})}
+for(let i=0;i<24;i++){let p=free();hides.push({x:p.x*T+20,y:p.y*T+20,t:i<6?'trailer':'bush'})}
+exitP={x:3*T,y:3*T};P={x:5*T,y:5*T,a:0};
+let r=free();while(Math.hypot(r.x-5,r.y-5)<25)r=free();R={x:r.x*T+20,y:r.y*T+20,mode:'wander',tx:r.x*T+20,ty:r.y*T+20,cool:0}}
+function solid(px,py){let i=Math.floor(px/T),j=Math.floor(py/T);return i<0||j<0||i>=MW||j>=MH||map[j][i]==1}
+function move(o,dx,dy,r){if(!solid(o.x+dx+Math.sign(dx)*r,o.y))o.x+=dx;if(!solid(o.x,o.y+dy+Math.sign(dy)*r))o.y+=dy}
+function los(a,b){let d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/10);for(let k=1;k<n;k++)if(solid(a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n))return false;return true}
+function audio(){try{AC=new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=46;f.type='lowpass';f.frequency.value=160;g.gain.value=.04;o.connect(f).connect(g).connect(AC.destination);o.start();
+let b=AC.createBufferSource(),buf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.max(0,Math.sin(i/AC.sampleRate*Math.PI*1.3));b.buffer=buf;b.loop=true;let bf=AC.createBiquadFilter();bf.type='bandpass';bf.frequency.value=700;breath=AC.createGain();breath.gain.value=0;b.connect(bf).connect(breath).connect(AC.destination);b.start()}catch(e){}}
+function beep(fr,dur,v,ty){if(!AC)return;let o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=fr;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+dur);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+dur)}
+function say(s,d){document.getElementById('msg').textContent=s;msgT=d||240}
+function toggleHide(){if(hidden){hidden=false;say('You crawl out.',90);return}let h=hides.find(h=>Math.hypot(h.x-P.x,h.y-P.y)<36);if(h){hidden=true;P.x=h.x;P.y=h.y;flash=false;say(h.t=='trailer'?'You squeeze under the trailer and hold your breath.':'You curl up in the palmettos.',150)}else say('Nowhere to hide here.',80)}
+onkeydown=e=>{let k=e.key.toLowerCase();keys[k]=1;if(state!='play')return;if(k=='f'&&!hidden){flash=!flash;beep(1200,.04,.05,'square')}if(k=='e')toggleHide()};
+onkeyup=e=>keys[e.key.toLowerCase()]=0;
+const pad=document.getElementById('pad');
+function tm(e){e.preventDefault();let q=e.touches[0],r=pad.getBoundingClientRect(),dx=q.clientX-(r.left+60),dy=q.clientY-(r.top+60),l=Math.max(Math.hypot(dx,dy),40);tv={x:dx/l,y:dy/l}}
+c.addEventListener('touchstart',tm,{passive:false});c.addEventListener('touchmove',tm,{passive:false});c.addEventListener('touchend',()=>tv={x:0,y:0});
+document.getElementById('bf').onclick=()=>{if(!hidden)flash=!flash};document.getElementById('bh').onclick=toggleHide;
+const brb=document.getElementById('br');brb.ontouchstart=e=>{e.preventDefault();runT=true};brb.ontouchend=()=>runT=false;
+function begin(){if(!AC)audio();gen();state='play';battery=100;found=0;stam=100;hidden=false;flash=true;
+document.getElementById('screen').style.display='none';if('ontouchstart' in window){pad.style.display='block';document.getElementById('tb').style.display='block'}
+say('The pines are quiet. Too quiet. Find the pages.',300)}
+document.getElementById('start').onclick=begin;
+function end(win){state='end';let s=document.getElementById('screen');s.style.display='flex';pad.style.display='none';document.getElementById('tb').style.display='none';if(breath)breath.gain.value=0;
+s.innerHTML=win?'<h1 style="color:#c9a24a">YOU MADE IT HOME</h1><p>Danny never told anyone what he saw in the pines. He just kept wearing the ears.</p><p>Thirty years later he limps back to Leon\'s trailer: "Dude... they got the silly rabbit."</p><button id="again">Play again</button>':'<h1>HE FOUND YOU</h1><p>"Wanna play, Danny?"</p><p>Pages found: '+found+' of 6</p><button id="again">Try again</button>';
+document.getElementById('again').onclick=begin;if(!win)beep(70,1.5,.4,'sawtooth')}
+function update(){t++;if(msgT>0&&--msgT==0)document.getElementById('msg').textContent='';
+let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+tv.x,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+tv.y,l=Math.hypot(dx,dy);
+let run=(keys.shift||runT)&&stam>0&&l>0;
+if(l>0&&!hidden){dx/=l;dy/=l;let sp=run?3.2:1.7;move(P,dx*sp,dy*sp,10);P.a=Math.atan2(dy,dx);if(run)stam-=.8}
+if(!run)stam=Math.min(100,stam+.35);
+if(flash){battery-=.025;if(battery<=0){battery=0;flash=false;say('The flashlight dies.',150)}}
+batts=batts.filter(b=>{if(Math.hypot(b.x-P.x,b.y-P.y)<22){battery=Math.min(100,battery+40);beep(900,.1,.08);say('Batteries. Thank God.',120);return false}return true});
+pages=pages.filter(p=>{if(Math.hypot(p.x-P.x,p.y-P.y)<22){found++;beep(220,.6,.12,'triangle');say('Page '+found+': '+PAGES[found-1],420);R.cool=0;if(found==6)say('All 6 pages. Get back to the trailer. NOW.',400);return false}return true});
+if(found==6&&Math.hypot(exitP.x-P.x,exitP.y-P.y)<40)return end(true);
+let d=Math.hypot(R.x-P.x,R.y-P.y),range=(flash?330:170)+(run?90:0);
+let sees=!hidden&&d<range&&los(R,P);if(hidden&&R.mode=='chase'&&d<45)sees=true;
+if(sees){if(R.mode!='chase'){beep(140,.4,.2,'sawtooth');say('Something is coming through the pines.',150)}R.mode='chase';R.tx=P.x;R.ty=P.y;R.cool=240}
+else if(R.mode=='chase'&&--R.cool<=0){R.mode='wander';say('The breathing fades...',120)}
+if(R.mode=='wander'&&Math.hypot(R.tx-R.x,R.ty-R.y)<20){let near=Math.random()<.35+found*.08;R.tx=near?P.x+(Math.random()-.5)*500:R.x+(Math.random()-.5)*700;R.ty=near?P.y+(Math.random()-.5)*500:R.y+(Math.random()-.5)*700}
+let sp=(R.mode=='chase'?2.0:1.0)+found*.15,ax=R.tx-R.x,ay=R.ty-R.y,al=Math.hypot(ax,ay)||1,ox=R.x,oy=R.y;move(R,ax/al*sp,ay/al*sp,12);
+if(Math.abs(R.x-ox)+Math.abs(R.y-oy)<.2){R.tx=R.x+(Math.random()-.5)*400;R.ty=R.y+(Math.random()-.5)*400}
+if(d<20&&!(hidden&&R.mode!='chase'))return end(false);
+let fear=Math.max(0,1-d/450);if(breath)breath.gain.value=fear*.25;
+let gap=Math.max(18,70-fear*55);if(fear>.1&&t-lastBeat>gap){lastBeat=t;beep(55,.15,.25*fear+.05)}
+document.getElementById('ui').textContent='Pages '+found+'/6   Battery '+Math.round(battery)+'%   Stamina '+Math.round(stam)+(hidden?'   [HIDING]':'')}
+function draw(){let cx=P.x-W/2,cy=P.y-H/2;x.fillStyle='#0b120b';x.fillRect(0,0,W,H);x.save();x.translate(-cx,-cy);
+let i0=Math.max(0,Math.floor(cx/T)),i1=Math.min(MW,Math.ceil((cx+W)/T)),j0=Math.max(0,Math.floor(cy/T)),j1=Math.min(MH,Math.ceil((cy+H)/T));
+for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){if(map[j][i]){x.fillStyle='#2a1c10';x.fillRect(i*T+16,j*T+16,8,24);x.fillStyle='#0f2a12';x.beginPath();x.arc(i*T+20,j*T+14,18,0,7);x.fill()}else if((i*7+j*13)%5==0){x.fillStyle='#132013';x.fillRect(i*T+(i*3%30),j*T+(j*5%30),3,6)}}
+x.fillStyle='#d9d2b8';x.fillRect(exitP.x-40,exitP.y-22,80,44);x.fillStyle=found==6?'#ffcc55':'#553';x.fillRect(exitP.x-10,exitP.y-8,20,14);
+for(let h of hides){if(h.t=='trailer'){x.fillStyle='#8a8a80';x.fillRect(h.x-30,h.y-16,60,32);x.fillStyle='#222';x.fillRect(h.x-30,h.y+10,60,6)}else{x.fillStyle='#1d3a1a';x.beginPath();x.arc(h.x,h.y,17,0,7);x.fill()}}
+for(let b of batts){x.fillStyle='#c8a020';x.fillRect(b.x-4,b.y-7,8,14)}
+for(let p of pages){x.fillStyle='#eee8d0';x.save();x.translate(p.x,p.y);x.rotate(.3);x.fillRect(-7,-9,14,18);x.restore()}
+x.fillStyle='#ccc';x.beginPath();x.ellipse(R.x,R.y+4,10,13,0,0,7);x.fill();x.fillStyle='#ddd';x.fillRect(R.x-8,R.y-22,5,16);x.fillRect(R.x+3,R.y-22,5,16);x.fillStyle='#000';x.fillRect(R.x-5,R.y-2,3,3);x.fillRect(R.x+2,R.y-2,3,3);
+x.fillStyle=hidden?'#335':'#4a6fa5';x.beginPath();x.arc(P.x,P.y,9,0,7);x.fill();x.restore();
+let dk=draw.c||(draw.c=document.createElement('canvas'));dk.width=W;dk.height=H;let g=dk.getContext('2d');g.fillStyle='rgba(0,0,0,0.97)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
+let px=W/2,py=H/2,amb=g.createRadialGradient(px,py,0,px,py,70);amb.addColorStop(0,'rgba(0,0,0,.85)');amb.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=amb;g.fillRect(0,0,W,H);
+let flick=battery<20&&Math.random()<.15;if(flash&&!flick){let len=320*(battery<20?.7:1),gr=g.createRadialGradient(px,py,10,px,py,len);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.moveTo(px,py);g.arc(px,py,len,P.a-.45,P.a+.45);g.closePath();g.fill()}
+x.drawImage(dk,0,0);if(Math.hypot(R.x-P.x,R.y-P.y)<120&&Math.random()<.08){x.fillStyle='rgba(120,0,0,.15)';x.fillRect(0,0,W,H)}}
+function loop(){if(state=='play'){update();if(state=='play')draw()}requestAnimationFrame(loop)}loop();
+</script></body></html>
