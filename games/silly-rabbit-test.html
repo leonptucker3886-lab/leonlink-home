@@ -79,18 +79,18 @@ if(d<20&&!(hidden&&R.mode!='chase'))return end(false);
 let fear=Math.max(0,1-d/450);if(breath)breath.gain.value=fear*.25;
 let gap=Math.max(18,70-fear*55);if(fear>.1&&t-lastBeat>gap){lastBeat=t;beep(55,.15,.25*fear+.05)}
 document.getElementById('ui').textContent='Pages '+found+'/6   Battery '+Math.round(battery)+'%   Stamina '+Math.round(stam)+(hidden?'   [HIDING]':'')}
-function draw(){let cx=P.x-W/2,cy=P.y-H/2;x.fillStyle='#0b120b';x.fillRect(0,0,W,H);x.save();x.translate(-cx,-cy);
+function draw(){let cx=P.x-W/2,cy=P.y-H/2;x.fillStyle='#1a281a';x.fillRect(0,0,W,H);x.save();x.translate(-cx,-cy);
 let i0=Math.max(0,Math.floor(cx/T)),i1=Math.min(MW,Math.ceil((cx+W)/T)),j0=Math.max(0,Math.floor(cy/T)),j1=Math.min(MH,Math.ceil((cy+H)/T));
-for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){if(map[j][i]){x.fillStyle='#2a1c10';x.fillRect(i*T+16,j*T+16,8,24);x.fillStyle='#0f2a12';x.beginPath();x.arc(i*T+20,j*T+14,18,0,7);x.fill()}else if((i*7+j*13)%5==0){x.fillStyle='#132013';x.fillRect(i*T+(i*3%30),j*T+(j*5%30),3,6)}}
+for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){if(map[j][i]){x.fillStyle='#2a1c10';x.fillRect(i*T+16,j*T+16,8,24);x.fillStyle='#1f4a24';x.beginPath();x.arc(i*T+20,j*T+14,18,0,7);x.fill()}else if((i*7+j*13)%5==0){x.fillStyle='#26402a';x.fillRect(i*T+(i*3%30),j*T+(j*5%30),3,6)}}
 x.fillStyle='#d9d2b8';x.fillRect(exitP.x-40,exitP.y-22,80,44);x.fillStyle=found==6?'#ffcc55':'#553';x.fillRect(exitP.x-10,exitP.y-8,20,14);
 for(let h of hides){if(h.t=='trailer'){x.fillStyle='#8a8a80';x.fillRect(h.x-30,h.y-16,60,32);x.fillStyle='#222';x.fillRect(h.x-30,h.y+10,60,6)}else{x.fillStyle='#1d3a1a';x.beginPath();x.arc(h.x,h.y,17,0,7);x.fill()}}
 for(let b of batts){x.fillStyle='#c8a020';x.fillRect(b.x-4,b.y-7,8,14)}
 for(let p of pages){x.fillStyle='#eee8d0';x.save();x.translate(p.x,p.y);x.rotate(.3);x.fillRect(-7,-9,14,18);x.restore()}
 x.fillStyle='#ccc';x.beginPath();x.ellipse(R.x,R.y+4,10,13,0,0,7);x.fill();x.fillStyle='#ddd';x.fillRect(R.x-8,R.y-22,5,16);x.fillRect(R.x+3,R.y-22,5,16);x.fillStyle='#000';x.fillRect(R.x-5,R.y-2,3,3);x.fillRect(R.x+2,R.y-2,3,3);
 x.fillStyle=hidden?'#335':'#4a6fa5';x.beginPath();x.arc(P.x,P.y,9,0,7);x.fill();x.restore();
-let dk=draw.c||(draw.c=document.createElement('canvas'));dk.width=W;dk.height=H;let g=dk.getContext('2d');g.fillStyle='rgba(0,0,0,0.97)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
-let px=W/2,py=H/2,amb=g.createRadialGradient(px,py,0,px,py,70);amb.addColorStop(0,'rgba(0,0,0,.85)');amb.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=amb;g.fillRect(0,0,W,H);
-let flick=battery<20&&Math.random()<.15;if(flash&&!flick){let len=320*(battery<20?.7:1),gr=g.createRadialGradient(px,py,10,px,py,len);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.moveTo(px,py);g.arc(px,py,len,P.a-.45,P.a+.45);g.closePath();g.fill()}
+let dk=draw.c||(draw.c=document.createElement('canvas'));dk.width=W;dk.height=H;let g=dk.getContext('2d');g.fillStyle='rgba(0,0,0,0.80)';g.fillRect(0,0,W,H);g.globalCompositeOperation='destination-out';
+let px=W/2,py=H/2,amb=g.createRadialGradient(px,py,0,px,py,150);amb.addColorStop(0,'rgba(0,0,0,1)');amb.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=amb;g.fillRect(0,0,W,H);
+let flick=battery<20&&Math.random()<.15;if(flash&&!flick){let len=440*(battery<20?.7:1),gr=g.createRadialGradient(px,py,10,px,py,len);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.moveTo(px,py);g.arc(px,py,len,P.a-.6,P.a+.6);g.closePath();g.fill()}
 x.drawImage(dk,0,0);if(Math.hypot(R.x-P.x,R.y-P.y)<120&&Math.random()<.08){x.fillStyle='rgba(120,0,0,.15)';x.fillRect(0,0,W,H)}}
 function loop(){if(state=='play'){update();if(state=='play')draw()}requestAnimationFrame(loop)}loop();
 </script></body></html>
