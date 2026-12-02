@@ -176,6 +176,17 @@ function drawPerson(g,x,y,L,s,t,still){s=s||1;const bob=still?0:Math.sin(t*6)*1.
  if(L.hat==='cowboy'){g.fillStyle=L.hatc;rr(g,x-8*s,hy-20*s,16*s,12*s,4*s);g.fill();g.beginPath();g.ellipse(x,hy-8*s,18*s,4*s,0,0,7);g.fill()}
 }
 const PLAYER={skin:'#e0b08a',hair:'#3b2a1a',style:'short',shirt:'#ffb347'};
+const BG_ART={};let bgArtLeft=0;['garage','bingo','sales','sign','trailer','porch'].forEach(k=>{const i=new Image();bgArtLeft++;i.onload=i.onerror=()=>{if(--bgArtLeft===0)paintArt()};i.src='snf-art/bg-'+k+'.webp';BG_ART[k]=i});
+function paintArt(){const g=bg.getContext('2d');const ok=k=>BG_ART[k]&&BG_ART[k].naturalWidth;
+ const put=(k,cx,by,w,f)=>{if(!ok(k))return;const im=BG_ART[k],h=w*im.naturalHeight/im.naturalWidth;g.save();g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(cx,by-4,w*.48,w*.07,0,0,7);g.fill();if(f)g.filter=f;g.drawImage(im,cx-w/2,by-h,w,h);g.restore()};
+ const T=[[560,440],[760,400],[340,560],[1180,420],[1640,470],[1200,1080],[640,1340],[1150,1380],[1640,1080],[300,820],[1300,820],[760,1240],[1620,820],[1880,700],[1880,1100]];
+ const hues=['none','hue-rotate(160deg)','hue-rotate(20deg) saturate(.8)','hue-rotate(250deg)','hue-rotate(90deg)','saturate(.4) brightness(1.1)','hue-rotate(320deg)','hue-rotate(200deg) saturate(.7)'];
+ const fix=(x,y,w,h)=>{g.fillStyle='#74b452';rr(g,x,y,w,h,12);g.fill()};
+ T.forEach(([x,y],i)=>{fix(x-74,y-64,148,72);if(i===0)put('porch',x,y+14,200);else put('trailer',x,y+12,168,hues[i%hues.length])});
+ if(ok('garage')){fix(876,636,248,150);put('garage',1000,792,290)}
+ if(ok('bingo')){fix(1366,376,178,128);put('bingo',1455,506,236)}
+ if(ok('sales')){fix(1396,1176,168,78);put('sales',1480,1262,220)}
+ if(ok('sign')){fix(896,92,208,132);put('sign',1000,228,230)}}
 const PORT_IMG={};['leon','april','clyde','ali','marcus','courtney','bunny'].forEach(k=>{const i=new Image();i.src='snf-art/'+k+'.webp';PORT_IMG[k]=i});
 function portrait(id){const c=$('dpor'),g=c.getContext('2d');const pi=PORT_IMG[id];if(pi&&pi.complete&&pi.naturalWidth){g.clearRect(0,0,144,144);g.drawImage(pi,0,0,144,144);return}g.clearRect(0,0,144,144);const gr=g.createLinearGradient(0,0,0,144);gr.addColorStop(0,'#ffe2a8');gr.addColorStop(1,'#f3a76a');g.fillStyle=gr;g.fillRect(0,0,144,144);
  const L=id==='you'?PLAYER:NPC[id][4];drawPerson(g,72,190,L,2.6,0,1)}
