@@ -127,7 +127,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const lv=r=>S.rooms[r]||0, has=sk=>S.story.skills.includes(sk);
 function rankOf(x){return x>=400?4:x>=220?3:x>=100?2:x>=35?1:0}
 function title(){let t='Outcast';TITLES.forEach(([m,n])=>{if(S.rep>=m)t=n});return t}
-function maxE(){return 10+3*lv('bunk')}
+function maxE(){return 10+3*lv('bunk')+M('energy')}
 function credit(){return Math.max(0,100+S.rep*5+Object.values(S.xp).reduce((a,x)=>a+rankOf(x)*50,0))}
 function give(k,n){S.inv[k]=Math.max(0,(S.inv[k]||0)+n);if(k==='meteor'&&n>0)S.everMeteor=true}
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
@@ -137,11 +137,11 @@ function closeM(){$('modal').style.display='none';draw()}
 function confirmDo(msg,fn){window._cf=fn;modal(`<p>${msg}</p><button class="btn" onclick="closeM();_cf()">✓ Confirm</button><button class="btn alt" onclick="closeM()">✕ Cancel</button>`)}
 // apply an effect object; returns text
 function apply(e){if(!e)return'';let out=[];
- if(e.luck!==undefined){let ch=e.luck+(has('Four-Leaf: luck rolls +10%')?.1:0);if(Math.random()<ch){out.push('🍀 '+e.luckTxt)}else{return apply(e.else)}}
- if(e.risk&&Math.random()<e.risk*(has('Haymaker: risky choices fail half as often')?.5:1)){out.push('⚠️ '+e.riskTxt+' ($'+e.risk$+')');S.cash+=e.risk$}
+ if(e.luck!==undefined){let ch=e.luck+(has('Four-Leaf: luck rolls +10%')?.1:0)+M('luck');if(Math.random()<ch||(M('reroll')&&S.rerollDay!==S.day&&(S.rerollDay=S.day)&&Math.random()<ch)){out.push('🍀 '+e.luckTxt)}else{return apply(e.else)}}
+ if(e.risk&&!M('norisk')&&Math.random()<e.risk*(has('Haymaker: risky choices fail half as often')?.5:1)){out.push('⚠️ '+e.riskTxt+' ($'+e.risk$+')');S.cash+=e.risk$}
  if(e.coin){if(Math.random()<.5){S.cash+=e.coin;out.push('Won $'+e.coin)}else{S.cash-=e.coin;out.push('Lost $'+e.coin)}}
  if(e.$){S.cash+=e.$;out.push((e.$>0?'+':'')+'$'+e.$)}
- if(e.rep){let r=e.rep+(e.rep>0&&has('Silver Tongue: +2 rep on every good choice')?2:0);S.rep+=r;out.push((r>0?'+':'')+r+' rep')}
+ if(e.rep){let r=e.rep+(e.rep>0&&has('Silver Tongue: +2 rep on every good choice')?2:0)+(e.rep>0?M('rep'):0);S.rep+=r;out.push((r>0?'+':'')+r+' rep')}
  if(e.xp){S.xp[S.job]+=e.xp;out.push('+'+e.xp+' XP')}
  if(e.energy){S.energy=Math.max(0,S.energy+e.energy);out.push((e.energy>0?'+':'')+e.energy+' energy')}
  if(e.item){give(e.item,e.n);out.push((e.n>0?'+':'')+e.n+' '+GOODS[e.item][0])}
@@ -154,13 +154,13 @@ function shiftCost(){let c=3;if(has('Thick Skin: shifts cost 1 less energy on Sc
 function repMult(){return 1+Math.max(-.3,Math.min(.5,S.rep/360))}
 function work(){const c=CAREERS[S.job],cost=shiftCost();if(S.energy<cost){toast('Too tired. Take a nap.');return}
  if(!S.story.path){toast('Finish "The Great Unknown" in the ⚔️ Story tab first.');return}
- S.energy-=cost;const rk=rankOf(S.xp[S.job]);let pay=Math.round(c.pay*(1+rk*.35)*repMult());
+ S.energy-=cost;const rk=rankOf(S.xp[S.job]);let pay=Math.round(c.pay*(1+rk*.35)*repMult());pay=Math.round(pay*(1+M('pay')))+M('flat');
  if(S.job==='dep'&&has('Deadeye: Deputy pay +25%'))pay=Math.round(pay*1.25);if(has('Side Gig: +$10 per shift'))pay+=10;
- if(S.energy<3&&has('Last Man Standing: +20% pay at low energy'))pay=Math.round(pay*1.2);if(has('Dumb Luck: 1 in 10 shifts pays double')&&Math.random()<.1)pay*=2;
- let xp=10+rk*2;if(has('Steady Hand: +10% XP on all shifts'))xp=Math.round(xp*1.1);
+ if(S.energy<3&&has('Last Man Standing: +20% pay at low energy'))pay=Math.round(pay*1.2);if(has('Dumb Luck: 1 in 10 shifts pays double')&&Math.random()<.1)pay*=2;if(Math.random()<M('dbl'))pay*=2;
+ let xp=10+rk*2;if(has('Steady Hand: +10% XP on all shifts'))xp=Math.round(xp*1.1);xp=Math.round(xp*(1+M('xp')));
  S.cash+=pay;S.xp[S.job]+=xp;S.shiftsToday++;S.totalShifts++;let extra=[];
  if(S.job==='scrap'){give('scrap',1);extra.push('+1 scrap')} if(S.job==='bingo'){S.rep+=2;extra.push('+2 rep')}
- if(S.job==='fish'){give('catfish',1);extra.push('+1 catfish');if(Math.random()<.04+(has('Squirrel Shot: Fisher luck +10%')?.1:0)){give('goldcat',1);extra.push('✨ golden catfish!')}}
+ if(S.job==='fish'){give('catfish',1);extra.push('+1 catfish');if(Math.random()<.04+M('gold')+(has('Squirrel Shot: Fisher luck +10%')?.1:0)){give('goldcat',1);extra.push('✨ golden catfish!')}}
  if(S.job==='cook'&&Math.random()<.5){give('ribs',1);extra.push('+1 ribs')}
  const nr=rankOf(S.xp[S.job]);if(nr>rk){extra.push('🎉 Promoted to '+c.ranks[nr]);log('Promoted to '+c.ranks[nr]+' ('+c.n+')')}
  const msg=`${c.ic} Shift done: +$${pay}, +${xp} XP${extra.length?' · '+extra.join(' · '):''}`;
@@ -171,12 +171,12 @@ function switchJob(k){if(k===S.job)return;if(S.jobDay===S.day){toast('You alread
  confirmDo(`Switch to ${CAREERS[k].n} for ${CAREERS[k].boss}? You can switch once a day. Your XP in each job is kept.`,()=>{S.job=k;S.jobDay=S.day;save();draw()})}
 // ---------- ECONOMY ----------
 function price(k){let p=S.prices[k];if(S.news&&S.news[1]===k)p*=S.news[2];return Math.max(1,Math.round(p))}
-function sellP(k){let p=price(k)*.85;if(k==='ribs'){if(rankOf(S.xp.cook)>=4)p*=1.25;p*=1+.1*(S.gr.smoke||0)}if(has('Market Sense: sell 10% higher'))p*=1.1;return Math.max(1,Math.round(p))}
-function buyP(k){return Math.round(price(k)*(has('Haggler: buy 10% cheaper')?.9:1))}
+function sellP(k){let p=price(k)*.85;if(k==='ribs'){if(rankOf(S.xp.cook)>=4)p*=1.25;p*=1+.1*(S.gr.smoke||0)}if(has('Market Sense: sell 10% higher'))p*=1.1;p*=1+M('sell');return Math.max(1,Math.round(p))}
+function buyP(k){return Math.max(1,Math.round(price(k)*(has('Haggler: buy 10% cheaper')?.9:1)*(1-M('buy'))))}
 function trade(k,n){if(n>0){const c=buyP(k)*n;if(S.cash<c){toast('Not enough cash.');return}S.cash-=c;give(k,n);S.stock[k]+=n}
  else{if((S.inv[k]||0)<-n){toast('You don\'t have that many.');return}S.cash+=sellP(k)*-n;give(k,n);S.stock[k]+=n}
  S.prices[k]*=1+.03*n;save();draw()}
-function newDay(){S.day++;const lines=[];S.energy=maxE();S.shiftsToday=0;
+function newDay(){S.day++;const lines=[];S.energy=maxE();S.shiftsToday=0;if(M('daily')){S.cash+=M('daily');lines.push('Lot rent +$'+M('daily'))}
  Object.keys(GOODS).forEach(k=>{const base=GOODS[k][1],vol=RARE.includes(k)?.18:.1;let p=S.prices[k]*(1+(Math.random()*2-1)*vol);p+= (base-p)*.15;S.prices[k]=Math.max(base*.4,Math.min(base*2.5,p))});
  S.news=Math.random()<.35?pick(NEWS):null;if(S.news)lines.push('📰 '+S.news[0]);
  S.share=Math.max(4,S.share*(1+(Math.random()*2-1)*.08));if(S.day%7===0&&S.shares){const d=Math.round(S.shares*S.share*.04);S.cash+=d;lines.push('📈 Co-op dividend +$'+d)}
@@ -201,7 +201,7 @@ function setTab(t){TAB=t;draw()}
 function draw(){
  $('bar').innerHTML=`<span>📅 Day ${S.day}</span><span>💵 $${S.cash} Park Bucks</span><span>⚡ ${S.energy}/${maxE()}</span><span>⭐ ${S.rep} · ${title()}</span><a href="sun-n-fun-park.html" style="margin-left:auto">← Park</a>`;
  $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===TAB?'on':''}" onclick="setTab('${k}')">${n}</button>`).join('');
- $('pane').innerHTML=({home:pHome,work:pWork,market:pMarket,bank:pBank,guilds:pGuilds,look:pLook,story:pStory})[TAB]();buildYard()}
+ $('pane').innerHTML=({home:pHome,work:pWork,market:pMarket,bank:pBank,guilds:pGuilds,look:pLook,story:pStory})[TAB]();buildYard();ach()}
 function inv(){const k=Object.keys(S.inv).filter(k=>S.inv[k]>0);return k.length?k.map(k=>GOODS[k][0]+' ×'+S.inv[k]).join(' · '):'Nothing yet.'}
 function pHome(){return `<h2>Your Trailer</h2><div class="card"><b>Inventory:</b> ${inv()}<br><button class="btn" onclick="confirmDo('Take a nap and start a new day? Rent gets paid.',newDay)">😴 Nap (new day)</button>
  ${lv('workshop')?`<button class="btn alt" onclick="craft('ws')">🛠️ 3 scrap → ${rankOf(S.xp.mech)>=4?2:1} engine part</button>`:''}${lv('smoker')?`<button class="btn alt" onclick="craft('sm')">🔥 1 catfish + 2 firewood → 2 ribs</button>`:''}</div>
@@ -228,7 +228,7 @@ function crate(){if(S.cash<60)return;S.cash-=60;const m=has('Lucky Crate: myster
 function pBank(){const lr=has('Loan Shark: loan interest 2%')?2:3;return `<h2>Park Bank</h2><div class="card">Savings: <b>$${S.bank}</b> (1% a day)<br><button class="btn alt" onclick="bank(50)">Deposit 50</button><button class="btn alt" onclick="bank(S.cash)">Deposit all</button><button class="btn alt" onclick="bank(-50)">Withdraw 50</button><button class="btn alt" onclick="bank(-S.bank)">Withdraw all</button></div>
  <div class="card">Loan: <b>$${S.loan}</b> (${lr}% a day) · Credit limit $${credit()}, grows with reputation and rank<br><button class="btn alt" onclick="borrow(100)">Borrow 100</button><button class="btn alt" onclick="borrow(-100)">Repay 100</button><button class="btn alt" onclick="borrow(-S.loan)">Repay all</button></div>
  <div class="card">Park Co-op shares: ${S.shares} @ $${S.share.toFixed(2)} · dividend every 7 days<br><button class="btn alt" onclick="shares(1)">Buy 1</button><button class="btn alt" onclick="shares(5)">Buy 5</button><button class="btn alt" onclick="shares(-1)">Sell 1</button><button class="btn alt" onclick="shares(-S.shares)">Sell all</button></div>
- <p class="dim">Park Bucks stay in this game. They never turn into casino chips or Glow. Progress is saved in this browser.</p>`}
+ <p class="dim">Park Bucks trade with Glow below, both ways. Progress is saved in this browser.</p>`}
 function bank(n){n=Math.round(n);if(!n)return;if(n>0&&S.cash<n||n<0&&S.bank<-n)return toast('Not enough.');S.cash-=n;S.bank+=n;save();draw()}
 function borrow(n){if(n>0&&S.loan+n>credit())return toast('Over your credit limit.');if(n<0){n=-Math.min(-n,S.loan);if(S.cash<-n)return toast('Not enough cash.')}S.loan+=n;S.cash+=n;save();draw()}
 function shares(n){if(!n)return;const c=Math.round(S.share*n);if(n>0&&S.cash<c||n<0&&S.shares<-n)return toast('Not enough.');S.cash-=c;S.shares+=n;save();draw()}
@@ -255,7 +255,7 @@ function pStory(){const st=S.story;
  h+=`<h2>📋 Side quests</h2><div class="dim">Go see April for the personal and secret jobs. Leon's corkboard has the shop jobs.</div>`+SIDE.map((q,qi)=>{const sd=st.side[q[0]]||0,done=sd>=q[3].length;if(qi>0&&!st.flags.aprilFavor&&st.act<2&&q[2]==='April')return`<div class="card dim">🔒 ${q[1]} · April opens up once you've met her in Act 1</div>`;
   if(done)return`<div class="card">✅ <b>${q[1]}</b> <span class="dim">· ${q[4]}</span></div>`;const step=q[3][sd];
   return`<div class="card"><b>${q[1]}</b> <span class="dim">from ${q[2]} · step ${sd+1}/${q[3].length}</span><p>${step[0]}</p>${Array.isArray(step[1])?step[1].map((o,i)=>`<button class="btn ${i?'alt':''}" ${canPay(o[1])?'':'disabled'} onclick="sidePick(${qi},${i})">${o[0]}</button>`).join(''):`<button class="btn" ${canPay(step[1])?'':'disabled'} onclick="sidePick(${qi},-1)">Do it</button>`}</div>`}).join('');
- return h}
+ return h+replayHTML()}
 function greatUnknown(){const st=S.story;
  if(!st.started)return `<h2>The Great Unknown</h2><div class="card"><p><b>Leon</b> waves you into the garage. He's got your first job. But first you need a path. He looks up at the rafters, dead serious: <i>"We ask… the Great Unknown."</i></p><button class="btn" onclick="S.story.started=true;save();draw()">Wait for an answer</button></div>`;
  if(!st.paper)return `<h2>The Great Unknown</h2><div class="card"><p>…</p><p>A long pause. A cricket.</p><p><b>Leon</b> shrugs: <i>"Yeah. There ain't no Great Unknown. Never was. You gotta pick it yourself."</i> He hands you a grease-stained scrap of paper and a carpenter's pencil.</p>
@@ -270,14 +270,14 @@ function trainerHTML(){const st=S.story,tree=SKILLS[PATHS[st.path][1]],pts=1+Mat
  return `<div class="card"><b>${PATHS[st.path][2]}'s skill tree</b> · ${pts-st.skills.length} point(s) free<br>${tree.map((sk,i)=>st.skills.includes(sk)?`✅ ${sk}<br>`:`<button class="btn alt" ${pts-st.skills.length<1||(i&&!st.skills.includes(tree[i-1]))?'disabled':''} onclick="learn(${i})">Learn: ${sk}</button><br>`).join('')}<span class="dim">Earn points by finishing acts and side quests.</span></div>`}
 function learn(i){const sk=SKILLS[PATHS[S.story.path][1]][i];confirmDo('Learn '+sk+'?',()=>{S.story.skills.push(sk);save();draw()})}
 function storyPick(i){const st=S.story,A=ACTS[st.act-1],o=A.nodes[st.node][2][i];if(o[1].ending){finish();return}const r=apply(o[1]);st.node++;
- if(st.node>=A.nodes.length){st.node=0;st.act++;log('Finished '+A.t)}save();modal(`<p>${r||'The story moves on.'}</p><button class="btn" onclick="closeM()">Continue</button>`)}
+ let adv=0;if(st.node>=A.nodes.length){st.node=0;st.act++;adv=1;log('Finished '+A.t)}save();modal(`<p>${r||'The story moves on.'}</p><button class="btn" onclick="closeM()${adv&&st.act<=ACTS.length?";cut('act"+st.act+"')":''}">Continue</button>`)}
 function sidePick(qi,i){const q=SIDE[qi],st=S.story,sd=st.side[q[0]]||0,step=q[3][sd],e=i<0?step[1]:step[1][i][1];const r=apply(e);st.side[q[0]]=sd+1;
  if(sd+1>=q[3].length){S.rep+=5;log('Side quest done: '+q[1])}save();modal(`<p>${r||'Done.'}</p>${sd+1>=q[3].length?'<p>✅ '+q[4]+' (+5 rep)</p>':''}<button class="btn" onclick="closeM()">OK</button>`)}
-function finish(){const st=S.story,score=st.elders+st.evidence+st.allies;
+function finish(){const st=S.story,score=st.elders+st.evidence+st.allies+M('elders')+M('evidence')+M('allies');
  st.ending=st.flags.sold?['The Quiet Sellout','You cashed Halvorsen\'s check. The charter holds on paper, but the elders saw your name on his petition. Sunset Palms buys the back forty.']:
   score>=10?['Full Support','The charter holds. Sunset Palms withdraws. Ponderosa signs on as a sister park, and the ★ Crown is yours.']:
   ['Weak Support','The park survives, but Halvorsen buys Ponderosa instead. That sets up Sun N Fun 3.'];
- st.act=ACTS.length+1;S.rep+=st.flags.sold?0:20;log('Ending: '+st.ending[0]);save();draw()}
+ st.act=ACTS.length+1;S.rep+=st.flags.sold?0:20;log('Ending: '+st.ending[0]);save();draw();cut(st.flags.sold?'sold':score>=10?'full':'weak')}
 // ---------- 3D YARD ----------
 let ren,scene,cam,yard=null,res=null,t0=0;
 function initGL(){if(!window.THREE)return;const cv=$('view');ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc4e0);scene.fog=new THREE.Fog(0x8cc4e0,30,70);
@@ -323,6 +323,106 @@ function buildRes(){if(res)scene.remove(res);const L=S.look,g=new THREE.Group(),
  g.position.set(0,0,4);res=g;scene.add(g)}
 function loop(t){requestAnimationFrame(loop);if(res){res.rotation.y=Math.sin(t/1600)*.5;res.position.y=Math.abs(Math.sin(t/400))*.04}ren.render(scene,cam)}
 try{initGL()}catch(e){$('view').style.display='none'}
+// ===================== v2: FULL RPG (Book of Canon) =====================
+const TREES={
+ brawler:{cap:['Let\'s Ride','Risky choices never backfire, and Clyde counts as an extra ally at the vote',{norisk:1,allies:1}],br:[
+  ['Haymaker',[['Heavy Swing','+8% shift pay',{pay:.08}],['Stagger','+8% shift pay',{pay:.08}],['Knockout','+12% shift pay',{pay:.12}]]],
+  ['Hide',[['Thick Skin','+2 max energy',{energy:2}],['Second Wind','+2 max energy',{energy:2}],['Won\'t Stay Down','+3 max energy',{energy:3}]]],
+  ['Ride',[['Ram','+1 rep on good choices',{rep:1}],['Truck Charge','+10% XP',{xp:.1}],['Convoy','+1 rep on good choices',{rep:1}]]]]},
+ talker:{cap:['Talk Him Down','+2 elders stay at the vote',{elders:2}],br:[
+  ['Silver Tongue',[['Haggle','Buy 5% cheaper',{buy:.05}],['Sweet Talk','Buy 5% cheaper',{buy:.05}],['Closer','Sell 8% higher',{sell:.08}]]],
+  ['Crowd',[['Rally','+1 rep on good choices',{rep:1}],['Speech','+1 rep on good choices',{rep:1}],['Fire Pit Orator','+1 elder at the vote',{elders:1}]]],
+  ['Read',[['Tell','Luck rolls +5%',{luck:.05}],['Bluff','Luck rolls +5%',{luck:.05}],['Called It','+10% XP',{xp:.1}]]]]},
+ sharp:{cap:['The Ear Shot','+2 evidence at the vote, and 15% of shifts pay double',{evidence:2,dbl:.15}],br:[
+  ['Steady',[['Focus','+8% XP',{xp:.08}],['Weak Spot','+8% XP',{xp:.08}],['One Shot','+12% shift pay',{pay:.12}]]],
+  ['Scout',[['Night Eyes','Luck rolls +5%',{luck:.05}],['Mark Target','Golden catfish +5%',{gold:.05}],['Overwatch','+1 evidence at the vote',{evidence:1}]]],
+  ['Veteran',[['Cover','+2 max energy',{energy:2}],['Suppressing Fire','+8% shift pay',{pay:.08}],['War Story','+1 rep on good choices',{rep:1}]]]]},
+ hustler:{cap:['Everything\'s For Sale','Market prices drop 25% for good',{buy:.25}],br:[
+  ['Deals',[['Markup','Sell 5% higher',{sell:.05}],['Bulk Buyer','Buy 5% cheaper',{buy:.05}],['Market Mover','Sell 8% higher',{sell:.08}]]],
+  ['Salvage',[['Scrounge','+$5 per shift',{flat:5}],['Strip Parts','+$5 per shift',{flat:5}],['Golden Junk','+$10 per shift',{flat:10}]]],
+  ['Lots',[['Rent Collector','+$10 every morning',{daily:10}],['Landlord','+$15 every morning',{daily:15}],['Lot Baron','+$25 every morning',{daily:25}]]]]},
+ fool:{cap:['The Rabbit\'s Ear','Once a day, a failed luck roll gets a second try',{reroll:1}],br:[
+  ['Fortune',[['Lucky Find','Luck rolls +5%',{luck:.05}],['Jackpot','5% of shifts pay double',{dbl:.05}],['Meteor Magnet','Luck rolls +8%',{luck:.08}]]],
+  ['Gamble',[['Hot Hand','+8% shift pay',{pay:.08}],['Double or Nothing','5% of shifts pay double',{dbl:.05}],['House Always Loses','Sell 8% higher',{sell:.08}]]],
+  ['Fool',[['Pratfall Dodge','+2 max energy',{energy:2}],['Nobody Suspects','+1 ally at the vote',{allies:1}],['Holy Fool','+1 rep on good choices',{rep:1}]]]]}};
+function tnodes(){const T=TREES[S.story.path];if(!T)return[];const o=[];T.br.forEach((b,bi)=>b[1].forEach((n,ti)=>o.push({id:bi+'-'+ti,bi,ti,n:n[0],d:n[1],m:n[2]})));o.push({id:'cap',n:T.cap[0],d:T.cap[1],m:T.cap[2],cap:1});return o}
+function M(k){const t=S.story.tree||[];return tnodes().filter(n=>t.includes(n.id)).reduce((a,n)=>a+(n.m[k]||0),0)}
+function sidesDone(){return SIDE.filter(q=>(S.story.side[q[0]]||0)>=q[3].length).length}
+function treePts(){const st=S.story;return 2+(Math.min(st.act,6)-1)*2+sidesDone()+((st.tq||0)>=3?1:0)}
+function trainerHTML(){const st=S.story;st.tree=st.tree||[];const T=TREES[st.path],free=treePts()-st.tree.length,nodes=tnodes();
+ let h=`<div class="card"><b>${PATHS[st.path][2]}'s skill tree</b> · ${free} point(s) free<div class="grid">`;
+ T.br.forEach((b,bi)=>{h+=`<div class="card"><b>${b[0]}</b><br>`+nodes.filter(n=>n.bi===bi&&!n.cap).map(n=>{const own=st.tree.includes(n.id),ok=free>0&&(n.ti===0||st.tree.includes(bi+'-'+(n.ti-1)));return own?`✅ ${n.n} <span class="dim">${n.d}</span><br>`:`<button class="btn alt" ${ok?'':'disabled'} onclick="learnT('${n.id}')">${n.n}</button> <span class="dim">${n.d}</span><br>`}).join('')+'</div>'});
+ const cap=nodes.find(n=>n.cap),capOk=(st.tq||0)>=3&&free>0;
+ h+=`</div>${st.tree.includes('cap')?`🌟 <b>${cap.n}</b> <span class="dim">${cap.d}</span>`:`<button class="btn" ${capOk?'':'disabled'} onclick="learnT('cap')">🌟 Capstone: ${cap.n}</button> <span class="dim">${cap.d}${(st.tq||0)<3?' · 🔒 finish your trainer quest':''}</span>`}<br><span class="dim">Earn points from acts, side quests and your trainer quest. Your starting skill (${st.skills[0]}) still works.</span></div>`;
+ return h+tqHTML()}
+function learnT(id){const n=tnodes().find(x=>x.id===id);confirmDo('Learn '+n.n+'? '+n.d,()=>{S.story.tree.push(id);save();draw()})}
+const TQ={
+ brawler:['Clyde: Last Ride','Clyde',[['Clyde\'s truck won\'t start. "Can\'t ride on a dead battery." Bring him an engine part.',{item:'parts',n:-1}],['He drives you to the Ponderosa line and just sits there, engine running. "I said let\'s ride. Everybody followed. Some of \'em didn\'t come back right."',{rep:3}],['"Fine. I\'ll guard this park instead of burning theirs." He hands you his old tire iron.',{allies:1}]]],
+ talker:['Ali: The Speech','Ali',[['Ali wants you to speak at Big Daryl\'s porch. "Practice at the fire pit first." (2 energy)',{energy:-2}],['Your first speech flops. Ali laughs. "Now say it like you live here."',{rep:2}],['The second one lands. Three holdouts nod. "That\'s the Speech. Save it for the vote."',{elders:1}]]],
+ sharp:['Marcus: The Ear Shot','Marcus',[['Marcus lines cans up on the fence. "Hit six." (2 energy)',{energy:-2}],['He finally says it: the Duke didn\'t shoot the rabbit\'s ear off. Marcus did, by accident, in the double-wide.',{rep:2}],['"Nobody knows but you and Bunny Man. He forgave me before I asked." Marcus gives you his scope.',{evidence:1}]]],
+ hustler:['Courtney: Lot 1','Courtney',[['Courtney found Lot 1, the first lot Old Man Sunny ever sold. Halvorsen is bidding on it. Put up $150.',{$:-150}],['The owner wants a firewood delivery to close the deal (3 firewood).',{item:'fire',n:-3}],['Lot 1 is back in park hands. "Every lot we own is one he can\'t buy."',{rep:5}]]],
+ fool:['Bunny Man: The Mask','Bunny Man',[['Bunny Man can\'t find his good mask. Search the pond, the bingo hall and the sign. (3 energy)',{energy:-3}],['You find it under the old SUN N FUN sign, next to a 1981 bottle cap.',{rep:2}],['He puts it on and sits up straight. "Sunny said a fool is the one nobody guards against."',{allies:1}]]]};
+function tqHTML(){const st=S.story,q=TQ[st.path],s=st.tq||0;if(s>=3)return`<div class="card">✅ <b>${q[0]}</b> <span class="dim">· capstone unlocked</span></div>`;
+ if(st.act<2)return`<div class="card dim">🔒 ${q[0]} · ${q[1]} opens up after Act 1</div>`;
+ return`<div class="card"><b>${q[0]}</b> <span class="dim">trainer quest · step ${s+1}/3</span><p>${q[2][s][0]}</p><button class="btn" ${canPay(q[2][s][1])?'':'disabled'} onclick="tqPick()">Do it</button></div>`}
+function tqPick(){const st=S.story,q=TQ[st.path],s=st.tq||0,r=apply(q[2][s][1]);st.tq=s+1;if(st.tq>=3){log('Trainer quest done: '+q[0]);save();cut('tq');return}save();modal(`<p>${r||'Done.'}</p><button class="btn" onclick="closeM()">OK</button>`)}
+const SCENES={
+ intro:['The Great Unknown',[['🌙','Sun N Fun Trailer Park, est. 1981. The war with Ponderosa is over. The string lights are back on.'],['🐰','The silly rabbit sits on Bunny Man\'s porch again, one ear glued back on. It\'s hollow. The deed it held is gone.'],['🚚','A white truck that never gets dirty idles at the gate.'],['🔧','Leon waves you into the garage. "New on the lot? Good. We need everybody."']]],
+ act2:['Act 2 · The Ear',[['🌅','Survey flags stand in the grass. Nobody saw who put them there.'],['🐰','Bunny Man turns the glued ear over. Scratched inside: "Cold Water knows."'],['🎣','Catfish Carl spits. "Then we go fishin\'."']]],
+ act3:['Act 3 · Ponderosa Cold War',[['🗺️','The 1981 stake proves where the park ends. Half a map. Half a chance.'],['🏚️','Across the line, Ponderosa is quiet. The Duke hasn\'t been seen in a week.'],['🍺','Clyde cracks a can. "Let\'s ride." Nobody laughs this time.']]],
+ act4:['Act 4 · The Developer',[['🚚','The white truck parks at the fire pit. Preston Halvorsen steps out in pressed khakis.'],['📄','"Sunset Palms Senior Living. Four hundred condos. A golf course where your pond is." He never stops smiling.'],['👵','Granny Jo is holding his brochure.']]],
+ act5:['Act 5 · The Charter',[['🔥','The whole park at the fire pit, under the original SUN N FUN sign.'],['📜','Leon lays down the 1981 charter: "This land belongs to the people who live on it."'],['🐰','Bunny Man sets the rabbit on the sign post. Time to count the vote.']]],
+ tq:['Your trainer\'s story',[['⭐','Your trainer stays by the fire after everyone leaves. "You earned the rest of it."'],['🌟','Capstone unlocked. Spend a skill point on it in your skill tree.']]],
+ full:['🌞 Full Support',[['🙌','Every hand goes up. The charter holds.'],['🚚','The white truck pulls out and doesn\'t come back.'],['🤝','The Duke signs Ponderosa on as a sister park. The fire pit parties until football comes on.'],['🚚','Post-credits: a white truck idles outside Ponderosa. A new brochure on the dash.']]],
+ weak:['🌤️ Weak Support',[['✋','Enough hands go up. Barely. The park survives.'],['🏚️','Halvorsen buys Ponderosa instead. Bulldozers line up across the line.'],['🚚','Post-credits: the white truck idles outside Ponderosa, a new brochure on the dash. Sun N Fun 3 is coming.']]],
+ sold:['🌑 The Quiet Sellout',[['💵','Your name is on Halvorsen\'s petition. Everyone saw it.'],['📏','A surveyor drives a stake into your lot.'],['🪑','April looks right through you. "I don\'t know you."']]]};
+let CQ=null;
+function cut(id,after){const s=SCENES[id];if(!s){if(after)after();return}S.seen2=S.seen2||{};S.seen2[id]=1;save();CQ={s,i:0,after};cutStep()}
+function cutStep(){const s=CQ.s,i=CQ.i,L=s[1][i],more=i+1<s[1].length;modal(`<h3>🎬 ${s[0]}</h3><div style="font-size:42px;text-align:center">${L[0]}</div><p style="font-size:17px;min-height:70px">${L[1]}</p><div class="dim">${i+1} / ${s[1].length}</div><button class="btn" onclick="cutNext()">${more?'Next ▶':'Continue'}</button>${more?'<button class="btn alt" onclick="cutEnd()">Skip</button>':''}`)}
+function cutNext(){CQ.i++;if(CQ.i>=CQ.s[1].length)return cutEnd();cutStep()}
+function cutEnd(){const a=CQ&&CQ.after;CQ=null;closeM();if(a)a()}
+function replayHTML(){const s=Object.keys(S.seen2||{}).filter(k=>SCENES[k]);return s.length?`<h2>🎬 Cutscenes</h2><div class="card">${s.map(k=>`<button class="btn alt" onclick="cut('${k}')">${SCENES[k][0]}</button>`).join('')}</div>`:''}
+const ACH=[
+ ['path','Written in Grease','Choose your Life Path',()=>S.story.path],
+ ['shift1','Punch the Clock','Work your first shift',()=>S.totalShifts>=1],
+ ['shift50','Lifer','Work 50 shifts',()=>S.totalShifts>=50],
+ ['rank4','Top of the Ladder','Reach the top rank in any career',()=>Object.values(S.xp).some(x=>rankOf(x)>=4)],
+ ['cash1k','Four Figures','Hold $1,000 Park Bucks',()=>S.cash>=1000],
+ ['day30','A Month on the Lot','Reach day 30',()=>S.day>=30],
+ ['rep100','Somebody','Reach 100 reputation',()=>S.rep>=100],
+ ['meteor','Fell From the Sky','Find a meteor shard',()=>S.everMeteor],
+ ['guild','Card-Carrying','Join a guild',()=>S.guilds.length>=1],
+ ['room','Home Improvement','Build 3 trailer room levels',()=>Object.values(S.rooms).reduce((a,b)=>a+b,0)>=3],
+ ['act2','Cold Water Knows','Reach Act 2',()=>S.story.act>=2],
+ ['act4','The Man in Khakis','Reach Act 4',()=>S.story.act>=4],
+ ['side5','Odd Jobs','Finish 5 side quests',()=>sidesDone()>=5],
+ ['side11','Everybody\'s Favor','Finish all 11 side quests',()=>sidesDone()>=11],
+ ['tq','Teacher\'s Pet','Finish your trainer quest',()=>(S.story.tq||0)>=3],
+ ['cap','Capstone','Learn your capstone skill',()=>(S.story.tree||[]).includes('cap')],
+ ['tore','Not For Sale','Reach Act 5 without taking Halvorsen\'s money',()=>S.story.act>=5&&!S.story.flags.sold],
+ ['full','Don\'t Pave Over Home','Get the Full Support ending',()=>S.story.ending&&S.story.ending[0]==='Full Support'],
+ ['sold','Thirty Pieces','Get the Quiet Sellout ending',()=>S.story.ending&&S.story.ending[0]==='The Quiet Sellout'],
+ ['glow','Glow Up','Trade Park Bucks with Glow',()=>S.glowTraded]];
+function ach(){S.ach=S.ach||{};const n=[];ACH.forEach(a=>{if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=S.day;n.push(a[1])}});if(n.length){S.cash+=25*n.length;log('🏆 '+n.join(', '));save();toast('🏆 '+n.join(' · ')+' (+$'+25*n.length+')')}}
+function achHTML(){S.ach=S.ach||{};return`<h2>🏆 Achievements · ${Object.keys(S.ach).length}/${ACH.length}</h2><div class="grid">${ACH.map(a=>`<div class="card ${S.ach[a[0]]?'':'dim'}">${S.ach[a[0]]?'🏆':'🔒'} <b>${a[1]}</b><br><span class="dim">${a[2]}</span></div>`).join('')}</div>`}
+const GPB=10;
+const SB_URL='https://cjtutkvhyzjsgclqvylg.supabase.co',SB_KEY='sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz';
+let sb=null,gUser=null,gBal=null,gTried=false;
+async function getSB(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(SB_URL,SB_KEY);const {data}=await sb.auth.getSession();gUser=data&&data.session?data.session.user:null;return sb}
+async function gRefresh(){try{await getSB();if(gUser){const {data,error}=await sb.from('arc_profiles').select('tokens').eq('id',gUser.id).single();if(error)throw error;gBal=Math.floor(data.tokens||0)}}catch(e){gBal=null}if(TAB==='bank')draw()}
+function glowHTML(){if(!gTried){gTried=true;gRefresh()}
+ if(!gUser)return`<h2>✨ Glow Exchange</h2><div class="card"><p class="dim">Sign in with your Afterglow / Arcadeline account. <b>1 Glow = ${GPB} Park Bucks</b>, both ways, no limits.</p><input id="gem" placeholder="Email"><br><input id="gpw" type="password" placeholder="Password"><br><button class="btn" onclick="gLogin()">Sign in</button><span class="dim" id="gerr"></span></div>`;
+ return`<h2>✨ Glow Exchange</h2><div class="card"><p>Glow: <b>${gBal===null?'…':gBal}</b> · Park Bucks: <b>$${S.cash}</b><br><b>1 Glow = ${GPB} Park Bucks</b>, both ways, no limits.</p>Glow amount: <input id="gamt" type="number" min="1" value="10" style="width:80px"><br><button class="btn alt" onclick="gTrade(1)">Glow → Park Bucks</button><button class="btn alt" onclick="gTrade(-1)">Park Bucks → Glow</button><button class="btn alt" onclick="gOut()">Sign out</button></div>`}
+async function gLogin(){try{await getSB();const {data,error}=await sb.auth.signInWithPassword({email:$('gem').value.trim(),password:$('gpw').value});if(error){$('gerr').textContent=' '+error.message;return}gUser=data.user;gRefresh()}catch(e){$('gerr').textContent=' Can\'t reach Glow Link.'}}
+async function gOut(){try{await sb.auth.signOut()}catch(e){}gUser=null;gBal=null;draw()}
+function gTrade(dir){const g=Math.floor(+$('gamt').value||0);if(g<1)return toast('Enter an amount.');
+ if(dir>0)confirmDo(`Spend ${g} Glow for $${g*GPB} Park Bucks?`,async()=>{await gRefresh();if(gBal===null||gBal<g)return toast('Not enough Glow.');
+  const {error}=await sb.rpc('arc_glow_delta',{p_delta:-g,p_reason:'sun-n-fun-home park bucks x'+g});if(error)return toast('Trade failed.');S.cash+=g*GPB;S.glowTraded=1;log('Traded '+g+' Glow for $'+g*GPB);save();ach();gRefresh();toast('+$'+g*GPB+' Park Bucks')});
+ else confirmDo(`Turn $${g*GPB} Park Bucks into ${g} Glow?`,async()=>{if(S.cash<g*GPB)return toast('Not enough Park Bucks.');S.cash-=g*GPB;save();
+  try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:g,p_reason:'sun-n-fun-home cashout x'+g});if(error)throw error}catch(e){S.cash+=g*GPB;save();draw();return toast('Cash out failed. Park Bucks returned.')}
+  S.glowTraded=1;log('Cashed $'+g*GPB+' into '+g+' Glow');save();ach();gRefresh();toast('+'+g+' Glow')})}
+
+const _pH=pHome;pHome=function(){return _pH()+achHTML()};const _pB=pBank;pBank=function(){return _pB()+glowHTML()};
 draw();
-if(!S.story.path&&S.day===1&&!S.seen){S.seen=1;save();modal(`<h3>🏠 Welcome home</h3><p>This single-wide is yours. Leon's got your first job, but you'll need a Life Path first. Start in the ⚔️ Story tab.</p><button class="btn" onclick="closeM();setTab('story')">Go see Leon</button>`)}
+if(!S.story.path&&S.day===1&&!S.seen){S.seen=1;save();cut('intro',()=>modal(`<h3>🏠 Welcome home</h3><p>This single-wide is yours. Leon's got your first job, but you'll need a Life Path first. Start in the ⚔️ Story tab.</p><button class="btn" onclick="closeM();setTab('story')">Go see Leon</button>`))}
 </script></body></html>
