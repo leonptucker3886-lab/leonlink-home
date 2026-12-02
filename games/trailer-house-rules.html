@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Trailer House Rules - Sun N Fun</title>
+<title>TEST · Trailer House Rules - Sun N Fun</title>
 <style>
 :root{--felt:#1d5a32;--wood:#5a3a1e;--gold:#f2c14e;--txt:#fff8e7;--red:#d8423a}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--txt);background:#33200f repeating-linear-gradient(90deg,#3a2412 0 60px,#2e1c0c 60px 62px);min-height:100vh}
@@ -253,7 +253,7 @@ function drawPics(){document.getElementById('mkPics').innerHTML=Object.keys(PLOO
 function saveMaker(){const n=(document.getElementById('mkName').value||'').trim()||mkPic;S.me={name:n.slice(0,18),pic:mkPic};saveS();closeM();paintMe();toast('Saved. Starts next time you sit down.')}
 function resetMaker(){delete S.me;saveS();closeM();paintMe()}
 const LS='thr:v1';let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
-if(!S)S={beer:12,rode:false,chick:0};S.stats=Object.assign({hands:0,won:0,bjHands:0,bjWon:0,bigPot:0,peak:S.beer||0},S.stats||{});
+if(!S)S={beer:6,rode:false,chick:0};S.stats=Object.assign({hands:0,won:0,bjHands:0,bjWon:0,bigPot:0,peak:S.beer||0},S.stats||{});
 function saveS(){if(S.beer>(S.stats.peak||0))S.stats.peak=S.beer;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}paintBeer()}
 function paintStats(){const e=document.getElementById('statCard');if(!e)return;const t=S.stats;e.innerHTML=`Hold 'Em: <b>${t.won}</b> won of <b>${t.hands}</b> hands · biggest pot <b>${t.bigPot}</b><br>Beerjack: <b>${t.bjWon}</b> won of <b>${t.bjHands}</b> hands<br>Beer Cup: <b>${t.cups||0}</b> won of <b>${t.cupRuns||0}</b> entered<br>Most beer ever: <b>${t.peak}</b>`+(S.table?'<br>Your Hold \'Em table is saved and waiting.':'')}
 function paintBeer(){paintStats();document.getElementById('beerTop').textContent='🍺 '+S.beer}
@@ -267,9 +267,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- Glow -> Beer (shared Glow Link account) ---------- */
 const PROJECT_URL='https://cjtutkvhyzjsgclqvylg.supabase.co';
 const PUB_KEY='sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz';
-const GLOW_PER_BEER=100;
-const GLOW_BACK=50,CASH=[1,6,12];
-const PACKS=[[1,100,'Single can'],[6,550,'Six-pack'],[12,1000,'12-pack'],[30,2250,'30-rack']];
+const GLOW_PER_BEER=500;
+const GLOW_BACK=200,CASH=[1,6,12];
+const PACKS=[[1,500,'Single can'],[6,2850,'Six-pack'],[12,5400,'12-pack'],[30,12750,'30-rack']];
 let sb=null,glowUser=null;
 async function getSB(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(PROJECT_URL,PUB_KEY);const {data}=await sb.auth.getSession();glowUser=data&&data.session?data.session.user:null;return sb}
 async function glowBal(){const {data,error}=await sb.from('arc_profiles').select('tokens').eq('id',glowUser.id).single();if(error)throw error;return Math.floor(data.tokens||0)}
@@ -324,7 +324,7 @@ function botJokers(hole,board){const js=hole.filter(c=>c.j);if(!js.length)return
 /* ---------- Trailer Hold 'Em ---------- */
 const CREW=[['Clyde','🧔'],['April','👩‍⚕️'],['Marcus','💪'],['Courtney','🎯'],['Ali','😎'],['Bunny Man','🐰']];
 let H=null,crewIdx=0;
-function newBot(){let c=CREW[crewIdx++%CREW.length];if(c[0]===meP().pic)c=CREW[crewIdx++%CREW.length];return{name:c[0],em:c[1],beer:20,bot:1}}
+function newBot(){let c=CREW[crewIdx++%CREW.length];if(c[0]===meP().pic)c=CREW[crewIdx++%CREW.length];return{name:c[0],em:c[1],beer:40,bot:1}}
 function hlog(t,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=t;$('hLog').appendChild(d);$('hLog').scrollTop=1e9}
 function startHoldem(){go('holdem');S.rode=false;S.chick=S.chick||0;saveS();$('hLog').innerHTML='';
  const T=S.table;if(T&&T.p&&T.p.length===3){crewIdx=T.crewIdx||0;H={p:[{name:'You',me:1}].concat(T.p.map(b=>({name:b.name,em:b.em,beer:b.beer,bot:1}))),dealer:T.dealer||0,running:false};
@@ -350,10 +350,10 @@ async function dealHand(){if(H.running)return;
  H.dealer=(H.dealer+1)%4;hlog('--- New hand ---','hr');
  const rich=H.p.reduce((a,b)=>stack(b)>stack(a)?b:a);take(rich,1);rich.bet=0;hlog('🏠 Lot Rent: '+rich.name+' has the most beer and pays 1 into the pot.');
  if(S.chick>=3){take(H.p[0],1);H.p[0].bet=0;S.chick=0;saveS();hlog('🐔 No Chickens: you folded 3 in a row. 1 beer in the pot, coward.')}
- const sbP=H.p[(H.dealer+1)%4],bbP=H.p[(H.dealer+2)%4];take(sbP,1);take(bbP,2);sbP.act='small blind';bbP.act='big blind';
+ const sbP=H.p[(H.dealer+1)%4],bbP=H.p[(H.dealer+2)%4];take(sbP,2);take(bbP,4);sbP.act='small blind';bbP.act='big blind';
  if(H.p[0].hole.some(c=>c.j))hlog('🃏 You got a JOKER. Tap it and forfeit 1 beer to make it any card.');
  renderH();
- for(let si=0;si<4;si++){const unit=si<2?2:4,first=si===0?(H.dealer+3)%4:(H.dealer+1)%4;
+ for(let si=0;si<4;si++){const unit=si<2?4:8,first=si===0?(H.dealer+3)%4:(H.dealer+1)%4;
   if(si>0){H.p.forEach(p=>{p.bet=0;if(!p.folded&&!p.allin)p.act=''});const n=si===1?3:1;for(let i=0;i<n;i++)H.board.push(H.deck.pop());
    hlog(['','Flop','Turn','River'][si]+': '+H.board.map(c=>c.j?'🃏':rn(c.r)+SU[c.s]).join(' '));
    if(H.board.slice(-n).some(c=>c.j))hlog('🃏 Joker on the board. Nobody paid for it, so it\'s a coaster.');
@@ -369,7 +369,7 @@ async function betRound(unit,first,cur){let raises=0,i=first,acted=new Set(),gua
   if(act.length===1&&acted.has(act[0])&&act[0].bet>=cur)return;
   const p=H.p[i];i=(i+1)%4;if(p.folded||p.allin||stack(p)<=0)continue;if(acted.has(p)&&p.bet>=cur)continue;
   const toCall=cur-p.bet;H.turn=H.p.indexOf(p);renderH();
-  const d=p.me?await myMove(toCall,unit,raises<1):botMove(p,toCall,raises<1);
+  const d=p.me?await myMove(toCall,unit,raises<2):botMove(p,toCall,raises<2);
   if(!p.me)await sleep(600);
   if(d==='fold'){p.folded=true;p.act='folded';hlog(p.name+' folds.');if(p.me&&H.board.length===0){S.chick++;saveS();if(S.chick===2)hlog('🐔 That\'s 2 folds in a row. One more and you pay the chicken tax.')}}
   else if(d==='ride'){S.rode=true;H.rider=true;const n=take(p,stack(p));p.allin=true;p.act='ALL IN 🤠';if(p.bet>cur){cur=p.bet;raises++;acted=new Set()}hlog('🤠 "FUCK IT, LET\'S RIDE!" You shove '+n+' beers in.','hr')}
@@ -391,9 +391,9 @@ function strength(p){const h=p.hole,bd=H.board;
  const t=h.map(c=>c.j?{j:1}:c);botJokers(t,bd);const v=best(t.concat(bd)).v,cat=Math.floor(v/759375);
  return Math.min(1,[.15,.4,.6,.72,.8,.85,.92,.97,1,1][cat]+(cat===1?((v/50625|0)%15)/60:0))}
 function botMove(p,toCall,canRaise){const s=strength(p)+(Math.random()-.5)*.15,pot=H.pot;
- if(canRaise&&s>.8&&p.beer>toCall*2)return'raise';
- if(toCall===0)return(canRaise&&Math.random()<.04)?'raise':'call';
- if(s>.5||(s>.35&&toCall<=pot/5)||Math.random()<.04)return'call';return'fold'}
+ if(canRaise&&(s>.68||Math.random()<.1)&&p.beer>toCall*2)return'raise';
+ if(toCall===0)return(canRaise&&(s>.55||Math.random()<.15))?'raise':'call';
+ if(s>.45||(s>.3&&toCall<=pot/3)||Math.random()<.08)return'call';return'fold'}
 /* joker assignment (player) */
 let jSel={r:14,s:0},jCtx=null;
 function assignJoker(game,i){if(S.beer<1){toast('You need 1 beer to assign a joker.');return}jCtx={game,i};
@@ -430,7 +430,7 @@ function blog(t,cls){const d=document.createElement('div');if(cls)d.className=cl
 function bCtl(a){$('bCtl').innerHTML=a.map(([t,f,cls,dis])=>`<button class="btn ${cls||''}" ${dis?'disabled':''} onclick="${f}">${t}</button>`).join('')}
 function startBJ(){go('bj');$('bLog').innerHTML='';B={bet:S.bjBet||2,deck:deck()};blog('Bunny Man shuffles. Twice. Drops a card. Shuffles again.','hr');betScreen()}
 function betScreen(){B.p=[];B.d=[];B.active=false;renderB();bCtl([['− bet','bBet(-1)','alt'],['Bet '+B.bet+' 🍺 → Deal','bDeal()'],['+ bet','bBet(1)','alt']])}
-function bBet(n){B.bet=Math.max(1,Math.min(20,B.bet+n));betScreen()}
+function bBet(n){B.bet=Math.max(2,Math.min(40,B.bet+n));betScreen()}
 function draw(){if(B.deck.length<12){B.deck=deck();blog('Bunny Man grabs a fresh deck from under the couch.')}return B.deck.pop()}
 function val(h){let t=0,a=0;h.forEach(c=>{if(c.j){t+=c.as?c.as.v:0}else if(c.r===14){t+=11;a++}else t+=Math.min(10,c.r)});while(t>21&&a){t-=10;a--}return t}
 function renderB(hide){$('dCards').innerHTML=B.d.map((c,i)=>cardHTML(c,{back:hide&&i===1})).join('');
@@ -454,7 +454,7 @@ async function bStand(){bCtl([]);B.active=false;renderB();await sleep(600);
 function bEnd(bust){B.active=false;renderB();const p=val(B.p),d=val(B.d),bj=B.p.length===2&&p===21,five=B.p.length>=5&&p<=21;let win=0;
  if(bust||p>21){blog('You lose '+B.stake+' 🍺.')}
  else if(B.p.length===3&&B.p.every(c=>!c.j&&c.r===7)){win=B.stake*6;blog('🎰 TRIPLE SEVENS! Pays 5 to 1. Bunny Man chugs.','hr')}
- else if(bj){win=Math.floor(B.stake*2.5);blog('🍻 BEERJACK! Blackjack pays 3 to 2.','hr')}
+ else if(bj){win=Math.floor(B.stake*2.2);blog('🍻 BEERJACK! Blackjack pays 6 to 5.','hr')}
  else if(five){win=B.stake*3;blog('Five-Can Charlie pays 2 to 1.')}
  else if(d===22){win=B.stake;blog('🐰 BUNNY MATH: Bunny Man busts at exactly 22. "That\'s 21, dude." It\'s a push.','hr')}
  else if(d>21){win=B.stake*2;blog('Bunny Man busts at '+d+'. You win!')}
@@ -464,10 +464,10 @@ function bEnd(bust){B.active=false;renderB();const p=val(B.p),d=val(B.d),bj=B.p.
  S.stats.bjHands++;if(win>B.stake)S.stats.bjWon++;S.bjBet=B.bet;if(win){S.beer+=win;saveS()}else saveS();bCtl([['Next hand','betScreen()'],['Leave table','go(\'menu\')','alt']])}
 /* ---------- The Beer Cup (knockout tournament) ---------- */
 /*CUPCORE*/
-const CUP_FEE=5,CUP_WIN=30,CUP_RU=8,CUP_TO=3;
+const CUP_FEE=25,CUP_WIN=75,CUP_RU=15,CUP_TO=3;
 const CUP_NAMES=['Leon','Clyde','April','Marcus','Courtney','Ali','Bunny Man'];
-const CUPSK={Leon:17,Clyde:16,April:17,Marcus:15,Courtney:17,Ali:16,'Bunny Man':14};
-const CUPAG={Leon:.6,Clyde:.75,April:.4,Marcus:.65,Courtney:.5,Ali:.55,'Bunny Man':.85};
+const CUPSK={Leon:17,Clyde:17,April:17,Marcus:17,Courtney:17,Ali:17,'Bunny Man':16};
+const CUPAG={Leon:.8,Clyde:.9,April:.7,Marcus:.85,Courtney:.75,Ali:.8,'Bunny Man':.95};
 const CUPRN=['Quarterfinal','Semifinal','The Final'];
 function cupGame(round,k){return round===0?'bj':round===1?'he':(k%2?'he':'bj')}
 function cupJ(h){h.forEach(c=>{if(c.j)delete c.as});h.forEach(c=>{if(c.j){const r=val(h.filter(x=>x!==c&&(!x.j||x.as)));c.as={v:Math.max(1,Math.min(11,21-r))}}})}
@@ -475,7 +475,7 @@ function bjTot(h){cupJ(h);return val(h)}
 function botBJ(h,n,dk){while(bjTot(h)<(CUPSK[n]||16))h.push(dk.pop());return bjTot(h)}
 function heVal(hole,board){const h=hole.map(c=>c.j?{j:1}:c);botJokers(h,board);return best(h.concat(board)).v}
 function heS(hole,flop){const v=heVal(hole,flop),cat=Math.floor(v/759375);return[.15,.4,.6,.72,.8,.85,.92,.97,1,1][cat]+(cat===1?((v/50625|0)%15)/60:0)}
-function botHE(n,hole,flop){const s=heS(hole,flop)+(Math.random()-.5)*.2;if(s>.74)return'double';if(s<.3*(1-(CUPAG[n]||.5))+.12)return'fold';return'play'}
+function botHE(n,hole,flop){const s=heS(hole,flop)+(Math.random()-.5)*.2;if(s>.66)return'double';if(s<.3*(1-(CUPAG[n]||.5))+.12)return'fold';return'play'}
 function bjRes(a,b){if(a>21&&b>21)return 0;if(a>21)return-1;if(b>21)return 1;return a>b?1:a<b?-1:0}
 function cupHand(a,b,type){const dk=deck();if(type==='bj'){const A=[dk.pop(),dk.pop()],Bh=[dk.pop(),dk.pop()];return bjRes(botBJ(A,a,dk),botBJ(Bh,b,dk))}
  const ha=[dk.pop(),dk.pop()],hb=[dk.pop(),dk.pop()],bd=[dk.pop(),dk.pop(),dk.pop()];const da=botHE(a,ha,bd),db=botHE(b,hb,bd);
