@@ -66,7 +66,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);ba
 </div>
 <div id="hud">
   <div class="chip"><span>🪙 <b id="chips">0</b> chips</span><div id="clock"></div></div>
-  <div style="display:flex;gap:8px"><div class="chip" id="musBtn" onclick="toggleMusic()" style="cursor:pointer">🎵</div><div class="chip" id="muteBtn" onclick="toggleMute()" style="cursor:pointer">🔊</div><a class="chip" href="sun-n-fun-home.html" style="color:inherit;text-decoration:none">🏠 Home</a><a class="chip" href="sun-n-fun-residents.html" style="color:inherit;text-decoration:none" title="Resident Builder">👤 Residents</a><div class="chip" id="menuBtn">☰ My Lot</div></div>
+  <div style="display:flex;gap:8px"><div class="chip" id="musBtn" onclick="toggleMusic()" style="cursor:pointer">🎵</div><div class="chip" id="muteBtn" onclick="toggleMute()" style="cursor:pointer">🔊</div><div class="chip" id="menuBtn">☰ My Lot</div></div>
 </div>
 <canvas id="mini" width="220" height="220"></canvas>
 <div id="prompt"></div>
@@ -76,7 +76,6 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);ba
 <div id="modal"><div id="sheet"></div></div>
 <div id="toast"></div>
 <script src="three.min.js"></script>
-<script src="snf-avatar.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -934,50 +933,17 @@ LOTS.forEach(L=>{buildLot(L);const big=L.price>=5000;solid(L.x,L.z,big?13:9,big?
 /* trees, kept off the roads and buildings */
 for(let i=0,n=0;i<600&&n<110;i++){const x=Math.random()*150-75,z=Math.random()*140-70;if(onRoad(x,z,2)||inSolid(x,z,3))continue;if(Math.hypot(x-52,z+44)<12||Math.hypot(x+10,z+40)<9||Math.hypot(x-FX,z-FZ)<7)continue;
  if(Math.abs(x)<66&&Math.abs(z)<58&&Math.random()<.55)continue;const t=WK.makeTree();t.scale.setScalar(7+Math.random()*4);t.rotation.y=Math.random()*6;t.position.set(x,0,z);t.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(t);solid(x,z,1.2,1.2);n++}
-/* people: real 3D residents (shared rig in snf-avatar.js, editable in the Resident Builder) */
-const RDB=SNF3D.load();const PSCALE=1.28;
-const NPC_BASE={'Bunny Man':'bunnyman','Big Daryl':'daryl','Catfish Carl':'carl','Granny Jo':'granny','Deputy Boone':'boone','April':'april'};
+/* people, drawn like War Over Bunny Man */
+const SPR={leon:['sprite-leon.png',.508],april:['sprite-april.png',.639],courtney:['sprite-courtney.png',.648],marcus:['sprite-marcus.png',.586],ali:['sprite-ali.png',.43],clyde:['sprite-clyde.png',.594]};
+const sprTex={};Object.keys(SPR).forEach(k=>{const t=new THREE.TextureLoader().load('../img/sun-n-fun/'+SPR[k][0]);sprTex[k]=t});
+const NPC_SPR={'Big Daryl':'marcus','Catfish Carl':'clyde','Granny Jo':'courtney','Deputy Boone':'ali','April':'april'};
 const NPC_PIC={'Bunny Man':null,'Big Daryl':'marcus','Catfish Carl':'clyde','Granny Jo':'courtney','Deputy Boone':'ali','April':'april'};
-function override(k){return RDB.list.find(r=>r.base===k&&r.replace&&r.inPark)}
-function resident(spec,isPlayer){const o=SNF3D.build(spec);o.scale.setScalar(PSCALE);o.traverse(m=>{if(m.isMesh)m.castShadow=!!isPlayer});return o}
-const meSpec=RDB.list.find(r=>r.id===RDB.player)||override('leon')||SNF3D.BASE.leon;
-const player=resident(meSpec,true);scene.add(player);player.position.set(-2,0,24);
+function person(key){const g=new THREE.Group();const H=2.4;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sprTex[key],transparent:true,alphaTest:.05}));sp.scale.set(H*SPR[key][1],H,1);sp.position.y=H/2;g.add(sp);
+ try{WK.addContactShadow(g,1.3,.62)}catch(e){}return g}
+const player=person('leon');scene.add(player);player.position.set(-2,0,24);
 const homes=[[-44,-1],[12,24],[50,-30],[-44,47],[-2,10],[-26,22]];
-const npcObjs=NPCS.map((p,i)=>{const k=NPC_BASE[p.n],ov=override(k),spec=ov||SNF3D.BASE[k]||SNF3D.BASE.april;
- p.pic=ov?null:NPC_PIC[p.n];if(ov){p.n=ov.name;if(ov.lines&&ov.lines.length)p.lines=ov.lines}
- const o=resident(spec);o.position.set(homes[i][0],0,homes[i][1]);Object.assign(o.userData,{p,home:homes[i],tx:homes[i][0],tz:homes[i][1],wait:0,spd:0});scene.add(o);return o});
-/* residents made in the builder move into open spots around the park */
-(function(){const free=[[-20,0],[6,-2],[34,10],[-36,30],[24,46],[46,24],[-8,-18],[-50,10],[30,-24],[0,46],[54,0],[-24,46]];let n=0;
- RDB.list.filter(r=>r.inPark&&!r.replace&&r.id!==RDB.player).slice(0,12).forEach(r=>{const h=free[n++];if(!h)return;const o=resident(r);
-  const p={n:r.name,lines:(r.lines&&r.lines.length)?r.lines:['"Howdy, neighbor."'],pic:null};o.position.set(h[0],0,h[1]);
-  Object.assign(o.userData,{p,home:h,tx:h[0],tz:h[1],wait:Math.random()*3,spd:0});scene.add(o);npcObjs.push(o)})})();
-/* ---------- environment polish: instanced grass + flowers, street lamps, clouds, stars ---------- */
-(function(){
- const ok=(x,z,pad)=>!onRoad(x,z,pad)&&!inSolid(x,z,pad)&&Math.abs(x)<75&&Math.abs(z)<68&&Math.hypot(x-52,z+31)>9;
- const d=new THREE.Object3D(),col=new THREE.Color(),mob=innerWidth<=900;
- const tuft=new THREE.ConeGeometry(.09,.55,4,1,true);tuft.translate(0,.27,0);
- const N=mob?1400:2600,tufts=new THREE.InstancedMesh(tuft,new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,side:THREE.DoubleSide}),N);let c=0;
- for(let i=0;i<N*3&&c<N;i++){const x=Math.random()*150-75,z=Math.random()*136-68;if(!ok(x,z,.6))continue;
-  d.position.set(x,0,z);d.rotation.set((Math.random()-.5)*.3,Math.random()*6,(Math.random()-.5)*.3);const k=.6+Math.random()*.9;d.scale.set(k,k*(.7+Math.random()*.6),k);d.updateMatrix();tufts.setMatrixAt(c,d.matrix);
-  col.setHSL(.2+Math.random()*.06,.38+Math.random()*.15,.3+Math.random()*.14);tufts.setColorAt(c,col);c++}
- tufts.count=c;tufts.receiveShadow=true;scene.add(tufts);
- const FN=mob?350:700,fl=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,5,4),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7}),FN);const pal=[0xffd23f,0xff6fae,0xffffff,0xb48cff,0xff8a3d];c=0;
- for(let i=0;i<FN*4&&c<FN;i++){const cx=Math.random()*150-75,cz=Math.random()*136-68;if(!ok(cx,cz,1))continue;const cl=pal[Math.floor(Math.random()*pal.length)];
-  for(let j=0;j<5&&c<FN;j++){d.position.set(cx+Math.random()*1.4-.7,.35+Math.random()*.15,cz+Math.random()*1.4-.7);d.rotation.set(0,0,0);d.scale.setScalar(.8+Math.random()*.6);d.updateMatrix();fl.setMatrixAt(c,d.matrix);fl.setColorAt(c,col.set(cl));c++}}
- fl.count=c;scene.add(fl);
- const gc=document.createElement('canvas');gc.width=gc.height=64;{const g=gc.getContext('2d'),gr=g.createRadialGradient(32,32,1,32,32,32);gr.addColorStop(0,'rgba(255,214,140,1)');gr.addColorStop(.35,'rgba(255,170,80,.45)');gr.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
- const glowM=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});
- const bulbM=new THREE.MeshBasicMaterial({color:0x5a5040}),bulbG=new THREE.SphereGeometry(.16,8,6);window.LAMPS={glowM,bulbM};
- ROADS.forEach(([x0,z0,x1,z1])=>{const L=Math.hypot(x1-x0,z1-z0),hz=z0===z1;for(let u=6;u<L-3;u+=18){const x=x0+(x1-x0)*u/L+(hz?0:3.4),z=z0+(z1-z0)*u/L+(hz?3.4:0);if(inSolid(x,z,.6))continue;
-  cyl(.07,.1,4.2,0x3c3a36,x,2.1,z,null,6);box(hz?.08:.9,.08,hz?.9:.08,0x3c3a36,x+(hz?0:-.45),4.15,z+(hz?-.45:0));
-  const b=new THREE.Mesh(bulbG,bulbM);b.position.set(x+(hz?0:-.85),4.02,z+(hz?-.85:0));scene.add(b);
-  const sp=new THREE.Sprite(glowM);sp.scale.set(4,4,1);sp.position.copy(b.position);scene.add(sp);solid(x,z,.4,.4)}});
- const cc=document.createElement('canvas');cc.width=128;cc.height=64;{const g=cc.getContext('2d');for(let i=0;i<9;i++){const cx=20+i*11,cy=34+Math.sin(i)*6,gr=g.createRadialGradient(cx,cy,2,cx,cy,22);gr.addColorStop(0,'rgba(255,240,225,.7)');gr.addColorStop(1,'rgba(255,240,225,0)');g.fillStyle=gr;g.fillRect(0,0,128,64)}}
- const cm=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cc),transparent:true,depthWrite:false,fog:false});window.CLOUDS=[];
- for(let i=0;i<14;i++){const s=new THREE.Sprite(cm),k=30+Math.random()*30;s.scale.set(k,k/2,1);s.position.set(Math.random()*300-150,55+Math.random()*25,Math.random()*300-150);scene.add(s);CLOUDS.push(s)}
- const sg=new THREE.BufferGeometry(),sv=[];for(let i=0;i<500;i++){const a=Math.random()*Math.PI*2,e=.15+Math.random()*1.3,r=180;sv.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r)}
- sg.setAttribute('position',new THREE.Float32BufferAttribute(sv,3));window.STARS=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:1.2,sizeAttenuation:false,transparent:true,opacity:0,fog:false}));scene.add(STARS);
-})();
+const npcObjs=NPCS.map((p,i)=>{let o;if(p.n==='Bunny Man'){o=new THREE.Group();const b=WK.bunnyMan();o.add(b);try{WK.addContactShadow(o,1.3,.62)}catch(e){}}else o=person(NPC_SPR[p.n]||'april');
+ p.pic=NPC_PIC[p.n];o.position.set(homes[i][0],0,homes[i][1]);o.userData={p,home:homes[i],tx:homes[i][0],tz:homes[i][1],wait:0};scene.add(o);return o});
 </script>
 <script>
 /* ---------- controls ---------- */
@@ -1012,19 +978,18 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  if(!paused){let f=0,s=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a)s-=1;if(keys.d)s+=1;if(keys.arrowleft)yaw+=dt*2.2;if(keys.arrowright)yaw-=dt*2.2;
   f-=joyV.y;s+=joyV.x;const mag=Math.min(1,Math.hypot(f,s));
   if(mag>.08){const spd=(keys.shift?11:7)*mag*dt;const a=Math.atan2(s,f);const dx=-Math.sin(yaw-a)*spd,dz=-Math.cos(yaw-a)*spd;
-   const p=player.position;if(!blocked(p.x+dx,p.z))p.x+=dx;if(!blocked(p.x,p.z+dz))p.z+=dz;player.rotation.y=yaw-a+Math.PI;player.userData.spd=mag*(keys.shift?1.25:1);
-   if(joyV.x&&Math.abs(joyV.y)<.3)yaw-=joyV.x*dt*1.2}else player.userData.spd=0;
-  npcObjs.forEach(o=>{const u=o.userData;u.spd=0;if(u.wait>0){u.wait-=dt;return}u.spd=.75;const dx=u.tx-o.position.x,dz=u.tz-o.position.z,d=Math.hypot(dx,dz);
+   const p=player.position;if(!blocked(p.x+dx,p.z))p.x+=dx;if(!blocked(p.x,p.z+dz))p.z+=dz;player.rotation.y=yaw-a+Math.PI;player.position.y=Math.abs(Math.sin(t*10))*.12;
+   if(joyV.x&&Math.abs(joyV.y)<.3)yaw-=joyV.x*dt*1.2}else player.position.y=0;
+  npcObjs.forEach(o=>{const u=o.userData;if(u.wait>0){u.wait-=dt;return}const dx=u.tx-o.position.x,dz=u.tz-o.position.z,d=Math.hypot(dx,dz);
    if(d<.3){u.wait=R(2,6);u.tx=u.home[0]+R(-5,5);u.tz=u.home[1]+R(-5,5);if(blocked(u.tx,u.tz)){u.tx=u.home[0];u.tz=u.home[1]}return}
    const nx=o.position.x+dx/d*dt*1.6,nz=o.position.z+dz/d*dt*1.6;if(blocked(nx,nz)){u.tx=u.home[0];u.tz=u.home[1];o.position.x+=dx/d*dt*1.6;o.position.z+=dz/d*dt*1.6}else{o.position.x=nx;o.position.z=nz}o.rotation.y=Math.atan2(dx,dz)});
   near=null;let best=99;const p=player.position;
   npcObjs.forEach(o=>{const d=Math.hypot(o.position.x-p.x,o.position.z-p.z);if(d<2.6&&d<best){best=d;near={npc:o.userData.p,label:'Talk to '+o.userData.p.n}}});
   SPOTS.forEach(s=>{const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<s.r&&d<best){best=d;near=s}});
   const pr=$('prompt');if(near){pr.textContent=(near.npc?'💬 ':'')+(near.npc?near.label:near.name+' · '+near.label);pr.style.display='block';$('act').classList.remove('off')}else{pr.style.display='none';$('act').classList.add('off')}}
- SNF3D.animate(player,t,player.userData.spd||0);npcObjs.forEach(o=>{const dd=Math.abs(o.position.x-player.position.x)+Math.abs(o.position.z-player.position.z);if(dd<60)SNF3D.animate(o,t,o.userData.spd||0)});
  flame.scale.y=1+Math.sin(t*12)*.15;fire.intensity=1.4+Math.sin(t*17)*.3;bulbs.forEach((b,i)=>b.visible=Math.floor(t*3+i)%2===0);
  const p=player.position,cd=9;camera.position.set(p.x+Math.sin(yaw)*cd,6.5,p.z+Math.cos(yaw)*cd);camera.lookAt(p.x,1.6,p.z);
- {const ph=(Math.sin(t*2*Math.PI/480)+1)/2;sun.intensity=.35+1.6*ph;hemi.intensity=.35+.57*ph;scene.fog.color.copy(FOG_NIGHT).lerp(FOG_DAY,ph);bulbs.forEach(b=>{if(ph<.35)b.visible=true});const nt=Math.max(0,Math.min(1,(.45-ph)/.25));LAMPS.glowM.opacity=nt*.9;LAMPS.bulbM.color.setRGB(.35+.65*nt,.31+.6*nt,.25+.35*nt);STARS.material.opacity=nt;STARS.position.set(p.x,0,p.z);CLOUDS.forEach(c=>{c.position.x+=dt*1.2;if(c.position.x>p.x+160)c.position.x=p.x-160;c.material.opacity=1-nt*.7});}
+ {const ph=(Math.sin(t*2*Math.PI/480)+1)/2;sun.intensity=.35+1.6*ph;hemi.intensity=.35+.57*ph;scene.fog.color.copy(FOG_NIGHT).lerp(FOG_DAY,ph);bulbs.forEach(b=>{if(ph<.35)b.visible=true});}
  sun.position.set(p.x-60,55,p.z+30);sun.target.position.set(p.x,0,p.z);renderer.render(scene,camera);mmT+=dt;if(mmT>.1){mmT=0;mini()}}
 
 $('startBtn').onclick=()=>{$('intro').style.display='none';paused=false;ac();startAmb();startMusic();$('musBtn').style.opacity=musOn?1:.4;$('muteBtn').textContent=muted?'🔇':'🔊';dayTick();hud();setTimeout(()=>talk(NPCS[0]),600)};
