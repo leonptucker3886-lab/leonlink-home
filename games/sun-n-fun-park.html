@@ -978,7 +978,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  if(!paused){let f=0,s=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a)s-=1;if(keys.d)s+=1;if(keys.arrowleft)yaw+=dt*2.2;if(keys.arrowright)yaw-=dt*2.2;
   f-=joyV.y;s+=joyV.x;const mag=Math.min(1,Math.hypot(f,s));
   if(mag>.08){const spd=(keys.shift?11:7)*mag*dt;const a=Math.atan2(s,f);const dx=-Math.sin(yaw-a)*spd,dz=-Math.cos(yaw-a)*spd;
-   const p=player.position;if(!blocked(p.x+dx,p.z))p.x+=dx;if(!blocked(p.x,p.z+dz))p.z+=dz;player.rotation.y=yaw-a;player.position.y=Math.abs(Math.sin(t*10))*.12;
+   const p=player.position;if(!blocked(p.x+dx,p.z))p.x+=dx;if(!blocked(p.x,p.z+dz))p.z+=dz;player.rotation.y=yaw-a+Math.PI;player.position.y=Math.abs(Math.sin(t*10))*.12;
    if(joyV.x&&Math.abs(joyV.y)<.3)yaw-=joyV.x*dt*1.2}else player.position.y=0;
   npcObjs.forEach(o=>{const u=o.userData;if(u.wait>0){u.wait-=dt;return}const dx=u.tx-o.position.x,dz=u.tz-o.position.z,d=Math.hypot(dx,dz);
    if(d<.3){u.wait=R(2,6);u.tx=u.home[0]+R(-5,5);u.tz=u.home[1]+R(-5,5);if(blocked(u.tx,u.tz)){u.tx=u.home[0];u.tz=u.home[1]}return}
