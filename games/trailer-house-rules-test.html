@@ -254,7 +254,7 @@ function drawPics(){document.getElementById('mkPics').innerHTML=Object.keys(PLOO
 function saveMaker(){const n=(document.getElementById('mkName').value||'').trim()||mkPic;S.me={name:n.slice(0,18),pic:mkPic};saveS();closeM();paintMe();toast('Saved. Starts next time you sit down.')}
 function resetMaker(){delete S.me;saveS();closeM();paintMe()}
 const LS='thr:v1';let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
-if(!S)S={beer:6,rode:false,chick:0};S.stats=Object.assign({hands:0,won:0,bjHands:0,bjWon:0,bigPot:0,peak:S.beer||0},S.stats||{});
+if(!S)S={beer:15,rode:false,chick:0};S.stats=Object.assign({hands:0,won:0,bjHands:0,bjWon:0,bigPot:0,peak:S.beer||0},S.stats||{});
 function saveS(){if(S.beer>(S.stats.peak||0))S.stats.peak=S.beer;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}paintBeer()}
 function paintStats(){const e=document.getElementById('statCard');if(!e)return;const t=S.stats;e.innerHTML=`Hold 'Em: <b>${t.won}</b> won of <b>${t.hands}</b> hands · biggest pot <b>${t.bigPot}</b><br>Beerjack: <b>${t.bjWon}</b> won of <b>${t.bjHands}</b> hands<br>Beer Cup: <b>${t.cups||0}</b> won of <b>${t.cupRuns||0}</b> entered<br>Most beer ever: <b>${t.peak}</b>`+(S.table?'<br>Your Hold \'Em table is saved and waiting.':'')}
 function paintBeer(){paintStats();document.getElementById('beerTop').textContent='🍺 '+S.beer}
@@ -392,8 +392,8 @@ function strength(p){const h=p.hole,bd=H.board;
  const t=h.map(c=>c.j?{j:1}:c);botJokers(t,bd);const v=best(t.concat(bd)).v,cat=Math.floor(v/759375);
  return Math.min(1,[.15,.4,.6,.72,.8,.85,.92,.97,1,1][cat]+(cat===1?((v/50625|0)%15)/60:0))}
 function botMove(p,toCall,canRaise){const s=strength(p)+(Math.random()-.5)*.15,pot=H.pot;
- if(canRaise&&(s>.68||Math.random()<.1)&&p.beer>toCall*2)return'raise';
- if(toCall===0)return(canRaise&&(s>.55||Math.random()<.15))?'raise':'call';
+ if(canRaise&&(s>.72||Math.random()<.04)&&p.beer>toCall*2)return'raise';
+ if(toCall===0)return(canRaise&&(s>.6||Math.random()<.07))?'raise':'call';
  if(s>.45||(s>.3&&toCall<=pot/3)||Math.random()<.08)return'call';return'fold'}
 /* joker assignment (player) */
 let jSel={r:14,s:0},jCtx=null;
@@ -450,7 +450,7 @@ function bHit(){B.p.push(draw());const t=val(B.p);renderB(true);if(B.p[B.p.lengt
  bTurn()}
 function bDouble(){S.beer-=B.stake;saveS();B.stake*=2;blog('You double down to '+B.stake+'.');B.p.push(draw());renderB(true);if(val(B.p)>21&&!B.p.some(c=>c.j&&!c.as)){blog('Bust at '+val(B.p)+'.');return bEnd(true)}bStand()}
 async function bStand(){bCtl([]);B.active=false;renderB();await sleep(600);
- while(val(B.d)<17){B.d.push(draw());const c=B.d[B.d.length-1];if(c.j){c.as={v:Math.max(1,Math.min(11,21-val(B.d.slice(0,-1))))};blog('🃏 Bunny Man drew a joker and "paid" with a beer he found in the couch.')}renderB();await sleep(650)}
+ while(val(B.d)<17){B.d.push(draw());const c=B.d[B.d.length-1];if(c.j){c.as={v:1+Math.floor(Math.random()*11)};blog('🃏 Bunny Man drew a joker and played it blind. It\'s worth '+c.as.v+'.')}renderB();await sleep(650)}
  bEnd()}
 function bEnd(bust){B.active=false;renderB();const p=val(B.p),d=val(B.d),bj=B.p.length===2&&p===21,five=B.p.length>=5&&p<=21;let win=0;
  if(bust||p>21){blog('You lose '+B.stake+' 🍺.')}
