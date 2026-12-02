@@ -66,7 +66,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);ba
 </div>
 <div id="hud">
   <div class="chip"><span>🪙 <b id="chips">0</b> chips</span><div id="clock"></div></div>
-  <div style="display:flex;gap:8px"><div class="chip" id="muteBtn" onclick="toggleMute()" style="cursor:pointer">🔊</div><div class="chip" id="menuBtn">☰ My Lot</div></div>
+  <div style="display:flex;gap:8px"><div class="chip" id="musBtn" onclick="toggleMusic()" style="cursor:pointer">🎵</div><div class="chip" id="muteBtn" onclick="toggleMute()" style="cursor:pointer">🔊</div><div class="chip" id="menuBtn">☰ My Lot</div></div>
 </div>
 <canvas id="mini" width="220" height="220"></canvas>
 <div id="prompt"></div>
@@ -102,7 +102,19 @@ const sfx={chip:()=>{tone(1800,.05,'triangle',.06);tone(2400,.05,'triangle',.05,
  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',.06,0,i*.09)),big:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.22,'square',.07,0,i*.08)),
  lose:()=>tone(300,.35,'sawtooth',.05,110),pop:()=>{noise(.08,.15,1500);tone(700,.06,'square',.04,300)},splash:()=>noise(.4,.12,400),card:()=>noise(.05,.08,3000),click:()=>tone(600,.04,'triangle',.04)};
 function startAmb(){if(muted||amb)return;if(!ac())return;amb=setInterval(()=>{if(muted)return;if(Math.random()<.6){for(let k=0;k<3;k++)tone(4200+Math.random()*300,.04,'sine',.012,0,k*.07)}if(Math.random()<.35)noise(.03,.05,2000)},900)}
-function toggleMute(){muted=!muted;localStorage.setItem('snf_park_mute',muted?'1':'0');$('muteBtn').textContent=muted?'\ud83d\udd07':'\ud83d\udd0a';if(!muted){startAmb();sfx.click()}}
+
+let musOn=localStorage.getItem('snf_park_music')!=='0',musT=null,musStep=0;
+const MUS_CH=[[196,247,294],[196,247,294],[262,330,392],[262,330,392],[294,370,440],[294,370,440],[196,247,294],[294,370,440]];
+const MUS_MEL=[392,440,494,587,494,440,392,330, 523,494,440,392,440,494,523,587, 587,659,587,494,440,392,370,440, 392,494,587,494,440,370,392,0];
+function musTick(){if(muted||!musOn)return;const bar=Math.floor(musStep/4)%8,beat=musStep%4,ch=MUS_CH[bar];
+ tone(beat%2?ch[2]/2:ch[0]/2,.22,'triangle',.05);
+ if(beat%2)ch.forEach((n,i)=>tone(n,.09,'square',.012,0,i*.01));else noise(.04,.03,3000);
+ const m=MUS_MEL[musStep%32];if(m&&musStep%64>=32)tone(m,.18,'sawtooth',.018);
+ musStep++}
+function startMusic(){if(musT||muted||!musOn)return;if(!ac())return;musT=setInterval(musTick,300)}
+function stopMusic(){clearInterval(musT);musT=null}
+function toggleMusic(){musOn=!musOn;localStorage.setItem('snf_park_music',musOn?'1':'0');$('musBtn').style.opacity=musOn?1:.4;musOn?startMusic():stopMusic()}
+function toggleMute(){muted=!muted;localStorage.setItem('snf_park_mute',muted?'1':'0');$('muteBtn').textContent=muted?'\ud83d\udd07':'\ud83d\udd0a';if(!muted){startAmb();startMusic();sfx.click()}else stopMusic()}
 function modal(h){$('sheet').innerHTML=h;$('modal').classList.add('on');paused=true}
 function closeM(){if(game==='meter'&&MT)cancelAnimationFrame(MT.raf);$('modal').classList.remove('on');paused=false;game=null}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
@@ -847,7 +859,7 @@ const camera=new THREE.PerspectiveCamera(innerWidth<=900?58:50,innerWidth/innerH
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 (function(){const c=document.createElement('canvas');c.width=16;c.height=512;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#2c3f6e');gr.addColorStop(.45,'#c9805a');gr.addColorStop(.7,'#f2a95e');gr.addColorStop(1,'#f6c98a');g.fillStyle=gr;g.fillRect(0,0,16,512);scene.background=new THREE.CanvasTexture(c)})();
 scene.fog=new THREE.Fog(0xd9955f,55,170);
-scene.add(new THREE.HemisphereLight(0x8fb0e0,0x3d2e1e,0.92));
+const hemi=new THREE.HemisphereLight(0x8fb0e0,0x3d2e1e,0.92);scene.add(hemi);const FOG_DAY=new THREE.Color(0xd9955f),FOG_NIGHT=new THREE.Color(0x1a2238);
 const sun=new THREE.DirectionalLight(0xffb070,1.95);sun.position.set(-60,55,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:220});scene.add(sun);scene.add(sun.target);
 [[0x6b90cc,.66,50,30,-40],[0xffdcb4,.58,10,20,60],[0xff7c38,.95,40,12,-60]].forEach(([c,i,x,y,z])=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)});
@@ -977,9 +989,10 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   const pr=$('prompt');if(near){pr.textContent=(near.npc?'💬 ':'')+(near.npc?near.label:near.name+' · '+near.label);pr.style.display='block';$('act').classList.remove('off')}else{pr.style.display='none';$('act').classList.add('off')}}
  flame.scale.y=1+Math.sin(t*12)*.15;fire.intensity=1.4+Math.sin(t*17)*.3;bulbs.forEach((b,i)=>b.visible=Math.floor(t*3+i)%2===0);
  const p=player.position,cd=9;camera.position.set(p.x+Math.sin(yaw)*cd,6.5,p.z+Math.cos(yaw)*cd);camera.lookAt(p.x,1.6,p.z);
+ {const ph=(Math.sin(t*2*Math.PI/480)+1)/2;sun.intensity=.35+1.6*ph;hemi.intensity=.35+.57*ph;scene.fog.color.copy(FOG_NIGHT).lerp(FOG_DAY,ph);bulbs.forEach(b=>{if(ph<.35)b.visible=true});}
  sun.position.set(p.x-60,55,p.z+30);sun.target.position.set(p.x,0,p.z);renderer.render(scene,camera);mmT+=dt;if(mmT>.1){mmT=0;mini()}}
 
-$('startBtn').onclick=()=>{$('intro').style.display='none';paused=false;ac();startAmb();$('muteBtn').textContent=muted?'🔇':'🔊';dayTick();hud();setTimeout(()=>talk(NPCS[0]),600)};
+$('startBtn').onclick=()=>{$('intro').style.display='none';paused=false;ac();startAmb();startMusic();$('musBtn').style.opacity=musOn?1:.4;$('muteBtn').textContent=muted?'🔇':'🔊';dayTick();hud();setTimeout(()=>talk(NPCS[0]),600)};
 hud();loop();
 </script>
 </body></html>
