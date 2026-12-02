@@ -1,5 +1,5 @@
 (function(){
-var D=[["Home","/"],["Games","/games.html"],["Arcadeline","https://www.leonlink.net/arcadeline/"],["Glowline","https://www.leonlink.net/lobby/"],["Blog","/blog.html"],["Top 5","/lineup/"],["Watchline","/watchline/"],["Software","/software.html"],["How-To","/how-to/"],["Kids Corner","/kids/"],["SNES","/games/snes/"],["Casino","https://www.leonlink.net/casino/"],["Botline","/botline/"],["Series","/series.html"],["Ebooks","/ebooks.html"],["Tarots+","/games/tarots-plus.html"]];
+var D=[["Home","/"],["Games","/games.html"],["Afterglow Casino and Arcade","/lobby/"],["Blog","/blog.html"],["Top 5","/lineup/"],["Watchline","/watchline/"],["Software","/software.html"],["How-To","/how-to/"],["Kids Corner","/kids/"],["SNES","/games/snes/"],["Botline","/botline/"],["Series","/series.html"],["Ebooks","/ebooks.html"],["Tarots+","/games/tarots-plus.html"]];
 var G=D.slice(1,8);
 var p=location.pathname;
 function on(h){return h=="/"?(p=="/"||p=="/index.html"):p.indexOf(h.replace(/\/$/,""))==0;}
@@ -31,7 +31,7 @@ document.body.appendChild(f)}catch(e){}})();
 /* Crew art in the header: faded group portrait on every page */
 (function(){try{var s=document.createElement('style');s.textContent='.lnx,.gh{isolation:isolate;overflow:hidden}.lnx::before,.gh::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/img/cards/group-portrait.jpg) center 38%/cover no-repeat;opacity:.3;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 30%,#000 70%,transparent 100%)}';document.head.appendChild(s);}catch(e){}})();
 
-;(function(){if(!document.getElementById("ll-glow")){var s=document.createElement("script");s.id="ll-glow";s.src="/js/glow-account.js?v=1";s.defer=true;(document.body||document.head).appendChild(s)}})();
+;(function(){if(!document.getElementById("ll-glow")){var s=document.createElement("script");s.id="ll-glow";s.src="/js/glow-account.js?v=4";s.defer=true;(document.body||document.head).appendChild(s)}})();
 
 /* LeonLink unified skin: shared theme + per-zone accents (arcade, casino, blog keep their own flavour) */
 ;(function(){try{var p=location.pathname,h=location.hostname;
