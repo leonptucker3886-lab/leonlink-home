@@ -44,7 +44,7 @@ input{width:100%;padding:11px;margin-top:8px;border-radius:10px;border:1px solid
 #obj{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 54px);font-size:12px;font-weight:600;background:rgba(6,18,31,.7);border:1px solid rgba(120,220,255,.2);border-radius:10px;padding:4px 10px;z-index:4;pointer-events:none;max-width:80vw;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #edB.pulse{animation:pu 1s infinite;border-color:#3ef2c2}@keyframes pu{50%{box-shadow:0 0 0 6px rgba(62,242,194,.35)}}
 .act.want{border-color:#ff9ad5;box-shadow:0 0 14px #ff9ad5}
-#edbot{display:flex;gap:8px;padding:6px 12px calc(env(safe-area-inset-bottom) + 12px)}#edbot .btn{margin:0}
+#edconf{display:none;align-items:center;gap:8px;margin:4px 12px;padding:8px 10px;background:#fff6c8;border:2px solid #2a1f14;box-shadow:3px 3px 0 #2a1f14;color:#2a1f14}#edconf.on{display:flex}#edconf span{flex:1;font-size:14px}#edconf .btn{margin:0;padding:8px 12px;width:auto}#edShape.sel{background:#f2d64b}#edbot{flex-wrap:wrap;display:flex;gap:8px;padding:6px 12px calc(env(safe-area-inset-bottom) + 12px)}#edbot .btn{margin:0}
 /* v1.3 menu skin: naturalist field-journal */
 .box{background:#efe4c8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1' cy='1' r='.6' fill='%23000' opacity='.06'/%3E%3C/svg%3E");color:#2a1f14;border:3px solid #2a1f14;border-radius:4px;box-shadow:7px 7px 0 #000;font-family:Georgia,'Times New Roman',serif}
 #modal{background:rgba(10,8,5,.82)}
@@ -80,9 +80,10 @@ h1{font-family:Georgia,serif;font-style:italic;font-size:38px;letter-spacing:-1p
  <div id="edtop"><b style="flex:1;font-size:17px" id="edtitle">Editor</b><span class="pill" id="eddna">🧬 0</span></div>
  <div id="edstats"></div>
  <div id="edwrap"><canvas id="ec"></canvas></div>
- <p class="dim" style="padding:0 12px">Pick a part, tap the body to attach. Tap an attached part to remove it (full refund). Drag the white spine dots to reshape.</p>
+ <div id="edconf"><span id="edcText"></span><button class="btn" id="edcYes">✓ Confirm</button><button class="btn alt" id="edcNo">✕ Cancel</button></div>
+ <p class="dim" id="edhint" style="padding:0 12px">Pick a part, tap the body, then Confirm. Tap an attached part to remove it. Nothing changes until you confirm.</p>
  <div id="tabs"></div><div id="parts"></div><div id="colors"></div>
- <div id="edbot"><button class="btn alt" id="spAdd" style="flex:1">+ Spine</button><button class="btn alt" id="spDel" style="flex:1">− Spine</button><button class="btn" id="edDone" style="flex:2">Hatch ▶</button></div>
+ <div id="edbot"><button class="btn alt" id="edUndo" style="flex:1">↶ Undo</button><button class="btn alt" id="edShape" style="flex:1">✋ Shape: off</button><button class="btn alt" id="spAdd" style="flex:1">+ Spine</button><button class="btn alt" id="spDel" style="flex:1">− Spine</button><button class="btn" id="edDone" style="flex:2">Hatch ▶</button></div>
 </div>
 <script>
 'use strict';
@@ -386,39 +387,63 @@ function toLand(){S.stage='creature';S.lvl=0;S.unlock=0;S.grow=0;S.dna+=40;
  const diet=S.parts.filter(q=>PARTS.Mouth.some(m=>m.id===q.id))[0];S.spine=[{x:-36,y:0},{x:-12,y:-4},{x:12,y:-4},{x:36,y:0}];
  S.parts=[{id:diet?diet.id:'filter',x:52,y:0},{id:'eye',x:40,y:-14},{id:'leg',x:-24,y:16},{id:'leg',x:20,y:16}];save();closeM();recheck();openEditor()}
 /* ================= EDITOR ================= */
-const ED={open:false,tab:'Mouth',sel:null,drag:-1};const ec=$('ec'),ex=ec.getContext('2d');
+const ED={open:false,tab:'Mouth',sel:null,drag:-1,pend:null,undo:[],shape:false,down:null};const ec=$('ec'),ex=ec.getContext('2d');
 function edResize(){const r=$('edwrap').getBoundingClientRect();ec.width=r.width*DPR;ec.height=r.height*DPR;ED.w=r.width;ED.h=r.height;ED.k=clamp(Math.min(r.width/240,r.height/150),1,3)}
 function openEditor(){paused=true;$('edB').classList.remove('pulse');ED.open=true;$('editor').style.display='flex';$('edtitle').textContent=S.stage==='cell'?'🦠 Cell Editor':'🦎 Creature Editor';
- $('spAdd').style.display=$('spDel').style.display=S.stage==='cell'?'none':'block';edResize();edTabs();edDraw()}
+ $('spAdd').style.display=$('spDel').style.display=$('edShape').style.display=S.stage==='cell'?'none':'block';ED.undo=[];ED.shape=false;edCancel();edShapeLbl();edResize();edTabs();edDraw()}
 const allowed=p=>p.s.includes(S.stage==='cell'?'c':'k');
 function edTabs(){$('tabs').innerHTML=Object.keys(PARTS).filter(k=>PARTS[k].some(allowed)).map(k=>`<button class="tab ${k===ED.tab?'on':''}" onclick="ED.tab='${k}';edTabs()">${k}</button>`).join('');
  if(!PARTS[ED.tab].some(allowed))ED.tab='Mouth';
  $('parts').innerHTML=PARTS[ED.tab].filter(allowed).map(p=>{const lock=p.u>S.unlock;return`<button class="part ${ED.sel===p.id?'sel':''} ${lock?'lock':''}" onclick="${lock?`toast('Unlocks at level ${p.u+1}')`:`ED.sel='${p.id}';edTabs()`}"><b>${lock?'🔒':p.e}</b>${p.n}<br>🧬${p.c}</button>`}).join('');
- $('colors').innerHTML=COLORS.map(c=>`<button class="sw ${S.color===c?'on':''}" style="background:${c}" onclick="S.color='${c}';save();edTabs();edDraw()"></button>`).join('');
+ $('colors').innerHTML=COLORS.map(c=>`<button class="sw ${S.color===c?'on':''}" style="background:${c}" onclick="edPush();S.color='${c}';save();edTabs();edDraw()"></button>`).join('');
  const st=stats();$('edstats').innerHTML=`<span>Diet: ${st.diet}</span><span>⚡Speed ${st.speed}</span><span>🦷Bite ${st.bite}</span>`+(S.stage==='cell'?`<span>🔺Spike ${st.spike}</span><span>☠️${st.poison} ⚡${st.zap} 💨${st.dash}</span>`:`<span>🐗Charge ${st.charge}</span><span>🟢Spit ${st.spit}</span><span>🎵${st.sing} 💃${st.dance} 💖${st.charm} ✨${st.pose}</span><span>🛡️${st.hp}</span>`);
  $('eddna').textContent='🧬 '+S.dna}
 function edDraw(){ex.setTransform(DPR,0,0,DPR,0,0);ex.clearRect(0,0,ED.w,ED.h);ex.save();ex.translate(ED.w/2,ED.h/2);ex.scale(ED.k,ED.k);
  ex.strokeStyle='rgba(255,255,255,.06)';for(let i=-200;i<=200;i+=20){ex.beginPath();ex.moveTo(i,-150);ex.lineTo(i,150);ex.moveTo(-200,i);ex.lineTo(200,i);ex.stroke()}
  drawBeing(ex,{spine:S.spine,parts:S.parts,color:S.color},0,0,0,1,performance.now()/1000,{cell:S.stage==='cell'});
- if(S.stage!=='cell')for(const s of S.spine){ex.fillStyle='#fff';ex.beginPath();ex.arc(s.x,s.y,4,0,7);ex.fill()}
+ if(ED.pend&&ED.pend.items){const add=ED.pend.type==='add';ex.save();for(const g of ED.pend.items){ex.globalAlpha=add?.6:1;if(add){ex.font='16px system-ui';ex.textAlign='center';ex.textBaseline='middle';ex.fillText(ALL[g.id].e,g.x,g.y)}ex.strokeStyle=add?'#2a8a3a':'#c0392b';ex.lineWidth=2.5;ex.beginPath();ex.arc(g.x,g.y,12,0,7);if(!add){ex.moveTo(g.x-8,g.y-8);ex.lineTo(g.x+8,g.y+8)}ex.stroke()}ex.restore()}
+ if(S.stage!=='cell'&&ED.shape)for(const s of S.spine){ex.fillStyle='#fff';ex.beginPath();ex.arc(s.x,s.y,4,0,7);ex.fill()}
  ex.fillStyle='rgba(255,255,255,.4)';ex.font='10px system-ui';ex.textAlign='center';ex.fillText('front ▶',70,-60);ex.restore()}
 function edPt(e){const r=ec.getBoundingClientRect();return{x:(e.clientX-r.left-ED.w/2)/ED.k,y:(e.clientY-r.top-ED.h/2)/ED.k}}
+const isMouth=p=>PARTS.Mouth.some(m=>m.id===p.id);
+function edSnap(){return JSON.stringify({spine:S.spine,parts:S.parts,dna:S.dna,color:S.color})}
+function edPush(){ED.undo.push(edSnap());if(ED.undo.length>30)ED.undo.shift()}
+function edShapeLbl(){$('edShape').textContent=ED.shape?'✋ Shape: ON':'✋ Shape: off';$('edShape').classList.toggle('sel',ED.shape)}
+function edAsk(pd,t){ED.pend=pd;$('edcText').innerHTML=t;$('edconf').classList.add('on');$('edhint').style.display='none';edDraw()}
+function edCancel(){ED.pend=null;$('edconf').classList.remove('on');$('edhint').style.display='';if(ED.w)edDraw()}
+function edApply(){const pd=ED.pend;if(!pd)return;
+ if(pd.type==='hatch'){edCancel();ED.open=false;$('editor').style.display='none';startStage();return}
+ edPush();
+ if(pd.type==='add'){if(S.dna<pd.cost){toast('Not enough DNA');ED.undo.pop();edCancel();return}S.dna-=pd.cost;for(const g of pd.items)S.parts.push({id:g.id,x:g.x,y:g.y})}
+ else if(pd.type==='remove'){for(const g of pd.items){const i=S.parts.indexOf(g);if(i>=0)S.parts.splice(i,1)}S.dna+=pd.cost}
+ else if(pd.type==='spAdd'){const l=S.spine[S.spine.length-1];S.spine.push({x:Math.min(110,l.x+24),y:l.y});for(const p of S.parts)if(isMouth(p))p.x+=24}
+ else if(pd.type==='spDel'){S.spine.shift()}
+ save();edCancel();edTabs();edDraw()}
+$('edcYes').onclick=edApply;$('edcNo').onclick=edCancel;
+$('edUndo').onclick=()=>{if(ED.pend){edCancel();return}const u=ED.undo.pop();if(!u){toast('Nothing to undo');return}Object.assign(S,JSON.parse(u));save();edTabs();edDraw();toast('Undone')};
+$('edShape').onclick=()=>{ED.shape=!ED.shape;edShapeLbl();edCancel();toast(ED.shape?'Shape mode: drag the white dots. Parts are locked.':'Shape mode off. Body is locked.')};
 ec.addEventListener('pointerdown',e=>{const q=edPt(e);
- if(S.stage!=='cell'){const i=S.spine.findIndex(s=>D(s,q)<10);if(i>=0){ED.drag=i;ec.setPointerCapture(e.pointerId);return}}
- const pi=S.parts.findIndex(p=>D(p,q)<11);if(pi>=0){const p=ALL[S.parts[pi].id];if(PARTS.Mouth.includes(p)&&S.parts.filter(x=>PARTS.Mouth.some(m=>m.id===x.id)).length<=1){toast('You need at least one mouth');return}S.dna+=p.c;S.parts.splice(pi,1);save();edTabs();edDraw();return}
- if(!ED.sel){toast('Pick a part first');return}const p=ALL[ED.sel];
- const near=S.spine.some(s=>D(s,q)<(S.stage==='cell'?40:34));if(!near){toast('Attach parts on or near the body');return}
- if(S.parts.length>=(S.stage==='cell'?8:14)+S.lvl){toast('Part limit reached. Level up for more slots.');return}
- if(S.dna<p.c){toast('Not enough DNA');return}S.dna-=p.c;S.parts.push({id:p.id,x:q.x,y:q.y});
- // symmetry for limbs & social parts
- if(S.stage!=='cell'&&Math.abs(q.y)>6&&!PARTS.Mouth.includes(p)&&S.dna>=p.c){S.dna-=p.c;S.parts.push({id:p.id,x:q.x,y:-q.y})}
- save();edTabs();edDraw()});
+ if(S.stage!=='cell'&&ED.shape){const i=S.spine.findIndex(s=>D(s,q)<14);if(i>=0){edPush();ED.drag=i;ec.setPointerCapture(e.pointerId)}return}
+ ED.down={x:e.clientX,y:e.clientY,t:performance.now()}});
+ec.addEventListener('pointerup',e=>{const d=ED.down;ED.down=null;if(!d||ED.shape)return;
+ if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.t>700)return;
+ const q=edPt(e);
+ const pi=S.parts.findIndex(p=>D(p,q)<12);if(pi>=0){const tg=S.parts[pi],p=ALL[tg.id];
+  if(isMouth(tg)&&S.parts.filter(isMouth).length<=1){toast('You need at least one mouth');return}
+  const tw=S.stage!=='cell'?S.parts.find(o=>o!==tg&&o.id===tg.id&&Math.abs(o.x-tg.x)<2&&Math.abs(o.y+tg.y)<2):null;
+  const items=tw?[tg,tw]:[tg];edAsk({type:'remove',items,cost:p.c*items.length},`Remove <b>${p.e} ${p.n}</b>${tw?' (both sides)':''}? Refund 🧬${p.c*items.length}`);return}
+ if(!ED.sel){toast('Pick a part below first');return}const p=ALL[ED.sel];
+ if(!S.spine.some(s=>D(s,q)<(S.stage==='cell'?40:34))){toast('Tap on or near the body');return}
+ const items=[{id:p.id,x:q.x,y:q.y}];if(S.stage!=='cell'&&Math.abs(q.y)>6&&!PARTS.Mouth.includes(p))items.push({id:p.id,x:q.x,y:-q.y});
+ if(S.parts.length+items.length>(S.stage==='cell'?8:14)+S.lvl){toast('Part limit reached. Level up for more slots.');return}
+ const cost=p.c*items.length;if(S.dna<cost){toast(`Not enough DNA: need 🧬${cost}, have 🧬${S.dna}`);return}
+ edAsk({type:'add',items,cost},`Add <b>${p.e} ${p.n}</b>${items.length>1?' ×2 (mirrored)':''} for 🧬${cost}? You'll have 🧬${S.dna-cost} left.`)});
 ec.addEventListener('pointermove',e=>{if(ED.drag<0)return;const q=edPt(e),s=S.spine[ED.drag],ox=s.x,oy=s.y;const nb=[S.spine[ED.drag-1],S.spine[ED.drag+1]].filter(Boolean);
  s.x=clamp(q.x,-110,110);s.y=clamp(q.y,-60,60);if(nb.some(n=>D(n,s)>40||D(n,s)<14)){s.x=ox;s.y=oy;return}for(const p of S.parts)if(D(p,{x:ox,y:oy})<30){p.x+=s.x-ox;p.y+=s.y-oy}edDraw()});
-ec.addEventListener('pointerup',()=>{if(ED.drag>=0){ED.drag=-1;save()}});
-$('spAdd').onclick=()=>{if(S.spine.length>=7){toast('Max 7 spine segments');return}const l=S.spine[S.spine.length-1];S.spine.push({x:Math.min(110,l.x+24),y:l.y});for(const p of S.parts)if(PARTS.Mouth.some(m=>m.id===p.id))p.x+=24;save();edDraw()};
-$('spDel').onclick=()=>{if(S.spine.length<=2)return;S.spine.shift();save();edDraw()};
-$('edDone').onclick=()=>{ED.open=false;$('editor').style.display='none';startStage()};
+ec.addEventListener('pointerup',()=>{if(ED.drag>=0){ED.drag=-1;save()}});ec.addEventListener('pointercancel',()=>{ED.drag=-1;ED.down=null});
+$('spAdd').onclick=()=>{if(S.spine.length>=7){toast('Max 7 spine segments');return}edAsk({type:'spAdd'},'Add a spine segment? (free)')};
+$('spDel').onclick=()=>{if(S.spine.length<=2){toast('Minimum 2 spine segments');return}edAsk({type:'spDel'},'Remove the tail spine segment?')};
+$('edDone').onclick=()=>{if(ED.pend){toast('Confirm or cancel the pending change first');return}edAsk({type:'hatch'},'Done editing? Your creature hatches with this design.')};
 /* ================= FLOW ================= */
 function startStage(){if(S.stage==='cell'){spawnCellWorld();cellActs()}else if(S.stage==='tribe'){spawnCreatureWorld();tribeActs()}else{spawnCreatureWorld();creatureActs()}hud();paused=false;
  toast(S.stage==='tribe'?'Gather fruit for food. 🎁 Gift rival villages to ally, or 🔥 Raid to conquer.':S.stage==='cell'?(stats().carn?'Hunt smaller cells and red meat':'Graze on green bits. Avoid red-ringed predators'):'Visit nests: befriend with 🎵💃💖✨ or fight. Eat to grow.',3500)}
@@ -427,7 +452,7 @@ function menu(){const st=stats();modal(`<h2>☰ Primordia</h2><p>${S.stage==='ce
  <button class="btn alt" onclick="if(confirm('Erase your species and start over?')){localStorage.removeItem(SK);location.reload()}">↺ New species</button><a class="btn alt" style="text-align:center;text-decoration:none" href="../index.html">← Leave</a>${CLOSE}`)}
 function help(){modal(`<h2>How to play</h2><h3>🦠 Cell stage</h3><p>Drag the pad (or tap where you want to swim, or WASD) to move. Filter mouths eat green plants; jaws eat red meat and smaller cells. Spikes hurt anything that bumps you. Fill the bar to grow; after ${CELL_MAX} growths you crawl onto land.</p>
  <h3>🦎 Creature stage</h3><p>Each nest is a species. <b>Befriend:</b> get close, tap a social button and they'll ask for one move (🎵 sing, 💃 dance, 💖 charm, ✨ pose). Do it right 3 times and they join you. More social parts = better odds. <b>Fight:</b> Bite, Charge, Spit. Wipe out a nest to make them extinct. Allies follow and fight for you.</p>
- <h3>👑 Alphas</h3><p>Every nest has a crowned Alpha: 3× health, hits harder, big DNA when beaten. Species behave differently: herds flee, packs flank you, ambushers hide until you're close, territorial ones attack anyone near their nest.</p><h3>🔥 Tribe stage</h3><p>Unlocked after Apex. Gather fruit and hunt for food. 🍖 Feast (10) adds a tribe member, 🎁 Gift (6) wins over a rival village in 3 gifts, 🔥 Raid sends your tribe to conquer one. Hostile tribes raid your village and steal food.</p><h3>🧬 Editor</h3><p>Spend DNA on parts. Removing a part refunds it. Drag spine dots to reshape. Limbs mirror automatically.</p><h3>✨ Glow</h3><p>Sign in from the menu to earn one-time Glow rewards for big milestones.</p>${CLOSE}`)}
+ <h3>👑 Alphas</h3><p>Every nest has a crowned Alpha: 3× health, hits harder, big DNA when beaten. Species behave differently: herds flee, packs flank you, ambushers hide until you're close, territorial ones attack anyone near their nest.</p><h3>🔥 Tribe stage</h3><p>Unlocked after Apex. Gather fruit and hunt for food. 🍖 Feast (10) adds a tribe member, 🎁 Gift (6) wins over a rival village in 3 gifts, 🔥 Raid sends your tribe to conquer one. Hostile tribes raid your village and steal food.</p><h3>🧬 Editor</h3><p>Pick a part, tap the body, then press Confirm. Every add, remove and spine change asks first, and ↶ Undo reverses the last change. Turn on ✋ Shape to drag spine dots (parts are locked while shaping). Limbs mirror automatically.</p><h3>✨ Glow</h3><p>Sign in from the menu to earn one-time Glow rewards for big milestones.</p>${CLOSE}`)}
 $('menuB').onclick=menu;$('edB').onclick=()=>{if(ED.open)return;$('modal').style.display='none';openEditor()};$('muteB').onclick=()=>setMute(!SND.on);$('muteB').textContent=SND.on?'🔊':'🔇';
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(G.pl&&!ED.open&&$('modal').style.display!=='flex')menu();if(SND.ctx)SND.ctx.suspend()}else if(SND.ctx&&SND.on)SND.ctx.resume()});
 let last=performance.now();
