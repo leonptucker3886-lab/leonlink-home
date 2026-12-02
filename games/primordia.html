@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- Primordia v1.2 -->
 <title>Primordia · Cell to Creature</title>
 <meta name="description" content="Start as a single cell, eat, grow and evolve. Build your creature part by part. Mobile-first. Earn Glow.">
 <meta name="theme-color" content="#06121f">
@@ -102,7 +103,7 @@ const PROJECT_URL='https://cjtutkvhyzjsgclqvylg.supabase.co',PUB_KEY='sb_publish
 let sb=null,glowUser=null;
 async function getSB(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(PROJECT_URL,PUB_KEY);const {data}=await sb.auth.getSession();glowUser=data&&data.session?data.session.user:null;return sb}
 // One-time milestone rewards. Stored per Glow account so each account can earn each milestone once.
-const MILESTONES={cell_done:{n:'Left the ocean',g:25},evo_3:{n:'Creature level 3',g:15},evo_6:{n:'Creature level 6',g:25},allies_5:{n:'5 species befriended',g:20},apex:{n:'Apex of the island',g:50}};
+const MILESTONES={cell_done:{n:'Left the ocean',g:25},evo_3:{n:'Creature level 3',g:15},evo_6:{n:'Creature level 6',g:25},allies_5:{n:'5 species befriended',g:20},apex:{n:'Apex of the island',g:50},alpha_3:{n:'3 Alphas defeated',g:15},chief:{n:'Tribal Chief',g:40}};
 async function milestone(k){const m=MILESTONES[k];try{await getSB()}catch(e){return}if(!glowUser)return;const key=glowUser.id+':'+k;if(S.glowGot[key])return;
  try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:m.g,p_reason:'primordia '+k});if(!error){S.glowGot[key]=1;save();toast('✨ +'+m.g+' Glow · '+m.n,3200)}}catch(e){}}
 async function openGlow(){modal('<h2>✨ Glow</h2><p class="dim">Connecting...</p>');try{await getSB()}catch(e){modal('<h2>✨ Glow</h2><p class="dim">Glow needs internet. The game itself works offline.</p>'+CLOSE);return}
@@ -111,8 +112,35 @@ async function openGlow(){modal('<h2>✨ Glow</h2><p class="dim">Connecting...</
  modal(`<h2>✨ Glow milestones</h2><p class="dim">Signed in. Milestones pay out automatically.</p>${list}<button class="btn alt" onclick="glowOut()">Sign out</button>${CLOSE}`)}
 async function glowLogin(){const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return}glowUser=data.user;recheck();openGlow()}
 async function glowOut(){await sb.auth.signOut();glowUser=null;openGlow()}
-function recheck(){if(S.stage==='creature')milestone('cell_done');if(S.stage==='creature'&&S.lvl>=3)milestone('evo_3');if(S.stage==='creature'&&S.lvl>=6)milestone('evo_6');if(S.allies>=5)milestone('allies_5');if(S.apex)milestone('apex')}
+function recheck(){if(S.stage==='creature')milestone('cell_done');if(S.stage==='creature'&&S.lvl>=3)milestone('evo_3');if(S.stage==='creature'&&S.lvl>=6)milestone('evo_6');if(S.allies>=5)milestone('allies_5');if(S.apex)milestone('apex');if((S.alphas||0)>=3)milestone('alpha_3');if(S.chief)milestone('chief')}
 /* ---------- creature drawing (shared by cell, creature, NPCs, editor) ---------- */
+/* v1.2: hand-drawn, animated parts (replaces emoji on creatures) */
+function drawPart(c,id,t,mv,side,col){const s=Math.sin(t*(mv?10:3)),dark='rgba(0,0,0,.45)';c.lineCap='round';c.lineJoin='round';
+ const tri=(pts,f,st)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=f;c.fill();if(st){c.strokeStyle=st;c.lineWidth=1.5;c.stroke()}};
+ switch(id){
+ case 'filter':{c.fillStyle='#1b2a3a';c.beginPath();c.arc(0,0,7,0,7);c.fill();c.strokeStyle='#bff7e6';c.lineWidth=1.5;for(let i=0;i<8;i++){const a=i/8*6.28+t*2;c.beginPath();c.moveTo(Math.cos(a)*7,Math.sin(a)*7);c.lineTo(Math.cos(a)*(10+s),Math.sin(a)*(10+s));c.stroke()}break}
+ case 'jaw':case 'maw':{const big=id==='maw'?1.6:1,o=.25+.25*(s+1)/2;c.save();c.scale(big,big);for(const d of[-1,1]){c.save();c.rotate(d*o);tri([[0,0],[16,d*2],[0,d*8]],'#e9dcc4',dark);for(let k=0;k<3;k++)tri([[4+k*4,d*2],[6+k*4,-d],[8+k*4,d*2]],'#fff');c.restore()}c.restore();break}
+ case 'beak':{const o=.15+.1*(s+1);for(const d of[-1,1]){c.save();c.rotate(d*o);tri([[0,0],[18,0],[0,d*7]],'#ffb347',dark);c.restore()}break}
+ case 'flagel':{c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(0,0);for(let i=1;i<=10;i++)c.lineTo(-i*3,Math.sin(t*14-i*.8)*4);c.stroke();break}
+ case 'cilia':{c.strokeStyle='#bff7e6';c.lineWidth=1.5;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(i*3,0);c.lineTo(i*3+Math.sin(t*16+i)*3,side*9);c.stroke()}break}
+ case 'jet':{tri([[0,-6],[0,6],[-10,4],[-10,-4]],'#8aa0b8',dark);const f=8+Math.random()*6*(mv?1:.3);tri([[-10,-3],[-10,3],[-10-f,0]],'#ffb347');break}
+ case 'leg':case 'hoof':{const sw=s*(mv?.6:.1),th=id==='hoof'?5:3.5;c.strokeStyle=col;c.lineWidth=th;c.save();c.rotate(sw*side);c.beginPath();c.moveTo(0,0);c.lineTo(4,side*10);c.lineTo(0,side*18);c.stroke();if(id==='hoof'){c.fillStyle='#2b2018';c.fillRect(-4,side*18-(side>0?0:4),8,4)}else{c.lineWidth=2.5;c.beginPath();c.moveTo(0,side*18);c.lineTo(5,side*19);c.stroke()}c.restore();break}
+ case 'wing':{const f=.55+.45*Math.sin(t*(mv?14:2));c.save();c.scale(1,f*side);c.beginPath();c.moveTo(-8,0);c.quadraticCurveTo(-14,22,6,26);c.quadraticCurveTo(4,12,10,0);c.closePath();c.fillStyle='rgba(220,240,255,.75)';c.fill();c.strokeStyle=dark;c.lineWidth=1.5;c.stroke();c.beginPath();c.moveTo(0,0);c.lineTo(-4,20);c.moveTo(4,0);c.lineTo(4,22);c.stroke();c.restore();break}
+ case 'spike':tri([[-5,0],[5,0],[0,side*14]],'#d8dde6',dark);break;
+ case 'poison':{c.fillStyle='#5bd16a';c.beginPath();c.arc(0,0,6+s*.8,0,7);c.fill();c.fillStyle='#c8ffb0';c.beginPath();c.arc(-2,-2,2,0,7);c.arc(2,1,1.3,0,7);c.fill();break}
+ case 'electro':{if(Math.random()<.85){c.strokeStyle='#ffe66b';c.shadowColor='#ffe66b';c.shadowBlur=8;c.lineWidth=2.5;c.beginPath();c.moveTo(-3,-8);c.lineTo(3,-2);c.lineTo(-2,1);c.lineTo(4,8);c.stroke();c.shadowBlur=0}break}
+ case 'claw':{const o=.2+.2*(s+1);c.strokeStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(0,0);c.lineTo(8,0);c.stroke();for(const d of[-1,1]){c.save();c.translate(8,0);c.rotate(d*o);tri([[0,0],[12,d],[2,d*5]],'#ff7a59',dark);c.restore()}break}
+ case 'spitter':{c.fillStyle='#3b8f4a';c.fillRect(0,-4,14,8);c.fillStyle='#7dff9a';c.beginPath();c.arc(14,0,3+Math.max(0,s)*1.5,0,7);c.fill();break}
+ case 'horn':{c.beginPath();c.moveTo(0,-5);c.quadraticCurveTo(14,-6,20,-14);c.quadraticCurveTo(12,0,0,5);c.closePath();c.fillStyle='#f3ead2';c.fill();c.strokeStyle=dark;c.lineWidth=1.5;c.stroke();break}
+ case 'frill':{const f=.8+.2*s;for(let i=0;i<5;i++){const a=(-.9+i*.45)*f;tri([[0,0],[Math.cos(a+1.57*side-1.57)*16,Math.sin(a)*16],[Math.cos(a+.2)*12,Math.sin(a+.2)*12]],i%2?'#ff7aa8':'#ffb347',dark)}break}
+ case 'crest':{for(let i=0;i<4;i++){const h=10+i%2*5+s*1.5;tri([[-6+i*4,0],[-3+i*4,0],[-6+i*4,-h]],'#ff5d5d',dark)}break}
+ case 'throat':{const r=6+Math.max(0,Math.sin(t*5))*4;c.fillStyle='rgba(255,140,190,.85)';c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle=dark;c.lineWidth=1;c.stroke();break}
+ case 'tail':{c.strokeStyle=col;c.lineCap='round';for(let i=0;i<8;i++){c.lineWidth=7-i*.8;c.beginPath();c.moveTo(-i*4,Math.sin(t*4-i*.5)*i*.8);c.lineTo(-(i+1)*4,Math.sin(t*4-(i+1)*.5)*(i+1)*.8);c.stroke()}break}
+ case 'glowspot':{const g=.5+.5*Math.sin(t*3);c.shadowColor='#bff';c.shadowBlur=10*g;c.fillStyle=`rgba(190,255,255,${.5+.5*g})`;for(const [x,y] of [[0,0],[5,3],[-4,4]]){c.beginPath();c.arc(x,y,2.5,0,7);c.fill()}c.shadowBlur=0;break}
+ case 'antenna':{const sw=Math.sin(t*3)*3;c.strokeStyle='#222';c.lineWidth=1.5;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(4,side*-6,8+sw,side*-14);c.stroke();c.fillStyle='#ffd25e';c.beginPath();c.arc(8+sw,side*-14,3,0,7);c.fill();break}
+ case 'armor':{for(let i=0;i<3;i++){c.beginPath();c.arc(-6+i*6,0,6,3.14,0);c.closePath();c.fillStyle=i%2?'#8a93a3':'#a9b2c2';c.fill();c.strokeStyle=dark;c.lineWidth=1;c.stroke()}break}
+ case 'eye':{c.fillStyle='#fff';c.beginPath();c.arc(0,0,6,0,7);c.fill();const bl=(t%4)<.12;c.fillStyle='#111';if(bl)c.fillRect(-6,-1,12,2);else{c.beginPath();c.arc(1.5,0,3,0,7);c.fill()}break}
+ default:{c.font='18px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText((ALL[id]||{}).e||'?',0,0)}}}
 function drawBeing(c,g,x,y,ang,sc,t,opts={}){
  c.save();c.translate(x,y);c.rotate(ang);c.scale(sc,sc);
  const sp=g.spine,col=g.color,wob=Math.sin(t*8)*(opts.moving?1:0.3);
@@ -128,9 +156,9 @@ function drawBeing(c,g,x,y,ang,sc,t,opts={}){
  c.lineWidth=6;c.strokeStyle='rgba(255,255,255,.25)';c.beginPath();sp.forEach((p,i)=>i?c.lineTo(p.x,p.y-6):c.moveTo(p.x,p.y-6));c.stroke();
  // parts
  c.textAlign='center';c.textBaseline='middle';c.font='18px system-ui';
- for(const q of g.parts){const p=ALL[q.id];if(!p)continue;c.save();c.translate(q.x,q.y+(p.id==='leg'||p.id==='hoof'?Math.sin(t*12+q.x)*3*(opts.moving?1:0):0));
-  if(p.id==='eye'){c.fillStyle='#fff';c.beginPath();c.arc(0,0,6,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(1.5,0,3,0,7);c.fill()}
-  else c.fillText(p.e,0,0);c.restore()}
+ for(const q of g.parts){const p=ALL[q.id];if(!p)continue;c.save();c.translate(q.x,q.y);
+  drawPart(c,p.id,t+q.x*.05,opts.moving,q.y>=0?1:-1,col);c.restore()}
+ if(opts.crown){c.font='20px system-ui';c.fillText('\u{1f451}',0,-34)}
  if(opts.hl){c.strokeStyle=opts.hl;c.lineWidth=3;c.beginPath();c.arc(0,0,48,0,7);c.stroke()}
  c.restore()}
 function randGenome(stage,lvl){const n=3+Math.floor(Math.random()*3),sp=[];for(let i=0;i<n;i++)sp.push({x:(i-(n-1)/2)*24,y:R(-6,6)});
@@ -193,41 +221,56 @@ function hurt(n){const p=G.pl;p.hp-=n;p.inv=.25;p.calm=0;G.shake=6;SFX.hurt();fl
 function floatTxt(x,y,t,c){G.fx.push({txt:t,x,y,c,t:.8,vy:-50})}
 function markWant(k){document.querySelectorAll('.act').forEach(b=>b.classList.toggle('want',!!k&&b.textContent.toLowerCase().includes(k)))}
 function objective(){if(!G.pl)return '';const st=stats();if(S.stage==='cell'){const left=CELL_MAX-S.lvl;return `🎯 Grow ${left} more time${left>1?'s':''} to leave the ocean`+(st.carn?' · hunt red':' · eat green')}
+ if(S.stage==='tribe'){if(S.chief)return '🗿 Tribal Chief · Civilization coming soon';const left=G.nests.filter(n=>n.state!=='ally'&&n.state!=='extinct').length;return `🎯 Win over or conquer ${left} rival tribe${left>1?'s':''} · 🎁 gift = 6 food`}
  const wild=(G.nests||[]).filter(n=>n.state!=='ally'&&n.state!=='extinct').length;if(S.apex)return '👑 Apex of the island · Tribe stage coming soon';
  return wild?`🎯 ${wild} species left to befriend or defeat`+(S.lvl<6?` · reach Lv 7 (now ${S.lvl+1})`:''):`🎯 Reach Lv 7 to become Apex (now ${S.lvl+1})`}
 function puff(x,y,c){for(let i=0;i<6;i++)G.fx.push({x,y,vx:R(-60,60),vy:R(-60,60),c,t:.5})}
 function gain(gr,dna){S.grow+=gr+dna*1.5;S.dna+=dna;const need=needGrow();if(S.grow>=need){S.grow-=need;levelUp()}hud();save()}
 function needGrow(){return S.stage==='cell'?60+S.lvl*30:90+S.lvl*40}
 /* ================= CREATURE STAGE ================= */
+const TRIBE_NAMES=['Ash Clan','Reedfolk','Bone Drummers','Sky Watchers'];
 const SPECIES_NAMES=['Glumpers','Stilt-Hoppers','Razorbacks','Moss Grazers','Shriekbeaks','Bloat Toads','Thornwalkers','Night Prowlers'];
 function spawnCreatureWorld(){G.world=3200;G.ents=[];G.food=[];G.fx=[];G.pl=newPlayer();G.trees=[];G.nests=[];G.rocks=[];G.allies=[];
  const w=G.world/2;for(let i=0;i<70;i++)G.trees.push({x:R(-w,w),y:R(-w,w),r:R(26,44),fruit:3,regrow:0});
  for(let i=0;i<40;i++)G.rocks.push({x:R(-w,w),y:R(-w,w),r:R(10,24)});
- SPECIES_NAMES.forEach((nm,i)=>{const a=i/SPECIES_NAMES.length*6.28,rad=R(700,1350),lv=1+Math.floor(i*1.1);const g=randGenome('creature',Math.min(4,lv));const st=gStats(g);
-  const n={i,nm,x:Math.cos(a)*rad,y:Math.sin(a)*rad,g,st,lv,state:S.nests[nm]||'wild',rel:0,want:null,wantT:0,aggro:st.carn>st.herb};G.nests.push(n);
-  if(n.state!=='extinct')for(let k=0;k<3;k++)addMember(n)});
- G.nests.filter(n=>n.state==='ally').slice(0,3).forEach(n=>G.allies.push(mkMember(n,0,0,true)));
+ (S.stage==='tribe'?SPECIES_NAMES.slice(0,4):SPECIES_NAMES).forEach((nm,i,arr)=>{const a=i/arr.length*6.28,rad=R(700,1350),lv=S.stage==='tribe'?S.lvl-1+i:1+Math.floor(i*1.1);const g=randGenome('creature',Math.min(4,lv));const st=gStats(g);
+  const T=S.stage==='tribe';const n={tribe:T,beh:['herd','pack','ambush','territorial'][i%4],i,nm:T?TRIBE_NAMES[i%TRIBE_NAMES.length]:nm,x:Math.cos(a)*rad,y:Math.sin(a)*rad,g,st,lv,state:(S.stage==='tribe'?(S.rivals||{})[i]:S.nests[nm])||'wild',rel:0,want:null,wantT:0,aggro:st.carn>st.herb};G.nests.push(n);
+  if(n.state!=='extinct'){for(let k=0;k<(n.tribe?4:3);k++)addMember(n);addMember(n,1)}});
+ if(S.stage==='tribe'){G.raidT=45;const me={g:{spine:S.spine,parts:S.parts,color:S.color},st:gStats({parts:S.parts}),lv:S.lvl,x:0,y:0,nm:'tribe',state:'ally'};G.home=me;for(let k=0;k<Math.min(S.tribe.pop,8);k++)G.allies.push(mkMember(me,R(-60,60),R(-60,60),true))}else G.nests.filter(n=>n.state==='ally').slice(0,3).forEach(n=>G.allies.push(mkMember(n,0,0,true)));
  G.pl.x=0;G.pl.y=0}
 function mkMember(n,x,y,ally){const hp=40+n.lv*22;return{x:x||n.x+R(-90,90),y:y||n.y+R(-90,90),vx:0,vy:0,ang:R(0,6),g:n.g,s:n.st,size:.8+n.lv*.07,hp,maxhp:hp,lv:n.lv,nest:n,cd:0,hit:0,ally:!!ally,tx:n.x,ty:n.y}}
-function addMember(n){G.ents.push(mkMember(n))}
+function addMember(n,alpha){const e=mkMember(n);if(alpha){e.alpha=1;e.size*=1.5;e.hp=e.maxhp=e.maxhp*3}if(n.beh==='ambush')e.hide=1;G.ents.push(e)}
 function nearest(){let b=null,bd=170;for(const e of G.ents){const d=Math.hypot(e.x-G.pl.x,e.y-G.pl.y);if(d<bd){bd=d;b=e}}return b}
 const SOCIAL=[{k:'sing',e:'🎵'},{k:'dance',e:'💃'},{k:'charm',e:'💖'},{k:'pose',e:'✨'}];
+function tribeActs(){const st=stats();setActs([
+ {e:'\U0001fa93',n:'Strike',k:'j',f:b=>cool(b,'bite',.6,()=>attack('bite',14+st.bite*9+S.lvl*2,65))},
+ {e:'\U0001f525',n:'Raid',k:'k',f:b=>cool(b,'raid',4,raid)},
+ {e:'\U0001f381',n:'Gift',k:'1',f:b=>cool(b,'soc',.5,gift)},
+ {e:'\U0001f356',n:'Feast',k:'2',f:b=>cool(b,'feast',1,feast)}])}
 function creatureActs(){const st=stats();setActs([
  {e:'🦷',n:'Bite',k:'j',f:b=>cool(b,'bite',.6,()=>attack('bite',10+st.bite*9,60))},
  {e:'🐗',n:'Charge',k:'k',f:b=>cool(b,'charge',3,()=>{G.pl.dashT=.45;attack('charge',8+st.charge*10,90)})},
  ...(st.spit?[{e:'🟢',n:'Spit',k:'l',f:b=>cool(b,'spit',1.5,()=>{const p=G.pl;G.fx.push({proj:1,x:p.x,y:p.y,vx:Math.cos(p.ang)*420,vy:Math.sin(p.ang)*420,t:1.1,dmg:6+st.spit*7})})}]:[]),
  ...SOCIAL.map((s,i)=>({e:s.e,n:s.k[0].toUpperCase()+s.k.slice(1),k:String(i+1),f:b=>cool(b,'soc',.5,()=>{SFX[s.k]();social(s.k)})}))])}
-function attack(kind,dmg,range){const p=G.pl;let hit=false;for(const e of G.ents){if(e.ally)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);const fa=Math.abs(((Math.atan2(e.y-p.y,e.x-p.x)-p.ang+9.42)%6.28)-3.14);
+function attack(kind,dmg,range){const p=G.pl;let hit=false;for(const e of G.ents){if(e.ally||e.nest.state==='ally')continue;const d=Math.hypot(e.x-p.x,e.y-p.y);const fa=Math.abs(((Math.atan2(e.y-p.y,e.x-p.x)-p.ang+9.42)%6.28)-3.14);
  if(d<range+30*e.size&&fa<1.3){e.hp-=dmg;e.hit=.3;floatTxt(e.x,e.y-30,Math.round(dmg),'#ffe66b');e.vx+=Math.cos(p.ang)*200;e.vy+=Math.sin(p.ang)*200;puff(e.x,e.y,'#ff6b6b');hit=true;provoke(e.nest)}}if(hit){G.shake=4;SFX.hit()}}
-function provoke(n){if(n.state==='ally')return;n.state='hostile';n.rel=0;S.nests[n.nm]='hostile';save()}
-function social(k){const e=nearest();if(!e||e.ally){toast('Get closer to another creature to socialise');return}const n=e.nest;
+function provoke(n){if(n.state==='ally'||n.state==='hostile')return;n.state='hostile';n.rel=0;if(n.tribe)S.rivals[n.i]='hostile';else S.nests[n.nm]='hostile';save()}
+function social(k){if(S.stage==='tribe')return gift();const e=nearest();if(!e||e.ally){toast('Get closer to another creature to socialise');return}const n=e.nest;
  if(n.state==='hostile'){toast(`The ${n.nm} are hostile now. They won't listen.`);return}if(n.state==='ally')return;
  if(!n.want){n.want=SOCIAL[Math.floor(Math.random()*4)].k;n.wantT=5;toast(`${n.nm} want to see you <b>${n.want}</b>`);markWant(n.want);return}
  const st=stats();if(k!==n.want){n.rel=Math.max(0,n.rel-1);toast('Wrong move. They look unimpressed.');SFX.bad();n.want=null;markWant(null);return}
  const chance=clamp(.35+(st[k]-n.st[k]*.6)*.18+S.lvl*.03-n.lv*.04,.15,.95);
  if(Math.random()<chance){n.rel++;puff(e.x,e.y-30,'#ff9ad5');toast(`${'💖'.repeat(n.rel)} ${n.nm} like that! (${n.rel}/3)`);SFX.good();gain(2,2)}else toast(`Not quite. Add more ${k} parts to impress them.`);
  n.want=null;markWant(null);if(n.rel>=3){SFX.lvl();n.state='ally';S.nests[n.nm]='ally';S.allies++;gain(10,15+n.lv*5);toast(`🤝 The ${n.nm} are your allies! One joins your pack.`,3000);if(G.allies.length<3){e.ally=true;G.allies.push(e);G.ents.splice(G.ents.indexOf(e),1)}save();recheck();checkApex()}}
-function checkApex(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct')&&S.lvl>=6&&!S.apex){S.apex=1;save();recheck();modal(`<h1>Apex!</h1><p>Every species on the island has joined you or been wiped out. Your kind rules the island.</p><p class="dim">The Tribe stage is coming in the next update. Your creature and progress are saved.</p>${CLOSE}`)}}
+function nearRival(){let b=null,bd=260;for(const n of G.nests){const d=Math.hypot(n.x-G.pl.x,n.y-G.pl.y);if(d<bd&&n.state!=='extinct'){bd=d;b=n}}return b}
+function gift(){const n=nearRival();if(!n){toast('Walk to a rival village to offer a gift');return}if(n.state==='ally')return toast(`The ${n.nm} are already your friends`);if(n.state==='hostile')return toast(`The ${n.nm} are at war with you. Defeat or outlast them.`);
+ if(S.tribe.food<6){SFX.bad();return toast('A gift costs 6 \ud83c\udf56 food. Gather fruit or hunt.')}S.tribe.food-=6;n.rel++;SFX.good();puff(n.x,n.y-30,'#ff9ad5');toast(`\ud83c\udf81 ${'\ud83d\udc96'.repeat(n.rel)} The ${n.nm} accept your gift (${n.rel}/3)`);
+ if(n.rel>=3){n.state='ally';S.rivals[n.i]='ally';SFX.lvl();gain(10,30);toast(`\ud83e\udd1d The ${n.nm} join your tribe's alliance!`,3000);checkChief()}save()}
+function feast(){if(S.tribe.food<10){SFX.bad();return toast('A feast costs 10 \ud83c\udf56 food')}if(S.tribe.pop>=8)return toast('Your village is full (8)');S.tribe.food-=10;S.tribe.pop++;G.allies.push(mkMember(G.home,G.pl.x,G.pl.y,true));G.pl.hp=G.pl.maxhp;G.allies.forEach(a=>a.hp=a.maxhp);SFX.lvl();toast(`\ud83c\udf56 Feast! A new tribe member is born (${S.tribe.pop}/8)`);save()}
+function raid(){const n=nearRival()||G.nests.filter(o=>o.state!=='extinct'&&o.state!=='ally').sort((a,b)=>Math.hypot(a.x-G.pl.x,a.y-G.pl.y)-Math.hypot(b.x-G.pl.x,b.y-G.pl.y))[0];if(!n)return;if(n.state==='ally')return toast(`The ${n.nm} are your allies`);provoke(n);G.raidTgt=n;SFX.zap();toast(`\ud83d\udd25 Your tribe charges the ${n.nm}!`)}
+function checkChief(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct')&&!S.chief){S.chief=1;save();recheck();modal(`<h1>\ud83d\uddff Tribal Chief!</h1><p>Every rival tribe has joined you or been conquered. Your people rule the land.</p><p class="dim">Civilization stage is next on the roadmap. Your progress is saved.</p>${CLOSE}`)}}
+function foundTribe(){S.stage='tribe';S.tribe=S.tribe||{food:10,pop:3};S.rivals={};save();closeM();startStage()}
+function checkApex(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct')&&S.lvl>=6&&!S.apex){S.apex=1;save();recheck();modal(`<h1>Apex!</h1><p>Every species on the island has joined you or been wiped out. Your kind rules the island.</p><p class="dim">Your kind is ready to gather into a tribe.</p><button class="btn" onclick="foundTribe()">\ud83d\udd25 Found a tribe \u25b6</button>${CLOSE}`)}}
 function moveEnt(e,tx,ty,spd,dt){const a=Math.atan2(ty-e.y,tx-e.x),d=Math.hypot(tx-e.x,ty-e.y),s=d<20?0:spd;e.vx+=(Math.cos(a)*s-e.vx)*dt*3;e.vy+=(Math.sin(a)*s-e.vy)*dt*3;if(Math.hypot(e.vx,e.vy)>5)e.ang=Math.atan2(e.vy,e.vx);const w=G.world/2;e.x=clamp(e.x+e.vx*dt,-w,w);e.y=clamp(e.y+e.vy*dt,-w,w)}
 function creatureUpdate(dt){const p=G.pl,st=stats(),v=inputVec(),w=G.world/2;
  const spd=(110+st.speed*30)*(p.dashT>0?2.8:1);p.vx+=(v.x*spd-p.vx)*Math.min(1,dt*6);p.vy+=(v.y*spd-p.vy)*Math.min(1,dt*6);
@@ -236,26 +279,32 @@ function creatureUpdate(dt){const p=G.pl,st=stats(),v=inputVec(),w=G.world/2;
  p.calm=(p.calm||0)+dt;if(p.calm>4)p.hp=Math.min(p.maxhp,p.hp+dt*p.maxhp*.03);
  // fruit & meat
  for(const t of G.trees){if(t.fruit<3){t.regrow+=dt;if(t.regrow>20){t.fruit++;t.regrow=0}}
-  if(st.herb&&t.fruit>0&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+24){t.fruit--;gain(6,3);p.hp=Math.min(p.maxhp,p.hp+10);SFX.eat();puff(t.x,t.y,'#ffd25e')}}
+  if((st.herb||S.stage==='tribe')&&t.fruit>0&&Math.hypot(t.x-p.x,t.y-p.y)<t.r+24){t.fruit--;if(S.stage==='tribe')S.tribe.food++;gain(6,3);p.hp=Math.min(p.maxhp,p.hp+10);SFX.eat();puff(t.x,t.y,'#ffd25e')}}
  for(let i=G.food.length-1;i>=0;i--){const f=G.food[i];if(Math.hypot(f.x-p.x,f.y-p.y)<30){if(st.carn){G.food.splice(i,1);gain(8,4);p.hp=Math.min(p.maxhp,p.hp+15);SFX.meat();puff(f.x,f.y,'#ff6b6b')}}}
+ if(S.stage==='tribe'){G.raidT-=dt;if(G.raidT<=0){G.raidT=50;const h=G.nests.filter(n=>n.state==='hostile');G.nests.forEach(n=>n.raid=0);if(h.length){const n=h[Math.floor(Math.random()*h.length)];n.raid=1;toast(`\u2694\ufe0f The ${n.nm} are raiding your village!`,3000);SFX.hurt()}}
+  for(const a of G.allies)if(a.nest===G.home&&Math.hypot(a.x,a.y)>40&&!G.raidTgt&&Math.random()<dt*.05){}}
  // nests
  for(const n of G.nests){if(n.want){n.wantT-=dt;if(n.wantT<=0){n.want=null;markWant(null);toast(`The ${n.nm} got bored.`)}}}
  // enemies
  for(let i=G.ents.length-1;i>=0;i--){const e=G.ents[i],n=e.nest;e.cd-=dt;e.hit-=dt;const d=Math.hypot(e.x-p.x,e.y-p.y);
   let tx=n.x+Math.cos(G.t*.3+i)*80,ty=n.y+Math.sin(G.t*.3+i)*80,sp=60;
-  const hostile=n.state==='hostile'||(n.aggro&&n.state==='wild'&&d<260&&n.lv>S.lvl);
-  if(hostile&&d<520){tx=p.x;ty=p.y;sp=95+e.s.speed*22;if(n.state!=='hostile')provoke(n)}
+  if(n.beh==='ambush'&&e.hide&&n.state!=='ally'){tx=e.x;ty=e.y;sp=0;if(d<150){e.hide=0;e.lunge=1;if(n.state==='wild')provoke(n);toast(`\u26a0\ufe0f ${n.nm} ambush!`)}}
+  const terr=n.beh==='territorial'&&n.state==='wild'&&!n.want&&Math.hypot(p.x-n.x,p.y-n.y)<190;
+  const hostile=n.state==='hostile'||terr||(n.aggro&&n.state==='wild'&&d<260&&n.lv>S.lvl);
+  if(hostile&&d<520){tx=p.x;ty=p.y;sp=95+e.s.speed*22;if(n.beh==='pack'){const fl=(i%3-1)*.9,ang=Math.atan2(e.y-p.y,e.x-p.x)+fl;tx=p.x+Math.cos(ang)*30;ty=p.y+Math.sin(ang)*30;sp*=1.2}if(e.lunge>0){sp*=1.9;e.lunge-=dt}if(n.state!=='hostile')provoke(n)}
+  if(n.beh==='herd'&&n.state!=='ally'&&!e.alpha&&(n.state==='hostile'||st.carn)&&d<230){tx=e.x+(e.x-p.x);ty=e.y+(e.y-p.y);sp=105+e.s.speed*15}
+  if(n.raid&&n.state==='hostile'&&!e.alpha&&i%2===0){tx=0;ty=0;sp=90;if(Math.hypot(e.x,e.y)<90&&e.cd<=0){S.tribe.food=Math.max(0,S.tribe.food-3);e.cd=2;toast(`\ud83d\udd25 ${n.nm} raiders are stealing food!`)}}
   if(n.state==='ally'){tx=n.x;ty=n.y}
   if(e.hit>0)sp*=.3;moveEnt(e,tx,ty,sp,dt);
-  if(hostile&&d<40+20*e.size&&e.cd<=0&&p.inv<=0){hurt(5+(e.s.bite+e.s.charge)*3+n.lv*2);e.cd=1.2}
+  if(hostile&&d<40+20*e.size&&e.cd<=0&&p.inv<=0){hurt((5+(e.s.bite+e.s.charge)*3+n.lv*2)*(e.alpha?1.8:1));e.cd=e.alpha?1.5:1.2}
   if(hostile&&e.cd<=0){const a=G.allies.find(a=>Math.hypot(a.x-e.x,a.y-e.y)<45);if(a){a.hp-=4+n.lv*2;e.cd=1.2;a.hit=.3}}
   // allies fight
   for(const a of G.allies){if(n.state==='hostile'&&Math.hypot(a.x-e.x,a.y-e.y)<50&&a.cd<=0){e.hp-=8+a.lv*3;a.cd=1;puff(e.x,e.y,'#ff6b6b')}}
-  if(e.hp<=0){G.ents.splice(i,1);for(let k=0;k<2;k++)G.food.push({x:e.x+R(-15,15),y:e.y+R(-15,15),meat:true,r:9});gain(5,8+n.lv*3);S.kills++;
-   if(!G.ents.some(o=>o.nest===n)){n.state='extinct';S.nests[n.nm]='extinct';gain(10,20+n.lv*5);toast(`💀 The ${n.nm} are extinct.`,3000);save();checkApex()}}}
+  if(e.hp<=0){G.ents.splice(i,1);for(let k=0;k<2;k++)G.food.push({x:e.x+R(-15,15),y:e.y+R(-15,15),meat:true,r:9});gain(5,8+n.lv*3);S.kills++;if(S.stage==='tribe')S.tribe.food+=2;if(e.alpha){S.alphas=(S.alphas||0)+1;gain(10,25+n.lv*5);toast(`\ud83d\udc51 You defeated the ${n.nm} Alpha!`,3000);recheck()}
+   if(!G.ents.some(o=>o.nest===n)){if(n.tribe&&n.state!=='extinct'){toast(`\ud83c\udff4 You conquered the ${n.nm}!`,3000)}n.state='extinct';if(n.tribe){S.rivals[n.i]='extinct'}else S.nests[n.nm]='extinct';gain(10,20+n.lv*5);if(!n.tribe)toast(`💀 The ${n.nm} are extinct.`,3000);save();n.tribe?checkChief():checkApex()}}}
  // allies follow
- G.allies=G.allies.filter(a=>{if(a.hp<=0){toast(`Your ${a.nest.nm} ally was hurt and went home to heal.`);return false}a.hp=Math.min(a.maxhp,a.hp+dt*2);return true});G.allies.forEach((a,i)=>{a.cd-=dt;const ang=p.ang+2.4+i*.7;moveEnt(a,p.x+Math.cos(ang)*70,p.y+Math.sin(ang)*70,150,dt);
-  const tgt=G.ents.find(e=>e.nest.state==='hostile'&&Math.hypot(e.x-a.x,e.y-a.y)<200);if(tgt)moveEnt(a,tgt.x,tgt.y,170,dt)});
+ G.allies=G.allies.filter(a=>{if(a.hp<=0){if(a.nest===G.home){S.tribe.pop=Math.max(0,S.tribe.pop-1);save();toast('\u2620\ufe0f A tribe member fell. Feast to grow your village.')}else toast(`Your ${a.nest.nm} ally was hurt and went home to heal.`);return false}a.hp=Math.min(a.maxhp,a.hp+dt*2);return true});G.allies.forEach((a,i)=>{a.cd-=dt;const ang=p.ang+2.4+i*.7;moveEnt(a,p.x+Math.cos(ang)*70,p.y+Math.sin(ang)*70,150,dt);
+  const tgt=G.ents.find(e=>e.nest.state==='hostile'&&Math.hypot(e.x-a.x,e.y-a.y)<200);if(tgt)moveEnt(a,tgt.x,tgt.y,170,dt);else if(G.raidTgt&&G.raidTgt.state==='hostile')moveEnt(a,G.raidTgt.x,G.raidTgt.y,170,dt)});if(G.raidTgt&&G.raidTgt.state!=='hostile')G.raidTgt=null;
  G.cam.x+=(p.x-G.cam.x)*Math.min(1,dt*5);G.cam.y+=(p.y-G.cam.y)*Math.min(1,dt*5)}
 function die(){SFX.die();S.dna=Math.floor(S.dna*.85);save();hud();modal(`<h2>☠️ You died</h2><p>You respawn at the nest. You lost 15% of your DNA.</p><button class="btn" onclick="closeM();startStage()">Respawn</button>`)}
 /* ================= RENDER ================= */
@@ -278,15 +327,15 @@ function render(){const c=ctx,p=G.pl,cell=S.stage==='cell';let sx=0,sy=0;if(G.sh
  if(!cell){ // grass tufts + paths
   c.fillStyle='#3b7f45';for(let gx=Math.floor((G.cam.x-vw)/90)*90;gx<G.cam.x+vw;gx+=90)for(let gy=Math.floor((G.cam.y-vh)/90)*90;gy<G.cam.y+vh;gy+=90){const h=Math.sin(gx*12.9898+gy*78.233)*43758.5453%1;if(h>.3){c.beginPath();c.ellipse(gx+h*40,gy+h*30,14,7,0,0,7);c.fill()}if(h>.8){c.fillStyle=['#ffd1e8','#fff3a8','#c9b8ff'][Math.floor(h*97)%3];c.beginPath();c.arc(gx+h*60,gy+h*10,3,0,7);c.fill();c.fillStyle='#3b7f45'}else if(h<-.6){c.fillStyle='rgba(120,90,50,.25)';c.beginPath();c.ellipse(gx+30,gy+40,34,18,h,0,7);c.fill();c.fillStyle='#3b7f45'}}
   c.strokeStyle='rgba(150,120,70,.35)';c.lineWidth=26;c.setLineDash([]);for(const n of G.nests){c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(n.x*.5+n.y*.15,n.y*.5-n.x*.15,n.x,n.y);c.stroke()}
-  for(const n of G.nests){c.fillStyle=n.state==='extinct'?'#4a4a3a':'#6b5634';c.beginPath();c.ellipse(n.x,n.y,70,50,0,0,7);c.fill();c.fillStyle='#e8e0c8';for(let k=0;k<3;k++){c.beginPath();c.ellipse(n.x-18+k*18,n.y,7,9,0,0,7);c.fill()}
-   c.font='bold 16px system-ui';c.textAlign='center';c.fillStyle='#fff';const tag=n.state==='ally'?'🤝 ':n.state==='hostile'?'⚔️ ':n.state==='extinct'?'💀 ':'';c.fillText(tag+n.nm+' · Lv '+n.lv,n.x,n.y-62)}
+  if(S.stage==='tribe')drawVillage(c,0,0,S.color,'#ffb347',G.t);for(const n of G.nests){if(n.tribe){drawVillage(c,n.x,n.y,n.g.color,n.state==='extinct'?null:'#ff7a3a',G.t)}else{c.fillStyle=n.state==='extinct'?'#4a4a3a':'#6b5634';c.beginPath();c.ellipse(n.x,n.y,70,50,0,0,7);c.fill();c.fillStyle='#e8e0c8';for(let k=0;k<3;k++){c.beginPath();c.ellipse(n.x-18+k*18,n.y,7,9,0,0,7);c.fill()}}
+   c.font='bold 16px system-ui';c.textAlign='center';c.fillStyle='#fff';const tag=n.tribe&&n.state==='extinct'?'\ud83c\udff4 ':n.state==='ally'?'🤝 ':n.state==='hostile'?'⚔️ ':n.state==='extinct'?'💀 ':'';c.fillText(tag+n.nm+' · Lv '+n.lv,n.x,n.y-62)}
   for(const r of G.rocks)if(vis(r)){c.fillStyle='#7d7f86';c.beginPath();c.arc(r.x,r.y,r.r,0,7);c.fill();c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.arc(r.x-r.r*.3,r.y-r.r*.3,r.r*.4,0,7);c.fill()}}
  for(const f of G.food)if(vis(f)){f.ph+=.03;c.fillStyle=f.meat?'#ff6b6b':'#7dff9a';c.shadowColor=c.fillStyle;c.shadowBlur=cell?10:0;c.beginPath();c.arc(f.x,f.y+Math.sin(f.ph)*2,f.r,0,7);c.fill()}c.shadowBlur=0;
  for(const f of G.fx){if(f.cloud){c.fillStyle='rgba(150,255,120,.18)';c.beginPath();c.arc(f.x,f.y,70,0,7);c.fill()}else if(f.ring){c.strokeStyle=f.c;c.lineWidth=4;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.stroke()}else if(f.txt){c.globalAlpha=Math.min(1,f.t*2);c.font='bold 16px system-ui';c.textAlign='center';c.fillStyle='#000';c.fillText(f.txt,f.x+1,f.y+1);c.fillStyle=f.c;c.fillText(f.txt,f.x,f.y);c.globalAlpha=1}else if(f.bub){c.globalAlpha=Math.max(0,f.t);c.strokeStyle='rgba(200,240,255,.6)';c.lineWidth=1.5;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.stroke();c.globalAlpha=1}else if(f.proj){c.fillStyle='#7dff9a';c.beginPath();c.arc(f.x,f.y,7,0,7);c.fill()}else{c.globalAlpha=Math.max(0,f.t*2);c.fillStyle=f.c;c.beginPath();c.arc(f.x,f.y,3,0,7);c.fill();c.globalAlpha=1}}
  const me={spine:S.spine,parts:S.parts,color:S.color};
  if(!cell){c.fillStyle='rgba(0,0,0,.22)';for(const e of [...G.ents,...(G.allies||[]),p])if(vis(e)){c.beginPath();c.ellipse(e.x+4,e.y+10*e.size,30*e.size,12*e.size,0,0,7);c.fill()}}
- for(const e of [...G.ents,...(G.allies||[])])if(vis(e)){drawBeing(c,e.g,e.x,e.y,e.ang,e.size,G.t+e.x,{cell,moving:1,hl:e.ally?'#3ef2c2':(e.nest&&e.nest.state==='hostile')||(cell&&e.aggro&&e.size>p.size*1.1)?'#ff5d5d':null});
-  if(e.hp<e.maxhp){c.fillStyle='#000a';c.fillRect(e.x-20,e.y-40*e.size,40,5);c.fillStyle='#ff5d73';c.fillRect(e.x-20,e.y-40*e.size,40*e.hp/e.maxhp,5)}
+ for(const e of [...G.ents,...(G.allies||[])])if(vis(e)){c.globalAlpha=e.hide?.3:1;drawBeing(c,e.g,e.x,e.y,e.ang,e.size,G.t+e.x,{cell,crown:e.alpha,moving:!e.hide,hl:e.ally?'#3ef2c2':(e.nest&&e.nest.state==='hostile')||(cell&&e.aggro&&e.size>p.size*1.1)?'#ff5d5d':null});
+  c.globalAlpha=1;if(e.hp<e.maxhp){c.fillStyle='#000a';c.fillRect(e.x-20,e.y-40*e.size,40,5);c.fillStyle='#ff5d73';c.fillRect(e.x-20,e.y-40*e.size,40*e.hp/e.maxhp,5)}
   if(e.nest&&e.nest.want&&Math.hypot(e.x-p.x,e.y-p.y)<220){c.font='26px system-ui';c.textAlign='center';c.fillText(SOCIAL.find(s=>s.k===e.nest.want).e,e.x,e.y-50)}}
  if(!cell)for(const t of G.trees)if(vis(t)){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(t.x+8,t.y+10,t.r,t.r*.6,0,0,7);c.fill();c.fillStyle='#1f5a2a';c.beginPath();c.arc(t.x,t.y,t.r,0,7);c.fill();c.fillStyle='#2d7a3a';c.beginPath();c.arc(t.x-t.r*.25,t.y-t.r*.25,t.r*.65,0,7);c.fill();c.fillStyle='#ffb347';for(let k=0;k<t.fruit;k++){c.beginPath();c.arc(t.x+Math.cos(k*2.1)*t.r*.5,t.y+Math.sin(k*2.1)*t.r*.5,6,0,7);c.fill()}}
  c.globalAlpha=p.inv>0?.6:1;drawBeing(c,me,p.x,p.y,p.ang,p.size,G.t,{cell,moving:Math.hypot(p.vx,p.vy)>10});c.globalAlpha=1;
@@ -296,7 +345,10 @@ function render(){const c=ctx,p=G.pl,cell=S.stage==='cell';let sx=0,sy=0;if(G.sh
   if(p.hp<p.maxhp*.3){c.fillStyle=`rgba(255,0,40,${(.15+.1*Math.sin(G.t*6)).toFixed(3)})`;c.fillRect(0,0,W,H)}}
  // minimap (creature)
  if(!cell){const m=90,mx=W-m-12,my=60;c.fillStyle='rgba(6,18,31,.7)';c.fillRect(mx,my,m,m);const k=m/G.world;for(const n of G.nests){c.fillStyle=n.state==='ally'?'#3ef2c2':n.state==='hostile'?'#ff5d5d':n.state==='extinct'?'#555':'#ffd25e';c.fillRect(mx+(n.x+w)*k-3,my+(n.y+w)*k-3,6,6)}c.fillStyle='#fff';c.beginPath();c.arc(mx+(p.x+w)*k,my+(p.y+w)*k,3,0,7);c.fill()}}
-function hud(){$('stage').textContent=(S.stage==='cell'?'🦠 Cell':'🦎 Creature')+' Lv '+(S.lvl+1);$('dna').textContent='🧬 '+S.dna;$('barf').style.width=Math.min(100,S.grow/needGrow()*100)+'%';$('obj').textContent=objective();if(G.pl)$('hpf').style.width=Math.max(0,G.pl.hp/G.pl.maxhp*100)+'%'}
+function drawVillage(c,x,y,col,fire,t){c.fillStyle='rgba(120,90,50,.45)';c.beginPath();c.ellipse(x,y,110,80,0,0,7);c.fill();
+ for(let k=0;k<3;k++){const a=k/3*6.28+.5,hx=x+Math.cos(a)*62,hy=y+Math.sin(a)*42;c.fillStyle='#6b4a2a';c.beginPath();c.moveTo(hx-24,hy+14);c.lineTo(hx,hy-26);c.lineTo(hx+24,hy+14);c.closePath();c.fill();c.fillStyle=col;c.fillRect(hx-4,hy-22,8,6);c.fillStyle='#2a1a0e';c.beginPath();c.arc(hx,hy+14,7,3.14,0);c.fill()}
+ if(fire){c.fillStyle='#555';c.beginPath();c.arc(x,y,14,0,7);c.fill();const f=10+Math.sin(t*12)*3;c.fillStyle=fire;c.beginPath();c.moveTo(x-8,y);c.quadraticCurveTo(x,y-f*2.2,x+8,y);c.fill();c.fillStyle='#ffe66b';c.beginPath();c.moveTo(x-4,y);c.quadraticCurveTo(x,y-f,x+4,y);c.fill()}}
+function hud(){$('stage').textContent=(S.stage==='cell'?'🦠 Cell':S.stage==='tribe'?'🔥 Tribe · 🍖'+S.tribe.food+' · 👥'+S.tribe.pop:'🦎 Creature')+(S.stage==='tribe'?'':' Lv '+(S.lvl+1));$('dna').textContent='🧬 '+S.dna;$('barf').style.width=Math.min(100,S.grow/needGrow()*100)+'%';$('obj').textContent=objective();if(G.pl)$('hpf').style.width=Math.max(0,G.pl.hp/G.pl.maxhp*100)+'%'}
 /* ================= PROGRESSION ================= */
 const CELL_MAX=4;
 function levelUp(){S.lvl++;S.unlock=Math.max(S.unlock,S.lvl);save();recheck();
@@ -343,14 +395,14 @@ $('spAdd').onclick=()=>{if(S.spine.length>=7){toast('Max 7 spine segments');retu
 $('spDel').onclick=()=>{if(S.spine.length<=2)return;S.spine.shift();save();edDraw()};
 $('edDone').onclick=()=>{ED.open=false;$('editor').style.display='none';startStage()};
 /* ================= FLOW ================= */
-function startStage(){if(S.stage==='cell'){spawnCellWorld();cellActs()}else{spawnCreatureWorld();creatureActs()}hud();paused=false;
- toast(S.stage==='cell'?(stats().carn?'Hunt smaller cells and red meat':'Graze on green bits. Avoid red-ringed predators'):'Visit nests: befriend with 🎵💃💖✨ or fight. Eat to grow.',3500)}
+function startStage(){if(S.stage==='cell'){spawnCellWorld();cellActs()}else if(S.stage==='tribe'){spawnCreatureWorld();tribeActs()}else{spawnCreatureWorld();creatureActs()}hud();paused=false;
+ toast(S.stage==='tribe'?'Gather fruit for food. 🎁 Gift rival villages to ally, or 🔥 Raid to conquer.':S.stage==='cell'?(stats().carn?'Hunt smaller cells and red meat':'Graze on green bits. Avoid red-ringed predators'):'Visit nests: befriend with 🎵💃💖✨ or fight. Eat to grow.',3500)}
 function menu(){const st=stats();modal(`<h2>☰ Primordia</h2><p>${S.stage==='cell'?'🦠 Cell':'🦎 Creature'} · Level ${S.lvl+1} · 🧬 ${S.dna} · ${st.diet}</p>${S.stage==='creature'?`<p class="dim">Allies ${S.allies} · Kills ${S.kills}</p>`:''}
- <button class="btn" onclick="closeM();openEditor()">🧬 Open editor</button><button class="btn alt" onclick="openGlow()">✨ Glow milestones</button><button class="btn alt" onclick="help()">❓ How to play</button>
+ <button class="btn" onclick="closeM();openEditor()">🧬 Open editor</button>${S.apex&&S.stage==='creature'?'<button class="btn" onclick="foundTribe()">🔥 Found a tribe ▶</button>':''}<button class="btn alt" onclick="openGlow()">✨ Glow milestones</button><button class="btn alt" onclick="help()">❓ How to play</button>
  <button class="btn alt" onclick="if(confirm('Erase your species and start over?')){localStorage.removeItem(SK);location.reload()}">↺ New species</button><a class="btn alt" style="text-align:center;text-decoration:none" href="../index.html">← Leave</a>${CLOSE}`)}
 function help(){modal(`<h2>How to play</h2><h3>🦠 Cell stage</h3><p>Drag the pad (or tap where you want to swim, or WASD) to move. Filter mouths eat green plants; jaws eat red meat and smaller cells. Spikes hurt anything that bumps you. Fill the bar to grow; after ${CELL_MAX} growths you crawl onto land.</p>
  <h3>🦎 Creature stage</h3><p>Each nest is a species. <b>Befriend:</b> get close, tap a social button and they'll ask for one move (🎵 sing, 💃 dance, 💖 charm, ✨ pose). Do it right 3 times and they join you. More social parts = better odds. <b>Fight:</b> Bite, Charge, Spit. Wipe out a nest to make them extinct. Allies follow and fight for you.</p>
- <h3>🧬 Editor</h3><p>Spend DNA on parts. Removing a part refunds it. Drag spine dots to reshape. Limbs mirror automatically.</p><h3>✨ Glow</h3><p>Sign in from the menu to earn one-time Glow rewards for big milestones.</p>${CLOSE}`)}
+ <h3>👑 Alphas</h3><p>Every nest has a crowned Alpha: 3× health, hits harder, big DNA when beaten. Species behave differently: herds flee, packs flank you, ambushers hide until you're close, territorial ones attack anyone near their nest.</p><h3>🔥 Tribe stage</h3><p>Unlocked after Apex. Gather fruit and hunt for food. 🍖 Feast (10) adds a tribe member, 🎁 Gift (6) wins over a rival village in 3 gifts, 🔥 Raid sends your tribe to conquer one. Hostile tribes raid your village and steal food.</p><h3>🧬 Editor</h3><p>Spend DNA on parts. Removing a part refunds it. Drag spine dots to reshape. Limbs mirror automatically.</p><h3>✨ Glow</h3><p>Sign in from the menu to earn one-time Glow rewards for big milestones.</p>${CLOSE}`)}
 $('menuB').onclick=menu;$('edB').onclick=()=>{if(ED.open)return;$('modal').style.display='none';openEditor()};$('muteB').onclick=()=>setMute(!SND.on);$('muteB').textContent=SND.on?'🔊':'🔇';
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(G.pl&&!ED.open&&$('modal').style.display!=='flex')menu();if(SND.ctx)SND.ctx.suspend()}else if(SND.ctx&&SND.on)SND.ctx.resume()});
 let last=performance.now();
