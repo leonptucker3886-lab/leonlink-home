@@ -200,7 +200,7 @@ function openAcctModal() {
   if (!sb) { toast('Account sync is unavailable right now — guest play continues.', 'r'); return; }
   if (user) {
     modal(`<h2 style="margin-top:0">Glow linked</h2>
-      <p class="dim">Signed in as <b style="color:var(--txt)">${esc(user.email || '')}</b>. One pile across Afterglow and Arcadeline.</p>
+      <p class="dim">Signed in as <b style="color:var(--txt)">${esc(user.email || '')}</b>. One pile across Afterglow Casino and Arcade.</p>
       <div class="stat-row"><span>Shared balance</span><b>${Math.floor(state.coins).toLocaleString('en-US')} Glow</b></div>
       ${lastErr ? `<p class="dim" style="color:#ff8a8a;font-size:12.5px;word-break:break-word">Last sync error: ${esc(lastErr)}</p>` : ''}`,
       { actions: [{ label: 'Sign out', value: 'out' }, { label: 'Close', cls: 'pri', value: 'x' }] })
@@ -214,7 +214,7 @@ function openAcctModal() {
     return;
   }
   modal(`<h2 style="margin-top:0">Link your Glow</h2>
-    <p class="dim">One account, one balance: Afterglow and Arcadeline share the same Glow pile. Sign in to sync, or create a free account.</p>
+    <p class="dim">One account, one balance: Afterglow Casino and Arcade share the same Glow pile. Sign in to sync, or create a free account.</p>
     <div id="amsg" style="min-height:20px;font-size:13.5px;color:#ff8a8a"></div>
     ${fieldRow('aem', 'Email', 'email')}
     ${fieldRow('apw', 'Password', 'password')}

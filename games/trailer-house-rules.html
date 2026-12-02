@@ -185,7 +185,7 @@ input{background:#000a;color:#f2d38a;border:1px solid #f2d38a88;border-radius:6p
  <div class="panel"><h2>Your record</h2><div id="statCard" class="dim"></div><p class="dim" style="margin-top:6px">Saved on this phone: your beer, character, Hold 'Em table and record.</p></div>
  <div class="panel"><h2>The crew</h2><div class="cast" id="cast"></div></div>
  <div class="panel"><h2>Card night at Leon's. Bring beer.</h2>
- <p>The crew plays cards, and everything costs <b>beer</b>. Run dry and you're cut off. Get more at the <b>Beer Fridge</b> by trading in your <b>Glow</b> from Afterglow and Arcadeline.</p></div>
+ <p>The crew plays cards, and everything costs <b>beer</b>. Run dry and you're cut off. Get more at the <b>Beer Fridge</b> by trading in your <b>Glow</b> from Afterglow Casino and Arcade.</p></div>
  <div class="menu">
   <div class="panel"><h2>Trailer Hold 'Em</h2><p class="dim">Texas Hold 'Em against 3 of the crew. Jokers are in the deck and the house rules are law.</p><button class="btn" onclick="HR=0;startHoldem()">Sit down</button></div>
   <div class="panel hrpanel"><h2>💎 High Rollers Table</h2><p class="dim">Members only. Blinds 5/10, bets 10/20, 2 raises a round, and the crew plays the old mean way, bluffs and all. Each seat sits with 400 beers. You get your own kiddie pool to dip your feet in and you run the AM/FM radio.</p><p><b>Buy-in: at least 200 🍺 to sit.</b></p><button class="btn" onclick="enterHR()">Step behind the rope</button></div>
@@ -303,7 +303,7 @@ async function openFridge(){
  let bal='?';try{bal=await glowBal()}catch(e){}
  modal(`<h2>🧊 Beer Fridge</h2><p>You have <b>${bal} Glow</b> and <b>${S.beer} 🍺</b>.</p>`+
  PACKS.map((p,i)=>`<button class="btn" style="width:100%" ${bal!=='?'&&bal<p[1]?'disabled':''} onclick="buyBeer(${i})">${p[2]}: ${p[0]} 🍺 for ${p[1]} Glow</button>`).join('')+
- `<h3 style="margin-top:14px">Cash out</h3><p class="dim">Turn beer back into Glow: <b>${GLOW_BACK} Glow per beer</b>.</p>`+CASH.map(n=>`<button class="btn alt" style="width:100%" ${S.beer<n?'disabled':''} onclick="cashOut(${n})">Cash out ${n} \u{1F37A} for ${n*GLOW_BACK} Glow</button>`).join('')+(S.beer>0?`<button class="btn alt" style="width:100%" onclick="cashOut(${S.beer})">Cash out all ${S.beer} \u{1F37A} for ${S.beer*GLOW_BACK} Glow</button>`:'')+`<p class="dim">Glow goes to and from the same pile you use in Afterglow and Arcadeline.</p><button class="btn alt" onclick="glowOut()">Sign out</button> <button class="btn alt" onclick="closeM()">Close</button>`)
+ `<h3 style="margin-top:14px">Cash out</h3><p class="dim">Turn beer back into Glow: <b>${GLOW_BACK} Glow per beer</b>.</p>`+CASH.map(n=>`<button class="btn alt" style="width:100%" ${S.beer<n?'disabled':''} onclick="cashOut(${n})">Cash out ${n} \u{1F37A} for ${n*GLOW_BACK} Glow</button>`).join('')+(S.beer>0?`<button class="btn alt" style="width:100%" onclick="cashOut(${S.beer})">Cash out all ${S.beer} \u{1F37A} for ${S.beer*GLOW_BACK} Glow</button>`:'')+`<p class="dim">Glow goes to and from the same pile you use in Afterglow Casino and Arcade.</p><button class="btn alt" onclick="glowOut()">Sign out</button> <button class="btn alt" onclick="closeM()">Close</button>`)
 }
 async function glowLogin(){const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return}glowUser=data.user;openFridge()}
 async function glowOut(){await sb.auth.signOut();glowUser=null;closeM()}
