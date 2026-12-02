@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<!-- Primordia v1.2 -->
+<!-- Primordia v1.5 -->
 <title>Primordia · Cell to Creature</title>
 <meta name="description" content="Start as a single cell, eat, grow and evolve. Build your creature part by part. Mobile-first. Earn Glow.">
 <meta name="theme-color" content="#06121f">
@@ -265,7 +265,7 @@ function spawnCreatureWorld(){G.world=3200;G.ents=[];G.food=[];G.fx=[];G.pl=newP
  if(S.stage==='tribe'){G.raidT=45;const me={g:{spine:S.spine,parts:S.parts,color:S.color},st:gStats({parts:S.parts}),lv:S.lvl,x:0,y:0,nm:'tribe',state:'ally'};G.home=me;for(let k=0;k<Math.min(S.tribe.pop,8);k++)G.allies.push(mkMember(me,R(-60,60),R(-60,60),true))}else G.nests.filter(n=>n.state==='ally').slice(0,3).forEach(n=>G.allies.push(mkMember(n,0,0,true)));
  G.pl.x=0;G.pl.y=0}
 function mkMember(n,x,y,ally){const hp=Math.round((40+n.lv*22)*(n.tribe&&!ally?tribePow():1));return{x:x||n.x+R(-90,90),y:y||n.y+R(-90,90),vx:0,vy:0,ang:R(0,6),g:n.g,s:n.st,size:.8+n.lv*.07,hp,maxhp:hp,lv:n.lv,nest:n,cd:0,hit:0,ally:!!ally,tx:n.x,ty:n.y}}
-function addMember(n,alpha){const e=mkMember(n);if(alpha){e.alpha=1;e.size*=1.5;e.hp=e.maxhp=e.maxhp*3}if(n.beh==='ambush')e.hide=1;G.ents.push(e)}
+function addMember(n,alpha){const e=mkMember(n);if(alpha){e.alpha=1;e.size*=1.5;e.hp=e.maxhp=Math.round(e.maxhp*2.2)}if(n.beh==='ambush')e.hide=1;G.ents.push(e)}
 function nearest(){let b=null,bd=170;for(const e of G.ents){const d=Math.hypot(e.x-G.pl.x,e.y-G.pl.y);if(d<bd){bd=d;b=e}}return b}
 const SOCIAL=[{k:'sing',e:'🎵'},{k:'dance',e:'💃'},{k:'charm',e:'💖'},{k:'pose',e:'✨'}];
 function tribeActs(){const st=stats();setActs([
@@ -283,11 +283,11 @@ function attack(kind,dmg,range){const p=G.pl;let hit=false;for(const e of G.ents
 function provoke(n){n.hostT=G.t;if(n.state==='ally'||n.state==='hostile')return;n.state='hostile';n.rel=0;if(n.tribe)S.rivals[n.i]='hostile';else S.nests[n.nm]='hostile';save()}
 function calm(n){n.state='wild';n.rel=0;n.want=null;if(n.tribe)S.rivals[n.i]='wild';else S.nests[n.nm]='wild';save()}
 function social(k){if(S.stage==='tribe')return gift();const e=nearest();if(!e||e.ally){toast('Get closer to another creature to socialise');return}const n=e.nest;
- if(n.state==='hostile'){if(Math.random()<.3){calm(n);SFX.good();toast(`The ${n.nm} calm down. Try making friends again.`)}else{SFX.bad();toast(`The ${n.nm} are still angry. Keep trying, or leave them alone for a minute.`)}return}if(n.state==='ally')return;
+ if(n.state==='hostile'){if(Math.random()<.45){calm(n);SFX.good();toast(`The ${n.nm} calm down. Try making friends again.`)}else{SFX.bad();toast(`The ${n.nm} are still angry. Keep trying, or leave them alone for a minute.`)}return}if(n.state==='ally')return;
  if(!n.want){n.want=SOCIAL[Math.floor(Math.random()*4)].k;n.wantT=5;toast(`${n.nm} want to see you <b>${n.want}</b>`);markWant(n.want);return}
  const st=stats();if(k!==n.want){toast(`Wrong move, they wanted <b>${n.want}</b>. No harm done, try again.`);SFX.bad();n.want=null;markWant(null);return}
- const chance=clamp(.45+(st[k]-n.st[k]*.5)*.22+S.lvl*.03-n.lv*.03,.3,.95);
- if(Math.random()<chance){n.rel++;puff(e.x,e.y-30,'#ff9ad5');toast(`${'💖'.repeat(n.rel)} ${n.nm} like that! (${n.rel}/3)`);SFX.good();gain(2,2)}else toast(`Not quite. Add more ${k} parts to impress them.`);
+ const chance=clamp(.45+(st[k]-n.st[k]*.5)*.22+S.lvl*.03-n.lv*.03,.45,.95);
+ if(Math.random()<chance){n.rel++;puff(e.x,e.y-30,'#ff9ad5');toast(`${'💖'.repeat(n.rel)} ${n.nm} like that! (${n.rel}/3)`);SFX.good();gain(2,2)}else{gain(1,1);toast(`Not quite. Add more ${k} parts to impress them.`)}
  n.want=null;markWant(null);if(n.rel>=3){SFX.lvl();n.state='ally';S.nests[n.nm]='ally';S.allies++;gain(10,15+n.lv*5);toast(`🤝 The ${n.nm} are your allies! One joins your pack.`,3000);if(G.allies.length<3){e.ally=true;G.allies.push(e);G.ents.splice(G.ents.indexOf(e),1)}save();recheck();checkApex()}}
 function nearRival(){let b=null,bd=260;for(const n of G.nests){const d=Math.hypot(n.x-G.pl.x,n.y-G.pl.y);if(d<bd&&n.state!=='extinct'){bd=d;b=n}}return b}
 function gift(){const n=nearRival();if(!n){toast('Walk to a rival village to offer a gift');return}if(n.state==='ally')return toast(`The ${n.nm} are already your friends`);if(n.state==='hostile'){if(S.tribe.food>=6&&Math.random()<.3){S.tribe.food-=6;calm(n);SFX.good();return toast(`🕊️ The ${n.nm} accept a peace offering. Try gifts again.`)}return toast(`The ${n.nm} are at war with you. A gift may make peace (6 🍖), or leave them alone for a minute.`)}
@@ -325,7 +325,7 @@ function creatureUpdate(dt){const p=G.pl,st=stats(),v=inputVec(),w=G.world/2;
   if(n.raid&&n.state==='hostile'&&!e.alpha&&i%2===0){tx=0;ty=0;sp=90;if(Math.hypot(e.x,e.y)<90&&e.cd<=0){S.tribe.food=Math.max(0,S.tribe.food-3);e.cd=2;toast(`\ud83d\udd25 ${n.nm} raiders are stealing food!`)}}
   if(n.state==='ally'){tx=n.x;ty=n.y}
   if(e.hit>0)sp*=.3;moveEnt(e,tx,ty,sp,dt);
-  if(hostile&&d<40+20*e.size&&e.cd<=0&&p.inv<=0){hurt((5+(e.s.bite+e.s.charge)*3+n.lv*2)*(e.alpha?1.8:1));e.cd=e.alpha?1.5:1.2}
+  if(hostile&&d<40+20*e.size&&e.cd<=0&&p.inv<=0){hurt((5+(e.s.bite+e.s.charge)*3+n.lv*2)*(e.alpha?1.5:1));e.cd=e.alpha?1.6:1.2}
   if(hostile&&e.cd<=0){const a=G.allies.find(a=>Math.hypot(a.x-e.x,a.y-e.y)<45);if(a){a.hp-=4+n.lv*2;e.cd=1.2;a.hit=.3}}
   // allies fight
   for(const a of G.allies){if(n.state==='hostile'&&Math.hypot(a.x-e.x,a.y-e.y)<50&&a.cd<=0){e.hp-=8+a.lv*3;a.cd=1;puff(e.x,e.y,'#ff6b6b')}}
