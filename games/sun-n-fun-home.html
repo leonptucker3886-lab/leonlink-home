@@ -176,7 +176,8 @@ function drawPerson(g,x,y,L,s,t,still){s=s||1;const bob=still?0:Math.sin(t*6)*1.
  if(L.hat==='cowboy'){g.fillStyle=L.hatc;rr(g,x-8*s,hy-20*s,16*s,12*s,4*s);g.fill();g.beginPath();g.ellipse(x,hy-8*s,18*s,4*s,0,0,7);g.fill()}
 }
 const PLAYER={skin:'#e0b08a',hair:'#3b2a1a',style:'short',shirt:'#ffb347'};
-function portrait(id){const c=$('dpor'),g=c.getContext('2d');g.clearRect(0,0,144,144);const gr=g.createLinearGradient(0,0,0,144);gr.addColorStop(0,'#ffe2a8');gr.addColorStop(1,'#f3a76a');g.fillStyle=gr;g.fillRect(0,0,144,144);
+const PORT_IMG={};['leon','april','clyde','ali','marcus','courtney','bunny'].forEach(k=>{const i=new Image();i.src='snf-art/'+k+'.webp';PORT_IMG[k]=i});
+function portrait(id){const c=$('dpor'),g=c.getContext('2d');const pi=PORT_IMG[id];if(pi&&pi.complete&&pi.naturalWidth){g.clearRect(0,0,144,144);g.drawImage(pi,0,0,144,144);return}g.clearRect(0,0,144,144);const gr=g.createLinearGradient(0,0,0,144);gr.addColorStop(0,'#ffe2a8');gr.addColorStop(1,'#f3a76a');g.fillStyle=gr;g.fillRect(0,0,144,144);
  const L=id==='you'?PLAYER:NPC[id][4];drawPerson(g,72,190,L,2.6,0,1)}
 
 // ===== LOOP =====
