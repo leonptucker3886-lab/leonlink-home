@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<!-- Primordia v1.5 -->
-<title>Primordia · Cell to Creature</title>
+<!-- Primordia v1.6 -->
+<title>Primordia · Cell to the Stars</title>
 <meta name="description" content="Start as a single cell, eat, grow and evolve. Build your creature part by part. Mobile-first. Earn Glow.">
 <meta name="theme-color" content="#06121f">
 <style>
@@ -129,7 +129,7 @@ const PROJECT_URL='https://cjtutkvhyzjsgclqvylg.supabase.co',PUB_KEY='sb_publish
 let sb=null,glowUser=null;
 async function getSB(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(PROJECT_URL,PUB_KEY);const {data}=await sb.auth.getSession();glowUser=data&&data.session?data.session.user:null;return sb}
 // One-time milestone rewards. Stored per Glow account so each account can earn each milestone once.
-const MILESTONES={cell_done:{n:'Left the ocean',g:25},evo_3:{n:'Creature level 3',g:15},evo_6:{n:'Creature level 6',g:25},allies_5:{n:'5 species befriended',g:20},apex:{n:'Apex of the island',g:50},alpha_3:{n:'3 Alphas defeated',g:15},chief:{n:'Tribal Chief',g:40}};
+const MILESTONES={cell_done:{n:'Left the ocean',g:25},evo_3:{n:'Creature level 3',g:15},evo_6:{n:'Creature level 6',g:25},allies_5:{n:'5 species befriended',g:20},apex:{n:'Apex of the island',g:50},alpha_3:{n:'3 Alphas defeated',g:15},chief:{n:'Tribal Chief',g:40},first_colony:{n:'First space colony',g:25},galactic_core:{n:'Reached the galactic core',g:75}};
 async function milestone(k){const m=MILESTONES[k];try{await getSB()}catch(e){return}if(!glowUser)return;const key=glowUser.id+':'+k;if(S.glowGot[key])return;
  try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:m.g,p_reason:'primordia '+k});if(!error){S.glowGot[key]=1;save();toast('✨ +'+m.g+' Glow · '+m.n,3200)}}catch(e){}}
 async function openGlow(){modal('<h2>✨ Glow</h2><p class="dim">Connecting...</p>');try{await getSB()}catch(e){modal('<h2>✨ Glow</h2><p class="dim">Glow needs internet. The game itself works offline.</p>'+CLOSE);return}
@@ -138,7 +138,7 @@ async function openGlow(){modal('<h2>✨ Glow</h2><p class="dim">Connecting...</
  modal(`<h2>✨ Glow milestones</h2><p class="dim">Signed in. Milestones pay out automatically.</p>${list}<button class="btn alt" onclick="glowOut()">Sign out</button>${CLOSE}`)}
 async function glowLogin(){const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return}glowUser=data.user;recheck();openGlow()}
 async function glowOut(){await sb.auth.signOut();glowUser=null;openGlow()}
-function recheck(){if(S.stage==='creature')milestone('cell_done');if(S.stage==='creature'&&S.lvl>=3)milestone('evo_3');if(S.stage==='creature'&&S.lvl>=6)milestone('evo_6');if(S.allies>=5)milestone('allies_5');if(S.apex)milestone('apex');if((S.alphas||0)>=3)milestone('alpha_3');if(S.chief)milestone('chief')}
+function recheck(){if(S.stage==='creature')milestone('cell_done');if(S.stage==='creature'&&S.lvl>=3)milestone('evo_3');if(S.stage==='creature'&&S.lvl>=6)milestone('evo_6');if(S.allies>=5)milestone('allies_5');if(S.apex)milestone('apex');if((S.alphas||0)>=3)milestone('alpha_3');if(S.chief)milestone('chief');if(S.space&&colonies()>=1)milestone('first_colony');if(S.space&&S.space.won)milestone('galactic_core')}
 /* ---------- creature drawing (shared by cell, creature, NPCs, editor) ---------- */
 /* v1.2: hand-drawn, animated parts (replaces emoji on creatures) */
 function drawPart(c,id,t,mv,side,col){const s=Math.sin(t*(mv?10:3)),dark='rgba(0,0,0,.45)';c.lineCap='round';c.lineJoin='round';
@@ -246,13 +246,140 @@ function cool(btn,k,sec,fn){const p=G.pl;if((p.cd[k]||0)>0)return;fn();p.cd[k]=s
 function hurt(n){const p=G.pl;p.hp-=n;p.inv=.25;p.calm=0;G.shake=6;SFX.hurt();floatTxt(p.x,p.y-30,'-'+Math.round(n),'#ff5d73');if(p.hp<=0)die()}
 function floatTxt(x,y,t,c){G.fx.push({txt:t,x,y,c,t:.8,vy:-50})}
 function markWant(k){document.querySelectorAll('.act').forEach(b=>b.classList.toggle('want',!!k&&b.textContent.toLowerCase().includes(k)))}
-function objective(){if(!G.pl)return '';const st=stats();if(S.stage==='cell'){const left=CELL_MAX-S.lvl;return `🎯 Grow ${left} more time${left>1?'s':''} to leave the ocean`+(st.carn?' · hunt red':' · eat green')}
- if(S.stage==='tribe'){if(S.chief)return '🗿 Tribal Chief · Civilization coming soon';const left=G.nests.filter(n=>n.state!=='ally'&&n.state!=='extinct').length;return `🎯 Win over or conquer ${left} rival tribe${left>1?'s':''} · 🎁 gift = 6 food`}
+function objective(){if(!G.pl)return '';if(S.stage==='space'){const sp=S.space;if(sp.won)return '🌌 Galactic core reached · keep exploring';const c=colonies(),e=empDone();return c>=SPACE_COLS&&e>=SPACE_EMP?'🎯 Fly to the galactic core (centre) · tap it for autopilot':`🎯 Colonies ${c}/${SPACE_COLS} · Empires allied/defeated ${e}/${SPACE_EMP} · ⛽ ${Math.round(sp.fuel)}`}const st=stats();if(S.stage==='cell'){const left=CELL_MAX-S.lvl;return `🎯 Grow ${left} more time${left>1?'s':''} to leave the ocean`+(st.carn?' · hunt red':' · eat green')}
+ if(S.stage==='tribe'){if(S.chief)return '🗿 Tribal Chief · open ☰ menu to build a spaceship 🚀';const left=G.nests.filter(n=>n.state!=='ally'&&n.state!=='extinct').length;return `🎯 Win over or conquer ${left} rival tribe${left>1?'s':''} · 🎁 gift = 6 food`}
  const wild=(G.nests||[]).filter(n=>n.state!=='ally'&&n.state!=='extinct'&&!(S.alphaDn||{})[n.nm]).length;if(S.apex)return '👑 Apex of the island · Tribe stage coming soon';
  return wild?`🎯 ${wild} species left to befriend or beat their Alpha`+(S.lvl<6?` · reach Lv 7 (now ${S.lvl+1})`:''):`🎯 Reach Lv 7 to become Apex (now ${S.lvl+1})`}
 function puff(x,y,c){for(let i=0;i<6;i++)G.fx.push({x,y,vx:R(-60,60),vy:R(-60,60),c,t:.5})}
 function gain(gr,dna){S.dna+=dna;if(S.stage!=='cell'&&S.lvl>=9){S.grow=0;hud();save();return}S.grow+=gr+dna*1.5;const need=needGrow();if(S.grow>=need){S.grow-=need;levelUp()}hud();save()}
 function needGrow(){return S.stage==='cell'?50+S.lvl*18:90+S.lvl*40}
+/* ================= SPACE STAGE (v1.6) ================= */
+const EMPIRES=[{n:'Vorrl Hegemony',c:'#ff5d5d',e:'👾'},{n:'Glimmer Choir',c:'#c58bff',e:'🎶'},{n:'Shellback Union',c:'#ffb347',e:'🐚'},{n:'Mycel Collective',c:'#9be15d',e:'🍄'},{n:'Azure Drift',c:'#6fb6ff',e:'🌀'}];
+const UPG={eng:{n:'Engine',e:'🚀',d:'Faster, uses less fuel'},hull:{n:'Hull',e:'🛡️',d:'More hull points'},las:{n:'Laser',e:'🔫',d:'More damage, faster fire'},fuel:{n:'Fuel tank',e:'⛽',d:'Bigger tank'},scan:{n:'Scanner',e:'📡',d:'More spice from scans'},terra:{n:'Terraformer',e:'🌱',d:'Terraform harsher planets'}};
+const PTYPES=[{n:'Lush',c:'#4fbf6a',t:0},{n:'Ocean',c:'#3d8fe0',t:1},{n:'Desert',c:'#d9a85b',t:2},{n:'Ice',c:'#bfe6ff',t:3},{n:'Volcanic',c:'#e0553d',t:4},{n:'Gas giant',c:'#b58be0',t:5}];
+const SPACE_COLS=5,SPACE_EMP=3,CORE_R=160;
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function upCost(k){const l=S.space.up[k];return Math.round(40*Math.pow(l+1,1.5))}
+function shipStats(){const u=S.space.up;return{spd:220+u.eng*45,burn:1.6-u.eng*.2,hull:100+u.hull*45,dmg:8+u.las*5,rof:.45-u.las*.05,tank:100+u.fuel*50,scan:1+u.scan*.5,terra:u.terra}}
+function initSpace(){if(S.space)return;S.space={seed:Math.floor(Math.random()*1e9),spice:60,up:{eng:0,hull:0,las:0,fuel:0,scan:0,terra:0},emp:EMPIRES.map(()=>({rel:0,st:'neutral',kills:0})),pl:{},fuel:100,hull:100,x:0,y:0,won:0,fresh:1}}
+function toSpace(){S.stage='space';initSpace();save();closeM();startStage();recheck();if(S.space.fresh){S.space.fresh=0;save();modal(`<h1>🚀 To the stars</h1><p>Your tribe has built a spaceship. Its hull carries your people's emblem.</p><h3>Goal</h3><p>Colonize <b>${SPACE_COLS} planets</b> and ally with or defeat <b>${SPACE_EMP} alien empires</b>, then fly to the <b>galactic core</b> at the centre.</p><p class="dim">Fly with the pad or WASD. Tap a star to set autopilot. 🪐 opens a nearby system.</p>${CLOSE}`)}}
+function genGalaxy(){const r=rng(S.space.seed),sys=[];const syl=['ka','zor','ul','mi','tha','rex','an','vo','qi','lun','sy','dra','pe','om','ix','bel'];
+ const nm=()=>{let s='';const k=2+Math.floor(r()*2);for(let i=0;i<k;i++)s+=syl[Math.floor(r()*syl.length)];return s[0].toUpperCase()+s.slice(1)};
+ const homeA=r()*6.28;sys.push({x:Math.cos(homeA)*2800,y:Math.sin(homeA)*2800,n:'Homeworld',home:1,c:'#fff3a8',own:-1,pl:[{ty:0}]});
+ const empA=EMPIRES.map((e,i)=>homeA+1.26*(i+.5));
+ let guard=0;while(sys.length<40&&guard++<8000){const a=r()*6.28,d=500+r()*2700,x=Math.cos(a)*d,y=Math.sin(a)*d;if(sys.some(s=>Math.hypot(s.x-x,s.y-y)<300))continue;
+  let own=-1;empA.forEach((ea,i)=>{if(Math.hypot(Math.cos(ea)*2000-x,Math.sin(ea)*2000-y)<800)own=i});
+  const np=1+Math.floor(r()*4),pl=[];for(let j=0;j<np;j++)pl.push({ty:Math.floor(r()*PTYPES.length)});sys.push({x,y,n:nm(),c:['#fff3a8','#ffd1a0','#a8d8ff','#ffb0b0'][Math.floor(r()*4)],own,pl})}
+ return sys}
+const pk=(i,j)=>i+'-'+j;
+function pstate(i,j){return S.space.pl[pk(i,j)]||(S.space.pl[pk(i,j)]={})}
+function colonies(){return Object.values(S.space.pl).filter(p=>p.c).length}
+function empDone(){return S.space.emp.filter(e=>e.st==='ally'||e.st==='defeated').length}
+function spawnSpace(){const sp=S.space,ss=shipStats();G.world=6400;G.ents=[];G.food=[];G.fx=[];G.shots=[];G.sys=genGalaxy();G.tgt=null;G.pirT=80;G.empT=4;
+ const home=G.sys[0];if(!sp.x&&!sp.y){sp.x=home.x+70;sp.y=home.y}sp.hull=clamp(sp.hull||ss.hull,1,ss.hull);sp.fuel=clamp(sp.fuel,0,ss.tank);
+ G.pl={x:sp.x,y:sp.y,vx:0,vy:0,ang:0,hp:sp.hull,maxhp:ss.hull,cd:{},inv:0,size:1};G.cam={x:sp.x,y:sp.y};
+ G.stars=[];const r=rng(7);for(let i=0;i<160;i++)G.stars.push({x:r(),y:r(),z:.1+r()*.5,b:.3+r()*.7})}
+function spaceActs(){setActs([{k:'f',e:'🔫',n:'Fire',f:b=>fireLaser()},{k:'e',e:'🪐',n:'System',f:()=>openSystem()},{k:'h',e:'👽',n:'Hail',f:()=>hail()},{k:'u',e:'🛠️',n:'Shop',f:()=>shop()}])}
+function nearSys(rad=220){let b=null,bd=rad;G.sys.forEach((s,i)=>{const d=Math.hypot(s.x-G.pl.x,s.y-G.pl.y);if(d<bd){bd=d;b=i}});return b}
+function fireLaser(){const p=G.pl,ss=shipStats();if((p.cd.las||0)>0)return;p.cd.las=ss.rof;
+ let tg=null,bd=520;for(const e of G.ents){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd&&(e.pir||S.space.emp[e.emp].st==='war')){bd=d;tg=e}}
+ const a=tg?Math.atan2(tg.y-p.y,tg.x-p.x):p.ang;G.shots.push({x:p.x,y:p.y,vx:Math.cos(a)*700+p.vx,vy:Math.sin(a)*700+p.vy,t:.9,me:1,dmg:ss.dmg});SFX.zap()}
+function sysOwnerOk(s){return s.own<0||['ally','defeated'].includes(S.space.emp[s.own].st)}
+function openSystem(i){if(i===undefined)i=nearSys();if(i===null||i===undefined){toast('Fly close to a star to visit its system');return}const s=G.sys[i],ss=shipStats();
+ let h=`<h2>${s.home?'🏠':'⭐'} ${s.n}</h2><p class="dim">${s.own>=0?EMPIRES[s.own].e+' '+EMPIRES[s.own].n+' space ('+S.space.emp[s.own].st+')':'Unclaimed space'} · 🌶️ ${S.space.spice} spice</p>`;
+ if(s.home||s.pl.some((q,j)=>pstate(i,j).c)){const need=ss.tank-S.space.fuel;h+=`<p>⛽ Refuel and repair at your port.</p><button class="btn alt" onclick="spRefuel(${i})">Refuel + repair (free)</button>`;}
+ s.pl.forEach((q,j)=>{const T=PTYPES[q.ty],st=pstate(i,j);h+=`<h3>🪐 ${s.n} ${'IVX'[j]||j+1} · ${T.n}</h3>`;
+  if(s.home){h+='<p class="dim">Your species\' homeworld.</p>';return}
+  if(st.c){h+=`<p>🏳️ Your colony · makes spice over time</p>`;return}
+  if(!st.s)h+=`<button class="btn alt" onclick="spScan(${i},${j})">📡 Scan (+spice)</button>`;else{h+=`<p class="dim">Terraform level needed: ${T.t} · yours: ${ss.terra}</p>`;
+   if(!sysOwnerOk(s))h+=`<p class="dim">Claimed by the ${EMPIRES[s.own].n}. Ally or defeat them to settle here.</p>`;else h+=`<button class="btn" onclick="spTerra(${i},${j})">🌱 Terraform + colonize (40 🌶️)</button>`}});
+ modal(h+CLOSE)}
+function spRefuel(i){const ss=shipStats();S.space.fuel=ss.tank;G.pl.hp=G.pl.maxhp;S.space.hull=G.pl.hp;save();SFX.good();openSystem(i)}
+function spScan(i,j){const st=pstate(i,j);if(st.s)return;st.s=1;const g=Math.round((8+Math.random()*14)*shipStats().scan);S.space.spice+=g;SFX.eat();save();toast(`📡 Scan complete · +${g} 🌶️ spice`);openSystem(i)}
+function spTerra(i,j){const s=G.sys[i],T=PTYPES[s.pl[j].ty],st=pstate(i,j);if(st.c)return;if(!sysOwnerOk(s))return toast('This system is claimed');
+ if(shipStats().terra<T.t){SFX.bad();return toast(`Needs Terraformer level ${T.t}. Upgrade it in 🛠️ Shop.`)}if(S.space.spice<40){SFX.bad();return toast('Terraforming costs 40 🌶️')}
+ S.space.spice-=40;st.c=1;st.store=0;SFX.lvl();save();recheck();toast(`🏳️ New colony on ${s.n}! (${colonies()}/${SPACE_COLS})`,3000);openSystem(i)}
+function shop(){const ss=shipStats();let h=`<h2>🛠️ Shipyard</h2><p class="dim">🌶️ ${S.space.spice} spice · upgrades max level 5</p>`;
+ for(const k in UPG){const l=S.space.up[k];h+=`<h3>${UPG[k].e} ${UPG[k].n} · Lv ${l}</h3><p class="dim">${UPG[k].d}</p>`+(l>=5?'<p>Maxed</p>':`<button class="btn alt" onclick="buyUp('${k}')">Upgrade (${upCost(k)} 🌶️)</button>`)}
+ modal(h+CLOSE)}
+function buyUp(k){const c=upCost(k);if(S.space.up[k]>=5)return;if(S.space.spice<c){SFX.bad();return toast('Not enough spice')}S.space.spice-=c;S.space.up[k]++;const ss=shipStats();
+ if(k==='hull'){G.pl.maxhp=ss.hull;G.pl.hp+=45}if(k==='fuel')S.space.fuel+=50;SFX.lvl();save();shop()}
+function nearEmp(){const i=nearSys(400);if(i!==null&&G.sys[i].own>=0)return G.sys[i].own;let b=null,bd=400;for(const e of G.ents){if(e.pir)continue;const d=Math.hypot(e.x-G.pl.x,e.y-G.pl.y);if(d<bd){bd=d;b=e.emp}}return b}
+function hail(){const k=nearEmp();if(k===null){toast('No alien empire in range. Fly into coloured space.');return}const E=EMPIRES[k],m=S.space.emp[k];
+ let h=`<h2>${E.e} ${E.n}</h2><p>Status: <b>${m.st}</b> · Relationship ${m.rel}/100</p><div style="height:10px;border:2px solid #2a1f14;background:#fffaf0"><div style="height:100%;width:${(m.rel+100)/2}%;background:${E.c}"></div></div>`;
+ if(m.st==='defeated')h+='<p class="dim">Their fleets are broken. Their space is open to you.</p>';else if(m.st==='ally')h+='<p class="dim">Allies. Their space is open to you, and their ships help you against pirates.</p>';
+ else{h+=`<button class="btn alt" onclick="spTrade(${k})">🤝 Trade: 20 🌶️ for a full tank (+5)</button><button class="btn alt" onclick="spGift(${k})">🎁 Gift 30 🌶️ (+15)</button>`;
+  h+=m.st==='war'?`<button class="btn alt" onclick="spPeace(${k})">🕊️ Offer peace (60 🌶️)</button><p class="dim">Destroy ${Math.max(0,6-m.kills)} more of their ships to defeat them.</p>`:`<button class="btn" onclick="spWar(${k})">⚔️ Declare war</button><p class="dim">Reach 60 to ally. Win a war (6 ships) to defeat them.</p>`}
+ modal(h+CLOSE)}
+function relCheck(k){const m=S.space.emp[k];m.rel=clamp(m.rel,-100,100);if(m.st==='neutral'&&m.rel>=60){m.st='ally';SFX.lvl();toast(`🤝 The ${EMPIRES[k].n} are now your allies! (${empDone()}/${SPACE_EMP})`,3000)}if(m.st==='neutral'&&m.rel<=-50)spWar(k,1);save()}
+function spTrade(k){if(S.space.spice<20)return toast('Not enough spice');S.space.spice-=20;S.space.fuel=shipStats().tank;S.space.emp[k].rel+=5;SFX.good();relCheck(k);hail()}
+function spGift(k){if(S.space.spice<30)return toast('Not enough spice');S.space.spice-=30;S.space.emp[k].rel+=15;SFX.good();relCheck(k);hail()}
+function spPeace(k){const m=S.space.emp[k];if(S.space.spice<60)return toast('Peace costs 60 spice');S.space.spice-=60;m.st='neutral';m.rel=0;G.ents=G.ents.filter(e=>e.pir||e.emp!==k||!e.hostile);SFX.good();save();hail()}
+function spWar(k,auto){const m=S.space.emp[k];m.st='war';m.rel=-100;save();SFX.hurt();toast(`⚔️ ${auto?'The '+EMPIRES[k].n+' declare war on you!':'War with the '+EMPIRES[k].n+'!'}`,3000);if(!auto)closeM()}
+function mkShip(x,y,o){const lv=1+colonies()*.3+empDone()*.3;const hp=Math.round((o.pir?30:45)*lv);return Object.assign({x,y,vx:0,vy:0,ang:R(0,6),hp,maxhp:hp,cd:R(.5,2),lv},o)}
+function spaceUpdate(dt){const p=G.pl,sp=S.space,ss=shipStats();let v={x:IN.x,y:IN.y};if(IN.k.a||IN.k.arrowleft)v.x=-1;if(IN.k.d||IN.k.arrowright)v.x=1;if(IN.k.w||IN.k.arrowup)v.y=-1;if(IN.k.s||IN.k.arrowdown)v.y=1;
+ if(v.x||v.y)G.tgt=null;else if(G.tgt!==null&&G.tgt!==undefined){const t=G.tgt<0?{x:0,y:0}:G.sys[G.tgt],d=Math.hypot(t.x-p.x,t.y-p.y);if(d<(G.tgt<0?60:120))G.tgt=null;else v={x:(t.x-p.x)/d,y:(t.y-p.y)/d}}
+ const m=Math.hypot(v.x,v.y);if(m>1){v.x/=m;v.y/=m}const thr=Math.min(1,m),spd=ss.spd*(sp.fuel>0?1:.3);
+ p.vx+=(v.x*spd-p.vx)*dt*2.2;p.vy+=(v.y*spd-p.vy)*dt*2.2;if(Math.hypot(p.vx,p.vy)>8)p.ang=Math.atan2(p.vy,p.vx);
+ if(thr>0&&sp.fuel>0){sp.fuel=Math.max(0,sp.fuel-thr*ss.burn*dt*(Math.hypot(p.vx,p.vy)/ss.spd));if(sp.fuel<=0)toast('⛽ Out of fuel! Low-power drift. Refuel at a colony or trade with an empire.',3500)}
+ const w=G.world/2;p.x=clamp(p.x+p.vx*dt,-w,w);p.y=clamp(p.y+p.vy*dt,-w,w);for(const k in p.cd)p.cd[k]-=dt;p.inv-=dt;
+ if(thr>0&&Math.random()<dt*20)G.fx.push({x:p.x-Math.cos(p.ang)*16,y:p.y-Math.sin(p.ang)*16,vx:-p.vx*.3+R(-20,20),vy:-p.vy*.3+R(-20,20),c:'#ffb347',t:.4});
+ G.cam.x+=(p.x-G.cam.x)*Math.min(1,dt*5);G.cam.y+=(p.y-G.cam.y)*Math.min(1,dt*5);sp.x=p.x;sp.y=p.y;sp.hull=p.hp;
+ G.colT=(G.colT||0)+dt;if(G.colT>=4){G.colT=0;const n=colonies();if(n){sp.spice+=n;save()}}
+ G.empT-=dt;if(G.empT<=0){G.empT=5;sp.emp.forEach((mm,k)=>{if(mm.st==='defeated')return;const own=G.sys.filter(s=>s.own===k);if(!own.length)return;const near=own.some(s=>Math.hypot(s.x-p.x,s.y-p.y)<1300);const cnt=G.ents.filter(e=>!e.pir&&e.emp===k).length;
+  if(near&&cnt<(mm.st==='war'?4:2)){const s=own[Math.floor(Math.random()*own.length)];G.ents.push(mkShip(s.x+R(-80,80),s.y+R(-80,80),{emp:k}))}});
+  G.ents=G.ents.filter(e=>e.pir||Math.hypot(e.x-p.x,e.y-p.y)<2600)}
+ G.pirT-=dt;if(G.pirT<=0){G.pirT=R(70,110);const cols=Object.keys(sp.pl).filter(k=>sp.pl[k].c);if(cols.length){const si=+cols[Math.floor(Math.random()*cols.length)].split('-')[0],s=G.sys[si];
+  for(let k=0;k<2+Math.floor(colonies()/2);k++)G.ents.push(mkShip(s.x+R(-200,200),s.y+R(-200,200),{pir:1,raid:si,rt:40}));toast(`🏴‍☠️ Pirates are raiding your colony at ${s.n}! Tap it to fly there.`,3500);SFX.hurt()}}
+ spaceAI(dt);spaceShots(dt);
+ const dc=Math.hypot(p.x,p.y);if(dc<CORE_R&&!G.coreMsg){G.coreMsg=1;if(colonies()>=SPACE_COLS&&empDone()>=SPACE_EMP)spaceWin();else toast(`🌀 The core is sealed. Need ${SPACE_COLS} colonies (${colonies()}) and ${SPACE_EMP} empires allied/defeated (${empDone()}).`,4000)}if(dc>CORE_R*2)G.coreMsg=0}
+function spaceAI(dt){const p=G.pl,sp=S.space;for(let i=G.ents.length-1;i>=0;i--){const e=G.ents[i];const hostile=e.pir||sp.emp[e.emp].st==='war';const d=Math.hypot(p.x-e.x,p.y-e.y);let tx,ty,s=150+e.lv*15;
+  if(e.pir){e.rt-=dt;const rs=G.sys[e.raid];if(d<500){tx=p.x;ty=p.y}else{tx=rs.x+Math.cos(G.t+i)*90;ty=rs.y+Math.sin(G.t+i)*90}
+   if(e.rt<=0){const loss=Math.floor(sp.spice*.15);sp.spice-=loss;G.ents.splice(i,1);toast(`🏴‍☠️ Pirates looted ${loss} 🌶️ near ${rs.n}`,3000);save();continue}}
+  else if(hostile&&d<900){tx=p.x;ty=p.y}else{if(!e.wp||Math.hypot(e.wp.x-e.x,e.wp.y-e.y)<40)e.wp={x:e.x+R(-400,400),y:e.y+R(-400,400)};tx=e.wp.x;ty=e.wp.y;s=90}
+  if(!e.pir&&sp.emp[e.emp].st==='ally'){const pi=G.ents.find(o=>o.pir&&Math.hypot(o.x-e.x,o.y-e.y)<450);if(pi){tx=pi.x;ty=pi.y;e.cd-=dt;if(e.cd<=0){e.cd=1.2;const a=Math.atan2(pi.y-e.y,pi.x-e.x);G.shots.push({x:e.x,y:e.y,vx:Math.cos(a)*600,vy:Math.sin(a)*600,t:.8,me:1,dmg:6,ally:1})}}}
+  if(hostile&&d<200){const a=Math.atan2(e.y-p.y,e.x-p.x);tx=p.x+Math.cos(a+1)*200;ty=p.y+Math.sin(a+1)*200}
+  moveEnt(e,tx,ty,s,dt);
+  if(hostile&&d<520){e.cd-=dt;if(e.cd<=0){e.cd=R(1.1,1.8);const a=Math.atan2(p.y-e.y,p.x-e.x)+R(-.12,.12);G.shots.push({x:e.x,y:e.y,vx:Math.cos(a)*480,vy:Math.sin(a)*480,t:1.2,me:0,dmg:Math.round(4+e.lv*2)})}}}}
+function shipDown(j){const sp=S.space,e=G.ents[j];G.ents.splice(j,1);puff(e.x,e.y,'#ffb347');puff(e.x,e.y,'#ff5d5d');const loot=e.pir?14:10;sp.spice+=loot;floatTxt(e.x,e.y,'+'+loot+' 🌶️','#9be15d');
+ if(!e.pir){const m=sp.emp[e.emp];m.kills++;if(m.kills>=6&&m.st==='war'){m.st='defeated';SFX.lvl();toast(`🏴 The ${EMPIRES[e.emp].n} surrender! (${empDone()}/${SPACE_EMP})`,3500);G.ents=G.ents.filter(o=>o.pir||o.emp!==e.emp)}}save()}
+function spaceShots(dt){const p=G.pl,sp=S.space;for(let i=G.shots.length-1;i>=0;i--){const b=G.shots[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;let gone=b.t<=0;
+  if(b.me){for(let j=G.ents.length-1;j>=0&&!gone;j--){const e=G.ents[j];if(Math.hypot(e.x-b.x,e.y-b.y)>=20)continue;gone=true;
+    if(!e.pir&&sp.emp[e.emp].st!=='war'){if(b.ally)continue;sp.emp[e.emp].rel-=25;toast(`The ${EMPIRES[e.emp].n} are angry you fired on them!`);relCheck(e.emp);continue}
+    e.hp-=b.dmg;floatTxt(e.x,e.y-16,'-'+b.dmg,'#ffd25e');SFX.hit();if(e.hp<=0)shipDown(j)}}
+  else if(G.pl&&Math.hypot(p.x-b.x,p.y-b.y)<18&&p.inv<=0){gone=true;spHurt(b.dmg)}
+  if(gone)G.shots.splice(i,1);if(!G.pl)return}}
+function spHurt(n){const p=G.pl;p.hp-=n;p.inv=.15;G.shake=5;SFX.hurt();floatTxt(p.x,p.y-24,'-'+Math.round(n),'#ff5d73');if(p.hp<=0)spaceDie()}
+function spaceDie(){SFX.die();const sp=S.space,ss=shipStats();sp.spice=Math.floor(sp.spice*.75);sp.x=G.sys[0].x+70;sp.y=G.sys[0].y;sp.hull=ss.hull;sp.fuel=Math.max(sp.fuel,ss.tank*.5);save();G.pl=null;G.shots=[];
+ modal(`<h2>💥 Ship destroyed</h2><p>A new ship launches from your homeworld. You lost 25% of your spice.</p><button class="btn" onclick="closeM();startStage()">Launch ▶</button>`)}
+function spaceWin(){S.space.won=1;save();recheck();SFX.lvl();modal(`<h1>🌌 Galactic Core</h1><p>Your species has reached the heart of the galaxy with ${colonies()} colonies and ${empDone()} empires at its side or at its feet.</p><p>From a speck in the primordial sea to the centre of the stars. You win!</p><p class="dim">Keep flying to colonize more worlds. Civilization stage is next on the roadmap.</p>${CLOSE}`)}
+function drawShip(c,x,y,a,col,sc,emb,t){c.save();c.translate(x,y);c.rotate(a);c.scale(sc,sc);c.fillStyle=col;c.strokeStyle='#2a1f14';c.lineWidth=2.5;c.beginPath();c.moveTo(22,0);c.lineTo(-12,-14);c.lineTo(-6,0);c.lineTo(-12,14);c.closePath();c.fill();c.stroke();
+ c.fillStyle='rgba(255,250,240,.85)';c.beginPath();c.ellipse(4,0,7,5,0,0,7);c.fill();c.stroke();if(emb)drawBeing(c,emb,4,0,0,.16,t,{});c.restore()}
+function spaceRender(){const c=ctx,p=G.pl;let sx=0,sy=0;if(G.shake>0){sx=R(-G.shake,G.shake);sy=R(-G.shake,G.shake);G.shake*=.85;if(G.shake<.3)G.shake=0}
+ const gr=c.createRadialGradient(W/2-G.cam.x*.03,H/2-G.cam.y*.03,40,W/2,H/2,Math.max(W,H));gr.addColorStop(0,'#1b1838');gr.addColorStop(1,'#05060f');c.fillStyle=gr;c.fillRect(0,0,W,H);
+ for(const s of G.stars){const x=((s.x*W*2-G.cam.x*s.z)%W+W)%W,y=((s.y*H*2-G.cam.y*s.z)%H+H)%H;c.fillStyle=`rgba(255,248,230,${s.b*(.6+.4*Math.sin(G.t*2+s.x*50))})`;c.fillRect(x,y,s.z*4,s.z*4)}
+ const zoom=clamp(Math.min(W,H)/700,.6,1.1);c.save();c.translate(W/2+sx,H/2+sy);c.scale(zoom,zoom);c.translate(-G.cam.x,-G.cam.y);const vw=W/zoom/2+300,vh=H/zoom/2+300,vis=o=>Math.abs(o.x-G.cam.x)<vw&&Math.abs(o.y-G.cam.y)<vh;
+ G.sys.forEach(s=>{if(s.own>=0&&vis(s)){c.fillStyle=EMPIRES[s.own].c+'18';c.beginPath();c.arc(s.x,s.y,260,0,7);c.fill()}});
+ if(vis({x:0,y:0})){c.save();c.translate(0,0);for(let k=0;k<4;k++){c.rotate(G.t*.2+k*1.57);c.strokeStyle=`rgba(197,139,255,${.5-k*.1})`;c.lineWidth=14-k*3;c.beginPath();c.arc(0,0,60+k*35,0,4);c.stroke()}c.restore();
+  const cg=c.createRadialGradient(0,0,5,0,0,CORE_R);cg.addColorStop(0,'#fffbe8');cg.addColorStop(.3,'rgba(255,200,120,.7)');cg.addColorStop(1,'rgba(197,139,255,0)');c.fillStyle=cg;c.beginPath();c.arc(0,0,CORE_R,0,7);c.fill()}
+ G.sys.forEach((s,i)=>{if(!vis(s))return;const col=s.pl.some((q,j)=>pstate(i,j).c);const g2=c.createRadialGradient(s.x,s.y,4,s.x,s.y,46);g2.addColorStop(0,s.c);g2.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g2;c.beginPath();c.arc(s.x,s.y,46,0,7);c.fill();
+  c.fillStyle=s.c;c.strokeStyle='#2a1f14';c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,12,0,7);c.fill();c.stroke();
+  s.pl.forEach((q,j)=>{const a=G.t*(.3+j*.12)+j*2,r=36+j*20;const st=pstate(i,j);c.strokeStyle='rgba(255,255,255,.08)';c.lineWidth=1;c.beginPath();c.arc(s.x,s.y,r,0,7);c.stroke();c.fillStyle=PTYPES[q.ty].c;c.beginPath();c.arc(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r,6,0,7);c.fill();if(st.c){c.strokeStyle=S.color;c.lineWidth=2.5;c.stroke()}});
+  if(col||s.home){c.strokeStyle=S.color;c.setLineDash([6,6]);c.lineWidth=2;c.beginPath();c.arc(s.x,s.y,24,0,7);c.stroke();c.setLineDash([])}
+  if(G.tgt===i){c.strokeStyle='#ffd25e';c.lineWidth=3;c.beginPath();c.arc(s.x,s.y,30+Math.sin(G.t*5)*4,0,7);c.stroke()}
+  c.fillStyle='#efe4c8';c.font='bold 13px Courier New,monospace';c.textAlign='center';c.fillText(s.n,s.x,s.y+(s.pl.length*20+46))});
+ for(const e of G.ents){if(!vis(e))continue;const col=e.pir?'#3a3a3a':EMPIRES[e.emp].c;drawShip(c,e.x,e.y,e.ang,col,e.pir?.8:.9,null,G.t);if(e.pir||S.space.emp[e.emp].st==='war'){c.fillStyle='#c8441b';c.fillRect(e.x-14,e.y-24,28*e.hp/e.maxhp,3)}}
+ for(const b of G.shots){c.strokeStyle=b.me?'#9be15d':'#ff5d5d';c.lineWidth=3;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.vx*.03,b.y-b.vy*.03);c.stroke()}
+ if(p)drawShip(c,p.x,p.y,p.ang,S.color,1.1,{spine:S.spine,parts:S.parts,color:S.color},G.t);
+ for(const f of G.fx){c.globalAlpha=Math.max(0,Math.min(1,f.t*2));if(f.txt){c.fillStyle=f.c;c.font='bold 15px system-ui';c.textAlign='center';c.fillText(f.txt,f.x,f.y)}else{c.fillStyle=f.c;c.beginPath();c.arc(f.x,f.y,3,0,7);c.fill()}}c.globalAlpha=1;c.restore();
+ // minimap
+ const mm=110,mx=W-mm-12,my=96,k=mm/G.world;c.fillStyle='rgba(239,228,200,.92)';c.strokeStyle='#2a1f14';c.lineWidth=2;c.fillRect(mx,my,mm,mm);c.strokeRect(mx,my,mm,mm);
+ G.sys.forEach((s,i)=>{c.fillStyle=s.home||s.pl.some((q,j)=>pstate(i,j).c)?'#2f5d3a':s.own>=0?EMPIRES[s.own].c:'#6b5a42';c.fillRect(mx+mm/2+s.x*k-1.5,my+mm/2+s.y*k-1.5,3,3)});
+ c.fillStyle='#c58bff';c.beginPath();c.arc(mx+mm/2,my+mm/2,3,0,7);c.fill();if(p){c.fillStyle='#c8441b';c.beginPath();c.arc(mx+mm/2+p.x*k,my+mm/2+p.y*k,3,0,7);c.fill()}}
+function spaceTap(cx,cy){if(S.stage!=='space'||!G.sys||paused)return;const zoom=clamp(Math.min(W,H)/700,.6,1.1);const wx=(cx-W/2)/zoom+G.cam.x,wy=(cy-H/2)/zoom+G.cam.y;
+ if(Math.hypot(wx,wy)<CORE_R){G.tgt=-1;toast('🎯 Autopilot: galactic core');return}let b=null,bd=110;G.sys.forEach((s,i)=>{const d=Math.hypot(s.x-wx,s.y-wy);if(d<bd){bd=d;b=i}});if(b!==null){G.tgt=b;toast('🎯 Autopilot: '+G.sys[b].n)}}
+cv.addEventListener('pointerdown',e=>spaceTap(e.clientX,e.clientY));
+
 /* ================= CREATURE STAGE ================= */
 const TRIBE_NAMES=['Ash Clan','Reedfolk','Bone Drummers','Sky Watchers'];
 const SPECIES_NAMES=['Glumpers','Stilt-Hoppers','Razorbacks','Moss Grazers','Shriekbeaks','Bloat Toads','Thornwalkers','Night Prowlers'];
@@ -295,7 +422,7 @@ function gift(){const n=nearRival();if(!n){toast('Walk to a rival village to off
  if(n.rel>=3){n.state='ally';S.rivals[n.i]='ally';SFX.lvl();gain(10,30);toast(`\ud83e\udd1d The ${n.nm} join your tribe's alliance!`,3000);checkChief()}save()}
 function feast(){if(S.tribe.food<10){SFX.bad();return toast('A feast costs 10 \ud83c\udf56 food')}if(S.tribe.pop>=8)return toast('Your village is full (8)');S.tribe.food-=10;S.tribe.pop++;G.allies.push(mkMember(G.home,G.pl.x,G.pl.y,true));G.pl.hp=G.pl.maxhp;G.allies.forEach(a=>a.hp=a.maxhp);SFX.lvl();toast(`\ud83c\udf56 Feast! A new tribe member is born (${S.tribe.pop}/8)`);save()}
 function raid(){const n=nearRival()||G.nests.filter(o=>o.state!=='extinct'&&o.state!=='ally').sort((a,b)=>Math.hypot(a.x-G.pl.x,a.y-G.pl.y)-Math.hypot(b.x-G.pl.x,b.y-G.pl.y))[0];if(!n)return;if(n.state==='ally')return toast(`The ${n.nm} are your allies`);provoke(n);G.raidTgt=n;SFX.zap();toast(`\ud83d\udd25 Your tribe charges the ${n.nm}!`)}
-function checkChief(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct')&&!S.chief){S.chief=1;save();recheck();modal(`<h1>\ud83d\uddff Tribal Chief!</h1><p>Every rival tribe has joined you or been conquered. Your people rule the land.</p><p class="dim">Civilization stage is next on the roadmap. Your progress is saved.</p>${CLOSE}`)}}
+function checkChief(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct')&&!S.chief){S.chief=1;save();recheck();modal(`<h1>\ud83d\uddff Tribal Chief!</h1><p>Every rival tribe has joined you or been conquered. Your people rule the land.</p><p class="dim">Your people look to the sky. Pool your knowledge and build a spaceship.</p><button class="btn" onclick="toSpace()">🚀 Build a spaceship ▶</button>${CLOSE}`)}}
 function tribePow(){const t=stats();return clamp(1+(t.bite+t.hp+t.charge+t.spit+t.speed*.5)*.12,1,3.5)}
 function foundTribe(){S.stage='tribe';S.tribe=S.tribe||{food:10,pop:3};S.rivals={};save();closeM();startStage()}
 function checkApex(){if(G.nests.every(n=>n.state==='ally'||n.state==='extinct'||(S.alphaDn||{})[n.nm])&&S.lvl>=6&&!S.apex){S.apex=1;save();recheck();modal(`<h1>Apex!</h1><p>Every species on the island has joined you or bowed to you. Your kind rules the island.</p><p class="dim">Your kind is ready to gather into a tribe.</p><button class="btn" onclick="foundTribe()">\ud83d\udd25 Found a tribe \u25b6</button>${CLOSE}`)}}
@@ -377,7 +504,7 @@ function render(){const c=ctx,p=G.pl,cell=S.stage==='cell';let sx=0,sy=0;if(G.sh
 function drawVillage(c,x,y,col,fire,t){c.fillStyle='rgba(120,90,50,.45)';c.beginPath();c.ellipse(x,y,110,80,0,0,7);c.fill();
  for(let k=0;k<3;k++){const a=k/3*6.28+.5,hx=x+Math.cos(a)*62,hy=y+Math.sin(a)*42;c.fillStyle='#6b4a2a';c.beginPath();c.moveTo(hx-24,hy+14);c.lineTo(hx,hy-26);c.lineTo(hx+24,hy+14);c.closePath();c.fill();c.fillStyle=col;c.fillRect(hx-4,hy-22,8,6);c.fillStyle='#2a1a0e';c.beginPath();c.arc(hx,hy+14,7,3.14,0);c.fill()}
  if(fire){c.fillStyle='#555';c.beginPath();c.arc(x,y,14,0,7);c.fill();const f=10+Math.sin(t*12)*3;c.fillStyle=fire;c.beginPath();c.moveTo(x-8,y);c.quadraticCurveTo(x,y-f*2.2,x+8,y);c.fill();c.fillStyle='#ffe66b';c.beginPath();c.moveTo(x-4,y);c.quadraticCurveTo(x,y-f,x+4,y);c.fill()}}
-function hud(){$('stage').textContent=(S.stage==='cell'?'🦠 Cell':S.stage==='tribe'?'🔥 Tribe · 🍖'+S.tribe.food+' · 👥'+S.tribe.pop:'🦎 Creature')+(S.stage==='tribe'?'':' Lv '+(S.lvl+1));$('dna').textContent='🧬 '+S.dna;$('barf').style.width=Math.min(100,S.grow/needGrow()*100)+'%';$('obj').textContent=objective();if(G.pl)$('hpf').style.width=Math.max(0,G.pl.hp/G.pl.maxhp*100)+'%'}
+function hud(){if(S.stage==='space'){const ss=shipStats();$('stage').textContent='🚀 Space';$('dna').textContent='🌶️ '+S.space.spice;$('barf').style.width=Math.min(100,S.space.fuel/ss.tank*100)+'%';$('obj').textContent=objective();if(G.pl)$('hpf').style.width=Math.max(0,G.pl.hp/G.pl.maxhp*100)+'%';return}$('stage').textContent=(S.stage==='cell'?'🦠 Cell':S.stage==='tribe'?'🔥 Tribe · 🍖'+S.tribe.food+' · 👥'+S.tribe.pop:'🦎 Creature')+(S.stage==='tribe'?'':' Lv '+(S.lvl+1));$('dna').textContent='🧬 '+S.dna;$('barf').style.width=Math.min(100,S.grow/needGrow()*100)+'%';$('obj').textContent=objective();if(G.pl)$('hpf').style.width=Math.max(0,G.pl.hp/G.pl.maxhp*100)+'%'}
 /* ================= PROGRESSION ================= */
 const CELL_MAX=6;
 function levelUp(){S.lvl++;S.unlock=Math.max(S.unlock,S.lvl);save();recheck();
@@ -449,26 +576,26 @@ $('spAdd').onclick=()=>{if(S.spine.length>=7){toast('Max 7 spine segments');retu
 $('spDel').onclick=()=>{if(S.spine.length<=2){toast('Minimum 2 spine segments');return}edAsk({type:'spDel'},'Remove the tail spine segment?')};
 $('edDone').onclick=()=>{if(ED.pend){toast('Confirm or cancel the pending change first');return}edAsk({type:'hatch'},'Done editing? Your creature hatches with this design.')};
 /* ================= FLOW ================= */
-function startStage(){if(S.stage==='cell'){spawnCellWorld();cellActs()}else if(S.stage==='tribe'){spawnCreatureWorld();tribeActs()}else{spawnCreatureWorld();creatureActs()}hud();paused=false;
+function startStage(){if(S.stage==='space'){initSpace();spawnSpace();spaceActs();$('edB').style.display='none';hud();paused=false;toast('🪐 System · 👽 Hail · 🛠️ Shop · 🔫 Fire. Tap a star for autopilot.',3500);return}$('edB').style.display='';if(S.stage==='cell'){spawnCellWorld();cellActs()}else if(S.stage==='tribe'){spawnCreatureWorld();tribeActs()}else{spawnCreatureWorld();creatureActs()}hud();paused=false;
  toast(S.stage==='tribe'?'Gather fruit for food. 🎁 Gift rival villages to ally, or 🔥 Raid to conquer.':S.stage==='cell'?(stats().carn?'Hunt smaller cells and red meat':'Graze on green bits. Avoid red-ringed predators'):'Visit nests: befriend with 🎵💃💖✨ or fight. Eat to grow.',3500)}
-function menu(){const st=stats();modal(`<h2>☰ Primordia</h2><p>${S.stage==='cell'?'🦠 Cell':'🦎 Creature'} · Level ${S.lvl+1} · 🧬 ${S.dna} · ${st.diet}</p>${S.stage==='creature'?`<p class="dim">Allies ${S.allies} · Kills ${S.kills}</p>`:''}
- <button class="btn" onclick="closeM();openEditor()">🧬 Open editor</button>${S.apex&&S.stage==='creature'?'<button class="btn" onclick="foundTribe()">🔥 Found a tribe ▶</button>':''}<button class="btn alt" onclick="openGlow()">✨ Glow milestones</button><button class="btn alt" onclick="help()">❓ How to play</button>
+function menu(){const st=stats();modal(`<h2>☰ Primordia</h2><p>${S.stage==='space'?'🚀 Space · 🌶️ '+S.space.spice+' spice · '+colonies()+' colonies':(S.stage==='cell'?'🦠 Cell':S.stage==='tribe'?'🔥 Tribe':'🦎 Creature')+' · Level '+(S.lvl+1)+' · 🧬 '+S.dna+' · '+st.diet}</p>${S.stage==='creature'?`<p class="dim">Allies ${S.allies} · Kills ${S.kills}</p>`:''}
+ ${S.stage==='space'?'':'<button class="btn" onclick="closeM();openEditor()">🧬 Open editor</button>'}${S.chief&&S.stage!=='space'?'<button class="btn" onclick="toSpace()">🚀 Space stage ▶</button>':''}${S.apex&&S.stage==='creature'?'<button class="btn" onclick="foundTribe()">🔥 Found a tribe ▶</button>':''}<button class="btn alt" onclick="openGlow()">✨ Glow milestones</button><button class="btn alt" onclick="help()">❓ How to play</button>
  <button class="btn alt" onclick="if(confirm('Erase your species and start over?')){localStorage.removeItem(SK);location.reload()}">↺ New species</button><a class="btn alt" style="text-align:center;text-decoration:none" href="../index.html">← Leave</a>${CLOSE}`)}
 function help(){modal(`<h2>How to play</h2><h3>🦠 Cell stage</h3><p>Drag the pad (or tap where you want to swim, or WASD) to move. Filter mouths eat green plants; jaws eat red meat and smaller cells. Spikes hurt anything that bumps you. Fill the bar to grow; after ${CELL_MAX} growths you crawl onto land.</p>
  <h3>🦎 Creature stage</h3><p>Each nest is a species. <b>Befriend:</b> get close, tap a social button and they'll ask for one move (🎵 sing, 💃 dance, 💖 charm, ✨ pose). Do it right 3 times and they join you. More social parts = better odds. <b>Fight:</b> Bite, Charge, Spit. Wipe out a nest to make them extinct. Allies follow and fight for you.</p>
- <h3>👑 Alphas</h3><p>Every nest has a crowned Alpha: 3× health, hits harder, big DNA when beaten. Species behave differently: herds flee, packs flank you, ambushers hide until you're close, territorial ones attack anyone near their nest.</p><h3>🔥 Tribe stage</h3><p>Unlocked after Apex. Gather fruit and hunt for food. 🍖 Feast (10) adds a tribe member, 🎁 Gift (6) wins over a rival village in 3 gifts, 🔥 Raid sends your tribe to conquer one. Hostile tribes raid your village and steal food.</p><h3>🧬 Editor</h3><p>Pick a part, tap the body, then press Confirm. Every add, remove and spine change asks first, and ↶ Undo reverses the last change. Turn on ✋ Shape to drag spine dots (parts are locked while shaping). Limbs mirror automatically.</p><h3>✨ Glow</h3><p>Sign in from the menu to earn one-time Glow rewards for big milestones.</p>${CLOSE}`)}
+ <h3>👑 Alphas</h3><p>Every nest has a crowned Alpha: 3× health, hits harder, big DNA when beaten. Species behave differently: herds flee, packs flank you, ambushers hide until you're close, territorial ones attack anyone near their nest.</p><h3>🔥 Tribe stage</h3><p>Unlocked after Apex. Gather fruit and hunt for food. 🍖 Feast (10) adds a tribe member, 🎁 Gift (6) wins over a rival village in 3 gifts, 🔥 Raid sends your tribe to conquer one. Hostile tribes raid your village and steal food.</p><h3>🚀 Space stage</h3><p>Unlocked after becoming Tribal Chief. Fly with the pad/WASD or tap a star for autopilot. Thrust burns ⛽ fuel; refuel free at your homeworld or colonies. 🪐 System: scan planets for 🌶️ spice, then terraform (40 spice) to colonize; colonies earn spice. 👽 Hail an empire to trade, gift (ally at 60) or declare war (destroy 6 ships to defeat them). 🏴‍☠️ Pirates raid colonies. 🛠️ Shop upgrades engine, hull, laser, tank, scanner and terraformer. Win: ${SPACE_COLS} colonies + ${SPACE_EMP} empires allied/defeated, then reach the galactic core.</p><h3>🧬 Editor</h3><p>Pick a part, tap the body, then press Confirm. Every add, remove and spine change asks first, and ↶ Undo reverses the last change. Turn on ✋ Shape to drag spine dots (parts are locked while shaping). Limbs mirror automatically.</p><h3>✨ Glow</h3><p>Sign in from the menu to earn one-time Glow rewards for big milestones.</p>${CLOSE}`)}
 $('menuB').onclick=menu;$('edB').onclick=()=>{if(ED.open)return;$('modal').style.display='none';openEditor()};$('muteB').onclick=()=>setMute(!SND.on);$('muteB').textContent=SND.on?'🔊':'🔇';
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(G.pl&&!ED.open&&$('modal').style.display!=='flex')menu();if(SND.ctx)SND.ctx.suspend()}else if(SND.ctx&&SND.on)SND.ctx.resume()});
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(ED.open)edDraw();
- else if(G.pl){if(!paused){G.t+=dt;S.stage==='cell'?cellUpdate(dt):creatureUpdate(dt);fxUpdate(dt);hud()}render()}
+ else if(G.pl){if(!paused){G.t+=dt;S.stage==='space'?spaceUpdate(dt):S.stage==='cell'?cellUpdate(dt):creatureUpdate(dt);fxUpdate(dt);hud()}if(G.pl)S.stage==='space'?spaceRender():render()}
  requestAnimationFrame(loop)}
 resize();
-modal(`<h1>Primordia</h1><p>Begin as a speck in the primordial sea. Eat, grow and evolve, then crawl onto land and build a creature that rules the island.</p>
- ${S.stage==='creature'||S.lvl>0?`<p class="dim">Saved species: ${S.stage} · level ${S.lvl+1}</p>`:''}
- <button class="btn" onclick="closeM();${S.lvl===0&&S.stage==='cell'&&!S.started?"S.started=1;save();openEditor()":"startStage()"}">${S.lvl>0||S.stage==='creature'?'Continue ▶':'Design your cell ▶'}</button>
- <button class="btn alt" onclick="help()">How to play</button><button class="btn alt" onclick="openGlow()">✨ Earn Glow</button>`);
+modal(`<h1>Primordia</h1><p class="dim">v1.6 · now with the Space stage</p><p>Begin as a speck in the primordial sea. Eat, grow and evolve, then crawl onto land and build a creature that rules the island.</p>
+ ${S.stage!=='cell'||S.lvl>0?`<p class="dim">Saved species: ${S.stage}${S.stage==='space'?'':' · level '+(S.lvl+1)}</p>`:''}
+ <button class="btn" onclick="closeM();${S.lvl===0&&S.stage==='cell'&&!S.started?"S.started=1;save();openEditor()":"startStage()"}">${S.lvl>0||S.stage!=='cell'?'Continue ▶':'Design your cell ▶'}</button>
+ ${S.chief&&S.stage!=='space'?'<button class="btn" onclick="toSpace()">🚀 Space ▶</button>':''}<button class="btn alt" onclick="help()">How to play</button><button class="btn alt" onclick="openGlow()">✨ Earn Glow</button>`);
 requestAnimationFrame(loop);
 getSB().then(recheck).catch(()=>{});
 </script>
