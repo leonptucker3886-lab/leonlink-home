@@ -104,10 +104,10 @@ function save(){if(curIsBase)return;A.store(DB);lists();rebuild()}
 function setF(f,v){if(curIsBase)return;cur[f]=v;save()}
 function setPlayer(){DB.player=DB.player===cur.id?undefined:cur.id;A.store(DB);lists();editor();toast(DB.player?'You\'ll walk the park as '+cur.name:'Back to default Leon')}
 function randomize(){if(curIsBase){toast('Make a copy first');return}const P=a=>a[Math.floor(Math.random()*a.length)],C=()=>'#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
- for(const f in A.OPT)cur[f]=P(A.OPT[f]);Object.assign(cur,{skin:P(A.SKINS),hairColor:P(['#1a120c','#3a2616','#8a6a3a','#a33a1e','#d8d4cc','#e8d090']),topColor:C(),top2:C(),bottomColor:C(),hatColor:C(),height:+(0.85+Math.random()*.3).toFixed(2),build:+(0.8+Math.random()*.7).toFixed(2)});save();editor()}
+ for(const f in A.OPT)cur[f]=P(A.OPT[f].filter(o=>A.unlocked(f,o)));Object.assign(cur,{skin:P(A.SKINS),hairColor:P(['#1a120c','#3a2616','#8a6a3a','#a33a1e','#d8d4cc','#e8d090']),topColor:C(),top2:C(),bottomColor:C(),hatColor:C(),height:+(0.85+Math.random()*.3).toFixed(2),build:+(0.8+Math.random()*.7).toFixed(2)});save();editor()}
 /* ---------- editor ---------- */
-const NICE={hair:'Hair',hat:'Hat',beard:'Facial hair',top:'Top',bottom:'Bottoms',shoes:'Shoes',extra:'Extra'};
-function sel(f){return `<label>${NICE[f]}</label><select ${curIsBase?'disabled':''} onchange="setF('${f}',this.value)">${A.OPT[f].map(o=>`<option ${cur[f]===o?'selected':''}>${o}</option>`).join('')}</select>`}
+const NICE={hair:'Hair',hat:'Hat',beard:'Facial hair',top:'Top',bottom:'Bottoms',shoes:'Shoes',extra:'Accessory',face:'Face detail',neck:'Neckwear'};
+function sel(f){return `<label>${NICE[f]}</label><select ${curIsBase?'disabled':''} onchange="setF('${f}',this.value)">${A.OPT[f].map(o=>{const lk=!A.unlocked(f,o),rr=A.RARE[f]&&A.RARE[f][o];return `<option value="${o}" ${cur[f]===o?'selected':''} ${lk?'disabled':''}>${rr?(lk?'🔒 ':'★ '):''}${o}${lk?' ('+rr+')':''}</option>`}).join('')}</select>`}
 function col(f,lab){return `<label>${lab}</label><div class="cc"><input type="color" value="${cur[f]}" ${curIsBase?'disabled':''} oninput="setF('${f}',this.value)"><span class="dim">${cur[f]}</span></div>`}
 function rng(f,lab,a,b){return `<label>${lab} <span class="dim" id="v_${f}">${(+cur[f]).toFixed(2)}</span></label><input type="range" min="${a}" max="${b}" step=".01" value="${cur[f]}" ${curIsBase?'disabled':''} oninput="$('v_${f}').textContent=(+this.value).toFixed(2);setF('${f}',+this.value)">`}
 function editor(){const d=curIsBase;$('edit').innerHTML=`
@@ -116,9 +116,10 @@ function editor(){const d=curIsBase;$('edit').innerHTML=`
  <label>What they say (one line each)</label><textarea ${d?'disabled':''} oninput="setF('lines',this.value.split('\\n').filter(Boolean).slice(0,6))">${esc((cur.lines||[]).join('\n'))}</textarea>
  <h2>Body</h2><label>Skin</label><div class="skins">${A.SKINS.concat(cur.mask?['#ece8de']:[]).map(s=>`<i style="background:${s}" class="${cur.skin===s?'on':''}" onclick="setF('skin','${s}');editor()"></i>`).join('')}</div>
  ${col('skin','Custom skin')}${rng('height','Height',.8,1.2)}${rng('build','Build',.75,1.6)}${rng('headSize','Head size',.85,1.2)}
- <h2>Hair & face</h2><div class="g2"><div>${sel('hair')}</div><div>${col('hairColor','Hair color')}</div><div>${sel('beard')}</div><div>${col('eyes','Eyes')}</div><div>${sel('hat')}</div><div>${col('hatColor','Hat color')}</div></div>
+ <h2>Hair & face</h2><div class="g2"><div>${sel('hair')}</div><div>${col('hairColor','Hair color')}</div><div>${sel('beard')}</div><div>${col('eyes','Eyes')}</div><div>${sel('hat')}</div><div>${col('hatColor','Hat color')}</div><div>${sel('face')}</div><div></div></div>
  <h2>Clothes</h2><div class="g2"><div>${sel('top')}</div><div>${col('topColor','Top color')}</div><div></div><div>${col('top2','Trim / stripes')}</div><div>${sel('bottom')}</div><div>${col('bottomColor','Bottoms color')}</div><div>${sel('shoes')}</div><div>${col('shoeColor','Shoe color')}</div></div>
- ${sel('extra')}
+ <div class="g2"><div>${sel('neck')}</div><div>${col('neckColor','Neckwear color')}</div></div>${sel('extra')}
+ <div class="dim" style="margin:6px 0">★ Rare items unlock in the <a href="sun-n-fun-home.html" style="color:var(--gold,#e8c040)">🏠 Home Base</a> economy.</div>
  ${d?'':`<h2>In the park</h2>
  <div class="chk"><input type="checkbox" id="inP" ${cur.inPark?'checked':''} onchange="setF('inPark',this.checked)"><label for="inP" style="margin:0;color:var(--cream)">Lives in Sun N Fun Park</label></div>
  <button class="btn full ${DB.player===cur.id?'alt':''}" onclick="setPlayer()">${DB.player===cur.id?'★ Playing as this (tap to undo)':'Play the park as this resident'}</button>
