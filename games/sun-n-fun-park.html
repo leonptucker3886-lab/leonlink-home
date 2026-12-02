@@ -66,7 +66,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);ba
 </div>
 <div id="hud">
   <div class="chip"><span>🪙 <b id="chips">0</b> chips</span><div id="clock"></div></div>
-  <div class="chip" id="menuBtn">☰ My Lot</div>
+  <div style="display:flex;gap:8px"><div class="chip" id="muteBtn" onclick="toggleMute()" style="cursor:pointer">🔊</div><div class="chip" id="menuBtn">☰ My Lot</div></div>
 </div>
 <canvas id="mini" width="220" height="220"></canvas>
 <div id="prompt"></div>
@@ -93,17 +93,27 @@ function bal(){return S.guest?S.practice:S.chips}
 function addChips(n){if(S.guest)S.practice=Math.max(0,S.practice+n);else S.chips=Math.max(0,S.chips+n);save();hud()}
 function hud(){$('chips').textContent=bal().toLocaleString()+(S.guest?' practice':'');$('clock').textContent='Day '+S.day+' · '+(S.guest?'practice mode':'Glow chips')}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2400)}
+/* ---------- sound (Web Audio, no files) ---------- */
+let AC=null,muted=localStorage.getItem('snf_park_mute')==='1',amb=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,type,vol,slide,delay){if(muted)return;const a=ac();if(!a)return;const t0=a.currentTime+(delay||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);g.gain.setValueAtTime(vol||.08,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.02)}
+function noise(d,vol,hp){if(muted)return;const a=ac();if(!a)return;const b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const n=a.createBufferSource();n.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;const g=a.createGain();g.gain.value=vol||.1;n.connect(f).connect(g).connect(a.destination);n.start()}
+const sfx={chip:()=>{tone(1800,.05,'triangle',.06);tone(2400,.05,'triangle',.05,0,.04)},tick:()=>tone(900,.03,'square',.03),
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',.06,0,i*.09)),big:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.22,'square',.07,0,i*.08)),
+ lose:()=>tone(300,.35,'sawtooth',.05,110),pop:()=>{noise(.08,.15,1500);tone(700,.06,'square',.04,300)},splash:()=>noise(.4,.12,400),card:()=>noise(.05,.08,3000),click:()=>tone(600,.04,'triangle',.04)};
+function startAmb(){if(muted||amb)return;if(!ac())return;amb=setInterval(()=>{if(muted)return;if(Math.random()<.6){for(let k=0;k<3;k++)tone(4200+Math.random()*300,.04,'sine',.012,0,k*.07)}if(Math.random()<.35)noise(.03,.05,2000)},900)}
+function toggleMute(){muted=!muted;localStorage.setItem('snf_park_mute',muted?'1':'0');$('muteBtn').textContent=muted?'\ud83d\udd07':'\ud83d\udd0a';if(!muted){startAmb();sfx.click()}}
 function modal(h){$('sheet').innerHTML=h;$('modal').classList.add('on');paused=true}
-function closeM(){$('modal').classList.remove('on');paused=false;game=null}
+function closeM(){if(game==='meter'&&MT)cancelAnimationFrame(MT.raf);$('modal').classList.remove('on');paused=false;game=null}
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
-function take(n){if(bal()<n){toast('Not enough chips');return false}addChips(-n);return true}
-function pay(n,staked){if(n>0)addChips(n);if(n>staked)S.stats.won+=n-staked;else S.stats.lost+=staked-n;save()}
+function take(n){if(bal()<n){toast('Not enough chips');sfx.lose();return false}addChips(-n);sfx.chip();return true}
+function pay(n,staked){if(n>staked*5&&n>=250)sfx.big();else if(n>staked)sfx.win();else if(n<staked)sfx.lose();if(n>0)addChips(n);if(n>staked)S.stats.won+=n-staked;else S.stats.lost+=staked-n;save()}
 function betRow(fn){return `<div class="row">${[10,50,100,250].map(b=>`<button class="btn alt" ${bal()<b?'disabled':''} onclick="${fn}(${b})">${b}</button>`).join('')}</div>`}
 const close=`<button class="btn alt" onclick="closeM()">Walk away</button>`;
 
 /* ---------- new day: rent from owned trailers ---------- */
 function dayTick(){const d=new Date().toDateString();if(S.lastDay===d)return;
- if(S.lastDay){S.day++;let rent=0;for(const id in S.owned){const L=LOTS.find(l=>l.id===id);if(L)rent+=Math.round(L.price*0.02*(1+0.25*(S.upg[id]||[]).length))}
+ if(S.lastDay){S.day++;let rent=0;for(const id in S.owned){const L=LOTS.find(l=>l.id===id);if(L)rent+=Math.round(L.price*0.01*(1+0.25*(S.upg[id]||[]).length))}
   if(rent>0){addChips(rent);setTimeout(()=>toast('Rent day: +'+rent+' chips from your trailers'),1500)}}
  S.lastDay=d;save()}
 
@@ -125,7 +135,7 @@ async function openBank(){
  modal(`<h2>🏦 Glow Bank</h2><p>You have <b>${g} Glow</b> and <b>${S.chips} chips</b>.</p>
   <h3>Buy chips</h3><div class="row">${buys.slice(0,2).map(n=>`<button class="btn" ${g!=='?'&&g<n?'disabled':''} onclick="buyChips(${n})">${n}</button>`).join('')}</div>
   <div class="row">${buys.slice(2).map(n=>`<button class="btn" ${g!=='?'&&g<n?'disabled':''} onclick="buyChips(${n})">${n}</button>`).join('')}</div>
-  <h3>Cash out</h3><p class="dim">Chips back to Glow at ${Math.round(CASHOUT_RATE*100)}%.</p>
+  <h3>Cash out</h3><p class="dim">Chips back to Glow at ${Math.round(CASHOUT_RATE*100)}%. Up to ${CASHOUT_DAILY} chips a day.</p>
   <div class="row">${[100,500].map(n=>`<button class="btn alt" ${S.chips<n?'disabled':''} onclick="cashOut(${n})">${n}</button>`).join('')}<button class="btn alt" ${S.chips<1?'disabled':''} onclick="cashOut(${S.chips})">All</button></div>
   <button class="btn alt" onclick="useMode(${S.guest?'false':'true'})">${S.guest?'Play with Glow chips':'Switch to practice chips'}</button>
   <button class="btn alt" onclick="glowOut()">Sign out</button>${close}`)}
@@ -137,10 +147,11 @@ async function glowOut(){await sb.auth.signOut();glowUser=null;S.guest=true;save
 async function buyChips(n){try{const g=await glowBal();if(g<n){toast('Not enough Glow');return}
  const {error}=await sb.rpc('arc_glow_delta',{p_delta:-n,p_reason:'sun-n-fun-park chips x'+n});if(error){toast('Trade failed: '+(error.message||'error'));return}
  S.chips+=n;S.guest=false;save();hud();toast('+'+n+' chips');openBank()}catch(e){toast('Trade failed')}}
-async function cashOut(n){n=Math.floor(n);if(!(n>0)||S.chips<n){toast('Not enough chips');return}const g=Math.floor(n*CASHOUT_RATE);
+const CASHOUT_DAILY=2000;
+async function cashOut(n){n=Math.floor(n);if(!(n>0)||S.chips<n){toast('Not enough chips');return}const td=new Date().toDateString();if(S.coDay!==td){S.coDay=td;S.coAmt=0}if(S.coAmt+n>CASHOUT_DAILY){toast('Garage safe limit: '+(CASHOUT_DAILY-S.coAmt)+' more chips today');return}S.coAmt+=n;const g=Math.floor(n*CASHOUT_RATE);
  S.chips-=n;save();hud();
- try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:g,p_reason:'sun-n-fun-park cashout x'+n});if(error){S.chips+=n;save();hud();toast('Cash out failed');return}
-  toast('+'+g+' Glow added');openBank()}catch(e){S.chips+=n;save();hud();toast('Cash out failed')}}
+ try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:g,p_reason:'sun-n-fun-park cashout x'+n});if(error){S.chips+=n;S.coAmt-=n;save();hud();toast('Cash out failed');return}
+  toast('+'+g+' Glow added');openBank()}catch(e){S.chips+=n;S.coAmt-=n;save();hud();toast('Cash out failed')}}
 </script>
 <script>
 /* ---------- Lucky Lot Casino trailer ---------- */
@@ -151,14 +162,14 @@ function openCasino(){modal(`<h2>🎰 Lucky Lot Casino</h2><p class="dim">A doub
  <button class="btn" onclick="scratch()">Gas-station scratchers (25)</button>${close}`)}
 
 /* Slots */
-const SYM=['🍺','🐰','🎣','🔥','🚚','💵'],PAYS={'💵':50,'🐰':20,'🚚':12,'🔥':8,'🎣':6,'🍺':4};
-function slots(r){r=r||['🍺','🐰','💵'];modal(`<h2>Busch Bandit</h2><p class="dim">Three of a kind pays: 💵 x50, 🐰 x20, 🚚 x12, 🔥 x8, 🎣 x6, 🍺 x4. Any two 🍺 pays x1.5.</p>
+const SYM=['🍺','🐰','🎣','🔥','🚚','💵'],PAYS={'💵':100,'🐰':30,'🚚':20,'🔥':15,'🎣':10,'🍺':6};
+function slots(r){r=r||['🍺','🐰','💵'];modal(`<h2>Busch Bandit</h2><p class="dim">Three of a kind pays: 💵 x100, 🐰 x30, 🚚 x20, 🔥 x15, 🎣 x10, 🍺 x6. Any two 🍺 pays x2.</p>
  <div class="reels">${r.map((s,i)=>`<div class="reel" id="rl${i}">${s}</div>`).join('')}</div><div class="big" id="sres">Pick a bet</div>${betRow('spin')}<button class="btn alt" onclick="openCasino()">Back</button>`)}
 const W=[30,14,18,16,12,5];
 function wpick(){let t=W.reduce((a,b)=>a+b),x=Math.random()*t;for(let i=0;i<W.length;i++){x-=W[i];if(x<0)return SYM[i]}return SYM[0]}
 async function spin(b){if(game)return;if(!take(b))return;game='slots';const out=[wpick(),wpick(),wpick()];
- for(let k=0;k<12;k++){for(let i=0;i<3;i++)if(k<4+i*3)$('rl'+i).textContent=pick(SYM);else $('rl'+i).textContent=out[i];await sleep(70)}
- let p=0;if(out[0]===out[1]&&out[1]===out[2])p=b*PAYS[out[0]];else if(out.filter(s=>s==='🍺').length===2)p=Math.floor(b*1.5);
+ for(let k=0;k<12;k++){for(let i=0;i<3;i++)if(k<4+i*3)$('rl'+i).textContent=pick(SYM);else $('rl'+i).textContent=out[i];sfx.tick();await sleep(70)}
+ let p=0;if(out[0]===out[1]&&out[1]===out[2])p=b*PAYS[out[0]];else if(out.filter(s=>s==='🍺').length===2)p=b*2;
  pay(p,b);$('sres').textContent=p?'Pays '+p+'!':'Nothing. Rudy grins.';game=null;
  document.querySelectorAll('#sheet .row .btn').forEach((e,i)=>e.disabled=bal()<[10,50,100,250][i])}
 
@@ -174,8 +185,8 @@ function bjDraw(msg){const h=BJ;modal(`<h2>Beerjack · bet ${h.b}</h2><h3>Bunny 
  <h3>You ${tot(h.p)}</h3><div class="cards">${h.p.map(c=>cardH(c)).join('')}</div><div class="big">${msg||''}</div>
  ${h.done?`<button class="btn" onclick="bjStart()">Deal again</button><button class="btn alt" onclick="openCasino()">Back</button>`:
  `<div class="row"><button class="btn" onclick="bjHit()">Hit</button><button class="btn" onclick="bjEnd()">Stand</button></div>${h.p.length===2&&bal()>=h.b?'<button class="btn alt" onclick="bjDouble()">Double down</button>':''}`}`)}
-function bjHit(){BJ.p.push(draw());if(tot(BJ.p)>21){BJ.done=true;pay(0,BJ.b);bjDraw('Bust. Bunny Man burps.')}else bjDraw()}
-function bjDouble(){addChips(-BJ.b);BJ.b*=2;BJ.p.push(draw());if(tot(BJ.p)>21){BJ.done=true;pay(0,BJ.b);bjDraw('Bust on the double.')}else bjEnd()}
+function bjHit(){sfx.card();BJ.p.push(draw());if(tot(BJ.p)>21){BJ.done=true;pay(0,BJ.b);bjDraw('Bust. Bunny Man burps.')}else bjDraw()}
+function bjDouble(){if(bal()<BJ.b){toast('Not enough chips to double');return}addChips(-BJ.b);sfx.chip();BJ.b*=2;BJ.p.push(draw());if(tot(BJ.p)>21){BJ.done=true;pay(0,BJ.b);bjDraw('Bust on the double.')}else bjEnd()}
 function bjEnd(){const h=BJ;h.done=true;const pt=tot(h.p);
  if(pt===21&&h.p.length===2){pay(Math.floor(h.b*2.5),h.b);return bjDraw('Beerjack! Pays 3:2')}
  while(tot(h.d)<17)h.d.push(draw());const dt=tot(h.d);let m,p=0;
@@ -190,9 +201,9 @@ function roll(b){if(!take(b))return;const a=RI(1,6),c=RI(1,6),t=a+c;const w=(DS.
  const p=w?b*(DS.k==='seven'?5:2):0;pay(p,b);dice(`${'⚀⚁⚂⚃⚄⚅'[a-1]} ${'⚀⚁⚂⚃⚄⚅'[c-1]} = ${t} · ${w?'+'+p:'lost'}`)}
 
 /* Scratchers */
-function scratch(){if(!take(25))return;const prizes=[0,0,0,0,0,10,25,25,50,100,500];const cells=Array.from({length:9},()=>pick(prizes));
+function scratch(){if(!take(25))return;const prizes=[0,0,0,0,0,10,10,25,50,100,250];const cells=Array.from({length:9},()=>pick(prizes));
  let open=0;modal(`<h2>Lucky Lot Scratcher</h2><p class="dim">Scratch all 9. Match three of the same amount to win it.</p><div class="grid5" style="grid-template-columns:repeat(3,1fr)">${cells.map((v,i)=>`<div id="sc${i}" onclick="scr(${i})">?</div>`).join('')}</div><div class="big" id="scr"></div><button class="btn alt" onclick="openCasino()">Back</button>`);
- window.scr=i=>{const e=$('sc'+i);if(e.dataset.o)return;e.dataset.o=1;e.textContent=cells[i]||'—';e.classList.add('hit');if(++open===9){const c={};cells.forEach(v=>{if(v)c[v]=(c[v]||0)+1});const w=Math.max(0,...Object.keys(c).filter(k=>c[k]>=3).map(Number));pay(w,25);$('scr').innerHTML=w?'Winner: '+w+'!':'Nope.'+(bal()>=25?' <button class="btn" onclick="scratch()">Another (25)</button>':'')}}}
+ window.scr=i=>{const e=$('sc'+i);if(e.dataset.o)return;e.dataset.o=1;e.textContent=cells[i]||'—';sfx.card();e.classList.add('hit');if(++open===9){const c={};cells.forEach(v=>{if(v)c[v]=(c[v]||0)+1});const w=Math.max(0,...Object.keys(c).filter(k=>c[k]>=3).map(Number));pay(w,25);$('scr').innerHTML=w?'Winner: '+w+'!':'Nope.'+(bal()>=25?' <button class="btn" onclick="scratch()">Another (25)</button>':'')}}}
 </script>
 <script>
 /* ---------- timing meter shared by fishing & horseshoes ---------- */
@@ -202,39 +213,39 @@ function runMeter(speed,cb){game='meter';let x=0,d=1;MT={stop:()=>{game=null;can
  const f=()=>{x+=d*speed;if(x>=99||x<=0)d*=-1;const n=$('ndl');if(n)n.style.left=x+'%';MT.raf=requestAnimationFrame(f)};f()}
 
 /* Fishing */
-const FISH=[['Bluegill',15],['Bass',40],['Catfish',70],['Snapping turtle (let it go)',0],['Old boot',2],['Carl\'s lost cooler',150]];
-function fish(msg){const zs=R(10,70),ps=zs+R(4,12);modal(`<h2>🎣 Cold Water Pond</h2><p class="dim">Where the war started. Tap REEL when the needle's in the green. Gold is a trophy fish. Costs 5 for bait.</p>${meterHTML([zs,18],[ps,5])}<div class="big" id="fres">${msg||''}</div>
- <button class="btn" id="fbtn" onclick="cast(${zs},${ps})">Cast (5)</button>${close}`)}
-function cast(zs,ps){if(game==='meter'){MT.stop();return}if(!take(5))return;$('fbtn').textContent='REEL';
- runMeter(R(1.4,2.4),x=>{let m;if(x>=ps&&x<=ps+5){const f=pick(FISH.slice(1,3).concat([FISH[5]]));const v=f[1]*3;pay(v,5);m='Trophy '+f[0]+'! +'+v}
-  else if(x>=zs&&x<=zs+18){const f=pick(FISH.slice(0,5));pay(f[1],5);m=f[0]+(f[1]?' +'+f[1]:'')}else{pay(0,5);m='It got away.'}
+const FISH=[['Bluegill',8],['Bass',15],['Catfish',25],['Snapping turtle (let it go)',0],['Old boot',1],['Carl\'s lost cooler',60]];
+function fish(msg){const zs=R(10,75),ps=zs+R(3,8);modal(`<h2>🎣 Cold Water Pond</h2><p class="dim">Where the war started. Tap REEL when the needle's in the green. Gold is a trophy fish. Costs 10 for bait.</p>${meterHTML([zs,13],[ps,4])}<div class="big" id="fres">${msg||''}</div>
+ <button class="btn" id="fbtn" onclick="cast(${zs},${ps})">Cast (10)</button>${close}`)}
+function cast(zs,ps){if(game==='meter'){MT.stop();return}if(!take(10))return;sfx.splash();$('fbtn').textContent='REEL';
+ runMeter(R(1.9,2.9),x=>{let m;if(x>=ps&&x<=ps+4){const f=pick(FISH.slice(1,3).concat([FISH[5]]));const v=f[1]*2;pay(v,10);m='Trophy '+f[0]+'! +'+v}
+  else if(x>=zs&&x<=zs+13){const f=pick(FISH.slice(0,5));pay(f[1],10);m=f[0]+(f[1]?' +'+f[1]:'')}else{pay(0,10);m='It got away.'}
   S.stats.fish++;save();fish(m)})}
 
 /* Horseshoes */
 let HS=null;
 function shoes(){HS={t:0,pts:0,b:0};modal(`<h2>🐴 Horseshoe Pit</h2><p class="dim">Big Daryl bets you can't beat 6 points in 5 throws. Ringer (gold) = 3, leaner (green) = 1. Beat him and double your bet.</p>${betRow('shoeBet')}${close}`)}
 function shoeBet(b){if(!take(b))return;HS.b=b;shoeDraw('')}
-function shoeDraw(m){const zs=R(15,65),ps=zs+R(5,14);modal(`<h2>Horseshoes · ${HS.pts} pts · throw ${HS.t+1}/5</h2>${meterHTML([zs,20],[ps,6])}<div class="big">${m}</div><button class="btn" id="hbtn" onclick="shoeGo(${zs},${ps})">Wind up</button>`)}
-function shoeGo(zs,ps){if(game==='meter'){MT.stop();return}$('hbtn').textContent='THROW';runMeter(1.6+HS.t*0.35,x=>{let m;if(x>=ps&&x<=ps+6){HS.pts+=3;m='RINGER!'}else if(x>=zs&&x<=zs+20){HS.pts+=1;m='Leaner'}else m='In the dirt';
+function shoeDraw(m){const zs=R(15,68),ps=zs+R(4,10);modal(`<h2>Horseshoes · ${HS.pts} pts · throw ${HS.t+1}/5</h2>${meterHTML([zs,16],[ps,5])}<div class="big">${m}</div><button class="btn" id="hbtn" onclick="shoeGo(${zs},${ps})">Wind up</button>`)}
+function shoeGo(zs,ps){if(game==='meter'){MT.stop();return}$('hbtn').textContent='THROW';runMeter(1.9+HS.t*0.4,x=>{let m;sfx.pop();if(x>=ps&&x<=ps+5){HS.pts+=3;m='RINGER!'}else if(x>=zs&&x<=zs+16){HS.pts+=1;m='Leaner'}else m='In the dirt';
  HS.t++;if(HS.t<5)return shoeDraw(m);const w=HS.pts>6;pay(w?HS.b*2:0,HS.b);S.stats.shoes++;save();
  modal(`<h2>Horseshoes</h2><div class="big">${HS.pts} points. ${w?'You beat Daryl! +'+HS.b*2:'Daryl takes it.'}</div><button class="btn" onclick="shoes()">Again</button>${close}`)})}
 
 /* Can shoot */
-function cans(){modal(`<h2>🥫 Can Shoot</h2><p class="dim">BB gun, fence post, 20 seconds. Entry 20. Every can is 3 chips. Don't hit the flamingo.</p><button class="btn" onclick="canGo()">Load up (20)</button>${close}`)}
-function canGo(){if(!take(20))return;let hits=0,left=20,miss=0;modal(`<h2>Can Shoot · <span id="ct">20</span>s</h2><div class="tgt" id="tg"></div><div class="big" id="ch">0 cans</div>`);game='cans';
- const tg=$('tg');const spawn=()=>{if(game!=='cans')return;const e=document.createElement('div');e.className='can';const fl=Math.random()<.15;e.textContent=fl?'🦩':'🥫';
-  e.style.left=R(4,82)+'%';e.style.top=R(4,78)+'%';e.onpointerdown=ev=>{ev.stopPropagation();e.remove();if(fl){miss++;hits=Math.max(0,hits-3)}else hits++;$('ch').textContent=hits+' cans'};
-  tg.appendChild(e);setTimeout(()=>e.remove(),Math.max(500,1100-hits*15));setTimeout(spawn,R(250,520))};spawn();
- const iv=setInterval(()=>{left--;const c=$('ct');if(c)c.textContent=left;if(left<=0){clearInterval(iv);game=null;const p=hits*3;pay(p,20);S.stats.cans=Math.max(S.stats.cans,hits);save();
-  modal(`<h2>Can Shoot</h2><div class="big">${hits} cans · +${p}</div><p class="dim">Best: ${S.stats.cans}</p><button class="btn" onclick="canGo()">Again (20)</button>${close}`)}},1000)}
+function cans(){modal(`<h2>🥫 Can Shoot</h2><p class="dim">BB gun, fence post, 20 seconds. Entry 25. Every can is 1 chip. Hit a flamingo and you lose 5 cans.</p><button class="btn" onclick="canGo()">Load up (25)</button>${close}`)}
+function canGo(){if(!take(25))return;let hits=0,left=20,miss=0;modal(`<h2>Can Shoot · <span id="ct">20</span>s</h2><div class="tgt" id="tg"></div><div class="big" id="ch">0 cans</div>`);game='cans';
+ const tg=$('tg');const spawn=()=>{if(game!=='cans')return;const e=document.createElement('div');e.className='can';const fl=Math.random()<.22;e.textContent=fl?'🦩':'🥫';
+  e.style.left=R(4,82)+'%';e.style.top=R(4,78)+'%';e.onpointerdown=ev=>{ev.stopPropagation();e.remove();if(fl){miss++;hits=Math.max(0,hits-5);sfx.lose()}else{hits++;sfx.pop()}$('ch').textContent=hits+' cans'};
+  tg.appendChild(e);setTimeout(()=>e.remove(),Math.max(380,850-hits*15));setTimeout(spawn,R(300,560))};spawn();
+ const iv=setInterval(()=>{left--;const c=$('ct');if(c)c.textContent=left;if(left<=0){clearInterval(iv);game=null;const p=hits;pay(p,25);S.stats.cans=Math.max(S.stats.cans,hits);save();
+  modal(`<h2>Can Shoot</h2><div class="big">${hits} cans · +${p}</div><p class="dim">Best: ${S.stats.cans}</p><button class="btn" onclick="canGo()">Again (25)</button>${close}`)}},1000)}
 
 /* Bingo */
-function bingo(){modal(`<h2>🎱 Bingo Night</h2><p class="dim">The grannies put the BB guns down for this. Card costs 30. 25 balls get called. Line pays 120, two lines pay 400, blackout pays 3000.</p><button class="btn" onclick="bingoGo()">Buy a card (30)</button>${close}`)}
+function bingo(){modal(`<h2>🎱 Bingo Night</h2><p class="dim">The grannies put the BB guns down for this. Card costs 30. 31 balls get called. Line pays 120, two lines pay 400, blackout pays 3000.</p><button class="btn" onclick="bingoGo()">Buy a card (30)</button>${close}`)}
 async function bingoGo(){if(!take(30))return;game='bingo';const card=[];for(let c=0;c<5;c++){const col=[];while(col.length<5){const n=c*15+RI(1,15);if(!col.includes(n))col.push(n)}card.push(col)}
  const g=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)g.push(r===2&&c===2?0:card[c][r]);
  const hit=new Set([12]);modal(`<h2>Bingo</h2><div class="big" id="ball">Eyes down...</div><div class="grid5">${'BINGO'.split('').map(l=>`<div style="background:none;border:none;color:#ffb648">${l}</div>`).join('')}${g.map((n,i)=>`<div id="bg${i}" class="${i===12?'hit':''}">${n||'★'}</div>`).join('')}</div><div class="dim" id="bl"></div>`);
- const balls=[];while(balls.length<25){const n=RI(1,75);if(!balls.includes(n))balls.push(n)}
- for(const b of balls){if(game!=='bingo')return;$('ball').textContent='BINGO'[Math.floor((b-1)/15)]+'-'+b;const i=g.indexOf(b);if(i>=0){hit.add(i);$('bg'+i).classList.add('hit')}await sleep(550)}
+ const balls=[];while(balls.length<31){const n=RI(1,75);if(!balls.includes(n))balls.push(n)}
+ for(const b of balls){if(game!=='bingo')return;$('ball').textContent='BINGO'[Math.floor((b-1)/15)]+'-'+b;const i=g.indexOf(b);if(i>=0){hit.add(i);$('bg'+i).classList.add('hit')}sfx.tick();await sleep(450)}
  let lines=0;for(let r=0;r<5;r++){if([0,1,2,3,4].every(c=>hit.has(r*5+c)))lines++}for(let c=0;c<5;c++){if([0,1,2,3,4].every(r=>hit.has(r*5+c)))lines++}
  if([0,6,12,18,24].every(i=>hit.has(i)))lines++;if([4,8,12,16,20].every(i=>hit.has(i)))lines++;
  const p=hit.size===25?3000:lines>=2?400:lines===1?120:0;pay(p,30);if(p)S.stats.bingo++;save();game=null;
@@ -243,9 +254,9 @@ async function bingoGo(){if(!take(30))return;game='bingo';const card=[];for(let 
 /* Fire pit hangout */
 const STORIES=["Bunny Man swears he saw a gator in the pond in '09. Nobody believes him. Everybody checks the water anyway.","Big Daryl's building a hot tub out of a stock tank. It's going about how you'd think.","Catfish Carl's out on parole. He brought a cooler of Busch to say sorry.","Deputy Boone drove by twice. Waved both times. Weird.","Somebody set off an M-80 in the bingo hall. The grannies have suspects.","Leon's talking about paving the road again. Third year in a row.","April's selling plates out of her trailer Fridays. The ribs are no joke."];
 function hang(){const t=new Date().toDateString();const paid=S.hangDay===t;modal(`<h2>🔥 Fire Pit</h2><p class="dim">Lawn chairs, a burn barrel and whatever's on the radio.</p><p>"${pick(STORIES)}"</p>
- ${paid?'<p class="dim">You already got your porch pay today.</p>':'<p class="dim">Sit a while and the crew tips you in (+75, once a day).</p>'}<button class="btn" onclick="hang()">Another story</button>${paid?'':'<button class="btn alt" onclick="sit()">Pull up a chair</button>'}${close}`)}
+ ${paid?'<p class="dim">You already got your porch pay today.</p>':'<p class="dim">Sit a while and the crew tips you in (+25, once a day).</p>'}<button class="btn" onclick="hang()">Another story</button>${paid?'':'<button class="btn alt" onclick="sit()">Pull up a chair</button>'}${close}`)}
 async function sit(){modal('<h2>🔥 Fire Pit</h2><div class="big" id="sitt">Sitting... 5</div>');for(let i=5;i>0;i--){$('sitt').textContent='Sitting... '+i;await sleep(1000)}
- S.hangDay=new Date().toDateString();S.stats.hang++;addChips(75);modal(`<h2>🔥 Fire Pit</h2><div class="big">+75 porch pay</div><p class="dim">"${pick(STORIES)}"</p>${close}`)}
+ S.hangDay=new Date().toDateString();S.stats.hang++;addChips(25);modal(`<h2>🔥 Fire Pit</h2><div class="big">+25 porch pay</div><p class="dim">"${pick(STORIES)}"</p>${close}`)}
 </script>
 <script>
 /* ---------- property ---------- */
@@ -257,7 +268,7 @@ const LOTS=[
  {id:'l5',name:'Lot 19 · Corner Double w/ Carport',price:9000,x:6,z:38,c:0xc96f4a},
  {id:'l6',name:'Lot 1 · The Trailer King Estate',price:20000,x:-6,z:-40,c:0xf2d38a}];
 const UPG=[['porch','Wood porch',300],['flamingo','Pink flamingos',120],['tub','Stock-tank hot tub',900],['dish','Satellite dish',400],['lights','String lights',200]];
-function lotMenu(L){const own=S.owned[L.id];const u=S.upg[L.id]||[];const rent=Math.round(L.price*0.02*(1+0.25*u.length));
+function lotMenu(L){const own=S.owned[L.id];const u=S.upg[L.id]||[];const rent=Math.round(L.price*0.01*(1+0.25*u.length));
  if(!own)return modal(`<h2>🏠 ${L.name}</h2><p class="dim">For sale by owner (the owner is Leon). Owners collect about <b>${rent} chips</b> rent every new day, and more with upgrades.</p><div class="big">${L.price.toLocaleString()} chips</div>
   <button class="btn" ${bal()<L.price?'disabled':''} onclick="buyLot('${L.id}')">Buy it</button>${S.guest?'<p class="dim">You\'re on practice chips, so this is a practice deed. Swap to Glow chips at Leon\'s Garage to own it for real.</p>':''}${close}`);
  modal(`<h2>🏠 ${L.name}</h2><p class="dim">Yours. Rent: ${rent} chips a day.</p><h3>Fix it up</h3>${UPG.map(([k,n,p])=>u.includes(k)?`<button class="btn alt" disabled>${n} ✓</button>`:`<button class="btn alt" ${bal()<p?'disabled':''} onclick="buyUpg('${L.id}','${k}',${p})">${n} · ${p}</button>`).join('')}
@@ -937,7 +948,7 @@ let drag=null;renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.c
 addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*0.006;drag.x=e.clientX}});
 addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)drag=null});
 $('act').onclick=()=>{if(!paused)useNear()};
-function useNear(){if(!near)return;if(near.npc)talk(near.npc);else near.fn()}
+function useNear(){if(!near)return;if(near.npc)talk(near.npc);else sfx.click();near.fn()}
 
 function blocked(x,z){if(Math.abs(x)>67||Math.abs(z)>59)return true;for(const s of solids)if(x>s.x0-.4&&x<s.x1+.4&&z>s.z0-.4&&z<s.z1+.4)return true;return false}
 
@@ -968,7 +979,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  const p=player.position,cd=9;camera.position.set(p.x+Math.sin(yaw)*cd,6.5,p.z+Math.cos(yaw)*cd);camera.lookAt(p.x,1.6,p.z);
  sun.position.set(p.x-60,55,p.z+30);sun.target.position.set(p.x,0,p.z);renderer.render(scene,camera);mmT+=dt;if(mmT>.1){mmT=0;mini()}}
 
-$('startBtn').onclick=()=>{$('intro').style.display='none';paused=false;dayTick();hud();setTimeout(()=>talk(NPCS[0]),600)};
+$('startBtn').onclick=()=>{$('intro').style.display='none';paused=false;ac();startAmb();$('muteBtn').textContent=muted?'🔇':'🔊';dayTick();hud();setTimeout(()=>talk(NPCS[0]),600)};
 hud();loop();
 </script>
 </body></html>
