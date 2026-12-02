@@ -1,0 +1,328 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Sun N Fun · Home Base</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14100a;color:#eadfc8;font:15px/1.4 system-ui,sans-serif}
+#view{width:100%;height:38vh;min-height:220px;display:block;background:#7cb8d8}
+#bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;background:#1f1810;border-bottom:2px solid #3a2c18;font-size:13px}
+#bar span{background:#0e0b07;border:1px solid #4a3a20;border-radius:6px;padding:3px 7px}
+#tabs{display:flex;overflow-x:auto;gap:4px;padding:6px 8px;background:#191309}
+#tabs button{flex:0 0 auto;background:#3a2c18;color:#f2d38a;border:0;border-radius:7px;padding:8px 11px;font-weight:700}
+#tabs button.on{background:#ffb648;color:#1a1208}
+#pane{padding:10px 12px 80px;max-width:900px;margin:auto}
+h2{color:#ffb648;font-size:17px;margin:12px 0 6px;border-bottom:1px solid #4a3a20}h3{color:#f2d38a;font-size:15px;margin:10px 0 4px}
+.card{background:#1f1810;border:1px solid #3a2c18;border-radius:8px;padding:9px;margin:7px 0}
+.btn{background:#ffb648;color:#1a1208;border:0;border-radius:7px;padding:8px 12px;font-weight:700;margin:3px 3px 3px 0;cursor:pointer}
+.btn.alt{background:#3a2c18;color:#f2d38a}.btn:disabled{opacity:.4}
+.dim{opacity:.7;font-size:13px}.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.opt{background:#0e0b07;border:1px solid #5a4626;border-radius:6px;padding:6px;color:#eadfc8;cursor:pointer;font-size:13px;text-align:left}
+.opt.on{border-color:#ffd23c;background:#3a2c10}.opt.lock{opacity:.5}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;border-bottom:1px solid #3a2c18;text-align:left}
+.up{color:#8f8}.dn{color:#f88}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+#sheet{background:#1f1810;border:2px solid #ffb648;border-radius:10px;padding:14px;max-width:440px;width:92%;max-height:85vh;overflow:auto}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#ffd23c;color:#1a1208;padding:8px 14px;border-radius:8px;font-weight:700;display:none;z-index:10}
+a{color:#ffb648}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="bar"></div>
+<div id="tabs"></div>
+<div id="pane"></div>
+<div id="modal"><div id="sheet"></div></div><div id="toast"></div>
+<script src="three.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const KEY='snf_home_v1';
+const CAREERS={
+ mech:{n:'Mechanic',boss:'Leon',ic:'🔧',pay:28,perk:'Workshop makes 2 engine parts per batch',ranks:['Grease Monkey','Wrench','Mechanic','Shop Foreman','Garage Legend']},
+ fish:{n:'Fisher',boss:'Catfish Carl',ic:'🎣',pay:22,perk:'Extra golden catfish chance on shifts',ranks:['Bait Boy','Line Tosser','Angler','Pond Boss','Mudjaw Whisperer']},
+ cook:{n:'Pit Cook',boss:'April',ic:'🍖',pay:24,perk:'Ribs sell for 25% more',ranks:['Dishwasher','Coal Tender','Pitmaster','Smoke Chief','BBQ Royalty']},
+ dep:{n:'Deputy',boss:'Deputy Boone',ic:'⭐',pay:26,perk:'Break-ins never hit you',ranks:['Volunteer','Patrolman','Deputy','Sergeant','Park Sheriff']},
+ bingo:{n:'Bingo Caller',boss:'Granny Jo',ic:'🎱',pay:18,perk:'+2 reputation every shift',ranks:['Card Runner','Dauber','Caller','Hall Manager','Bingo Legend']},
+ scrap:{n:'Scrapper',boss:'Big Daryl',ic:'🔩',pay:20,perk:'Free scrap every shift',ranks:['Picker','Hauler','Scrapper','Yard Boss','Junk King']},
+ watch:{n:'Night Watch',boss:'Bunny Man',ic:'🐰',pay:30,perk:'Meteor shower finds doubled',ranks:['Lookout','Walker','Watchman','Night Captain','Keeper of the Lantern']}};
+const CHOICES={
+ mech:[['A tourist\'s RV broke down. Charge rush rates?',[['Rush rates',{$:40,rep:-4}],['Fix it fair',{$:10,rep:4,xp:5}]]],
+  ['Leon left the parts drawer open. Pocket some parts?',[['Pocket them',{item:'parts',n:1,rep:-3,risk:.3,riskTxt:'Leon noticed.',risk$:-30}],['Close the drawer',{rep:2}]]],
+  ['Preston Halvorsen\'s white truck needs an oil change.',[['Take his money',{$:60,rep:-6}],['"We\'re closed."',{rep:6}]]]],
+ fish:[['Something huge hits the line near the reeds.',[['Fight it',{luck:.25,luckTxt:'Golden catfish!',item:'goldcat',n:1,else:{$:5}}],['Cut the line',{$:12}]]],
+  ['Carl bets you $20 you can\'t out-fish him.',[['Take the bet',{coin:20}],['Pass',{xp:3}]]]],
+ cook:[['April says the ribs need 2 more hours. Customers are yelling.',[['Serve them now',{$:30,rep:-4}],['Wait it out',{xp:8,rep:3}]]],
+  ['Ponderosa folks want a plate.',[['Feed them',{rep:5,$:10}],['Turn them away',{rep:-2}]]]],
+ dep:[['A Sunset Palms rep offers you $50 to look the other way.',[['Take the bribe',{$:50,rep:-10,risk:.25,riskTxt:'Boone found out.',risk$:-80}],['Write him up',{rep:8,xp:5}]]],
+  ['Lights past the old Ponderosa line.',[['Investigate',{luck:.4,luckTxt:'You found a stash: an Antique!',item:'antique',n:1,else:{xp:6}}],['Log it and move on',{xp:2}]]]],
+ bingo:[['Granny Jo wants you to slow-call for her friend.',[['Slow-call',{$:25,rep:-5}],['Call it straight',{rep:5}]]],
+  ['A Sunset Palms brochure is on every table.',[['Toss them',{rep:6}],['Leave them',{$:10}]]]],
+ scrap:[['A rusted safe in Daryl\'s pile.',[['Crack it',{luck:.3,luckTxt:'A meteorite inside!',item:'meteor',n:1,else:{item:'scrap',n:2}}],['Sell it whole',{$:25}]]],
+  ['Orange survey stakes in the scrap pile.',[['Sell them',{$:15}],['Burn them',{rep:6}]]]],
+ watch:[['Footsteps by Cold Water Pond at 3 AM.',[['Follow them',{luck:.35,luckTxt:'A squatter tips you $40.',$:40,else:{rep:3}}],['Hold your post',{xp:5}]]],
+  ['Bunny Man offers you a nip of moonshine.',[['Take a nip',{energy:2,rep:2}],['Stay sharp',{xp:5}]]]]};
+const GOODS={beer:['🍺 Busch case',12],fire:['🪵 Firewood',6],bait:['🪱 Bait',4],scrap:['🔩 Scrap',8],catfish:['🐟 Catfish',14],ribs:['🍖 Ribs',30],parts:['⚙️ Engine parts',40],antique:['🏺 Antique',220],goldcat:['✨ Golden catfish',300],meteor:['☄️ Meteorite',500]};
+const EVERY=['beer','fire','bait','scrap','catfish','ribs'],RARE=['antique','goldcat','meteor'];
+const ROOMS={bunk:['🛏️ Bunk','+3 max energy per level',[150,400,900]],workshop:['🛠️ Workshop','Turns 3 scrap into engine parts',[200,600]],smoker:['🔥 Smoker','Turns 1 catfish + 2 firewood into 2 ribs',[180,550]],garden:['🌱 Garden','Veg worth $8 a day per level',[120,350,800]],porch:['🪑 Porch','+1 reputation a day per level',[100,300,700]],safe:['🔒 Safe','Break-ins can\'t take your cash',[350]],wardrobe:['👕 Wardrobe','Level 1 unlocks Face and Neckwear, level 2 unlocks Accessories',[90,260]]};
+const TITLES=[[-999,'Outcast'],[0,'Newcomer'],[25,'Neighbor'],[60,'Regular'],[110,'Local Legend'],[180,'Park Mayor']];
+const NEWS=[['Fish fry Saturday!','catfish',1.6],['Heat wave: everybody wants beer.','beer',1.5],['Cold snap. Firewood\'s gone.','fire',1.8],['Tailgate weekend. Ribs are hot.','ribs',1.5],['Daryl dumped a truckload of scrap.','scrap',.6],['Antique dealer in town.','antique',1.5],['Rally at the garage. Parts in demand.','parts',1.4]];
+// Wardrobe: id,name,color,[rare unlock text, test]
+const W={
+ hair:[['buzz','Buzz cut','#3a2a1a'],['mullet','Mullet','#5a3a1a'],['afro','Afro','#2a1a10'],['mohawk','Mohawk','#c03030'],['pigtails','Pigtails','#d8b060'],['braids','Braids','#1a1010'],['slick','Slick-back','#111']],
+ hat:[['none','None'],['cap','Trucker cap','#c03030'],['bandana','Bandana','#2050c0'],['hardhat','Hard hat','#f0c020'],['visor','Visor','#30a060'],['tophat','★ Top hat','#111','Reach Local Legend',s=>s.rep>=110||s.moeHat],['crown','★ Crown','#ffd23c','Finish Act 5 of the story',s=>s.story.ending&&s.story.ending[0]==='Full Support']],
+ facial:[['none','None'],['stubble','Stubble','#3a2a1a'],['beard','Beard','#3a2a1a'],['chops','Mutton chops','#4a2a1a']],
+ top:[['tee','White tee','#eeeeee'],['flannel','Flannel','#b03030'],['hawaii','Hawaiian shirt','#ff8040'],['vest','Vest','#6a4a2a'],['leather','Leather jacket','#222'],['suit','Suit','#2a2a40'],['jersey','Jersey','#2050c0'],['sequin','★ Sequin jacket','#e0d0ff','Rank 5 in any career',s=>Object.values(s.xp).some(x=>rankOf(x)>=4)],['cape','★ Cape','#8a1020','Rank 5 Night Watch',s=>rankOf(s.xp.watch)>=4]],
+ bottom:[['jeans','Jeans','#3050a0'],['shorts','Jorts','#5070b0'],['cargo','Cargo pants','#6a6a40'],['kilt','Kilt','#2a6a3a']],
+ shoes:[['sneaks','Sneakers','#ddd'],['boots','Work boots','#5a3a1a'],['cowboy','Cowboy boots','#7a4a20'],['hightop','High-tops','#c02020'],['goldkicks','★ Gold kicks','#ffd23c','Have $2,000 cash',s=>s.cash>=2000]],
+ face:[['none','None'],['freckles','Freckles'],['scar','Scar'],['eyepatch','Eyepatch','#111'],['warpaint','War paint','#c02020'],['goldtooth','★ Gold tooth','#ffd23c','Own a meteorite',s=>s.everMeteor]],
+ neck:[['none','None'],['bandana','Bandana','#c03030'],['scarf','Scarf','#3070c0'],['bolo','Bolo tie','#c0a040'],['tags','Dog tags','#aaa'],['goldchain','★ Gold chain','#ffd23c','Reach Park Mayor',s=>s.rep>=180]],
+ acc:[['none','None'],['wrench','Wrench','#999'],['spatula','Spatula','#bbb'],['cane','Cane','#6a4a2a'],['toolbelt','Tool belt','#7a5a2a'],['guitar','★ Guitar','#a05020','Reach Regular and join any guild',s=>s.rep>=60&&s.guilds.length>0],['lantern','★ Lantern','#ffcc55','Rank 3 in the Night Lantern guild',s=>(s.gr.lantern||0)>=3]]};
+const SLOTN={hair:'Hair',hat:'Hat',facial:'Facial hair',top:'Top',bottom:'Bottoms',shoes:'Shoes',face:'Face',neck:'Neckwear',acc:'Accessory'};
+const SKIN=['#f1d0b0','#d9a77c','#a8714a','#7a4a2c','#4a2c1a'];
+const GUILDS={
+ union:['Rebuilders\' Union','Leon','1 engine part a day',s=>give('parts',1)],
+ river:['River Brotherhood','Catfish Carl','1 free catfish a day',s=>give('catfish',1)],
+ smoke:['Smoke & Ember Society','April','Ribs sell for 10% more per rank',s=>0],
+ lantern:['Order of the Night Lantern','Bunny Man','+1 energy a day per rank',s=>{s.energy+=s.gr.lantern||1}],
+ bingo:['Bingo Hall Auxiliary','Granny Jo','+1 reputation a day per rank',s=>{s.rep+=s.gr.bingo||1}],
+ salvage:['Salvage Syndicate','the Duke\'s crew','$15 shady cash a day per rank, -1 reputation',s=>{s.cash+=15*(s.gr.salvage||1);s.rep-=1}]};
+// ---------- STORY (Book of Canon) ----------
+const PATHS={brawler:['Brawler','Grit','Clyde'],talker:['Smooth Talker','Charm','Ali'],sharp:['Sharpshooter','Aim','Marcus'],hustler:['Hustler','Hustle','Courtney'],fool:['Lucky Fool','Luck','Bunny Man']};
+const SKILLS={Grit:['Thick Skin: shifts cost 1 less energy on Scrapper/Deputy','Haymaker: risky choices fail half as often','Last Man Standing: +20% pay at low energy'],
+ Charm:['Silver Tongue: +2 rep on every good choice','Haggler: buy 10% cheaper','Elder Whisperer: story choices count +1 elder'],
+ Aim:['Steady Hand: +10% XP on all shifts','Squirrel Shot: Fisher luck +10%','Deadeye: Deputy pay +25%'],
+ Hustle:['Side Gig: +$10 per shift','Market Sense: sell 10% higher','Loan Shark: loan interest 2%'],
+ Luck:['Four-Leaf: luck rolls +10%','Lucky Crate: mystery crates double meteor chance','Dumb Luck: 1 in 10 shifts pays double']};
+// a story node: [speaker, text, [[label, effect, next]]]
+const ACTS=[
+ {t:'Act 1 · Settling In',need:{day:1},nodes:[['Leon','"Everything\'s for sale except the park." Leon hands you a key to an empty single-wide. "Earn your keep. Then we talk about the deed."',[['Work 3 shifts and come back',{gate:'shifts3'}]]],
+  ['Leon','"Not bad. The Duke hid the deed after the war. Bunny Man\'s rabbit came back empty, ear shot off." He taps the rabbit on the shelf.',[['"Where do we start?"',{}],['"Why should I care?"',{rep:-1}]]],
+  ['April','April waves you over to her porch swing. "I don\'t know nothin\'. Now sit down, \'cause I know everything. Somebody saw the Duke at Cold Water Pond the night of the war."',[['Pay her $20 for the rest',{$:-20,clue:1}],['Promise her a favor',{flag:'aprilFavor'}]]]]},
+ {t:'Act 2 · The Ear',need:{rep:15},nodes:[['Catfish Carl','"Cold Water knows," Carl says. "Old Mudjaw\'s been actin\' funny since the war."',[['Help Carl dredge the pond',{energy:-3,clue:1}],['Dive yourself',{risk:.3,riskTxt:'Snapping turtle! -$25',risk$:-25,clue:1}]]],
+  ['You','In the mud: the rabbit\'s missing ceramic ear. Inside, a scrap of the founding charter, signed by Old Man Sunny, 1981.',[['Bring it to Leon',{evidence:1}]]],
+  ['Leon','At the fire pit Leon reads it out loud. "Half a charter. The other half\'s with the Duke. And somebody\'s payin\' him to keep it."',[['Fast travel unlocked: Leon\'s van',{flag:'van'}]]]]},
+ {t:'Act 3 · Ponderosa Cold War',need:{rep:40},nodes:[['Clyde','"Let\'s ride," Clyde says. "One more time."',[['Ride with Clyde',{rep:-5,flag:'rode',allies:0}],['Talk him down',{allies:1,rep:4}]]],
+  ['April','"The Duke\'s mama runs that place, not him. Get her ear and you get the deed."',[['Bring her ribs',{item:'ribs',n:-1,allies:1}],['Bring her a bingo win',{rep:3,allies:1}]]],
+  ['The Duke\'s Mama','"My boy took Halvorsen\'s money. Took it and hid that paper in the Ponderosa clubhouse wall. You want it? Get that man off my porch."',[['Promise to stop Halvorsen',{flag:'mama'}]]]]},
+ {t:'Act 4 · The Developer',need:{rep:70},nodes:[['Preston Halvorsen','A white truck that never gets dirty. Khakis. A smile. "Sunset Palms Senior Living. 400 condos, a golf course where your pond is. I\'ll give you $600 to sign the residents\' petition over to me."',[['Take the $600',{$:600,rep:-25,flag:'sold'}],['Tear up the check',{rep:10,evidence:0}]]],
+  ['Leon','"He\'s mailing brochures to Granny Jo, Big Daryl and Carl. He\'s not buyin\' lots. He\'s buyin\' people."',[['Visit the elders',{elders:1}],['Hit his survey crew',{rep:-2,evidence:1}]]]]},
+ {t:'Act 5 · The Charter',need:{rep:100},nodes:[['Leon','Under the original SUN N FUN sign, with the whole park at the fire pit, you lay down both halves of the 1981 charter.',[['Read it out loud',{}]]],
+  ['Bunny Man','Bunny Man puts the patched rabbit on the sign post. "Don\'t let anybody pave over home." The vote is counted.',[['See the ending',{ending:1}]]]]}];
+const SIDE=[
+ ['garage','Garage Orders (Leon\'s chain)','Leon',[['Run 5 deliveries for the shop.',{item:'parts',n:-1,$:80}],['The last run. Leon finally talks: he called the meeting that started the war.',{flag:'shotgun',evidence:0,allies:0}]],'Reward: "The Meeting Adjourner" and 10% off at Leon\'s'],
+ ['brochure','The Brochure','April',[['Granny Jo signed up for a Sunset Palms tour. You go with her. The model condo is perfect and lifeless.',null],['Expose the fake reviews or let her choose?',[['Expose them',{elders:1,rep:3}],['Let her choose',{luck:.6,elders:1}]]]],'Granny Jo stays and runs the bingo ring'],
+ ['heist','Bingo Night Heist','April',[['Ponderosa plays Thursday bingo. Rig the cards or charm the caller.',[['Rig the cards',{rep:-3,evidence:1}],['Charm the caller',{rep:2,evidence:1}]]]],'Ledger page: the Duke\'s payments from Halvorsen'],
+ ['mudjaw','Catfish Carl\'s Legend: Old Mudjaw','April',[['Carl\'s been after Mudjaw since 1981. Bring 3 bait.',{item:'bait',n:-3}],['You land him. A rusted 1981 survey stake is stuck in his jaw.',{evidence:1}]],'Proof of the original park boundary'],
+ ['stakes','The Surveyor\'s Stakes','April',[['Pull Halvorsen\'s survey flags at night.',[['Sneak',{luck:.6,evidence:1}],['Fight the crew',{rep:-2,evidence:1}]]],['Deputy Boone catches you.',[['Level with him',{allies:1}],['Bribe him $50',{$:-50,flag:'crookedBoone'}]]]],'Boone\'s side decided'],
+ ['lastride','Clyde\'s Last Ride','April',[['Clyde wants to hit Ponderosa one more time.',[['Ride with him',{rep:-3}],['Talk him down',{allies:1}]]]],'Clyde becomes the park\'s protector (if talked down)'],
+ ['mask','Bunny Man\'s Mask','April',[['Find 3 mask pieces around the park (costs 6 energy).',{energy:-6}],['Last flashback: 1981, Old Man Sunny hands a kid a ceramic rabbit. "Don\'t let anybody pave over home."',{rep:5}]],'Repaired mask'],
+ ['defector','The Ponderosa Defector','April',[['The Duke\'s nephew sneaks in at night. He hates Halvorsen too.',[['Hide him',{allies:1}],['Turn him in',{rep:2}]]]],'An inside man at Ponderosa'],
+ ['ghost','Ghost of Wampum Rd','April',[['Lights and 3 AM music in an empty trailer. Not a ghost: Halvorsen\'s ex-architect, squatting.',[['Feed him',{item:'ribs',n:-1,evidence:1}],['Scare him off',{rep:-2}]]]],'The full Sunset Palms blueprints'],
+ ['porch','Big Daryl\'s Porch Council','April',[['Win over 5 holdouts with favors and repairs ($100).',{$:-100,elders:2}]],'More residents at the final meeting'],
+ ['firepit','Fire Pit Stories','Leon',[['Sit by the fire 3 nights (1 energy each).',{energy:-3,rep:3}]],'Book of Canon pages unlocked']];
+// ---------- STATE ----------
+function fresh(){const p={};Object.keys(GOODS).forEach(k=>p[k]=GOODS[k][1]);return{day:1,cash:120,bank:0,loan:0,shares:0,energy:10,rep:0,job:'mech',jobDay:0,shiftsToday:0,totalShifts:0,
+ xp:Object.fromEntries(Object.keys(CAREERS).map(k=>[k,0])),inv:{},rooms:{},prices:p,stock:Object.fromEntries(Object.keys(GOODS).map(k=>[k,0])),share:20,news:null,
+ contracts:[],moe:null,guilds:[],gr:{},donated:{},everMeteor:false,log:[],
+ look:{skin:0,hair:'mullet',hat:'cap',facial:'none',top:'flannel',bottom:'jeans',shoes:'boots',face:'none',neck:'none',acc:'none'},
+ story:{started:false,path:null,paper:'',trainerMet:false,skills:[],act:1,node:0,clue:0,evidence:0,elders:0,allies:0,flags:{},side:{},ending:null}}}
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const lv=r=>S.rooms[r]||0, has=sk=>S.story.skills.includes(sk);
+function rankOf(x){return x>=400?4:x>=220?3:x>=100?2:x>=35?1:0}
+function title(){let t='Outcast';TITLES.forEach(([m,n])=>{if(S.rep>=m)t=n});return t}
+function maxE(){return 10+3*lv('bunk')}
+function credit(){return Math.max(0,100+S.rep*5+Object.values(S.xp).reduce((a,x)=>a+rankOf(x)*50,0))}
+function give(k,n){S.inv[k]=Math.max(0,(S.inv[k]||0)+n);if(k==='meteor'&&n>0)S.everMeteor=true}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
+function log(m){S.log.unshift('Day '+S.day+': '+m);S.log=S.log.slice(0,30)}
+function modal(h){$('sheet').innerHTML=h;$('modal').style.display='flex'}
+function closeM(){$('modal').style.display='none';draw()}
+function confirmDo(msg,fn){window._cf=fn;modal(`<p>${msg}</p><button class="btn" onclick="closeM();_cf()">✓ Confirm</button><button class="btn alt" onclick="closeM()">✕ Cancel</button>`)}
+// apply an effect object; returns text
+function apply(e){if(!e)return'';let out=[];
+ if(e.luck!==undefined){let ch=e.luck+(has('Four-Leaf: luck rolls +10%')?.1:0);if(Math.random()<ch){out.push('🍀 '+e.luckTxt)}else{return apply(e.else)}}
+ if(e.risk&&Math.random()<e.risk*(has('Haymaker: risky choices fail half as often')?.5:1)){out.push('⚠️ '+e.riskTxt+' ($'+e.risk$+')');S.cash+=e.risk$}
+ if(e.coin){if(Math.random()<.5){S.cash+=e.coin;out.push('Won $'+e.coin)}else{S.cash-=e.coin;out.push('Lost $'+e.coin)}}
+ if(e.$){S.cash+=e.$;out.push((e.$>0?'+':'')+'$'+e.$)}
+ if(e.rep){let r=e.rep+(e.rep>0&&has('Silver Tongue: +2 rep on every good choice')?2:0);S.rep+=r;out.push((r>0?'+':'')+r+' rep')}
+ if(e.xp){S.xp[S.job]+=e.xp;out.push('+'+e.xp+' XP')}
+ if(e.energy){S.energy=Math.max(0,S.energy+e.energy);out.push((e.energy>0?'+':'')+e.energy+' energy')}
+ if(e.item){give(e.item,e.n);out.push((e.n>0?'+':'')+e.n+' '+GOODS[e.item][0])}
+ const st=S.story;['clue','evidence','allies'].forEach(k=>{if(e[k]){st[k]+=e[k];out.push('+'+e[k]+' '+k)}});
+ if(e.elders){let n=e.elders+(has('Elder Whisperer: story choices count +1 elder')?1:0);st.elders+=n;out.push('+'+n+' elders stay')}
+ if(e.flag)st.flags[e.flag]=1;return out.join(' · ')}
+function canPay(e){if(!e)return true;if(e.$&&e.$<0&&S.cash<-e.$)return false;if(e.item&&e.n<0&&(S.inv[e.item]||0)<-e.n)return false;if(e.energy&&e.energy<0&&S.energy<-e.energy)return false;return true}
+// ---------- CAREERS ----------
+function shiftCost(){let c=3;if(has('Thick Skin: shifts cost 1 less energy on Scrapper/Deputy')&&(S.job==='scrap'||S.job==='dep'))c--;return c}
+function repMult(){return 1+Math.max(-.3,Math.min(.5,S.rep/360))}
+function work(){const c=CAREERS[S.job],cost=shiftCost();if(S.energy<cost){toast('Too tired. Take a nap.');return}
+ if(!S.story.path){toast('Finish "The Great Unknown" in the ⚔️ Story tab first.');return}
+ S.energy-=cost;const rk=rankOf(S.xp[S.job]);let pay=Math.round(c.pay*(1+rk*.35)*repMult());
+ if(S.job==='dep'&&has('Deadeye: Deputy pay +25%'))pay=Math.round(pay*1.25);if(has('Side Gig: +$10 per shift'))pay+=10;
+ if(S.energy<3&&has('Last Man Standing: +20% pay at low energy'))pay=Math.round(pay*1.2);if(has('Dumb Luck: 1 in 10 shifts pays double')&&Math.random()<.1)pay*=2;
+ let xp=10+rk*2;if(has('Steady Hand: +10% XP on all shifts'))xp=Math.round(xp*1.1);
+ S.cash+=pay;S.xp[S.job]+=xp;S.shiftsToday++;S.totalShifts++;let extra=[];
+ if(S.job==='scrap'){give('scrap',1);extra.push('+1 scrap')} if(S.job==='bingo'){S.rep+=2;extra.push('+2 rep')}
+ if(S.job==='fish'){give('catfish',1);extra.push('+1 catfish');if(Math.random()<.04+(has('Squirrel Shot: Fisher luck +10%')?.1:0)){give('goldcat',1);extra.push('✨ golden catfish!')}}
+ if(S.job==='cook'&&Math.random()<.5){give('ribs',1);extra.push('+1 ribs')}
+ const nr=rankOf(S.xp[S.job]);if(nr>rk){extra.push('🎉 Promoted to '+c.ranks[nr]);log('Promoted to '+c.ranks[nr]+' ('+c.n+')')}
+ const msg=`${c.ic} Shift done: +$${pay}, +${xp} XP${extra.length?' · '+extra.join(' · '):''}`;
+ if(Math.random()<.4){const ch=pick(CHOICES[S.job]);save();modal(`<h3>${c.ic} ${c.boss}'s shift</h3><p class="dim">${msg}</p><p>${ch[0]}</p>`+ch[1].map((o,i)=>`<button class="btn ${i?'alt':''}" onclick="choose(${Object.keys(CHOICES).indexOf(S.job)},${CHOICES[S.job].indexOf(ch)},${i})">${o[0]}</button>`).join(''));return}
+ toast(msg);save();draw()}
+function choose(j,c,i){const r=apply(CHOICES[Object.keys(CHOICES)[j]][c][1][i][1]);save();modal(`<p>${r||'Nothing happens.'}</p><button class="btn" onclick="closeM()">OK</button>`)}
+function switchJob(k){if(k===S.job)return;if(S.jobDay===S.day){toast('You already switched jobs today.');return}
+ confirmDo(`Switch to ${CAREERS[k].n} for ${CAREERS[k].boss}? You can switch once a day. Your XP in each job is kept.`,()=>{S.job=k;S.jobDay=S.day;save();draw()})}
+// ---------- ECONOMY ----------
+function price(k){let p=S.prices[k];if(S.news&&S.news[1]===k)p*=S.news[2];return Math.max(1,Math.round(p))}
+function sellP(k){let p=price(k)*.85;if(k==='ribs'){if(rankOf(S.xp.cook)>=4)p*=1.25;p*=1+.1*(S.gr.smoke||0)}if(has('Market Sense: sell 10% higher'))p*=1.1;return Math.max(1,Math.round(p))}
+function buyP(k){return Math.round(price(k)*(has('Haggler: buy 10% cheaper')?.9:1))}
+function trade(k,n){if(n>0){const c=buyP(k)*n;if(S.cash<c){toast('Not enough cash.');return}S.cash-=c;give(k,n);S.stock[k]+=n}
+ else{if((S.inv[k]||0)<-n){toast('You don\'t have that many.');return}S.cash+=sellP(k)*-n;give(k,n);S.stock[k]+=n}
+ S.prices[k]*=1+.03*n;save();draw()}
+function newDay(){S.day++;const lines=[];S.energy=maxE();S.shiftsToday=0;
+ Object.keys(GOODS).forEach(k=>{const base=GOODS[k][1],vol=RARE.includes(k)?.18:.1;let p=S.prices[k]*(1+(Math.random()*2-1)*vol);p+= (base-p)*.15;S.prices[k]=Math.max(base*.4,Math.min(base*2.5,p))});
+ S.news=Math.random()<.35?pick(NEWS):null;if(S.news)lines.push('📰 '+S.news[0]);
+ S.share=Math.max(4,S.share*(1+(Math.random()*2-1)*.08));if(S.day%7===0&&S.shares){const d=Math.round(S.shares*S.share*.04);S.cash+=d;lines.push('📈 Co-op dividend +$'+d)}
+ if(S.bank>0){const i=Math.round(S.bank*.01);S.bank+=i;lines.push('🏦 Interest +$'+i)}
+ if(S.loan>0){const r=has('Loan Shark: loan interest 2%')?.02:.03,i=Math.ceil(S.loan*r);S.loan+=i;lines.push('💳 Loan interest -$'+i)}
+ const rent=10+Object.values(S.rooms).reduce((a,b)=>a+b*6,0);S.cash-=rent;lines.push('🏠 Rent -$'+rent);
+ if(lv('porch')){S.rep+=lv('porch')}if(lv('garden')){S.cash+=8*lv('garden');lines.push('🌱 Garden +$'+8*lv('garden'))}
+ S.guilds.forEach(g=>GUILDS[g][3](S));
+ S.contracts=S.contracts.filter(c=>{if(c.taken&&S.day>c.due){S.rep-=8;lines.push('❌ Missed '+c.who+'\'s order. -8 rep');return false}return c.taken||S.day<=c.due});
+ while(S.contracts.length<3)S.contracts.push(newContract());
+ S.moe=Math.random()<.3?{item:pick(RARE.concat(['tophat'])),p:0}:null;if(S.moe){S.moe.p=S.moe.item==='tophat'?400:Math.round(GOODS[S.moe.item][1]*.8);lines.push('🧳 Trader Moe is in the park')}
+ if(Math.random()<.08){const n=rankOf(S.xp.watch)>=4?2:1;give('meteor',n);lines.push('☄️ Meteor shower! You found '+n+' meteorite'+(n>1?'s':''))}
+ if(Math.random()<.1&&!lv('safe')&&rankOf(S.xp.dep)<4&&S.cash>50){const l=Math.round(S.cash*.25);S.cash-=l;lines.push('🚨 Break-in! Lost $'+l+'. A Safe would stop that.')}
+ if(S.cash<0&&S.loan+(-S.cash)<=credit()){S.loan+=-S.cash;lines.push('💳 Overdraft moved to your loan');S.cash=0}
+ log(lines.join(' · '));save();modal(`<h3>☀️ Day ${S.day}</h3>${lines.map(l=>'<p>'+l+'</p>').join('')}<button class="btn" onclick="closeM()">Get to work</button>`)}
+const WHO=['Leon','April','Granny Jo','Big Daryl','Catfish Carl','Deputy Boone','Bunny Man'];
+function newContract(){const k=pick(['beer','fire','catfish','ribs','parts','scrap']),n=R(2,5);return{who:pick(WHO),k,n,pay:Math.round(GOODS[k][1]*n*1.5),due:S.day+R(2,4),taken:false}}
+if(!S.contracts.length)for(let i=0;i<3;i++)S.contracts.push(newContract());
+// ---------- UI ----------
+let TAB='home';const TABS=[['home','🏠 Home'],['work','💼 Work'],['market','💵 Market'],['bank','🏦 Bank'],['guilds','⚜️ Guilds'],['look','👤 Wardrobe'],['story','⚔️ Story']];
+function setTab(t){TAB=t;draw()}
+function draw(){
+ $('bar').innerHTML=`<span>📅 Day ${S.day}</span><span>💵 $${S.cash} Park Bucks</span><span>⚡ ${S.energy}/${maxE()}</span><span>⭐ ${S.rep} · ${title()}</span><a href="sun-n-fun-park.html" style="margin-left:auto">← Park</a>`;
+ $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===TAB?'on':''}" onclick="setTab('${k}')">${n}</button>`).join('');
+ $('pane').innerHTML=({home:pHome,work:pWork,market:pMarket,bank:pBank,guilds:pGuilds,look:pLook,story:pStory})[TAB]();buildYard()}
+function inv(){const k=Object.keys(S.inv).filter(k=>S.inv[k]>0);return k.length?k.map(k=>GOODS[k][0]+' ×'+S.inv[k]).join(' · '):'Nothing yet.'}
+function pHome(){return `<h2>Your Trailer</h2><div class="card"><b>Inventory:</b> ${inv()}<br><button class="btn" onclick="confirmDo('Take a nap and start a new day? Rent gets paid.',newDay)">😴 Nap (new day)</button>
+ ${lv('workshop')?`<button class="btn alt" onclick="craft('ws')">🛠️ 3 scrap → ${rankOf(S.xp.mech)>=4?2:1} engine part</button>`:''}${lv('smoker')?`<button class="btn alt" onclick="craft('sm')">🔥 1 catfish + 2 firewood → 2 ribs</button>`:''}</div>
+ <h2>Rooms</h2><div class="grid">${Object.keys(ROOMS).map(k=>{const[n,d,c]=ROOMS[k],l=lv(k),nx=c[l];return`<div class="card"><b>${n}</b> · level ${l}/${c.length}<div class="dim">${d}</div>${nx?`<button class="btn alt" ${S.cash<nx?'disabled':''} onclick="confirmDo('Build ${n} level ${l+1} for $${nx}? Rent goes up $6 a day.',()=>build('${k}',${nx}))">Build $${nx}</button>`:'<div class="dim">Maxed</div>'}</div>`}).join('')}</div>
+ <h2>Park log</h2><div class="card dim">${S.log.slice(0,8).join('<br>')||'Quiet so far.'}</div>`}
+function build(k,c){if(S.cash<c)return;S.cash-=c;S.rooms[k]=lv(k)+1;log('Built '+ROOMS[k][0]+' level '+lv(k));save();draw()}
+function craft(t){if(t==='ws'){if((S.inv.scrap||0)<3)return toast('Need 3 scrap.');give('scrap',-3);give('parts',rankOf(S.xp.mech)>=4?2:1)}
+ else{if((S.inv.catfish||0)<1||(S.inv.fire||0)<2)return toast('Need 1 catfish and 2 firewood.');give('catfish',-1);give('fire',-2);give('ribs',2)}save();draw()}
+function pWork(){const c=CAREERS[S.job],x=S.xp[S.job],r=rankOf(x),th=[35,100,220,400];
+ return `<h2>${c.ic} ${c.n} for ${c.boss}</h2><div class="card">Rank ${r+1}/5: <b>${c.ranks[r]}</b> · ${x} XP${r<4?' (next at '+th[r]+')':''}<br><span class="dim">Rank 5 perk: ${c.perk}</span><br>
+ <button class="btn" onclick="work()" ${S.energy<shiftCost()?'disabled':''}>Work a shift (⚡${shiftCost()})</button><span class="dim"> Shifts today: ${S.shiftsToday}</span></div>
+ <h2>Careers</h2><div class="dim">You can switch once a day. Each job keeps its own XP.</div><div class="grid">${Object.keys(CAREERS).map(k=>{const q=CAREERS[k];return`<button class="opt ${k===S.job?'on':''}" onclick="switchJob('${k}')">${q.ic} <b>${q.n}</b><br>${q.boss} · rank ${rankOf(S.xp[k])+1}<br><span class="dim">${q.ranks[rankOf(S.xp[k])]}</span></button>`}).join('')}</div>`}
+function pMarket(){const row=k=>{const p=price(k),b=GOODS[k][1];return`<tr><td>${GOODS[k][0]}</td><td class="${p>b?'up':p<b?'dn':''}">$${buyP(k)} / $${sellP(k)}</td><td>${S.inv[k]||0}</td><td><button class="btn alt" onclick="trade('${k}',1)">Buy</button><button class="btn alt" onclick="trade('${k}',-1)">Sell</button></td></tr>`};
+ return `<h2>Market</h2>${S.news?`<div class="card">📰 ${S.news[0]}</div>`:''}<table><tr><th>Good</th><th>Buy / Sell</th><th>Have</th><th></th></tr>${EVERY.concat(['parts']).map(row).join('')}<tr><th colspan="4">★ Rare</th></tr>${RARE.map(row).join('')}</table>
+ <div class="dim">Buying a lot pushes the price up. Selling a lot pushes it down.</div>
+ <h2>Contracts</h2>${S.contracts.map((c,i)=>`<div class="card">${c.who} wants ${c.n} ${GOODS[c.k][0]} by day ${c.due} · pays $${c.pay}<br>${c.taken?`<button class="btn" onclick="deliver(${i})">Deliver</button>`:`<button class="btn alt" onclick="takeC(${i})">Take it</button>`}</div>`).join('')}
+ <h2>Trader Moe & the salvage pile</h2><div class="card">${S.moe?`🧳 Moe has <b>${S.moe.item==='tophat'?'★ Top hat (wardrobe)':GOODS[S.moe.item][0]}</b> for $${S.moe.p}. <button class="btn" ${S.cash<S.moe.p?'disabled':''} onclick="buyMoe()">Buy</button>`:'Moe isn\'t around this morning.'}<br>
+ 📦 Mystery crate from the Ponderosa salvage pile: $60 <button class="btn alt" ${S.cash<60?'disabled':''} onclick="crate()">Open one</button></div>`}
+function takeC(i){confirmDo('Take this contract? Missing the deadline costs 8 reputation.',()=>{S.contracts[i].taken=true;save();draw()})}
+function deliver(i){const c=S.contracts[i];if((S.inv[c.k]||0)<c.n)return toast('You need '+c.n+' '+GOODS[c.k][0]);give(c.k,-c.n);S.cash+=c.pay;S.rep+=3;S.contracts.splice(i,1);log('Delivered to '+c.who);toast('+$'+c.pay+', +3 rep');save();draw()}
+function buyMoe(){const m=S.moe;if(S.cash<m.p)return;S.cash-=m.p;if(m.item==='tophat')S.moeHat=1;else give(m.item,1);S.moe=null;save();draw()}
+function crate(){if(S.cash<60)return;S.cash-=60;const m=has('Lucky Crate: mystery crates double meteor chance')?.1:.05,r=Math.random();let got;
+ if(r<m){give('meteor',1);got='☄️ A METEORITE!'}else if(r<.15){give('antique',1);got='🏺 An antique'}else if(r<.5){give('scrap',4);got='🔩 4 scrap'}else{give('parts',1);got='⚙️ 1 engine part'}save();modal(`<p>📦 You pry it open: ${got}</p><button class="btn" onclick="closeM()">OK</button>`)}
+function pBank(){const lr=has('Loan Shark: loan interest 2%')?2:3;return `<h2>Park Bank</h2><div class="card">Savings: <b>$${S.bank}</b> (1% a day)<br><button class="btn alt" onclick="bank(50)">Deposit 50</button><button class="btn alt" onclick="bank(S.cash)">Deposit all</button><button class="btn alt" onclick="bank(-50)">Withdraw 50</button><button class="btn alt" onclick="bank(-S.bank)">Withdraw all</button></div>
+ <div class="card">Loan: <b>$${S.loan}</b> (${lr}% a day) · Credit limit $${credit()}, grows with reputation and rank<br><button class="btn alt" onclick="borrow(100)">Borrow 100</button><button class="btn alt" onclick="borrow(-100)">Repay 100</button><button class="btn alt" onclick="borrow(-S.loan)">Repay all</button></div>
+ <div class="card">Park Co-op shares: ${S.shares} @ $${S.share.toFixed(2)} · dividend every 7 days<br><button class="btn alt" onclick="shares(1)">Buy 1</button><button class="btn alt" onclick="shares(5)">Buy 5</button><button class="btn alt" onclick="shares(-1)">Sell 1</button><button class="btn alt" onclick="shares(-S.shares)">Sell all</button></div>
+ <p class="dim">Park Bucks stay in this game. They never turn into casino chips or Glow. Progress is saved in this browser.</p>`}
+function bank(n){n=Math.round(n);if(!n)return;if(n>0&&S.cash<n||n<0&&S.bank<-n)return toast('Not enough.');S.cash-=n;S.bank+=n;save();draw()}
+function borrow(n){if(n>0&&S.loan+n>credit())return toast('Over your credit limit.');if(n<0){n=-Math.min(-n,S.loan);if(S.cash<-n)return toast('Not enough cash.')}S.loan+=n;S.cash+=n;save();draw()}
+function shares(n){if(!n)return;const c=Math.round(S.share*n);if(n>0&&S.cash<c||n<0&&S.shares<-n)return toast('Not enough.');S.cash-=c;S.shares+=n;save();draw()}
+function pGuilds(){return `<h2>Guilds</h2><div class="dim">$50 to join. Donate 3 goods to rank up (max rank 5). Each guild pays out every morning.</div>`+Object.keys(GUILDS).map(k=>{const g=GUILDS[k],inG=S.guilds.includes(k),bl=(k==='union'&&S.guilds.includes('salvage'))||(k==='salvage'&&S.guilds.includes('union'));
+ return `<div class="card"><b>${g[0]}</b> · led by ${g[1]}<div class="dim">${g[2]}${k==='salvage'||k==='union'?' · Rivals: you can\'t be in both the Union and the Syndicate':''}</div>${inG?`Rank ${S.gr[k]||1}/5 <button class="btn alt" onclick="donate('${k}')">Donate 3 goods</button>`:`<button class="btn alt" ${bl||S.cash<50?'disabled':''} onclick="joinG('${k}')">Join $50</button>`}</div>`}).join('')}
+function joinG(k){confirmDo('Join '+GUILDS[k][0]+' for $50?',()=>{S.cash-=50;S.guilds.push(k);S.gr[k]=1;save();draw()})}
+function donate(k){if((S.gr[k]||1)>=5)return toast('Max rank.');const have=Object.keys(S.inv).filter(x=>S.inv[x]>0&&!RARE.includes(x));let tot=have.reduce((a,x)=>a+S.inv[x],0);if(tot<3)return toast('You need 3 everyday goods.');
+ let n=3;have.forEach(x=>{const t=Math.min(n,S.inv[x]);give(x,-t);n-=t});S.gr[k]=(S.gr[k]||1)+1;toast(GUILDS[k][0]+' rank '+S.gr[k]);save();draw()}
+// ---------- WARDROBE ----------
+function slotOpen(s){if(s==='face'||s==='neck')return lv('wardrobe')>=1;if(s==='acc')return lv('wardrobe')>=2;return true}
+function pLook(){return `<h2>Resident Builder</h2><div class="dim">Your resident stands in the yard. ★ items are rare: 🔒 shows what unlocks them. Build the 👕 Wardrobe room to open more slots.</div>
+ <h3>Skin</h3><div class="row">${SKIN.map((c,i)=>`<button class="opt ${S.look.skin===i?'on':''}" style="background:${c};width:38px;height:30px" onclick="S.look.skin=${i};save();draw()"></button>`).join('')}</div>`+
+ Object.keys(W).map(s=>`<h3>${SLOTN[s]}</h3>${slotOpen(s)?`<div class="grid">${W[s].map(o=>{const lock=o[4]&&!o[4](S);return`<button class="opt ${S.look[s]===o[0]?'on':''} ${lock?'lock':''}" onclick="wear('${s}','${o[0]}')">${o[2]?`<span style="display:inline-block;width:10px;height:10px;background:${o[2]};border-radius:2px"></span> `:''}${o[1]}${lock?'<br><span class="dim">🔒 '+o[3]+'</span>':''}</button>`}).join('')}</div>`:`<div class="dim">🔒 Build the Wardrobe room (level ${s==='acc'?2:1}) to unlock.</div>`}`).join('')}
+function wear(s,id){const o=W[s].find(x=>x[0]===id);if(o[4]&&!o[4](S))return toast('🔒 '+o[3]);S.look[s]=id;save();draw()}
+// ---------- STORY ----------
+function pStory(){const st=S.story;
+ if(!st.path)return greatUnknown();
+ let h=`<h2>⚔️ The Book of Canon: The Missing Deed</h2><div class="card">Life Path: <b>${PATHS[st.path][0]}</b> (${PATHS[st.path][1]}) · Trainer: ${PATHS[st.path][2]}<br>Clues ${st.clue} · Evidence ${st.evidence} · Elders staying ${st.elders} · Allies ${st.allies}</div>`;
+ h+=trainerHTML();
+ if(st.ending)h+=`<div class="card"><h3>Ending: ${st.ending[0]}</h3><p>${st.ending[1]}</p></div>`;
+ else if(st.act<=ACTS.length){const A=ACTS[st.act-1],need=A.need;
+  if(need.rep&&S.rep<need.rep)h+=`<div class="card"><b>${A.t}</b><br><span class="dim">Unlocks at ${need.rep} reputation (you have ${S.rep}). Work shifts, finish side quests and deliver contracts.</span></div>`;
+  else{const N=A.nodes[st.node];h+=`<div class="card"><b>${A.t}</b><p><b>${N[0]}:</b> ${N[1]}</p>${N[2].map((o,i)=>{const gate=o[1].gate==='shifts3'&&S.totalShifts<3;return`<button class="btn ${i?'alt':''}" ${gate||!canPay(o[1])?'disabled':''} onclick="storyPick(${i})">${o[0]}${gate?' ('+S.totalShifts+'/3)':''}</button>`}).join('')}</div>`}}
+ h+=`<h2>📋 Side quests</h2><div class="dim">Go see April for the personal and secret jobs. Leon's corkboard has the shop jobs.</div>`+SIDE.map((q,qi)=>{const sd=st.side[q[0]]||0,done=sd>=q[3].length;if(qi>0&&!st.flags.aprilFavor&&st.act<2&&q[2]==='April')return`<div class="card dim">🔒 ${q[1]} · April opens up once you've met her in Act 1</div>`;
+  if(done)return`<div class="card">✅ <b>${q[1]}</b> <span class="dim">· ${q[4]}</span></div>`;const step=q[3][sd];
+  return`<div class="card"><b>${q[1]}</b> <span class="dim">from ${q[2]} · step ${sd+1}/${q[3].length}</span><p>${step[0]}</p>${Array.isArray(step[1])?step[1].map((o,i)=>`<button class="btn ${i?'alt':''}" ${canPay(o[1])?'':'disabled'} onclick="sidePick(${qi},${i})">${o[0]}</button>`).join(''):`<button class="btn" ${canPay(step[1])?'':'disabled'} onclick="sidePick(${qi},-1)">Do it</button>`}</div>`}).join('');
+ return h}
+function greatUnknown(){const st=S.story;
+ if(!st.started)return `<h2>The Great Unknown</h2><div class="card"><p><b>Leon</b> waves you into the garage. He's got your first job. But first you need a path. He looks up at the rafters, dead serious: <i>"We ask… the Great Unknown."</i></p><button class="btn" onclick="S.story.started=true;save();draw()">Wait for an answer</button></div>`;
+ if(!st.paper)return `<h2>The Great Unknown</h2><div class="card"><p>…</p><p>A long pause. A cricket.</p><p><b>Leon</b> shrugs: <i>"Yeah. There ain't no Great Unknown. Never was. You gotta pick it yourself."</i> He hands you a grease-stained scrap of paper and a carpenter's pencil.</p>
+ <p>Write your path:</p><div class="grid">${Object.keys(PATHS).map(k=>`<button class="opt" onclick="writePath('${k}')">✏️ <b>${PATHS[k][0]}</b><br><span class="dim">mostly ${PATHS[k][1]}</span></button>`).join('')}</div></div>`;
+ return `<h2>Report to your trainer</h2><div class="card"><p>Next morning you report to <b>the Drunken Fates</b>. He reads your paper, squints, and takes a long pull from his can.</p><p><i>"${PATHS[st.paper][0]}, huh. Hurry it up. Football's on at six."</i> Who's playing? <i>"Don't know. Don't matter. It's a reason to party."</i></p>
+ <button class="btn" onclick="grantPath()">Make it official</button><button class="btn alt" onclick="S.story.paper='';save();draw()">Rewrite the paper</button><button class="btn alt" onclick="stall()">Stall</button></div>`}
+function writePath(k){confirmDo(`Write "${PATHS[k][0]}" on the paper? You can still rewrite it before the Drunken Fates signs off.`,()=>{S.story.paper=k;save();draw()})}
+function stall(){const k=pick(Object.keys(PATHS));S.story.paper=k;toast('"Took too long. You\'re a '+PATHS[k][0]+' now. Kickoff\'s in ten."');save();draw()}
+function grantPath(){const st=S.story;st.path=st.paper;st.skills=[SKILLS[PATHS[st.path][1]][0]];S.cash+=25;log('Life Path: '+PATHS[st.path][0]+'. Trainer: '+PATHS[st.path][2]);
+ save();modal(`<h3>Life Path: ${PATHS[st.path][0]}</h3><p>The Drunken Fates sends you to <b>${PATHS[st.path][2]}</b>, your trainer. Skill tree unlocked. First skill: <b>${st.skills[0]}</b>.</p><p>And you're invited to the six o'clock party: the first Fire Pit Story. (+$25 for the cooler)</p><button class="btn" onclick="closeM()">Let's party</button>`)}
+function trainerHTML(){const st=S.story,tree=SKILLS[PATHS[st.path][1]],pts=1+Math.floor(st.act/2)+Object.keys(st.side).filter(k=>SIDE.find(q=>q[0]===k)&&st.side[k]>=SIDE.find(q=>q[0]===k)[3].length).length/3|0;
+ return `<div class="card"><b>${PATHS[st.path][2]}'s skill tree</b> · ${pts-st.skills.length} point(s) free<br>${tree.map((sk,i)=>st.skills.includes(sk)?`✅ ${sk}<br>`:`<button class="btn alt" ${pts-st.skills.length<1||(i&&!st.skills.includes(tree[i-1]))?'disabled':''} onclick="learn(${i})">Learn: ${sk}</button><br>`).join('')}<span class="dim">Earn points by finishing acts and side quests.</span></div>`}
+function learn(i){const sk=SKILLS[PATHS[S.story.path][1]][i];confirmDo('Learn '+sk+'?',()=>{S.story.skills.push(sk);save();draw()})}
+function storyPick(i){const st=S.story,A=ACTS[st.act-1],o=A.nodes[st.node][2][i];if(o[1].ending){finish();return}const r=apply(o[1]);st.node++;
+ if(st.node>=A.nodes.length){st.node=0;st.act++;log('Finished '+A.t)}save();modal(`<p>${r||'The story moves on.'}</p><button class="btn" onclick="closeM()">Continue</button>`)}
+function sidePick(qi,i){const q=SIDE[qi],st=S.story,sd=st.side[q[0]]||0,step=q[3][sd],e=i<0?step[1]:step[1][i][1];const r=apply(e);st.side[q[0]]=sd+1;
+ if(sd+1>=q[3].length){S.rep+=5;log('Side quest done: '+q[1])}save();modal(`<p>${r||'Done.'}</p>${sd+1>=q[3].length?'<p>✅ '+q[4]+' (+5 rep)</p>':''}<button class="btn" onclick="closeM()">OK</button>`)}
+function finish(){const st=S.story,score=st.elders+st.evidence+st.allies;
+ st.ending=st.flags.sold?['The Quiet Sellout','You cashed Halvorsen\'s check. The charter holds on paper, but the elders saw your name on his petition. Sunset Palms buys the back forty.']:
+  score>=10?['Full Support','The charter holds. Sunset Palms withdraws. Ponderosa signs on as a sister park, and the ★ Crown is yours.']:
+  ['Weak Support','The park survives, but Halvorsen buys Ponderosa instead. That sets up Sun N Fun 3.'];
+ st.act=ACTS.length+1;S.rep+=st.flags.sold?0:20;log('Ending: '+st.ending[0]);save();draw()}
+// ---------- 3D YARD ----------
+let ren,scene,cam,yard=null,res=null,t0=0;
+function initGL(){if(!window.THREE)return;const cv=$('view');ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc4e0);scene.fog=new THREE.Fog(0x8cc4e0,30,70);
+ cam=new THREE.PerspectiveCamera(45,1,.1,200);cam.position.set(0,6,15);cam.lookAt(0,1.5,0);
+ scene.add(new THREE.HemisphereLight(0xfff4dd,0x405020,.9));const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(5,10,6);scene.add(sun);
+ const g=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshLambertMaterial({color:0x6a9a3a}));g.rotation.x=-Math.PI/2;scene.add(g);
+ const dirt=new THREE.Mesh(new THREE.PlaneGeometry(3,10),new THREE.MeshLambertMaterial({color:0x9a7a50}));dirt.rotation.x=-Math.PI/2;dirt.position.set(0,.01,4);scene.add(dirt);
+ const tr=new THREE.Group();tr.add(box(12,3,4,0xe8e0c8,0,1.9,-4));tr.add(box(12.2,.3,4.2,0xb05030,0,3.5,-4));tr.add(box(12,.4,4,0x8a3020,0,1.2,-1.98,.05));
+ [[-3,2.2],[3,2.2]].forEach(([x,y])=>tr.add(box(1.6,1,.1,0x6aa8c8,x,y,-1.95)));tr.add(box(1,2,.1,0x7a5a3a,0,1.4,-1.95));tr.add(box(12,.4,.1,0x555555,0,.3,-2));scene.add(tr);
+ const sign=new THREE.Group();sign.add(box(.15,1.4,.15,0x7a5a3a,-6,.7,4));sign.add(box(1.8,.7,.1,0xffd23c,-6,1.6,4));scene.add(sign);
+ resize();addEventListener('resize',resize);requestAnimationFrame(loop)}
+function box(w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m}
+function cyl(r,h,c,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m}
+function ball(r,c,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m}
+function resize(){if(!ren)return;const cv=$('view'),w=cv.clientWidth,h=cv.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function col(s){const o=W[s].find(x=>x[0]===S.look[s]);return o&&o[2]?new THREE.Color(o[2]).getHex():0x888888}
+function buildYard(){if(!scene)return;if(yard)scene.remove(yard);yard=new THREE.Group();
+ if(lv('porch'))for(let i=0;i<lv('porch');i++)yard.add(box(4+i*2,.3,2.4,0x9a7046,0,.15,-.6));if(lv('porch')>=2)yard.add(box(1,.8,1,0x3a6aa0,-2,.6,-.6));
+ if(lv('smoker')){yard.add(cyl(.6,1.4,0x222222,4.5,.9,1).rotateZ(Math.PI/2));yard.add(cyl(.12,1,0x333333,5.2,1.9,1));}
+ if(lv('workshop'))yard.add(box(3,2.4,2.6,0x7a7a70,8,1.2,-3)),yard.add(box(3.2,.2,2.8,0x606060,8,2.5,-3));
+ if(lv('garden'))for(let i=0;i<lv('garden')*4;i++)yard.add(ball(.3,0x2f8a2a,-4.5+(i%4)*.8,.3,1.5+Math.floor(i/4)*.8));
+ if(lv('safe'))yard.add(box(.9,1,.9,0x3a3a3a,-8,.5,-1.5));if(lv('bunk'))yard.add(box(2,.5,1,0xc04040,-8.5,.25,2));
+ if(lv('wardrobe'))yard.add(box(.1,1.6,2.4,0x8a6a40,6.5,.8,4)),yard.add(box(2,.05,.05,0xcccccc,6.5,1.5,4).rotateY(Math.PI/2));
+ if((S.inv.meteor||0)>0)yard.add(ball(.4,0x553366,-2,.4,5));
+ scene.add(yard);buildRes()}
+function buildRes(){if(res)scene.remove(res);const L=S.look,g=new THREE.Group(),sk=new THREE.Color(SKIN[L.skin]).getHex();
+ [-.22,.22].forEach(x=>{g.add(box(.3,.95,.32,col('bottom'),x,.75,0));g.add(box(.34,.22,.5,col('shoes'),x,.11,.08))});
+ if(L.bottom==='kilt')g.add(cyl(.5,.55,col('bottom'),0,1.05,0));
+ g.add(box(.9,1,.5,col('top'),0,1.7,0));[-.6,.6].forEach(x=>{g.add(box(.25,.9,.28,col('top'),x,1.7,0));g.add(ball(.14,sk,x,1.15,0))});
+ if(L.top==='vest'||L.top==='leather'||L.top==='suit')g.add(box(.3,.95,.52,0xeeeeee,0,1.7,0));if(L.top==='cape')g.add(box(1,1.6,.08,col('top'),0,1.5,-.3));
+ g.add(box(.6,.65,.55,sk,0,2.55,0));[-.13,.13].forEach(x=>g.add(box(.08,.08,.02,0x111111,x,2.62,.28)));
+ const hc=col('hair');({buzz:()=>g.add(box(.62,.12,.57,hc,0,2.9,0)),mullet:()=>{g.add(box(.64,.18,.6,hc,0,2.92,0));g.add(box(.6,.5,.15,hc,0,2.5,-.32))},afro:()=>g.add(ball(.55,hc,0,2.95,-.05)),
+  mohawk:()=>g.add(box(.14,.35,.6,hc,0,3.02,0)),pigtails:()=>{g.add(box(.64,.15,.6,hc,0,2.92,0));[-.42,.42].forEach(x=>g.add(ball(.15,hc,x,2.65,-.1)))},
+  braids:()=>{g.add(box(.64,.15,.6,hc,0,2.92,0));[-.2,0,.2].forEach(x=>g.add(box(.08,.7,.08,hc,x,2.45,-.32)))},slick:()=>g.add(box(.64,.12,.64,hc,0,2.93,-.03))})[L.hair]();
+ const hk=col('hat');({cap:()=>{g.add(box(.66,.2,.62,hk,0,3,0));g.add(box(.5,.05,.3,hk,0,2.92,.4))},bandana:()=>g.add(box(.66,.15,.6,hk,0,2.95,0)),hardhat:()=>g.add(ball(.4,hk,0,2.95,0)),
+  visor:()=>g.add(box(.6,.05,.35,hk,0,2.82,.35)),tophat:()=>{g.add(cyl(.28,.55,hk,0,3.2,0));g.add(cyl(.42,.05,hk,0,2.92,0))},crown:()=>g.add(cyl(.3,.25,hk,0,3.05,0))})[L.hat]?.();
+ if(L.facial!=='none')g.add(box(L.facial==='chops'?.66:.6,L.facial==='beard'?.3:.15,.1,col('facial'),0,L.facial==='beard'?2.32:2.38,.27));
+ if(L.face==='eyepatch')g.add(box(.18,.15,.03,0x111111,.13,2.62,.29));if(L.face==='warpaint')g.add(box(.6,.06,.02,0xc02020,0,2.5,.285));if(L.face==='scar')g.add(box(.03,.25,.02,0x9a3030,-.15,2.55,.285));
+ if(L.face==='goldtooth')g.add(box(.06,.05,.02,0xffd23c,.05,2.4,.285));if(L.face==='freckles')[-.18,-.1,.1,.18].forEach(x=>g.add(box(.03,.03,.02,0x8a5030,x,2.5,.285)));
+ if(L.neck!=='none')g.add(box(.5,.12,.52,col('neck'),0,2.24,0));
+ const ac=col('acc');({wrench:()=>g.add(box(.08,.6,.08,ac,.6,1,.15)),spatula:()=>g.add(box(.2,.6,.05,ac,.6,1,.15)),cane:()=>g.add(box(.06,1.1,.06,ac,.65,.6,.2)),toolbelt:()=>g.add(box(.95,.15,.55,ac,0,1.22,0)),
+  guitar:()=>{g.add(ball(.35,ac,0,1.4,.35));g.add(box(.1,.9,.06,0x3a2a1a,.3,2,.35).rotateZ(-.5))},lantern:()=>g.add(ball(.15,ac,-.6,1,.2))})[L.acc]?.();
+ g.position.set(0,0,4);res=g;scene.add(g)}
+function loop(t){requestAnimationFrame(loop);if(res){res.rotation.y=Math.sin(t/1600)*.5;res.position.y=Math.abs(Math.sin(t/400))*.04}ren.render(scene,cam)}
+try{initGL()}catch(e){$('view').style.display='none'}
+draw();
+if(!S.story.path&&S.day===1&&!S.seen){S.seen=1;save();modal(`<h3>🏠 Welcome home</h3><p>This single-wide is yours. Leon's got your first job, but you'll need a Life Path first. Start in the ⚔️ Story tab.</p><button class="btn" onclick="closeM();setTab('story')">Go see Leon</button>`)}
+</script></body></html>
