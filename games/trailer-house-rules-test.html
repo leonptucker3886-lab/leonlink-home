@@ -204,7 +204,7 @@ input{background:#000a;color:#f2d38a;border:1px solid #f2d38a88;border-radius:6p
 <li><b>🏠 Lot Rent.</b> Whoever has the most beer pays 1 extra into every pot. Rich folks pay rent.</li>
 <li><b>🔫 The Shotgun.</b> Win a hand holding a 7 and a 2 (the worst hand in poker) and everybody at the table pays you 2 beers for the disrespect.</li>
 <li><b>👑 Momma's Calling.</b> If the Queen of Hearts lands on the river, everyone still in throws 1 more beer in the pot "for Momma."</li>
-<li><b>🐔 No Chickens.</b> Fold before the flop 3 hands in a row and you pay 1 beer into the next pot. Play some cards, coward.</li>
+<li><b>🐔 No Chickens.</b> Fold before the flop 6 hands in a row and you pay 1 beer into the next pot. Play some cards, coward.</li>
 <li><b>💔 Cracked Aces.</b> Lose a showdown holding pocket aces and the winner owes you 1 sympathy beer.</li>
 <li><b>🤠 Fuck It, Let's Ride.</b> Once per sitting you can yell it and go all in. If you win, Clyde buys you 3 beers.</li></ul>
 <h3>Beerjack</h3><ul class="rules">
@@ -372,7 +372,7 @@ async function dealHand(){if(H.running)return;
  H.running=true;setCtl([]);H.deck=deck();H.board=[];H.pot=0;H.p.forEach(p=>{p.hole=[H.deck.pop(),H.deck.pop()];p.folded=false;p.in=0;p.bet=0;p.act='';p.allin=false});
  H.dealer=(H.dealer+1)%4;hlog('--- New hand ---','hr');
  const rich=H.p.reduce((a,b)=>stack(b)>stack(a)?b:a);take(rich,1);rich.bet=0;hlog('🏠 Lot Rent: '+rich.name+' has the most beer and pays 1 into the pot.');
- if(S.chick>=3){take(H.p[0],1);H.p[0].bet=0;S.chick=0;saveS();hlog('🐔 No Chickens: you folded 3 in a row. 1 beer in the pot, coward.')}
+ if(S.chick>=6){take(H.p[0],1);H.p[0].bet=0;S.chick=0;saveS();hlog('🐔 No Chickens: you folded 6 in a row. 1 beer in the pot, coward.')}
  const sbP=H.p[(H.dealer+1)%4],bbP=H.p[(H.dealer+2)%4];take(sbP,HR?5:1);take(bbP,HR?10:2);sbP.act='small blind';bbP.act='big blind';
  if(H.p[0].hole.some(c=>c.j))hlog('🃏 You got a JOKER. Tap it and forfeit 1 beer to make it any card.');
  renderH();
@@ -394,7 +394,7 @@ async function betRound(unit,first,cur){let raises=0,i=first,acted=new Set(),gua
   const toCall=cur-p.bet;H.turn=H.p.indexOf(p);renderH();
   const d=p.me?await myMove(toCall,unit,raises<(HR?2:1)):botMove(p,toCall,raises<(HR?2:1));
   if(!p.me)await sleep(600);
-  if(d==='fold'){p.folded=true;p.act='folded';hlog(p.name+' folds.');if(p.me&&H.board.length===0){S.chick++;saveS();if(S.chick===2)hlog('🐔 That\'s 2 folds in a row. One more and you pay the chicken tax.')}}
+  if(d==='fold'){p.folded=true;p.act='folded';hlog(p.name+' folds.');if(p.me&&H.board.length===0){S.chick++;saveS();if(S.chick===5)hlog('🐔 That\'s 5 folds in a row. One more and you pay the chicken tax.')}}
   else if(d==='ride'){S.rode=true;H.rider=true;const n=take(p,stack(p));p.allin=true;p.act='ALL IN 🤠';if(p.bet>cur){cur=p.bet;raises++;acted=new Set()}hlog('🤠 "FUCK IT, LET\'S RIDE!" You shove '+n+' beers in.','hr')}
   else if(d==='raise'){take(p,toCall+unit);if(p.bet>cur){cur=p.bet;raises++;acted=new Set()}p.act='raise';hlog(p.name+' raises to '+p.bet+'.')}
   else{if(toCall>0){const n=take(p,toCall);p.act='call';hlog(p.name+' calls '+n+'.')}else{p.act='check';hlog(p.name+' checks.')}}
@@ -413,11 +413,14 @@ function strength(p){const h=p.hole,bd=H.board;
  if(bd.length===0){const rs=h.map(c=>c.j?14:c.r).sort((a,b)=>b-a);let s=(rs[0]+rs[1])/40;if(rs[0]===rs[1])s+=.35+rs[0]/60;if(!h[0].j&&!h[1].j&&h[0].s===h[1].s)s+=.06;if(rs[0]-rs[1]<3)s+=.04;if(h.some(c=>c.j))s+=.2;return Math.min(1,s)}
  const t=h.map(c=>c.j?{j:1}:c);botJokers(t,bd);const v=best(t.concat(bd)).v,cat=Math.floor(v/759375);
  return Math.min(1,[.15,.4,.6,.72,.8,.85,.92,.97,1,1][cat]+(cat===1?((v/50625|0)%15)/60:0))}
-function botMove(p,toCall,canRaise){const s=strength(p)+(Math.random()-.5)*.15,pot=H.pot;
- if(HR){if(canRaise&&(s>.62||Math.random()<.12)&&p.beer>toCall*2)return'raise';if(toCall===0)return(canRaise&&(s>.5||Math.random()<.15))?'raise':'call';if(s>.35||(s>.22&&toCall<=pot/2)||Math.random()<.15)return'call';return'fold'}
- if(canRaise&&(s>.72||Math.random()<.04)&&p.beer>toCall*2)return'raise';
- if(toCall===0)return(canRaise&&(s>.6||Math.random()<.07))?'raise':'call';
- if(s>.45||(s>.3&&toCall<=pot/3)||Math.random()<.08)return'call';return'fold'}
+function botMove(p,toCall,canRaise){/* real-world style: pot odds + typical frequencies (casual table ~VPIP 30/PFR 12, high rollers ~VPIP 25/PFR 20) */
+ const s=strength(p)+(Math.random()-.5)*.1,pot=H.pot,po=toCall>0?toCall/(pot+toCall):0,pre=H.board.length===0,R=Math.random();
+ const C=HR?{val:pre?.62:.7,bl:.09,mg:.02,open:pre?.55:.62}:{val:pre?.72:.78,bl:.03,mg:.06,open:pre?.62:.7};
+ const big=p.beer>toCall*2;
+ if(toCall===0){if(canRaise&&big&&(s>C.open||R<C.bl*1.5))return'raise';return'call'}
+ if(canRaise&&big&&(s>C.val||R<C.bl))return'raise';
+ if(s>po+C.mg+(pre?.18:.12))return'call';
+ if(R<C.bl*.5)return'call';return'fold'}
 /* joker assignment (player) */
 let jSel={r:14,s:0},jCtx=null;
 function assignJoker(game,i){if(S.beer<1){toast('You need 1 beer to assign a joker.');return}jCtx={game,i};
