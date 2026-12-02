@@ -1,428 +1,499 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex,nofollow"><title>Sun N Fun · Home Base</title>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b1430">
+<title>Sun N Fun: After the War</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#14100a;color:#eadfc8;font:15px/1.4 system-ui,sans-serif}
-#view{width:100%;height:38vh;min-height:220px;display:block;background:#7cb8d8}
-#bar{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;background:#1f1810;border-bottom:2px solid #3a2c18;font-size:13px}
-#bar span{background:#0e0b07;border:1px solid #4a3a20;border-radius:6px;padding:3px 7px}
-#tabs{display:flex;overflow-x:auto;gap:4px;padding:6px 8px;background:#191309}
-#tabs button{flex:0 0 auto;background:#3a2c18;color:#f2d38a;border:0;border-radius:7px;padding:8px 11px;font-weight:700}
-#tabs button.on{background:#ffb648;color:#1a1208}
-#pane{padding:10px 12px 80px;max-width:900px;margin:auto}
-h2{color:#ffb648;font-size:17px;margin:12px 0 6px;border-bottom:1px solid #4a3a20}h3{color:#f2d38a;font-size:15px;margin:10px 0 4px}
-.card{background:#1f1810;border:1px solid #3a2c18;border-radius:8px;padding:9px;margin:7px 0}
-.btn{background:#ffb648;color:#1a1208;border:0;border-radius:7px;padding:8px 12px;font-weight:700;margin:3px 3px 3px 0;cursor:pointer}
-.btn.alt{background:#3a2c18;color:#f2d38a}.btn:disabled{opacity:.4}
-.dim{opacity:.7;font-size:13px}.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
-.opt{background:#0e0b07;border:1px solid #5a4626;border-radius:6px;padding:6px;color:#eadfc8;cursor:pointer;font-size:13px;text-align:left}
-.opt.on{border-color:#ffd23c;background:#3a2c10}.opt.lock{opacity:.5}
-table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;border-bottom:1px solid #3a2c18;text-align:left}
-.up{color:#8f8}.dn{color:#f88}
-#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
-#sheet{background:#1f1810;border:2px solid #ffb648;border-radius:10px;padding:14px;max-width:440px;width:92%;max-height:85vh;overflow:auto}
-#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#ffd23c;color:#1a1208;padding:8px 14px;border-radius:8px;font-weight:700;display:none;z-index:10}
-a{color:#ffb648}
+:root{--ink:#2b1d14;--cream:#fff4dc;--sun:#ffb347;--rose:#e8607a;--teal:#2fa3a0;--night:#1b1430}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;color:var(--ink);touch-action:none}
+canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;z-index:5}
+.pill{background:rgba(255,244,220,.92);border-radius:999px;padding:6px 11px;font-weight:800;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:auto}
+.pill a{color:var(--ink);text-decoration:none}
+#obj{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 46px);text-align:center;pointer-events:none;z-index:5}
+#obj span{display:inline-block;background:rgba(27,20,48,.78);color:#ffe9b8;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:700;max-width:100%}
+#menu{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:6}
+.mb{width:52px;height:52px;border-radius:18px;border:none;background:var(--cream);font-size:24px;box-shadow:0 3px 0 rgba(0,0,0,.3);cursor:pointer}
+#act{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd27a,#f08a3c);font-size:15px;font-weight:900;color:#3a1d05;display:none}
+#joy{position:fixed;left:24px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:120px;height:120px;border-radius:50%;background:rgba(255,244,220,.15);border:2px solid rgba(255,244,220,.35);z-index:6}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,244,220,.85)}
+#panel,#dlg,#cut{position:fixed;z-index:10;display:none}
+#panel{inset:0;background:rgba(20,12,30,.6);padding:calc(env(safe-area-inset-top) + 14px) 12px calc(env(safe-area-inset-bottom) + 14px)}
+#pin{background:var(--cream);border-radius:22px;max-width:560px;margin:0 auto;height:100%;overflow:auto;padding:16px;box-shadow:0 8px 0 rgba(0,0,0,.3);-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#pin h2{margin:.2em 0 .5em;font-size:22px}#pin h3{margin:1em 0 .3em;font-size:16px}
+.card{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 0 #e6d3ad}
+.dim{opacity:.65;font-size:13px}
+.btn{border:none;border-radius:14px;padding:12px 14px;margin:4px 4px 0 0;font:inherit;font-weight:800;background:var(--sun);color:#3a1d05;box-shadow:0 3px 0 #b86a1c;cursor:pointer;min-height:44px}
+.btn.alt{background:#e9dcc0;box-shadow:0 3px 0 #b9a47c}.btn:disabled{opacity:.45}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:8px}.tabs .btn{flex:none;padding:8px 12px}
+.bar{height:10px;border-radius:6px;background:#e9dcc0;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.sk{display:inline-block;margin:3px;padding:8px 10px;border-radius:12px;background:#efe3c8;font-size:13px;font-weight:700;min-height:40px}
+.sk.on{background:var(--teal);color:#fff}.sk.can{background:var(--sun)}
+#dlg{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);background:var(--cream);border-radius:22px;padding:12px;max-width:620px;margin:0 auto;box-shadow:0 6px 0 rgba(0,0,0,.35);max-height:70vh;overflow:auto}
+#dhead{display:flex;gap:10px;align-items:center}#dpor{width:72px;height:72px;border-radius:16px;background:#f3d9a8;flex:none}
+#dname{font-weight:900;font-size:18px}#drole{font-size:12px;opacity:.6}
+#dtext{margin:10px 2px;font-size:16px;line-height:1.4;min-height:2.6em}
+#dopts .btn{display:block;width:100%;text-align:left;margin:6px 0}
+#cut{inset:0;background:#000}#cut canvas{width:100%;height:100%}
+#ctext{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 70px);padding:0 22px;color:#fff4dc;font-size:19px;line-height:1.45;text-align:center;text-shadow:0 2px 6px #000;font-family:Georgia,serif}
+#cskip{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 12px)}
+#cnext{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px)}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(27,20,48,.9);color:#ffe9b8;padding:10px 16px;border-radius:14px;font-weight:800;z-index:20;display:none;text-align:center}
+@media (min-width:900px){#joy{display:none}}
 </style></head><body>
-<canvas id="view"></canvas>
-<div id="bar"></div>
-<div id="tabs"></div>
-<div id="pane"></div>
-<div id="modal"><div id="sheet"></div></div><div id="toast"></div>
-<script src="three.min.js"></script>
+<canvas id="g"></canvas>
+<div id="hud"><span class="pill" id="hday"></span><span class="pill" id="hcash"></span><span class="pill" id="hhp"></span><span class="pill"><a href="sun-n-fun-park.html">← Park</a></span></div>
+<div id="obj"><span id="objt"></span></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="menu"><button class="mb" onclick="openP('quests')" aria-label="Quests">📜</button><button class="mb" onclick="openP('skills')" aria-label="Skills">🌟</button><button class="mb" onclick="openP('politics')" aria-label="Politics">🏛️</button><button class="mb" onclick="openP('bag')" aria-label="Bag">🎒</button><button class="mb" onclick="openP('more')" aria-label="More">☰</button><button class="mb" id="act">TALK</button></div>
+<div id="panel"><div id="pin"></div></div>
+<div id="dlg"><div id="dhead"><canvas id="dpor" width="144" height="144"></canvas><div><div id="dname"></div><div id="drole"></div></div></div><div id="dtext"></div><div id="dopts"></div></div>
+<div id="cut"><canvas id="cc"></canvas><div id="ctext"></div><button class="btn alt" id="cskip">Skip ⏭</button><button class="btn" id="cnext">Continue ▸</button></div>
+<div id="toast"></div>
 <script>
 'use strict';
-const $=id=>document.getElementById(id),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
-const KEY='snf_home_v1';
-const CAREERS={
- mech:{n:'Mechanic',boss:'Leon',ic:'🔧',pay:28,perk:'Workshop makes 2 engine parts per batch',ranks:['Grease Monkey','Wrench','Mechanic','Shop Foreman','Garage Legend']},
- fish:{n:'Fisher',boss:'Catfish Carl',ic:'🎣',pay:22,perk:'Extra golden catfish chance on shifts',ranks:['Bait Boy','Line Tosser','Angler','Pond Boss','Mudjaw Whisperer']},
- cook:{n:'Pit Cook',boss:'April',ic:'🍖',pay:24,perk:'Ribs sell for 25% more',ranks:['Dishwasher','Coal Tender','Pitmaster','Smoke Chief','BBQ Royalty']},
- dep:{n:'Deputy',boss:'Deputy Boone',ic:'⭐',pay:26,perk:'Break-ins never hit you',ranks:['Volunteer','Patrolman','Deputy','Sergeant','Park Sheriff']},
- bingo:{n:'Bingo Caller',boss:'Granny Jo',ic:'🎱',pay:18,perk:'+2 reputation every shift',ranks:['Card Runner','Dauber','Caller','Hall Manager','Bingo Legend']},
- scrap:{n:'Scrapper',boss:'Big Daryl',ic:'🔩',pay:20,perk:'Free scrap every shift',ranks:['Picker','Hauler','Scrapper','Yard Boss','Junk King']},
- watch:{n:'Night Watch',boss:'Bunny Man',ic:'🐰',pay:30,perk:'Meteor shower finds doubled',ranks:['Lookout','Walker','Watchman','Night Captain','Keeper of the Lantern']}};
-const CHOICES={
- mech:[['A tourist\'s RV broke down. Charge rush rates?',[['Rush rates',{$:40,rep:-4}],['Fix it fair',{$:10,rep:4,xp:5}]]],
-  ['Leon left the parts drawer open. Pocket some parts?',[['Pocket them',{item:'parts',n:1,rep:-3,risk:.3,riskTxt:'Leon noticed.',risk$:-30}],['Close the drawer',{rep:2}]]],
-  ['Preston Halvorsen\'s white truck needs an oil change.',[['Take his money',{$:60,rep:-6}],['"We\'re closed."',{rep:6}]]]],
- fish:[['Something huge hits the line near the reeds.',[['Fight it',{luck:.25,luckTxt:'Golden catfish!',item:'goldcat',n:1,else:{$:5}}],['Cut the line',{$:12}]]],
-  ['Carl bets you $20 you can\'t out-fish him.',[['Take the bet',{coin:20}],['Pass',{xp:3}]]]],
- cook:[['April says the ribs need 2 more hours. Customers are yelling.',[['Serve them now',{$:30,rep:-4}],['Wait it out',{xp:8,rep:3}]]],
-  ['Ponderosa folks want a plate.',[['Feed them',{rep:5,$:10}],['Turn them away',{rep:-2}]]]],
- dep:[['A Sunset Palms rep offers you $50 to look the other way.',[['Take the bribe',{$:50,rep:-10,risk:.25,riskTxt:'Boone found out.',risk$:-80}],['Write him up',{rep:8,xp:5}]]],
-  ['Lights past the old Ponderosa line.',[['Investigate',{luck:.4,luckTxt:'You found a stash: an Antique!',item:'antique',n:1,else:{xp:6}}],['Log it and move on',{xp:2}]]]],
- bingo:[['Granny Jo wants you to slow-call for her friend.',[['Slow-call',{$:25,rep:-5}],['Call it straight',{rep:5}]]],
-  ['A Sunset Palms brochure is on every table.',[['Toss them',{rep:6}],['Leave them',{$:10}]]]],
- scrap:[['A rusted safe in Daryl\'s pile.',[['Crack it',{luck:.3,luckTxt:'A meteorite inside!',item:'meteor',n:1,else:{item:'scrap',n:2}}],['Sell it whole',{$:25}]]],
-  ['Orange survey stakes in the scrap pile.',[['Sell them',{$:15}],['Burn them',{rep:6}]]]],
- watch:[['Footsteps by Cold Water Pond at 3 AM.',[['Follow them',{luck:.35,luckTxt:'A squatter tips you $40.',$:40,else:{rep:3}}],['Hold your post',{xp:5}]]],
-  ['Bunny Man offers you a nip of moonshine.',[['Take a nip',{energy:2,rep:2}],['Stay sharp',{xp:5}]]]]};
-const GOODS={beer:['🍺 Busch case',12],fire:['🪵 Firewood',6],bait:['🪱 Bait',4],scrap:['🔩 Scrap',8],catfish:['🐟 Catfish',14],ribs:['🍖 Ribs',30],parts:['⚙️ Engine parts',40],antique:['🏺 Antique',220],goldcat:['✨ Golden catfish',300],meteor:['☄️ Meteorite',500]};
-const EVERY=['beer','fire','bait','scrap','catfish','ribs'],RARE=['antique','goldcat','meteor'];
-const ROOMS={bunk:['🛏️ Bunk','+3 max energy per level',[150,400,900]],workshop:['🛠️ Workshop','Turns 3 scrap into engine parts',[200,600]],smoker:['🔥 Smoker','Turns 1 catfish + 2 firewood into 2 ribs',[180,550]],garden:['🌱 Garden','Veg worth $8 a day per level',[120,350,800]],porch:['🪑 Porch','+1 reputation a day per level',[100,300,700]],safe:['🔒 Safe','Break-ins can\'t take your cash',[350]],wardrobe:['👕 Wardrobe','Level 1 unlocks Face and Neckwear, level 2 unlocks Accessories',[90,260]]};
-const TITLES=[[-999,'Outcast'],[0,'Newcomer'],[25,'Neighbor'],[60,'Regular'],[110,'Local Legend'],[180,'Park Mayor']];
-const NEWS=[['Fish fry Saturday!','catfish',1.6],['Heat wave: everybody wants beer.','beer',1.5],['Cold snap. Firewood\'s gone.','fire',1.8],['Tailgate weekend. Ribs are hot.','ribs',1.5],['Daryl dumped a truckload of scrap.','scrap',.6],['Antique dealer in town.','antique',1.5],['Rally at the garage. Parts in demand.','parts',1.4]];
-// Wardrobe: id,name,color,[rare unlock text, test]
-const W={
- hair:[['buzz','Buzz cut','#3a2a1a'],['mullet','Mullet','#5a3a1a'],['afro','Afro','#2a1a10'],['mohawk','Mohawk','#c03030'],['pigtails','Pigtails','#d8b060'],['braids','Braids','#1a1010'],['slick','Slick-back','#111']],
- hat:[['none','None'],['cap','Trucker cap','#c03030'],['bandana','Bandana','#2050c0'],['hardhat','Hard hat','#f0c020'],['visor','Visor','#30a060'],['tophat','★ Top hat','#111','Reach Local Legend',s=>s.rep>=110||s.moeHat],['crown','★ Crown','#ffd23c','Finish Act 5 of the story',s=>s.story.ending&&s.story.ending[0]==='Full Support']],
- facial:[['none','None'],['stubble','Stubble','#3a2a1a'],['beard','Beard','#3a2a1a'],['chops','Mutton chops','#4a2a1a']],
- top:[['tee','White tee','#eeeeee'],['flannel','Flannel','#b03030'],['hawaii','Hawaiian shirt','#ff8040'],['vest','Vest','#6a4a2a'],['leather','Leather jacket','#222'],['suit','Suit','#2a2a40'],['jersey','Jersey','#2050c0'],['sequin','★ Sequin jacket','#e0d0ff','Rank 5 in any career',s=>Object.values(s.xp).some(x=>rankOf(x)>=4)],['cape','★ Cape','#8a1020','Rank 5 Night Watch',s=>rankOf(s.xp.watch)>=4]],
- bottom:[['jeans','Jeans','#3050a0'],['shorts','Jorts','#5070b0'],['cargo','Cargo pants','#6a6a40'],['kilt','Kilt','#2a6a3a']],
- shoes:[['sneaks','Sneakers','#ddd'],['boots','Work boots','#5a3a1a'],['cowboy','Cowboy boots','#7a4a20'],['hightop','High-tops','#c02020'],['goldkicks','★ Gold kicks','#ffd23c','Have $2,000 cash',s=>s.cash>=2000]],
- face:[['none','None'],['freckles','Freckles'],['scar','Scar'],['eyepatch','Eyepatch','#111'],['warpaint','War paint','#c02020'],['goldtooth','★ Gold tooth','#ffd23c','Own a meteorite',s=>s.everMeteor]],
- neck:[['none','None'],['bandana','Bandana','#c03030'],['scarf','Scarf','#3070c0'],['bolo','Bolo tie','#c0a040'],['tags','Dog tags','#aaa'],['goldchain','★ Gold chain','#ffd23c','Reach Park Mayor',s=>s.rep>=180]],
- acc:[['none','None'],['wrench','Wrench','#999'],['spatula','Spatula','#bbb'],['cane','Cane','#6a4a2a'],['toolbelt','Tool belt','#7a5a2a'],['guitar','★ Guitar','#a05020','Reach Regular and join any guild',s=>s.rep>=60&&s.guilds.length>0],['lantern','★ Lantern','#ffcc55','Rank 3 in the Night Lantern guild',s=>(s.gr.lantern||0)>=3]]};
-const SLOTN={hair:'Hair',hat:'Hat',facial:'Facial hair',top:'Top',bottom:'Bottoms',shoes:'Shoes',face:'Face',neck:'Neckwear',acc:'Accessory'};
-const SKIN=['#f1d0b0','#d9a77c','#a8714a','#7a4a2c','#4a2c1a'];
-const GUILDS={
- union:['Rebuilders\' Union','Leon','1 engine part a day',s=>give('parts',1)],
- river:['River Brotherhood','Catfish Carl','1 free catfish a day',s=>give('catfish',1)],
- smoke:['Smoke & Ember Society','April','Ribs sell for 10% more per rank',s=>0],
- lantern:['Order of the Night Lantern','Bunny Man','+1 energy a day per rank',s=>{s.energy+=s.gr.lantern||1}],
- bingo:['Bingo Hall Auxiliary','Granny Jo','+1 reputation a day per rank',s=>{s.rep+=s.gr.bingo||1}],
- salvage:['Salvage Syndicate','the Duke\'s crew','$15 shady cash a day per rank, -1 reputation',s=>{s.cash+=15*(s.gr.salvage||1);s.rep-=1}]};
-// ---------- STORY (Book of Canon) ----------
-const PATHS={brawler:['Brawler','Grit','Clyde'],talker:['Smooth Talker','Charm','Ali'],sharp:['Sharpshooter','Aim','Marcus'],hustler:['Hustler','Hustle','Courtney'],fool:['Lucky Fool','Luck','Bunny Man']};
-const SKILLS={Grit:['Thick Skin: shifts cost 1 less energy on Scrapper/Deputy','Haymaker: risky choices fail half as often','Last Man Standing: +20% pay at low energy'],
- Charm:['Silver Tongue: +2 rep on every good choice','Haggler: buy 10% cheaper','Elder Whisperer: story choices count +1 elder'],
- Aim:['Steady Hand: +10% XP on all shifts','Squirrel Shot: Fisher luck +10%','Deadeye: Deputy pay +25%'],
- Hustle:['Side Gig: +$10 per shift','Market Sense: sell 10% higher','Loan Shark: loan interest 2%'],
- Luck:['Four-Leaf: luck rolls +10%','Lucky Crate: mystery crates double meteor chance','Dumb Luck: 1 in 10 shifts pays double']};
-// a story node: [speaker, text, [[label, effect, next]]]
-const ACTS=[
- {t:'Act 1 · Settling In',need:{day:1},nodes:[['Leon','"Everything\'s for sale except the park." Leon hands you a key to an empty single-wide. "Earn your keep. Then we talk about the deed."',[['Work 3 shifts and come back',{gate:'shifts3'}]]],
-  ['Leon','"Not bad. The Duke hid the deed after the war. Bunny Man\'s rabbit came back empty, ear shot off." He taps the rabbit on the shelf.',[['"Where do we start?"',{}],['"Why should I care?"',{rep:-1}]]],
-  ['April','April waves you over to her porch swing. "I don\'t know nothin\'. Now sit down, \'cause I know everything. Somebody saw the Duke at Cold Water Pond the night of the war."',[['Pay her $20 for the rest',{$:-20,clue:1}],['Promise her a favor',{flag:'aprilFavor'}]]]]},
- {t:'Act 2 · The Ear',need:{rep:15},nodes:[['Catfish Carl','"Cold Water knows," Carl says. "Old Mudjaw\'s been actin\' funny since the war."',[['Help Carl dredge the pond',{energy:-3,clue:1}],['Dive yourself',{risk:.3,riskTxt:'Snapping turtle! -$25',risk$:-25,clue:1}]]],
-  ['You','In the mud: the rabbit\'s missing ceramic ear. Inside, a scrap of the founding charter, signed by Old Man Sunny, 1981.',[['Bring it to Leon',{evidence:1}]]],
-  ['Leon','At the fire pit Leon reads it out loud. "Half a charter. The other half\'s with the Duke. And somebody\'s payin\' him to keep it."',[['Fast travel unlocked: Leon\'s van',{flag:'van'}]]]]},
- {t:'Act 3 · Ponderosa Cold War',need:{rep:40},nodes:[['Clyde','"Let\'s ride," Clyde says. "One more time."',[['Ride with Clyde',{rep:-5,flag:'rode',allies:0}],['Talk him down',{allies:1,rep:4}]]],
-  ['April','"The Duke\'s mama runs that place, not him. Get her ear and you get the deed."',[['Bring her ribs',{item:'ribs',n:-1,allies:1}],['Bring her a bingo win',{rep:3,allies:1}]]],
-  ['The Duke\'s Mama','"My boy took Halvorsen\'s money. Took it and hid that paper in the Ponderosa clubhouse wall. You want it? Get that man off my porch."',[['Promise to stop Halvorsen',{flag:'mama'}]]]]},
- {t:'Act 4 · The Developer',need:{rep:70},nodes:[['Preston Halvorsen','A white truck that never gets dirty. Khakis. A smile. "Sunset Palms Senior Living. 400 condos, a golf course where your pond is. I\'ll give you $600 to sign the residents\' petition over to me."',[['Take the $600',{$:600,rep:-25,flag:'sold'}],['Tear up the check',{rep:10,evidence:0}]]],
-  ['Leon','"He\'s mailing brochures to Granny Jo, Big Daryl and Carl. He\'s not buyin\' lots. He\'s buyin\' people."',[['Visit the elders',{elders:1}],['Hit his survey crew',{rep:-2,evidence:1}]]]]},
- {t:'Act 5 · The Charter',need:{rep:100},nodes:[['Leon','Under the original SUN N FUN sign, with the whole park at the fire pit, you lay down both halves of the 1981 charter.',[['Read it out loud',{}]]],
-  ['Bunny Man','Bunny Man puts the patched rabbit on the sign post. "Don\'t let anybody pave over home." The vote is counted.',[['See the ending',{ending:1}]]]]}];
-const SIDE=[
- ['garage','Garage Orders (Leon\'s chain)','Leon',[['Run 5 deliveries for the shop.',{item:'parts',n:-1,$:80}],['The last run. Leon finally talks: he called the meeting that started the war.',{flag:'shotgun',evidence:0,allies:0}]],'Reward: "The Meeting Adjourner" and 10% off at Leon\'s'],
- ['brochure','The Brochure','April',[['Granny Jo signed up for a Sunset Palms tour. You go with her. The model condo is perfect and lifeless.',null],['Expose the fake reviews or let her choose?',[['Expose them',{elders:1,rep:3}],['Let her choose',{luck:.6,elders:1}]]]],'Granny Jo stays and runs the bingo ring'],
- ['heist','Bingo Night Heist','April',[['Ponderosa plays Thursday bingo. Rig the cards or charm the caller.',[['Rig the cards',{rep:-3,evidence:1}],['Charm the caller',{rep:2,evidence:1}]]]],'Ledger page: the Duke\'s payments from Halvorsen'],
- ['mudjaw','Catfish Carl\'s Legend: Old Mudjaw','April',[['Carl\'s been after Mudjaw since 1981. Bring 3 bait.',{item:'bait',n:-3}],['You land him. A rusted 1981 survey stake is stuck in his jaw.',{evidence:1}]],'Proof of the original park boundary'],
- ['stakes','The Surveyor\'s Stakes','April',[['Pull Halvorsen\'s survey flags at night.',[['Sneak',{luck:.6,evidence:1}],['Fight the crew',{rep:-2,evidence:1}]]],['Deputy Boone catches you.',[['Level with him',{allies:1}],['Bribe him $50',{$:-50,flag:'crookedBoone'}]]]],'Boone\'s side decided'],
- ['lastride','Clyde\'s Last Ride','April',[['Clyde wants to hit Ponderosa one more time.',[['Ride with him',{rep:-3}],['Talk him down',{allies:1}]]]],'Clyde becomes the park\'s protector (if talked down)'],
- ['mask','Bunny Man\'s Mask','April',[['Find 3 mask pieces around the park (costs 6 energy).',{energy:-6}],['Last flashback: 1981, Old Man Sunny hands a kid a ceramic rabbit. "Don\'t let anybody pave over home."',{rep:5}]],'Repaired mask'],
- ['defector','The Ponderosa Defector','April',[['The Duke\'s nephew sneaks in at night. He hates Halvorsen too.',[['Hide him',{allies:1}],['Turn him in',{rep:2}]]]],'An inside man at Ponderosa'],
- ['ghost','Ghost of Wampum Rd','April',[['Lights and 3 AM music in an empty trailer. Not a ghost: Halvorsen\'s ex-architect, squatting.',[['Feed him',{item:'ribs',n:-1,evidence:1}],['Scare him off',{rep:-2}]]]],'The full Sunset Palms blueprints'],
- ['porch','Big Daryl\'s Porch Council','April',[['Win over 5 holdouts with favors and repairs ($100).',{$:-100,elders:2}]],'More residents at the final meeting'],
- ['firepit','Fire Pit Stories','Leon',[['Sit by the fire 3 nights (1 energy each).',{energy:-3,rep:3}]],'Book of Canon pages unlocked']];
-// ---------- STATE ----------
-function fresh(){const p={};Object.keys(GOODS).forEach(k=>p[k]=GOODS[k][1]);return{day:1,cash:120,bank:0,loan:0,shares:0,energy:10,rep:0,job:'mech',jobDay:0,shiftsToday:0,totalShifts:0,
- xp:Object.fromEntries(Object.keys(CAREERS).map(k=>[k,0])),inv:{},rooms:{},prices:p,stock:Object.fromEntries(Object.keys(GOODS).map(k=>[k,0])),share:20,news:null,
- contracts:[],moe:null,guilds:[],gr:{},donated:{},everMeteor:false,log:[],
- look:{skin:0,hair:'mullet',hat:'cap',facial:'none',top:'flannel',bottom:'jeans',shoes:'boots',face:'none',neck:'none',acc:'none'},
- story:{started:false,path:null,paper:'',trainerMet:false,skills:[],act:1,node:0,clue:0,evidence:0,elders:0,allies:0,flags:{},side:{},ending:null}}}
+// ===== SAVE (old saves wiped) =====
+const KEY='snf_home_v3';
+try{Object.keys(localStorage).forEach(k=>{if(k.indexOf('snf_home')===0&&k!==KEY)localStorage.removeItem(k)})}catch(e){}
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function fresh(){return{v:3,day:1,t:8*60,cash:40,hp:30,x:1000,y:930,path:null,pts:0,sk:{},st:{grit:1,charm:1,aim:1,luck:1,hustle:1},
+ act:0,f:{},q:{},inv:{tea:2},fac:{council:0,bingo:0,garage:10,law:0,ponderosa:-40,halvorsen:0},stories:[],seen:{},daily:{},xp:0,lvl:1,parts:[],flags:[],holdouts:[],intro:0}}
 let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const lv=r=>S.rooms[r]||0, has=sk=>S.story.skills.includes(sk);
-function rankOf(x){return x>=400?4:x>=220?3:x>=100?2:x>=35?1:0}
-function title(){let t='Outcast';TITLES.forEach(([m,n])=>{if(S.rep>=m)t=n});return t}
-function maxE(){return 10+3*lv('bunk')+M('energy')}
-function credit(){return Math.max(0,100+S.rep*5+Object.values(S.xp).reduce((a,x)=>a+rankOf(x)*50,0))}
-function give(k,n){S.inv[k]=Math.max(0,(S.inv[k]||0)+n);if(k==='meteor'&&n>0)S.everMeteor=true}
-function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)}
-function log(m){S.log.unshift('Day '+S.day+': '+m);S.log=S.log.slice(0,30)}
-function modal(h){$('sheet').innerHTML=h;$('modal').style.display='flex'}
-function closeM(){$('modal').style.display='none';draw()}
-function confirmDo(msg,fn){window._cf=fn;modal(`<p>${msg}</p><button class="btn" onclick="closeM();_cf()">✓ Confirm</button><button class="btn alt" onclick="closeM()">✕ Cancel</button>`)}
-// apply an effect object; returns text
-function apply(e){if(!e)return'';let out=[];
- if(e.luck!==undefined){let ch=e.luck+(has('Four-Leaf: luck rolls +10%')?.1:0)+M('luck');if(Math.random()<ch||(M('reroll')&&S.rerollDay!==S.day&&(S.rerollDay=S.day)&&Math.random()<ch)){out.push('🍀 '+e.luckTxt)}else{return apply(e.else)}}
- if(e.risk&&!M('norisk')&&Math.random()<e.risk*(has('Haymaker: risky choices fail half as often')?.5:1)){out.push('⚠️ '+e.riskTxt+' ($'+e.risk$+')');S.cash+=e.risk$}
- if(e.coin){if(Math.random()<.5){S.cash+=e.coin;out.push('Won $'+e.coin)}else{S.cash-=e.coin;out.push('Lost $'+e.coin)}}
- if(e.$){S.cash+=e.$;out.push((e.$>0?'+':'')+'$'+e.$)}
- if(e.rep){let r=e.rep+(e.rep>0&&has('Silver Tongue: +2 rep on every good choice')?2:0)+(e.rep>0?M('rep'):0);S.rep+=r;out.push((r>0?'+':'')+r+' rep')}
- if(e.xp){S.xp[S.job]+=e.xp;out.push('+'+e.xp+' XP')}
- if(e.energy){S.energy=Math.max(0,S.energy+e.energy);out.push((e.energy>0?'+':'')+e.energy+' energy')}
- if(e.item){give(e.item,e.n);out.push((e.n>0?'+':'')+e.n+' '+GOODS[e.item][0])}
- const st=S.story;['clue','evidence','allies'].forEach(k=>{if(e[k]){st[k]+=e[k];out.push('+'+e[k]+' '+k)}});
- if(e.elders){let n=e.elders+(has('Elder Whisperer: story choices count +1 elder')?1:0);st.elders+=n;out.push('+'+n+' elders stay')}
- if(e.flag)st.flags[e.flag]=1;return out.join(' · ')}
-function canPay(e){if(!e)return true;if(e.$&&e.$<0&&S.cash<-e.$)return false;if(e.item&&e.n<0&&(S.inv[e.item]||0)<-e.n)return false;if(e.energy&&e.energy<0&&S.energy<-e.energy)return false;return true}
-// ---------- CAREERS ----------
-function shiftCost(){let c=3;if(has('Thick Skin: shifts cost 1 less energy on Scrapper/Deputy')&&(S.job==='scrap'||S.job==='dep'))c--;return c}
-function repMult(){return 1+Math.max(-.3,Math.min(.5,S.rep/360))}
-function work(){const c=CAREERS[S.job],cost=shiftCost();if(S.energy<cost){toast('Too tired. Take a nap.');return}
- if(!S.story.path){toast('Finish "The Great Unknown" in the ⚔️ Story tab first.');return}
- S.energy-=cost;const rk=rankOf(S.xp[S.job]);let pay=Math.round(c.pay*(1+rk*.35)*repMult());pay=Math.round(pay*(1+M('pay')))+M('flat');
- if(S.job==='dep'&&has('Deadeye: Deputy pay +25%'))pay=Math.round(pay*1.25);if(has('Side Gig: +$10 per shift'))pay+=10;
- if(S.energy<3&&has('Last Man Standing: +20% pay at low energy'))pay=Math.round(pay*1.2);if(has('Dumb Luck: 1 in 10 shifts pays double')&&Math.random()<.1)pay*=2;if(Math.random()<M('dbl'))pay*=2;
- let xp=10+rk*2;if(has('Steady Hand: +10% XP on all shifts'))xp=Math.round(xp*1.1);xp=Math.round(xp*(1+M('xp')));
- S.cash+=pay;S.xp[S.job]+=xp;S.shiftsToday++;S.totalShifts++;let extra=[];
- if(S.job==='scrap'){give('scrap',1);extra.push('+1 scrap')} if(S.job==='bingo'){S.rep+=2;extra.push('+2 rep')}
- if(S.job==='fish'){give('catfish',1);extra.push('+1 catfish');if(Math.random()<.04+M('gold')+(has('Squirrel Shot: Fisher luck +10%')?.1:0)){give('goldcat',1);extra.push('✨ golden catfish!')}}
- if(S.job==='cook'&&Math.random()<.5){give('ribs',1);extra.push('+1 ribs')}
- const nr=rankOf(S.xp[S.job]);if(nr>rk){extra.push('🎉 Promoted to '+c.ranks[nr]);log('Promoted to '+c.ranks[nr]+' ('+c.n+')')}
- const msg=`${c.ic} Shift done: +$${pay}, +${xp} XP${extra.length?' · '+extra.join(' · '):''}`;
- if(Math.random()<.4){const ch=pick(CHOICES[S.job]);save();modal(`<h3>${c.ic} ${c.boss}'s shift</h3><p class="dim">${msg}</p><p>${ch[0]}</p>`+ch[1].map((o,i)=>`<button class="btn ${i?'alt':''}" onclick="choose(${Object.keys(CHOICES).indexOf(S.job)},${CHOICES[S.job].indexOf(ch)},${i})">${o[0]}</button>`).join(''));return}
- toast(msg);save();draw()}
-function choose(j,c,i){const r=apply(CHOICES[Object.keys(CHOICES)[j]][c][1][i][1]);save();modal(`<p>${r||'Nothing happens.'}</p><button class="btn" onclick="closeM()">OK</button>`)}
-function switchJob(k){if(k===S.job)return;if(S.jobDay===S.day){toast('You already switched jobs today.');return}
- confirmDo(`Switch to ${CAREERS[k].n} for ${CAREERS[k].boss}? You can switch once a day. Your XP in each job is kept.`,()=>{S.job=k;S.jobDay=S.day;save();draw()})}
-// ---------- ECONOMY ----------
-function price(k){let p=S.prices[k];if(S.news&&S.news[1]===k)p*=S.news[2];return Math.max(1,Math.round(p))}
-function sellP(k){let p=price(k)*.85;if(k==='ribs'){if(rankOf(S.xp.cook)>=4)p*=1.25;p*=1+.1*(S.gr.smoke||0)}if(has('Market Sense: sell 10% higher'))p*=1.1;p*=1+M('sell');return Math.max(1,Math.round(p))}
-function buyP(k){return Math.max(1,Math.round(price(k)*(has('Haggler: buy 10% cheaper')?.9:1)*(1-M('buy'))))}
-function trade(k,n){if(n>0){const c=buyP(k)*n;if(S.cash<c){toast('Not enough cash.');return}S.cash-=c;give(k,n);S.stock[k]+=n}
- else{if((S.inv[k]||0)<-n){toast('You don\'t have that many.');return}S.cash+=sellP(k)*-n;give(k,n);S.stock[k]+=n}
- S.prices[k]*=1+.03*n;save();draw()}
-function newDay(){S.day++;const lines=[];S.energy=maxE();S.shiftsToday=0;if(M('daily')){S.cash+=M('daily');lines.push('Lot rent +$'+M('daily'))}
- Object.keys(GOODS).forEach(k=>{const base=GOODS[k][1],vol=RARE.includes(k)?.18:.1;let p=S.prices[k]*(1+(Math.random()*2-1)*vol);p+= (base-p)*.15;S.prices[k]=Math.max(base*.4,Math.min(base*2.5,p))});
- S.news=Math.random()<.35?pick(NEWS):null;if(S.news)lines.push('📰 '+S.news[0]);
- S.share=Math.max(4,S.share*(1+(Math.random()*2-1)*.08));if(S.day%7===0&&S.shares){const d=Math.round(S.shares*S.share*.04);S.cash+=d;lines.push('📈 Co-op dividend +$'+d)}
- if(S.bank>0){const i=Math.round(S.bank*.01);S.bank+=i;lines.push('🏦 Interest +$'+i)}
- if(S.loan>0){const r=has('Loan Shark: loan interest 2%')?.02:.03,i=Math.ceil(S.loan*r);S.loan+=i;lines.push('💳 Loan interest -$'+i)}
- const rent=10+Object.values(S.rooms).reduce((a,b)=>a+b*6,0);S.cash-=rent;lines.push('🏠 Rent -$'+rent);
- if(lv('porch')){S.rep+=lv('porch')}if(lv('garden')){S.cash+=8*lv('garden');lines.push('🌱 Garden +$'+8*lv('garden'))}
- S.guilds.forEach(g=>GUILDS[g][3](S));
- S.contracts=S.contracts.filter(c=>{if(c.taken&&S.day>c.due){S.rep-=8;lines.push('❌ Missed '+c.who+'\'s order. -8 rep');return false}return c.taken||S.day<=c.due});
- while(S.contracts.length<3)S.contracts.push(newContract());
- S.moe=Math.random()<.3?{item:pick(RARE.concat(['tophat'])),p:0}:null;if(S.moe){S.moe.p=S.moe.item==='tophat'?400:Math.round(GOODS[S.moe.item][1]*.8);lines.push('🧳 Trader Moe is in the park')}
- if(Math.random()<.08){const n=rankOf(S.xp.watch)>=4?2:1;give('meteor',n);lines.push('☄️ Meteor shower! You found '+n+' meteorite'+(n>1?'s':''))}
- if(Math.random()<.1&&!lv('safe')&&rankOf(S.xp.dep)<4&&S.cash>50){const l=Math.round(S.cash*.25);S.cash-=l;lines.push('🚨 Break-in! Lost $'+l+'. A Safe would stop that.')}
- if(S.cash<0&&S.loan+(-S.cash)<=credit()){S.loan+=-S.cash;lines.push('💳 Overdraft moved to your loan');S.cash=0}
- log(lines.join(' · '));save();modal(`<h3>☀️ Day ${S.day}</h3>${lines.map(l=>'<p>'+l+'</p>').join('')}<button class="btn" onclick="closeM()">Get to work</button>`)}
-const WHO=['Leon','April','Granny Jo','Big Daryl','Catfish Carl','Deputy Boone','Bunny Man'];
-function newContract(){const k=pick(['beer','fire','catfish','ribs','parts','scrap']),n=R(2,5);return{who:pick(WHO),k,n,pay:Math.round(GOODS[k][1]*n*1.5),due:S.day+R(2,4),taken:false}}
-if(!S.contracts.length)for(let i=0;i<3;i++)S.contracts.push(newContract());
-// ---------- UI ----------
-let TAB='home';const TABS=[['home','🏠 Home'],['work','💼 Work'],['market','💵 Market'],['bank','🏦 Bank'],['guilds','⚜️ Guilds'],['look','👤 Wardrobe'],['story','⚔️ Story']];
-function setTab(t){TAB=t;draw()}
-function draw(){
- $('bar').innerHTML=`<span>📅 Day ${S.day}</span><span>💵 $${S.cash} Park Bucks</span><span>⚡ ${S.energy}/${maxE()}</span><span>⭐ ${S.rep} · ${title()}</span><a href="sun-n-fun-park.html" style="margin-left:auto">← Park</a>`;
- $('tabs').innerHTML=TABS.map(([k,n])=>`<button class="${k===TAB?'on':''}" onclick="setTab('${k}')">${n}</button>`).join('');
- $('pane').innerHTML=({home:pHome,work:pWork,market:pMarket,bank:pBank,guilds:pGuilds,look:pLook,story:pStory})[TAB]();buildYard();ach()}
-function inv(){const k=Object.keys(S.inv).filter(k=>S.inv[k]>0);return k.length?k.map(k=>GOODS[k][0]+' ×'+S.inv[k]).join(' · '):'Nothing yet.'}
-function pHome(){return `<h2>Your Trailer</h2><div class="card"><b>Inventory:</b> ${inv()}<br><button class="btn" onclick="confirmDo('Take a nap and start a new day? Rent gets paid.',newDay)">😴 Nap (new day)</button>
- ${lv('workshop')?`<button class="btn alt" onclick="craft('ws')">🛠️ 3 scrap → ${rankOf(S.xp.mech)>=4?2:1} engine part</button>`:''}${lv('smoker')?`<button class="btn alt" onclick="craft('sm')">🔥 1 catfish + 2 firewood → 2 ribs</button>`:''}</div>
- <h2>Rooms</h2><div class="grid">${Object.keys(ROOMS).map(k=>{const[n,d,c]=ROOMS[k],l=lv(k),nx=c[l];return`<div class="card"><b>${n}</b> · level ${l}/${c.length}<div class="dim">${d}</div>${nx?`<button class="btn alt" ${S.cash<nx?'disabled':''} onclick="confirmDo('Build ${n} level ${l+1} for $${nx}? Rent goes up $6 a day.',()=>build('${k}',${nx}))">Build $${nx}</button>`:'<div class="dim">Maxed</div>'}</div>`}).join('')}</div>
- <h2>Park log</h2><div class="card dim">${S.log.slice(0,8).join('<br>')||'Quiet so far.'}</div>`}
-function build(k,c){if(S.cash<c)return;S.cash-=c;S.rooms[k]=lv(k)+1;log('Built '+ROOMS[k][0]+' level '+lv(k));save();draw()}
-function craft(t){if(t==='ws'){if((S.inv.scrap||0)<3)return toast('Need 3 scrap.');give('scrap',-3);give('parts',rankOf(S.xp.mech)>=4?2:1)}
- else{if((S.inv.catfish||0)<1||(S.inv.fire||0)<2)return toast('Need 1 catfish and 2 firewood.');give('catfish',-1);give('fire',-2);give('ribs',2)}save();draw()}
-function pWork(){const c=CAREERS[S.job],x=S.xp[S.job],r=rankOf(x),th=[35,100,220,400];
- return `<h2>${c.ic} ${c.n} for ${c.boss}</h2><div class="card">Rank ${r+1}/5: <b>${c.ranks[r]}</b> · ${x} XP${r<4?' (next at '+th[r]+')':''}<br><span class="dim">Rank 5 perk: ${c.perk}</span><br>
- <button class="btn" onclick="work()" ${S.energy<shiftCost()?'disabled':''}>Work a shift (⚡${shiftCost()})</button><span class="dim"> Shifts today: ${S.shiftsToday}</span></div>
- <h2>Careers</h2><div class="dim">You can switch once a day. Each job keeps its own XP.</div><div class="grid">${Object.keys(CAREERS).map(k=>{const q=CAREERS[k];return`<button class="opt ${k===S.job?'on':''}" onclick="switchJob('${k}')">${q.ic} <b>${q.n}</b><br>${q.boss} · rank ${rankOf(S.xp[k])+1}<br><span class="dim">${q.ranks[rankOf(S.xp[k])]}</span></button>`}).join('')}</div>`}
-function pMarket(){const row=k=>{const p=price(k),b=GOODS[k][1];return`<tr><td>${GOODS[k][0]}</td><td class="${p>b?'up':p<b?'dn':''}">$${buyP(k)} / $${sellP(k)}</td><td>${S.inv[k]||0}</td><td><button class="btn alt" onclick="trade('${k}',1)">Buy</button><button class="btn alt" onclick="trade('${k}',-1)">Sell</button></td></tr>`};
- return `<h2>Market</h2>${S.news?`<div class="card">📰 ${S.news[0]}</div>`:''}<table><tr><th>Good</th><th>Buy / Sell</th><th>Have</th><th></th></tr>${EVERY.concat(['parts']).map(row).join('')}<tr><th colspan="4">★ Rare</th></tr>${RARE.map(row).join('')}</table>
- <div class="dim">Buying a lot pushes the price up. Selling a lot pushes it down.</div>
- <h2>Contracts</h2>${S.contracts.map((c,i)=>`<div class="card">${c.who} wants ${c.n} ${GOODS[c.k][0]} by day ${c.due} · pays $${c.pay}<br>${c.taken?`<button class="btn" onclick="deliver(${i})">Deliver</button>`:`<button class="btn alt" onclick="takeC(${i})">Take it</button>`}</div>`).join('')}
- <h2>Trader Moe & the salvage pile</h2><div class="card">${S.moe?`🧳 Moe has <b>${S.moe.item==='tophat'?'★ Top hat (wardrobe)':GOODS[S.moe.item][0]}</b> for $${S.moe.p}. <button class="btn" ${S.cash<S.moe.p?'disabled':''} onclick="buyMoe()">Buy</button>`:'Moe isn\'t around this morning.'}<br>
- 📦 Mystery crate from the Ponderosa salvage pile: $60 <button class="btn alt" ${S.cash<60?'disabled':''} onclick="crate()">Open one</button></div>`}
-function takeC(i){confirmDo('Take this contract? Missing the deadline costs 8 reputation.',()=>{S.contracts[i].taken=true;save();draw()})}
-function deliver(i){const c=S.contracts[i];if((S.inv[c.k]||0)<c.n)return toast('You need '+c.n+' '+GOODS[c.k][0]);give(c.k,-c.n);S.cash+=c.pay;S.rep+=3;S.contracts.splice(i,1);log('Delivered to '+c.who);toast('+$'+c.pay+', +3 rep');save();draw()}
-function buyMoe(){const m=S.moe;if(S.cash<m.p)return;S.cash-=m.p;if(m.item==='tophat')S.moeHat=1;else give(m.item,1);S.moe=null;save();draw()}
-function crate(){if(S.cash<60)return;S.cash-=60;const m=has('Lucky Crate: mystery crates double meteor chance')?.1:.05,r=Math.random();let got;
- if(r<m){give('meteor',1);got='☄️ A METEORITE!'}else if(r<.15){give('antique',1);got='🏺 An antique'}else if(r<.5){give('scrap',4);got='🔩 4 scrap'}else{give('parts',1);got='⚙️ 1 engine part'}save();modal(`<p>📦 You pry it open: ${got}</p><button class="btn" onclick="closeM()">OK</button>`)}
-function pBank(){const lr=has('Loan Shark: loan interest 2%')?2:3;return `<h2>Park Bank</h2><div class="card">Savings: <b>$${S.bank}</b> (1% a day)<br><button class="btn alt" onclick="bank(50)">Deposit 50</button><button class="btn alt" onclick="bank(S.cash)">Deposit all</button><button class="btn alt" onclick="bank(-50)">Withdraw 50</button><button class="btn alt" onclick="bank(-S.bank)">Withdraw all</button></div>
- <div class="card">Loan: <b>$${S.loan}</b> (${lr}% a day) · Credit limit $${credit()}, grows with reputation and rank<br><button class="btn alt" onclick="borrow(100)">Borrow 100</button><button class="btn alt" onclick="borrow(-100)">Repay 100</button><button class="btn alt" onclick="borrow(-S.loan)">Repay all</button></div>
- <div class="card">Park Co-op shares: ${S.shares} @ $${S.share.toFixed(2)} · dividend every 7 days<br><button class="btn alt" onclick="shares(1)">Buy 1</button><button class="btn alt" onclick="shares(5)">Buy 5</button><button class="btn alt" onclick="shares(-1)">Sell 1</button><button class="btn alt" onclick="shares(-S.shares)">Sell all</button></div>
- <p class="dim">Park Bucks trade with Glow below, both ways. Progress is saved in this browser.</p>`}
-function bank(n){n=Math.round(n);if(!n)return;if(n>0&&S.cash<n||n<0&&S.bank<-n)return toast('Not enough.');S.cash-=n;S.bank+=n;save();draw()}
-function borrow(n){if(n>0&&S.loan+n>credit())return toast('Over your credit limit.');if(n<0){n=-Math.min(-n,S.loan);if(S.cash<-n)return toast('Not enough cash.')}S.loan+=n;S.cash+=n;save();draw()}
-function shares(n){if(!n)return;const c=Math.round(S.share*n);if(n>0&&S.cash<c||n<0&&S.shares<-n)return toast('Not enough.');S.cash-=c;S.shares+=n;save();draw()}
-function pGuilds(){return `<h2>Guilds</h2><div class="dim">$50 to join. Donate 3 goods to rank up (max rank 5). Each guild pays out every morning.</div>`+Object.keys(GUILDS).map(k=>{const g=GUILDS[k],inG=S.guilds.includes(k),bl=(k==='union'&&S.guilds.includes('salvage'))||(k==='salvage'&&S.guilds.includes('union'));
- return `<div class="card"><b>${g[0]}</b> · led by ${g[1]}<div class="dim">${g[2]}${k==='salvage'||k==='union'?' · Rivals: you can\'t be in both the Union and the Syndicate':''}</div>${inG?`Rank ${S.gr[k]||1}/5 <button class="btn alt" onclick="donate('${k}')">Donate 3 goods</button>`:`<button class="btn alt" ${bl||S.cash<50?'disabled':''} onclick="joinG('${k}')">Join $50</button>`}</div>`}).join('')}
-function joinG(k){confirmDo('Join '+GUILDS[k][0]+' for $50?',()=>{S.cash-=50;S.guilds.push(k);S.gr[k]=1;save();draw()})}
-function donate(k){if((S.gr[k]||1)>=5)return toast('Max rank.');const have=Object.keys(S.inv).filter(x=>S.inv[x]>0&&!RARE.includes(x));let tot=have.reduce((a,x)=>a+S.inv[x],0);if(tot<3)return toast('You need 3 everyday goods.');
- let n=3;have.forEach(x=>{const t=Math.min(n,S.inv[x]);give(x,-t);n-=t});S.gr[k]=(S.gr[k]||1)+1;toast(GUILDS[k][0]+' rank '+S.gr[k]);save();draw()}
-// ---------- WARDROBE ----------
-function slotOpen(s){if(s==='face'||s==='neck')return lv('wardrobe')>=1;if(s==='acc')return lv('wardrobe')>=2;return true}
-function pLook(){return `<h2>Resident Builder</h2><div class="dim">Your resident stands in the yard. ★ items are rare: 🔒 shows what unlocks them. Build the 👕 Wardrobe room to open more slots.</div>
- <h3>Skin</h3><div class="row">${SKIN.map((c,i)=>`<button class="opt ${S.look.skin===i?'on':''}" style="background:${c};width:38px;height:30px" onclick="S.look.skin=${i};save();draw()"></button>`).join('')}</div>`+
- Object.keys(W).map(s=>`<h3>${SLOTN[s]}</h3>${slotOpen(s)?`<div class="grid">${W[s].map(o=>{const lock=o[4]&&!o[4](S);return`<button class="opt ${S.look[s]===o[0]?'on':''} ${lock?'lock':''}" onclick="wear('${s}','${o[0]}')">${o[2]?`<span style="display:inline-block;width:10px;height:10px;background:${o[2]};border-radius:2px"></span> `:''}${o[1]}${lock?'<br><span class="dim">🔒 '+o[3]+'</span>':''}</button>`}).join('')}</div>`:`<div class="dim">🔒 Build the Wardrobe room (level ${s==='acc'?2:1}) to unlock.</div>`}`).join('')}
-function wear(s,id){const o=W[s].find(x=>x[0]===id);if(o[4]&&!o[4](S))return toast('🔒 '+o[3]);S.look[s]=id;save();draw()}
-// ---------- STORY ----------
-function pStory(){const st=S.story;
- if(!st.path)return greatUnknown();
- let h=`<h2>⚔️ The Book of Canon: The Missing Deed</h2><div class="card">Life Path: <b>${PATHS[st.path][0]}</b> (${PATHS[st.path][1]}) · Trainer: ${PATHS[st.path][2]}<br>Clues ${st.clue} · Evidence ${st.evidence} · Elders staying ${st.elders} · Allies ${st.allies}</div>`;
- h+=trainerHTML();
- if(st.ending)h+=`<div class="card"><h3>Ending: ${st.ending[0]}</h3><p>${st.ending[1]}</p></div>`;
- else if(st.act<=ACTS.length){const A=ACTS[st.act-1],need=A.need;
-  if(need.rep&&S.rep<need.rep)h+=`<div class="card"><b>${A.t}</b><br><span class="dim">Unlocks at ${need.rep} reputation (you have ${S.rep}). Work shifts, finish side quests and deliver contracts.</span></div>`;
-  else{const N=A.nodes[st.node];h+=`<div class="card"><b>${A.t}</b><p><b>${N[0]}:</b> ${N[1]}</p>${N[2].map((o,i)=>{const gate=o[1].gate==='shifts3'&&S.totalShifts<3;return`<button class="btn ${i?'alt':''}" ${gate||!canPay(o[1])?'disabled':''} onclick="storyPick(${i})">${o[0]}${gate?' ('+S.totalShifts+'/3)':''}</button>`}).join('')}</div>`}}
- h+=`<h2>📋 Side quests</h2><div class="dim">Go see April for the personal and secret jobs. Leon's corkboard has the shop jobs.</div>`+SIDE.map((q,qi)=>{const sd=st.side[q[0]]||0,done=sd>=q[3].length;if(qi>0&&!st.flags.aprilFavor&&st.act<2&&q[2]==='April')return`<div class="card dim">🔒 ${q[1]} · April opens up once you've met her in Act 1</div>`;
-  if(done)return`<div class="card">✅ <b>${q[1]}</b> <span class="dim">· ${q[4]}</span></div>`;const step=q[3][sd];
-  return`<div class="card"><b>${q[1]}</b> <span class="dim">from ${q[2]} · step ${sd+1}/${q[3].length}</span><p>${step[0]}</p>${Array.isArray(step[1])?step[1].map((o,i)=>`<button class="btn ${i?'alt':''}" ${canPay(o[1])?'':'disabled'} onclick="sidePick(${qi},${i})">${o[0]}</button>`).join(''):`<button class="btn" ${canPay(step[1])?'':'disabled'} onclick="sidePick(${qi},-1)">Do it</button>`}</div>`}).join('');
- return h+replayHTML()}
-function greatUnknown(){const st=S.story;
- if(!st.started)return `<h2>The Great Unknown</h2><div class="card"><p><b>Leon</b> waves you into the garage. He's got your first job. But first you need a path. He looks up at the rafters, dead serious: <i>"We ask… the Great Unknown."</i></p><button class="btn" onclick="S.story.started=true;save();draw()">Wait for an answer</button></div>`;
- if(!st.paper)return `<h2>The Great Unknown</h2><div class="card"><p>…</p><p>A long pause. A cricket.</p><p><b>Leon</b> shrugs: <i>"Yeah. There ain't no Great Unknown. Never was. You gotta pick it yourself."</i> He hands you a grease-stained scrap of paper and a carpenter's pencil.</p>
- <p>Write your path:</p><div class="grid">${Object.keys(PATHS).map(k=>`<button class="opt" onclick="writePath('${k}')">✏️ <b>${PATHS[k][0]}</b><br><span class="dim">mostly ${PATHS[k][1]}</span></button>`).join('')}</div></div>`;
- return `<h2>Report to your trainer</h2><div class="card"><p>Next morning you report to <b>the Drunken Fates</b>. He reads your paper, squints, and takes a long pull from his can.</p><p><i>"${PATHS[st.paper][0]}, huh. Hurry it up. Football's on at six."</i> Who's playing? <i>"Don't know. Don't matter. It's a reason to party."</i></p>
- <button class="btn" onclick="grantPath()">Make it official</button><button class="btn alt" onclick="S.story.paper='';save();draw()">Rewrite the paper</button><button class="btn alt" onclick="stall()">Stall</button></div>`}
-function writePath(k){confirmDo(`Write "${PATHS[k][0]}" on the paper? You can still rewrite it before the Drunken Fates signs off.`,()=>{S.story.paper=k;save();draw()})}
-function stall(){const k=pick(Object.keys(PATHS));S.story.paper=k;toast('"Took too long. You\'re a '+PATHS[k][0]+' now. Kickoff\'s in ten."');save();draw()}
-function grantPath(){const st=S.story;st.path=st.paper;st.skills=[SKILLS[PATHS[st.path][1]][0]];S.cash+=25;log('Life Path: '+PATHS[st.path][0]+'. Trainer: '+PATHS[st.path][2]);
- save();modal(`<h3>Life Path: ${PATHS[st.path][0]}</h3><p>The Drunken Fates sends you to <b>${PATHS[st.path][2]}</b>, your trainer. Skill tree unlocked. First skill: <b>${st.skills[0]}</b>.</p><p>And you're invited to the six o'clock party: the first Fire Pit Story. (+$25 for the cooler)</p><button class="btn" onclick="closeM()">Let's party</button>`)}
-function trainerHTML(){const st=S.story,tree=SKILLS[PATHS[st.path][1]],pts=1+Math.floor(st.act/2)+Object.keys(st.side).filter(k=>SIDE.find(q=>q[0]===k)&&st.side[k]>=SIDE.find(q=>q[0]===k)[3].length).length/3|0;
- return `<div class="card"><b>${PATHS[st.path][2]}'s skill tree</b> · ${pts-st.skills.length} point(s) free<br>${tree.map((sk,i)=>st.skills.includes(sk)?`✅ ${sk}<br>`:`<button class="btn alt" ${pts-st.skills.length<1||(i&&!st.skills.includes(tree[i-1]))?'disabled':''} onclick="learn(${i})">Learn: ${sk}</button><br>`).join('')}<span class="dim">Earn points by finishing acts and side quests.</span></div>`}
-function learn(i){const sk=SKILLS[PATHS[S.story.path][1]][i];confirmDo('Learn '+sk+'?',()=>{S.story.skills.push(sk);save();draw()})}
-function storyPick(i){const st=S.story,A=ACTS[st.act-1],o=A.nodes[st.node][2][i];if(o[1].ending){finish();return}const r=apply(o[1]);st.node++;
- let adv=0;if(st.node>=A.nodes.length){st.node=0;st.act++;adv=1;log('Finished '+A.t)}save();modal(`<p>${r||'The story moves on.'}</p><button class="btn" onclick="closeM()${adv&&st.act<=ACTS.length?";cut('act"+st.act+"')":''}">Continue</button>`)}
-function sidePick(qi,i){const q=SIDE[qi],st=S.story,sd=st.side[q[0]]||0,step=q[3][sd],e=i<0?step[1]:step[1][i][1];const r=apply(e);st.side[q[0]]=sd+1;
- if(sd+1>=q[3].length){S.rep+=5;log('Side quest done: '+q[1])}save();modal(`<p>${r||'Done.'}</p>${sd+1>=q[3].length?'<p>✅ '+q[4]+' (+5 rep)</p>':''}<button class="btn" onclick="closeM()">OK</button>`)}
-function finish(){const st=S.story,score=st.elders+st.evidence+st.allies+M('elders')+M('evidence')+M('allies');
- st.ending=st.flags.sold?['The Quiet Sellout','You cashed Halvorsen\'s check. The charter holds on paper, but the elders saw your name on his petition. Sunset Palms buys the back forty.']:
-  score>=10?['Full Support','The charter holds. Sunset Palms withdraws. Ponderosa signs on as a sister park, and the ★ Crown is yours.']:
-  ['Weak Support','The park survives, but Halvorsen buys Ponderosa instead. That sets up Sun N Fun 3.'];
- st.act=ACTS.length+1;S.rep+=st.flags.sold?0:20;log('Ending: '+st.ending[0]);save();draw();cut(st.flags.sold?'sold':score>=10?'full':'weak')}
-// ---------- 3D YARD ----------
-let ren,scene,cam,yard=null,res=null,t0=0;
-function initGL(){if(!window.THREE)return;const cv=$('view');ren=new THREE.WebGLRenderer({canvas:cv,antialias:true});scene=new THREE.Scene();scene.background=new THREE.Color(0x8cc4e0);scene.fog=new THREE.Fog(0x8cc4e0,30,70);
- cam=new THREE.PerspectiveCamera(45,1,.1,200);cam.position.set(0,6,15);cam.lookAt(0,1.5,0);
- scene.add(new THREE.HemisphereLight(0xfff4dd,0x405020,.9));const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(5,10,6);scene.add(sun);
- const g=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshLambertMaterial({color:0x6a9a3a}));g.rotation.x=-Math.PI/2;scene.add(g);
- const dirt=new THREE.Mesh(new THREE.PlaneGeometry(3,10),new THREE.MeshLambertMaterial({color:0x9a7a50}));dirt.rotation.x=-Math.PI/2;dirt.position.set(0,.01,4);scene.add(dirt);
- const tr=new THREE.Group();tr.add(box(12,3,4,0xe8e0c8,0,1.9,-4));tr.add(box(12.2,.3,4.2,0xb05030,0,3.5,-4));tr.add(box(12,.4,4,0x8a3020,0,1.2,-1.98,.05));
- [[-3,2.2],[3,2.2]].forEach(([x,y])=>tr.add(box(1.6,1,.1,0x6aa8c8,x,y,-1.95)));tr.add(box(1,2,.1,0x7a5a3a,0,1.4,-1.95));tr.add(box(12,.4,.1,0x555555,0,.3,-2));scene.add(tr);
- const sign=new THREE.Group();sign.add(box(.15,1.4,.15,0x7a5a3a,-6,.7,4));sign.add(box(1.8,.7,.1,0xffd23c,-6,1.6,4));scene.add(sign);
- resize();addEventListener('resize',resize);requestAnimationFrame(loop)}
-function box(w,h,d,c,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m}
-function cyl(r,h,c,x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,12),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m}
-function ball(r,c,x,y,z){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);return m}
-function resize(){if(!ren)return;const cv=$('view'),w=cv.clientWidth,h=cv.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-function col(s){const o=W[s].find(x=>x[0]===S.look[s]);return o&&o[2]?new THREE.Color(o[2]).getHex():0x888888}
-function buildYard(){if(!scene)return;if(yard)scene.remove(yard);yard=new THREE.Group();
- if(lv('porch'))for(let i=0;i<lv('porch');i++)yard.add(box(4+i*2,.3,2.4,0x9a7046,0,.15,-.6));if(lv('porch')>=2)yard.add(box(1,.8,1,0x3a6aa0,-2,.6,-.6));
- if(lv('smoker')){yard.add(cyl(.6,1.4,0x222222,4.5,.9,1).rotateZ(Math.PI/2));yard.add(cyl(.12,1,0x333333,5.2,1.9,1));}
- if(lv('workshop'))yard.add(box(3,2.4,2.6,0x7a7a70,8,1.2,-3)),yard.add(box(3.2,.2,2.8,0x606060,8,2.5,-3));
- if(lv('garden'))for(let i=0;i<lv('garden')*4;i++)yard.add(ball(.3,0x2f8a2a,-4.5+(i%4)*.8,.3,1.5+Math.floor(i/4)*.8));
- if(lv('safe'))yard.add(box(.9,1,.9,0x3a3a3a,-8,.5,-1.5));if(lv('bunk'))yard.add(box(2,.5,1,0xc04040,-8.5,.25,2));
- if(lv('wardrobe'))yard.add(box(.1,1.6,2.4,0x8a6a40,6.5,.8,4)),yard.add(box(2,.05,.05,0xcccccc,6.5,1.5,4).rotateY(Math.PI/2));
- if((S.inv.meteor||0)>0)yard.add(ball(.4,0x553366,-2,.4,5));
- scene.add(yard);buildRes()}
-function buildRes(){if(res)scene.remove(res);const L=S.look,g=new THREE.Group(),sk=new THREE.Color(SKIN[L.skin]).getHex();
- [-.22,.22].forEach(x=>{g.add(box(.3,.95,.32,col('bottom'),x,.75,0));g.add(box(.34,.22,.5,col('shoes'),x,.11,.08))});
- if(L.bottom==='kilt')g.add(cyl(.5,.55,col('bottom'),0,1.05,0));
- g.add(box(.9,1,.5,col('top'),0,1.7,0));[-.6,.6].forEach(x=>{g.add(box(.25,.9,.28,col('top'),x,1.7,0));g.add(ball(.14,sk,x,1.15,0))});
- if(L.top==='vest'||L.top==='leather'||L.top==='suit')g.add(box(.3,.95,.52,0xeeeeee,0,1.7,0));if(L.top==='cape')g.add(box(1,1.6,.08,col('top'),0,1.5,-.3));
- g.add(box(.6,.65,.55,sk,0,2.55,0));[-.13,.13].forEach(x=>g.add(box(.08,.08,.02,0x111111,x,2.62,.28)));
- const hc=col('hair');({buzz:()=>g.add(box(.62,.12,.57,hc,0,2.9,0)),mullet:()=>{g.add(box(.64,.18,.6,hc,0,2.92,0));g.add(box(.6,.5,.15,hc,0,2.5,-.32))},afro:()=>g.add(ball(.55,hc,0,2.95,-.05)),
-  mohawk:()=>g.add(box(.14,.35,.6,hc,0,3.02,0)),pigtails:()=>{g.add(box(.64,.15,.6,hc,0,2.92,0));[-.42,.42].forEach(x=>g.add(ball(.15,hc,x,2.65,-.1)))},
-  braids:()=>{g.add(box(.64,.15,.6,hc,0,2.92,0));[-.2,0,.2].forEach(x=>g.add(box(.08,.7,.08,hc,x,2.45,-.32)))},slick:()=>g.add(box(.64,.12,.64,hc,0,2.93,-.03))})[L.hair]();
- const hk=col('hat');({cap:()=>{g.add(box(.66,.2,.62,hk,0,3,0));g.add(box(.5,.05,.3,hk,0,2.92,.4))},bandana:()=>g.add(box(.66,.15,.6,hk,0,2.95,0)),hardhat:()=>g.add(ball(.4,hk,0,2.95,0)),
-  visor:()=>g.add(box(.6,.05,.35,hk,0,2.82,.35)),tophat:()=>{g.add(cyl(.28,.55,hk,0,3.2,0));g.add(cyl(.42,.05,hk,0,2.92,0))},crown:()=>g.add(cyl(.3,.25,hk,0,3.05,0))})[L.hat]?.();
- if(L.facial!=='none')g.add(box(L.facial==='chops'?.66:.6,L.facial==='beard'?.3:.15,.1,col('facial'),0,L.facial==='beard'?2.32:2.38,.27));
- if(L.face==='eyepatch')g.add(box(.18,.15,.03,0x111111,.13,2.62,.29));if(L.face==='warpaint')g.add(box(.6,.06,.02,0xc02020,0,2.5,.285));if(L.face==='scar')g.add(box(.03,.25,.02,0x9a3030,-.15,2.55,.285));
- if(L.face==='goldtooth')g.add(box(.06,.05,.02,0xffd23c,.05,2.4,.285));if(L.face==='freckles')[-.18,-.1,.1,.18].forEach(x=>g.add(box(.03,.03,.02,0x8a5030,x,2.5,.285)));
- if(L.neck!=='none')g.add(box(.5,.12,.52,col('neck'),0,2.24,0));
- const ac=col('acc');({wrench:()=>g.add(box(.08,.6,.08,ac,.6,1,.15)),spatula:()=>g.add(box(.2,.6,.05,ac,.6,1,.15)),cane:()=>g.add(box(.06,1.1,.06,ac,.65,.6,.2)),toolbelt:()=>g.add(box(.95,.15,.55,ac,0,1.22,0)),
-  guitar:()=>{g.add(ball(.35,ac,0,1.4,.35));g.add(box(.1,.9,.06,0x3a2a1a,.3,2,.35).rotateZ(-.5))},lantern:()=>g.add(ball(.15,ac,-.6,1,.2))})[L.acc]?.();
- g.position.set(0,0,4);res=g;scene.add(g)}
-function loop(t){requestAnimationFrame(loop);if(res){res.rotation.y=Math.sin(t/1600)*.5;res.position.y=Math.abs(Math.sin(t/400))*.04}ren.render(scene,cam)}
-try{initGL()}catch(e){$('view').style.display='none'}
-// ===================== v2: FULL RPG (Book of Canon) =====================
-const TREES={
- brawler:{cap:['Let\'s Ride','Risky choices never backfire, and Clyde counts as an extra ally at the vote',{norisk:1,allies:1}],br:[
-  ['Haymaker',[['Heavy Swing','+8% shift pay',{pay:.08}],['Stagger','+8% shift pay',{pay:.08}],['Knockout','+12% shift pay',{pay:.12}]]],
-  ['Hide',[['Thick Skin','+2 max energy',{energy:2}],['Second Wind','+2 max energy',{energy:2}],['Won\'t Stay Down','+3 max energy',{energy:3}]]],
-  ['Ride',[['Ram','+1 rep on good choices',{rep:1}],['Truck Charge','+10% XP',{xp:.1}],['Convoy','+1 rep on good choices',{rep:1}]]]]},
- talker:{cap:['Talk Him Down','+2 elders stay at the vote',{elders:2}],br:[
-  ['Silver Tongue',[['Haggle','Buy 5% cheaper',{buy:.05}],['Sweet Talk','Buy 5% cheaper',{buy:.05}],['Closer','Sell 8% higher',{sell:.08}]]],
-  ['Crowd',[['Rally','+1 rep on good choices',{rep:1}],['Speech','+1 rep on good choices',{rep:1}],['Fire Pit Orator','+1 elder at the vote',{elders:1}]]],
-  ['Read',[['Tell','Luck rolls +5%',{luck:.05}],['Bluff','Luck rolls +5%',{luck:.05}],['Called It','+10% XP',{xp:.1}]]]]},
- sharp:{cap:['The Ear Shot','+2 evidence at the vote, and 15% of shifts pay double',{evidence:2,dbl:.15}],br:[
-  ['Steady',[['Focus','+8% XP',{xp:.08}],['Weak Spot','+8% XP',{xp:.08}],['One Shot','+12% shift pay',{pay:.12}]]],
-  ['Scout',[['Night Eyes','Luck rolls +5%',{luck:.05}],['Mark Target','Golden catfish +5%',{gold:.05}],['Overwatch','+1 evidence at the vote',{evidence:1}]]],
-  ['Veteran',[['Cover','+2 max energy',{energy:2}],['Suppressing Fire','+8% shift pay',{pay:.08}],['War Story','+1 rep on good choices',{rep:1}]]]]},
- hustler:{cap:['Everything\'s For Sale','Market prices drop 25% for good',{buy:.25}],br:[
-  ['Deals',[['Markup','Sell 5% higher',{sell:.05}],['Bulk Buyer','Buy 5% cheaper',{buy:.05}],['Market Mover','Sell 8% higher',{sell:.08}]]],
-  ['Salvage',[['Scrounge','+$5 per shift',{flat:5}],['Strip Parts','+$5 per shift',{flat:5}],['Golden Junk','+$10 per shift',{flat:10}]]],
-  ['Lots',[['Rent Collector','+$10 every morning',{daily:10}],['Landlord','+$15 every morning',{daily:15}],['Lot Baron','+$25 every morning',{daily:25}]]]]},
- fool:{cap:['The Rabbit\'s Ear','Once a day, a failed luck roll gets a second try',{reroll:1}],br:[
-  ['Fortune',[['Lucky Find','Luck rolls +5%',{luck:.05}],['Jackpot','5% of shifts pay double',{dbl:.05}],['Meteor Magnet','Luck rolls +8%',{luck:.08}]]],
-  ['Gamble',[['Hot Hand','+8% shift pay',{pay:.08}],['Double or Nothing','5% of shifts pay double',{dbl:.05}],['House Always Loses','Sell 8% higher',{sell:.08}]]],
-  ['Fool',[['Pratfall Dodge','+2 max energy',{energy:2}],['Nobody Suspects','+1 ally at the vote',{allies:1}],['Holy Fool','+1 rep on good choices',{rep:1}]]]]}};
-function tnodes(){const T=TREES[S.story.path];if(!T)return[];const o=[];T.br.forEach((b,bi)=>b[1].forEach((n,ti)=>o.push({id:bi+'-'+ti,bi,ti,n:n[0],d:n[1],m:n[2]})));o.push({id:'cap',n:T.cap[0],d:T.cap[1],m:T.cap[2],cap:1});return o}
-function M(k){const t=S.story.tree||[];return tnodes().filter(n=>t.includes(n.id)).reduce((a,n)=>a+(n.m[k]||0),0)}
-function sidesDone(){return SIDE.filter(q=>(S.story.side[q[0]]||0)>=q[3].length).length}
-function treePts(){const st=S.story;return 2+(Math.min(st.act,6)-1)*2+sidesDone()+((st.tq||0)>=3?1:0)}
-function trainerHTML(){const st=S.story;st.tree=st.tree||[];const T=TREES[st.path],free=treePts()-st.tree.length,nodes=tnodes();
- let h=`<div class="card"><b>${PATHS[st.path][2]}'s skill tree</b> · ${free} point(s) free<div class="grid">`;
- T.br.forEach((b,bi)=>{h+=`<div class="card"><b>${b[0]}</b><br>`+nodes.filter(n=>n.bi===bi&&!n.cap).map(n=>{const own=st.tree.includes(n.id),ok=free>0&&(n.ti===0||st.tree.includes(bi+'-'+(n.ti-1)));return own?`✅ ${n.n} <span class="dim">${n.d}</span><br>`:`<button class="btn alt" ${ok?'':'disabled'} onclick="learnT('${n.id}')">${n.n}</button> <span class="dim">${n.d}</span><br>`}).join('')+'</div>'});
- const cap=nodes.find(n=>n.cap),capOk=(st.tq||0)>=3&&free>0;
- h+=`</div>${st.tree.includes('cap')?`🌟 <b>${cap.n}</b> <span class="dim">${cap.d}</span>`:`<button class="btn" ${capOk?'':'disabled'} onclick="learnT('cap')">🌟 Capstone: ${cap.n}</button> <span class="dim">${cap.d}${(st.tq||0)<3?' · 🔒 finish your trainer quest':''}</span>`}<br><span class="dim">Earn points from acts, side quests and your trainer quest. Your starting skill (${st.skills[0]}) still works.</span></div>`;
- return h+tqHTML()}
-function learnT(id){const n=tnodes().find(x=>x.id===id);confirmDo('Learn '+n.n+'? '+n.d,()=>{S.story.tree.push(id);save();draw()})}
-const TQ={
- brawler:['Clyde: Last Ride','Clyde',[['Clyde\'s truck won\'t start. "Can\'t ride on a dead battery." Bring him an engine part.',{item:'parts',n:-1}],['He drives you to the Ponderosa line and just sits there, engine running. "I said let\'s ride. Everybody followed. Some of \'em didn\'t come back right."',{rep:3}],['"Fine. I\'ll guard this park instead of burning theirs." He hands you his old tire iron.',{allies:1}]]],
- talker:['Ali: The Speech','Ali',[['Ali wants you to speak at Big Daryl\'s porch. "Practice at the fire pit first." (2 energy)',{energy:-2}],['Your first speech flops. Ali laughs. "Now say it like you live here."',{rep:2}],['The second one lands. Three holdouts nod. "That\'s the Speech. Save it for the vote."',{elders:1}]]],
- sharp:['Marcus: The Ear Shot','Marcus',[['Marcus lines cans up on the fence. "Hit six." (2 energy)',{energy:-2}],['He finally says it: the Duke didn\'t shoot the rabbit\'s ear off. Marcus did, by accident, in the double-wide.',{rep:2}],['"Nobody knows but you and Bunny Man. He forgave me before I asked." Marcus gives you his scope.',{evidence:1}]]],
- hustler:['Courtney: Lot 1','Courtney',[['Courtney found Lot 1, the first lot Old Man Sunny ever sold. Halvorsen is bidding on it. Put up $150.',{$:-150}],['The owner wants a firewood delivery to close the deal (3 firewood).',{item:'fire',n:-3}],['Lot 1 is back in park hands. "Every lot we own is one he can\'t buy."',{rep:5}]]],
- fool:['Bunny Man: The Mask','Bunny Man',[['Bunny Man can\'t find his good mask. Search the pond, the bingo hall and the sign. (3 energy)',{energy:-3}],['You find it under the old SUN N FUN sign, next to a 1981 bottle cap.',{rep:2}],['He puts it on and sits up straight. "Sunny said a fool is the one nobody guards against."',{allies:1}]]]};
-function tqHTML(){const st=S.story,q=TQ[st.path],s=st.tq||0;if(s>=3)return`<div class="card">✅ <b>${q[0]}</b> <span class="dim">· capstone unlocked</span></div>`;
- if(st.act<2)return`<div class="card dim">🔒 ${q[0]} · ${q[1]} opens up after Act 1</div>`;
- return`<div class="card"><b>${q[0]}</b> <span class="dim">trainer quest · step ${s+1}/3</span><p>${q[2][s][0]}</p><button class="btn" ${canPay(q[2][s][1])?'':'disabled'} onclick="tqPick()">Do it</button></div>`}
-function tqPick(){const st=S.story,q=TQ[st.path],s=st.tq||0,r=apply(q[2][s][1]);st.tq=s+1;if(st.tq>=3){log('Trainer quest done: '+q[0]);save();cut('tq');return}save();modal(`<p>${r||'Done.'}</p><button class="btn" onclick="closeM()">OK</button>`)}
+function toast(m){const t=$('toast');t.innerHTML=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2200)}
+
+// ===== WORLD DATA =====
+const W=2000,H=1600;
+const PLACES={garage:[1000,760,'Leon\'s Garage'],porch:[600,520,'April\'s Porch'],bingo:[1450,480,'Bingo Hall'],pond:[430,1170,'Cold Water Pond'],fire:[1000,1160,'The Fire Pit'],sign:[1000,170,'The Original Sign'],pond2:[1850,880,'Ponderosa Line'],halv:[1480,1260,'Sunset Palms Sales Trailer'],wampum:[230,330,'Wampum Rd']};
+// NPC definitions: id:[name,role,x,y,look]
+const NPC={
+ leon:['Leon','Merchant · Host · Leon\'s Garage',1000,860,{skin:'#c98d5e',hair:'#2a1a10',style:'short',shirt:'#3b6ea5',hat:'cap',hatc:'#c0392b'}],
+ april:['April','Knows things · April\'s Porch',640,600,{skin:'#f0c39a',hair:'#d9822b',style:'long',shirt:'#e8607a'}],
+ clyde:['Clyde','Trainer · Brawler',1190,880,{skin:'#e2a676',hair:'#5a3a22',style:'short',shirt:'#5b6b3a',beard:1,hat:'cap',hatc:'#2f2f2f'}],
+ ali:['Ali','Trainer · Smooth Talker',760,820,{skin:'#a8714a',hair:'#111',style:'slick',shirt:'#f2f2f2',chain:1}],
+ marcus:['Marcus','Trainer · Sharpshooter',1320,700,{skin:'#6b4630',hair:'#111',style:'buzz',shirt:'#3a4a3a',shades:1}],
+ courtney:['Courtney','Trainer · Hustler',1260,1010,{skin:'#f3cfb0',hair:'#f1d36b',style:'pony',shirt:'#2fa3a0'}],
+ bunny:['Bunny Man','Trainer · Lucky Fool',360,960,{skin:'#e6b48a',hair:'#777',style:'short',shirt:'#8a8a8a',mask:1}],
+ fates:['The Drunken Fates','Grants Life Paths · Fire Pit',1090,1200,{skin:'#d99a72',hair:'#999',style:'bald',shirt:'#c0392b',can:1,beard:1}],
+ jo:['Granny Jo','Elder · Bingo Hall',1450,560,{skin:'#f0c8a8',hair:'#e8e8e8',style:'bun',shirt:'#9b59b6',glasses:1}],
+ daryl:['Big Daryl','Elder · Porch Council',900,1205,{skin:'#8d5b3c',hair:'#333',style:'buzz',shirt:'#e67e22',big:1,beard:1}],
+ carl:['Catfish Carl','Elder · Cold Water Pond',610,1080,{skin:'#d8a07a',hair:'#bbb',style:'short',shirt:'#6b8e23',hat:'bucket',hatc:'#c8b27a',beard:1}],
+ boone:['Deputy Boone','The Law, sort of',1110,250,{skin:'#e9b48c',hair:'#4a3020',style:'short',shirt:'#b39b5f',hat:'cowboy',hatc:'#6b4a2a',shades:1}],
+ duke:['The Duke','Ponderosa',1880,820,{skin:'#e0a07a',hair:'#222',style:'mullet',shirt:'#7a1f1f',shades:1}],
+ mama:['The Duke\'s Mama','Ponderosa',1890,1010,{skin:'#f0c0a0',hair:'#c9c9c9',style:'bun',shirt:'#4a6fa5',glasses:1}],
+ nephew:['Duke\'s Nephew','Ponderosa defector',1760,1260,{skin:'#e8b590',hair:'#b5651d',style:'messy',shirt:'#555'}],
+ halv:['Preston Halvorsen','Halvorsen Development',1480,1340,{skin:'#f6d2b8',hair:'#c8a46a',style:'slick',shirt:'#f4f4f4',tie:1}],
+ ghost:['Ghost of Wampum Rd','A retired architect',240,380,{skin:'#d9c9b9',hair:'#eee',style:'bald',shirt:'#566',glasses:1}],
+ loretta:['Miss Loretta','Holdout',800,330,{skin:'#7a4b30',hair:'#222',style:'bun',shirt:'#f39c12'}],
+ hank:['Hank','Holdout',1650,640,{skin:'#e0aa80',hair:'#666',style:'short',shirt:'#2980b9',hat:'cap',hatc:'#16a085'}],
+ dottie:['Dottie','Holdout',1250,1450,{skin:'#f2c9a5',hair:'#a0522d',style:'long',shirt:'#e84393'}],
+ earl:['Earl','Holdout',260,700,{skin:'#c4875c',hair:'#ddd',style:'bald',shirt:'#7f8c8d',beard:1}],
+ tiny:['Tiny','Holdout',700,1440,{skin:'#9a6644',hair:'#111',style:'buzz',shirt:'#27ae60',big:1}]
+};
+function npcVisible(id){
+ if(!S.path&&id!=='leon'&&id!=='fates')return ['april','clyde','ali','marcus','courtney','bunny','jo','daryl','carl'].includes(id);
+ if(id==='ghost')return isNight()&&S.act>=4;
+ if(id==='mama')return S.f.nephewTrust&&S.act>=3;
+ if(id==='nephew')return S.act>=3&&!S.f.nephewGone;
+ if(id==='halv')return S.act>=1;
+ if(['loretta','hank','dottie','earl','tiny'].includes(id))return S.q.council>=1&&S.q.council<99;
+ return true}
+const isNight=()=>S.t<6*60||S.t>=20*60;
+
+// ===== RENDER helpers =====
+const cv=$('g'),cx=cv.getContext('2d');let DPR=1,VW=0,VH=0,ZOOM=1;
+const light=document.createElement('canvas'),lx=light.getContext('2d');
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;ZOOM=clamp(Math.min(VW,VH)/560,.9,1.7);light.width=Math.ceil(VW/2);light.height=Math.ceil(VH/2)}
+let seed=7;const sr=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+const TREES=[],LAMPS=[],FLAGS=[[1300,560],[700,960],[1560,1100],[420,480]],PARTS=[[200,1500],[1700,300],[1200,1550],[330,220],[1600,1500]];
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function road(g,pts,w){g.lineCap='round';g.lineJoin='round';g.strokeStyle='#b89b6e';g.lineWidth=w+10;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.strokeStyle='#d8c08f';g.lineWidth=w;g.stroke();
+ for(let i=0;i<pts.length-1;i++){const[a,b]=pts[i],[c,d]=pts[i+1],n=Math.hypot(c-a,d-b)/5;for(let k=0;k<n;k++){const t=sr();g.fillStyle=sr()<.5?'#c4a877':'#e7d2a6';g.fillRect(a+(c-a)*t+(sr()-.5)*w,b+(d-b)*t+(sr()-.5)*w,2,2)}}}
+function trailer(g,x,y,c){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x+70,y+62,80,14,0,0,7);g.fill();
+ g.fillStyle=c;rr(g,x,y,140,56,10);g.fill();g.fillStyle='rgba(255,255,255,.35)';rr(g,x,y,140,14,8);g.fill();g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x,y+40,140,16);
+ g.fillStyle='#fff6d0';[18,52,104].forEach(o=>{rr(g,x+o,y+18,22,16,3);g.fill()});g.fillStyle='#6b4a2a';rr(g,x+78,y+16,14,34,2);g.fill();g.fillStyle='#8b5a2b';g.fillRect(x+68,y+56,34,8);
+ g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.moveTo(x+10,y+16);g.lineTo(x+130,y+16);g.lineTo(x+122,y+8);g.lineTo(x+18,y+8);g.fill()}
+function palm(g,x,y,s){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x+20*s,y+4,34*s,9*s,0,0,7);g.fill();g.strokeStyle='#8a6a42';g.lineWidth=7*s;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+10*s,y-40*s,x+4*s,y-80*s);g.stroke();
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2;g.fillStyle=i%2?'#2e8b57':'#3aa66a';g.beginPath();g.moveTo(x+4*s,y-80*s);g.quadraticCurveTo(x+4*s+Math.cos(a)*30*s,y-95*s+Math.sin(a)*14*s,x+4*s+Math.cos(a)*48*s,y-70*s+Math.sin(a)*22*s);g.quadraticCurveTo(x+4*s+Math.cos(a)*24*s,y-82*s,x+4*s,y-80*s);g.fill()}}
+function oak(g,x,y,s){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(x,y+6,40*s,12*s,0,0,7);g.fill();g.fillStyle='#6b4a2a';g.fillRect(x-5*s,y-30*s,10*s,34*s);
+ [['#2f6b3a',0,-50,36],['#3d8a4a',-18,-40,26],['#3d8a4a',18,-44,26],['#58a65e',-6,-60,20]].forEach(([c,dx,dy,r])=>{g.fillStyle=c;g.beginPath();g.arc(x+dx*s,y+dy*s,r*s,0,7);g.fill()})}
+
+function buildBG(){const g=bg.getContext('2d');
+ const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#86c45e');gr.addColorStop(1,'#5f9e47');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let i=0;i<9000;i++){g.fillStyle=['#6aa94c','#8ccc66','#5a9440','#9bd473'][i%4];g.fillRect(sr()*W,sr()*H,2,3+sr()*5)}
+ for(let i=0;i<260;i++){g.fillStyle=['#ffd1dc','#fff59d','#ffffff','#ffb3a7'][i%4];g.beginPath();g.arc(sr()*W,sr()*H,2.5,0,7);g.fill()}
+ g.fillStyle='#e6d29a';g.beginPath();g.ellipse(430,1180,250,170,-.2,0,7);g.fill();const pg=g.createRadialGradient(410,1160,20,430,1180,240);pg.addColorStop(0,'#21698f');pg.addColorStop(1,'#5fc1d6');g.fillStyle=pg;g.beginPath();g.ellipse(430,1180,232,152,-.2,0,7);g.fill();
+ g.fillStyle='#3b7d3a';for(let i=0;i<16;i++){const a=i/16*7;g.beginPath();g.ellipse(430+Math.cos(a)*232,1180+Math.sin(a)*156,11,4,a,0,7);g.fill()}
+ g.fillStyle='#7a5230';g.fillRect(560,1060,90,14);g.fillRect(565,1070,8,20);g.fillRect(635,1070,8,20);
+ road(g,[[1000,0],[1000,1600]],56);road(g,[[0,640],[1790,640]],48);road(g,[[0,1020],[1700,1020],[1790,980]],44);road(g,[[200,0],[260,640]],36);road(g,[[1500,640],[1480,1300]],36);
+ g.fillStyle='rgba(255,255,255,.8)';g.font='bold 15px sans-serif';g.textAlign='left';[['Mustang Ln',1012,90],['Boone Rd',60,628],['Wampum Rd',30,1010],['Tomahawk Trail',1512,800],['Cochise Ct',1600,628]].forEach(a=>g.fillText(a[0],a[1],a[2]));
+ g.fillStyle='#c9b389';g.beginPath();g.arc(1000,1160,115,0,7);g.fill();g.fillStyle='#8f8f8f';g.beginPath();g.arc(1000,1160,30,0,7);g.fill();g.fillStyle='#3a2a1e';g.beginPath();g.arc(1000,1160,22,0,7);g.fill();
+ [[930,1110],[1070,1110],[930,1215],[1070,1215]].forEach(([x,y])=>{g.fillStyle='#8b5a2b';rr(g,x-24,y-6,48,12,5);g.fill()});
+ buildBG2(g)}
+
+function buildBG2(g){
+ g.fillStyle='rgba(0,0,0,.2)';g.fillRect(890,772,240,20);g.fillStyle='#c0392b';rr(g,880,640,240,140,12);g.fill();g.fillStyle='#e74c3c';g.fillRect(880,640,240,24);g.fillStyle='#ddd';rr(g,920,690,90,90,4);g.fill();g.strokeStyle='#aaa';g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.moveTo(920,700+i*14);g.lineTo(1010,700+i*14);g.stroke()}
+ g.fillStyle='#fff6d0';rr(g,1040,690,50,36,4);g.fill();g.fillStyle='#fff';g.font='900 20px sans-serif';g.textAlign='center';g.fillText('LEON\'S GARAGE',1000,660);
+ g.fillStyle='#8e44ad';rr(g,1370,380,170,120,10);g.fill();g.fillStyle='#f1c40f';g.font='900 22px sans-serif';g.fillText('BINGO',1455,430);g.fillStyle='#fff6d0';rr(g,1435,450,40,50,3);g.fill();
+ g.fillStyle='#f5f0e6';rr(g,1400,1180,160,70,6);g.fill();g.fillStyle='#9a8a62';g.font='bold 12px sans-serif';g.fillText('SUNSET PALMS',1480,1210);g.fillText('Senior Living · Sales',1480,1228);
+ g.fillStyle='#6b4a2a';g.fillRect(920,150,10,70);g.fillRect(1070,150,10,70);g.fillStyle='#ffb347';rr(g,900,96,200,68,14);g.fill();g.fillStyle='#e8607a';g.font='900 28px Georgia,serif';g.fillText('SUN N FUN',1000,136);g.fillStyle='#3a1d05';g.font='bold 12px sans-serif';g.fillText('est. 1981',1000,154);
+ g.fillStyle='rgba(140,90,50,.22)';g.fillRect(1795,0,205,H);g.strokeStyle='#7a5230';g.lineWidth=5;for(let y=0;y<H;y+=26){g.beginPath();g.moveTo(1790,y);g.lineTo(1790,y+18);g.stroke()}
+ g.fillStyle='#fff';g.font='900 18px sans-serif';g.fillText('PONDEROSA',1895,80);
+ const cols=['#f7c8a0','#a8d8e8','#f4e1a1','#d8c3e8','#b8e0b0','#f2b5b5','#ffffff','#c9e4de'];
+ [[560,440],[760,400],[340,560],[1180,420],[1640,470],[1200,1080],[640,1340],[1150,1380],[1640,1080],[300,820],[1300,820],[760,1240],[1620,820],[1880,700],[1880,1100]].forEach((p,i)=>trailer(g,p[0]-70,p[1]-60,cols[i%cols.length]));
+ for(let i=0;i<80;i++){const x=sr()*W,y=sr()*H;if(Math.abs(x-1000)<70||Math.abs(y-640)<60||Math.abs(y-1020)<60||Math.hypot(x-430,y-1180)<280||Math.hypot(x-1000,y-1160)<150||Math.hypot(x-1000,y-720)<170)continue;TREES.push([x,y,sr()<.55?0:1,.7+sr()*.6])}
+ TREES.sort((a,b)=>a[1]-b[1]);
+ for(let x=120;x<1790;x+=180)LAMPS.push([x,612]);for(let y=100;y<1600;y+=200)LAMPS.push([1035,y]);
+}
+const fire=[],flies=[];for(let i=0;i<40;i++)flies.push([rnd(0,W),rnd(0,H),rnd(0,7)]);
+
+function drawPerson(g,x,y,L,s,t,still){s=s||1;const bob=still?0:Math.sin(t*6)*1.5,big=L.big?1.2:1;
+ g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x,y+2,13*s*big,5*s,0,0,7);g.fill();
+ g.fillStyle='#3a3a4a';g.fillRect(x-7*s,y-14*s,5*s,14*s);g.fillRect(x+2*s,y-14*s,5*s,14*s);
+ g.fillStyle=L.shirt;rr(g,x-11*s*big,y-36*s+bob,22*s*big,24*s,7*s);g.fill();
+ if(L.tie){g.fillStyle='#2c3e50';g.fillRect(x-2*s,y-34*s+bob,4*s,16*s)}
+ if(L.chain){g.strokeStyle='#f1c40f';g.lineWidth=2*s;g.beginPath();g.arc(x,y-34*s+bob,6*s,.3,2.8);g.stroke()}
+ if(L.can){g.fillStyle='#c0c0c0';g.fillRect(x+11*s,y-28*s+bob,6*s,9*s);g.fillStyle='#2266cc';g.fillRect(x+11*s,y-25*s+bob,6*s,3*s)}
+ const hy=y-46*s+bob;g.fillStyle=L.skin;g.beginPath();g.arc(x,hy,11*s,0,7);g.fill();g.fillStyle=L.hair;
+ if(L.style==='long'){rr(g,x-12*s,hy-12*s,24*s,28*s,10*s);g.fill();g.fillStyle=L.skin;g.beginPath();g.arc(x,hy+1*s,9*s,0,7);g.fill()}
+ else if(L.style!=='bald'){g.beginPath();g.arc(x,hy-3*s,11*s,Math.PI,0);g.fill();
+  if(L.style==='bun'){g.beginPath();g.arc(x,hy-14*s,5*s,0,7);g.fill()}
+  if(L.style==='pony'){g.beginPath();g.ellipse(x+12*s,hy,4*s,9*s,.3,0,7);g.fill()}
+  if(L.style==='mullet'){g.fillRect(x-11*s,hy-2*s,22*s,13*s);g.fillStyle=L.skin;g.beginPath();g.arc(x,hy+1*s,9*s,0,7);g.fill()}
+  if(L.style==='messy'){for(let i=-2;i<=2;i++){g.beginPath();g.arc(x+i*4*s,hy-12*s,3.5*s,0,7);g.fill()}}}
+ if(L.beard){g.fillStyle=/#(9|b|d|c)/.test(L.hair)?'#d0d0d0':'#4a3020';g.beginPath();g.arc(x,hy+4*s,8*s,0,Math.PI);g.fill()}
+ g.fillStyle='#222';if(L.shades)g.fillRect(x-8*s,hy-2*s,16*s,4*s);else{g.fillRect(x-4.5*s,hy-1.5*s,2.5*s,2.5*s);g.fillRect(x+2*s,hy-1.5*s,2.5*s,2.5*s)}
+ if(L.glasses){g.strokeStyle='#333';g.lineWidth=1*s;g.strokeRect(x-6.5*s,hy-3*s,5*s,4*s);g.strokeRect(x+1.5*s,hy-3*s,5*s,4*s)}
+ if(L.mask){g.fillStyle='#f4f4f4';g.beginPath();g.arc(x,hy,11.5*s,0,7);g.fill();g.beginPath();g.ellipse(x-5*s,hy-18*s,3.5*s,10*s,-.15,0,7);g.ellipse(x+5*s,hy-18*s,3.5*s,10*s,.15,0,7);g.fill();
+  g.fillStyle='#f7b6c2';g.beginPath();g.ellipse(x-5*s,hy-18*s,1.5*s,7*s,-.15,0,7);g.fill();
+  if(!S.f.maskFixed){g.fillStyle='#f4f4f4';}g.beginPath();g.ellipse(x+5*s,hy-18*s,1.5*s,7*s,.15,0,7);g.fill();
+  g.fillStyle='#111';g.beginPath();g.arc(x-4*s,hy-1*s,2.2*s,0,7);g.arc(x+4*s,hy-1*s,2.2*s,0,7);g.fill();g.fillStyle='#e88';g.beginPath();g.arc(x,hy+3*s,1.6*s,0,7);g.fill()}
+ if(L.hat==='cap'){g.fillStyle=L.hatc;g.beginPath();g.arc(x,hy-4*s,11.5*s,Math.PI,0);g.fill();g.fillRect(x,hy-6*s,15*s,3*s)}
+ if(L.hat==='bucket'){g.fillStyle=L.hatc;rr(g,x-9*s,hy-16*s,18*s,10*s,4*s);g.fill();g.fillRect(x-14*s,hy-7*s,28*s,3*s)}
+ if(L.hat==='cowboy'){g.fillStyle=L.hatc;rr(g,x-8*s,hy-20*s,16*s,12*s,4*s);g.fill();g.beginPath();g.ellipse(x,hy-8*s,18*s,4*s,0,0,7);g.fill()}
+}
+const PLAYER={skin:'#e0b08a',hair:'#3b2a1a',style:'short',shirt:'#ffb347'};
+function portrait(id){const c=$('dpor'),g=c.getContext('2d');g.clearRect(0,0,144,144);const gr=g.createLinearGradient(0,0,0,144);gr.addColorStop(0,'#ffe2a8');gr.addColorStop(1,'#f3a76a');g.fillStyle=gr;g.fillRect(0,0,144,144);
+ const L=id==='you'?PLAYER:NPC[id][4];drawPerson(g,72,190,L,2.6,0,1)}
+
+// ===== LOOP =====
+let cam={x:S.x,y:S.y},T=0,last=performance.now(),near=null,paused=false;const keys={},joy={x:0,y:0};
+function skyTint(){const h=S.t/60;if(h>=7&&h<17)return null;if(h>=17&&h<20)return['rgba(255,120,60,',(h-17)/3*.25];if(h>=5&&h<7)return['rgba(255,170,120,',(7-h)/2*.3];return null}
+function dark(){const h=S.t/60;if(h>=20||h<5)return .62;if(h>=19)return (h-19)*.62;if(h<6)return (6-h)*.62;return 0}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+ if(!paused){S.t+=dt*4;if(S.t>=1440){S.t-=1440;newDay()}
+  let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;
+  if(tapGo&&!mx&&!my){const dx=tapGo[0]-S.x,dy=tapGo[1]-S.y,d=Math.hypot(dx,dy);if(d<6)tapGo=null;else{mx=dx/d;my=dy/d}}
+  const m=Math.hypot(mx,my);if(m>0){const sp=190*(1+bonus('speed')*.1);S.x=clamp(S.x+mx/Math.max(1,m)*sp*dt,20,W-20);S.y=clamp(S.y+my/Math.max(1,m)*sp*dt,40,H-20);if(Math.hypot(S.x-430,(S.y-1180)*1.5)<220){S.x-=mx/Math.max(1,m)*sp*dt;S.y-=my/Math.max(1,m)*sp*dt}PLAYER.moving=1}else PLAYER.moving=0;
+  pickups();}
+ cam.x+=(S.x-cam.x)*Math.min(1,dt*6);cam.y+=(S.y-40-cam.y)*Math.min(1,dt*6);
+ draw();requestAnimationFrame(frame)}
+function draw(){const g=cx,z=ZOOM*DPR;g.setTransform(1,0,0,1,0,0);g.fillStyle='#3d6b2f';g.fillRect(0,0,cv.width,cv.height);
+ const vx=clamp(cam.x-VW/2/ZOOM,0,W-VW/ZOOM),vy=clamp(cam.y-VH/2/ZOOM,0,H-VH/ZOOM);g.setTransform(z,0,0,z,-vx*z,-vy*z);
+ g.drawImage(bg,0,0);
+ // water shimmer
+ g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2;for(let i=0;i<10;i++){const a=i*1.7+T*.3,x=430+Math.cos(a)*120*(i%3/2+.3),y=1180+Math.sin(a*1.3)*70;g.beginPath();g.moveTo(x-12,y);g.quadraticCurveTo(x,y-3-Math.sin(T*2+i)*2,x+12,y);g.stroke()}
+ // flags & parts
+ if(S.act>=2&&S.q.stakes>=1&&S.q.stakes<99)FLAGS.forEach((p,i)=>{if(S.flags.includes(i))return;g.strokeStyle='#eee';g.lineWidth=2;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0],p[1]-26);g.stroke();g.fillStyle='#ff3b6b';g.beginPath();g.moveTo(p[0],p[1]-26);g.lineTo(p[0]+14+Math.sin(T*5)*2,p[1]-21);g.lineTo(p[0],p[1]-16);g.fill()});
+ if(S.q.orders>=1&&S.q.orders<99)PARTS.forEach((p,i)=>{if(S.parts.includes(i))return;const b=Math.sin(T*3+i)*3;g.fillStyle='rgba(255,230,120,.35)';g.beginPath();g.arc(p[0],p[1]-10+b,14,0,7);g.fill();g.font='18px sans-serif';g.textAlign='center';g.fillText('⚙️',p[0],p[1]-4+b)});
+ // fire
+ const h=S.t/60;if(h>=17||h<2){for(let i=0;i<3;i++)fire.push([1000+rnd(-10,10),1160,rnd(-12,12),rnd(-60,-30),1]);}
+ for(let i=fire.length-1;i>=0;i--){const p=fire[i];p[0]+=p[2]*.016;p[1]+=p[3]*.016;p[4]-=.025;if(p[4]<=0){fire.splice(i,1);continue}g.fillStyle=`rgba(255,${120+p[4]*120|0},40,${p[4]})`;g.beginPath();g.arc(p[0],p[1],6*p[4]+1,0,7);g.fill()}
+ // entities sorted by y
+ const ents=[];TREES.forEach(t=>ents.push([t[1],()=>t[2]?oak(g,t[0],t[1],t[3]):palm(g,t[0],t[1],t[3])]));
+ near=null;let nd=70;for(const id in NPC){if(!npcVisible(id))continue;const n=NPC[id];const d=Math.hypot(n[2]-S.x,n[3]-S.y);if(d<nd){nd=d;near=id}
+  ents.push([n[3],()=>{drawPerson(g,n[2],n[3],n[4],1,T*.4+n[2]);if(hasMark(id)){g.fillStyle='#ffd23f';g.font='900 22px sans-serif';g.textAlign='center';g.fillText('!',n[2],n[3]-72+Math.sin(T*4)*3)}}])}
+ ents.push([S.y,()=>drawPerson(g,S.x,S.y,PLAYER,1,PLAYER.moving?T:0,!PLAYER.moving)]);
+ ents.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
+ if(near){const n=NPC[near];g.fillStyle='rgba(27,20,48,.8)';g.font='bold 13px sans-serif';g.textAlign='center';const w=g.measureText(n[0]).width+16;rr(g,n[2]-w/2,n[3]+8,w,22,10);g.fill();g.fillStyle='#ffe9b8';g.fillText(n[0],n[2],n[3]+24)}
+ drawLights(g,vx,vy,z);hud()}
+
+function drawLights(g,vx,vy,z){const dk=dark(),tint=skyTint();g.setTransform(DPR,0,0,DPR,0,0);
+ if(tint){g.fillStyle=tint[0]+tint[1]+')';g.fillRect(0,0,VW,VH)}
+ if(dk<=0)return;const L=lx,s=.5;L.setTransform(1,0,0,1,0,0);L.globalCompositeOperation='source-over';L.clearRect(0,0,light.width,light.height);L.fillStyle=`rgba(14,10,40,${dk})`;L.fillRect(0,0,light.width,light.height);
+ L.globalCompositeOperation='destination-out';const sc=ZOOM*s;
+ const hole=(x,y,r,a)=>{const X=(x-vx)*sc,Y=(y-vy)*sc,R=r*sc;if(X<-R||Y<-R||X>light.width+R||Y>light.height+R)return;const gr=L.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(1,'rgba(0,0,0,0)');L.fillStyle=gr;L.beginPath();L.arc(X,Y,R,0,7);L.fill()};
+ LAMPS.forEach(p=>hole(p[0],p[1],120,.85));hole(1000,1160,230+Math.sin(T*9)*8,1);hole(S.x,S.y-30,110,.7);hole(1000,720,200,.8);hole(1455,450,140,.8);
+ g.drawImage(light,0,0,VW,VH);
+ g.setTransform(z,0,0,z,-vx*z,-vy*z);
+ LAMPS.forEach((p,i)=>{g.fillStyle=['#ff6b6b','#ffd93d','#6bcBff','#b5ff6b'][i%4];g.beginPath();g.arc(p[0],p[1]-40,4,0,7);g.fill();g.fillStyle='rgba(255,230,150,.25)';g.beginPath();g.arc(p[0],p[1]-40,12,0,7);g.fill()});
+ flies.forEach(f=>{f[2]+=.02;const x=f[0]+Math.sin(f[2]*1.3)*30,y=f[1]+Math.cos(f[2])*20,a=(Math.sin(f[2]*3)+1)/2;g.fillStyle=`rgba(220,255,120,${a*dk*1.4})`;g.beginPath();g.arc(x,y,2.5,0,7);g.fill()})}
+const clock=()=>{const h=Math.floor(S.t/60),m=Math.floor(S.t%60);return`${(h%12)||12}:${String(m).padStart(2,'0')}${h<12?'a':'p'}`};
+function hud(){$('hday').textContent=`${isNight()?'🌙':'☀️'} Day ${S.day} · ${clock()}`;$('hcash').textContent=`💵 $${S.cash}`;$('hhp').textContent=`❤️ ${S.hp}/${maxHP()}`;$('objt').textContent=objective();
+ const a=$('act');if(near&&!paused){a.style.display='block';a.textContent='TALK'}else a.style.display='none'}
+// ===== INPUT =====
+let tapGo=null;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if((k==='e'||k===' '||k==='enter')&&near&&!paused){talk(near);e.preventDefault()}});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+const jb=$('joy'),kn=$('knob');let jid=null;
+function jmove(t){const r=jb.getBoundingClientRect(),dx=t.clientX-(r.left+60),dy=t.clientY-(r.top+60),d=Math.min(45,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);kn.style.left=35+Math.cos(a)*d+'px';kn.style.top=35+Math.sin(a)*d+'px';joy.x=Math.cos(a)*d/45;joy.y=Math.sin(a)*d/45;tapGo=null}
+jb.addEventListener('touchstart',e=>{jid=e.changedTouches[0].identifier;jmove(e.changedTouches[0]);e.preventDefault()},{passive:false});
+jb.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===jid)jmove(t);e.preventDefault()},{passive:false});
+jb.addEventListener('touchend',()=>{joy.x=joy.y=0;kn.style.left=kn.style.top='35px'});
+cv.addEventListener('pointerdown',e=>{if(paused)return;const vx=clamp(cam.x-VW/2/ZOOM,0,W-VW/ZOOM),vy=clamp(cam.y-VH/2/ZOOM,0,H-VH/ZOOM),wx=vx+e.clientX/ZOOM,wy=vy+e.clientY/ZOOM;
+ for(const id in NPC){if(!npcVisible(id))continue;const n=NPC[id];if(Math.hypot(n[2]-wx,n[3]-30-wy)<34){if(Math.hypot(n[2]-S.x,n[3]-S.y)<80)return talk(id);tapGo=[n[2],n[3]+30];return}}tapGo=[wx,wy]});
+$('act').onclick=()=>near&&talk(near);
+
+// ===== PATHS & SKILL TREES =====
+// branch: [name, effectKey, perTier, [3 skill names]]
+const PATHS={
+ brawler:{n:'🥊 Brawler',tr:'clyde',stat:'grit',cap:['Let\'s Ride','+3 Grit in every showdown','grit',3],b:[['Haymaker','grit',1,['Heavy Swing','Stagger','Knockout']],['Hide','hp',8,['Thick Skin','Second Wind','Won\'t Stay Down']],['Ride','allies',0,['Ram','Truck Charge','Convoy']]]},
+ talker:{n:'🗣️ Smooth Talker',tr:'ali',stat:'charm',cap:['Talk Him Down','Win one showdown a day with words','talkdown',1],b:[['Silver Tongue','price',5,['Haggle','Sweet Talk','Closer']],['Crowd','charm',1,['Rally','Speech','Fire Pit Orator']],['Read','elders',0,['Tell','Bluff','Called It']]]},
+ shooter:{n:'🎯 Sharpshooter',tr:'marcus',stat:'aim',cap:['The Ear Shot','+3 Aim in every showdown','aim',3],b:[['Steady','aim',1,['Focus','Weak Spot','One Shot']],['Scout','speed',1,['Night Eyes','Mark Target','Overwatch']],['Veteran','evidence',0,['Cover','Suppressing Fire','War Story']]]},
+ hustler:{n:'💰 Hustler',tr:'courtney',stat:'hustle',cap:['Everything\'s For Sale','Leon\'s prices drop 25%','price',25],b:[['Deals','pay',4,['Markup','Bulk Buyer','Market Mover']],['Salvage','hustle',1,['Scrounge','Strip Parts','Golden Junk']],['Lots','rent',6,['Rent Collector','Landlord','Lot Baron']]]},
+ fool:{n:'🍀 Lucky Fool',tr:'bunny',stat:'luck',cap:['The Rabbit\'s Ear','Reroll one failed check a day','reroll',1],b:[['Fortune','luck',1,['Lucky Find','Jackpot','Meteor Magnet']],['Gamble','pay',3,['Hot Hand','Double or Nothing','House Always Loses']],['Fool','hp',6,['Pratfall Dodge','Nobody Suspects','Holy Fool']]]}
+};
+// tier-3 of the political branches grants +1 to final vote
+function bonus(k){let v=0;if(!S.path)return 0;const P=PATHS[S.path];P.b.forEach((b,bi)=>{const n=S.sk[bi]||0;if(b[1]===k)v+=b[2]*n;if(n>=3&&['allies','elders','evidence'].includes(b[1])&&b[1]===k)v+=1;if(n>=2&&['allies','elders','evidence'].includes(b[1])&&k===P.stat)v+=1});
+ if(S.sk.cap&&P.cap[2]===k)v+=P.cap[3];if(k===P.stat)v+=2;return v}
+const stat=k=>S.st[k]+bonus(k);
+const maxHP=()=>30+bonus('hp')+S.lvl*2;
+function gainXP(n){S.xp+=Math.round(n);while(S.xp>=S.lvl*40){S.xp-=S.lvl*40;S.lvl++;S.pts++;toast(`⭐ Level ${S.lvl}! +1 skill point`)}}
+function buySkill(bi){const P=PATHS[S.path];if(bi==='cap'){if(S.sk.cap||!S.f['tq_'+P.tr]||S.pts<1)return;S.sk.cap=1;S.pts--}else{const n=S.sk[bi]||0;if(n>=3||S.pts<1)return;S.sk[bi]=n+1;S.pts--}save();openP('skills')}
+// ===== CHECKS =====
+function check(st,dc){let r=1+Math.floor(Math.random()*12),tot=r+stat(st)*3+S.lvl;let ok=tot>=dc;
+ if(!ok&&bonus('reroll')&&!S.daily.reroll){S.daily.reroll=1;r=1+Math.floor(Math.random()*12);tot=r+stat(st)*3+S.lvl;ok=tot>=dc;toast('🐰 The Rabbit\'s Ear: reroll!')}
+ return{ok,tot,dc}}
+const ST={grit:'💪 Grit',charm:'😏 Charm',aim:'🎯 Aim',luck:'🍀 Luck',hustle:'💰 Hustle'};
+function fac(k,d){S.fac[k]=clamp(S.fac[k]+d,-100,100);if(d)toast(`${FAC[k][0]} ${d>0?'+':''}${d}`)}
+const FAC={council:['🏡 Porch Council','The elders who decide what the park does. Big Daryl chairs it.'],bingo:['🎱 Bingo Ring','Granny Jo\'s grannies. They hear everything and hold the purse.'],garage:['🔧 Garage Crew','Leon and the war crew. The park\'s muscle and hands.'],law:['⭐ The Law','Deputy Boone. Whose side he\'s on depends on you.'],ponderosa:['🤠 Ponderosa','The Duke\'s park across the fence. Beaten, bitter, still holding the deed.'],halvorsen:['🏢 Halvorsen Dev.','Preston Halvorsen wants Sunset Palms Senior Living on this land.']};
+
+// ===== DIALOGUE =====
+let typing=null;
+function say(id,text,opts){paused=true;const d=$('dlg');d.style.display='block';portrait(id);$('dname').textContent=id==='you'?'You':NPC[id][0];$('drole').textContent=id==='you'?'':NPC[id][1];
+ const el=$('dtext');let i=0;clearInterval(typing);el.textContent='';const box=$('dopts');box.innerHTML='';
+ const done=()=>{clearInterval(typing);el.textContent=text;box.innerHTML='';(opts&&opts.length?opts:[['Bye.',null]]).forEach(o=>{const b=document.createElement('button');b.className='btn'+(o[2]?'':' alt');b.innerHTML=o[0];b.onclick=e=>{e.stopPropagation();if(o[1])o[1]();else closeD()};box.appendChild(b)})};
+ typing=setInterval(()=>{i+=2;el.textContent=text.slice(0,i);if(i>=text.length)done()},16);el.onclick=done}
+function closeD(){$('dlg').style.display='none';paused=false;save()}
+// option helper: label, fn, highlight
+const O=(t,f,h)=>[t,f,h];
+function sc(st,dc,label){return `[${ST[st]} ${dc}] ${label}`}
+function trial(id,st,dc,win,lose){const r=check(st,dc);if(r.ok){gainXP(15);win(r)}else{gainXP(5);lose(r)}}
+// ===== CUTSCENES =====
 const SCENES={
- intro:['The Great Unknown',[['🌙','Sun N Fun Trailer Park, est. 1981. The war with Ponderosa is over. The string lights are back on.'],['🐰','The silly rabbit sits on Bunny Man\'s porch again, one ear glued back on. It\'s hollow. The deed it held is gone.'],['🚚','A white truck that never gets dirty idles at the gate.'],['🔧','Leon waves you into the garage. "New on the lot? Good. We need everybody."']]],
- act2:['Act 2 · The Ear',[['🌅','Survey flags stand in the grass. Nobody saw who put them there.'],['🐰','Bunny Man turns the glued ear over. Scratched inside: "Cold Water knows."'],['🎣','Catfish Carl spits. "Then we go fishin\'."']]],
- act3:['Act 3 · Ponderosa Cold War',[['🗺️','The 1981 stake proves where the park ends. Half a map. Half a chance.'],['🏚️','Across the line, Ponderosa is quiet. The Duke hasn\'t been seen in a week.'],['🍺','Clyde cracks a can. "Let\'s ride." Nobody laughs this time.']]],
- act4:['Act 4 · The Developer',[['🚚','The white truck parks at the fire pit. Preston Halvorsen steps out in pressed khakis.'],['📄','"Sunset Palms Senior Living. Four hundred condos. A golf course where your pond is." He never stops smiling.'],['👵','Granny Jo is holding his brochure.']]],
- act5:['Act 5 · The Charter',[['🔥','The whole park at the fire pit, under the original SUN N FUN sign.'],['📜','Leon lays down the 1981 charter: "This land belongs to the people who live on it."'],['🐰','Bunny Man sets the rabbit on the sign post. Time to count the vote.']]],
- tq:['Your trainer\'s story',[['⭐','Your trainer stays by the fire after everyone leaves. "You earned the rest of it."'],['🌟','Capstone unlocked. Spend a skill point on it in your skill tree.']]],
- full:['🌞 Full Support',[['🙌','Every hand goes up. The charter holds.'],['🚚','The white truck pulls out and doesn\'t come back.'],['🤝','The Duke signs Ponderosa on as a sister park. The fire pit parties until football comes on.'],['🚚','Post-credits: a white truck idles outside Ponderosa. A new brochure on the dash.']]],
- weak:['🌤️ Weak Support',[['✋','Enough hands go up. Barely. The park survives.'],['🏚️','Halvorsen buys Ponderosa instead. Bulldozers line up across the line.'],['🚚','Post-credits: the white truck idles outside Ponderosa, a new brochure on the dash. Sun N Fun 3 is coming.']]],
- sold:['🌑 The Quiet Sellout',[['💵','Your name is on Halvorsen\'s petition. Everyone saw it.'],['📏','A surveyor drives a stake into your lot.'],['🪑','April looks right through you. "I don\'t know you."']]]};
-let CQ=null;
-function cut(id,after){const s=SCENES[id];if(!s){if(after)after();return}S.seen2=S.seen2||{};S.seen2[id]=1;save();CQ={s,i:0,after};cutStep()}
-function cutStep(){const s=CQ.s,i=CQ.i,L=s[1][i],more=i+1<s[1].length;modal(`<h3>🎬 ${s[0]}</h3><div style="font-size:42px;text-align:center">${L[0]}</div><p style="font-size:17px;min-height:70px">${L[1]}</p><div class="dim">${i+1} / ${s[1].length}</div><button class="btn" onclick="cutNext()">${more?'Next ▶':'Continue'}</button>${more?'<button class="btn alt" onclick="cutEnd()">Skip</button>':''}`)}
-function cutNext(){CQ.i++;if(CQ.i>=CQ.s[1].length)return cutEnd();cutStep()}
-function cutEnd(){const a=CQ&&CQ.after;CQ=null;closeM();if(a)a()}
-function replayHTML(){const s=Object.keys(S.seen2||{}).filter(k=>SCENES[k]);return s.length?`<h2>🎬 Cutscenes</h2><div class="card">${s.map(k=>`<button class="btn alt" onclick="cut('${k}')">${SCENES[k][0]}</button>`).join('')}</div>`:''}
-const ACH=[
- ['path','Written in Grease','Choose your Life Path',()=>S.story.path],
- ['shift1','Punch the Clock','Work your first shift',()=>S.totalShifts>=1],
- ['shift50','Lifer','Work 50 shifts',()=>S.totalShifts>=50],
- ['rank4','Top of the Ladder','Reach the top rank in any career',()=>Object.values(S.xp).some(x=>rankOf(x)>=4)],
- ['cash1k','Four Figures','Hold $1,000 Park Bucks',()=>S.cash>=1000],
- ['day30','A Month on the Lot','Reach day 30',()=>S.day>=30],
- ['rep100','Somebody','Reach 100 reputation',()=>S.rep>=100],
- ['meteor','Fell From the Sky','Find a meteor shard',()=>S.everMeteor],
- ['guild','Card-Carrying','Join a guild',()=>S.guilds.length>=1],
- ['room','Home Improvement','Build 3 trailer room levels',()=>Object.values(S.rooms).reduce((a,b)=>a+b,0)>=3],
- ['act2','Cold Water Knows','Reach Act 2',()=>S.story.act>=2],
- ['act4','The Man in Khakis','Reach Act 4',()=>S.story.act>=4],
- ['side5','Odd Jobs','Finish 5 side quests',()=>sidesDone()>=5],
- ['side11','Everybody\'s Favor','Finish all 11 side quests',()=>sidesDone()>=11],
- ['tq','Teacher\'s Pet','Finish your trainer quest',()=>(S.story.tq||0)>=3],
- ['cap','Capstone','Learn your capstone skill',()=>(S.story.tree||[]).includes('cap')],
- ['tore','Not For Sale','Reach Act 5 without taking Halvorsen\'s money',()=>S.story.act>=5&&!S.story.flags.sold],
- ['full','Don\'t Pave Over Home','Get the Full Support ending',()=>S.story.ending&&S.story.ending[0]==='Full Support'],
- ['sold','Thirty Pieces','Get the Quiet Sellout ending',()=>S.story.ending&&S.story.ending[0]==='The Quiet Sellout'],
- ['glow','Glow Up','Trade Park Bucks with Glow',()=>S.glowTraded]];
-function ach(){S.ach=S.ach||{};const n=[];ACH.forEach(a=>{if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=S.day;n.push(a[1])}});if(n.length){S.cash+=25*n.length;log('🏆 '+n.join(', '));save();toast('🏆 '+n.join(' · ')+' (+$'+25*n.length+')')}}
-function achHTML(){S.ach=S.ach||{};return`<h2>🏆 Achievements · ${Object.keys(S.ach).length}/${ACH.length}</h2><div class="grid">${ACH.map(a=>`<div class="card ${S.ach[a[0]]?'':'dim'}">${S.ach[a[0]]?'🏆':'🔒'} <b>${a[1]}</b><br><span class="dim">${a[2]}</span></div>`).join('')}</div>`}
-const GPB=10;
-const SB_URL='https://cjtutkvhyzjsgclqvylg.supabase.co',SB_KEY='sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz';
+ intro:[['night','Sun N Fun Trailer Park. Est. 1981. A hot night, string lights humming.'],['night','Bunny Man staggers out of the dark off Mustang Ln. Mask pushed up. Blood on his shirt.'],['bunny','"They got the silly rabbit, Leon."'],['night','He passes out in the gravel.'],['garage','Leon calls a meeting. April. Courtney. Marcus. Ali. Clyde. They drink. They argue. They drink more.'],['clyde','Clyde sets down his can. "Fuck it. Let\'s ride."'],['fire','That was the war with Ponderosa. Sun N Fun won it. The silly rabbit came home with its ear shot off — and nothing inside.'],['fire','The deed that proves this land belongs to the people on it is gone. And a white truck has started idling at the gate.'],['leon','"You\'re new. Good. We need new." — Leon']],
+ unknown:[['garage','Leon looks at the crew. "So. What\'s the Great Unknown?"'],['garage','Silence. A cricket.'],['leon','"There ain\'t no Great Unknown. You write your own." He hands you a grease-stained scrap of paper.'],['fire','Take it to the Drunken Fates at the fire pit. He signs off before football at six.']],
+ act2:[['night','Morning comes with pink survey flags staked across the park overnight.'],['halv','A brochure under every door: SUNSET PALMS SENIOR LIVING. 400 beige condos. A golf course where Cold Water Pond sits.'],['bunny','Bunny Man turns the shot-off ear over in his hands. Scratched inside: "COLD WATER KNOWS."']],
+ act3:[['fire','The 1981 stake proves where the park\'s line runs. But a line is not a deed.'],['duke','Across the fence, Ponderosa is quiet. Too quiet. Somebody over there knows where the deed went.']],
+ act4:[['halv','A clean white truck. Pressed khakis. A smile that never moves. "Folks, I\'m here to help."'],['halv','Preston Halvorsen has started buying lots under fake names.']],
+ act5:[['fire','The blueprints say it plain: Sunset Palms bulldozes Ponderosa too.'],['duke','For the first time since the war, the Duke and Sun N Fun want the same thing.']],
+ mask:[['bunny','1981. A kid with a push mower. Old Man Sunny hands him a ceramic rabbit.'],['bunny','"Don\'t let anybody pave over home." The kid never did. He just grew up and put on a mask.']],
+ full:[['fire','Leon reads the charter at the fire pit under the original sign. The land belongs to the people who live on it.'],['duke','The Duke signs it too. Ponderosa joins as a sister park.'],['fire','Sunset Palms withdraws. The fire pit parties until football comes on.'],['halv','Post-credits: a white truck idles outside a park you\'ve never heard of. A new brochure on the dash.']],
+ weak:[['fire','The vote is close. The charter holds — barely. Sun N Fun stands.'],['duke','But Ponderosa stood alone, and Halvorsen bought it within the month.'],['halv','Post-credits: the white truck idles outside Ponderosa. Sunset Palms, Phase One. To be continued in Sun N Fun 3.']],
+ sellout:[['fire','The park still stands. You helped, mostly.'],['leon','But your lot gets surveyed. Leon won\'t sell to you. April "doesn\'t know you."'],['halv','Post-credits: Halvorsen tucks your endorsement into a new brochure.']]
+};
+
+const ccv=$('cc'),ccx=ccv.getContext('2d');let cutQ=null,cutI=0,cutDone=null,cutT=0;
+function cutscene(name,then){paused=true;cutQ=SCENES[name];cutI=0;cutDone=then;S.seen[name]=1;$('cut').style.display='block';ccv.width=innerWidth*DPR;ccv.height=innerHeight*DPR;showCut()}
+function showCut(){if(cutI>=cutQ.length){$('cut').style.display='none';paused=false;save();const f=cutDone;cutDone=null;f&&f();return}const [s,t]=cutQ[cutI];$('ctext').textContent='';let i=0;clearInterval(showCut.h);showCut.h=setInterval(()=>{i+=2;$('ctext').textContent=t.slice(0,i);if(i>=t.length)clearInterval(showCut.h)},22);cutT=0}
+$('cnext').onclick=()=>{cutI++;showCut()};$('cskip').onclick=()=>{cutI=cutQ.length;showCut()};
+function cutDraw(){if($('cut').style.display==='block'&&cutQ&&cutQ[cutI]){cutT+=.016;const g=ccx,w=ccv.width,h=ccv.height,s=cutQ[cutI][0];
+ const night=['night','fire','bunny','clyde','duke'].includes(s);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,night?'#120c2e':'#f6a35c');gr.addColorStop(.6,night?'#3b2559':'#f8d488');gr.addColorStop(1,night?'#0d2a1e':'#5f9e47');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ if(night){g.fillStyle='#fff';for(let i=0;i<60;i++){g.globalAlpha=.4+.6*Math.abs(Math.sin(i*3.1+cutT));g.fillRect((i*137%w),(i*71%(h*.5)),2*DPR,2*DPR)}g.globalAlpha=1;g.fillStyle='#fdf3c8';g.beginPath();g.arc(w*.8,h*.15,30*DPR,0,7);g.fill()}
+ g.fillStyle=night?'#081a12':'#2f6b3a';g.beginPath();g.moveTo(0,h*.7);for(let x=0;x<=w;x+=w/12)g.lineTo(x,h*.68+Math.sin(x*.01)*12*DPR);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+ for(let i=0;i<9;i++){const x=i/8*w;g.fillStyle=['#ff6b6b','#ffd93d','#6bcbff'][i%3];g.globalAlpha=.6+.4*Math.sin(cutT*3+i);g.beginPath();g.arc(x,h*.22+Math.sin(i)*14*DPR,5*DPR,0,7);g.fill()}g.globalAlpha=1;
+ if(s==='fire'){for(let i=0;i<14;i++){g.fillStyle=`rgba(255,${140+i*8},40,.8)`;g.beginPath();g.arc(w/2+Math.sin(cutT*7+i)*14*DPR,h*.72-i*7*DPR,(16-i)*DPR,0,7);g.fill()}}
+ const who={bunny:'bunny',clyde:'clyde',duke:'duke',halv:'halv',leon:'leon',garage:'leon'}[s];const pz=Math.min(w,h)/150;
+ if(who){g.save();g.translate(w/2,h*.74);drawPerson(g,0,0,NPC[who][4],pz,cutT,0);g.restore()}
+ if(s==='garage'){['april','courtney','marcus','ali','clyde'].forEach((id,i)=>{g.save();g.translate(w*(.12+i*.19),h*.8);drawPerson(g,0,0,NPC[id][4],pz*.6,cutT+i,0);g.restore()})}
+ const v=g.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,h*.8);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=v;g.fillRect(0,0,w,h)}
+ requestAnimationFrame(cutDraw)}
+
+// ===== QUEST STATE =====
+const QL={orders:['Garage Orders','Leon','Find 5 engine parts (⚙️) around the park.'],brochure:['The Brochure','April','Keep Granny Jo from signing with Sunset Palms.'],bingo:['Bingo Night Heist','Granny Jo','Win the Duke\'s ledger page at bingo.'],mudjaw:['Old Mudjaw','Catfish Carl','Catch the old catfish and whatever it guards.'],stakes:['The Surveyor\'s Stakes','April','Pull up 4 survey flags (best at night).'],ride:['Clyde\'s Last Ride','Clyde','Ride on Ponderosa, or talk Clyde down.'],mask:['Bunny Man\'s Mask','Bunny Man','Bring glue (Leon\'s shop), ribbon (April) and paint (Courtney).'],defector:['The Ponderosa Defector','Duke\'s Nephew','Decide what to do with the Duke\'s nephew.'],ghost:['Ghost of Wampum Rd','April','Find the old architect on Wampum Rd at night.'],council:['Big Daryl\'s Porch Council','Big Daryl','Win over the 5 holdouts.'],stories:['Fire Pit Stories','Big Daryl','Hear 6 stories at the fire pit after dark.']};
+const TQ={clyde:['Last Ride','Ride with Clyde, or talk him down.'],ali:['The Speech','Give a speech at the fire pit.'],marcus:['The Ear Shot','Shoot bottles with Marcus.'],courtney:['Lot 1','Buy back the first lot Sunny ever sold ($250).'],bunny:['The Mask','Repair Bunny Man\'s mask.']};
+const done=k=>S.q[k]===99;
+function startQ(k){if(!S.q[k]){S.q[k]=1;toast('📜 New quest: '+QL[k][0]);save()}}
+function finishQ(k,xp){if(done(k))return;S.q[k]=99;S.pts++;gainXP(xp||40);toast('✅ '+QL[k][0]+' complete · +1 skill point');save();checkAct()}
+function finishTQ(t){if(S.f['tq_'+t])return;S.f['tq_'+t]=1;S.pts++;gainXP(50);toast('🏅 '+TQ[t][0]+' done'+(S.path&&PATHS[S.path].tr===t?' · Capstone unlocked!':''));save()}
+function checkAct(){
+ if(S.act===1&&S.f.metApril&&S.f.shift&&S.f.metCarl){S.act=2;cutscene('act2',()=>toast('🗺️ Act 2: The Ear'))}
+ else if(S.act===2&&S.f.stake){S.act=3;S.f.van=1;cutscene('act3',()=>toast('🚐 Leon\'s van unlocked: fast travel in ☰'))}
+ else if(S.act===3&&S.f.ledger&&(S.f.deedLoc||done('ride'))){S.act=4;cutscene('act4')}
+ else if(S.act===4&&S.f.check&&S.f.blueprints){S.act=5;cutscene('act5')}save()}
+function newDay(){S.day++;S.daily={};const r=bonus('rent')+(S.f.tq_courtney?10:0);if(r){S.cash+=r;toast(`🏠 Lot rent +$${r}`)}save()}
+function pickups(){
+ if(S.q.orders>=1&&S.q.orders<99)PARTS.forEach((p,i)=>{if(!S.parts.includes(i)&&Math.hypot(p[0]-S.x,p[1]-S.y)<34){S.parts.push(i);toast(`⚙️ Engine part ${S.parts.length}/5`);save()}});
+ if(S.q.stakes>=1&&S.q.stakes<99)FLAGS.forEach((p,i)=>{if(!S.flags.includes(i)&&Math.hypot(p[0]-S.x,p[1]-S.y)<34){S.flags.push(i);if(!isNight())S.f.seenPulling=1;toast(`🚩 Flag ${S.flags.length}/4${isNight()?' · unseen':' · someone saw you'}`);if(S.flags.length>=4){fac('halvorsen',-15);finishQ('stakes')}save()}})}
+
+function objective(){if(!S.path)return S.f.paper?'Take your paper to the Drunken Fates at the fire pit 🔥':'Talk to Leon at the garage 🔧';
+ if(!S.f.trained)return'Meet your trainer, '+NPC[PATHS[S.path].tr][0];
+ if(S.act===1){const n=[!S.f.metApril&&'meet April',!S.f.shift&&'work a shift (Leon)',!S.f.metCarl&&'meet Carl at the pond'].filter(Boolean);return'Act 1 · Settling In: '+n.join(' · ')}
+ if(S.act===2)return!S.f.note?'Act 2 · The Ear: talk to Bunny Man':'Act 2 · "Cold Water knows." Ask Catfish Carl';
+ if(S.act===3)return'Act 3 · Ponderosa Cold War: '+[!S.f.ledger&&'get the Duke\'s ledger (Granny Jo)',!S.f.deedLoc&&!done('ride')&&'find out where the deed is (nephew or Clyde)'].filter(Boolean).join(' · ');
+ if(S.act===4)return'Act 4 · The Developer: '+[!S.f.check&&'hear Halvorsen\'s offer',!S.f.blueprints&&'find the Ghost of Wampum Rd after dark'].filter(Boolean).join(' · ');
+ if(S.act===5&&!S.f.ending)return S.f.dukeAlly?'Act 5 · The Charter: tell Leon to call the meeting':'Act 5 · The Charter: show the Duke the blueprints';
+ return'The charter is settled. Side quests still wait around the park.'}
+function hasMark(id){if(!S.path)return(id==='leon'&&!S.f.paper)||(id==='fates'&&S.f.paper);
+ if(!S.f.trained)return id===PATHS[S.path].tr;
+ const m={april:(!S.f.metApril)||(S.act>=2&&!S.q.stakes)||(S.act>=4&&(!S.q.ghost||!S.q.brochure)),carl:(S.act===1&&!S.f.metCarl)||(S.act===2&&S.f.note&&!done('mudjaw')),bunny:S.act===2&&!S.f.note,jo:S.act>=3&&!S.f.ledger,clyde:S.act>=3&&!done('ride'),nephew:!S.q.defector,mama:!S.f.deedLoc,halv:S.act>=4&&!S.f.check,ghost:!S.f.blueprints,duke:S.act===5&&!S.f.dukeAlly,leon:(S.act===1&&!S.f.shift)||(S.act===5&&S.f.dukeAlly&&!S.f.ending),daryl:S.act>=2&&!S.q.council,fates:false};return!!m[id]}
+// ===== VOTE =====
+function tally(){const e=[['Granny Jo stayed',S.f.joStays?1:0],['Porch Council won',done('council')?2:0],['Catfish Carl',done('mudjaw')?1:0],['Fire pit stories',S.stories.length>=3?1:0],['Council standing',S.fac.council>=30?1:0],['Skills',bonus('elders')]],
+ v=[['Duke\'s ledger',S.f.ledger?1:0],['1981 stake',S.f.stake?1:0],['Blueprints',S.f.blueprints?1:0],['Skills',bonus('evidence')]],
+ a=[['Clyde',S.f.clydeAlly?1:0],['The nephew',S.f.nephewAlly?1:0],['Deputy Boone',S.f.booneAlly?1:0],['The Duke',S.f.dukeAlly?1:0],['Garage Crew',S.fac.garage>=40?1:0],['Skills',bonus('allies')]];
+ const sum=l=>l.reduce((s,x)=>s+x[1],0);return{e,v,a,E:sum(e),V:sum(v),A:sum(a),total:sum(e)+sum(v)+sum(a)}}
+function charterVote(){const t=tally();S.f.ending=S.f.check==='took'?'sellout':t.total>=10?'full':'weak';S.act=6;save();
+ say('leon',`The count: ${t.E} elders, ${t.V} pieces of evidence, ${t.A} allies. Total ${t.total}.`,[O('Read the charter.',()=>{closeD();cutscene(S.f.ending,()=>toast({full:'🌞 Ending: Full Support',weak:'🌤️ Ending: Weak Support',sellout:'🌑 Ending: The Quiet Sellout'}[S.f.ending]))},1)])}
+
+// ===== TALK =====
+const T_={};function talk(id){tapGo=null;(T_[id]||(()=>say(id,'Hot one today, huh?')))()}
+const SHOP=[['tea','🥤 Sweet Tea (+15 ❤️)',8],['glue','🧴 Super Glue',15],['knux','🥊 Brass Knuckles (+1 Grit)',35],['cologne','🌹 Cheap Cologne (+1 Charm)',35],['scope','🔭 Rifle Scope (+1 Aim)',35],['charm','🍀 Lucky Charm (+1 Luck)',35],['tools','🧰 Toolkit (+1 Hustle)',35]];
+const STATITEM={knux:'grit',cologne:'charm',scope:'aim',charm:'luck',tools:'hustle'};
+const price=b=>Math.max(1,Math.round(b*(1-Math.min(60,bonus('price')+(done('orders')?10:0))/100)));
+function buy(k,b){const p=price(b);if(STATITEM[k]&&S.inv[k])return toast('You already have one.');if(S.cash<p)return toast('Not enough Park Bucks.');S.cash-=p;S.inv[k]=(S.inv[k]||0)+1;if(STATITEM[k])S.st[STATITEM[k]]++;toast('Bought '+SHOP.find(s=>s[0]===k)[1]);save();T_.leonShop()}
+T_.leonShop=()=>say('leon','Everything\'s for sale except the park.',SHOP.map(s=>O(`${s[1]} · $${price(s[2])}${STATITEM[s[0]]&&S.inv[s[0]]?' ✓':''}`,()=>buy(s[0],s[2]))).concat([O('Back',T_.leon)]));
+function shift(){if((S.daily.shifts||0)>=3)return say('leon','Three shifts is plenty. Go live a little.',[O('Back',T_.leon)]);S.daily.shifts=(S.daily.shifts||0)+1;S.t=Math.min(1439,S.t+120);
+ const jobs=[['rebuild a carburetor','hustle'],['tow a truck out of the ditch','grit'],['haggle for tires','charm'],['find a short in the wiring','aim'],['guess which part is bad','luck']],j=jobs[Math.floor(Math.random()*5)],r=check(j[1],11);
+ const pay=(r.ok?28:14)+stat('hustle')*3+bonus('pay');S.cash+=pay;S.f.shift=1;fac('garage',r.ok?3:1);gainXP(20);
+ say('leon',`You ${j[0]}. ${r.ok?'Clean work.':'Messy, but it runs.'} Here's $${pay}.`,[O('Back',T_.leon)]);checkAct()}
+T_.leon=()=>{
+ if(!S.intro){S.intro=1;return cutscene('intro',T_.leon)}
+ if(!S.path){if(!S.f.paper)return cutscene('unknown',()=>{S.f.paper=1;save();say('leon','Fire pit. The Drunken Fates. Before six. He gets weird after kickoff.')});return say('leon','Paper. Fates. Fire pit. Go.')}
+ const o=[O('🛒 Shop',T_.leonShop),O('📋 Work a shift (2 hrs)',shift,S.act===1&&!S.f.shift),O('🛋️ Sleep on the couch (save, next morning)',()=>{if(S.t>=6*60)newDay();S.t=7*60;S.hp=maxHP();save();say('leon','Rise and shine. Coffee\'s burnt.',[O('Back',T_.leon)])})];
+ if(S.act>=2&&!S.q.orders)o.push(O('🔧 Need any parts found?',()=>{startQ('orders');say('leon','Five parts, scattered all over the park after the war. Find \'em and I\'ll tell you something I ain\'t told anyone.',[O('On it.',closeD)])},1));
+ if(S.q.orders===1&&S.parts.length>=5)o.push(O('⚙️ Hand over the 5 parts',()=>{finishQ('orders');fac('garage',10);say('leon','I called that meeting. I poured the drinks. Every hurt in this park since that night, I started. ...Thanks for listening. Prices are 10% off for you, for good.',[O('It\'s not on you, Leon.',T_.leon)])},1));
+ if(S.act===5&&S.f.dukeAlly&&!S.f.ending)o.push(O('🔥 Call the meeting at the fire pit',charterVote,1));
+ say('leon',S.act>=6?'Charter\'s read. Park\'s still ours. What do you need?':'What do you need, kid?',o)};
+T_.fates=()=>{if(S.path)return say('fates',`Football's on at six. Don't know who's playing. It's a reason to party.${S.stories.length<6&&isNight()?' Daryl\'s got stories, go sit.':''}`);
+ if(!S.f.paper)return say('fates','Who are you? Go see Leon.');
+ say('fates','*squints at your paper* ...Huh. I can work with this. Pick fast, kickoff\'s at six.',Object.keys(PATHS).map(k=>O(`${PATHS[k].n} · trains with ${NPC[PATHS[k].tr][0]}`,()=>{S.path=k;S.pts=2;S.hp=maxHP();save();say('fates',`${PATHS[k].n}. Go find ${NPC[PATHS[k].tr][0]}. And come to the party at six.`,[O('Thanks, Fates.',closeD,1)])})))};
+
+function trainerIntro(id,line){if(S.path&&PATHS[S.path].tr===id&&!S.f.trained){S.f.trained=1;S.act=1;save();say(id,line+' Open 🌟 Skills to spend your points.',[O('Let\'s get to work.',()=>{closeD();toast('🗺️ Act 1: Settling In')},1)]);return true}return false}
+T_.clyde=()=>{if(trainerIntro('clyde','Brawler, huh? Hit first, hit last, and never hit a lady\'s garden gnome.'))return;
+ if(S.act>=3&&!done('ride')){startQ('ride');return say('clyde','I started a war with three words. I got one more ride in me. You coming, or you gonna stop me?',[
+  O(sc('grit',14,'Ride on Ponderosa together'),()=>trial('clyde','grit',14,()=>{S.f.clydeAlly=1;S.f.rodeOut=1;fac('garage',10);fac('ponderosa',-20);finishQ('ride');finishTQ('clyde');say('clyde','HA! Their mailbox is in the pond and the Duke\'s hiding. We\'re square, kid. I\'ll stand with you at the vote.',[O('Let\'s ride.',closeD,1)])},()=>{S.hp=Math.max(1,S.hp-12);say('clyde','They had more guys than I counted. Patch up and we go again.',[O('Ow.',closeD)])}),1),
+  O(sc('charm',13,'Talk him down: "The park needs you here."'),()=>trial('clyde','charm',13,()=>{S.f.clydeAlly=1;fac('council',10);finishQ('ride');finishTQ('clyde');say('clyde','...Yeah. Somebody\'s gotta guard the gate. Park protector Clyde. Got a ring to it.',[O('It does.',closeD,1)])},()=>say('clyde','Pretty words. I ain\'t convinced.',[O('Later.',closeD)])))])}
+ say('clyde','You keep your knuckles loose?')};
+T_.ali=()=>{if(trainerIntro('ali','Words win more fights than fists. Smile like you mean it.'))return;
+ if(S.act>=2&&!S.f.tq_ali)return say('ali','Fire pit, tonight. You give the speech that gets this park off its porch. Ready?',[O('Give the speech',()=>{let w=0;[10,13,16].forEach(dc=>{if(check('charm',dc).ok)w++});gainXP(20);if(w>=2){fac('council',12);finishTQ('ali');say('ali',`${w} of 3 lines landed. They were nodding. Granny Jo cried. That\'s a speech.`,[O('Thanks, Ali.',closeD,1)])}else say('ali','They checked their phones. Practice and try again.',[O('Okay.',closeD)])},1),O('Not yet.',closeD)]);
+ say('ali','Remember: the last person to talk loses. Usually.')};
+T_.marcus=()=>{if(trainerIntro('marcus','Breathe out. Squeeze. Don\'t pull.'))return;
+ if(S.act>=2&&!S.f.tq_marcus)return say('marcus','Bottles on the fence. Hit five, and I\'ll tell you something.',[O(sc('aim',13,'Shoot'),()=>trial('marcus','aim',13,()=>{finishTQ('marcus');say('marcus','Good shot. ...It was me. The rabbit\'s ear. Duke ducked, I didn\'t stop. Been carrying that since.',[O('It brought us the note, Marcus.',closeD,1)])},()=>say('marcus','Three of five. Again tomorrow.',[O('Fine.',closeD)])),1)]);
+ say('marcus','Keep your eyes on the treeline. Halvorsen\'s surveyors like it.')};
+T_.courtney=()=>{if(trainerIntro('courtney','Everybody\'s got a price, sugar. Learn yours, then raise it.'))return;
+ const o=[];if(S.q.mask===1&&!S.inv.paint)o.push(O('Ask for paint for Bunny Man\'s mask',()=>{S.inv.paint=1;save();say('courtney','For him? Free. Don\'t tell anyone I do free.',[O('Thanks!',closeD)])},1));
+ if(S.act>=2&&!S.f.tq_courtney)o.push(O('Lot 1 · Buy back Sunny\'s first lot ($250)',()=>{if(S.cash<250)return say('courtney','Come back with $250.',[O('Okay.',closeD)]);S.cash-=250;finishTQ('courtney');fac('council',8);fac('halvorsen',-10);say('courtney','Lot 1, back in park hands. Rent\'s yours: +$10 a day. Halvorsen just lost his favorite lot.',[O('Nice.',closeD,1)])},1));
+ say('courtney','Buy low, sell to Halvorsen never.',o)};
+T_.bunny=()=>{if(trainerIntro('bunny','...Luck ain\'t luck. It\'s just paying attention when nobody else is.'))return;
+ if(S.act===2&&!S.f.note){S.f.note=1;startQ('mudjaw');save();return say('bunny','I glued the ear back. Something was scratched inside. "Cold Water knows." Sunny always fished that pond.',[O('I\'ll talk to Carl.',closeD,1)])}
+ if(S.act>=2&&!S.q.mask)return say('bunny','Mask got torn in the war. One ear\'s just... gone. Need glue, a ribbon and some paint.',[O('I\'ll get them.',()=>{startQ('mask');closeD()},1)]);
+ if(S.q.mask===1){if(S.inv.glue&&S.inv.ribbon&&S.inv.paint)return say('bunny','You got all of it.',[O('Fix the mask',()=>{S.inv.glue--;S.inv.ribbon=0;S.inv.paint=0;S.f.maskFixed=1;finishQ('mask');finishTQ('bunny');closeD();cutscene('mask')},1)]);return say('bunny','Glue from Leon. Ribbon from April. Paint from Courtney.')}
+ say('bunny','*taps the rabbit* Still empty. Still ours.')};
+
+T_.april=()=>{if(!S.path)return say('april','Go see Leon first, hon. I don\'t know nothin\' about you yet.');
+ if(!S.f.metApril){S.f.metApril=1;save();checkAct();return say('april','I don\'t know nothin\'. Now sit down, \'cause I know everything. Nothing\'s free with me: favors, gossip or Park Bucks.',[O('Deal.',closeD,1)])}
+ const o=[];
+ if(S.act>=2&&!S.q.stakes)o.push(O('🚩 What are those pink flags?',()=>{startQ('stakes');say('april','Halvorsen\'s survey flags. Pull \'em. At night, if you don\'t want Boone writing you up.',[O('Got it.',closeD)])},1));
+ if(S.q.mask===1&&!S.inv.ribbon)o.push(O('🎀 Ribbon for Bunny Man\'s mask?',()=>{S.inv.ribbon=1;save();say('april','Pink. He\'ll pretend to hate it.',[O('Thanks.',closeD)])}));
+ if(S.act>=4&&!S.q.brochure)o.push(O('📰 What\'s Granny Jo up to?',()=>{startQ('brochure');say('april','Halvorsen gave her a model-condo tour. She\'s thinking about it. If Jo goes, the bingo ring goes.',[O('I\'ll talk to her.',closeD)])},1));
+ if(S.act>=4&&!S.q.ghost)o.push(O('👻 Who drew Halvorsen\'s plans?',()=>{startQ('ghost');say('april','An old architect lives out on Wampum Rd. Only comes out after dark. Folks call him the Ghost.',[O('Spooky.',closeD)])},1));
+ o.push(O('🗞️ Buy a rumor ($5)',()=>{if(S.cash<5)return toast('Not enough.');S.cash-=5;const r=['Boone parks behind the bingo hall when he naps.','Halvorsen\'s truck has never once been dirty. Never.','The Duke\'s scared of exactly one person: his mama.','Carl swears Old Mudjaw is older than the park.','Courtney\'s been buying lots too. The good kind of buying.'];say('april',r[S.day%5],[O('Huh.',T_.april)])}));
+ say('april','Sweet tea\'s on the swing. What do you want to know?',o)};
+T_.carl=()=>{if(!S.path)return say('carl','Fish are bitin\'. You ain\'t.');
+ if(!S.f.metCarl){S.f.metCarl=1;save();checkAct();return say('carl','Fishing lesson: patience, and a hot dog on the hook. Pond\'s been here longer than the park.',[O('Good to know.',closeD,1)])}
+ if(S.q.mudjaw===1)return say('carl','"Cold Water knows," huh? Old Mudjaw\'s been sittin\' on somethin\' at the bottom for forty years. Wanna try?',[O(sc('luck',12,'Cast for Old Mudjaw'),()=>trial('carl','luck',12,mud,()=>say('carl','Snapped your line. Mudjaw laughed at you.',[O('Again.',T_.carl)])),1),O(sc('aim',12,'Spear it like a lunatic'),()=>trial('carl','aim',12,mud,()=>say('carl','Missed. Wet, too.',[O('Again.',T_.carl)])))]);
+ say('carl','Catfish don\'t care about deeds. That\'s why I like \'em.')};
+function mud(){S.f.stake=1;fac('council',8);finishQ('mudjaw');say('carl','THERE he is! And look what was tangled under him: a survey stake, stamped 1981, Sunny\'s initials. That\'s the park\'s line, proven.',[O('Cold Water knew.',closeD,1)])}
+T_.jo=()=>{if(!S.path)return say('jo','B-12. No, wait, you\'re a person.');
+ const o=[];if(S.act>=3&&!S.f.ledger){startQ('bingo');o.push(O(sc('luck',14,'Bingo night: win the Duke\'s ledger page'),()=>trial('jo','luck',14,()=>{S.f.ledger=1;fac('bingo',12);fac('ponderosa',-5);finishQ('bingo');say('jo','BINGO! The Duke\'s man bet his ledger page and lost. Look: Halvorsen paid the Duke. In writing.',[O('Evidence.',closeD,1)])},()=>say('jo','So close. Next game\'s in an hour.',[O('Okay.',closeD)])),1));
+  o.push(O(sc('charm',15,'Sweet-talk the Duke\'s man out of it'),()=>trial('jo','charm',15,()=>{S.f.ledger=1;fac('bingo',8);finishQ('bingo');say('jo','He handed it over to impress you. Men.',[O('Ha.',closeD,1)])},()=>say('jo','He clammed up.',[O('Hm.',closeD)]))))}
+ if(S.q.brochure===1)o.push(O(sc('charm',13,'"Jo, this park IS your home."'),()=>trial('jo','charm',13,()=>{S.f.joStays=1;fac('bingo',15);fac('halvorsen',-10);finishQ('brochure');say('jo','...Beige. Everything in that condo was beige. I\'m staying. And the bingo ring is going to war.',[O('Bingo war chief!',closeD,1)])},()=>{fac('halvorsen',5);say('jo','He did say the golf course was very green.',[O('Jo...',closeD)])}),1));
+ say('jo','Bingo hall runs this park, dear. Daryl just doesn\'t know it.',o)};
+
+const STORIES=['How Sunny bought the swamp for a truck and a shotgun.','The summer the pond froze (it didn\'t, but Carl swears).','The first fire pit: one log, two lawn chairs, a radio.','Why the bingo hall has no clock.','The night Bunny Man first wore the mask.','How Ponderosa got its name, and why the Duke hates it.'];
+T_.daryl=()=>{if(!S.path)return say('daryl','Porch council\'s in session. You ain\'t on it.');const o=[];
+ if(isNight()&&S.stories.length<6&&!S.daily.story){if(!S.q.stories)startQ('stories');o.push(O('🔥 Tell me a story',()=>{S.daily.story=1;S.stories.push(STORIES[S.stories.length]);gainXP(15);const s=S.stories[S.stories.length-1];if(S.stories.length>=6)finishQ('stories');save();say('daryl',s+' ...Write that down. That\'s Canon.',[O('📖 Saved to your Book of Canon.',T_.daryl)])},1))}
+ if(S.act>=2&&!S.q.council)o.push(O('🏛️ How does the council vote?',()=>{startQ('council');say('daryl','Five holdouts won\'t pick a side: Miss Loretta, Hank, Dottie, Earl and Tiny. Win \'em and the whole council follows.',[O('I\'ll find them.',closeD)])},1));
+ if(S.q.council===1&&S.holdouts.length>=5)o.push(O('✅ All five holdouts are in',()=>{fac('council',20);finishQ('council');say('daryl','Council stands with the charter. Unanimous, first time since \'81.',[O('Proud of y\'all.',closeD,1)])},1));
+ say('daryl',isNight()?'Pull up a log.':'Come back after dark. Stories need a fire.',o)};
+const HOLD={loretta:['charm',12,'She wants to be asked, properly.'],hank:['hustle',12,'He wants to know what it pays.'],dottie:['luck',12,'She\'ll join if you win at cards.'],earl:['aim',12,'Hit the can on his fencepost.'],tiny:['grit',12,'Arm-wrestle him.']};
+Object.keys(HOLD).forEach(id=>T_[id]=()=>{const [st,dc,hint]=HOLD[id];if(S.holdouts.includes(id))return say(id,'I\'m with the charter. Told you.');
+ say(id,`Don\'t care about deeds. ${hint}`,[O(sc(st,dc,'Win them over'),()=>trial(id,st,dc,()=>{S.holdouts.push(id);fac('council',3);save();say(id,`Fine. I\'m in. (${S.holdouts.length}/5)`,[O('Welcome aboard.',closeD,1)])},()=>say(id,'Nah.',[O('Later.',closeD)])),1)])});
+T_.boone=()=>{if(!S.path)return say('boone','Move along.');
+ if(S.f.booneAlly)return say('boone','Deputy Boone, on the people\'s side. Don\'t make it weird.');
+ if(done('stakes')){if(S.f.seenPulling&&!S.f.boonePaid)return say('boone','Saw you pulling Halvorsen\'s flags in broad daylight. He\'s paying me to care. $60 says I forget it.',[O('Pay $60',()=>{if(S.cash<60)return toast('Not enough.');S.cash-=60;S.f.boonePaid=1;fac('law',-10);fac('halvorsen',-5);say('boone','Forgot already. Still Halvorsen\'s man though.',[O('Crooked.',closeD)])}),O(sc('charm',16,'"Your pension\'s in this park too, Boone."'),()=>trial('boone','charm',16,boone,()=>{fac('law',-10);say('boone','Nice try. Ticket\'s in the mail.',[O('...',closeD)])}),1)]);
+  return say('boone','Somebody pulled every survey flag last night. Didn\'t see who. Didn\'t look hard.',[O(sc('charm',11,'"Help us at the vote, Boone."'),()=>trial('boone','charm',11,boone,()=>say('boone','I\'ll think on it.',[O('Okay.',closeD)])),1)])}
+ say('boone','Peace and quiet, that\'s my job. Mostly quiet.')};
+function boone(){S.f.booneAlly=1;fac('law',25);fac('halvorsen',-10);save();say('boone','Halvorsen\'s money smells like new car. I\'ll stand at the fire pit with you.',[O('Thanks, Deputy.',closeD,1)])}
+
+T_.duke=()=>{if(!S.path||S.act<3)return say('duke','Get off my fence line, Sun N Fun.');
+ if(S.f.dukeAlly)return say('duke','Don\'t get used to me.');
+ const o=[];
+ if(S.act===5&&S.f.blueprints)o.push(O('📐 Show him the blueprints',()=>{S.f.dukeAlly=1;S.f.deed=1;fac('ponderosa',50);save();say('duke','...Ponderosa\'s under the golf course too? That snake. Fine. The deed\'s under our old flagpole. I\'ll bring it to your fire pit myself.',[O('See you there, Duke.',closeD,1)])},1));
+ if(S.act>=3&&!S.f.deedLoc&&!S.f.negTried)o.push(O(sc('charm',16,'Negotiate: "Where\'s the deed?"'),()=>{S.f.negTried=1;trial('duke','charm',16,()=>{S.f.deedLoc=1;fac('ponderosa',10);save();checkAct();say('duke','Buried. Under our flagpole. Halvorsen scares me more than you do. That\'s all you get.',[O('Thanks.',closeD,1)])},()=>{fac('ponderosa',-5);say('duke','Nice try. Get lost.',[O('...',closeD)])})}));
+ say('duke','Y\'all won a war over a lawn ornament. Proud?',o)};
+T_.mama=()=>{if(S.f.deedLoc)return say('mama','My boy\'s a fool, but he\'s my fool.');
+ say('mama','You\'re the one hiding my grandson. ...Sit. My boy buried that paper under the old Ponderosa flagpole. He\'s scared of that khaki man.',[O('Thank you, ma\'am.',()=>{S.f.deedLoc=1;fac('ponderosa',10);save();closeD();checkAct()},1)])};
+T_.nephew=()=>{if(S.q.defector===99)return say('nephew',S.f.nephewAlly?'I\'m with Sun N Fun now. Halvorsen can choke.':'...');
+ startQ('defector');say('nephew','My uncle took Halvorsen\'s money. I don\'t want my park turned into a golf course. Help me?',[
+  O('Hide him in your trailer',()=>{S.f.nephewTrust=1;S.f.nephewAlly=1;fac('ponderosa',-5);fac('garage',5);finishQ('defector');say('nephew','Thanks. Go talk to Grandma by the fence. She knows everything.',[O('Will do.',closeD,1)])},1),
+  O('Use him: send him back as a spy',()=>{S.f.nephewTrust=1;fac('ponderosa',-10);finishQ('defector');say('nephew','Fine. But go see Grandma. She\'ll help if she thinks I\'m safe.',[O('Go.',closeD)])}),
+  O('Turn him in to the Duke',()=>{S.f.nephewGone=1;fac('ponderosa',15);fac('council',-10);finishQ('defector',10);closeD();toast('The nephew is gone.')})])};
+T_.halv=()=>{if(!S.path)return say('halv','Hi there! Have a brochure!');
+ if(S.act<4)return say('halv','Sunset Palms Senior Living! 400 homes, a golf course, a gated entrance. Imagine it!');
+ if(!S.f.check)return say('halv','Friend, you\'re smart. $600 says you stop helping these folks waste their time. Cash it, walk away.',[
+  O('💵 Take the $600',()=>{S.f.check='took';S.cash+=600;fac('halvorsen',30);fac('garage',-30);fac('council',-20);save();checkAct();say('halv','Pleasure doing business.',[O('...',closeD)])}),
+  O('🧾 Tear it up in his face',()=>{S.f.check='tore';fac('halvorsen',-25);fac('garage',10);fac('council',10);save();checkAct();say('halv','*smile doesn\'t move* Your choice. Wrong one.',[O('Get off our land.',closeD,1)])},1)]);
+ say('halv',S.f.check==='took'?'My favorite resident!':'Still here? Not for long.')};
+T_.ghost=()=>{if(S.f.blueprints)return say('ghost','Build something that lasts. Not something that sells.');
+ say('ghost','I drew Sunset Palms. Then I read the whole plan. They\'re taking Ponderosa too, and paving the pond.',[
+  O(sc('charm',11,'"Help us stop it."'),()=>trial('ghost','charm',11,gb,()=>say('ghost','Why should I trust you?',[O('Pay him $50 instead',()=>{if(S.cash<50)return toast('Not enough.');S.cash-=50;gb()}),O('Later.',closeD)])),1),
+  O('Offer $50 for the plans',()=>{if(S.cash<50)return toast('Not enough.');S.cash-=50;gb()})])};
+function gb(){S.f.blueprints=1;finishQ('ghost');fac('halvorsen',-15);say('ghost','Take them. Every page. Show the Duke, if he can read.',[O('Thank you.',closeD,1)])}
+
+// ===== PANELS =====
+let TAB=null;
+function openP(t){if($('dlg').style.display==='block'||$('cut').style.display==='block')return;TAB=t;paused=true;$('panel').style.display='block';$('pin').innerHTML=PANEL[t]()+'<p><button class="btn" onclick="closeP()">Close</button></p>'}
+function closeP(){TAB=null;$('panel').style.display='none';paused=false;save()}
+$('panel').addEventListener('pointerdown',e=>{if(e.target.id==='panel')closeP()});
+const PANEL={};
+PANEL.quests=()=>{let h='<h2>📜 Quest Log</h2><div class="card"><b>The Missing Deed</b><br>'+objective()+'</div><h3>Side quests</h3>';
+ Object.keys(QL).forEach(k=>{const s=S.q[k];if(!s)return;let extra='';if(k==='orders'&&s<99)extra=` (${S.parts.length}/5)`;if(k==='stakes'&&s<99)extra=` (${S.flags.length}/4)`;if(k==='council'&&s<99)extra=` (${S.holdouts.length}/5)`;if(k==='stories')extra=` (${S.stories.length}/6)`;
+  h+=`<div class="card">${s===99?'✅':'🟡'} <b>${QL[k][0]}</b>${extra}<br><span class="dim">${QL[k][1]} · ${QL[k][2]}</span></div>`});
+ const n=Object.keys(QL).filter(k=>!S.q[k]).length;if(n)h+=`<p class="dim">${n} more side quests not found yet. Look for ❗ over people.</p>`;
+ h+='<h3>Trainer quests</h3>';Object.keys(TQ).forEach(t=>h+=`<div class="card">${S.f['tq_'+t]?'✅':'▫️'} <b>${TQ[t][0]}</b> · ${NPC[t][0]}<br><span class="dim">${TQ[t][1]}</span></div>`);return h};
+PANEL.skills=()=>{if(!S.path)return'<h2>🌟 Skills</h2><p>The Drunken Fates hasn\'t given you a Life Path yet.</p>';const P=PATHS[S.path];
+ let h=`<h2>${P.n}</h2><p class="dim">Trainer: ${NPC[P.tr][0]} · Level ${S.lvl} · <b>${S.pts} point${S.pts===1?'':'s'}</b></p><div class="bar"><i style="width:${S.xp/(S.lvl*40)*100}%"></i></div>`;
+ h+='<div class="card">'+Object.keys(ST).map(k=>`${ST[k]} <b>${stat(k)}</b>`).join(' · ')+'</div>';
+ P.b.forEach((b,bi)=>{const n=S.sk[bi]||0;h+=`<div class="card"><b>${b[0]}</b><br>`+b[3].map((s,i)=>`<span class="sk ${i<n?'on':i===n&&S.pts?'can':''}">${s}</span>`).join('')+(n<3?` <button class="btn alt" ${S.pts?'':'disabled'} onclick="buySkill(${bi})">Learn</button>`:'')+`<br><span class="dim">${effText(b)}</span></div>`});
+ h+=`<div class="card"><b>★ Capstone: ${P.cap[0]}</b><br><span class="dim">${P.cap[1]}. Needs ${NPC[P.tr][0]}'s trainer quest.</span><br>`+(S.sk.cap?'<span class="sk on">Learned</span>':`<button class="btn" ${S.pts&&S.f['tq_'+P.tr]?'':'disabled'} onclick="buySkill('cap')">Learn</button>`)+'</div>';return h};
+function effText(b){const m={grit:'+1 Grit',charm:'+1 Charm',aim:'+1 Aim',luck:'+1 Luck',hustle:'+1 Hustle',hp:`+${b[2]} max ❤️`,price:`${b[2]}% off at Leon's`,pay:`+$${b[2]} per shift`,rent:`+$${b[2]} rent a day`,speed:'+10% move speed'}[b[1]];return(m?m+' per tier':'Political: +1 '+PATHS[S.path].stat+' at tiers 2–3')+(['allies','elders','evidence'].includes(b[1])?`; tier 3 adds +1 ${b[1]} at the final vote`:'')}
+
+PANEL.politics=()=>{let h='<h2>🏛️ How the Park Is Run</h2><p class="dim">Sun N Fun has no mayor. The <b>Porch Council</b> of elders decides, the <b>Bingo Ring</b> holds the purse and the gossip, and the <b>Garage Crew</b> does the work. Across the fence, <b>Ponderosa</b> answers to the Duke (who answers to his mama). <b>Halvorsen</b> is trying to buy all of it.</p>';
+ Object.keys(FAC).forEach(k=>{const v=S.fac[k],p=(v+100)/2;h+=`<div class="card"><b>${FAC[k][0]}</b> <span style="float:right">${v>40?'Allied':v>10?'Friendly':v>-10?'Neutral':v>-40?'Wary':'Hostile'} (${v})</span><div class="bar" style="margin:6px 0"><i style="width:${p}%;background:${v>=0?'#2fa3a0':'#e8607a'}"></i></div><span class="dim">${FAC[k][1]}</span></div>`});
+ const t=tally();h+=`<h3>🔥 The Charter Vote (if held today)</h3><div class="card">Elders <b>${t.E}</b> · Evidence <b>${t.V}</b> · Allies <b>${t.A}</b> → <b>${t.total}</b><br><span class="dim">10+ for Full Support. Taking Halvorsen\'s money means the Quiet Sellout no matter what.</span></div>`;return h};
+PANEL.bag=()=>{const names={tea:'🥤 Sweet Tea',glue:'🧴 Super Glue',ribbon:'🎀 Pink Ribbon',paint:'🎨 Paint',knux:'🥊 Brass Knuckles',cologne:'🌹 Cologne',scope:'🔭 Scope',charm:'🍀 Lucky Charm',tools:'🧰 Toolkit'};let h='<h2>🎒 Bag</h2>';
+ Object.keys(S.inv).filter(k=>S.inv[k]>0).forEach(k=>h+=`<div class="card">${names[k]||k} ×${S.inv[k]}${k==='tea'?' <button class="btn alt" onclick="drink()">Drink</button>':''}</div>`);
+ ['ledger','stake','blueprints','deed'].forEach(k=>{if(S.f[k])h+=`<div class="card">📄 ${{ledger:'The Duke\'s ledger page',stake:'1981 survey stake',blueprints:'Sunset Palms blueprints',deed:'The deed (the Duke is bringing it)'}[k]} · <i>evidence</i></div>`});
+ h+='<h3>📖 Book of Canon (fire pit pages)</h3>'+(S.stories.length?S.stories.map(s=>`<div class="card">${s}</div>`).join(''):'<p class="dim">Sit with Big Daryl at the fire pit after dark.</p>');return h};
+function drink(){if(!S.inv.tea)return;S.inv.tea--;S.hp=Math.min(maxHP(),S.hp+15);save();openP('bag')}
+function travel(k){const p=PLACES[k];S.x=p[0];S.y=p[1]+40;cam.x=S.x;cam.y=S.y;closeP();toast('🚐 '+p[2])}
+PANEL.more=()=>{let h='<h2>☰ Menu</h2>';
+ if(S.f.van)h+='<h3>🚐 Leon\'s Van</h3>'+Object.keys(PLACES).map(k=>`<button class="btn alt" onclick="travel('${k}')">${PLACES[k][2]}</button>`).join('');
+ h+='<h3>🎬 Cutscenes</h3>'+Object.keys(SCENES).filter(k=>S.seen[k]).map(k=>`<button class="btn alt" onclick="closeP();cutscene('${k}')">${k}</button>`).join('');
+ h+=glowHTML();
+ h+='<h3>⚙️ Game</h3><button class="btn alt" onclick="if(confirm(\'Start over? This erases your save.\')){localStorage.removeItem(KEY);location.reload()}">New game</button>';return h};
+// ===== GLOW EXCHANGE (1 Glow = 10 Park Bucks, both ways, no limits) =====
+const GPB=10,SB_URL='https://cjtutkvhyzjsgclqvylg.supabase.co',SB_KEY='sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz';
 let sb=null,gUser=null,gBal=null,gTried=false;
 async function getSB(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(SB_URL,SB_KEY);const {data}=await sb.auth.getSession();gUser=data&&data.session?data.session.user:null;return sb}
-async function gRefresh(){try{await getSB();if(gUser){const {data,error}=await sb.from('arc_profiles').select('tokens').eq('id',gUser.id).single();if(error)throw error;gBal=Math.floor(data.tokens||0)}}catch(e){gBal=null}if(TAB==='bank')draw()}
-function glowHTML(){if(!gTried){gTried=true;gRefresh()}
- if(!gUser)return`<h2>✨ Glow Exchange</h2><div class="card"><p class="dim">Sign in with your Afterglow / Arcadeline account. <b>1 Glow = ${GPB} Park Bucks</b>, both ways, no limits.</p><input id="gem" placeholder="Email"><br><input id="gpw" type="password" placeholder="Password"><br><button class="btn" onclick="gLogin()">Sign in</button><span class="dim" id="gerr"></span></div>`;
- return`<h2>✨ Glow Exchange</h2><div class="card"><p>Glow: <b>${gBal===null?'…':gBal}</b> · Park Bucks: <b>$${S.cash}</b><br><b>1 Glow = ${GPB} Park Bucks</b>, both ways, no limits.</p>Glow amount: <input id="gamt" type="number" min="1" value="10" style="width:80px"><br><button class="btn alt" onclick="gTrade(1)">Glow → Park Bucks</button><button class="btn alt" onclick="gTrade(-1)">Park Bucks → Glow</button><button class="btn alt" onclick="gOut()">Sign out</button></div>`}
-async function gLogin(){try{await getSB();const {data,error}=await sb.auth.signInWithPassword({email:$('gem').value.trim(),password:$('gpw').value});if(error){$('gerr').textContent=' '+error.message;return}gUser=data.user;gRefresh()}catch(e){$('gerr').textContent=' Can\'t reach Glow Link.'}}
-async function gOut(){try{await sb.auth.signOut()}catch(e){}gUser=null;gBal=null;draw()}
-function gTrade(dir){const g=Math.floor(+$('gamt').value||0);if(g<1)return toast('Enter an amount.');
- if(dir>0)confirmDo(`Spend ${g} Glow for $${g*GPB} Park Bucks?`,async()=>{await gRefresh();if(gBal===null||gBal<g)return toast('Not enough Glow.');
-  const {error}=await sb.rpc('arc_glow_delta',{p_delta:-g,p_reason:'sun-n-fun-home park bucks x'+g});if(error)return toast('Trade failed.');S.cash+=g*GPB;S.glowTraded=1;log('Traded '+g+' Glow for $'+g*GPB);save();ach();gRefresh();toast('+$'+g*GPB+' Park Bucks')});
- else confirmDo(`Turn $${g*GPB} Park Bucks into ${g} Glow?`,async()=>{if(S.cash<g*GPB)return toast('Not enough Park Bucks.');S.cash-=g*GPB;save();
-  try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:g,p_reason:'sun-n-fun-home cashout x'+g});if(error)throw error}catch(e){S.cash+=g*GPB;save();draw();return toast('Cash out failed. Park Bucks returned.')}
-  S.glowTraded=1;log('Cashed $'+g*GPB+' into '+g+' Glow');save();ach();gRefresh();toast('+'+g+' Glow')})}
+async function gRefresh(){try{await getSB();if(gUser){const {data,error}=await sb.from('arc_profiles').select('tokens').eq('id',gUser.id).single();if(error)throw error;gBal=Math.floor(data.tokens||0)}}catch(e){gBal=null}if(TAB==='more')openP('more')}
 
-const _pH=pHome;pHome=function(){return _pH()+achHTML()};const _pB=pBank;pBank=function(){return _pB()+glowHTML()};
-draw();
-if(!S.story.path&&S.day===1&&!S.seen){S.seen=1;save();cut('intro',()=>modal(`<h3>🏠 Welcome home</h3><p>This single-wide is yours. Leon's got your first job, but you'll need a Life Path first. Start in the ⚔️ Story tab.</p><button class="btn" onclick="closeM();setTab('story')">Go see Leon</button>`))}
+function glowHTML(){if(!gTried){gTried=true;gRefresh()}
+ if(!gUser)return`<h3>✨ Glow Exchange</h3><div class="card"><p class="dim">Sign in with your Afterglow / Arcadeline account. <b>1 Glow = ${GPB} Park Bucks</b>, both ways, no limits.</p><input id="gem" placeholder="Email" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #ccc;font:inherit"><input id="gpw" type="password" placeholder="Password" style="width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #ccc;font:inherit"><button class="btn" onclick="gLogin()">Sign in</button><span class="dim" id="gerr"></span></div>`;
+ return`<h3>✨ Glow Exchange</h3><div class="card"><p>Glow: <b>${gBal===null?'…':gBal}</b> · Park Bucks: <b>$${S.cash}</b><br><b>1 Glow = ${GPB} Park Bucks</b>, both ways, no limits.</p>Glow amount: <input id="gamt" type="number" min="1" value="10" style="width:90px;padding:8px;border-radius:10px;border:1px solid #ccc;font:inherit"><br><button class="btn alt" onclick="gTrade(1)">Glow → Park Bucks</button><button class="btn alt" onclick="gTrade(-1)">Park Bucks → Glow</button><button class="btn alt" onclick="gOut()">Sign out</button></div>`}
+async function gLogin(){try{await getSB();const {data,error}=await sb.auth.signInWithPassword({email:$('gem').value.trim(),password:$('gpw').value});if(error){$('gerr').textContent=' '+error.message;return}gUser=data.user;gRefresh()}catch(e){$('gerr').textContent=' Can\'t reach Glow Link.'}}
+async function gOut(){try{await sb.auth.signOut()}catch(e){}gUser=null;gBal=null;openP('more')}
+async function gTrade(dir){const g=Math.floor(+$('gamt').value||0);if(g<1)return toast('Enter an amount.');
+ if(dir>0){if(!confirm(`Spend ${g} Glow for $${g*GPB} Park Bucks?`))return;await gRefresh();if(gBal===null||gBal<g)return toast('Not enough Glow.');
+  const {error}=await sb.rpc('arc_glow_delta',{p_delta:-g,p_reason:'sun-n-fun-home park bucks x'+g});if(error)return toast('Trade failed.');S.cash+=g*GPB;save();gRefresh();toast('+$'+g*GPB+' Park Bucks')}
+ else{if(!confirm(`Turn $${g*GPB} Park Bucks into ${g} Glow?`))return;if(S.cash<g*GPB)return toast('Not enough Park Bucks.');S.cash-=g*GPB;save();
+  try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:g,p_reason:'sun-n-fun-home cashout x'+g});if(error)throw error}catch(e){S.cash+=g*GPB;save();openP('more');return toast('Cash out failed. Park Bucks returned.')}
+  gRefresh();toast('+'+g+' Glow')}}
+// ===== BOOT =====
+addEventListener('resize',resize);resize();buildBG();if(S.hp>maxHP())S.hp=maxHP();
+setInterval(save,10000);requestAnimationFrame(frame);requestAnimationFrame(cutDraw);
+if(!S.intro){S.intro=1;cutscene('intro',()=>toast('Walk to Leon 🔧 and tap TALK'))}
 </script></body></html>
