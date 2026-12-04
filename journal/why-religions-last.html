@@ -117,19 +117,68 @@ html[data-theme="light"] code,html[data-theme="light"] pre{background:#f0e9da!im
 html[data-theme="light"] table th,html[data-theme="light"] table td{border-color:#e3d9c6!important;color:#262219}
 html[data-theme="light"] footer{color:#6b6455!important}
 html[data-theme="light"] footer a{color:#0b5cad!important}
-</style><!--/lltheme--></head><body><!--llnav--><style>.lln{position:sticky;top:0;z-index:9999;display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:rgba(10,13,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid #1d2b25;font:600 15px "JetBrains Mono",ui-monospace,Menlo,monospace;color:#d7ffe9;box-sizing:border-box}.lln *{box-sizing:border-box;margin:0;padding:0}.lln a{color:inherit;text-decoration:none}.lln ul{list-style:none}.lln .lg{color:#39ff9f;font-weight:800}.lln .lg:before{content:"~/"}.lln .mn{display:flex;gap:2px}.lln .mn>li{position:relative}.lln .mn>li>a{display:block;padding:9px 12px;border-radius:8px}.lln .mn>li>a:hover{color:#39ff9f;background:#11211a}.lln i{font-style:normal;font-size:11px;opacity:.6}.lln .dd ul{position:absolute;left:0;top:100%;min-width:200px;padding:8px;border-radius:10px;background:#0f1714;border:1px solid #39ff9f55;box-shadow:0 0 24px #39ff9f22;opacity:0;visibility:hidden;transition:.18s}.lln .dd:hover ul,.lln .dd:focus-within ul{opacity:1;visibility:visible}.lln .dd ul a{display:block;padding:8px 10px;border-radius:6px;font-weight:500}.lln .dd ul a:before{content:"> ";color:#39ff9f}.lln .dd ul a:hover{background:#39ff9f;color:#0a0d0c}.lln #llnt{display:none}.lln .bg{display:none;cursor:pointer;font-size:24px}@media(max-width:860px){.lln .bg{display:block}.lln .mn{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;padding:10px 5vw 18px;background:#0f1714;border-bottom:1px solid #1d2b25}.lln #llnt:checked~.mn{display:flex}.lln .dd ul{position:static;opacity:1;visibility:visible;border:0;box-shadow:none;padding:0 0 0 14px;background:none}}.lln .si{border:1px solid #39ff9f;color:#39ff9f!important;margin-left:6px}.lln .si:hover{background:#39ff9f!important;color:#0a0d0c!important}.llh,header.gh,nav.snav,nav.gnav{display:none!important}</style><header class="lln"><a class="lg" href="/">LeonLink</a><input type="checkbox" id="llnt"><label for="llnt" class="bg" aria-label="Menu">☰</label><ul class="mn"><li><a href="/">Home</a></li><li class="dd"><a href="/software.html">Software <i>▾</i></a><ul><li><a href="https://app.leonlink.net">Ledgerline</a></li><li><a href="https://onetruck.leonlink.net">OneTruck</a></li><li><a href="/software.html">All software</a></li></ul></li><li class="dd"><a href="/lobby/">Games <i>▾</i></a><ul><li><a href="/games/tarots-plus.html">Tarots+</a></li><li><a href="/games/sun-n-fun.html">Sun N Fun</a></li><li><a href="/lobby/">Afterglow Casino and Arcade</a></li></ul></li><li><a href="/watchline/">Watches</a></li><li class="dd"><a href="/lineup/">Top 5 <i>▾</i></a><ul><li><a href="/lineup/">Starting Lineup</a></li></ul></li><li class="dd"><a href="/blog.html">Read <i>▾</i></a><ul><li><a href="/blog.html">Blog</a></li><li><a href="/journal/stich-us.html">Stich-Us</a></li><li><a href="/ebooks.html">Ebooks</a></li></ul></li><li class="dd"><a href="/how-to/">How-to <i>▾</i></a><ul><li><a href="/how-to/survive-bear-attack.html">Survive a bear attack</a></li><li><a href="/how-to/">All guides</a></li></ul></li><li><a class="si" href="/account.html">Sign in</a></li></ul></header><!--/llnav-->
+</style><!--/lltheme--><style>
+#readbar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#b3540a,#ffd166);z-index:99998;transition:width .1s}
+.sharebar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.sharebar button,.sharebar a{display:inline-flex;align-items:center;gap:7px;padding:11px 16px;border-radius:999px;border:2px solid #b3540a;background:#fff8ec;color:#201d18;font:700 14px "DM Sans",system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.sharebar button:active,.sharebar a:active{transform:scale(.96)}
+html[data-theme="dark"] .sharebar button,html[data-theme="dark"] .sharebar a{background:#141a17;color:#ffe9b8;border-color:#ffd166}
+.forces{margin:30px 0}
+.forces h3{font-family:"Fraunces",Georgia,serif;font-size:1.3rem;margin:0 0 6px}
+.forces .hint{font:600 .88rem "DM Sans",system-ui;opacity:.75;margin:0 0 14px}
+.fbtns{display:flex;flex-wrap:wrap;gap:9px}
+.fbtns button{padding:11px 16px;border-radius:999px;border:2px solid #d5c8ab;background:transparent;color:inherit;font:700 14.5px "DM Sans",system-ui,sans-serif;cursor:pointer}
+.fbtns button.on{background:#b3540a;border-color:#b3540a;color:#fff}
+html[data-theme="dark"] .fbtns button{border-color:#26364c}
+html[data-theme="dark"] .fbtns button.on{background:#ffe14d;border-color:#ffe14d;color:#141a17}
+.fpanel{margin-top:16px;border:1px solid #e3d9c6;border-left:4px solid #b3540a;border-radius:12px;padding:20px 22px;background:#fffdf8;min-height:120px}
+.fpanel h4{margin:0 0 8px;font-family:"Fraunces",Georgia,serif;font-size:1.2rem}
+.fpanel p{margin:0}
+html[data-theme="dark"] .fpanel{background:#0b1018;border-color:#26364c;border-left-color:#ffe14d}
+.quiz{margin:34px 0;border:1px solid #e3d9c6;border-radius:14px;padding:24px 22px;background:#fffdf8}
+.quiz h3{font-family:"Fraunces",Georgia,serif;font-size:1.35rem;margin:0 0 6px}
+.quiz .hint{font:600 .88rem "DM Sans",system-ui;opacity:.75;margin:0 0 18px}
+.quiz .qq{font-weight:700;margin:20px 0 10px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:9px}
+.quiz .opts button{padding:10px 15px;border-radius:999px;border:2px solid #d5c8ab;background:transparent;color:inherit;font:600 14.5px "DM Sans",system-ui,sans-serif;cursor:pointer}
+.quiz .opts button.on{background:#b3540a;border-color:#b3540a;color:#fff}
+html[data-theme="dark"] .quiz{background:#0b1018;border-color:#26364c}
+html[data-theme="dark"] .quiz .opts button{border-color:#26364c}
+html[data-theme="dark"] .quiz .opts button.on{background:#ffe14d;border-color:#ffe14d;color:#141a17}
+#quizOut{margin-top:22px;display:none}
+#quizOut .depth{font-family:"Fraunces",Georgia,serif;font-size:1.5rem;margin:0 0 8px}
+.qshare{display:inline-flex;margin-top:12px;padding:8px 14px;border-radius:999px;border:2px solid #b3540a;background:transparent;color:#b3540a;font:700 13px "DM Sans",system-ui,sans-serif;cursor:pointer}
+html[data-theme="dark"] .qshare{border-color:#ffe14d;color:#ffe14d}
+</style></head><body><!--llnav--><style>.lln{position:sticky;top:0;z-index:9999;display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:rgba(10,13,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid #1d2b25;font:600 15px "JetBrains Mono",ui-monospace,Menlo,monospace;color:#d7ffe9;box-sizing:border-box}.lln *{box-sizing:border-box;margin:0;padding:0}.lln a{color:inherit;text-decoration:none}.lln ul{list-style:none}.lln .lg{color:#39ff9f;font-weight:800}.lln .lg:before{content:"~/"}.lln .mn{display:flex;gap:2px}.lln .mn>li{position:relative}.lln .mn>li>a{display:block;padding:9px 12px;border-radius:8px}.lln .mn>li>a:hover{color:#39ff9f;background:#11211a}.lln i{font-style:normal;font-size:11px;opacity:.6}.lln .dd ul{position:absolute;left:0;top:100%;min-width:200px;padding:8px;border-radius:10px;background:#0f1714;border:1px solid #39ff9f55;box-shadow:0 0 24px #39ff9f22;opacity:0;visibility:hidden;transition:.18s}.lln .dd:hover ul,.lln .dd:focus-within ul{opacity:1;visibility:visible}.lln .dd ul a{display:block;padding:8px 10px;border-radius:6px;font-weight:500}.lln .dd ul a:before{content:"> ";color:#39ff9f}.lln .dd ul a:hover{background:#39ff9f;color:#0a0d0c}.lln #llnt{display:none}.lln .bg{display:none;cursor:pointer;font-size:24px}@media(max-width:860px){.lln .bg{display:block}.lln .mn{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;padding:10px 5vw 18px;background:#0f1714;border-bottom:1px solid #1d2b25}.lln #llnt:checked~.mn{display:flex}.lln .dd ul{position:static;opacity:1;visibility:visible;border:0;box-shadow:none;padding:0 0 0 14px;background:none}}.lln .si{border:1px solid #39ff9f;color:#39ff9f!important;margin-left:6px}.lln .si:hover{background:#39ff9f!important;color:#0a0d0c!important}.llh,header.gh,nav.snav,nav.gnav{display:none!important}</style><header class="lln"><a class="lg" href="/">LeonLink</a><input type="checkbox" id="llnt"><label for="llnt" class="bg" aria-label="Menu">☰</label><ul class="mn"><li><a href="/">Home</a></li><li class="dd"><a href="/software.html">Software <i>▾</i></a><ul><li><a href="https://app.leonlink.net">Ledgerline</a></li><li><a href="https://onetruck.leonlink.net">OneTruck</a></li><li><a href="/software.html">All software</a></li></ul></li><li class="dd"><a href="/lobby/">Games <i>▾</i></a><ul><li><a href="/games/tarots-plus.html">Tarots+</a></li><li><a href="/games/sun-n-fun.html">Sun N Fun</a></li><li><a href="/lobby/">Afterglow Casino and Arcade</a></li></ul></li><li><a href="/watchline/">Watches</a></li><li class="dd"><a href="/lineup/">Top 5 <i>▾</i></a><ul><li><a href="/lineup/">Starting Lineup</a></li></ul></li><li class="dd"><a href="/blog.html">Read <i>▾</i></a><ul><li><a href="/blog.html">Blog</a></li><li><a href="/journal/stich-us.html">Stich-Us</a></li><li><a href="/ebooks.html">Ebooks</a></li></ul></li><li class="dd"><a href="/how-to/">How-to <i>▾</i></a><ul><li><a href="/how-to/survive-bear-attack.html">Survive a bear attack</a></li><li><a href="/how-to/">All guides</a></li></ul></li><li><a class="si" href="/account.html">Sign in</a></li></ul></header><!--/llnav-->
 <main>
 
 <section id="top">
 <span class="kick">Blog · The big questions, plainly</span>
 <h1>Why Religions <span>Last</span></h1>
-<p class="byline">LeonLink · December 4, 2026</p>
+<p class="byline">LeonLink · December 4, 2026</p><div class="sharebar" aria-label="Share this post">
+<button type="button" data-share="native">↗ Share</button>
+<button type="button" data-share="copy">🔗 Copy link</button>
+<a data-share="x" target="_blank" rel="noopener">𝕏 Post</a>
+<a data-share="fb" target="_blank" rel="noopener">f Facebook</a>
+<a data-share="wa" target="_blank" rel="noopener">💬 WhatsApp</a>
+</div>
 <style>.askbox{background:#fffdf8;border:1px solid #e3d9c6;border-left:4px solid #b3540a;border-radius:12px;padding:20px 22px;margin:26px 0}.askbox .who{font:700 .78rem "DM Sans",system-ui;letter-spacing:.12em;text-transform:uppercase;color:#b3540a;margin:0 0 8px}.askbox .q{font-family:"Fraunces",Georgia,serif;font-size:1.18rem;line-height:1.5;color:#262219;margin:0}.askbox .a{font:600 .9rem "DM Sans",system-ui;color:#5d5647;margin:12px 0 0}html[data-theme="dark"] .askbox{background:#0b1018;border-color:#26364c;border-left-color:#ffe14d}html[data-theme="dark"] .askbox .who{color:#ffe14d}html[data-theme="dark"] .askbox .q{color:#e6edf5}html[data-theme="dark"] .askbox .a{color:#8e9bb0}</style><div class="askbox"><p class="who">A reader asked</p><p class="q">&ldquo;Why do people still follow religions that were independent to a certain place and time, even failures to the world they lived in, and is clearly and easily seen as crazy?&rdquo;</p><p class="a">Here is the answer, as plainly as it can be said.</p></div>
 <p>Every religion on Earth was born somewhere specific, in a particular century, among particular people, speaking a particular language. Some of their claims have plainly failed — prophecies that didn't land, cosmologies that collapsed, moral rules the world outgrew. From the outside, holding on can look like madness.</p>
 <p>So why do billions of people still follow them?</p>
 <p>Because a religion was never really selling facts. If it were, it would have died with its first failed prophecy. What it sells is things that don't expire.</p>
 <img class="hero-img" src="/img/cards/why-religions-last.jpg" alt="One river flowing past an ancient temple, a cathedral, a mosque, a synagogue and a modern city, with people of every era standing in the same water holding lanterns">
-<p class="figcap">One river, three thousand years. The buildings change. The water doesn't.</p>
+<p class="figcap">One river, three thousand years. The buildings change. The water doesn't.</p><div class="forces" id="forces">
+<h3>The five forces</h3>
+<p class="hint">Tap each one. Every religion that lasts is held up by some mix of these.</p>
+<div class="fbtns" role="tablist">
+<button type="button" data-f="0" class="on">🤝 Belonging</button>
+<button type="button" data-f="1">🕯️ Meaning</button>
+<button type="button" data-f="2">🔄 Adaptation</button>
+<button type="button" data-f="3">🧠 The brain</button>
+<button type="button" data-f="4">🚪 The cost of leaving</button>
+</div>
+<div class="fpanel" id="fpanel" aria-live="polite"></div>
+</div>
 </section>
 
 <section id="belonging"><h2>Belonging</h2>
@@ -161,9 +210,73 @@ html[data-theme="light"] footer a{color:#0b5cad!important}
 <p>That doesn't make every claim true. It doesn't excuse what institutions do with power, and plenty have done terrible things with it. But it explains the staying. People are not, for the most part, clinging to a failed fact. They're holding onto their people, their story, and a way through the night.</p>
 <p>Religions persist because they answer real needs — community, meaning, fear of death, moral order — with stories that can't be falsified, delivered by institutions that make leaving expensive.</p>
 <p><b>The facts were never the load-bearing part.</b></p>
-<p class="endmark">✦</p>
+<div class="quiz" id="watertest">
+<h3>The water test</h3>
+<p class="hint">Three honest questions. No score is saved, nothing is sent anywhere — it just shows you your own depth.</p>
+<p class="qq">1. The beliefs you grew up around — how much of your family and friendships still runs through them?</p>
+<div class="opts" data-q="0"><button type="button" data-v="2">Almost all of it</button><button type="button" data-v="1">Some of it</button><button type="button" data-v="0">None of it</button></div>
+<p class="qq">2. When something terrible happens, what's your first move?</p>
+<div class="opts" data-q="1"><button type="button" data-v="2">Pray, or wish someone was listening</button><button type="button" data-v="1">Look for the lesson in it</button><button type="button" data-v="0">Accept it as chance</button></div>
+<p class="qq">3. A claim from your tradition gets proven wrong. What happens inside you?</p>
+<div class="opts" data-q="2"><button type="button" data-v="2">It feels like an attack</button><button type="button" data-v="1">I reinterpret it</button><button type="button" data-v="0">I update and move on</button></div>
+<div id="quizOut" aria-live="polite"></div>
+</div><p><b>Pass it on.</b> If this said something you have felt but never had the words for, send it to one person still in the water — or one standing on the shore.</p><div class="sharebar" aria-label="Share this post">
+<button type="button" data-share="native">↗ Share</button>
+<button type="button" data-share="copy">🔗 Copy link</button>
+<a data-share="x" target="_blank" rel="noopener">𝕏 Post</a>
+<a data-share="fb" target="_blank" rel="noopener">f Facebook</a>
+<a data-share="wa" target="_blank" rel="noopener">💬 WhatsApp</a>
+</div><p class="endmark">✦</p>
 </section>
 
 </main>
 <footer>© LeonLink · <a href="/blog.html">More from the blog</a> · <a href="/">Home</a></footer>
-<!--llthemebtn--><button id="llThemeBtn" type="button" aria-label="Switch color theme"><span id="llThemeIcon">☀️</span><span id="llThemeLabel">Light mode</span></button><script>(function(){var b=document.getElementById('llThemeBtn'),i=document.getElementById('llThemeIcon'),l=document.getElementById('llThemeLabel');function show(){var t=document.documentElement.dataset.theme||'light';i.textContent=t==='light'?'☀️':'🌙';l.textContent=t==='light'?'Light mode':'Dark mode';b.setAttribute('aria-label','Theme: '+t+'. Tap to switch to '+(t==='light'?'dark':'light')+' mode')}b.addEventListener('click',function(){var t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('ll-theme',t)}catch(e){}show()});show()})();</script><!--/llthemebtn--></body></html>
+<!--llthemebtn--><button id="llThemeBtn" type="button" aria-label="Switch color theme"><span id="llThemeIcon">☀️</span><span id="llThemeLabel">Light mode</span></button><script>(function(){var b=document.getElementById('llThemeBtn'),i=document.getElementById('llThemeIcon'),l=document.getElementById('llThemeLabel');function show(){var t=document.documentElement.dataset.theme||'light';i.textContent=t==='light'?'☀️':'🌙';l.textContent=t==='light'?'Light mode':'Dark mode';b.setAttribute('aria-label','Theme: '+t+'. Tap to switch to '+(t==='light'?'dark':'light')+' mode')}b.addEventListener('click',function(){var t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('ll-theme',t)}catch(e){}show()});show()})();</script><!--/llthemebtn--><script>
+(function(){
+var URL_='https://www.leonlink.net/journal/why-religions-last.html';
+var TITLE='Why Religions Last';
+var TEXT='Why do people still follow religions born in one place and one time, even after their claims fail? Because a religion was never really selling facts.';
+document.querySelectorAll('[data-share]').forEach(function(el){
+  var k=el.getAttribute('data-share');
+  if(k==='x')el.href='https://twitter.com/intent/tweet?text='+encodeURIComponent(TEXT)+'&url='+encodeURIComponent(URL_);
+  if(k==='fb')el.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(URL_);
+  if(k==='wa')el.href='https://wa.me/?text='+encodeURIComponent(TEXT+' '+URL_);
+  if(k==='copy')el.addEventListener('click',function(){navigator.clipboard&&navigator.clipboard.writeText(URL_);el.textContent='✓ Link copied';setTimeout(function(){el.textContent='🔗 Copy link'},2200)});
+  if(k==='native')el.addEventListener('click',function(){if(navigator.share){navigator.share({title:TITLE,text:TEXT,url:URL_}).catch(function(){})}else{navigator.clipboard&&navigator.clipboard.writeText(URL_);el.textContent='✓ Link copied';setTimeout(function(){el.textContent='↗ Share'},2200)}});
+});
+document.querySelectorAll('.pull').forEach(function(p){
+  var b=document.createElement('button');b.type='button';b.className='qshare';b.textContent='↗ Share this line';
+  b.addEventListener('click',function(){var t='"'+p.textContent.trim()+'" — '+TITLE;if(navigator.share){navigator.share({title:TITLE,text:t,url:URL_}).catch(function(){})}else{window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(URL_),'_blank')}});
+  p.appendChild(document.createElement('br'));p.appendChild(b);
+});
+var bar=document.createElement('div');bar.id='readbar';document.body.appendChild(bar);
+addEventListener('scroll',function(){var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;bar.style.width=(max>0?(h.scrollTop/max*100):0)+'%'},{passive:true});
+var F=[
+['🤝 Belonging','The membership card. Weddings, funerals, holidays, the people who show up with food. For most followers this is the real load-bearing wall — the belief is how you stay in the room with everyone you love.'],
+['🕯️ Meaning','The lantern. A story that says pain counts, someone is watching, and it balances out in the end. In a brutal world that is not a delusion, it is a survival tool — and pain has not left, so the tool has not either.'],
+['🔄 Adaptation','The shell stays, the contents swap. Prophecies get reinterpreted, hard verses become metaphor, dead rules stop being enforced. You cannot kill it by refuting a claim its own followers quietly moved past a generation ago.'],
+['🧠 The brain','Built to see agents everywhere. A rustle in the grass is a predator until proven otherwise, because the ancestors who guessed wrong got eaten. Add ritual, music and a crowd breathing together, and certainty arrives as a feeling — and feelings beat arguments.'],
+['🚪 The cost of leaving','The exit fee. Leaving can mean your family, your marriage, your whole social world. People are not clinging to a failed fact; they are correctly weighing what things cost. An argument is cheap. Thanksgiving dinner is not.']
+];
+var panel=document.getElementById('fpanel');
+function showF(i){panel.innerHTML='<h4>'+F[i][0]+'</h4><p>'+F[i][1]+'</p>'}
+document.querySelectorAll('.fbtns button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.fbtns button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');showF(+b.getAttribute('data-f'))})});
+showF(0);
+var ans=[null,null,null];
+document.querySelectorAll('.quiz .opts').forEach(function(row){
+  row.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){
+    row.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');
+    ans[+row.getAttribute('data-q')]=+b.getAttribute('data-v');
+    if(ans.indexOf(null)===-1){
+      var total=ans[0]+ans[1]+ans[2],out=document.getElementById('quizOut'),d,t;
+      if(total>=5){d='🌊 Neck-deep';t='The water is your world — your people, your comfort, your reflexes all run through it. That does not make you foolish. It makes you held. Just know the difference between the water and the truth, and you are already more honest than most.'}
+      else if(total>=3){d='🏊 Waist-deep';t='You swim in it, but your head is well above the surface. You reinterpret, you pick and choose, you keep what helps and quietly set down what does not. This is where most believers actually live — and it is exactly how religions survive.'}
+      else if(total>=1){d='🦶 Ankles wet';t='You stand at the edge. The rituals may still move you, the people may still matter, but the claims have to earn their keep. You evaluate the water instead of just swimming in it.'}
+      else{d='🏖️ On the shore';t='Dry land. Whatever you grew up around, you have stepped out and looked at it from outside. The view is clearer here — just remember the people still in the water are not crazy. They are held by forces that are real, even when the claims are not.'}
+      out.innerHTML='<p class="depth">'+d+'</p><p>'+t+'</p>';
+      out.style.display='block';
+    }
+  })});
+});
+})();
+</script></body></html>
