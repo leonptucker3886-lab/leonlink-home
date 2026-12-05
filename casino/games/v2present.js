@@ -2,7 +2,7 @@
  * DOM-node reuse: grids are built once; spins only swap <use> hrefs and classes.
  * All animation is transform/opacity, cancellable, reduced-motion aware.
  */
-import { $, $$, h, sleep, tween, sfx, buzz, modal, fmtFull } from '../../core/ag.js';
+import { $, $$, h, sleep, tween, sfx, buzz, modal, fmtFull } from '../core/ag.js';
 import { createGamble } from './engine/v2/gamble.js';
 export const RED = () =>
   document.body.classList.contains('red') ||

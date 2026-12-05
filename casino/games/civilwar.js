@@ -1,5 +1,5 @@
 /* Civil War — 117,649 ways, cascading volleys, uncapped Link Spins multiplier. */
-import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../../core/ag.js';
+import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../core/ag.js';
 import {countWin, banner, makeSpinner, installRedHook, RED, symMap} from './v2present.js';
 import { ART, DEFS } from './art-civilwar.js';
 import { createGame, SYMBOLS, META } from './engine/v2/civilwar.js';

@@ -1,7 +1,7 @@
 /* Classics cabinet — Lucky 7s, Fruit Party, Diamond Star, Pirates Gold.
  * Shared signature: post-win Gamble (red/black double-or-nothing).
  */
-import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep, state, credit, debit } from '../../core/ag.js';
+import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep, state, credit, debit } from '../core/ag.js';
 import {buildGrid, reelStops, countWin, banner, makeSpinner, gambleModal, installRedHook, RED, symMap} from './v2present.js';
 import { SEVEN as SEVENART, FRUIT as FRUITART, DIAMOND as DIAMONDART, PIRATE as PIRATEART, DEFS as CLDEFS } from './art-classics.js';
 import { createGame as mkLucky, SYMBOLS as S_LUCKY, META as M_LUCKY } from './engine/v2/lucky7s.js';

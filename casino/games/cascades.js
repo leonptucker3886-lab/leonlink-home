@@ -1,5 +1,5 @@
 /* Nebula Cascades — 5x4 cluster pays, cascade multiplier ladder, Free Fall Link. */
-import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../../core/ag.js';
+import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../core/ag.js';
 import {buildGrid, countWin, banner, makeSpinner, installRedHook, RED, symMap} from './v2present.js';
 import { ART, DEFS } from './art-nebula.js';
 import { createGame, SYMBOLS, META } from './engine/v2/nebula.js';

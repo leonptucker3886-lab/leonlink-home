@@ -38,8 +38,8 @@ function rend(){const f=st.foe,I=f.stun?'😵 Paid off':f.int.t=='atk'?`🗡 ${f
 $('foe').innerHTML=`<h3 style="margin:4px">${f.n}</h3><div class="hp"><i style="width:${Math.max(0,f.hp/f.max*100)}%"></i></div><small>${Math.max(0,f.hp)}/${f.max} ${f.blk?'🛡'+f.blk:''} ${f.exp?'🔍'+f.exp:''}</small><p>Intent: ${I}</p>`;
 $('me').innerHTML=`<span>❤ ${st.hp}/${st.max}</span><span>😎 ${st.blk}</span><span>⚡ ${st.en}</span><span>📈 ${st.lev}</span><span>💵 ${st.cash}</span>`;
 $('hand').innerHTML=st.hand.map((k,i)=>{const c=CARDS[k];return `<div class="cd ${c.e>st.en?'x':''}" onclick="play(${i})"><span class="e">${c.e}</span><b>${c.n}</b><span>${c.t}</span></div>`}).join('')}
-function play(i){const k=st.hand[i],c=CARDS[k];if(c.e>st.en)return lg('Not enough energy.');st.en-=c.e;st.hand.splice(i,1);c.f(st);if(!c.x)st.disc.push(k);if(st.foe.hp<=0)return win();rend()}
-function endTurn(){const f=st.foe;st.disc.push(...st.hand);st.hand=[];if(f.stun){f.stun=0}else if(f.int.t=='blk')f.blk+=f.int.v;else{let d=f.int.v;const b=Math.min(st.blk,d);d-=b;st.hp-=d;lg(`${f.n} hits you for ${d}`)}
+function play(i){if(!st)return;const k=st.hand[i],c=CARDS[k];if(c.e>st.en)return lg('Not enough energy.');st.en-=c.e;st.hand.splice(i,1);c.f(st);if(!c.x)st.disc.push(k);if(st.foe.hp<=0)return win();rend()}
+function endTurn(){if(!st)return;const f=st.foe;st.disc.push(...st.hand);st.hand=[];if(f.stun){f.stun=0}else if(f.int.t=='blk')f.blk+=f.int.v;else{let d=f.int.v;const b=Math.min(st.blk,d);d-=b;st.hp-=d;lg(`${f.n} hits you for ${d}`)}
 if(f.exp>0)f.exp--;st.blk=0;if(st.hp<=0)return lose();intent(f);f.blk=Math.floor(f.blk/2);st.en=3;draw(5);rend()}
 function win(){G.hp=st.hp;G.cash=st.cash+15+G.floor*3;G.floor++;if(G.floor>=FOES.length)return show(`<h2>🏆 The Ledger is Clean</h2><p>Chairman Voss falls. Every debt in the city is forgiven — including yours.</p><button onclick="meta(1)">Play Again</button>`);
 const pool=Object.keys(CARDS);const ch=[pool[R(pool.length)],pool[R(pool.length)],pool[R(pool.length)]];

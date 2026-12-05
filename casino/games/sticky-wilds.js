@@ -1,5 +1,5 @@
 /* Pharaoh's Gold — sticky expanding scarab wilds + locking Link Spins. */
-import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../../core/ag.js';
+import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../core/ag.js';
 import {buildGrid, reelStops, countWin, banner, makeSpinner, installRedHook, RED, symMap} from './v2present.js';
 import { ART, DEFS } from './art-pharaoh.js';
 import { createGame, SYMBOLS, META } from './engine/v2/pharaoh.js';

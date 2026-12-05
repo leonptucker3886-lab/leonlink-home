@@ -1,5 +1,5 @@
 /* Route 66 — Road Trip Link: pick stops, spin the Link Wheel. */
-import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../../core/ag.js';
+import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../core/ag.js';
 import {buildGrid, reelStops, countWin, banner, hideBanner, makeSpinner, installRedHook, RED, symMap} from './v2present.js';
 import { ART, DEFS } from './art-route66.js';
 import { createGame, SYMBOLS, META } from './engine/v2/route66.js';

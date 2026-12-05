@@ -1,5 +1,5 @@
 /* Dragon's Hoard — hold & win Hoard Link with tiered coins. */
-import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../../core/ag.js';
+import { boot, $, $$, h, BetControl, gameHeader, startRound, sfx, buzz, modal, fmtFull, sleep } from '../core/ag.js';
 import {buildGrid, reelStops, countWin, banner, makeSpinner, installRedHook, RED, symMap} from './v2present.js';
 import { ART, DEFS } from './art-dragon.js';
 import { createGame, SYMBOLS, META } from './engine/v2/dragon.js';
