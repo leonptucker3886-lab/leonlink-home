@@ -3,6 +3,8 @@
    Once per session per page; tap/any key skips; fires ll-intro-done; fails open. */
 (function(){
   function open_(){try{window.dispatchEvent(new Event('ll-intro-done'));}catch(e){}}
+  // A page that already shows the 5-second LeonLink splash gets no second intro.
+  if(window.__llSplash){open_();return;}
   try{
     var s=document.currentScript||{},ds=s.dataset||{},cat=ds.cat||'regular';
     var style={arcade:'arcade',casino:'casino',regular:'normal',kids:'normal'}[cat]||'normal';
