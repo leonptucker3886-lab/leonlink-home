@@ -38,3 +38,6 @@ function boot(){var s=document.createElement('style');s.textContent=css;document
   return sb.auth.getSession().then(function(r){return setUser(r.data&&r.data.session&&r.data.session.user)})}).catch(function(){sb=null}).then(function(){readyRes(true)})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
+
+/* Mobile menu scroll fix: the open .lln menu was taller than the screen and could not scroll */
+;(function(){try{if(document.getElementById("lln-scroll"))return;var s=document.createElement("style");s.id="lln-scroll";s.textContent="@media(max-width:860px){.lln .mn{max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}";document.head.appendChild(s)}catch(e){}})();
