@@ -664,14 +664,14 @@ const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'shor
 
 
 
-document.getElementById('hblocks').addEventListener('click',e=>{
+document.getElementById('hblocks')?.addEventListener('click',e=>{
   if(e.target.closest('a'))return;
   const b=e.target.closest('.hblock');if(!b)return;
   const was=b.classList.contains('open');
   document.querySelectorAll('.hblock.open').forEach(x=>{x.classList.remove('open');x.setAttribute('aria-expanded','false')});
   if(!was){b.classList.add('open');b.setAttribute('aria-expanded','true')}
 });
-document.getElementById('hblocks').addEventListener('keydown',e=>{
+document.getElementById('hblocks')?.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('hblock')){e.preventDefault();e.target.click()}
 });
 document.getElementById('yr').textContent=new Date().getFullYear();
