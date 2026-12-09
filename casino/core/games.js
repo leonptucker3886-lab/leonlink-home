@@ -32,31 +32,17 @@ const ART = {
 };
 
 export const GAMES = [
-  { id: 'slots', name: 'Nebula Cascades', tag: 'Cascading clusters · Free Fall Link', cat: 'slots', url: '/casino/games/slots.html', bg: 'linear-gradient(135deg,#2a0b4a,#0b0720 60%,#3a0a33)', badge: 'HOT', live: true },
   { id: 'sunnfun', name: 'Sun N Fun', tag: '3-reel pig pit slot · jackpot', cat: 'slots', url: '/casino/games/sunnfun.html', bg: 'linear-gradient(135deg,#4a1a06,#140806 60%,#3a0a22)', badge: 'NEW', live: true },
   { id: 'zeus', name: 'Storm of Olympus', tag: '6×5 scatter pays · lightning multipliers', cat: 'slots', url: '/casino/games/zeus.html', bg: 'linear-gradient(135deg,#1a1a4a,#05050a 60%,#33280b)', badge: 'NEW', live: true },
   { id: 'buffalo', name: 'Thunder Herd', tag: '1,024 ways · stampede free spins', cat: 'slots', url: '/casino/games/buffalo.html', bg: 'linear-gradient(135deg,#3a1f0b,#05050a 60%,#2a0b0b)', badge: 'NEW', live: true },
   { id: 'joker', name: 'Neon Joker', tag: 'Expanding jokers · respins', cat: 'slots', url: '/casino/games/joker.html', bg: 'linear-gradient(135deg,#3a0b33,#05050a 60%,#0b2a1a)', badge: 'NEW', live: true },
   { id: 'diamonds', name: 'Diamond Fever', tag: 'Classic 3-reel · multiplier wilds', cat: 'slots', url: '/casino/games/diamonds.html', bg: 'linear-gradient(135deg,#0b2a3a,#05050a 60%,#2a0b3a)', badge: 'NEW', live: true },
-  { id: 'hogwild', name: 'Hog Wild', tag: 'Growing pig wilds · piggy bank bonus', cat: 'slots', url: '/casino/games/hogwild.html', bg: 'linear-gradient(135deg,#3a0b26,#05050a 60%,#33200b)', badge: 'NEW', live: true },
   { id: 'fireball', name: 'Fireball Fury', tag: 'Hold & spin · 4 jackpots', cat: 'slots', url: '/casino/games/fireball.html', bg: 'linear-gradient(135deg,#4a120b,#05050a 60%,#2a0b06)', badge: 'NEW', live: true },
   { id: 'fishing', name: 'Lucky Lure', tag: 'Catch cash fish · angler free spins', cat: 'slots', url: '/casino/games/fishing.html', bg: 'linear-gradient(135deg,#0b2a3a,#05050a 60%,#0b3a2a)', badge: 'NEW', live: true },
   { id: 'liftoff', name: 'Liftoff', tag: 'Cash out before it crashes', cat: 'originals', url: '/casino/games/liftoff.html', bg: 'linear-gradient(135deg,#032a33,#05050a 60%,#0b2a1a)', badge: 'NEW', live: true },
-  { id: 'blackjack', name: 'Neon 21', tag: 'Blackjack · pays 3:2', cat: 'table', url: '/casino/games/blackjack.html', bg: 'linear-gradient(135deg,#062b1f,#05050a 65%,#2a0b2a)', live: true },
   { id: 'plinko', name: 'Starfall Plinko', tag: 'Drop it, up to 1,000×', cat: 'originals', url: '/casino/games/plinko.html', bg: 'linear-gradient(135deg,#2a0b33,#05050a 60%,#2a250b)', badge: 'NEW', live: true },
-  { id: 'roulette', name: 'Orbit Roulette', tag: 'European · single zero', cat: 'table', url: '/casino/games/roulette.html', bg: 'linear-gradient(135deg,#0b1a3a,#05050a 60%,#2a0b25)', live: true },
-  { id: 'mines', name: 'Void Mines', tag: 'Find gems, dodge the void', cat: 'originals', url: '/casino/games/mines.html', bg: 'linear-gradient(135deg,#0b1f33,#05050a 60%,#33101a)', live: true },
   { id: 'coinflip', name: 'Heads or Tails', tag: 'Call it, double it, chain it', cat: 'originals', url: '/casino/games/coinflip.html', bg: 'linear-gradient(135deg,#2a230b,#05050a 60%,#0b2a33)', badge: 'NEW', live: true },
-  { id: 'poker', name: 'Synth Poker', tag: 'Jacks or better video poker', cat: 'table', url: '/casino/games/poker.html', bg: 'linear-gradient(135deg,#1a0b3a,#05050a 60%,#0b2a2a)', badge: 'NEW', live: true },
-  { id: 'keno', name: 'Constellation Keno', tag: 'Pick your stars, up to 1,000×', cat: 'originals', url: '/casino/games/keno.html', bg: 'linear-gradient(135deg,#0b1a3a,#05050a 60%,#2a0b3a)', badge: 'NEW', live: true },
-  { id: 'hilo', name: 'Hyperdrive Hi-Lo', tag: 'Higher or lower, chain it', cat: 'originals', url: '/casino/games/hilo.html', bg: 'linear-gradient(135deg,#0b2a33,#05050a 60%,#33200b)', badge: 'NEW', live: true },
-  { id: 'baccarat', name: 'Velvet Baccarat', tag: 'Player, banker or tie', cat: 'table', url: '/casino/games/baccarat.html', bg: 'linear-gradient(135deg,#3a0b22,#05050a 60%,#1a0b33)', badge: 'NEW', live: true  },
-  { id: 'pharaohs', name: "Pharaoh's Gold", tag: 'Sticky expanding wilds · Link Spins', cat: 'slots', url: '/casino/games/pharaohs-gold.html', bg: 'linear-gradient(135deg,#3a2a0b,#0b0720 60%,#241a3a)', badge: 'NEW', live: true },
-  { id: 'dragons', name: "Dragon's Hoard", tag: 'Hoard Link · hold & win', cat: 'slots', url: '/casino/games/dragons-hoard.html', bg: 'linear-gradient(135deg,#3a0b2e,#0b0720 60%,#2a1a0b)', badge: 'NEW', live: true },
-  { id: 'route66', name: 'Route 66', tag: 'Road Trip Link · pick + Link Wheel', cat: 'slots', url: '/casino/games/route-66.html', bg: 'linear-gradient(135deg,#0b2a3a,#0b0720 60%,#3a0b2a)', badge: 'NEW', live: true },
-  { id: 'civilwar', name: 'Civil War', tag: '117,649 ways · Link Spins', cat: 'slots', url: '/casino/games/civil-war.html', bg: 'linear-gradient(135deg,#2b2118,#14100c 60%,#3a2c1c)', badge: 'NEW', live: true },
-  { id: 'classics', name: 'Classic Slots', tag: '4 retro cabinets · Gamble', cat: 'slots', url: '/casino/games/classics.html', bg: 'linear-gradient(135deg,#3a0d2a,#0b0720 60%,#123a2c)', badge: 'NEW', live: true },
-  { id: 'lionlink', name: 'Lion-Link', tag: '243 ways · Pride Wilds · DATABASE LOCK', cat: 'slots', url: '/casino/games/lion-link.html', bg: 'linear-gradient(135deg,#3a2a0b,#05050a 60%,#2a1a06)', live: true },
+  { id: 'poker', name: 'Jack or Better', tag: 'Jacks or better video poker', cat: 'table', url: '/casino/games/poker.html', bg: 'linear-gradient(135deg,#1a0b3a,#05050a 60%,#0b2a2a)', badge: 'NEW', live: true },
 ];
 export const CATS = [['all', 'All games'], ['slots', 'Slots'], ['originals', 'Originals'], ['table', 'Table']];
 export const art = id => ART[id] || ART.soon;
