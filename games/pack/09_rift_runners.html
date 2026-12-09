@@ -1,36 +1,10 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<script src="/js/leonlink-splash.js" data-game="Rift Runners" data-theme="mystic" data-spin="orbit" data-icon="🌀"></script><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Rift Runners</title>
-<style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(#1a0f30,#07040f);color:#efe;font-family:system-ui;display:flex;justify-content:center;min-height:100vh;user-select:none}#a{max-width:420px;width:100%;padding:10px}
-.bt{display:flex;justify-content:space-between;gap:8px}.u{flex:1;background:#1f1438;border-radius:10px;padding:8px;font-size:12px}.hp{height:8px;background:#400;border-radius:4px;overflow:hidden;margin:3px 0}.hp i{display:block;height:100%;background:#5e5}.mp i{background:#58f}
-#b{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0;background:#120a22;padding:4px;border-radius:10px}.g{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .1s}.g.s{transform:scale(.8);outline:2px solid #fff}
-button{font:inherit;width:100%;padding:11px;margin:3px 0;border-radius:10px;border:1px solid #a7f;background:#2a1a4a;color:#efe}#log{font-size:12px;text-align:center;min-height:16px;opacity:.85}
-.ov{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.card{max-width:400px;width:100%;background:#1a1030;border:1px solid #a7f;border-radius:14px;padding:16px}.hide{display:none}</style><meta name="description" content="You retreat to the last rift gate (stage ${S.st+1})."><link rel="canonical" href="https://www.leonlink.net/games/pack/09_rift_runners.html"><meta property="og:type" content="website"><meta property="og:site_name" content="LeonLink"><meta property="og:url" content="https://www.leonlink.net/games/pack/09_rift_runners.html"><meta property="og:title" content="Rift Runners"><meta property="og:description" content="You retreat to the last rift gate (stage ${S.st+1})."><meta property="og:image" content="https://www.leonlink.net/og.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Rift Runners", "description": "You retreat to the last rift gate (stage ${S.st+1}).", "url": "https://www.leonlink.net/games/pack/09_rift_runners.html", "gamePlatform": "Web browser", "isAccessibleForFree": true}</script></head><body><!--llpill--><nav class="llpill" aria-label="Site"><a href="/">&larr; LeonLink</a><a href="/lobby/">Games</a></nav><style>.llpill{position:fixed;top:10px;left:10px;z-index:99999;display:flex;gap:4px;font:600 12px system-ui,sans-serif}.llpill a{background:#0a0d0cdd;color:#39ff9f;border:1px solid #39ff9f66;padding:6px 10px;border-radius:999px;text-decoration:none}.llpill a:hover{background:#39ff9f;color:#0a0d0c}</style><!--/llpill--><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rift Runners</h1><div id="a">
-<div class="bt"><div class="u" id="me"></div><div class="u" id="en"></div></div><div id="b"></div><div id="log"></div><button id="sk" onclick="skill()"></button></div>
-<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
-<script>
-const $=i=>document.getElementById(i),N=7,GEM=['⚔️','❤️','🛡️','🔮','💰','☠️'],COL=['#a33','#a35','#357','#53a','#a83','#333'];
-const FOES=[['Rift Rat','🐀'],['Glitch Wolf','🐺'],['Hollow Knight','🗡'],['Neon Wraith','👻'],['Chrome Golem','🤖'],['Sand Djinn','🧞'],['Hex Witch','🧙'],['Void Squid','🦑'],['Bone Baron','💀'],['Rift Dragon','🐉']];
-let S=JSON.parse(localStorage.rift||'null')||{st:0,gold:0,atk:0,hpU:0,def:0,best:0},b,me,en,sel=-1,busy=false;
-const rnd=()=>Math.random()<.06?5:Math.random()*5|0;
-function fight(){const s=S.st,f=FOES[s%10],tier=Math.floor(s/10);me={hp:80+S.hpU*15,max:80+S.hpU*15,sh:0,mp:0};en={n:(tier?['Elite ','Mythic ','Abyssal '][Math.min(2,tier-1)]:'')+f[0],e:f[1],hp:Math.round((40+s*14)*(1+tier*.5)),atk:Math.round(6+s*1.6),cd:3,t:3,boss:s%10==9};if(en.boss){en.hp*=2;en.atk=Math.round(en.atk*1.3)}en.max=en.hp;
-do{b=Array.from({length:N*N},rnd)}while(find().length);$('ov').classList.add('hide');rend()}
-function rend(){$('me').innerHTML=`<b>🧝 Runner</b><div class="hp"><i style="width:${me.hp/me.max*100}%"></i></div>${me.hp}/${me.max} 🛡${me.sh}<div class="hp mp"><i style="width:${me.mp}%"></i></div>`;
-$('en').innerHTML=`<b>${en.e} ${en.n}</b><div class="hp"><i style="width:${Math.max(0,en.hp/en.max*100)}%;background:#e55"></i></div>${Math.max(0,en.hp)}/${en.max}<br>Attacks in ${en.t} (${en.atk})`;
-$('b').innerHTML=b.map((g,i)=>`<div class="g ${i==sel?'s':''}" style="background:${COL[g]??'#000'}" onclick="tap(${i})">${g>=0?GEM[g]:''}</div>`).join('');$('sk').textContent=me.mp>=100?'✨ RIFT BURST (ready!)':`✨ Rift Burst ${me.mp}%`}
-function tap(i){if(busy)return;if(sel<0){sel=i;return rend()}const a=sel;sel=-1;const ax=a%N,ay=a/N|0,bx=i%N,by=i/N|0;if(Math.abs(ax-bx)+Math.abs(ay-by)!=1)return rend();
-[b[a],b[i]]=[b[i],b[a]];if(!find().length){[b[a],b[i]]=[b[i],b[a]];log('No match.');return rend()}busy=true;resolve(1)}
-function find(){const m=new Set();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const g=b[y*N+x];if(g<0)continue;if(x<N-2&&b[y*N+x+1]==g&&b[y*N+x+2]==g)[0,1,2].forEach(k=>m.add(y*N+x+k));if(y<N-2&&b[(y+1)*N+x]==g&&b[(y+2)*N+x]==g)[0,1,2].forEach(k=>m.add((y+k)*N+x))}return[...m]}
-function resolve(combo){const m=find();if(!m.length){busy=false;enemyTurn();return}const c=[0,0,0,0,0,0];m.forEach(i=>{c[b[i]]++;b[i]=-1});const mult=1+(combo-1)*.25;
-en.hp-=Math.round(c[0]*(3+S.atk)*mult);me.hp=Math.min(me.max,me.hp+Math.round(c[1]*2.5*mult));me.sh+=Math.round(c[2]*(2+S.def)*mult);me.mp=Math.min(100,me.mp+c[3]*7);S.gold+=c[4]*2;if(c[5]){me.hp-=c[5]*3;log('☠ Cursed gems bite!')}
-if(combo>1)log(`Combo x${combo}!`);rend();setTimeout(()=>{for(let x=0;x<N;x++){let col=[];for(let y=N-1;y>=0;y--)if(b[y*N+x]>=0)col.push(b[y*N+x]);for(let y=N-1,k=0;y>=0;y--,k++)b[y*N+x]=k<col.length?col[k]:rnd()}rend();if(en.hp<=0){busy=false;return win()}setTimeout(()=>resolve(combo+1),200)},220)}
-function enemyTurn(){if(me.hp<=0)return lose();en.t--;if(en.t<=0){let d=en.atk;const bl=Math.min(me.sh,d);me.sh-=bl;d-=bl;me.hp-=d;en.t=en.cd;log(`${en.n} strikes for ${d}!`);if(en.boss&&Math.random()<.5){for(let k=0;k<4;k++)b[Math.random()*N*N|0]=5;log('The boss curses the board!')}}if(me.hp<=0)return lose();rend()}
-function skill(){if(me.mp<100||busy)return;me.mp=0;en.hp-=Math.round(25+S.st*4+S.atk*5);log('✨ RIFT BURST!');if(en.hp<=0)return win();rend()}
-function log(m){$('log').textContent=m}
-function win(){const g=20+S.st*6;S.gold+=g;S.st++;S.best=Math.max(S.best,S.st);save();show(`<h2>Victory!</h2><p>${en.n} defeated. +${g} 💰</p>`+menuH())}
-function lose(){S.st=Math.max(0,Math.floor(S.st/10)*10);save();show(`<h2>Fallen</h2><p>You retreat to the last rift gate (stage ${S.st+1}).</p>`+menuH())}
-const UP={atk:['⚔ Blade',40],hpU:['❤ Vitality',35],def:['🛡 Plating',30]};function cost(k){return Math.round(UP[k][1]*Math.pow(1.45,S[k]))}
-function buy(k){if(S.gold>=cost(k)){S.gold-=cost(k);S[k]++;save()}show('<h2>Rift Camp</h2>'+menuH())}
-function menuH(){return `<p>Stage ${S.st+1}/40 ${S.st%10==9?'— <b>BOSS</b>':''} • 💰${S.gold}</p>`+Object.keys(UP).map(k=>`<button onclick="buy('${k}')">${UP[k][0]} Lv${S[k]} — ${cost(k)}💰</button>`).join('')+(S.st>=40?'<p>🏆 You sealed the Rift. Keep climbing in Endless.</p>':'')+'<button style="background:#a7f;color:#102" onclick="fight()">Enter the Rift</button>'}
-function save(){localStorage.rift=JSON.stringify(S)}function show(h){$('ovc').innerHTML=h;$('ov').classList.remove('hide')}
-show(`<h2>🌀 Rift Runners</h2><p>Match-3 battle RPG. Swap gems to strike ⚔, heal ❤, shield 🛡, charge 🔮 your Rift Burst and loot 💰. Avoid ☠ cursed gems. 40 stages, a boss every 10, checkpoints at each gate. Chain cascades for combo multipliers.</p>`+menuH());
-</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moved — LeonLink Games</title>
+<meta http-equiv="refresh" content="0; url=/games.html">
+<link rel="canonical" href="https://www.leonlink.net/games.html">
+</head><body>
+<p>This game has been retired. <a href="/games.html">Head to LeonLink Games</a>.</p>
+<script>location.replace('/games.html');</script>
+</body></html>

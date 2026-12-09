@@ -88,6 +88,22 @@ h1{font-family:var(--marker);font-weight:400;font-size:clamp(52px,13vw,96px);lin
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 @media(max-width:640px){.hero{padding:64px 18px 60px}.hero .bg{object-position:62% 38%}}
 
+
+/* scrolling news ticker, back by Leon's request */
+.ticker{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--night2);overflow:hidden}
+.ticker .tag{flex:none;display:flex;align-items:center;padding:10px 14px;background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.ticker .view{overflow:hidden;flex:1;display:flex;align-items:center}
+.ticker .track{display:flex;white-space:nowrap;animation:tick 46s linear infinite;will-change:transform}
+.ticker:hover .track,.ticker:focus-within .track{animation-play-state:paused}
+.ticker .track a{display:inline-block;padding:10px 22px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:16px}
+.ticker .track a:hover{color:#fff;text-decoration:underline}
+.ticker .track a span{color:var(--gold);font-family:var(--sans);font-size:12.5px;font-weight:700;margin-right:8px;letter-spacing:.06em}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){
+  .ticker .view{overflow-x:auto}
+  .ticker .track{animation:none!important}
+}
+
 /* ---- sections unfold one at a time ---- */
 section{padding:56px 0 8px}
 .kicker{font-size:12px;font-weight:800;letter-spacing:.26em;color:var(--gold);text-transform:uppercase}
@@ -224,6 +240,18 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
     <p class="cue">IT UNFOLDS<span aria-hidden="true">&#8595;</span></p>
   </div>
 </section>
+
+
+<!-- Scrolling news: newest dated entries, same feed as What's new -->
+<div class="ticker" aria-label="Latest on LeonLink">
+  <span class="tag">News</span>
+  <div class="view"><div class="track" id="ticker-track">
+    <a href="/scenario-survival/"><span>DEC 8</span>Scenario Survival: one home for the guides</a>
+    <a href="https://onetruck.leonlink.net/blog/youre-the-office-and-the-crew.html"><span>DEC 7</span>You&rsquo;re the Office and the Crew</a>
+    <a href="https://threadglow.vercel.app"><span>DEC 6</span>Threadglow</a>
+    <a href="/journal/borrowed-fire.html"><span>DEC 4</span>Borrowed Fire &mdash; Part 1 of 4</a>
+  </div></div>
+</div>
 
 <!-- The letter unfolds -->
 <section id="letter">
@@ -406,6 +434,12 @@ fetch('/blog.html',{cache:'no-store'}).then(function(r){return r.text()}).then(f
   if(!items.length)return;
   items.sort(function(a,b){return b.d.localeCompare(a.d)||a.i-b.i});
   var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var tick=items.slice(0,8).map(function(x){
+    var p=x.d.split('-');
+    return '<a href="'+x.u+'"><span>'+months[+p[1]-1].toUpperCase()+' '+(+p[2])+'</span>'+x.t.replace(/</g,'&lt;')+'</a>';
+  }).join('');
+  var tr=document.getElementById('ticker-track');
+  if(tr&&tick)tr.innerHTML=tick+tick;
   document.getElementById('wn-items').innerHTML=items.slice(0,4).map(function(x){
     var p=x.d.split('-');
     return '<a href="'+x.u+'">'+x.t.replace(/</g,'&lt;')+'<span>'+months[+p[1]-1]+' '+(+p[2])+'</span></a>';

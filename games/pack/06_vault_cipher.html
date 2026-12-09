@@ -1,32 +1,10 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<script src="/js/leonlink-splash.js" data-game="Vault Cipher" data-theme="noir" data-spin="ring" data-icon="🔐"></script><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Vault Cipher</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#0d1210;color:#d6f5e0;font-family:ui-monospace,monospace;display:flex;justify-content:center;min-height:100vh}#a{max-width:440px;width:100%;padding:12px}
-h1{text-align:center;color:#5f5;margin:6px;letter-spacing:4px}.top{display:flex;justify-content:space-between;font-size:13px}.rows{margin:10px 0}.rw{display:flex;gap:6px;align-items:center;margin:4px 0}.pg{width:40px;height:40px;border-radius:8px;background:#1b2620;display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid #2f4}
-.fb{font-size:12px;margin-left:8px}.cur .pg{border-color:#ff5}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}button{font:inherit;padding:12px;border-radius:10px;border:1px solid #3a6;background:#14201a;color:#d6f5e0;font-size:20px}.act{font-size:14px}
-.ov{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}.card{max-width:400px;width:100%;background:#0f1a14;border:1px solid #5f5;border-radius:14px;padding:16px}.hide{display:none}.lv{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.lv button{font-size:12px;padding:8px 0}</style><meta name="description" content="${&#x27;★&#x27;.repeat(stars)}${&#x27;☆&#x27;.repeat(3-stars)} in ${g.rows.length} tries."><link rel="canonical" href="https://www.leonlink.net/games/pack/06_vault_cipher.html"><meta property="og:type" content="website"><meta property="og:site_name" content="LeonLink"><meta property="og:url" content="https://www.leonlink.net/games/pack/06_vault_cipher.html"><meta property="og:title" content="Vault Cipher"><meta property="og:description" content="${&#x27;★&#x27;.repeat(stars)}${&#x27;☆&#x27;.repeat(3-stars)} in ${g.rows.length} tries."><meta property="og:image" content="https://www.leonlink.net/og.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Vault Cipher", "description": "${'★'.repeat(stars)}${'☆'.repeat(3-stars)} in ${g.rows.length} tries.", "url": "https://www.leonlink.net/games/pack/06_vault_cipher.html", "gamePlatform": "Web browser", "isAccessibleForFree": true}</script></head><body><!--llpill--><nav class="llpill" aria-label="Site"><a href="/">&larr; LeonLink</a><a href="/lobby/">Games</a></nav><style>.llpill{position:fixed;top:10px;left:10px;z-index:99999;display:flex;gap:4px;font:600 12px system-ui,sans-serif}.llpill a{background:#0a0d0cdd;color:#39ff9f;border:1px solid #39ff9f66;padding:6px 10px;border-radius:999px;text-decoration:none}.llpill a:hover{background:#39ff9f;color:#0a0d0c}</style><!--/llpill--><div id="a">
-<h1>VAULT CIPHER</h1><div class="top" id="top"></div><div class="rows" id="rows"></div><div class="keys" id="keys"></div>
-<div class="keys" style="margin-top:6px;grid-template-columns:1fr 1fr 1fr"><button class="act" onclick="back()">⌫</button><button class="act" onclick="hint()">💡 Hint</button><button class="act" onclick="sub()">CRACK</button></div></div>
-<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
-<script>
-const SYM=['♠','♥','♦','♣','★','☾','⚙','☠'],$=i=>document.getElementById(i);
-let S=JSON.parse(localStorage.vault||'null')||{done:{},hints:3,streak:0,bestStreak:0},g;
-function rng(seed){return()=>{seed=(seed*16807)%2147483647;return seed/2147483647}}
-function cfg(l){if(l<0)return{len:5,sym:8,tries:9,dup:true,rot:true};const len=l<10?3:l<25?4:l<45?5:6;return{len,sym:Math.min(8,4+Math.floor(l/6)),tries:Math.max(len+3,10-Math.floor(l/12)),dup:l>=15,rot:l>=35}}
-function start(l){const c=cfg(l),r=l<0?Math.random:rng(l*7919+13);const code=[];while(code.length<c.len){const s=Math.floor(r()*c.sym);if(c.dup||!code.includes(s))code.push(s)}
-g={l,c,code,rows:[],cur:[],revealed:[]};$('ov').classList.add('hide');rend()}
-function rend(){const c=g.c;$('top').innerHTML=`<span>${g.l<0?'Endless • streak '+S.streak:'Vault '+(g.l+1)}</span><span>Tries ${c.tries-g.rows.length}</span><span>💡${S.hints}</span>`;
-let h=g.rows.map(r=>`<div class="rw">${r.g.map(s=>`<div class="pg">${SYM[s]}</div>`).join('')}<span class="fb">🟢${r.b} 🟡${r.w}${c.rot?' ↻':''}</span></div>`).join('');
-h+=`<div class="rw cur">${Array.from({length:c.len},(_,i)=>`<div class="pg">${g.revealed[i]!=null&&g.cur[i]==null?'<small style="opacity:.4">'+SYM[g.revealed[i]]+'</small>':g.cur[i]!=null?SYM[g.cur[i]]:''}</div>`).join('')}</div>`;
-$('rows').innerHTML=h;$('keys').innerHTML=SYM.slice(0,c.sym).map((s,i)=>`<button onclick="put(${i})">${s}</button>`).join('')}
-function put(i){if(!g)return;if(g.cur.length<g.c.len)g.cur.push(i);rend()}function back(){if(!g)return;g.cur.pop();rend()}
-function score(gs,code){let b=0,w=0;const a=[],c=[];gs.forEach((s,i)=>{if(s==code[i])b++;else{a.push(s);c.push(code[i])}});a.forEach(s=>{const k=c.indexOf(s);if(k>=0){w++;c.splice(k,1)}});return{b,w}}
-function sub(){if(!g)return;if(g.cur.length<g.c.len)return;const f=score(g.cur,g.code);g.rows.push({g:[...g.cur],...f});g.cur=[];
-if(f.b==g.c.len)return won();if(g.c.rot&&g.rows.length%3==0){g.code.unshift(g.code.pop());g.rows.forEach(r=>{})}
-if(g.rows.length>=g.c.tries)return lost();rend()}
-function hint(){if(!g||S.hints<=0)return;const idx=g.code.map((_,i)=>i).filter(i=>g.revealed[i]==null);if(!idx.length)return;const i=idx[Math.random()*idx.length|0];g.revealed[i]=g.code[i];S.hints--;save();rend()}
-function won(){const stars=g.rows.length<=Math.ceil(g.c.tries/2)?3:g.rows.length<=g.c.tries-2?2:1;if(g.l>=0){S.done[g.l]=Math.max(S.done[g.l]||0,stars);if(stars==3)S.hints++}else{S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);if(S.streak%3==0)S.hints++}save();
-show(`<h2>🔓 CRACKED</h2><p>${'★'.repeat(stars)}${'☆'.repeat(3-stars)} in ${g.rows.length} tries.</p>${g.l>=0&&g.l<59?`<button style="width:100%" onclick="start(${g.l+1})">Next vault</button>`:''}${g.l<0?'<button style="width:100%" onclick="start(-1)">Next</button>':''}<button style="width:100%" onclick="menu()">Vaults</button>`)}
-function lost(){if(g.l<0)S.streak=0;save();show(`<h2>🚨 ALARM</h2><p>The code was ${g.code.map(s=>SYM[s]).join(' ')}</p><button style="width:100%" onclick="start(${g.l})">Retry</button><button style="width:100%" onclick="menu()">Vaults</button>`)}
-function save(){localStorage.vault=JSON.stringify(S)}function show(h){$('ovc').innerHTML=h;$('ov').classList.remove('hide')}
-function menu(){const n=Object.keys(S.done).length;show(`<h2>🗝 Vault Cipher</h2><p><small>Crack each vault's symbol code. 🟢 = right symbol, right slot. 🟡 = right symbol, wrong slot. Later vaults allow repeats, and from Vault 36 the lock ↻ rotates its code one slot right every 3 guesses. 3★ earns a hint.</small></p><p>${n}/60 cracked • Endless best streak ${S.bestStreak}</p><div class="lv">${Array.from({length:60},(_,i)=>`<button ${i>n?'disabled':''} onclick="start(${i})">${i>n?'🔒':(i+1)+'<br>'+'★'.repeat(S.done[i]||0)}</button>`).join('')}</div><button style="width:100%;margin-top:8px" onclick="start(-1)">♾ Endless Heist</button>`)}start(0);menu();
-</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moved — LeonLink Games</title>
+<meta http-equiv="refresh" content="0; url=/games.html">
+<link rel="canonical" href="https://www.leonlink.net/games.html">
+</head><body>
+<p>This game has been retired. <a href="/games.html">Head to LeonLink Games</a>.</p>
+<script>location.replace('/games.html');</script>
+</body></html>

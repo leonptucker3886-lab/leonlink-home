@@ -1,55 +1,10 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<script src="/js/leonlink-splash.js" data-game="Velvet Ledger" data-theme="mystic" data-spin="ring" data-icon="📒"></script><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Velvet Ledger</title>
-<style>*{box-sizing:border-box}body{margin:0;background:linear-gradient(#1a0a14,#06040a);color:#eedde6;font-family:Georgia,serif;min-height:100vh;display:flex;justify-content:center}
-#a{max-width:480px;width:100%;padding:12px}.foe{background:#2a1020;border:1px solid #a35;border-radius:14px;padding:12px;text-align:center}.hp{height:10px;background:#300;border-radius:5px;overflow:hidden}.hp i{display:block;height:100%;background:#d35}
-.me{margin:10px 0;display:flex;justify-content:space-between;font-family:system-ui;font-size:14px}#hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:150px}
-.cd{width:88px;height:130px;background:linear-gradient(#3b1830,#1c0a16);border:2px solid #c9a24a;border-radius:10px;padding:6px;font-size:11px;font-family:system-ui;display:flex;flex-direction:column;cursor:pointer}.cd b{font-size:12px;color:#f3cf72}.cd .e{align-self:flex-end;background:#c9a24a;color:#200;border-radius:50%;width:20px;height:20px;text-align:center;font-weight:700}
-.cd.x{opacity:.4}button{font:inherit;font-family:system-ui;background:#c9a24a;color:#200;border:0;border-radius:10px;padding:12px;width:100%;margin:4px 0;font-weight:700}#log{font-size:12px;font-family:system-ui;opacity:.8;min-height:32px;text-align:center}
-.ov{position:fixed;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}.card{max-width:440px;width:100%;background:#1c0a16;border:1px solid #c9a24a;border-radius:14px;padding:16px}.hide{display:none}.row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}</style><meta name="description" content="Chairman Voss falls. Every debt in the city is forgiven — including yours."><link rel="canonical" href="https://www.leonlink.net/games/pack/04_velvet_ledger.html"><meta property="og:type" content="website"><meta property="og:site_name" content="LeonLink"><meta property="og:url" content="https://www.leonlink.net/games/pack/04_velvet_ledger.html"><meta property="og:title" content="Velvet Ledger"><meta property="og:description" content="Chairman Voss falls. Every debt in the city is forgiven — including yours."><meta property="og:image" content="https://www.leonlink.net/og.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Velvet Ledger", "description": "Chairman Voss falls. Every debt in the city is forgiven — including yours.", "url": "https://www.leonlink.net/games/pack/04_velvet_ledger.html", "gamePlatform": "Web browser", "isAccessibleForFree": true}</script></head><body><!--llpill--><nav class="llpill" aria-label="Site"><a href="/">&larr; LeonLink</a><a href="/lobby/">Games</a></nav><style>.llpill{position:fixed;top:10px;left:10px;z-index:99999;display:flex;gap:4px;font:600 12px system-ui,sans-serif}.llpill a{background:#0a0d0cdd;color:#39ff9f;border:1px solid #39ff9f66;padding:6px 10px;border-radius:999px;text-decoration:none}.llpill a:hover{background:#39ff9f;color:#0a0d0c}</style><!--/llpill--><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Velvet Ledger</h1><div id="a">
-<div class="foe" id="foe"></div><div id="log"></div><div class="me" id="me"></div><div id="hand"></div><button onclick="endTurn()">End Turn</button></div>
-<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
-<script>
-const $=i=>document.getElementById(i),R=n=>Math.random()*n|0;
-const CARDS={
-jab:{n:'Cheap Shot',e:1,t:'Deal 6',f:s=>hit(6)},
-bluff:{n:'Bluff',e:1,t:'Gain 5 Cool',f:s=>s.blk+=5},
-hustle:{n:'Hustle',e:0,t:'Draw 2',f:s=>draw(2)},
-shake:{n:'Shakedown',e:2,t:'Deal 14',f:s=>hit(14)},
-bribe:{n:'Bribe',e:1,t:'Spend 15$: foe skips intent',f:s=>{if(s.cash>=15){s.cash-=15;s.foe.stun=1}}},
-charm:{n:'Silver Tongue',e:1,t:'Gain 8 Cool, Draw 1',f:s=>{s.blk+=8;draw(1)}},
-double:{n:'Double Down',e:2,t:'Deal 5 x Leverage+1',f:s=>hit(5*(s.lev+1))},
-leverage:{n:'Leverage',e:1,t:'+2 Leverage (dmg +)',f:s=>s.lev+=2},
-espresso:{n:'Espresso',e:0,t:'+2 Energy. Exhaust',f:s=>s.en+=2,x:1},
-dirt:{n:'Dirt File',e:2,t:'Foe takes 3 Exposed (+50% dmg)',f:s=>s.foe.exp+=3},
-skim:{n:'Skim',e:1,t:'Deal 7, gain 7$',f:s=>{hit(7);s.cash+=7}},
-alibi:{n:'Airtight Alibi',e:2,t:'Gain 18 Cool',f:s=>s.blk+=18},
-flurry:{n:'Bar Brawl',e:1,t:'Deal 3 four times',f:s=>{for(let i=0;i<4;i++)hit(3)}},
-whiskey:{n:'Neat Whiskey',e:1,t:'Heal 6. Exhaust',f:s=>s.hp=Math.min(s.max,s.hp+6),x:1},
-};
-const FOES=[['Loan Shark Lenny',30],['The Accountant',38],['Repo Twins',46],['Madame Sable',55],['Officer Krupke',62],['The Collector',90],['Bookie Ray',70],['Velvet Glove',80],['Chairman Voss',150]];
-let G,st;
-function newRun(){G={hp:60,max:60,cash:30,deck:['jab','jab','jab','jab','bluff','bluff','bluff','bluff','hustle','shake'],floor:0};node()}
-function hit(d){const f=st.foe;let dm=Math.round((d+st.lev)*(f.exp>0?1.5:1));const b=Math.min(f.blk,dm);f.blk-=b;dm-=b;f.hp-=dm;lg(`Hit for ${dm}`)}
-function draw(n){for(let i=0;i<n;i++){if(!st.pile.length){st.pile=st.disc.sort(()=>Math.random()-.5);st.disc=[]}if(st.pile.length&&st.hand.length<8)st.hand.push(st.pile.pop())}}
-function lg(m){$('log').textContent=m}
-function intent(f){const a=f.lvl;const r=R(10);f.int=r<6?{t:'atk',v:6+a*3+R(4)}:r<8?{t:'blk',v:8+a*2}:{t:'big',v:12+a*4}}
-function fight(i){const[n,hp]=FOES[i];const lvl=G.floor;const H=Math.round(hp*(1+lvl*.08));st={hp:G.hp,max:G.max,cash:G.cash,en:3,blk:0,lev:0,pile:[...G.deck].sort(()=>Math.random()-.5),disc:[],hand:[],foe:{n,hp:H,max:H,blk:0,exp:0,stun:0,lvl}};intent(st.foe);draw(5);$('ov').classList.add('hide');rend()}
-function rend(){const f=st.foe,I=f.stun?'😵 Paid off':f.int.t=='atk'?`🗡 ${f.int.v}`:f.int.t=='big'?`💢 Strong-arm ${f.int.v}`:`🛡 ${f.int.v}`;
-$('foe').innerHTML=`<h3 style="margin:4px">${f.n}</h3><div class="hp"><i style="width:${Math.max(0,f.hp/f.max*100)}%"></i></div><small>${Math.max(0,f.hp)}/${f.max} ${f.blk?'🛡'+f.blk:''} ${f.exp?'🔍'+f.exp:''}</small><p>Intent: ${I}</p>`;
-$('me').innerHTML=`<span>❤ ${st.hp}/${st.max}</span><span>😎 ${st.blk}</span><span>⚡ ${st.en}</span><span>📈 ${st.lev}</span><span>💵 ${st.cash}</span>`;
-$('hand').innerHTML=st.hand.map((k,i)=>{const c=CARDS[k];return `<div class="cd ${c.e>st.en?'x':''}" onclick="play(${i})"><span class="e">${c.e}</span><b>${c.n}</b><span>${c.t}</span></div>`}).join('')}
-function play(i){if(!st)return;const k=st.hand[i],c=CARDS[k];if(c.e>st.en)return lg('Not enough energy.');st.en-=c.e;st.hand.splice(i,1);c.f(st);if(!c.x)st.disc.push(k);if(st.foe.hp<=0)return win();rend()}
-function endTurn(){if(!st)return;const f=st.foe;st.disc.push(...st.hand);st.hand=[];if(f.stun){f.stun=0}else if(f.int.t=='blk')f.blk+=f.int.v;else{let d=f.int.v;const b=Math.min(st.blk,d);d-=b;st.hp-=d;lg(`${f.n} hits you for ${d}`)}
-if(f.exp>0)f.exp--;st.blk=0;if(st.hp<=0)return lose();intent(f);f.blk=Math.floor(f.blk/2);st.en=3;draw(5);rend()}
-function win(){G.hp=st.hp;G.cash=st.cash+15+G.floor*3;G.floor++;if(G.floor>=FOES.length)return show(`<h2>🏆 The Ledger is Clean</h2><p>Chairman Voss falls. Every debt in the city is forgiven — including yours.</p><button onclick="meta(1)">Play Again</button>`);
-const pool=Object.keys(CARDS);const ch=[pool[R(pool.length)],pool[R(pool.length)],pool[R(pool.length)]];
-show(`<h2>Paid off ${st.foe.n}</h2><p>Take a card:</p><div class="row">${ch.map(k=>`<div class="cd" onclick="G.deck.push('${k}');node()"><span class="e">${CARDS[k].e}</span><b>${CARDS[k].n}</b><span>${CARDS[k].t}</span></div>`).join('')}</div><button onclick="node()">Skip</button>`)}
-function node(){save();show(`<h2>Floor ${G.floor+1}/${FOES.length}</h2><p>❤ ${G.hp}/${G.max} • 💵 ${G.cash} • Deck ${G.deck.length}</p><p>Next: <b>${FOES[G.floor][0]}</b></p>
-<button onclick="fight(G.floor)">Face them</button><button onclick="rest()">🥃 Back-room rest (heal 30%, $10)</button><button onclick="shop()">🎩 Fence (buy/remove cards)</button>`)}
-function rest(){if(G.cash<10)return;G.cash-=10;G.hp=Math.min(G.max,G.hp+Math.round(G.max*.3));node()}
-function shop(){const pool=Object.keys(CARDS);const ofs=[pool[R(pool.length)],pool[R(pool.length)],pool[R(pool.length)]];show(`<h3>The Fence — 💵${G.cash}</h3><div class="row">${ofs.map(k=>`<div class="cd" onclick="if(G.cash>=25){G.cash-=25;G.deck.push('${k}');shop()}"><span class="e">${CARDS[k].e}</span><b>${CARDS[k].n}</b><span>${CARDS[k].t}</span><span>$25</span></div>`).join('')}</div><p>Remove a card ($20):</p><div class="row">${G.deck.map((k,i)=>`<button style="width:auto;padding:6px;font-size:11px" onclick="if(G.cash>=20&&G.deck.length>5){G.cash-=20;G.deck.splice(${i},1);shop()}">${CARDS[k].n}</button>`).join('')}</div><button onclick="G.max+=0;node()">Leave</button>`)}
-function lose(){localStorage.removeItem('velvet');show(`<h2>💀 Sleeping with the fishes</h2><p>Reached floor ${G.floor+1}.</p><button onclick="meta(0)">Try Again</button>`)}
-function meta(){newRun()}function save(){localStorage.velvet=JSON.stringify(G)}
-function show(h){$('ovc').innerHTML=h;$('ov').classList.remove('hide')}
-const sv=localStorage.velvet;show(`<h2>🃏 Velvet Ledger</h2><p>You owe the wrong people. Talk, scheme and brawl your way up nine rungs of the city's underworld in this card-battler. Build a deck of hustles; every run is different.</p><p><small>Cool = block. Leverage boosts every hit. Exposed foes take +50%. Bribes need cash.</small></p>${sv?'<button onclick="G=JSON.parse(localStorage.velvet);node()">Continue Run</button>':''}<button onclick="newRun()">New Run</button>`);
-</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moved — LeonLink Games</title>
+<meta http-equiv="refresh" content="0; url=/games.html">
+<link rel="canonical" href="https://www.leonlink.net/games.html">
+</head><body>
+<p>This game has been retired. <a href="/games.html">Head to LeonLink Games</a>.</p>
+<script>location.replace('/games.html');</script>
+</body></html>

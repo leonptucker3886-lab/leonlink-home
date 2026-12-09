@@ -1,49 +1,10 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<script src="/js/leonlink-splash.js" data-game="Night Shift Noir" data-theme="noir" data-spin="ring" data-icon="🕵️"></script><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Night Shift Noir</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#0c0c0c;color:#ddd;font-family:Georgia,serif;display:flex;justify-content:center;min-height:100vh}#a{max-width:480px;width:100%;padding:12px}
-h1{font-size:24px;text-align:center;letter-spacing:3px;margin:6px;color:#eee}.cs{background:#161616;border-left:3px solid #b22;padding:10px;font-size:14px;margin:8px 0}.sus{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.s{background:#1b1b1b;border:1px solid #333;border-radius:10px;padding:8px;font-size:12px;font-family:system-ui}.s.out{opacity:.3;text-decoration:line-through}.s b{font-size:14px;display:block}
-button{font:inherit;font-family:system-ui;background:#2a2a2a;color:#eee;border:1px solid #555;border-radius:8px;padding:10px;margin:3px 0;font-size:13px;width:100%}.red{background:#7a1515;border-color:#b22}
-#nb{font-size:13px;font-family:system-ui;background:#111;padding:8px;border-radius:8px;max-height:200px;overflow:auto}.ov{position:fixed;inset:0;background:#000e;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}.card{max-width:420px;width:100%;background:#151515;border:1px solid #b22;border-radius:12px;padding:16px}.hide{display:none}
-.row{display:flex;gap:4px}</style><meta name="description" content="${kl.nm}, the ${kl.job}, cracks under the lamp. ${pick([&#x27;&quot;They had it coming.&quot;&#x27;,&#x27;&quot;I want my lawyer.&quot;&#x27;,&#x27;&quot;You\&#x27;ll never prove the rest.&quot;&#x27;])}"><link rel="canonical" href="https://www.leonlink.net/games/pack/07_night_shift_noir.html"><meta property="og:type" content="website"><meta property="og:site_name" content="LeonLink"><meta property="og:url" content="https://www.leonlink.net/games/pack/07_night_shift_noir.html"><meta property="og:title" content="Night Shift Noir"><meta property="og:description" content="${kl.nm}, the ${kl.job}, cracks under the lamp. ${pick([&#x27;&quot;They had it coming.&quot;&#x27;,&#x27;&quot;I want my lawyer.&quot;&#x27;,&#x27;&quot;You\&#x27;ll never prove the rest.&quot;&#x27;])}"><meta property="og:image" content="https://www.leonlink.net/og.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Night Shift Noir", "description": "${kl.nm}, the ${kl.job}, cracks under the lamp. ${pick(['\"They had it coming.\"','\"I want my lawyer.\"','\"You\\'ll never prove the rest.\"'])}", "url": "https://www.leonlink.net/games/pack/07_night_shift_noir.html", "gamePlatform": "Web browser", "isAccessibleForFree": true}</script></head><body><!--llpill--><nav class="llpill" aria-label="Site"><a href="/">&larr; LeonLink</a><a href="/lobby/">Games</a></nav><style>.llpill{position:fixed;top:10px;left:10px;z-index:99999;display:flex;gap:4px;font:600 12px system-ui,sans-serif}.llpill a{background:#0a0d0cdd;color:#39ff9f;border:1px solid #39ff9f66;padding:6px 10px;border-radius:999px;text-decoration:none}.llpill a:hover{background:#39ff9f;color:#0a0d0c}</style><!--/llpill--><div id="a"><h1>NIGHT SHIFT NOIR</h1><div id="top" style="font-family:system-ui;font-size:13px;text-align:center"></div><div class="cs" id="cs"></div>
-<div class="sus" id="sus"></div><h3 style="margin:10px 0 4px">Leads <small id="lt"></small></h3><div id="leads"></div><h3 style="margin:10px 0 4px">Notebook</h3><div id="nb"></div></div>
-<div class="ov" id="ov"><div class="card" id="ovc"></div></div>
-<script>
-const $=i=>document.getElementById(i),pick=a=>a[Math.random()*a.length|0],sh=a=>a.sort(()=>Math.random()-.5);
-const FN=['Vivian','Max','Delia','Rocco','Iris','Felix','Nora','Jack','Opal','Leo','Hazel','Sid','Greta','Monty','June','Cass'],LN=['Crane','Moreau','Kessler','DeLuca','Price','Vance','Hollis','Bram','Sato','Novak','Reyes','Ashby'];
-const ATT={hair:['blond','dark','red','grey'],coat:['trench','fur','leather','tweed'],vice:['gambler','drinker','smoker','none'],hand:['left','right']};
-const JOBS=['jazz singer','dock foreman','pharmacist','councilman','cab driver','heiress','bookie','surgeon','photographer','bartender'];
-const CRIMES=[['murder','found dead behind the Blue Lantern club'],['heist','had their safe emptied at the Ritz'],['poisoning','collapsed after a toast at a gala'],['blackmail','received photos and a demand note'],['arson','lost their warehouse to a midnight fire']];
-const RANKS=['Rookie','Gumshoe','Detective','Sergeant','Inspector','Lieutenant','Captain','Legend'];
-let S=JSON.parse(localStorage.noir||'null')||{solved:0,failed:0,cases:0},C;
-function gen(){const n=Math.min(8,4+Math.floor(S.solved/3)),sus=[];const used=new Set();while(sus.length<n){const nm=pick(FN)+' '+pick(LN);if(used.has(nm))continue;used.add(nm);sus.push({nm,job:pick(JOBS),hair:pick(ATT.hair),coat:pick(ATT.coat),vice:pick(ATT.vice),hand:pick(ATT.hand),out:false})}
-const k=Math.random()*n|0,kl=sus[k];const cr=pick(CRIMES);const vic=pick(FN)+' '+pick(LN);
-// build clue pool: each true about killer; ensure set is uniquely identifying
-const clues=[];for(const a of Object.keys(ATT))clues.push({a,v:kl[a],t:clueText(a,kl[a])});
-// also witness alibis clearing specific innocents
-sus.forEach((s,i)=>{if(i!=k)clues.push({alibi:i,t:`${s.nm} has a verified alibi — ${pick(['seen at the Orpheum','in a holding cell','at a card game with 6 witnesses','on the late train to Chicago'])}.`})});
-// red herrings
-const red=[`The bartender swears the culprit ordered rye. Rumor only.`,`An anonymous note says "check the councilman." It smells like a setup.`,`A newsboy saw "somebody in a hat." Everybody wears a hat.`];
-C={sus,k,cr,vic,clues:sh(clues),red,found:[],leads:Math.max(5,9-Math.floor(S.solved/4)),notes:[]};
-if(!unique(C))return gen();render()}
-function clueText(a,v){return{hair:`A hair sample at the scene: ${v}.`,coat:`Fibers snagged on the door: ${v} coat.`,vice:v=='none'?`The culprit left no ash, bottle or betting slip — no visible vice.`:`Evidence points to a ${v}.`,hand:`The wound/handwriting suggests a ${v}-handed culprit.`}[a]}
-function unique(c){const kl=c.sus[c.k];return c.sus.filter(s=>Object.keys(ATT).every(a=>s[a]==kl[a])).length==1}
-const LEADS=[['🔍 Search the scene',1],['🗣 Shake down an informant',1],['📞 Call the lab',2],['🍸 Work the bar',1]];
-function render(){$('top').textContent=`${RANKS[Math.min(7,Math.floor(S.solved/4))]} • Solved ${S.solved} • Botched ${S.failed}`;
-$('cs').innerHTML=`<b>Case #${S.cases+1}: ${C.cr[0].toUpperCase()}</b><br>${C.vic} ${C.cr[1]}. ${C.sus.length} people were in the frame.`;
-$('sus').innerHTML=C.sus.map((s,i)=>`<div class="s ${s.out?'out':''}"><b>${s.nm}</b>${s.job}<br>💇 ${s.hair} • 🧥 ${s.coat}<br>🎲 ${s.vice} • ✋ ${s.hand}<div class="row"><button onclick="tog(${i})">${s.out?'Restore':'Rule out'}</button><button class="red" onclick="acc(${i})">Accuse</button></div></div>`).join('');
-$('lt').textContent=`(${C.leads} hours left before the trail goes cold)`;$('leads').innerHTML=LEADS.map(([n,c],i)=>`<button onclick="lead(${i})">${n} — ${c}h</button>`).join('');
-$('nb').innerHTML=C.notes.map(n=>'• '+n).join('<br>')||'<i>Nothing yet.</i>'}
-function tog(i){C.sus[i].out=!C.sus[i].out;render()}
-function lead(i){const cost=LEADS[i][1];if(C.leads<cost)return;C.leads-=cost;
-if(i==2){const c=C.clues.find(c=>c.a&&!C.found.includes(c));if(c){C.found.push(c);C.notes.push('🧪 Lab: '+c.t)}else C.notes.push('🧪 Lab has nothing new.')}
-else if(i==3&&Math.random()<.4)C.notes.push('🍸 '+pick(C.red));
-else{const c=C.clues.find(c=>!C.found.includes(c));if(c){C.found.push(c);C.notes.push((i==0?'🔍 ':'🗣 ')+c.t)}else C.notes.push('Dead end.')}
-if(C.leads<=0)C.notes.push('⏰ Out of time. Make your accusation.');render()}
-function acc(i){S.cases++;const kl=C.sus[C.k];if(i==C.k){S.solved++;var h=`<h2>⚖ Case Closed</h2><p>${kl.nm}, the ${kl.job}, cracks under the lamp. ${pick(['"They had it coming."','"I want my lawyer."','"You\'ll never prove the rest."'])}</p>`}
-else{S.failed++;h=`<h2>📰 Wrong Mug</h2><p>${C.sus[i].nm} walks free with a lawsuit. The real culprit was <b>${kl.nm}</b>.</p>`}
-localStorage.noir=JSON.stringify(S);if(S.failed>=3+Math.floor(S.solved/5)){h+=`<p><b>The Chief takes your badge.</b> Final record: ${S.solved} solved.</p>`;S={solved:0,failed:0,cases:0};localStorage.noir=JSON.stringify(S)}
-show(h+`<button class="red" onclick="go()">Next case</button>`)}
-function go(){$('ov').classList.add('hide');gen()}function show(h){$('ovc').innerHTML=h;$('ov').classList.remove('hide')}
-show(`<h2>🕵 Night Shift Noir</h2><p>Rain-soaked city, endless crimes. Each case is randomly generated: chase leads to collect physical evidence, eliminate suspects, and accuse the one person who matches every clue. Watch for rumors — not every tip is evidence.</p><p><small>Suspects grow, hours shrink as you rank up from Rookie to Legend. Too many wrong arrests and you lose your badge.</small></p><button class="red" onclick="go()">Take the case</button>`);
-</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moved — LeonLink Games</title>
+<meta http-equiv="refresh" content="0; url=/games.html">
+<link rel="canonical" href="https://www.leonlink.net/games.html">
+</head><body>
+<p>This game has been retired. <a href="/games.html">Head to LeonLink Games</a>.</p>
+<script>location.replace('/games.html');</script>
+</body></html>
