@@ -9,21 +9,21 @@ h1{font-family:"Archivo Black",sans-serif!important;text-transform:uppercase;let
 h1 span{color:var(--ink)!important;background:var(--y);padding:0 .1em}
 h2{font-family:"Archivo Black",sans-serif!important;color:var(--ink)!important;text-transform:uppercase}
 h2::before{content:"■ ";color:var(--p)}
-b,strong{background:linear-gradient(transparent 60%,var(--y) 60%)}
+b,strong{background:none;color:var(--ink)}
 .card,.rcard,.wallbox{background:var(--pan)!important;border:3px solid var(--ink)!important;border-radius:0!important;box-shadow:6px 6px 0 var(--ink)!important}
 button{background:var(--pan)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;border-radius:0!important;font-family:"Space Mono",monospace!important;box-shadow:3px 3px 0 var(--ink)!important}
 button[aria-pressed=true],.qbtns button.ok{background:var(--y)!important;color:var(--ink)!important}
 .qbtns button.no{background:var(--p)!important;color:#141414!important}
 .back,.llbtn{background:var(--ink)!important;color:var(--y)!important;border-radius:0!important;box-shadow:4px 4px 0 var(--p)!important}
 .kv{border-bottom:2px dashed var(--ink)!important;font-family:"Space Mono",monospace!important}
-a{color:var(--c)}
+a{color:var(--ink)}
 *{text-shadow:none!important}
 /* Stich-Us / legacy page leftovers */
 html{background:var(--bg)!important}
 #rain,canvas#rain{display:none!important}
 .n,p.n,main p,main li{color:var(--ink)!important}
 .n{opacity:1!important;font-family:"Space Mono",monospace!important;font-size:.9rem}
-main a:not(.back):not(.llbtn):not(.lllogo){color:var(--ink)!important;font-weight:700;text-decoration:none;background:linear-gradient(transparent 55%,var(--y) 55%);border-bottom:2px solid var(--ink)}
+main a:not(.back):not(.llbtn):not(.lllogo){color:var(--ink)!important;font-weight:700;text-decoration:none;background:none;border-bottom:2px solid var(--y)}
 .ll-moneystep{background:var(--pan)!important;border:3px solid var(--ink)!important;border-radius:0!important}
 .ll-moneystep p{color:var(--mut)!important}
 
@@ -32,12 +32,13 @@ header,header .home,header a{background:#0a0a0a!important;color:var(--y)!importa
 header{border-bottom:3px solid var(--y)!important}
 .kick{background:var(--y)!important;color:#0a0a0a!important}
 h1,h3{color:var(--ink)!important}
-h1 span,b,strong{color:#0a0a0a!important}
+h1 span{color:#0a0a0a!important}
+b,strong{color:var(--ink)!important;background:none!important}
 .card,.rcard,.wallbox,button,.ll-moneystep{border-color:var(--ink)!important;box-shadow:5px 5px 0 #000!important}
 button{color:var(--ink)!important}
 button[aria-pressed=true],.qbtns button.ok{color:#0a0a0a!important}
 .back,.llbtn{background:var(--y)!important;color:#0a0a0a!important}
-main a:not(.back):not(.llbtn):not(.lllogo){color:var(--y)!important;background:none!important;border-bottom:2px solid var(--y)!important}
+main a:not(.back):not(.llbtn):not(.lllogo){color:var(--ink)!important;background:none!important;border-bottom:2px solid var(--y)!important}
 main p,main li,.n,p.n{color:var(--ink)!important}
 /* blog index */
 .hb-in{background:var(--pan)!important;border:3px solid var(--ink)!important;border-radius:0!important;overflow:visible!important;padding-bottom:28px!important}
@@ -49,3 +50,33 @@ main p,main li,.n,p.n{color:var(--ink)!important}
 .pitem p{color:var(--mut)!important;display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;max-height:none!important}
 .pbd{background:transparent!important;height:auto!important}
 .pgo{background:var(--y)!important;color:#0a0a0a!important;border-radius:0!important}
+
+/* Readability fix 2026-12-09 (Leon: yellow made these blogs unreadable):
+   no yellow bar behind bold/headings, no yellow body/link text.
+   Yellow stays only as accent: underlines, kickers, buttons with black text. */
+main a.series-banner:not(.back):not(.llbtn):not(.lllogo){color:#fff!important;border-bottom:0!important}
+.series-banner b{color:#fff!important;background:none!important}
+.series-banner .sb-p{color:#f5f1e6!important;opacity:1!important}
+.series-banner .sb-k{color:#E9A93B!important}
+.series-banner .sb-go{color:#041016!important;background:#E9A93B!important;border-bottom:0!important}
+#llThemeBtn{bottom:calc(14px + env(safe-area-inset-bottom))!important}
+@media(max-width:560px){#llThemeBtn{right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:8px 12px!important;font-size:13px!important;gap:5px!important}}
+/* Light mode: zine is a dark skin; without these, cream text sat on the light theme's cream page */
+html[data-theme="light"] body{background:#faf6ee!important;color:#262219!important}
+html[data-theme="light"] main p,html[data-theme="light"] main li,html[data-theme="light"] .n,html[data-theme="light"] p.n{color:#262219!important}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] h4{color:#171410!important}
+html[data-theme="light"] b,html[data-theme="light"] strong{color:#171410!important;background:none!important}
+html[data-theme="light"] main a:not(.back):not(.llbtn):not(.lllogo){color:#0b5cad!important;border-bottom:2px solid #b3540a!important}
+html[data-theme="light"] .card,html[data-theme="light"] .rcard,html[data-theme="light"] .wallbox,html[data-theme="light"] .ll-moneystep{background:#fffdf8!important;color:#262219!important;border-color:#262219!important;box-shadow:5px 5px 0 #262219!important}
+html[data-theme="light"] .ll-moneystep p{color:#5d5647!important}
+html[data-theme="light"] .pitem{background:#fffdf8!important;border-color:#262219!important}
+html[data-theme="light"] .pitem h3{color:#171410!important}
+html[data-theme="light"] .pitem p{color:#5d5647!important}
+html[data-theme="light"] .hb-in{background:#fffdf8!important;border-color:#262219!important}
+html[data-theme="light"] .hb-in h2{color:#171410!important}
+html[data-theme="light"] .hb-in p{color:#5d5647!important}
+html[data-theme="light"] button{background:#fff8ec!important;color:#201d18!important;border-color:#262219!important}
+html[data-theme="light"] button[aria-pressed=true],html[data-theme="light"] .qbtns button.ok{background:var(--y)!important;color:#0a0a0a!important}
+html[data-theme="light"] main a.series-banner:not(.back):not(.llbtn):not(.lllogo){color:#fff!important;border-bottom:0!important}
+html[data-theme="light"] .series-banner b{color:#fff!important}
+html[data-theme="light"] .series-banner .sb-p{color:#f5f1e6!important}
