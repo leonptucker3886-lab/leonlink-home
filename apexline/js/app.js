@@ -19,6 +19,11 @@
         var p = S.paintOf(current.carId);
         return p;
       },
+      body: function () {
+        if (!current) return 'coupe';
+        var v = S.vehicle(current.carId);
+        return (v && v.body) || 'coupe';
+      },
       onFinish: finishRace
     });
     wireControls();
@@ -58,7 +63,7 @@
     UI.hideResults();
     document.body.style.overflow = 'hidden';
     var eng = window.ApexEngine;
-    eng.setTouch({ steer: 0, throttle: true, brake: false, boost: false });
+    eng.setTouch({ steer: 0, throttle: false, brake: false, boost: false });
     eng.start(race, { quality: S.get().settings.quality, muted: !S.get().settings.sound });
     $('race-name').textContent = trackDef.name + (cfg.reverse ? ' · reverse' : '');
     $('race-mode').textContent = cfg.career ? 'Career' : cfg.weekly ? 'Weekly event' : 'Quick race';
@@ -143,6 +148,7 @@
         if (key === 'right') eng.setTouch({ steer: 1 });
         if (key === 'brake') eng.setTouch({ brake: true });
         if (key === 'boost') eng.setTouch({ boost: true });
+        if (key === 'gas') eng.setTouch({ throttle: true });
       }
       function up(e) {
         e && e.preventDefault && e.preventDefault();
@@ -150,6 +156,7 @@
         if (key === 'left' || key === 'right') eng.setTouch({ steer: 0 });
         if (key === 'brake') eng.setTouch({ brake: false });
         if (key === 'boost') eng.setTouch({ boost: false });
+        if (key === 'gas') eng.setTouch({ throttle: false });
       }
       el.addEventListener('pointerdown', down);
       el.addEventListener('pointerup', up);
@@ -160,6 +167,7 @@
     bindHold('ctl-right', 'right');
     bindHold('ctl-brake', 'brake');
     bindHold('ctl-nitro', 'boost');
+    bindHold('ctl-gas', 'gas');
 
     document.addEventListener('keydown', function (e) {
       if (e.code === 'Escape' && current) togglePause();

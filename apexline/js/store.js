@@ -14,7 +14,9 @@
   }
 
   function defaultCar(id) {
-    return { id: id, paint: defaultPaint(), upgrades: {} };
+    var v = null;
+    try { v = vehicleOf(id); } catch (e) { v = null; }
+    return { id: id, paint: Object.assign(defaultPaint(), (v && v.paint) || {}), upgrades: {} };
   }
 
   function freshSave() {

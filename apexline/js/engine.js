@@ -375,6 +375,14 @@
     if (w < 3) return;
     var x = segment.p1.x + (scale || 0) * segment.p1.w * 0.9;
     var y = segment.p1.y;
+    var pic = rearImg({ color: color, accent: '#0b0d12', livery: 'none', finish: 'gloss' }, 'coupe');
+    if (pic && w >= 16) {
+      var cw = w * 1.25, ch = cw * 0.646;
+      ctx.globalAlpha = Math.max(0.06, 1 - segment.fog * 0.9);
+      ctx.drawImage(pic, x - cw / 2, y - ch * 0.92, cw, ch);
+      ctx.globalAlpha = 1;
+      return;
+    }
     var h = w * 0.52;
     ctx.globalAlpha = Math.max(0.05, 1 - segment.fog * 0.9);
     // shadow
@@ -416,6 +424,24 @@
     };
   }
 
+  /* Rear art from ApexCarArt, cached per paint. Falls back to the drawn car. */
+  var rearCache = {};
+  function rearImg(paint, body) {
+    if (!window.ApexCarArt) return null;
+    var key = [body, paint.color, paint.accent, paint.livery, paint.number, paint.rim, paint.finish].join('|');
+    if (!rearCache[key]) {
+      var img = new Image();
+      img.src = window.ApexCarArt.rearURL(paint, body);
+      rearCache[key] = img;
+    }
+    var pic = rearCache[key];
+    return pic && pic.complete && pic.naturalWidth ? pic : null;
+  }
+
+  function bodyOf() {
+    return (hooks.body && hooks.body()) || 'coupe';
+  }
+
   function drawPlayerCar() {
     var col = carColors();
     var p = race.player;
@@ -423,8 +449,29 @@
     var bob = Math.sin(race.elapsed * 11) * (p.kmh / race.perf.topKmh) * 2 + p.jump * 26;
     var x = W / 2 + p.lateral * W * 0.26;
     var y = H * 0.73 + bob;
-    var w = baseW, h = w * 0.34;
     var lean = clamp(-wheelAngle * 0.06 + (p.drift > 0 ? -0.03 : 0), -0.09, 0.09);
+    var pic = rearImg(col, bodyOf());
+    if (pic) {
+      var cw = baseW * 1.32, ch = cw * 0.646;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(lean);
+      if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 8, (Math.random() - 0.5) * shake * 6);
+      if (col.glow && col.glow !== '#000000' && col.glow !== '#00000000') {
+        var ug2 = ctx.createRadialGradient(0, ch * 0.2, 0, 0, ch * 0.2, cw * 0.7);
+        ug2.addColorStop(0, col.glow + '88');
+        ug2.addColorStop(1, col.glow + '00');
+        ctx.fillStyle = ug2;
+        ctx.fillRect(-cw * 0.7, -ch * 0.3, cw * 1.4, ch * 1.1);
+      }
+      ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.beginPath(); ctx.ellipse(0, ch * 0.42, cw * 0.42, ch * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(pic, -cw / 2, -ch * 0.92, cw, ch);
+      ctx.restore();
+      streaks(p);
+      return;
+    }
+    var w = baseW, h = w * 0.34;
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(lean);
@@ -479,7 +526,10 @@
     ctx.fillRect(-w * 0.1, -h * 0.24, w * 0.2, h * 0.1);
     ctx.restore();
 
-    // speed streaks
+    streaks(p);
+  }
+
+  function streaks(p) {
     if (p.kmh / race.perf.topKmh > 0.55 || p.boosting > 0) {
       var n = p.boosting > 0 ? 18 : 7;
       ctx.strokeStyle = p.boosting > 0 ? 'rgba(120,220,255,.55)' : 'rgba(255,255,255,.18)';

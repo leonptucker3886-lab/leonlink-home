@@ -17,7 +17,7 @@ html = html.replace(/<link rel="icon"[^>]*>\s*/, '');
 html = html.replace(/<script src="\/js\/glow-account\.js[^"]*" defer><\/script>\s*/, '');
 html = html.replace(/<script>\s*\/\* Service worker[\s\S]*?<\/script>\s*/, '');
 
-const order = ['data.js', 'race-core.js', 'store.js', 'engine.js', 'ui.js', 'app.js', 'intro.js'];
+const order = ['data.js', 'race-core.js', 'carart.js', 'store.js', 'engine.js', 'ui.js', 'app.js', 'intro.js'];
 for (const name of order) {
   const tag = new RegExp(`<script src="js/${name.replace('.', '\\.')}" defer></script>`);
   if (!tag.test(html)) throw new Error('script tag not found: ' + name);

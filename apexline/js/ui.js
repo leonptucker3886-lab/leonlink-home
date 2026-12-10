@@ -45,6 +45,7 @@
   };
 
   function carSVG(paint, body, opts) {
+    if (window.ApexCarArt) return window.ApexCarArt.side(paint, body, opts);
     opts = opts || {};
     var p = Object.assign({ color: '#121a2b', accent: '#d8a13a', livery: 'none', number: '', rim: '#c9c3b2', glow: '#000', finish: 'gloss' }, paint || {});
     var g = CAR[body] || CAR.coupe;
