@@ -87,7 +87,7 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 @media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}html{scroll-behavior:auto}}
 @media (max-width:420px){.spread{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.card{padding:16px}}
 
-/* ===== App shell (v2.3.1): Ledgerline-style header + bottom tabs ===== */
+/* ===== App shell (v2.3.2): Ledgerline-style header + bottom tabs ===== */
 body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px}
 .appbar{position:fixed;top:0;left:0;right:0;z-index:900;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;gap:10px;background:rgba(10,15,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -126,7 +126,7 @@ body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px 
 #ll-load .ll-wait{font-size:12px;letter-spacing:.18em;color:#c9bfa8}
 @media (prefers-reduced-motion:reduce){#ll-load{transition:none}#ll-load .ll-bar i{animation:none;width:100%}}
 
-/* ===== v2.3.1 art-forward LeonLink style: more art, way less words ===== */
+/* ===== v2.3.2 art-forward LeonLink style: more art, way less words ===== */
 body{background:radial-gradient(900px 520px at 80% -8%,rgba(232,163,61,.16),transparent 62%),radial-gradient(700px 460px at 6% 14%,rgba(38,51,74,.6),transparent 60%),var(--night)}
 .hero{padding:14px 0 4px}
 .heroart{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5)}
@@ -157,7 +157,7 @@ html.is-installed .install-ui{display:none!important}
 html.is-installed .installed-note{display:block}
 @media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){.install-ui{display:none!important}.installed-note{display:block}}
 
-/* ===== v2.3.1 density: interface first, no space-eaters ===== */
+/* ===== v2.3.2 density: interface first, no space-eaters ===== */
 body{font-size:16px;line-height:1.45;padding-top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .wrap{padding:0 14px}
 .appbar{height:calc(52px + env(safe-area-inset-top));padding-left:12px;padding-right:12px}
@@ -257,7 +257,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="ll-game">Tarots<span class="plus">+</span></div>
 <div class="ll-line">Ask it straight. Read it straight back.</div>
 <div class="ll-bar"><i></i></div>
-<div class="ll-wait">MUSHROOM DANCES · TAP TO SKIP</div>
+<div class="ll-wait">TAP TO SKIP</div>
 </div>
 <noscript><style>#ll-load{display:none}</style></noscript>
 <header class="appbar">
@@ -276,7 +276,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="shade"></div><div class="cap">
 <span class="mark">LEONLINK</span>
 <div class="wordmark">Tarots<span class="plus">+</span></div>
-<p class="lede">Ask it straight. I'll read it straight back.</p><span class="hand">built in Kentucky — Mushroom supervises</span>
+<p class="lede">Ask it straight. I'll read it straight back.</p><span class="hand">Mushroom supervises</span>
 </div></div>
 <div class="btnrow herocta">
 <a class="btn" href="#ask">Ask the cards</a>
@@ -348,7 +348,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.3.1";
+const APP_VERSION="2.3.2";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -644,7 +644,7 @@ var bi=document.getElementById("barInstall");
 if(bi)bi.addEventListener("click",function(){var t=document.getElementById("installBtn2");if(t)t.click();});
 var bu=document.getElementById("barUpdate");
 if(bu)bu.addEventListener("click",function(){show("scr-app");var t=document.getElementById("checkUpdate");if(t)t.click();});
-/* Intro: Mushroom dances 5 seconds, tap to skip, reduced-motion shorter */
+/* Intro: Intro holds 5 seconds, tap to skip, reduced-motion shorter */
 var intro=document.getElementById("ll-load"),t0=Date.now(),done=false;
 var holdMs=window.matchMedia("(prefers-reduced-motion: reduce)").matches?1200:5000;
 function dismiss(){
