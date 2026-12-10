@@ -93,7 +93,7 @@ h1{font-family:var(--marker);font-weight:400;font-size:clamp(52px,13vw,96px);lin
 .ticker{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--night2);overflow:hidden}
 .ticker .tag{flex:none;display:flex;align-items:center;padding:10px 14px;background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
 .ticker .view{overflow:hidden;flex:1;display:flex;align-items:center}
-.ticker .track{display:flex;white-space:nowrap;animation:tick 46s linear infinite;will-change:transform}
+.ticker .track{display:flex;white-space:nowrap;animation:tick 90s linear infinite;will-change:transform}
 .ticker:hover .track,.ticker:focus-within .track{animation-play-state:paused}
 .ticker .track a{display:inline-block;padding:10px 22px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:16px}
 .ticker .track a:hover{color:#fff;text-decoration:underline}
@@ -242,14 +242,11 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
 </section>
 
 
-<!-- Scrolling news: newest dated entries, same feed as What's new -->
-<div class="ticker" aria-label="Latest on LeonLink">
-  <span class="tag">News</span>
+<!-- Scrolling news: actual world headlines, BBC World (NPR World fallback) -->
+<div class="ticker" id="world-ticker" aria-label="World news headlines">
+  <span class="tag">World</span>
   <div class="view"><div class="track" id="ticker-track">
-    <a href="/scenario-survival/"><span>DEC 8</span>Scenario Survival: one home for the guides</a>
-    <a href="https://onetruck.leonlink.net/blog/youre-the-office-and-the-crew.html"><span>DEC 7</span>You&rsquo;re the Office and the Crew</a>
-    <a href="https://threadglow.vercel.app"><span>DEC 6</span>Threadglow</a>
-    <a href="/journal/borrowed-fire.html"><span>DEC 4</span>Borrowed Fire &mdash; Part 1 of 4</a>
+    <a href="https://www.bbc.co.uk/news/world" target="_blank" rel="noopener"><span>BBC</span>World headlines loading&hellip;</a>
   </div></div>
 </div>
 
@@ -258,7 +255,7 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
   <div class="wrap rv">
     <p class="kicker">First, hello</p>
     <h2>A note from Leon</h2>
-    <p class="lede">That&rsquo;s me up there, with Mushroom. Everything here, I made or I&rsquo;m making. This is the short version of why.</p>
+    <p class="lede">That&rsquo;s me up there, with Mushroom. Everything here, I made or I&rsquo;m making.</p>
     <details class="fold">
       <summary><span>Dear User,<small>Tap to unfold the letter</small></span><span class="plus" aria-hidden="true">+</span></summary>
       <div class="inside">
@@ -434,17 +431,35 @@ fetch('/blog.html',{cache:'no-store'}).then(function(r){return r.text()}).then(f
   if(!items.length)return;
   items.sort(function(a,b){return b.d.localeCompare(a.d)||a.i-b.i});
   var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var tick=items.slice(0,8).map(function(x){
-    var p=x.d.split('-');
-    return '<a href="'+x.u+'"><span>'+months[+p[1]-1].toUpperCase()+' '+(+p[2])+'</span>'+x.t.replace(/</g,'&lt;')+'</a>';
-  }).join('');
-  var tr=document.getElementById('ticker-track');
-  if(tr&&tick)tr.innerHTML=tick+tick;
   document.getElementById('wn-items').innerHTML=items.slice(0,4).map(function(x){
     var p=x.d.split('-');
     return '<a href="'+x.u+'">'+x.t.replace(/</g,'&lt;')+'<span>'+months[+p[1]-1]+' '+(+p[2])+'</span></a>';
   }).join('');
 }).catch(function(){});
+// World news ticker: real headlines, BBC World first, NPR World fallback.
+(function(){
+  var tr=document.getElementById('ticker-track');
+  var bar=document.getElementById('world-ticker');
+  if(!tr)return;
+  function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+  function show(items,src){
+    var list=(items||[]).filter(function(x){return x&&x.title&&x.link}).slice(0,10);
+    if(!list.length)return false;
+    var html=list.map(function(x){
+      return '<a href="'+esc(x.link)+'" target="_blank" rel="noopener"><span>'+src+'</span>'+esc(x.title)+'</a>';
+    }).join('');
+    tr.innerHTML=html+html;
+    return true;
+  }
+  function feed(rss,src){
+    return fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss))
+      .then(function(r){return r.json()})
+      .then(function(d){if(!d||d.status!=='ok'||!show(d.items,src))throw new Error('empty')});
+  }
+  feed('https://feeds.bbci.co.uk/news/world/rss.xml','BBC')
+    .catch(function(){return feed('https://feeds.npr.org/1004/rss.xml','NPR')})
+    .catch(function(){if(bar)bar.style.display='none'});
+})();
 </script>
 <script src="/js/glow-account.js?v=4" defer></script>
 </body>
