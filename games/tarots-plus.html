@@ -475,6 +475,31 @@ details{background:radial-gradient(120% 90% at 85% 0%,rgba(232,163,61,.13),trans
 @keyframes flicker{from{transform:translateX(-54%) rotate(-4deg) scale(.94)}to{transform:translateX(-46%) rotate(4deg) scale(1.07)}}
 @media (max-width:420px){.heroart .wiz{width:88px;height:103px}#wizard .guide{width:54px;height:63px}#wizard .steps{margin-right:60px}#leadCard .fort{width:58px;height:68px}.runes{gap:8px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.bob,.bob2,.tw,.tw2,.orb,.ring,.runes span,.candle i,input:focus,select:focus,textarea:focus{animation:none}}
+/* ===== v2.7.0 candle clear of title + spell-casting wizard ===== */
+.candle{left:auto;right:114px;top:auto;bottom:12px;width:12px;height:28px;z-index:1}
+.candle i{top:-13px;width:10px;height:15px}
+.heroart .cap{z-index:3}
+.heroart .wiz{width:110px;height:124px;right:6px;bottom:4px}
+#wizard .guide{width:66px;height:76px}
+#wizard .steps{margin-right:74px}
+#leadCard .fort{width:70px;height:82px}
+.robeSway{animation:robeSway 3.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 96%}
+@keyframes robeSway{from{transform:rotate(-.7deg)}to{transform:rotate(.8deg)}}
+.castArm{animation:castArm 1.7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:88% 88%}
+@keyframes castArm{from{transform:rotate(5deg)}to{transform:rotate(-8deg) translateY(-2px)}}
+.staffCast{animation:staffCast 2.3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:30% 96%}
+@keyframes staffCast{from{transform:rotate(-1.6deg)}to{transform:rotate(2.6deg)}}
+.spellRing{animation:spellSpin 9s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spellSpin{to{transform:rotate(360deg)}}
+.bolt{opacity:0;filter:drop-shadow(0 0 6px rgba(255,226,94,.95));animation:boltFlash 3.4s linear infinite;transform-box:fill-box;transform-origin:center}
+.bolt.b2{animation-delay:1.15s}.bolt.b3{animation-delay:2.25s}
+@keyframes boltFlash{0%,58%,100%{opacity:0;transform:scale(.86)}62%,70%{opacity:1;transform:scale(1.06)}66%,74%{opacity:.25;transform:scale(.98)}78%{opacity:.9;transform:scale(1.02)}84%{opacity:0}}
+.spark{animation:sparkPop 1.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.spark.sp2{animation-delay:.45s}.spark.sp3{animation-delay:.9s}
+@keyframes sparkPop{from{opacity:.25;transform:scale(.45) rotate(-14deg)}to{opacity:1;transform:scale(1.25) rotate(16deg)}}
+@media (max-width:420px){.heroart .wiz{width:92px;height:104px}.candle{right:102px;bottom:10px;width:11px;height:25px}#wizard .guide{width:58px;height:67px}#wizard .steps{margin-right:64px}#leadCard .fort{width:62px;height:73px}}
+@media (prefers-reduced-motion:reduce){.robeSway,.castArm,.staffCast,.spellRing,.spark{animation:none}.bolt{animation:none;opacity:0}}
+
 </style><script>
 /* Detect installed PWA before first paint so Install never flashes */
 (function(){try{
@@ -507,7 +532,77 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="screen on" id="scr-today">
 <header class="hero">
 <div class="heroart"><img src="/img/cards/tarots-plus.jpg" alt="Tarots+ card art">
-<div class="shade"></div><div class="mystic wiz" aria-hidden="true"><svg viewBox="0 0 120 140"><g class="bob"><path d="M60 4 L86 58 L34 58 Z" fill="#26355e" stroke="#e8a33d" stroke-width="2"/><path d="M60 4 L70 58 L50 58 Z" fill="#31457a"/><text x="56" y="34" font-size="13" fill="#f4c06a" class="tw">✦</text><text x="66" y="48" font-size="10" fill="#f4c06a" class="tw2">☾</text><ellipse cx="60" cy="60" rx="34" ry="7" fill="#1b2745" stroke="#e8a33d" stroke-width="2"/><circle cx="60" cy="74" r="15" fill="#f0d7ae"/><path d="M45 78 Q60 118 75 78 Q68 92 60 90 Q52 92 45 78Z" fill="#e9e2d0"/><circle cx="54" cy="72" r="2" fill="#26324a"/><circle cx="66" cy="72" r="2" fill="#26324a"/><path d="M38 138 L46 92 Q60 84 74 92 L82 138 Z" fill="#26355e" stroke="#e8a33d" stroke-width="1.6"/><text x="52" y="116" font-size="12" fill="#f4c06a" class="tw2">✦</text><line x1="92" y1="52" x2="86" y2="138" stroke="#8a5a12" stroke-width="4" stroke-linecap="round"/><circle cx="93" cy="44" r="9" fill="#f4c06a" class="orb"/><circle cx="93" cy="44" r="15" fill="none" stroke="#e8a33d" stroke-width="1.4" class="ring"/><text x="14" y="40" font-size="12" fill="#f4c06a" class="tw">✦</text><text x="100" y="84" font-size="11" fill="#f4c06a" class="tw2">✦</text></g></svg></div><div class="candle" aria-hidden="true"><i></i></div><div class="cap">
+<div class="shade"></div><div class="mystic wiz" aria-hidden="true"><svg viewBox="0 0 180 200" role="img" aria-label="Wizard casting lightning"><defs>
+<linearGradient id="robeA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4f8f"/><stop offset=".45" stop-color="#26355e"/><stop offset="1" stop-color="#141d38"/></linearGradient>
+<linearGradient id="hatA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46599b"/><stop offset=".55" stop-color="#26355e"/><stop offset="1" stop-color="#101a33"/></linearGradient>
+<linearGradient id="beardA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#e9e2d0"/><stop offset="1" stop-color="#b9ac8f"/></linearGradient>
+<radialGradient id="skinA" cx=".42" cy=".35" r=".85"><stop offset="0" stop-color="#ffe3bd"/><stop offset=".65" stop-color="#f0c491"/><stop offset="1" stop-color="#cf925e"/></radialGradient>
+<radialGradient id="orbA" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffe27a"/><stop offset=".72" stop-color="#f4a93d"/><stop offset="1" stop-color="#b95d08"/></radialGradient>
+<linearGradient id="woodA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d3410"/><stop offset=".5" stop-color="#a96f2c"/><stop offset="1" stop-color="#4a2708"/></linearGradient>
+</defs>
+<ellipse cx="88" cy="194" rx="52" ry="6" fill="#000" opacity=".38"/>
+<g class="bob"><g class="robeSway">
+<!-- lightning thrown from staff orb and casting hand -->
+<path class="bolt b1" d="M154 30 L176 8 L166 10 L180 0 L158 24 L168 22 Z" fill="#ffe95e" stroke="#fffbe8" stroke-width="1.6" stroke-linejoin="round"/>
+<path class="bolt b2" d="M28 66 L4 44 L15 45 L0 28 L24 54 L13 52 Z" fill="#ffe95e" stroke="#fffbe8" stroke-width="1.6" stroke-linejoin="round"/>
+<path class="bolt b3" d="M160 58 L178 74 L167 73 L176 90 L154 66 L165 66 Z" fill="#ffd23e" stroke="#fff3c4" stroke-width="1.4" stroke-linejoin="round"/>
+<!-- robe -->
+<path d="M48 196 L58 122 Q60 98 86 92 Q112 98 116 122 L128 196 Q108 187 88 196 Q67 187 48 196Z" fill="url(#robeA)" stroke="#e8a33d" stroke-width="2.2"/>
+<path d="M62 196 L68 124 Q70 106 86 100 L86 196 Q73 189 62 196Z" fill="#31457a" opacity=".75"/>
+<path d="M86 100 L74 132 L86 196 L99 132Z" fill="#1b2745" stroke="#f4c06a" stroke-width="1.5"/>
+<path d="M74 132 L86 148 L99 132 L94 124 L86 134 L79 124Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.2"/>
+<path d="M56 184 Q86 174 120 184 L122 193 Q88 184 54 193Z" fill="#101a33" stroke="#f4c06a" stroke-width="1.3"/>
+<path class="tw" d="M67.55 145.39 L69.8068 151.1932 L75.61 153.45 L69.8068 155.7068 L67.55 161.51 L65.2932 155.7068 L59.489999999999995 153.45 L65.2932 151.1932Z" fill="#f4c06a"/><path class="tw2" d="M112.624 155.33 A6.82 6.82 0 1 0 112.624 168.97 A8.525 8.525 0 1 1 112.624 155.33Z" fill="#f4c06a"/><path class="tw2" d="M73.15 169.26999999999998 L74.7124 173.2876 L78.73 174.85 L74.7124 176.4124 L73.15 180.43 L71.58760000000001 176.4124 L67.57000000000001 174.85 L71.58760000000001 173.2876Z" fill="#ffe9b0"/>
+<path d="M60 142 Q86 150 114 142 L115 154 Q86 162 59 154Z" fill="#4a2708" stroke="#e8a33d" stroke-width="1.4"/>
+<rect x="79" y="143" width="15" height="13" rx="3" fill="none" stroke="#ffe27a" stroke-width="2.4"/><circle cx="86.5" cy="149.5" r="2.4" fill="#ffe27a"/>
+<path d="M104 156 q12 2 10 14 q-8 6-16 0 q-2-11 6-14Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.3"/><path d="M99 160 q7 4 14 0" fill="none" stroke="#f4c06a" stroke-width="1.4"/>
+<!-- casting arm, raised -->
+<g class="castArm">
+<path d="M66 108 Q42 104 30 78 L46 68 Q54 88 74 94Z" fill="url(#robeA)" stroke="#e8a33d" stroke-width="2"/>
+<path d="M30 78 L46 68 L51 79 L36 89Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.5"/>
+<circle cx="31" cy="70" r="8" fill="url(#skinA)" stroke="#b97c46" stroke-width="1.2"/>
+<path d="M26 64 l-6-8 M31 62 l-1-11 M36 64 l5-9" stroke="#e8b57e" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="29" cy="58" r="13" fill="none" stroke="#ffe27a" stroke-width="1.6" stroke-dasharray="4 5" class="spellRing"/>
+<path class="spark sp1" d="M12 58 l2.4 6 6 2.4-6 2.4L12 75l-2.4-6-6-2.4 6-2.4Z" fill="#ffe95e"/>
+<path class="spark sp2" d="M44 44 l1.8 4.6 4.6 1.8-4.6 1.8L44 57l-1.8-4.6-4.6-1.8 4.6-1.8Z" fill="#fff3c4"/>
+</g>
+<!-- staff arm + staff -->
+<g class="staffCast">
+<path d="M108 108 Q128 106 136 122 L124 134 Q114 122 100 120Z" fill="url(#robeA)" stroke="#e8a33d" stroke-width="2"/>
+<path d="M136 122 L124 134 L116 124 L128 112Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.5"/>
+<path d="M146 62 Q140 118 134 194" fill="none" stroke="url(#woodA)" stroke-width="8" stroke-linecap="round"/>
+<path d="M148 70 Q138 84 145 98 Q136 112 142 126 Q134 142 139 158" fill="none" stroke="#3d2006" stroke-width="2" opacity=".65"/>
+<circle cx="137" cy="124" r="8" fill="url(#skinA)" stroke="#b97c46" stroke-width="1.2"/>
+<path d="M131 119 q7 5 13 1 M131 126 q7 4 13 0" fill="none" stroke="#b97c46" stroke-width="1.5"/>
+<circle cx="150" cy="42" r="25" fill="none" stroke="#ffe27a" stroke-width="1.7" stroke-dasharray="5 6" class="spellRing"/>
+<circle cx="150" cy="42" r="19" fill="none" stroke="#f4c06a" stroke-width="1.3" class="ring"/>
+<path d="M138 60 Q132 44 140 32 M162 60 Q168 44 160 32 M150 64 Q150 52 150 46" fill="none" stroke="#8a5a12" stroke-width="4" stroke-linecap="round"/>
+<circle cx="150" cy="42" r="16" fill="url(#orbA)" class="orb"/>
+<path d="M140 46 Q150 32 160 44 Q151 54 142 48 Q150 42 157 47" fill="none" stroke="#fffbe8" stroke-width="2" opacity=".85"/>
+<circle cx="144" cy="35" r="4" fill="#fff" opacity=".95"/>
+<path class="spark sp3" d="M172 44 l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2Z" fill="#ffe95e"/>
+<path class="spark sp1" d="M128 18 l1.8 4.8 4.8 1.8-4.8 1.8L128 31l-1.8-4.8-4.8-1.8 4.8-1.8Z" fill="#fff3c4"/>
+</g>
+<!-- head, beard, hat -->
+<path d="M63 72 Q56 104 66 122 L74 96Z M109 72 Q116 104 106 122 L98 96Z" fill="url(#beardA)"/>
+<ellipse cx="86" cy="76" rx="24" ry="27" fill="url(#skinA)"/>
+<ellipse cx="62" cy="78" rx="5" ry="8" fill="#e8b57e"/><ellipse cx="110" cy="78" rx="5" ry="8" fill="#e8b57e"/>
+<path d="M64 84 Q62 122 76 142 Q82 150 86 158 Q91 149 97 141 Q110 120 108 84 Q99 98 86 97 Q73 98 64 84Z" fill="url(#beardA)" stroke="#c9b995" stroke-width="1.2"/>
+<path d="M72 100 Q74 126 82 144 M86 102 L86 150 M100 100 Q98 126 90 144 M66 94 Q70 118 78 134 M106 94 Q102 118 94 134" fill="none" stroke="#b9ac8f" stroke-width="1.6" opacity=".8"/>
+<path d="M70 88 Q79 82 86 88 Q93 82 102 88 Q96 96 86 93 Q76 96 70 88Z" fill="#fffaf0"/>
+<path d="M86 74 Q91 84 86 88 Q82 89 80 86" fill="none" stroke="#b97c46" stroke-width="2" stroke-linecap="round"/>
+<circle cx="75" cy="73" r="3" fill="#1d2a44"/><circle cx="97" cy="73" r="3" fill="#1d2a44"/>
+<circle cx="76" cy="72" r="1" fill="#fff"/><circle cx="98" cy="72" r="1" fill="#fff"/>
+<path d="M67 66 Q75 61 83 65 M89 65 Q97 61 105 66" fill="none" stroke="#fffaf0" stroke-width="4.4" stroke-linecap="round"/>
+<circle cx="68" cy="83" r="4.5" fill="#e88f6a" opacity=".45"/><circle cx="104" cy="83" r="4.5" fill="#e88f6a" opacity=".45"/>
+<path d="M86 4 Q96 2 104 14 Q98 12 96 20 Q110 34 113 60 L59 60 Q66 30 86 4Z" fill="url(#hatA)" stroke="#e8a33d" stroke-width="2.2"/>
+<path d="M86 4 Q92 28 94 60 L76 60 Q78 28 86 4Z" fill="#46599b" opacity=".8"/>
+<path d="M61 50 Q86 42 111 50 L113 62 Q86 54 59 62Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.5"/>
+<circle cx="86" cy="53" r="5" fill="#ffe27a" stroke="#b95d08" stroke-width="1.4"/>
+<path class="tw" d="M76.9 20.42 L79.33040000000001 26.669600000000003 L85.58000000000001 29.1 L79.33040000000001 31.5304 L76.9 37.78 L74.4696 31.5304 L68.22 29.1 L74.4696 26.669600000000003Z" fill="#ffe27a"/><path class="tw2" d="M103.408 30.36 A7.4399999999999995 7.4399999999999995 0 1 0 103.408 45.239999999999995 A9.299999999999999 9.299999999999999 0 1 1 103.408 30.36Z" fill="#ffe9b0"/><path class="tw2" d="M85.15 13.270000000000001 L86.7124 17.2876 L90.73 18.85 L86.7124 20.4124 L85.15 24.43 L83.58760000000001 20.4124 L79.57000000000001 18.85 L83.58760000000001 17.2876Z" fill="#fff3c4"/>
+<ellipse cx="86" cy="63" rx="42" ry="8.5" fill="#141d38" stroke="#e8a33d" stroke-width="2.2"/>
+<ellipse cx="86" cy="61" rx="42" ry="7" fill="#26355e"/>
+</g></g></svg></div><div class="candle" aria-hidden="true"><i></i></div><div class="cap">
 <span class="mark">LEONLINK</span>
 <div class="wordmark">Tarots<span class="plus">+</span></div>
 <p class="lede">Ask it straight. I'll read it straight back.</p><span class="hand">Mushroom supervises</span>
@@ -520,7 +615,77 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 
 <section id="profileSec">
 <div class="sechead"><h2>Who is this for?</h2><span>four quick steps. nothing leaves this phone.</span></div>
-<div class="card" id="wizard"><div class="mystic wiz guide" aria-hidden="true"><svg viewBox="0 0 120 140"><g class="bob"><path d="M60 4 L86 58 L34 58 Z" fill="#26355e" stroke="#e8a33d" stroke-width="2"/><path d="M60 4 L70 58 L50 58 Z" fill="#31457a"/><text x="56" y="34" font-size="13" fill="#f4c06a" class="tw">✦</text><text x="66" y="48" font-size="10" fill="#f4c06a" class="tw2">☾</text><ellipse cx="60" cy="60" rx="34" ry="7" fill="#1b2745" stroke="#e8a33d" stroke-width="2"/><circle cx="60" cy="74" r="15" fill="#f0d7ae"/><path d="M45 78 Q60 118 75 78 Q68 92 60 90 Q52 92 45 78Z" fill="#e9e2d0"/><circle cx="54" cy="72" r="2" fill="#26324a"/><circle cx="66" cy="72" r="2" fill="#26324a"/><path d="M38 138 L46 92 Q60 84 74 92 L82 138 Z" fill="#26355e" stroke="#e8a33d" stroke-width="1.6"/><text x="52" y="116" font-size="12" fill="#f4c06a" class="tw2">✦</text><line x1="92" y1="52" x2="86" y2="138" stroke="#8a5a12" stroke-width="4" stroke-linecap="round"/><circle cx="93" cy="44" r="9" fill="#f4c06a" class="orb"/><circle cx="93" cy="44" r="15" fill="none" stroke="#e8a33d" stroke-width="1.4" class="ring"/><text x="14" y="40" font-size="12" fill="#f4c06a" class="tw">✦</text><text x="100" y="84" font-size="11" fill="#f4c06a" class="tw2">✦</text></g></svg></div>
+<div class="card" id="wizard"><div class="mystic wiz guide" aria-hidden="true"><svg viewBox="0 0 180 200" role="img" aria-label="Wizard casting lightning"><defs>
+<linearGradient id="robeB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b4f8f"/><stop offset=".45" stop-color="#26355e"/><stop offset="1" stop-color="#141d38"/></linearGradient>
+<linearGradient id="hatB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46599b"/><stop offset=".55" stop-color="#26355e"/><stop offset="1" stop-color="#101a33"/></linearGradient>
+<linearGradient id="beardB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#e9e2d0"/><stop offset="1" stop-color="#b9ac8f"/></linearGradient>
+<radialGradient id="skinB" cx=".42" cy=".35" r=".85"><stop offset="0" stop-color="#ffe3bd"/><stop offset=".65" stop-color="#f0c491"/><stop offset="1" stop-color="#cf925e"/></radialGradient>
+<radialGradient id="orbB" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffe27a"/><stop offset=".72" stop-color="#f4a93d"/><stop offset="1" stop-color="#b95d08"/></radialGradient>
+<linearGradient id="woodB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d3410"/><stop offset=".5" stop-color="#a96f2c"/><stop offset="1" stop-color="#4a2708"/></linearGradient>
+</defs>
+<ellipse cx="88" cy="194" rx="52" ry="6" fill="#000" opacity=".38"/>
+<g class="bob"><g class="robeSway">
+<!-- lightning thrown from staff orb and casting hand -->
+<path class="bolt b1" d="M154 30 L176 8 L166 10 L180 0 L158 24 L168 22 Z" fill="#ffe95e" stroke="#fffbe8" stroke-width="1.6" stroke-linejoin="round"/>
+<path class="bolt b2" d="M28 66 L4 44 L15 45 L0 28 L24 54 L13 52 Z" fill="#ffe95e" stroke="#fffbe8" stroke-width="1.6" stroke-linejoin="round"/>
+<path class="bolt b3" d="M160 58 L178 74 L167 73 L176 90 L154 66 L165 66 Z" fill="#ffd23e" stroke="#fff3c4" stroke-width="1.4" stroke-linejoin="round"/>
+<!-- robe -->
+<path d="M48 196 L58 122 Q60 98 86 92 Q112 98 116 122 L128 196 Q108 187 88 196 Q67 187 48 196Z" fill="url(#robeB)" stroke="#e8a33d" stroke-width="2.2"/>
+<path d="M62 196 L68 124 Q70 106 86 100 L86 196 Q73 189 62 196Z" fill="#31457a" opacity=".75"/>
+<path d="M86 100 L74 132 L86 196 L99 132Z" fill="#1b2745" stroke="#f4c06a" stroke-width="1.5"/>
+<path d="M74 132 L86 148 L99 132 L94 124 L86 134 L79 124Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.2"/>
+<path d="M56 184 Q86 174 120 184 L122 193 Q88 184 54 193Z" fill="#101a33" stroke="#f4c06a" stroke-width="1.3"/>
+<path class="tw" d="M67.55 145.39 L69.8068 151.1932 L75.61 153.45 L69.8068 155.7068 L67.55 161.51 L65.2932 155.7068 L59.489999999999995 153.45 L65.2932 151.1932Z" fill="#f4c06a"/><path class="tw2" d="M112.624 155.33 A6.82 6.82 0 1 0 112.624 168.97 A8.525 8.525 0 1 1 112.624 155.33Z" fill="#f4c06a"/><path class="tw2" d="M73.15 169.26999999999998 L74.7124 173.2876 L78.73 174.85 L74.7124 176.4124 L73.15 180.43 L71.58760000000001 176.4124 L67.57000000000001 174.85 L71.58760000000001 173.2876Z" fill="#ffe9b0"/>
+<path d="M60 142 Q86 150 114 142 L115 154 Q86 162 59 154Z" fill="#4a2708" stroke="#e8a33d" stroke-width="1.4"/>
+<rect x="79" y="143" width="15" height="13" rx="3" fill="none" stroke="#ffe27a" stroke-width="2.4"/><circle cx="86.5" cy="149.5" r="2.4" fill="#ffe27a"/>
+<path d="M104 156 q12 2 10 14 q-8 6-16 0 q-2-11 6-14Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.3"/><path d="M99 160 q7 4 14 0" fill="none" stroke="#f4c06a" stroke-width="1.4"/>
+<!-- casting arm, raised -->
+<g class="castArm">
+<path d="M66 108 Q42 104 30 78 L46 68 Q54 88 74 94Z" fill="url(#robeB)" stroke="#e8a33d" stroke-width="2"/>
+<path d="M30 78 L46 68 L51 79 L36 89Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.5"/>
+<circle cx="31" cy="70" r="8" fill="url(#skinB)" stroke="#b97c46" stroke-width="1.2"/>
+<path d="M26 64 l-6-8 M31 62 l-1-11 M36 64 l5-9" stroke="#e8b57e" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="29" cy="58" r="13" fill="none" stroke="#ffe27a" stroke-width="1.6" stroke-dasharray="4 5" class="spellRing"/>
+<path class="spark sp1" d="M12 58 l2.4 6 6 2.4-6 2.4L12 75l-2.4-6-6-2.4 6-2.4Z" fill="#ffe95e"/>
+<path class="spark sp2" d="M44 44 l1.8 4.6 4.6 1.8-4.6 1.8L44 57l-1.8-4.6-4.6-1.8 4.6-1.8Z" fill="#fff3c4"/>
+</g>
+<!-- staff arm + staff -->
+<g class="staffCast">
+<path d="M108 108 Q128 106 136 122 L124 134 Q114 122 100 120Z" fill="url(#robeB)" stroke="#e8a33d" stroke-width="2"/>
+<path d="M136 122 L124 134 L116 124 L128 112Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.5"/>
+<path d="M146 62 Q140 118 134 194" fill="none" stroke="url(#woodB)" stroke-width="8" stroke-linecap="round"/>
+<path d="M148 70 Q138 84 145 98 Q136 112 142 126 Q134 142 139 158" fill="none" stroke="#3d2006" stroke-width="2" opacity=".65"/>
+<circle cx="137" cy="124" r="8" fill="url(#skinB)" stroke="#b97c46" stroke-width="1.2"/>
+<path d="M131 119 q7 5 13 1 M131 126 q7 4 13 0" fill="none" stroke="#b97c46" stroke-width="1.5"/>
+<circle cx="150" cy="42" r="25" fill="none" stroke="#ffe27a" stroke-width="1.7" stroke-dasharray="5 6" class="spellRing"/>
+<circle cx="150" cy="42" r="19" fill="none" stroke="#f4c06a" stroke-width="1.3" class="ring"/>
+<path d="M138 60 Q132 44 140 32 M162 60 Q168 44 160 32 M150 64 Q150 52 150 46" fill="none" stroke="#8a5a12" stroke-width="4" stroke-linecap="round"/>
+<circle cx="150" cy="42" r="16" fill="url(#orbB)" class="orb"/>
+<path d="M140 46 Q150 32 160 44 Q151 54 142 48 Q150 42 157 47" fill="none" stroke="#fffbe8" stroke-width="2" opacity=".85"/>
+<circle cx="144" cy="35" r="4" fill="#fff" opacity=".95"/>
+<path class="spark sp3" d="M172 44 l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2Z" fill="#ffe95e"/>
+<path class="spark sp1" d="M128 18 l1.8 4.8 4.8 1.8-4.8 1.8L128 31l-1.8-4.8-4.8-1.8 4.8-1.8Z" fill="#fff3c4"/>
+</g>
+<!-- head, beard, hat -->
+<path d="M63 72 Q56 104 66 122 L74 96Z M109 72 Q116 104 106 122 L98 96Z" fill="url(#beardB)"/>
+<ellipse cx="86" cy="76" rx="24" ry="27" fill="url(#skinB)"/>
+<ellipse cx="62" cy="78" rx="5" ry="8" fill="#e8b57e"/><ellipse cx="110" cy="78" rx="5" ry="8" fill="#e8b57e"/>
+<path d="M64 84 Q62 122 76 142 Q82 150 86 158 Q91 149 97 141 Q110 120 108 84 Q99 98 86 97 Q73 98 64 84Z" fill="url(#beardB)" stroke="#c9b995" stroke-width="1.2"/>
+<path d="M72 100 Q74 126 82 144 M86 102 L86 150 M100 100 Q98 126 90 144 M66 94 Q70 118 78 134 M106 94 Q102 118 94 134" fill="none" stroke="#b9ac8f" stroke-width="1.6" opacity=".8"/>
+<path d="M70 88 Q79 82 86 88 Q93 82 102 88 Q96 96 86 93 Q76 96 70 88Z" fill="#fffaf0"/>
+<path d="M86 74 Q91 84 86 88 Q82 89 80 86" fill="none" stroke="#b97c46" stroke-width="2" stroke-linecap="round"/>
+<circle cx="75" cy="73" r="3" fill="#1d2a44"/><circle cx="97" cy="73" r="3" fill="#1d2a44"/>
+<circle cx="76" cy="72" r="1" fill="#fff"/><circle cx="98" cy="72" r="1" fill="#fff"/>
+<path d="M67 66 Q75 61 83 65 M89 65 Q97 61 105 66" fill="none" stroke="#fffaf0" stroke-width="4.4" stroke-linecap="round"/>
+<circle cx="68" cy="83" r="4.5" fill="#e88f6a" opacity=".45"/><circle cx="104" cy="83" r="4.5" fill="#e88f6a" opacity=".45"/>
+<path d="M86 4 Q96 2 104 14 Q98 12 96 20 Q110 34 113 60 L59 60 Q66 30 86 4Z" fill="url(#hatB)" stroke="#e8a33d" stroke-width="2.2"/>
+<path d="M86 4 Q92 28 94 60 L76 60 Q78 28 86 4Z" fill="#46599b" opacity=".8"/>
+<path d="M61 50 Q86 42 111 50 L113 62 Q86 54 59 62Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.5"/>
+<circle cx="86" cy="53" r="5" fill="#ffe27a" stroke="#b95d08" stroke-width="1.4"/>
+<path class="tw" d="M76.9 20.42 L79.33040000000001 26.669600000000003 L85.58000000000001 29.1 L79.33040000000001 31.5304 L76.9 37.78 L74.4696 31.5304 L68.22 29.1 L74.4696 26.669600000000003Z" fill="#ffe27a"/><path class="tw2" d="M103.408 30.36 A7.4399999999999995 7.4399999999999995 0 1 0 103.408 45.239999999999995 A9.299999999999999 9.299999999999999 0 1 1 103.408 30.36Z" fill="#ffe9b0"/><path class="tw2" d="M85.15 13.270000000000001 L86.7124 17.2876 L90.73 18.85 L86.7124 20.4124 L85.15 24.43 L83.58760000000001 20.4124 L79.57000000000001 18.85 L83.58760000000001 17.2876Z" fill="#fff3c4"/>
+<ellipse cx="86" cy="63" rx="42" ry="8.5" fill="#141d38" stroke="#e8a33d" stroke-width="2.2"/>
+<ellipse cx="86" cy="61" rx="42" ry="7" fill="#26355e"/>
+</g></g></svg></div>
 <div class="steps" id="wizSteps"><span></span><span></span><span></span><span></span></div>
 <div id="wizBody"></div>
 <div class="err" id="wizErr"></div>
@@ -541,7 +706,39 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <section id="ask">
 <div class="scrart"><div class="runes" aria-hidden="true"><span>☾</span><span>✦</span><span>♆</span><span>☉</span><span>✦</span></div><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><g transform="rotate(-14 270 90)"><rect x="246" y="26" width="48" height="80" rx="7" fill="#101722" stroke="#e8a33d"/></g><g transform="rotate(14 330 90)"><rect x="306" y="26" width="48" height="80" rx="7" fill="#101722" stroke="#e8a33d"/></g><rect x="276" y="16" width="48" height="84" rx="7" fill="#141c29" stroke="#f4c06a" stroke-width="2"/><path d="M306 34a13 13 0 1 0 8 22 16 16 0 1 1-8-22z" fill="#e8a33d"/></svg><div class="cap"><div class="kicker">Future telling</div><h2>Ask the cards</h2></div></div>
 <p class="muted">Don't dress it up for the cards. They can tell.</p>
-<div class="card" id="leadCard"><div class="mystic fort" aria-hidden="true"><svg viewBox="0 0 120 140"><g class="bob2"><path d="M34 52 Q36 16 60 14 Q84 16 86 52 L78 58 Q60 48 42 58 Z" fill="#7a1f2b" stroke="#e8a33d" stroke-width="2"/><circle cx="60" cy="34" r="6" fill="#f4c06a" class="orb"/><circle cx="60" cy="66" r="16" fill="#e8c39a"/><circle cx="54" cy="64" r="2" fill="#26324a"/><circle cx="66" cy="64" r="2" fill="#26324a"/><path d="M54 74 Q60 78 66 74" fill="none" stroke="#7a1f2b" stroke-width="2" stroke-linecap="round"/><circle cx="42" cy="76" r="4" fill="none" stroke="#f4c06a" stroke-width="2"/><circle cx="78" cy="76" r="4" fill="none" stroke="#f4c06a" stroke-width="2"/><path d="M36 138 L44 92 Q60 84 76 92 L84 138 Z" fill="#3a2350" stroke="#e8a33d" stroke-width="1.6"/><circle cx="60" cy="112" r="17" fill="#9fd8e8" opacity=".9" class="orb"/><circle cx="54" cy="105" r="5" fill="#ffffff" opacity=".85"/><path d="M44 132 L76 132 L70 122 L50 122 Z" fill="#8a5a12"/><text x="14" y="44" font-size="12" fill="#f4c06a" class="tw">☾</text><text x="96" y="60" font-size="12" fill="#f4c06a" class="tw2">✦</text><text x="20" y="104" font-size="11" fill="#f4c06a" class="tw2">✦</text></g></svg></div>
+<div class="card" id="leadCard"><div class="mystic fort" aria-hidden="true"><svg viewBox="0 0 160 190" role="img" aria-label="Fortune teller with a glowing crystal ball"><defs>
+<linearGradient id="dressC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b2a72"/><stop offset=".55" stop-color="#3a2350"/><stop offset="1" stop-color="#1d1230"/></linearGradient>
+<radialGradient id="fskinC" cx=".42" cy=".35" r=".85"><stop offset="0" stop-color="#ffe0c2"/><stop offset=".65" stop-color="#eebd8f"/><stop offset="1" stop-color="#c98a56"/></radialGradient>
+<radialGradient id="ballC" cx=".36" cy=".3" r=".95"><stop offset="0" stop-color="#ffffff"/><stop offset=".32" stop-color="#bdeef7"/><stop offset=".68" stop-color="#5aa7c7"/><stop offset="1" stop-color="#24486e"/></radialGradient>
+<linearGradient id="scarfC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a52a3c"/><stop offset=".6" stop-color="#7a1f2b"/><stop offset="1" stop-color="#47111c"/></linearGradient>
+</defs><ellipse cx="80" cy="184" rx="48" ry="6" fill="#000" opacity=".38"/><g class="bob2"><g class="robeSway">
+<path class="bolt b2" d="M104 112 L128 96 L118 97 L132 82 L108 104 L119 103Z" fill="#c9f2ff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+<path d="M42 186 L52 118 Q56 96 80 92 Q104 96 108 118 L118 186 Q98 178 80 186 Q61 178 42 186Z" fill="url(#dressC)" stroke="#e8a33d" stroke-width="2.2"/>
+<path d="M62 98 L80 126 L98 98 L90 92 L80 108 L70 92Z" fill="#7a1f2b" stroke="#f4c06a" stroke-width="1.4"/>
+<path class="tw" d="M59.2 138.36 L61.2832 143.7168 L66.64 145.8 L61.2832 147.88320000000002 L59.2 153.24 L57.116800000000005 147.88320000000002 L51.760000000000005 145.8 L57.116800000000005 143.7168Z" fill="#f4c06a"/><path class="tw2" d="M104.624 149.33 A6.82 6.82 0 1 0 104.624 162.97 A8.525 8.525 0 1 1 104.624 149.33Z" fill="#f4c06a"/>
+<path d="M54 112 Q38 128 48 146 L64 138 Q58 124 66 112Z M106 112 Q122 128 112 146 L96 138 Q102 124 94 112Z" fill="url(#dressC)" stroke="#e8a33d" stroke-width="1.8"/>
+<ellipse cx="80" cy="66" rx="23" ry="27" fill="url(#fskinC)"/>
+<path d="M55 58 Q50 96 60 112 L66 76Z M105 58 Q110 96 100 112 L94 76Z" fill="#2b1a12"/>
+<path d="M52 62 Q52 24 80 20 Q108 24 108 62 Q94 48 80 48 Q66 48 52 62Z" fill="url(#scarfC)" stroke="#f4c06a" stroke-width="2"/>
+<path d="M58 44 Q80 32 102 44 M62 32 Q80 24 98 32" fill="none" stroke="#f4c06a" stroke-width="1.6" opacity=".85"/>
+<circle cx="80" cy="42" r="6" fill="#ffe27a" stroke="#b95d08" stroke-width="1.4"/><path class="" d="M83.55600000000001 37.77 A5.58 5.58 0 1 0 83.55600000000001 48.93 A6.975 6.975 0 1 1 83.55600000000001 37.77Z" fill="#7a1f2b"/>
+<circle cx="70" cy="66" r="2.8" fill="#24162e"/><circle cx="90" cy="66" r="2.8" fill="#24162e"/><circle cx="71" cy="65" r=".9" fill="#fff"/><circle cx="91" cy="65" r=".9" fill="#fff"/>
+<path d="M63 58 Q70 54 77 58 M83 58 Q90 54 97 58" fill="none" stroke="#2b1a12" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M80 68 Q84 76 80 79" fill="none" stroke="#b97c46" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M71 84 Q80 90 89 84 Q80 94 71 84Z" fill="#a52a3c"/>
+<circle cx="63" cy="78" r="4" fill="#e88f6a" opacity=".5"/><circle cx="97" cy="78" r="4" fill="#e88f6a" opacity=".5"/>
+<circle cx="55" cy="82" r="6" fill="none" stroke="#ffe27a" stroke-width="2.4"/><circle cx="105" cy="82" r="6" fill="none" stroke="#ffe27a" stroke-width="2.4"/>
+<path d="M64 96 Q80 108 96 96" fill="none" stroke="#ffe27a" stroke-width="2.2"/><circle cx="80" cy="104" r="4" fill="#9fd8e8" stroke="#ffe27a"/>
+<circle cx="80" cy="140" r="31" fill="none" stroke="#bdeef7" stroke-width="1.6" stroke-dasharray="5 6" class="spellRing"/>
+<circle cx="80" cy="140" r="25" fill="url(#ballC)" class="orb"/>
+<path d="M64 146 Q80 124 96 142 Q84 158 68 150 Q80 140 92 148" fill="none" stroke="#fff" stroke-width="2.2" opacity=".8"/>
+<path class="bolt b1" d="M82 122 L72 140 L80 139 L70 156 L90 136 L81 137Z" fill="#ffe95e" stroke="#fffbe8" stroke-width="1.2" stroke-linejoin="round"/>
+<circle cx="70" cy="129" r="5" fill="#fff" opacity=".9"/>
+<path d="M52 168 L108 168 L98 156 L62 156Z" fill="#8a5a12" stroke="#f4c06a" stroke-width="1.6"/>
+<circle cx="52" cy="146" r="8" fill="url(#fskinC)" stroke="#b97c46"/><circle cx="108" cy="146" r="8" fill="url(#fskinC)" stroke="#b97c46"/>
+<path class="spark sp1" d="M126 122 l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2Z" fill="#c9f2ff"/>
+<path class="spark sp3" d="M30 104 l1.8 4.8 4.8 1.8-4.8 1.8L30 117l-1.8-4.8-4.8-1.8 4.8-1.8Z" fill="#ffe95e"/>
+</g></g></svg></div>
 <div id="leadBody"></div>
 </div>
 <div id="spreadOut"></div>
@@ -582,7 +779,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.6.1";
+const APP_VERSION="2.7.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
