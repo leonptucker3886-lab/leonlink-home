@@ -543,7 +543,7 @@ h2,h3{text-shadow:0 2px 18px rgba(163,22,33,.35)}
 @keyframes shuf{from{transform:translateY(6px) rotate(-5deg)}to{transform:translateY(-8px) rotate(5deg)}}
 @media(prefers-reduced-motion:reduce){.shufflefx span{animation:none}}
 
-/* ===== v3.3.0 painted numerology cards + painted wizard/fortune teller + Fool intro ===== */
+/* ===== v3.4.0 painted numerology cards + painted wizard/fortune teller + Fool intro ===== */
 .numbox{min-height:238px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 10px 14px;border:1.5px solid rgba(232,163,61,.75);border-radius:16px 20px 15px 19px}
 .numbox.hero{min-height:300px}
 .numbox .numart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
@@ -584,6 +584,43 @@ h2,h3{text-shadow:0 2px 18px rgba(163,22,33,.35)}
 @keyframes foolFloat{from{transform:translateY(0) rotate(-1.6deg)}to{transform:translateY(-8px) rotate(1.6deg)}}
 @media (max-width:420px){.heroart .wiz{width:84px;height:112px}.candle{right:100px}#wizard .guide{width:54px;height:72px}#wizard .steps{margin-right:62px}#leadCard .fort{width:58px;height:78px}.numbox{min-height:218px}.numbox.hero{min-height:272px}}
 @media (prefers-reduced-motion:reduce){.mystic.painted,.mystic.painted::after,.ll-fool img,.ll-fool .sparkle{animation:none}}
+
+/* ===== MATCH / COMPATIBILITY v3.4.0 ===== */
+.matchmode{display:flex;gap:8px;margin:10px 0}
+.matchmode button{flex:1}
+.matchgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.matchgrid{grid-template-columns:1fr}}
+.matchperson{position:relative}
+.matchperson h3{margin-top:0}
+.matchpair{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:14px 0}
+.matchcard{position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(232,163,61,.55);min-height:210px;background:#0d1420;box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 0 0 4px rgba(10,15,22,.5)}
+.matchcard img.numart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.matchcard .numshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,14,.12),rgba(5,8,14,.78))}
+.matchcard .mc{position:absolute;left:0;right:0;bottom:0;padding:12px;text-align:center}
+.matchcard .mn{font-family:Cinzel,Georgia,serif;font-size:52px;font-weight:900;color:var(--gold2);line-height:1;text-shadow:0 2px 0 rgba(179,35,42,.6),0 0 20px rgba(232,163,61,.65)}
+.matchcard .mname{font-family:Caveat,cursive;font-size:30px;color:#fff3d6;line-height:1.05}
+.matchcard .mtitle{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.matchvs{align-self:center;text-align:center;font-family:Cinzel,Georgia,serif}
+.matchvs .pct{font-size:44px;font-weight:900;color:var(--gold2);text-shadow:0 0 22px rgba(232,163,61,.55);line-height:1}
+.matchvs .lbl{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.bigbar{height:14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(232,163,61,.4);overflow:hidden;margin:10px 0}
+.bigbar i{display:block;height:100%;background:linear-gradient(90deg,#7a1620,#e8a33d,#ffe0a0);border-radius:999px}
+.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:430px){.subgrid{grid-template-columns:1fr}.matchvs .pct{font-size:34px}.matchcard{min-height:180px}}
+.subbox{border:1px solid rgba(232,163,61,.35);border-radius:14px;padding:12px;background:linear-gradient(165deg,rgba(24,34,51,.92),rgba(10,15,22,.94))}
+.subbox h4{margin:0 0 4px;font-family:Cinzel,Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
+.subbox .sp{font-size:34px;font-weight:900;color:var(--gold2);line-height:1}
+.mrow{border-top:1px solid rgba(232,163,61,.22);padding:14px 0}
+.mrowhead{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center}
+.mthumb{position:relative;height:68px;border-radius:10px;overflow:hidden;border:1px solid rgba(232,163,61,.5);background:#0d1420}
+.mthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.mthumb b{position:absolute;inset:auto 0 2px;text-align:center;color:#ffe9bb;font-family:Cinzel,Georgia,serif;font-size:22px;text-shadow:0 1px 6px #000}
+.mrow h4{margin:0;text-align:center;font-family:Cinzel,Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)}
+.mrow .pair{text-align:center;color:var(--dim);font-size:15px}
+.mbar{height:9px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0}
+.mbar i{display:block;height:100%;background:linear-gradient(90deg,#7a1620,#e8a33d)}
+.mrow p{margin:6px 0}
+.savedmatch{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid rgba(232,163,61,.22);padding:10px 0}
 </style><script>
 /* Detect installed PWA before first paint so Install never flashes */
 (function(){try{
@@ -624,6 +661,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="btnrow herocta">
 <a class="btn" href="#ask">Ask the cards</a>
 <a class="btn ghost" href="#numbers">My numbers</a>
+<a class="btn ghost" href="#match">Match ♥</a>
 </div>
 </header>
 
@@ -646,6 +684,36 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div id="numOut"><div class="card"><p class="muted">Nothing here yet. Do the four steps on Today and I'll show my work.</p></div></div>
 </section>
 
+</div>
+
+<div class="screen" id="scr-match">
+<section id="matchSec">
+<div class="scrart"><div class="runes" aria-hidden="true"><span>☾</span><span>♥</span><span>✦</span><span>☉</span><span>✦</span></div><div class="cap"><div class="kicker">Compatibility</div><h2>Friends or lovers</h2></div></div>
+<p class="muted">Two people. Nine matches checked straight — where you click, where you rub, and how to handle each other. Stays on this phone.</p>
+<div class="card">
+<div class="matchmode" role="group" aria-label="Match type">
+<button type="button" class="chip sel" id="modeFriends">✦ Friends</button>
+<button type="button" class="chip" id="modeLovers">♥ Lovers</button>
+</div>
+<div class="matchgrid">
+<div class="matchperson"><h3>Person one</h3>
+<label for="mAName">Full birth name</label><input id="mAName" autocomplete="off" placeholder="✦ The name they were handed">
+<label for="mACurrent">Name they go by now (optional)</label><input id="mACurrent" autocomplete="off" placeholder="✦ If it changed">
+<label for="mADob">Birth date</label><input id="mADob" type="date">
+</div>
+<div class="matchperson"><h3>Person two</h3>
+<label for="mBName">Full birth name</label><input id="mBName" autocomplete="off" placeholder="✦ The other soul">
+<label for="mBCurrent">Name they go by now (optional)</label><input id="mBCurrent" autocomplete="off" placeholder="✦ If it changed">
+<label for="mBDob">Birth date</label><input id="mBDob" type="date">
+</div>
+</div>
+<div class="err" id="matchErr"></div>
+<div class="btnrow"><button class="btn" id="matchGo">Read the match</button></div>
+<p class="small muted" id="matchHint"></p>
+</div>
+<div id="matchOut"></div>
+<div class="card" id="savedMatchCard"><h3>Saved matches</h3><div id="savedMatches"><p class="muted">None kept yet.</p></div></div>
+</section>
 </div>
 <div class="screen" id="scr-cards">
 <section id="ask">
@@ -692,13 +760,14 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <nav class="tabbar" aria-label="Tarots plus">
 <button type="button" data-scr="scr-today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>Today</button>
 <button type="button" data-scr="scr-numbers"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Numbers</button>
+<button type="button" data-scr="scr-match"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-9-9c-1.2-2.8.4-6 3.4-6C8.6 5 10.6 6.2 12 8c1.4-1.8 3.4-3 5.6-3C20.6 5 22.2 8.2 21 11c-2 4.7-9 9-9 9z"/></svg>Match</button>
 <button type="button" data-scr="scr-cards"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.2 2.4L16 11l-2 1.9.5 2.8L12 14.4l-2.5 1.3L10 12.9 8 11l2.8-.6z"/></svg>Cards</button>
 <button type="button" data-scr="scr-saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
 <button type="button" data-scr="scr-app"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>App</button>
 </nav>
 <script>
 "use strict";
-const APP_VERSION="3.3.0";
+const APP_VERSION="3.4.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -1540,9 +1609,135 @@ const expB=$("#exportBtn");if(expB)expB.onclick=()=>{const hist=loadHist();
 const txt="Tarots+ journal — exported "+new Date().toLocaleString()+"\nFree, on-device, yours.\n\n"+(hist.length?hist.map(h=>new Date(h.when).toLocaleString()+"\n\""+h.question+"\"\n"+(h.cards||[]).join(" · ")+"\n"+(h.paras||[]).join("\n\n")+(h.feel?"\nFelt: "+h.feel:"")+(h.note?"\nMy note: "+h.note:"")).join("\n\n———\n\n"):"Nothing saved yet.");
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="tarots-plus-journal.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
 
+
+/* ===== COMPATIBILITY / MATCH v3.4.0 ===== */
+let matchMode="friends", lastMatch=null;
+const MATCH_AFFINITY={1:[3,5,9],2:[4,6,8],3:[1,5,9],4:[2,6,8],5:[1,3,7],6:[2,4,9],7:[3,5,9],8:[2,4,6],9:[1,3,6,7]};
+function pairScore(a,b){const x=rootNum(a),y=rootNum(b);if(x===y)return a===b?88:90;
+ if((MATCH_AFFINITY[x]||[]).includes(y))return 90+((x+y)%5);
+ if(x+y===10)return 84; if(Math.abs(x-y)===1)return 76;
+ if((x%2)===(y%2))return 72; return 64+((x*y)%7);}
+function elementScore(a,b){if(a===b)return 90;const k=[a,b].sort().join("-");
+ return {"Air-Fire":92,"Earth-Water":92,"Earth-Fire":72,"Air-Water":70,"Fire-Water":58,"Air-Earth":64}[k]||70;}
+function chineseScore(a,b){const animals=["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"];
+ const i=animals.indexOf(a),j=animals.indexOf(b);if(i===j)return 85;
+ if(i%4===j%4)return 92; if(Math.abs(i-j)===6)return 58;
+ const friends=[["Rat","Ox"],["Tiger","Pig"],["Rabbit","Dog"],["Dragon","Rooster"],["Snake","Monkey"],["Horse","Goat"]];
+ if(friends.some(p=>p.includes(a)&&p.includes(b)))return 90; return 72;}
+function matchPerson(p){const n=numerology(p);const sun=sunSign(p.dob.m,p.dob.d);
+ return{profile:p,n,sun,animal:chineseZodiac(p.dob.y),
+  name:(p.currentName||p.birthName).split(/\s+/)[0]};}
+function matchRows(A,B){const a=A.n,b=B.n;const R=(key,label,va,vb,score,weight,what)=>({key,label,va,vb,score,weight,what});
+ return[
+ R("life","Life Path",a.lifePath.value,b.lifePath.value,pairScore(a.lifePath.value,b.lifePath.value),20,"the road each of you is walking"),
+ R("soul","Soul Urge",a.soulUrge.value,b.soulUrge.value,pairScore(a.soulUrge.value,b.soulUrge.value),18,"what each of you actually wants underneath"),
+ R("expr","Expression",a.expression.value,b.expression.value,pairScore(a.expression.value,b.expression.value),14,"how each of you moves through the world"),
+ R("pers","Personality",a.personality.value,b.personality.value,pairScore(a.personality.value,b.personality.value),10,"what strangers meet first"),
+ R("att","Attitude",a.attitude.value,b.attitude.value,pairScore(a.attitude.value,b.attitude.value),8,"how each of you walks into a room"),
+ R("birth","Birthday",a.birthday.value,b.birthday.value,pairScore(a.birthday.value,b.birthday.value),6,"the talent each of you was handed"),
+ R("year","Personal Year",a.cycles.year,b.cycles.year,pairScore(a.cycles.year,b.cycles.year),8,"the season each of you is in right now"),
+ R("sun","Sun sign",A.sun.name+" · "+A.sun.el,B.sun.name+" · "+B.sun.el,elementScore(A.sun.el,B.sun.el),10,"temperament — fire, earth, air, water"),
+ R("animal","Chinese zodiac",A.animal,B.animal,chineseScore(A.animal,B.animal),6,"the old animal underneath")];}
+function rowText(r,A,B,mode){const lovers=mode==="lovers";
+ if(r.key==="sun"){const ea=A.sun.el,eb=B.sun.el;
+  if(ea===eb)return `Both ${ea}. You run at the same temperature, so nobody has to translate. The catch is you also burn, freeze, or flood at the same time — somebody has to be the steady one on the bad days.`;
+  if(r.score>=90)return `${ea} feeds ${eb} and the other way around. This is the easy-chemistry pair: one brings the spark or the ground, the other gives it somewhere to go. ${lovers?"That is attraction that does not have to be forced.":"That is why hanging out feels easy."}`;
+  if(r.score<65)return `${ea} and ${eb} are the classic rub. One wants heat and motion, the other wants feeling and depth, and each can read the other as too much or too cold. It works when neither tries to convert the other.`;
+  return `${ea} with ${eb} is workable, not automatic. You will not always want the same pace or the same kind of comfort. Name it early and it stops being a mystery fight.`;}
+ if(r.key==="animal"){if(r.score>=90)return `${A.animal} and ${B.animal} are an old trine/friend pair in the Chinese wheel. Instinct-level trust. You tend to read each other's moves before the words come out.`;
+  if(r.score<65)return `${A.animal} opposite ${B.animal} on the wheel. You want opposite kinds of safety. That can balance a ${lovers?"couple":"friendship"} — or turn every plan into a tug of war. Respect the difference out loud.`;
+  return `${A.animal} and ${B.animal} get along fine with a little translation. No built-in war, no built-in magic. What you build is what you get.`;}
+ if(r.key==="year"){return `${A.name} is in a ${r.va} year — ${CYCLEMEAN[r.va]} ${B.name} is in a ${r.vb} year — ${CYCLEMEAN[r.vb]} ${r.va===r.vb?"Same season. You will understand each other's timing without explaining it.":r.score>=85?"Different seasons that mesh. One plants while the other tends, and that division of labor is a gift if you let it be.":"Your seasons pull different directions right now. That is timing, not character. Do not judge the whole bond by a mismatched year."}`;}
+ const ma=NUMMEAN[r.va],mb=NUMMEAN[r.vb];
+ if(r.va===r.vb)return `Same number, ${r.va} and ${r.va} — ${ma.title} twice. ${lovers?"You recognize each other fast.":"You get each other without a manual."} Gift double: ${ma.core}. Rough edge double too: ${ma.shadow}. When you both hit that ditch at once, nobody is driving.`;
+ if(r.score>=88)return `${A.name}'s ${r.va} (${ma.title}) and ${B.name}'s ${r.vb} (${mb.title}) feed each other. ${cap(ma.core.split(",")[0])} meets ${mb.core.split(",")[0]}, and instead of competing it compounds. This is one of the load-bearing beams of the ${lovers?"relationship":"friendship"}.`;
+ if(r.score>=76)return `${r.va} with ${r.vb} is friendly ground. ${A.name} brings ${ma.core.split(",")[0]}; ${B.name} brings ${mb.core.split(",")[0]}. Not identical, not opposed — you cover each other's blind side more often than you clash.`;
+ return `Here is a rub. ${A.name}'s ${r.va} runs on ${ma.core.split(",")[0]} and can slide into ${ma.shadow}. ${B.name}'s ${r.vb} runs on ${mb.core.split(",")[0]} and can slide into ${mb.shadow}. Put those two shadows in one room and that is your recurring fight, word for word. Knowing it is half the cure.`;}
+function subScores(rows,mode){const g=k=>rows.find(r=>r.key===k).score;
+ const avg=ks=>Math.round(ks.reduce((s,k)=>s+g(k),0)/ks.length);
+ return mode==="lovers"?[
+  ["Attraction",avg(["pers","sun","birth"]),"the pull — first look, chemistry, wanting to be near"],
+  ["Communication",avg(["expr","att","pers"]),"talking it out without it turning into a trial"],
+  ["Values",avg(["soul","life"]),"wanting the same life underneath the noise"],
+  ["Long-term",avg(["life","year","animal","soul"]),"whether this holds when the seasons change"]]:[
+  ["Loyalty",avg(["soul","life","animal"]),"showing up when it costs something"],
+  ["Fun",avg(["expr","att","sun"]),"whether time together actually restores you"],
+  ["Trust",avg(["soul","birth","animal"]),"telling the truth and keeping it kept"],
+  ["Conflict",avg(["pers","life","att"]),"fighting fair and coming back from it"]];}
+function matchVerdict(pct,mode){const l=mode==="lovers";
+ if(pct>=88)return l?"Rare air. This is the kind of match people write songs about — protect it from your own shadows, because nothing outside you two is the threat.":"Rare air. Friends like this are family you got to pick. Protect it.";
+ if(pct>=80)return l?"Strong match. Real chemistry with real footing under it. The friction below is maintenance, not a warning.":"Strong match. Easy trust, real loyalty. The friction below is maintenance, not a warning.";
+ if(pct>=70)return l?"Good match with work in it. The pull is real; the rubs are specific and fixable if both of you own your half.":"Good match with work in it. You bring out plenty of good in each other, and the rubs are specific, not fatal.";
+ if(pct>=60)return l?"Mixed match. There is a real thread here, but it will not run on autopilot. Read the friction points like a map, not a verdict.":"Mixed match. A real thread, but it will not run on autopilot. Boundaries will matter.";
+ return l?"Hard match. Not impossible — people beat the numbers every day — but the numbers are telling you exactly where it will hurt. Go in eyes open.":"Hard match. Not impossible, but the numbers name where it will hurt. Eyes open, expectations honest.";}
+function computeMatch(pa,pb,mode){const A=matchPerson(pa),B=matchPerson(pb);const rows=matchRows(A,B);
+ const pct=Math.round(rows.reduce((s,r)=>s+r.score*r.weight,0)/rows.reduce((s,r)=>s+r.weight,0));
+ const sorted=[...rows].sort((x,y)=>y.score-x.score);
+ return{A,B,rows,pct,mode,subs:subScores(rows,mode),strengths:sorted.slice(0,3),friction:sorted.slice(-3).reverse()};}
+function matchShareText(m){return `Tarots+ ${m.mode==="lovers"?"lovers":"friends"} match — LeonLink\n${m.A.name} + ${m.B.name}: ${m.pct}%\n`+
+ m.subs.map(s=>s[0]+" "+s[1]+"%").join(" · ")+
+ `\nStrongest: ${m.strengths.map(r=>r.label).join(", ")}. Watch: ${m.friction.map(r=>r.label).join(", ")}.`+
+ `\n\nFree, no account: https://www.leonlink.net/games/tarots-plus.html`;}
+function loadMatches(){try{return JSON.parse(localStorage.getItem("tarotsPlusMatches")||"[]");}catch(e){return[];}}
+function renderSavedMatches(){const box=$("#savedMatches");if(!box)return;const list=loadMatches();
+ box.innerHTML=list.length?list.map((m,i)=>`<div class="savedmatch"><div><b>${esc(m.aName)} + ${esc(m.bName)}</b> · ${m.mode} · <b>${m.pct}%</b><div class="small muted">${new Date(m.when).toLocaleDateString()}</div></div><div class="btnrow"><button class="btn small ghost" data-matchload="${i}">Open</button><button class="btn small ghost" data-matchdel="${i}">Delete</button></div></div>`).join(""):`<p class="muted">None kept yet.</p>`;
+ $$("#savedMatches [data-matchdel]").forEach(b=>b.onclick=()=>{const l=loadMatches();l.splice(+b.dataset.matchdel,1);localStorage.setItem("tarotsPlusMatches",JSON.stringify(l));renderSavedMatches();});
+ $$("#savedMatches [data-matchload]").forEach(b=>b.onclick=()=>{const m=loadMatches()[+b.dataset.matchload];if(!m)return;
+  setMatchMode(m.mode);fillMatchPerson("A",m.pa);fillMatchPerson("B",m.pb);runMatch(false);});}
+function fillMatchPerson(w,p){$("#m"+w+"Name").value=p.birthName||"";$("#m"+w+"Current").value=p.currentName||"";
+ $("#m"+w+"Dob").value=p.dob?p.dob.y+"-"+String(p.dob.m).padStart(2,"0")+"-"+String(p.dob.d).padStart(2,"0"):"";}
+function readMatchPerson(w){const birthName=$("#m"+w+"Name").value.trim(),currentName=$("#m"+w+"Current").value.trim(),dv=$("#m"+w+"Dob").value;
+ if(birthName.replace(/[^A-Za-z]/g,"").length<2)return{err:"Person "+(w==="A"?"one":"two")+" needs a full birth name — letters matter here."};
+ if(!dv)return{err:"Person "+(w==="A"?"one":"two")+" needs a birth date."};
+ const[y,m,d]=dv.split("-").map(Number);const dt=new Date(y,m-1,d);
+ if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d||y<1900||dt>new Date())return{err:"That birth date does not sit right. Check it."};
+ return{profile:{birthName,currentName,dob:{y,m,d}}};}
+function setMatchMode(mode){matchMode=mode;$("#modeFriends").classList.toggle("sel",mode==="friends");$("#modeLovers").classList.toggle("sel",mode==="lovers");}
+function thumb(v){const ok=[1,2,3,4,5,6,7,8,9,11,22,33];const n=typeof v==="number"?(ok.includes(v)?v:rootNum(v)):null;
+ return n?`<div class="mthumb"><img src="/img/numbers/num-${n}.svg" alt="" loading="lazy"><b>${v}</b></div>`:`<div class="mthumb"><b style="inset:38% 0 auto;font-size:15px">${esc(String(v).split(" ")[0])}</b></div>`;}
+function renderMatch(m){const A=m.A,B=m.B,lovers=m.mode==="lovers";
+ const card=(P)=>`<div class="matchcard">${numArt(P.n.lifePath.value)}<div class="mc"><div class="mn">${P.n.lifePath.value}</div><div class="mname">${esc(P.name)}</div><div class="mtitle">Life Path · ${esc(NUMMEAN[P.n.lifePath.value].title)}</div></div></div>`;
+ $("#matchOut").innerHTML=`<div class="card">
+ <div class="kicker">${lovers?"Lovers":"Friends"} match</div>
+ <div class="matchpair">${card(A)}<div class="matchvs"><div class="pct">${m.pct}%</div><div class="lbl">overall</div><div style="font-size:26px">${lovers?"♥":"✦"}</div></div>${card(B)}</div>
+ <div class="bigbar"><i style="width:${m.pct}%"></i></div>
+ <p>${matchVerdict(m.pct,m.mode)}</p>
+ <div class="subgrid">${m.subs.map(s=>`<div class="subbox"><h4>${s[0]}</h4><div class="sp">${s[1]}%</div><div class="mbar"><i style="width:${s[1]}%"></i></div><p class="small muted">${s[2]}</p></div>`).join("")}</div>
+ <h3>Where you click</h3>${m.strengths.map(r=>`<p><b>${r.label} — ${r.score}%.</b> ${rowText(r,A,B,m.mode)}</p>`).join("")}
+ <h3>Where you rub</h3>${m.friction.map(r=>`<p><b>${r.label} — ${r.score}%.</b> ${rowText(r,A,B,m.mode)}</p>`).join("")}
+ <h3>How to handle each other</h3>
+ <p><b>${esc(A.name)}:</b> your shadow is ${NUMMEAN[A.n.lifePath.value].shadow}. ${esc(B.name)} feels that first. Say the plain thing early, before it builds. What ${esc(B.name)} needs from you is ${NUMMEAN[B.n.soulUrge.value].love}.</p>
+ <p><b>${esc(B.name)}:</b> your shadow is ${NUMMEAN[B.n.lifePath.value].shadow}. ${esc(A.name)} feels that first. Say the plain thing early, before it builds. What ${esc(A.name)} needs from you is ${NUMMEAN[A.n.soulUrge.value].love}.</p>
+ <p>${lovers?"Attraction gets you in the door. Values and timing decide if you stay. Tend the lowest score above like a garden bed — small, regular, no drama.":"Loyalty is showing up when it costs something. Tend the lowest score above before it becomes the story you tell about each other."}</p>
+ <div class="btnrow"><button class="btn" id="matchSave">Keep this match</button><button class="btn ghost" id="matchShare">Share result</button></div>
+ <p class="small muted">Sharing sends names and scores only — no birth dates, ever.</p>
+ </div>
+ <div class="card"><h3>The full chart</h3>
+ ${m.rows.map(r=>`<div class="mrow"><div class="mrowhead">${thumb(r.va)}<div><h4>${r.label} · ${r.score}%</h4><div class="pair">${esc(String(r.va))} ${lovers?"♥":"✦"} ${esc(String(r.vb))} — ${r.what}</div></div>${thumb(r.vb)}</div><div class="mbar"><i style="width:${r.score}%"></i></div><p>${rowText(r,A,B,m.mode)}</p></div>`).join("")}
+ <details class="mathcard"><summary>☾ The math — check it yourself ✦</summary><div class="math">${[A,B].map(P=>{const n=P.n;return `${esc(P.profile.birthName)}: Life Path month ${P.profile.dob.m}→${n.lifePath.month} + day ${P.profile.dob.d}→${n.lifePath.day} + year ${P.profile.dob.y}→${n.lifePath.year} = ${n.lifePath.total} → <b>${n.lifePath.value}</b>
+Expression letters sum ${n.expression.raw} → <b>${n.expression.value}</b> · vowels ${n.soulUrge.raw} → Soul Urge <b>${n.soulUrge.value}</b> · consonants ${n.personality.raw} → Personality <b>${n.personality.value}</b>
+Birthday ${P.profile.dob.d} → <b>${n.birthday.value}</b> · Attitude <b>${n.attitude.value}</b> · Personal Year <b>${n.cycles.year}</b> · Sun ${P.sun.name} (${P.sun.el}) · ${P.animal}`;}).join("\n\n")}
+Overall is the weighted average of the nine rows (Life Path and Soul Urge carry the most weight).</div></details></div>`;
+ $("#matchShare").onclick=()=>shareText(matchShareText(m));
+ $("#matchSave").onclick=()=>{const list=loadMatches();
+  list.unshift({when:Date.now(),mode:m.mode,pct:m.pct,aName:A.name,bName:B.name,pa:A.profile,pb:B.profile});
+  try{localStorage.setItem("tarotsPlusMatches",JSON.stringify(list.slice(0,30)));}catch(e){}
+  renderSavedMatches();$("#matchSave").textContent="Kept. It's below.";$("#matchSave").disabled=true;};
+ $("#matchOut").scrollIntoView({behavior:"smooth",block:"start"});}
+function runMatch(scroll=true){const ra=readMatchPerson("A"),rb=readMatchPerson("B");
+ const err=ra.err||rb.err;$("#matchErr").textContent=err||"";if(err)return;
+ lastMatch=computeMatch(ra.profile,rb.profile,matchMode);renderMatch(lastMatch);}
+function initMatch(){if(!$("#matchGo"))return;
+ if(profile){fillMatchPerson("A",profile);$("#matchHint").textContent="Person one is you, from your saved profile. Change it if this match is for somebody else.";}
+ else $("#matchHint").textContent="No saved profile yet — fill in both people fresh. It all stays on this phone.";
+ $("#modeFriends").onclick=()=>setMatchMode("friends");
+ $("#modeLovers").onclick=()=>setMatchMode("lovers");
+ $("#matchGo").onclick=()=>runMatch();
+ renderSavedMatches();}
+
 /* ===== INIT ===== */
 $("#verOut").textContent=APP_VERSION;
-renderWiz();renderProfile();renderNumbers();renderLead();renderHistory();renderDaily();
+renderWiz();renderProfile();renderNumbers();renderLead();renderHistory();renderDaily();initMatch();
 
 </script>
 
@@ -1551,7 +1746,7 @@ renderWiz();renderProfile();renderNumbers();renderLead();renderHistory();renderD
 (function(){
 "use strict";
 var tabs=[].slice.call(document.querySelectorAll(".tabbar button"));
-var hashMap={"#ask":"scr-cards","#numbers":"scr-numbers","#historySec":"scr-saved","#appSec":"scr-app","#profileSec":"scr-today"};
+var hashMap={"#match":"scr-match","#ask":"scr-cards","#numbers":"scr-numbers","#historySec":"scr-saved","#appSec":"scr-app","#profileSec":"scr-today"};
 function show(id){
   document.querySelectorAll(".screen").forEach(function(el){el.classList.toggle("on",el.id===id);});
   tabs.forEach(function(b){b.classList.toggle("on",b.dataset.scr===id);});
