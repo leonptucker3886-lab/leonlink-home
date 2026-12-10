@@ -1,5 +1,5 @@
 /* Apexline offline cache. Scope: /apexline/ */
-var CACHE = 'apexline-v2';
+var CACHE = 'apexline-v3';
 var FILES = [
   './play.html', './css/tailwind.css',
   './js/data.js', './js/race-core.js', './js/store.js', './js/engine.js',

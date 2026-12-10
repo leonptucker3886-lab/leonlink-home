@@ -209,3 +209,50 @@
 .hero-img { @apply h-full w-full object-cover; }
 .feature-row { @apply flex items-start gap-3 py-3; }
 .feature-row .dot { @apply mt-1.5 h-2 w-2 flex-none rounded-full bg-gold; }
+
+/* ---------------- dark art skin: ink, paper grain, blood and gold ---------------- */
+:root {
+  --night: #05070a; --night2: #0b0d12; --panel: #0f1218;
+  --line: #3a2a22; --ink: #f3ead8; --dim: #b9ae97;
+  --gold: #e8a33d; --blood: #a31621;
+}
+body {
+  background-image:
+    radial-gradient(760px 440px at 84% -8%, rgba(163,22,33,.22), transparent 62%),
+    radial-gradient(900px 520px at 6% 6%, rgba(38,51,74,.55), transparent 64%),
+    radial-gradient(130% 100% at 50% -12%, #0c1119 0%, #05070a 64%);
+}
+/* paper grain, laid over the whole page */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+h1, h2, h3, .place-big, .hero-title {
+  text-shadow: 0 2px 0 rgba(0,0,0,.6), 0 0 32px rgba(163,22,33,.22);
+}
+.card {
+  border-radius: 16px 20px 15px 19px / 19px 15px 20px 16px;
+  box-shadow: 0 18px 44px rgba(0,0,0,.55), inset 0 0 0 1px rgba(232,163,61,.07);
+  position: relative;
+}
+.card::after {
+  content: ""; position: absolute; inset: 6px; border-radius: inherit;
+  border: 1px solid rgba(232,163,61,.1); pointer-events: none;
+}
+.btn { border-radius: 999px 930px 985px 945px / 945px 985px 930px 999px; }
+.chip { border-radius: 999px 940px 980px 920px / 920px 980px 940px 999px; }
+.kick { text-shadow: 0 0 18px rgba(163,22,33,.45); }
+/* game surfaces */
+.hud-pill { border-color: rgba(232,163,61,.24); background: #05070ad9; }
+.ctl {
+  border-radius: 16px 20px 15px 19px / 19px 15px 20px 16px;
+  background: #0b0d12d9; border-color: rgba(232,163,61,.28);
+}
+#race-screen { background: #030405; }
+#intro { background: radial-gradient(circle at 50% 40%, #1a0a0d 0%, #07080b 55%, #030405 100%); }
+#intro .glowline { background: linear-gradient(90deg, transparent, #e8a33d, #a31621, transparent); }
+.hero-frame {
+  border: 1px solid rgba(232,163,61,.35);
+  box-shadow: 0 24px 60px rgba(0,0,0,.65), inset 0 0 0 8px rgba(5,7,10,.5);
+}
+

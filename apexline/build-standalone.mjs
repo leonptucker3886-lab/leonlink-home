@@ -10,7 +10,7 @@ const read = (p) => readFileSync(resolve(here, p), 'utf8');
 let html = read('play.html');
 const css = read('css/tailwind.css');
 
-html = html.replace('<link rel="stylesheet" href="css/tailwind.css">', `<style>\n${css}\n</style>`);
+html = html.replace(/<link rel="stylesheet" href="css\/tailwind\.css[^"]*">/, `<style>\n${css}\n</style>`);
 html = html.replace(/<link rel="manifest"[^>]*>\s*/, '');
 html = html.replace(/<link rel="apple-touch-icon"[^>]*>\s*/, '');
 html = html.replace(/<link rel="icon"[^>]*>\s*/, '');

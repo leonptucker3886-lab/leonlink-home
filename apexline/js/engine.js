@@ -83,6 +83,24 @@
   var wheelAngle = 0, shake = 0, countdownShown = -1, finishedAt = 0;
   var spritesSeen = [];
   var quality = 'high';
+  var grainPat = null;
+
+  /* Dark ink grain, drawn from a small noise tile. Cheap to repeat each frame. */
+  function makeGrain() {
+    try {
+      var c = mk('canvas');
+      c.width = c.height = 140;
+      var g = c.getContext('2d');
+      var img = g.createImageData(140, 140);
+      var d = img.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var v = Math.random() * 255;
+        d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = Math.random() * 30;
+      }
+      g.putImageData(img, 0, 0);
+      grainPat = ctx.createPattern(c, 'repeat');
+    } catch (e) { grainPat = null; }
+  }
 
   function cacheHud() {
     ['hud-speed', 'hud-gear', 'hud-place', 'hud-lap', 'hud-time', 'hud-rpm', 'hud-nitro',
@@ -170,9 +188,10 @@
 
   function drawSky(view) {
     var pal = track.def.pal;
+    var night = track.def.time === 'night' || track.def.time === 'storm';
     var g = ctx.createLinearGradient(0, 0, 0, H * 0.62);
-    g.addColorStop(0, pal.sky1);
-    g.addColorStop(1, pal.sky2);
+    g.addColorStop(0, fogMix(pal.sky1, '#05070a', 0.22));
+    g.addColorStop(1, fogMix(pal.sky2, '#05070a', 0.3));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H * 0.62);
 
@@ -191,17 +210,32 @@
     // sun / moon
     var sunX = W * 0.68 - view.camX * 0.02;
     var sunY = H * 0.22 + Math.sin(race.elapsed * 0.05) * 3;
-    var sunR = H * 0.055;
-    var sg = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 3);
-    if (track.def.time === 'night' || track.def.time === 'storm') {
-      sg.addColorStop(0, 'rgba(235,240,255,.95)');
-      sg.addColorStop(1, 'rgba(180,200,255,0)');
+    var sunR = H * 0.044;
+    // ink halo: blood red at night, amber for day
+    var haloR = night ? sunR * 4.2 : sunR * 2.8;
+    var halo = ctx.createRadialGradient(sunX, sunY, sunR * 0.7, sunX, sunY, haloR);
+    if (night) {
+      halo.addColorStop(0, 'rgba(163,22,33,.5)');
+      halo.addColorStop(1, 'rgba(163,22,33,0)');
     } else {
-      sg.addColorStop(0, 'rgba(255,235,190,.95)');
-      sg.addColorStop(1, 'rgba(255,180,90,0)');
+      halo.addColorStop(0, 'rgba(255,150,70,.2)');
+      halo.addColorStop(1, 'rgba(255,150,70,0)');
+    }
+    ctx.fillStyle = halo;
+    ctx.fillRect(sunX - haloR, sunY - haloR, haloR * 2, haloR * 2);
+
+    var sg = ctx.createRadialGradient(sunX, sunY, sunR * 0.15, sunX, sunY, sunR);
+    if (night) {
+      sg.addColorStop(0, 'rgba(255,214,196,.98)');
+      sg.addColorStop(0.7, 'rgba(222,96,76,.95)');
+      sg.addColorStop(1, 'rgba(150,30,35,0)');
+    } else {
+      sg.addColorStop(0, 'rgba(255,244,214,.98)');
+      sg.addColorStop(0.7, 'rgba(255,214,146,.95)');
+      sg.addColorStop(1, 'rgba(255,170,90,0)');
     }
     ctx.fillStyle = sg;
-    ctx.fillRect(sunX - sunR * 3, sunY - sunR * 3, sunR * 6, sunR * 6);
+    ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
 
     // ridgeline, parallax to the road curve
     var off = -view.camX * 0.02;
@@ -244,8 +278,15 @@
     var horizonY = Math.max(0, s[s.length - 1].p1.y);
 
     // one flat ground fill
-    ctx.fillStyle = fogMix(pal.grass, pal.fog, 0.58);
+    ctx.fillStyle = fogMix(pal.grass, pal.fog, 0.5);
     ctx.fillRect(0, horizonY, W, H - horizonY);
+    // thin ink-red line at the horizon, like a cut
+    var hl = ctx.createLinearGradient(0, horizonY - 6, 0, horizonY + 10);
+    hl.addColorStop(0, 'rgba(163,22,33,0)');
+    hl.addColorStop(0.5, 'rgba(163,22,33,.22)');
+    hl.addColorStop(1, 'rgba(163,22,33,0)');
+    ctx.fillStyle = hl;
+    ctx.fillRect(0, horizonY - 6, W, 16);
 
     // shoulder, then rumble, then tarmac as three continuous bands
     band(view, 1.5, fogMix(pal.grass, '#ffffff', 0.12));
@@ -597,6 +638,15 @@
       ctx.fillStyle = 'rgba(232,163,61,.10)';
       ctx.fillRect(0, H * 0.72, W, H * 0.28);
     }
+    // dark ink plate: pulls the whole scene down, then lays paper grain over it
+    ctx.fillStyle = 'rgba(4,5,8,.24)';
+    ctx.fillRect(0, 0, W, H);
+    if (grainPat && quality !== 'low') {
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = grainPat;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
   }
 
   function fmtTime(s) {
@@ -721,6 +771,7 @@
       canvas = c; ctx = canvas.getContext('2d');
       hooks = h || {};
       cacheHud();
+      makeGrain();
       bindKeys();
       window.addEventListener('resize', function () { resize(); });
       if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(canvas);
