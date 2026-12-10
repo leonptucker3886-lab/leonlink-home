@@ -87,7 +87,7 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 @media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}html{scroll-behavior:auto}}
 @media (max-width:420px){.spread{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.card{padding:16px}}
 
-/* ===== App shell (v2.2.1): Ledgerline-style header + bottom tabs ===== */
+/* ===== App shell (v2.2.2): Ledgerline-style header + bottom tabs ===== */
 body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px}
 .appbar{position:fixed;top:0;left:0;right:0;z-index:900;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;gap:10px;background:rgba(10,15,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -126,7 +126,7 @@ body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px 
 #ll-load .ll-wait{font-size:12px;letter-spacing:.18em;color:#c9bfa8}
 @media (prefers-reduced-motion:reduce){#ll-load{transition:none}#ll-load .ll-bar i{animation:none;width:100%}}
 
-/* ===== v2.2.1 art-forward LeonLink style: more art, way less words ===== */
+/* ===== v2.2.2 art-forward LeonLink style: more art, way less words ===== */
 body{background:radial-gradient(900px 520px at 80% -8%,rgba(232,163,61,.16),transparent 62%),radial-gradient(700px 460px at 6% 14%,rgba(38,51,74,.6),transparent 60%),var(--night)}
 .hero{padding:14px 0 4px}
 .heroart{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5)}
@@ -156,6 +156,58 @@ html.is-installed .install-ui{display:none!important}
 .installed-note{display:none}
 html.is-installed .installed-note{display:block}
 @media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){.install-ui{display:none!important}.installed-note{display:block}}
+
+/* ===== v2.2.2 density: interface first, no space-eaters ===== */
+body{font-size:16px;line-height:1.45;padding-top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+.wrap{padding:0 14px}
+.appbar{height:calc(52px + env(safe-area-inset-top));padding-left:12px;padding-right:12px}
+.appbar .mark{width:30px;height:30px}
+.appbar .ttl{font-size:19px;line-height:1.05}
+.appbar .sub{font-size:10px}
+.iconbtn{min-height:34px;padding:6px 11px}
+.tabbar button{min-height:50px;padding:6px 2px 5px;gap:2px}
+.tabbar button svg{width:20px;height:20px}
+.hero{padding:8px 0 0}
+.heroart{border-radius:16px}
+.heroart img{height:148px}
+.heroart .cap{left:14px;right:14px;bottom:10px}
+.heroart .mark{font-size:13px}
+.heroart .wordmark{font-size:clamp(34px,9vw,48px)}
+.heroart .lede{font-size:15px;margin-top:2px}
+.btnrow{margin:10px 0;gap:8px}
+.btn{min-height:44px;padding:10px 16px}
+.btn.small{min-height:40px;padding:8px 14px}
+.herocta .btn{flex:1}
+section{padding:10px 0 2px}
+.sechead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 8px}
+.sechead h2{font-size:22px;margin:0}
+.sechead span{color:var(--dim);font-size:13.5px}
+.card{padding:14px;margin:10px 0;border-radius:16px}
+.card h3{font-size:20px}
+label{margin:12px 0 5px}
+.why{margin-bottom:6px}
+input,select,textarea{min-height:46px;padding:10px 12px}
+textarea{min-height:72px}
+.steps{margin:2px 0 10px}
+.chips{gap:6px;margin:8px 0}
+.chip{min-height:40px;padding:8px 13px}
+.scrart{margin:6px 0 10px;border-radius:16px}
+.scrart svg{height:72px}
+.scrart .cap{left:14px;bottom:8px}
+.scrart h2{font-size:23px}
+.numgrid{gap:10px;margin:10px 0;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.numbox{padding:12px}
+.numbox .n{width:60px;height:60px;font-size:30px}
+.math{padding:11px}
+details{padding:11px 13px;margin:8px 0}
+.spread{gap:10px;margin:12px 0}
+.slot .pos{min-height:0;margin-bottom:5px}
+.reading .poshead{margin-top:14px;font-size:17px}
+.synth{padding:15px;margin:12px 0}
+.banner{padding:11px 13px;margin:10px 0}
+.hist{padding:9px 0}
+footer{padding:20px 0 24px}
+@media (max-width:420px){.card{padding:13px}}
 </style><script>
 /* Detect installed PWA before first paint so Install never flashes */
 (function(){try{
@@ -193,19 +245,14 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="wordmark">Tarots<span class="plus">+</span></div>
 <p class="lede">Ask a real question. Get a specific answer.</p>
 </div></div>
-<div style="margin-top:12px"><span class="pill"><b>Free</b></span><span class="pill"><b>78 cards</b></span><span class="pill"><b>Offline</b></span><span class="pill"><b>Private</b></span></div>
-<div class="btnrow">
+<div class="btnrow herocta">
 <a class="btn" href="#ask">Ask the cards</a>
 <a class="btn ghost" href="#numbers">My numbers</a>
-<button class="btn ghost install-ui" id="installBtn">Install</button>
 </div>
-<p class="small muted install-ui" id="installHint"></p>
 </header>
 
 <section id="profileSec">
-<div class="kicker">Start here</div>
-<h2>Who is this for?</h2>
-<p class="muted">Four steps. No account. Stays on your phone.</p>
+<div class="sechead"><h2>Who is this for?</h2><span>4 steps · no account · stays on your phone</span></div>
 <div class="card" id="wizard">
 <div class="steps" id="wizSteps"><span></span><span></span><span></span><span></span></div>
 <div id="wizBody"></div>
@@ -268,7 +315,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.2.1";
+const APP_VERSION="2.2.2";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -481,20 +528,20 @@ if(!hist.length)return;$("#historyOut").innerHTML=hist.map(h=>`<div class="hist"
 let deferredInstall=null;
 function isInstalledApp(){return document.documentElement.classList.contains("is-installed")||window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true;}
 function markInstalled(){document.documentElement.classList.add("is-installed");deferredInstall=null;try{localStorage.setItem("tarotsPlusInstalled","1");}catch(e){}
-const t=$("#appTitle");if(t)t.textContent="Updates";const h=$("#installHint");if(h)h.textContent="";}
+const t=$("#appTitle");if(t)t.textContent="Updates";}
 if(isInstalledApp())markInstalled();
 /* Already installed but browsing in a tab? Ask the browser. */
 if(!isInstalledApp()&&navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(apps=>{if(apps&&apps.length)markInstalled();}).catch(()=>{});}
 window.addEventListener("appinstalled",markInstalled);
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(isInstalledApp())return;deferredInstall=e;$("#installHint").textContent="Ready to install — tap Install and Tarots+ lives on your home screen.";});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(isInstalledApp())return;deferredInstall=e;const h=$("#installHow");if(h)h.textContent="Ready to install — tap Install and Tarots+ lives on your home screen.";});
 async function doInstall(){if(isInstalledApp()){markInstalled();return;}
 if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;
 if(r.outcome==="accepted"){markInstalled();return;}
-$("#installHint").textContent="No problem — it stays free right here in the browser.";return;}
+const h=$("#installHow");if(h)h.textContent="No problem — it stays free right here in the browser.";return;}
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-$("#installHint").textContent=ios?"On iPhone: tap Share, then Add to Home Screen.":"In Chrome: menu (three dots) → Add to Home screen / Install app.";
-$("#appSec").scrollIntoView({behavior:"smooth"});}
-$("#installBtn").onclick=doInstall;$("#installBtn2").onclick=doInstall;
+const h=$("#installHow");if(h)h.textContent=ios?"On iPhone: tap Share, then Add to Home Screen.":"In Chrome: menu (three dots) → Add to Home screen / Install app.";
+const tb=document.querySelector('[data-scr="scr-app"]');if(tb)tb.click();}
+$("#installBtn2").onclick=doInstall;
 let swReg=null,updateReady=false;
 function setUpdateStatus(t){$("#updateStatus").textContent=t;}
 async function checkForUpdates(manual){if(!("serviceWorker"in navigator)){if(manual)setUpdateStatus("This browser does not support app updates — the page still works online.");return;}
@@ -545,7 +592,7 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a){
 });
 if(hashMap[location.hash])show(hashMap[location.hash]);
 var bi=document.getElementById("barInstall");
-if(bi)bi.addEventListener("click",function(){var t=document.getElementById("installBtn");if(t)t.click();});
+if(bi)bi.addEventListener("click",function(){var t=document.getElementById("installBtn2");if(t)t.click();});
 var bu=document.getElementById("barUpdate");
 if(bu)bu.addEventListener("click",function(){show("scr-app");var t=document.getElementById("checkUpdate");if(t)t.click();});
 /* Intro: min 900ms, dismiss on load, hard timeout 3.5s, tap to skip */
