@@ -1,5 +1,5 @@
-/* Wrong Sim: Vortex Escape service worker — v1.0.0 */
-const CACHE = "vortex-escape-v1.0.0";
+/* Wrong Sim: Vortex Escape service worker — v1.0.1 */
+const CACHE = "vortex-escape-v1.0.1";
 const ASSETS = [
   "/games/vortex-escape.html",
   "/games/vortex-escape.webmanifest",

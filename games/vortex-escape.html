@@ -103,7 +103,12 @@ button{font-family:Cinzel,serif;cursor:pointer}
 #btnGren{right:128px;bottom:calc(24px + env(safe-area-inset-bottom));width:64px;height:64px;font-size:12px}
 #btnUse{right:34px;bottom:calc(136px + env(safe-area-inset-bottom));width:64px;height:64px;font-size:13px;border-color:rgba(57,213,232,.8);color:var(--cyan)}
 #btnReload{right:112px;bottom:calc(104px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:11px}
-#lookZone{position:absolute;right:0;top:0;width:55%;height:62%;pointer-events:auto;touch-action:none}
+#lookZone{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#btnTurnL{left:calc(50% - 72px);bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:24px}
+#btnTurnR{left:calc(50% + 12px);bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:24px}
+#lookHint{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:rgba(7,6,15,.82);border:1px solid var(--cyan);color:var(--cyan);border-radius:99px;padding:9px 18px;font-family:Cinzel,serif;font-size:14px;letter-spacing:.1em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+#lookHint.show{opacity:1}
+body.in-game .gacct{display:none!important}
 /* puzzle */
 #puzzle .opts{display:grid;gap:10px;margin:14px 0}
 #puzzle .opt{padding:14px;border-radius:12px;border:1px solid rgba(57,213,232,.6);background:rgba(8,18,28,.9);color:var(--ink);font-family:"EB Garamond",serif;font-size:18px;text-align:left}
@@ -113,7 +118,7 @@ button{font-family:Cinzel,serif;cursor:pointer}
 .seqrow{display:flex;gap:10px;justify-content:center;margin:16px 0}
 .seqbtn{width:62px;height:62px;border-radius:14px;border:2px solid var(--gold);background:rgba(20,16,38,.9);color:var(--gold);font-size:24px;font-weight:800}
 .seqbtn.lit{background:var(--gold);color:#1d1204;box-shadow:0 0 26px var(--gold)}
-#updateBanner{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#14102a;border:1px solid var(--gold);border-radius:99px;padding:10px 18px;font-family:Cinzel,serif;font-size:14px;color:var(--gold)}
+#updateBanner{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:70;background:#14102a;border:1px solid var(--gold);border-radius:99px;padding:10px 18px;font-family:Cinzel,serif;font-size:14px;color:var(--gold)}
 #updateBanner[hidden]{display:none}
 #updateBanner button{background:var(--gold);border:0;border-radius:99px;padding:6px 14px;font-weight:800;margin-left:10px}
 </style>
@@ -156,6 +161,9 @@ button{font-family:Cinzel,serif;cursor:pointer}
   <button class="tbtn" id="btnGren">GRENADE</button>
   <button class="tbtn" id="btnUse">USE</button>
   <button class="tbtn" id="btnReload">RELOAD</button>
+  <button class="tbtn" id="btnTurnL" aria-label="Turn left">&#9664;</button>
+  <button class="tbtn" id="btnTurnR" aria-label="Turn right">&#9654;</button>
+  <div id="lookHint">DRAG ANYWHERE TO LOOK</div>
 </div>
 
 <section class="screen" id="menu" hidden>
@@ -173,10 +181,10 @@ button{font-family:Cinzel,serif;cursor:pointer}
       <button class="btn ghost small" id="btnUpdate">CHECK UPDATES</button>
       <button class="btn ghost small" id="btnSound">SOUND: ON</button>
     </div>
-    <p class="controls-note">Phone: left stick moves, drag right side to look, FIRE / GRENADE / USE buttons.<br>
+    <p class="controls-note">Phone: left stick moves, drag anywhere on the screen to look around (or hold &#9664; &#9654; to turn), FIRE / GRENADE / USE buttons.<br>
     Computer: WASD + mouse (click the game to grab the mouse), click or Space fires, G grenade, E use, R reload, Shift sprint.<br>
     Coffee restores hull and reality. Of course it does. I&rsquo;m a coffee guy.</p>
-    <div class="ver" id="verLine">VERSION 1.0.0 · FREE · NO ACCOUNT</div>
+    <div class="ver" id="verLine">VERSION 1.0.1 · FREE · NO ACCOUNT</div>
   </div>
 </section>
 
@@ -208,7 +216,7 @@ button{font-family:Cinzel,serif;cursor:pointer}
 <script src="/js/glow-account.js?v=4" defer></script>
 <script>
 "use strict";
-const VERSION="1.0.0";
+const VERSION="1.0.1";
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist2=(x1,y1,x2,y2)=>(x2-x1)*(x2-x1)+(y2-y1)*(y2-y1);
 /* ---------- PWA / updater (Tarots+ pattern) ---------- */
@@ -374,7 +382,7 @@ function loadLevel(idx,keep){
     if(c==="T")terminals.push({x:x+.5,y:y+.5,done:false,kind:terminals.length%3});
     if(c==="P")portal={x:x+.5,y:y+.5,open:false};}
   const prev=keep&&player?player:null;
-  player={x:spawn.x,y:spawn.y,a:0,hp:prev?Math.min(100,prev.hp+35):100,
+  player={x:spawn.x,y:spawn.y,a:0,pitch:0,hp:prev?Math.min(100,prev.hp+35):100,
     ammo:prev?prev.ammo:30,reserve:prev?prev.reserve+60:120,grenades:prev?Math.min(6,prev.grenades+1):3,
     stab:100,stabRate:100/L.time,reloadT:0,fireT:0,grenT:0};
   const HP={chaser:40,shooter:55,brute:170},SP={chaser:1.55,shooter:.85,brute:.8};
@@ -439,13 +447,14 @@ function render(t){
     const s=2+(i%4)*2;ctx.fillRect(-s,-s/3,s*2,s*.66);ctx.restore(); }
   /* floor */
   const fl=ctx.createLinearGradient(0,H*.5,0,H);
+  const flY=H*(.5+((player&&player.pitch)||0)*.55);
   fl.addColorStop(0,"#17102a");fl.addColorStop(1,"#05040c");
-  ctx.fillStyle=fl;ctx.fillRect(-20,H*.5,W+40,H*.5+20);
+  ctx.fillStyle=fl;ctx.fillRect(-20,flY,W+40,H-flY+20);
   ctx.strokeStyle="rgba(57,213,232,.14)";ctx.lineWidth=1;
-  for(let i=0;i<14;i++){const y=H*.5+Math.pow(i/14,1.8)*H*.5;
+  for(let i=0;i<14;i++){const y=flY+Math.pow(i/14,1.8)*(H-flY);
     ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
   if(!player){return;}
-  const horizon=H*.5+Math.sin(bobT*2)*H*.006;
+  const horizon=H*(.5+(player.pitch||0)*.55)+Math.sin(bobT*2)*H*.006;
   const cols=Math.ceil(W/3),colW=W/cols,zbuf=new Float32Array(cols);
   for(let i=0;i<cols;i++){
     const camX=2*i/cols-1,a=player.a+Math.atan(camX*Math.tan(FOV/2));
@@ -701,8 +710,8 @@ function update(dt,t){
   let mx=0,my=0;
   const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)+joyVec.y;
   const s=(keys.d?1:0)-(keys.a?1:0)+joyVec.x;
-  if(keys.arrowleft)player.a-=2.4*dt;
-  if(keys.arrowright)player.a+=2.4*dt;
+  if(keys.arrowleft||turnHeld<0)player.a-=2.6*dt;
+  if(keys.arrowright||turnHeld>0)player.a+=2.6*dt;
   const spd=(keys.shift?4.6:3.3);
   mx=(Math.cos(player.a)*f-Math.sin(player.a)*s)*spd*dt;
   my=(Math.sin(player.a)*f+Math.cos(player.a)*s)*spd*dt;
@@ -767,7 +776,7 @@ function nextSector(){
 function endRun(won,how){
   state=won?"win":"dead";
   document.exitPointerLock&&document.exitPointerLock();
-  $("hud").hidden=true;$("touch").hidden=true;
+  $("hud").hidden=true;$("touch").hidden=true;document.body.classList.remove("in-game");turnHeld=0;
   const secs=Math.round((performance.now()-runStart)/1000);
   const acc=shots?Math.round(hits/shots*100):0;
   if(won){glowAward(50,"vortex-escape");
@@ -866,7 +875,7 @@ function solveTerminal(){
 $("btnPuzzleLeave").onclick=()=>{$("puzzle").hidden=true;if(state==="puzzle")state="play";};
 function useAction(){ if(state==="play"&&nearThing&&nearThing.kind==="terminal")openPuzzle(nearThing.o); }
 /* ---------- input ---------- */
-let firing=false;const joyVec={x:0,y:0};
+let firing=false,turnHeld=0;const joyVec={x:0,y:0};
 addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=true;
   if([" ","arrowup","arrowdown","arrowleft","arrowright"].includes(k))e.preventDefault();
   if(state!=="play")return;
@@ -877,8 +886,9 @@ addEventListener("keydown",e=>{const k=e.key.toLowerCase();keys[k]=true;
 addEventListener("keyup",e=>{const k=e.key.toLowerCase();keys[k]=false;if(k===" ")firing=false;});
 cv.addEventListener("click",()=>{ if(state==="play"&&matchMedia("(pointer:fine)").matches&&document.pointerLockElement!==cv)
   cv.requestPointerLock&&cv.requestPointerLock(); });
-document.addEventListener("mousemove",e=>{ if(state==="play"&&document.pointerLockElement===cv&&player)
-  player.a+=e.movementX*.0022; });
+document.addEventListener("mousemove",e=>{ if(state==="play"&&document.pointerLockElement===cv&&player){
+  player.a+=e.movementX*.0022;
+  player.pitch=clamp((player.pitch||0)-e.movementY*.0018,-.45,.45); } });
 cv.addEventListener("mousedown",e=>{ if(state==="play"&&e.button===0)firing=true; });
 addEventListener("mouseup",()=>{ if(!touchFiring)firing=false; });
 /* touch */
@@ -905,24 +915,47 @@ bindHold("btnReload",()=>reload());
     if(d>max){dx*=max/d;dy*=max/d;}
     joyVec.x=dx/max;joyVec.y=-dy/max;setKnob(dx,dy);}}
 })();
-(function(){ const zone=$("lookZone");let id=null,lx=0;
-  zone.addEventListener("touchstart",e=>{e.preventDefault();const t=e.changedTouches[0];id=t.identifier;lx=t.clientX;},{passive:false});
-  zone.addEventListener("touchmove",e=>{e.preventDefault();for(const t of e.changedTouches){
-    if(t.identifier===id&&player&&state==="play"){player.a+=(t.clientX-lx)*.006;lx=t.clientX;}}},{passive:false});
-  const end=e=>{for(const t of e.changedTouches)if(t.identifier===id)id=null;};
-  zone.addEventListener("touchend",end);zone.addEventListener("touchcancel",end);
+/* look: drag ANYWHERE not on stick/buttons (they sit above this zone).
+   Pointer Events with capture so a fast thumb never loses the drag;
+   generous sensitivity: ~170 degrees per half-screen swipe. */
+(function(){ const zone=$("lookZone");let id=null,lx=0,ly=0;
+  function applyLook(dx,dy){ if(!player||state!=="play")return;
+    player.a+=dx*.0075;
+    player.pitch=clamp((player.pitch||0)-dy*.0045,-.45,.45);
+    $("lookHint").classList.remove("show"); }
+  zone.addEventListener("pointerdown",e=>{ if(id!==null)return;
+    id=e.pointerId;lx=e.clientX;ly=e.clientY;
+    try{zone.setPointerCapture(id);}catch(_){}
+    e.preventDefault(); },{passive:false});
+  zone.addEventListener("pointermove",e=>{ if(e.pointerId!==id)return;
+    e.preventDefault();applyLook(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY; },{passive:false});
+  const end=e=>{ if(e.pointerId===id)id=null; };
+  zone.addEventListener("pointerup",end);zone.addEventListener("pointercancel",end);
+  /* old WebViews without Pointer Events */
+  if(!window.PointerEvent){ let tid=null,tx=0,ty=0;
+    zone.addEventListener("touchstart",e=>{e.preventDefault();if(tid!==null)return;
+      const t=e.changedTouches[0];tid=t.identifier;tx=t.clientX;ty=t.clientY;},{passive:false});
+    zone.addEventListener("touchmove",e=>{e.preventDefault();for(const t of e.changedTouches){
+      if(t.identifier===tid){applyLook(t.clientX-tx,t.clientY-ty);tx=t.clientX;ty=t.clientY;}}},{passive:false});
+    const tend=e=>{for(const t of e.changedTouches)if(t.identifier===tid)tid=null;};
+    zone.addEventListener("touchend",tend);zone.addEventListener("touchcancel",tend); }
 })();
+bindHold("btnTurnL",()=>turnHeld=-1,()=>{if(turnHeld<0)turnHeld=0;});
+bindHold("btnTurnR",()=>turnHeld=1,()=>{if(turnHeld>0)turnHeld=0;});
 /* ---------- flow ---------- */
 function startRun(){
   audio();kills=0;shots=0;hits=0;runStart=performance.now();player=null;
   loadLevel(0,false);
   $("menu").hidden=true;$("endScreen").hidden=true;
   $("hud").hidden=false;$("touch").hidden=!isTouch;
+  document.body.classList.add("in-game");
+  if(isTouch){const h=$("lookHint");h.classList.add("show");
+    setTimeout(()=>h.classList.remove("show"),4200);}
   state="play";comms("start");updateObjective();updateHUD();
 }
 $("btnStart").onclick=startRun;
 $("btnAgain").onclick=startRun;
-$("btnMenu").onclick=()=>{$("endScreen").hidden=true;$("menu").hidden=false;state="menu";refreshInstall();};
+$("btnMenu").onclick=()=>{$("endScreen").hidden=true;$("menu").hidden=false;state="menu";document.body.classList.remove("in-game");refreshInstall();};
 /* intro 5s, tap skip */
 (function(){ const intro=$("intro");let done=false;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
