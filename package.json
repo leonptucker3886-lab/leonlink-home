@@ -4,5 +4,14 @@
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^0.24.0"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "tailwindcss": "^3.4.17"
+  },
+  "scripts": {
+    "build:apexline": "tailwindcss -c apexline/tailwind.config.js -i apexline/css/tailwind.src.css -o apexline/css/tailwind.css --minify && node apexline/build-standalone.mjs",
+    "test:apexline": "node apexline/sim/balance-sim.mjs",
+    "test:apexline:ui": "node apexline/sim/dom-test.mjs"
   }
 }
