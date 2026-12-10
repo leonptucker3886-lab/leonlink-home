@@ -87,7 +87,7 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 @media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}html{scroll-behavior:auto}}
 @media (max-width:420px){.spread{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.card{padding:16px}}
 
-/* ===== App shell (v2.2.0): Ledgerline-style header + bottom tabs ===== */
+/* ===== App shell (v2.2.1): Ledgerline-style header + bottom tabs ===== */
 body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px}
 .appbar{position:fixed;top:0;left:0;right:0;z-index:900;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;gap:10px;background:rgba(10,15,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -126,7 +126,7 @@ body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px 
 #ll-load .ll-wait{font-size:12px;letter-spacing:.18em;color:#c9bfa8}
 @media (prefers-reduced-motion:reduce){#ll-load{transition:none}#ll-load .ll-bar i{animation:none;width:100%}}
 
-/* ===== v2.2.0 art-forward LeonLink style: more art, way less words ===== */
+/* ===== v2.2.1 art-forward LeonLink style: more art, way less words ===== */
 body{background:radial-gradient(900px 520px at 80% -8%,rgba(232,163,61,.16),transparent 62%),radial-gradient(700px 460px at 6% 14%,rgba(38,51,74,.6),transparent 60%),var(--night)}
 .hero{padding:14px 0 4px}
 .heroart{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5)}
@@ -151,7 +151,19 @@ section{padding:14px 0 4px}
 .front .sym{text-shadow:0 2px 0 rgba(232,163,61,.45)}
 .synth{border:1px solid #d9c48f;box-shadow:0 14px 34px rgba(0,0,0,.35)}
 .reading p{margin:.55em 0}
-</style></head><body>
+/* Installed app: no Install option anywhere */
+html.is-installed .install-ui{display:none!important}
+.installed-note{display:none}
+html.is-installed .installed-note{display:block}
+@media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){.install-ui{display:none!important}.installed-note{display:block}}
+</style><script>
+/* Detect installed PWA before first paint so Install never flashes */
+(function(){try{
+var standalone=window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||window.navigator.standalone===true;
+if(standalone){document.documentElement.classList.add("is-installed");try{localStorage.setItem("tarotsPlusInstalled","1")}catch(e){}}
+else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElement.classList.add("is-installed")}
+}catch(e){}})();
+</script></head><body>
 <div id="ll-load" role="status" aria-label="LeonLink presents Tarots plus">
 <div class="ll-eyebrow">ONE GUY · ONE DOG · ONE BOT</div>
 <div class="ll-word">LEONLINK</div>
@@ -168,7 +180,7 @@ section{padding:14px 0 4px}
 <div><div class="ttl">Tarots<span class="plus">+</span></div><div class="sub">LeonLink presents</div></div>
 <div class="sp"></div>
 <button class="iconbtn" id="barUpdate" type="button">Updates</button>
-<button class="iconbtn gold" id="barInstall" type="button">Install</button>
+<button class="iconbtn gold install-ui" id="barInstall" type="button">Install</button>
 </header>
 <div class="wrap">
 <div class="banner" id="updateBanner" role="alert"><span>A new version of Tarots+ is ready.</span><button class="btn small" id="updateNow">Update now</button><button class="btn small ghost" id="updateLater" style="color:#241503;border-color:#241503">Later</button></div>
@@ -185,9 +197,9 @@ section{padding:14px 0 4px}
 <div class="btnrow">
 <a class="btn" href="#ask">Ask the cards</a>
 <a class="btn ghost" href="#numbers">My numbers</a>
-<button class="btn ghost" id="installBtn">Install</button>
+<button class="btn ghost install-ui" id="installBtn">Install</button>
 </div>
-<p class="small muted" id="installHint"></p>
+<p class="small muted install-ui" id="installHint"></p>
 </header>
 
 <section id="profileSec">
@@ -232,12 +244,12 @@ section{padding:14px 0 4px}
 </div>
 <div class="screen" id="scr-app">
 <section id="appSec">
-<div class="scrart"><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><rect x="282" y="14" width="42" height="88" rx="9" fill="#101722" stroke="#e8a33d" stroke-width="2"/><circle cx="303" cy="48" r="13" fill="none" stroke="#f4c06a"/><path d="M303 40a8 8 0 1 0 5 13 10 10 0 1 1-5-13z" fill="#e8a33d"/><path d="M296 92h14" stroke="#e8a33d" stroke-width="2" stroke-linecap="round"/></svg><div class="cap"><div class="kicker">The app</div><h2>Install &amp; updates</h2></div></div>
+<div class="scrart"><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><rect x="282" y="14" width="42" height="88" rx="9" fill="#101722" stroke="#e8a33d" stroke-width="2"/><circle cx="303" cy="48" r="13" fill="none" stroke="#f4c06a"/><path d="M303 40a8 8 0 1 0 5 13 10 10 0 1 1-5-13z" fill="#e8a33d"/><path d="M296 92h14" stroke="#e8a33d" stroke-width="2" stroke-linecap="round"/></svg><div class="cap"><div class="kicker">The app</div><h2 id="appTitle">Install &amp; updates</h2></div></div>
 <div class="card">
 <p><b>Version:</b> <span id="verOut">—</span></p>
 <p class="muted" id="updateStatus">Checks itself for updates.</p>
-<div class="btnrow"><button class="btn" id="checkUpdate">Check for updates</button><button class="btn ghost" id="installBtn2">Install on this device</button></div>
-<p class="small muted">Android: Install. iPhone: Share → Add to Home Screen. Works with no signal.</p>
+<div class="btnrow"><button class="btn" id="checkUpdate">Check for updates</button><button class="btn ghost install-ui" id="installBtn2">Install on this device</button></div>
+<p class="small muted install-ui" id="installHow">Android: Install. iPhone: Share → Add to Home Screen. Works with no signal.</p><p class="small muted installed-note"><b>Installed.</b> Tarots+ lives on your home screen and works with no signal. Updates land here.</p>
 </div>
 </section>
 
@@ -256,7 +268,7 @@ section{padding:14px 0 4px}
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.2.0";
+const APP_VERSION="2.2.1";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -467,11 +479,20 @@ function renderHistory(){let hist=[];try{hist=JSON.parse(localStorage.getItem("t
 if(!hist.length)return;$("#historyOut").innerHTML=hist.map(h=>`<div class="hist"><b>“${esc(h.question)}”</b><br><span class="small muted">${new Date(h.when).toLocaleDateString()} · ${esc(AREAS[h.area]||h.area)} · ${h.cards.map(esc).join(" · ")}</span></div>`).join("");}
 /* ===== PWA: INSTALL + UPDATE CHECKING ===== */
 let deferredInstall=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installHint").textContent="Ready to install — tap Install and Tarots+ lives on your home screen.";});
-async function doInstall(){if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;
-$("#installHint").textContent=r.outcome==="accepted"?"Installed. Find Tarots+ on your home screen — it works offline now.":"No problem — it stays free right here in the browser.";return;}
+function isInstalledApp(){return document.documentElement.classList.contains("is-installed")||window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true;}
+function markInstalled(){document.documentElement.classList.add("is-installed");deferredInstall=null;try{localStorage.setItem("tarotsPlusInstalled","1");}catch(e){}
+const t=$("#appTitle");if(t)t.textContent="Updates";const h=$("#installHint");if(h)h.textContent="";}
+if(isInstalledApp())markInstalled();
+/* Already installed but browsing in a tab? Ask the browser. */
+if(!isInstalledApp()&&navigator.getInstalledRelatedApps){navigator.getInstalledRelatedApps().then(apps=>{if(apps&&apps.length)markInstalled();}).catch(()=>{});}
+window.addEventListener("appinstalled",markInstalled);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(isInstalledApp())return;deferredInstall=e;$("#installHint").textContent="Ready to install — tap Install and Tarots+ lives on your home screen.";});
+async function doInstall(){if(isInstalledApp()){markInstalled();return;}
+if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;
+if(r.outcome==="accepted"){markInstalled();return;}
+$("#installHint").textContent="No problem — it stays free right here in the browser.";return;}
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-$("#installHint").textContent=ios?"On iPhone: tap Share, then Add to Home Screen.":"In Chrome: menu (three dots) → Add to Home screen / Install app. If it is already installed, you are set.";
+$("#installHint").textContent=ios?"On iPhone: tap Share, then Add to Home Screen.":"In Chrome: menu (three dots) → Add to Home screen / Install app.";
 $("#appSec").scrollIntoView({behavior:"smooth"});}
 $("#installBtn").onclick=doInstall;$("#installBtn2").onclick=doInstall;
 let swReg=null,updateReady=false;
