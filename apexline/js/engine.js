@@ -14,7 +14,7 @@
 
   /* ---------- sound: tiny synth, no files ---------- */
   function Sound() {
-    var ctx = null, master = null, engineOsc = null, engineGain = null, on = true;
+    var ctx = null, master = null, engineOsc = null, engineGain = null, windGain = null, on = true;
     function init() {
       if (ctx) return;
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -33,13 +33,31 @@
       lp.frequency.value = 700;
       engineOsc.connect(lp); lp.connect(engineGain); engineGain.connect(master);
       engineOsc.start();
+      // wind: looped noise through a bandpass, gain follows speed
+      var wlen = ctx.sampleRate * 2;
+      var wbuf = ctx.createBuffer(1, wlen, ctx.sampleRate);
+      var wd = wbuf.getChannelData(0);
+      for (var wi = 0; wi < wlen; wi++) wd[wi] = Math.random() * 2 - 1;
+      var wsrc = ctx.createBufferSource();
+      wsrc.buffer = wbuf; wsrc.loop = true;
+      var wbp = ctx.createBiquadFilter();
+      wbp.type = 'bandpass'; wbp.frequency.value = 520; wbp.Q.value = 0.55;
+      windGain = ctx.createGain();
+      windGain.gain.value = 0;
+      wsrc.connect(wbp); wbp.connect(windGain); windGain.connect(master);
+      wsrc.start();
     }
     function resume() { init(); if (ctx && ctx.state === 'suspended') ctx.resume(); }
-    function setSpeed(kmh, max) {
-      if (!ctx || !on) { if (engineGain) engineGain.gain.value = 0; return; }
-      var pct = clamp(kmh / Math.max(1, max), 0, 1);
-      engineOsc.frequency.setTargetAtTime(48 + pct * 150, ctx.currentTime, 0.08);
-      engineGain.gain.setTargetAtTime(on ? 0.05 + pct * 0.09 : 0, ctx.currentTime, 0.1);
+    function setSpeed(kmh, max, boosting) {
+      if (!ctx || !on) {
+        if (engineGain) engineGain.gain.value = 0;
+        if (windGain) windGain.gain.value = 0;
+        return;
+      }
+      var pct = clamp(kmh / Math.max(1, max), 0, 1.15);
+      engineOsc.frequency.setTargetAtTime(48 + pct * 165 + (boosting ? 26 : 0), ctx.currentTime, 0.08);
+      engineGain.gain.setTargetAtTime(0.05 + pct * 0.09, ctx.currentTime, 0.1);
+      if (windGain) windGain.gain.setTargetAtTime(Math.pow(pct, 2.2) * 0.11 + (boosting ? 0.05 : 0), ctx.currentTime, 0.18);
     }
     function beep(freq, dur, type, vol) {
       if (!ctx || !on) return;
@@ -67,7 +85,7 @@
       setOn: function (v) { on = !!v; if (!on && engineGain) engineGain.gain.value = 0; else resume(); },
       speed: setSpeed,
       beep: beep, burst: burst,
-      stop: function () { if (engineGain) engineGain.gain.value = 0; }
+      stop: function () { if (engineGain) engineGain.gain.value = 0; if (windGain) windGain.gain.value = 0; }
     };
   }
 
@@ -237,6 +255,39 @@
     ctx.fillStyle = sg;
     ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill();
 
+    // slow cloud bands
+    ctx.globalAlpha = night ? 0.16 : 0.3;
+    ctx.fillStyle = night ? '#0d1524' : '#ffffff';
+    var crnd = C.mulberry32(track.def.seed + 31);
+    for (var ci = 0; ci < 7; ci++) {
+      var cx = crnd() * W - view.camX * 0.008, cy = H * (0.06 + crnd() * 0.3);
+      var cw2 = W * (0.16 + crnd() * 0.26);
+      ctx.beginPath(); ctx.ellipse(cx, cy, cw2, H * 0.016, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // far ridge (lighter, slower parallax), then the near ridge
+    var offFar = -view.camX * 0.008;
+    ctx.fillStyle = fogMix(pal.far, pal.sky2, 0.42);
+    ctx.beginPath();
+    ctx.moveTo(0, H * 0.55);
+    var rf = C.mulberry32(track.def.seed + 17);
+    for (var fx = 0; fx <= W + 60; fx += 60) {
+      ctx.lineTo(fx + offFar, H * 0.5 - H * (0.03 + rf() * 0.09));
+    }
+    ctx.lineTo(W, H * 0.62); ctx.lineTo(0, H * 0.62);
+    ctx.closePath(); ctx.fill();
+    if (night) {
+      // distant town lights along the horizon
+      var lrnd = C.mulberry32(track.def.seed + 47);
+      for (var li = 0; li < 46; li++) {
+        ctx.globalAlpha = 0.25 + lrnd() * 0.6;
+        ctx.fillStyle = lrnd() < 0.75 ? '#ffd9a0' : '#bfe6ff';
+        ctx.fillRect(lrnd() * W, H * (0.5 + lrnd() * 0.07), 2, 2);
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // ridgeline, parallax to the road curve
     var off = -view.camX * 0.02;
     ctx.fillStyle = fogMix(pal.far, pal.fog, 0.35);
@@ -292,6 +343,10 @@
     band(view, 1.5, fogMix(pal.grass, '#ffffff', 0.12));
     band(view, 1.19, fogMix(pal.rumble, pal.fog, 0.15));
     band(view, 1.0, fogMix(pal.road, pal.fog, 0.1));
+    // wet-look sheen down the middle + a faint edge glow, like floodlights on tarmac
+    band(view, 0.62, 'rgba(190,215,255,0.055)');
+    band(view, 0.3, 'rgba(255,240,210,0.05)');
+    band(view, 1.02, 'rgba(232,163,61,0.05)');
 
     // kerb stripes and lane markings, far to near
     for (var n = s.length - 1; n > 0; n--) {
@@ -336,14 +391,17 @@
     if (size < 1.2 || size > H) return;
     ctx.globalAlpha = 1 - segment.fog * 0.95;
     if (sp.type === 'tree') {
-      ctx.fillStyle = fogMix(pal.tree, pal.fog, segment.fog);
-      ctx.beginPath();
-      ctx.moveTo(x, y - size * 1.7);
-      ctx.lineTo(x + size * 0.62, y);
-      ctx.lineTo(x - size * 0.62, y);
-      ctx.closePath(); ctx.fill();
       ctx.fillStyle = fogMix('#2a1d12', pal.fog, segment.fog);
-      ctx.fillRect(x - size * 0.09, y - size * 0.1, size * 0.18, size * 0.35);
+      ctx.fillRect(x - size * 0.09, y - size * 0.28, size * 0.18, size * 0.4);
+      for (var tier = 0; tier < 3; tier++) {
+        var tw2 = size * (0.66 - tier * 0.17), ty = y - size * (0.12 + tier * 0.5);
+        ctx.fillStyle = fogMix(pal.tree, tier === 2 ? '#9fd8a8' : pal.fog, tier === 2 ? 0.22 : segment.fog);
+        ctx.beginPath();
+        ctx.moveTo(x, ty - size * 0.78);
+        ctx.lineTo(x + tw2, ty);
+        ctx.lineTo(x - tw2, ty);
+        ctx.closePath(); ctx.fill();
+      }
     } else if (sp.type === 'rock') {
       ctx.fillStyle = fogMix('#5a5852', pal.fog, segment.fog);
       ctx.beginPath(); ctx.ellipse(x, y, size * 0.45, size * 0.26, 0, 0, Math.PI * 2); ctx.fill();
@@ -352,6 +410,13 @@
       ctx.fillRect(x - size * 0.5, y - size * 0.9, size, size * 0.62);
       ctx.fillStyle = fogMix('#e8a33d', pal.fog, segment.fog);
       ctx.fillRect(x - size * 0.4, y - size * 0.8, size * 0.8, size * 0.1);
+      ctx.strokeStyle = fogMix('#f4f1e6', pal.fog, segment.fog);
+      ctx.lineWidth = Math.max(1, size * 0.055);
+      ctx.beginPath();
+      ctx.moveTo(x - size * 0.22, y - size * 0.62); ctx.lineTo(x, y - size * 0.5); ctx.lineTo(x + size * 0.22, y - size * 0.62);
+      ctx.moveTo(x - size * 0.22, y - size * 0.48); ctx.lineTo(x, y - size * 0.36); ctx.lineTo(x + size * 0.22, y - size * 0.48);
+      ctx.stroke();
+      ctx.fillStyle = fogMix('#1a1a22', pal.fog, segment.fog);
       ctx.fillRect(x - size * 0.03, y - size * 0.28, size * 0.06, size * 0.28);
     } else {
       // roadside post with a light for night tracks
@@ -364,6 +429,13 @@
         gg.addColorStop(1, 'rgba(255,190,90,0)');
         ctx.fillStyle = gg;
         ctx.fillRect(x - size * 0.8, y - size * 1.9, size * 1.6, size * 1.6);
+        // light cone spilling onto the road
+        ctx.fillStyle = 'rgba(255,220,150,.07)';
+        ctx.beginPath();
+        ctx.moveTo(x, y - size * 1.1);
+        ctx.lineTo(x - size * 0.85, y + size * 0.12);
+        ctx.lineTo(x + size * 0.85, y + size * 0.12);
+        ctx.closePath(); ctx.fill();
       }
     }
     ctx.globalAlpha = 1;
@@ -381,6 +453,13 @@
     if (pic && w >= 16) {
       var cw = w * 1.25, ch = cw * 0.646;
       ctx.globalAlpha = Math.max(0.06, 1 - segment.fog * 0.9);
+      ctx.fillStyle = 'rgba(0,0,0,.55)';
+      ctx.beginPath(); ctx.ellipse(x, y, cw * 0.44, ch * 0.09, 0, 0, Math.PI * 2); ctx.fill();
+      var tg = ctx.createRadialGradient(x, y - ch * 0.34, 0, x, y - ch * 0.34, cw * 0.52);
+      tg.addColorStop(0, 'rgba(255,60,40,.32)');
+      tg.addColorStop(1, 'rgba(255,60,40,0)');
+      ctx.fillStyle = tg;
+      ctx.fillRect(x - cw * 0.52, y - ch * 0.86, cw * 1.04, ch * 1.04);
       ctx.drawImage(pic, x - cw / 2, y - ch * 0.92, cw, ch);
       ctx.globalAlpha = 1;
       return;
@@ -455,7 +534,8 @@
     var lean = clamp(-wheelAngle * 0.06 + (p.drift > 0 ? -0.03 : 0), -0.09, 0.09);
     var pic = rearImg(col, bodyOf(), hooks.look ? hooks.look() : null);
     if (pic) {
-      var cw = baseW * 1.32, ch = cw * 0.646;
+      var boostPulse = p.boosting > 0 ? 1.035 + Math.sin(race.elapsed * 31) * 0.008 : 1;
+      var cw = baseW * 1.32 * boostPulse, ch = cw * 0.646;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(lean);
@@ -469,7 +549,30 @@
       }
       ctx.fillStyle = 'rgba(0,0,0,.55)';
       ctx.beginPath(); ctx.ellipse(0, ch * 0.42, cw * 0.42, ch * 0.1, 0, 0, Math.PI * 2); ctx.fill();
+      if (p.boosting > 0) {
+        // nitrous flames licking out of the exhausts
+        [-0.21, 0.21].forEach(function (fx) {
+          var fl = ch * (0.34 + Math.random() * 0.3);
+          var fg = ctx.createLinearGradient(0, ch * 0.34, 0, ch * 0.34 + fl);
+          fg.addColorStop(0, 'rgba(190,240,255,.95)');
+          fg.addColorStop(0.35, 'rgba(77,225,255,.75)');
+          fg.addColorStop(1, 'rgba(77,225,255,0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(cw * fx - cw * 0.045, ch * 0.34);
+          ctx.lineTo(cw * fx, ch * 0.34 + fl);
+          ctx.lineTo(cw * fx + cw * 0.045, ch * 0.34);
+          ctx.closePath(); ctx.fill();
+        });
+      }
       ctx.drawImage(pic, -cw / 2, -ch * 0.92, cw, ch);
+      if (keys.ArrowDown || keys.KeyS || input.brake || touch.brake) {
+        var bg = ctx.createRadialGradient(0, -ch * 0.34, 0, 0, -ch * 0.34, cw * 0.55);
+        bg.addColorStop(0, 'rgba(255,45,30,.5)');
+        bg.addColorStop(1, 'rgba(255,45,30,0)');
+        ctx.fillStyle = bg;
+        ctx.fillRect(-cw * 0.55, -ch * 0.9, cw * 1.1, ch * 1.1);
+      }
       ctx.restore();
       streaks(p);
       return;
@@ -533,15 +636,22 @@
   }
 
   function streaks(p) {
-    if (p.kmh / race.perf.topKmh > 0.55 || p.boosting > 0) {
-      var n = p.boosting > 0 ? 18 : 7;
-      ctx.strokeStyle = p.boosting > 0 ? 'rgba(120,220,255,.55)' : 'rgba(255,255,255,.18)';
-      ctx.lineWidth = 2;
+    var pct = p.kmh / race.perf.topKmh;
+    if (pct > 0.55 || p.boosting > 0) {
+      var n = p.boosting > 0 ? 22 : 9;
+      ctx.strokeStyle = p.boosting > 0 ? 'rgba(120,220,255,.5)' : 'rgba(255,255,255,.16)';
+      ctx.lineCap = 'round';
       for (var i = 0; i < n; i++) {
-        var sx = Math.random() * W;
-        var sy = H * 0.45 + Math.random() * H * 0.5;
-        var len = 20 + Math.random() * 60;
-        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + len); ctx.stroke();
+        // radial lines rushing past the edges of vision
+        var ang = Math.random() * Math.PI * 2;
+        var r0 = Math.min(W, H) * (0.34 + Math.random() * 0.3);
+        var len = (30 + Math.random() * 90) * (p.boosting > 0 ? 1.7 : 1);
+        var cx = W / 2, cy = H * 0.52;
+        ctx.lineWidth = 1.4 + Math.random() * 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0 * 0.72);
+        ctx.lineTo(cx + Math.cos(ang) * (r0 + len), cy + Math.sin(ang) * (r0 + len) * 0.72);
+        ctx.stroke();
       }
     }
   }
@@ -668,6 +778,12 @@
 
   function render() {
     var view = prep();
+    var speedPct = race.perf ? clamp(race.player.kmh / race.perf.topKmh, 0, 1.15) : 0;
+    var surge = race.player.boosting > 0 ? 1.6 : speedPct > 0.85 ? 0.7 : 0;
+    ctx.save();
+    if (surge && quality !== 'low') {
+      ctx.translate((Math.random() - 0.5) * surge, (Math.random() - 0.5) * surge * 0.7);
+    }
     drawSky(view);
     drawRoad(view);
     drawSprites(view);
@@ -700,6 +816,7 @@
       ctx.fillRect(0, 0, W, H);
       ctx.globalAlpha = 1;
     }
+    ctx.restore();
   }
 
   function fmtTime(s) {
@@ -795,7 +912,7 @@
     }
     wheelAngle += (inp.steer - wheelAngle) * Math.min(1, dt * 8);
     shake = Math.max(0, shake - dt * 4);
-    if (race.started) sound.speed(race.player.kmh, race.perf.topKmh);
+    if (race.started) sound.speed(race.player.kmh, race.perf.topKmh, race.player.boosting > 0);
     render();
     updateHud();
     if (race.finished && !finishedAt) {

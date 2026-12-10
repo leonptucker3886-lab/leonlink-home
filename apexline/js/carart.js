@@ -411,12 +411,49 @@
         face = '<circle cx="' + x + '" cy="' + wy + '" r="' + rimR + '" fill="#1a2028"/>' +
           spokes(5, 4.6, p.rim);
       }
-      return '<g>' + base + face + '<circle cx="' + x + '" cy="' + wy + '" r="3" fill="' + ink + '"/></g>';
+      var disc = '<circle cx="' + x + '" cy="' + wy + '" r="' + (rimR - 2) + '" fill="#9aa2ac"/>' +
+        '<circle cx="' + x + '" cy="' + wy + '" r="' + (rimR - 6) + '" fill="#6d757f"/>' +
+        '<rect x="' + (x + rimR - 9) + '" y="' + (wy - 6) + '" width="6" height="12" rx="2.5" fill="' + p.accent + '"/>';
+      var tyreHi = '<path d="M' + (x - r + 3) + ' ' + (wy - 6) + ' A' + (r - 1) + ' ' + (r - 1) + ' 0 0 1 ' + (x + r - 8) + ' ' + (wy - r + 4) +
+        '" fill="none" stroke="#454e5a" stroke-width="2.4" opacity=".8"/>';
+      return '<g>' + base + disc + face + tyreHi +
+        '<circle cx="' + x + '" cy="' + wy + '" r="' + rimR + '" fill="none" stroke="#d8dde4" stroke-width="1.4" opacity=".5"/>' +
+        '<circle cx="' + x + '" cy="' + wy + '" r="3" fill="' + ink + '"/></g>';
     };
 
     var glow = (p.glow && p.glow !== '#000000' && p.glow !== '#00000000')
       ? '<ellipse cx="160" cy="112" rx="126" ry="12" fill="' + p.glow + '" opacity=".38"/>'
       : '';
+
+    /* Premium paint: clearcoat sweep, horizon reflection, metallic flake.
+       Matte stays flat, chrome goes mirror — finish is a real choice. */
+    var glossOp = p.finish === 'matte' ? 0.05 : p.finish === 'chrome' ? 0.38
+      : p.finish === 'metallic' ? 0.2 : 0.26;
+    var flake = '';
+    if (p.finish === 'metallic' || p.finish === 'chrome') {
+      var seed = 7;
+      for (var fi = 0; fi < 34; fi++) {
+        seed = (seed * 37 + 11) % 997;
+        var fx = 30 + (seed % 260), fy = belt + 4 + (seed % Math.max(8, bottom - belt - 10));
+        flake += '<circle cx="' + fx + '" cy="' + fy + '" r="1" fill="#ffffff" opacity=".35"/>';
+      }
+    }
+    var premium =
+      '<polygon points="70,140 170,20 215,20 115,140" fill="url(#' + id + 'cc)" opacity="' + glossOp + '"/>' +
+      '<polygon points="225,140 285,40 305,40 245,140" fill="url(#' + id + 'cc)" opacity="' + (glossOp * 0.55) + '"/>' +
+      '<rect x="0" y="' + (belt + 7) + '" width="320" height="3" fill="#ffffff" opacity="' + (glossOp * 0.8) + '"/>' +
+      '<rect x="0" y="' + (belt + 10) + '" width="320" height="' + Math.max(4, bottom - belt - 16) + '" fill="' + deep + '" opacity=".18"/>' +
+      flake;
+    var seams =
+      '<g fill="none" stroke="' + deep + '" stroke-width="1.5" opacity=".55">' +
+      '<path d="M' + (roofF + 34) + ' ' + (belt + 3) + ' L' + (roofF + 34) + ' ' + (bottom - 10) + '"/>' +
+      '<path d="M' + (roofB - 18) + ' ' + (belt + 3) + ' L' + (roofB - 18) + ' ' + (bottom - 10) + '"/>' +
+      '<path d="M' + (nose + 30) + ' ' + (hood + 16) + ' Q' + (frontW + 10) + ' ' + (belt + 8) + ' ' + (frontR + 26) + ' ' + (belt + 14) + '"/>' +
+      '</g>' +
+      '<rect x="' + (roofF + 44) + '" y="' + (belt + 9) + '" width="15" height="3.6" rx="1.8" fill="' + mix(p.color, '#ffffff', .6) + '" opacity=".7"/>' +
+      '<circle cx="' + (rearL - 18) + '" cy="' + (belt + 13) + '" r="4" fill="none" stroke="' + deep + '" stroke-width="1.4" opacity=".6"/>' +
+      '<ellipse cx="' + (nose + 14) + '" cy="' + (hood + 11) + '" rx="20" ry="7" fill="#ffeec2" opacity=".22"/>' +
+      '<ellipse cx="' + (back - 10) + '" cy="' + (belt + 9) + '" rx="15" ry="6" fill="#ff4b3a" opacity=".25"/>';
 
     return '<svg viewBox="0 0 320 140" class="carart" role="img" aria-label="' + esc(opts.label || 'Car') + '">' +
       '<defs>' +
@@ -426,15 +463,20 @@
       '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0.5" y2="1">' +
       '<stop offset="0" stop-color="#c9dcef" stop-opacity=".92"/><stop offset=".45" stop-color="#7d97b6" stop-opacity=".9"/><stop offset="1" stop-color="#1b2431" stop-opacity=".98"/></linearGradient>' +
       '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + p.accent + '" stop-opacity="0"/><stop offset="1" stop-color="' + p.accent + '"/></linearGradient>' +
+      '<linearGradient id="' + id + 'cc" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".85"/>' +
+      '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
       '<clipPath id="' + id + 'c"><path d="' + outline + '"/></clipPath>' +
       '</defs>' +
       glow +
-      '<ellipse cx="160" cy="119" rx="132" ry="8" fill="#000" opacity=".5"/>' +
+      '<ellipse cx="160" cy="120" rx="138" ry="9" fill="#000" opacity=".38"/>' +
+      '<ellipse cx="160" cy="121" rx="112" ry="6" fill="' + p.color + '" opacity=".26"/>' +
+      '<ellipse cx="160" cy="118" rx="96" ry="4.5" fill="#000" opacity=".6"/>' +
       shell +
       '<g clip-path="url(#' + id + 'c)">' +
       '<rect x="0" y="' + (bottom - 22) + '" width="320" height="22" fill="' + deep + '" opacity=".45"/>' +
-      livery +
-      '</g>' +
+      livery + premium +
+      '</g>' + seams +
       glass +
       '<path d="M' + (roofF + 18) + ' ' + (belt + 1) + ' L' + (back - 14) + ' ' + (belt + 1) + '" stroke="' + mix(p.color, '#ffffff', .5) + '" stroke-width="1.2" opacity=".45"/>' +
       '<rect x="' + (roofF + 52) + '" y="' + (belt + 8) + '" width="16" height="4" rx="2" fill="' + mix(p.color, '#ffffff', .55) + '" opacity=".55"/>' +
@@ -514,8 +556,14 @@
     }
 
     var tyreW = has(L, 'duallie') ? 44 : boxy ? 34 : 30;
+    var tread = function (tx) {
+      var out = '<g stroke="#2c333d" stroke-width="2.2">';
+      for (var ti = 0; ti < 5; ti++) out += '<line x1="' + (tx + 4) + '" y1="' + (106 + ti * 11) + '" x2="' + (tx + tyreW - 4) + '" y2="' + (102 + ti * 11) + '"/>';
+      return out + '</g><rect x="' + (tx + 2) + '" y="100" width="3" height="52" rx="1.5" fill="#454e5a" opacity=".7"/>';
+    };
     var tyres = '<rect x="' + (16 - wide * 0.2) + '" y="98" width="' + tyreW + '" height="58" rx="8" fill="#07090d"/>' +
       '<rect x="' + (244 + wide * 0.2 - tyreW) + '" y="98" width="' + tyreW + '" height="58" rx="8" fill="#07090d"/>' +
+      tread(16 - wide * 0.2) + tread(244 + wide * 0.2 - tyreW) +
       (has(L, 'mudflaps')
         ? '<rect x="' + (12 - wide * 0.2) + '" y="128" width="10" height="28" rx="2" fill="' + ink + '"/>' +
           '<rect x="' + (238 + wide * 0.2) + '" y="128" width="10" height="28" rx="2" fill="' + ink + '"/>'
@@ -630,18 +678,35 @@
       '<linearGradient id="' + id + 'l" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0" stop-color="#ff8f74"/><stop offset=".5" stop-color="#e2321f"/><stop offset="1" stop-color="#7d0f0c"/></linearGradient>' +
       '<linearGradient id="' + id + 'f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + p.accent + '" stop-opacity="0"/><stop offset="1" stop-color="' + p.accent + '"/></linearGradient>' +
+      '<linearGradient id="' + id + 'cc" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".8"/>' +
+      '<stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>' +
+      '<filter id="' + id + 'soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>' +
+      '<clipPath id="' + id + 'c"><path d="' + bodyPath + '"/></clipPath>' +
       '</defs>' +
-      '<ellipse cx="130" cy="158" rx="112" ry="10" fill="#000" opacity=".55"/>' +
+      '<ellipse cx="130" cy="159" rx="118" ry="10" fill="#000" opacity=".6" filter="url(#' + id + 'soft)"/>' +
+      '<ellipse cx="130" cy="160" rx="92" ry="7" fill="' + p.color + '" opacity=".3" filter="url(#' + id + 'soft)"/>' +
       tyres +
       '<path d="' + bodyPath + '" fill="url(#' + id + 'b)" stroke="' + ink + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<g clip-path="url(#' + id + 'c)">' +
+      '<polygon points="52,168 118,30 152,30 86,168" fill="url(#' + id + 'cc)" opacity="' + (p.finish === 'matte' ? 0.05 : 0.3) + '"/>' +
+      '<polygon points="168,168 216,52 236,52 188,168" fill="url(#' + id + 'cc)" opacity="' + (p.finish === 'matte' ? 0.03 : 0.16) + '"/>' +
+      '<rect x="20" y="' + (shoulder + 12) + '" width="220" height="3" fill="#ffffff" opacity=".22"/>' +
+      '</g>' +
+      '<g fill="' + deep + '" stroke="' + ink + '" stroke-width="1.6">' +
+      '<rect x="' + (30 - wide * 0.4) + '" y="' + (shoulder - 14) + '" width="16" height="10" rx="4"/>' +
+      '<rect x="' + (214 + wide * 0.4) + '" y="' + (shoulder - 14) + '" width="16" height="10" rx="4"/></g>' +
       '<path d="M' + (46 - wide * 0.4) + ' ' + (shoulder + 9) + ' Q 92 ' + (shoulder - 5) + ' 130 ' + (shoulder - 5) + ' Q 168 ' + (shoulder - 5) + ' ' + (214 + wide * 0.4) + ' ' + (shoulder + 9) + '" fill="none" stroke="' + light + '" stroke-width="2.6" opacity=".5"/>' +
       '<path d="M' + (40 - wide * 0.4) + ' 112 q14 -18 40 -20 l0 60 l-40 0 z" fill="' + deep + '" opacity=".5"/>' +
       '<path d="M' + (220 + wide * 0.4) + ' 112 q-14 -18 -40 -20 l0 60 l40 0 z" fill="' + deep + '" opacity=".5"/>' +
       livery +
       glass + wing + extras +
+      '<ellipse cx="72" cy="111" rx="42" ry="13" fill="#ff3b26" opacity=".34" filter="url(#' + id + 'soft)"/>' +
+      '<ellipse cx="188" cy="111" rx="42" ry="13" fill="#ff3b26" opacity=".34" filter="url(#' + id + 'soft)"/>' +
       tails +
       (has(L, 'spare') || has(L, 'bedspare') ? '' : number) +
-      '<rect x="106" y="124" width="48" height="14" rx="3" fill="#e9e2cf" opacity=".92"/>' +
+      '<rect x="106" y="124" width="48" height="14" rx="3" fill="#e9e2cf" opacity=".95"/>' +
+      '<text x="130" y="134.5" text-anchor="middle" font-family="system-ui" font-weight="800" font-size="8.5" letter-spacing="1.5" fill="#121a2b">APEX</text>' +
       '<rect x="' + (38 - wide * 0.4) + '" y="136" width="' + (184 + wide * 0.8) + '" height="13" rx="5" fill="#0b0d12" opacity=".92"/>' +
       '<g fill="#151a22">' + [0, 1, 2, 3, 4].map(function (i) { return '<rect x="' + (96 + i * 16) + '" y="147" width="7" height="6" rx="1"/>'; }).join('') + '</g>' +
       exhaust +

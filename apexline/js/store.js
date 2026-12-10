@@ -54,15 +54,55 @@
     if (!raw) return freshSave();
     try {
       var d = JSON.parse(raw);
-      if (!d || typeof d !== 'object') return freshSave();
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return freshSave();
       var base = freshSave();
       // shallow merge with nested fallbacks so old saves keep working
       Object.keys(base).forEach(function (k) {
         if (d[k] == null) d[k] = base[k];
       });
-      ['stats', 'settings', 'glow', 'avatar', 'cars'].forEach(function (k) {
+      // Sanitise shapes: a partial or hand-edited save must never crash the
+      // garage or wipe progress. Unknown cars and bad types are dropped,
+      // everything recognisable is kept.
+      function plain(o) { return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
+      function num(v, fallback) { v = Number(v); return isFinite(v) && v >= 0 ? v : fallback; }
+      ['stats', 'settings', 'glow', 'avatar', 'cars', 'career', 'achievements', 'quests', 'best'].forEach(function (k) {
+        d[k] = plain(d[k]);
+      });
+      ['stats', 'settings', 'glow', 'avatar'].forEach(function (k) {
         Object.keys(base[k]).forEach(function (kk) { if (d[k][kk] == null) d[k][kk] = base[k][kk]; });
       });
+      d.chrome = num(d.chrome, base.chrome);
+      if (typeof d.driver !== 'string' || !d.driver) d.driver = base.driver;
+      Object.keys(base.stats).forEach(function (kk) {
+        if (kk !== 'tracksSeen') d.stats[kk] = num(d.stats[kk], base.stats[kk]);
+      });
+      d.stats.tracksSeen = Array.isArray(d.stats.tracksSeen)
+        ? d.stats.tracksSeen.filter(function (x) { return typeof x === 'string'; }) : [];
+      d.glow.earned = num(d.glow.earned, 0);
+      d.glow.pending = num(d.glow.pending, 0);
+      if (typeof d.glow.weekly !== 'string') d.glow.weekly = null;
+      d.paints = Array.isArray(d.paints)
+        ? d.paints.filter(function (x) { return typeof x === 'string'; }) : base.paints.slice();
+      base.paints.forEach(function (hex) { if (d.paints.indexOf(hex) < 0) d.paints.push(hex); });
+      d.stats.paintsOwned = d.paints.length;
+      Object.keys(d.career).forEach(function (sid) {
+        var c = plain(d.career[sid]);
+        c.done = num(c.done, 0);
+        c.results = Array.isArray(c.results) ? c.results : [];
+        c.claimed = !!c.claimed;
+        d.career[sid] = c;
+      });
+      Object.keys(d.cars).forEach(function (cid) {
+        var c = d.cars[cid];
+        if (!vehicleOf(cid) || !c || typeof c !== 'object') { delete d.cars[cid]; return; }
+        c.id = cid;
+        c.paint = Object.assign(defaultPaint(), (vehicleOf(cid).paint || {}), plain(c.paint));
+        c.upgrades = plain(c.upgrades);
+        Object.keys(c.upgrades).forEach(function (pid) {
+          c.upgrades[pid] = Math.max(0, Math.min(6, Math.floor(num(c.upgrades[pid], 0))));
+        });
+      });
+      if (!Object.keys(d.cars).length) d.cars.sable = defaultCar('sable');
       /* cars gained stock identities (accent, livery, number, rims):
          hand them to owned cars whose paint was never customised */
       Object.keys(d.cars).forEach(function (cid) {
@@ -77,8 +117,7 @@
           });
         }
       });
-      if (!d.cars[d.active]) d.active = Object.keys(d.cars)[0] || 'sable';
-      if (!d.cars[d.active]) d.cars[d.active] = defaultCar(d.active);
+      if (!d.cars[d.active]) d.active = Object.keys(d.cars)[0];
       d.v = 2;
       return d;
     } catch (e) {
@@ -349,11 +388,11 @@
     s.driftRaceBest = Math.max(s.driftRaceBest, result.stats.driftM || 0);
     s.jumpRaceBest = Math.max(s.jumpRaceBest, result.stats.jumps || 0);
     if (tr && (s.tracksSeen || []).indexOf(tr.id) < 0) { s.tracksSeen = (s.tracksSeen || []).concat(tr.id); }
-    if (result.place === 1 && tr) save.best[tr.id] = Math.min(save.best[tr.id] || 9999, result.time);
+    if (result.place === 1 && tr && !ctx.reverse && (ctx.laps || result.laps || 0) >= (tr.laps || 0)) save.best[tr.id] = Math.min(save.best[tr.id] || 9999, result.time);
     if (result.place === 1 && ctx.reverse) s.reverseWins++;
     var payout = C.payoutFor(result, tr, ctx.difficulty);
     save.chrome += payout.chrome;
-    if (result.place <= 3) awardGlow(C.glowFor(result, ctx.difficulty), 'race:' + (tr ? tr.id : ''));
+    if (result.place <= 3) awardGlow(C.glowFor(result, ctx.difficulty, tr, !!ctx.career), 'race:' + (tr ? tr.id : ''));
     if (ctx.career) {
       var seriesDef = D.SERIES.filter(function (x) { return x.id === ctx.career.seriesId; })[0];
       var c = save.career[ctx.career.seriesId] || { done: 0, results: [] };

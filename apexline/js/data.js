@@ -10,7 +10,7 @@
   var GAME = {
     title: 'Apexline',
     tagline: 'Night runs. Deep tuning.',
-    version: '1.1.0',
+    version: '1.3.0',
     saveKey: 'apexline.save.v1',
     adminCode: 'LEONLINK-ADMIN',
     glowReason: 'apexline',
@@ -191,10 +191,10 @@
     { id: 'q2', name: 'Overtake twenty', note: 'Pass 20 rivals in total.', target: 20, stat: 'overtakes', reward: 3000, glow: 3 },
     { id: 'q3', name: 'Drift a kilometre', note: 'Hold a slide for 1000 m in total.', target: 1000, stat: 'driftM', reward: 5000, glow: 4 },
     { id: 'q4', name: 'Catch air', note: 'Get all four wheels off the ground 60 times.', target: 60, stat: 'jumps', reward: 4000, glow: 3 },
-    { id: 'q5', name: 'Clean run', note: 'Win a race without touching a wall.', target: 1, stat: 'cleanWins', reward: 8000, glow: 5 },
+    { id: 'q5', name: 'Clean run', note: 'Win a race without touching a wall or a rival.', target: 1, stat: 'cleanWins', reward: 8000, glow: 5 },
     { id: 'q6', name: 'No boost, no problem', note: 'Win a race without using nitrous.', target: 1, stat: 'noNitroWins', reward: 7000, glow: 5 },
     { id: 'q7', name: 'Three in a row', note: 'Win three races back to back.', target: 3, stat: 'bestStreak', reward: 9000, glow: 6 },
-    { id: 'q8', name: 'Top speed club', note: 'Reach 380 km/h in a race.', target: 380, stat: 'topSpeed', reward: 12000, glow: 8 },
+    { id: 'q8', name: 'Top speed club', note: 'Reach 340 km/h in a race.', target: 340, stat: 'topSpeed', reward: 12000, glow: 8 },
     { id: 'q9', name: 'Garage hand', note: 'Fully upgrade one car.', target: 1, stat: 'maxedCars', reward: 15000, glow: 8 },
     { id: 'q10', name: 'Painter', note: 'Buy 8 paint colours.', target: 8, stat: 'paintsOwned', reward: 6000, glow: 4 },
     { id: 'q11', name: 'Long night', note: 'Drive 100 km in total.', target: 100, stat: 'km', reward: 14000, glow: 8 },
@@ -239,7 +239,7 @@
     name: 'Weekly Night Run',
     note: 'One track, one week, same rivals for everybody. Glow pays out once per week.',
     trackRotate: ['neon', 'copper', 'switchback', 'harbor', 'rimrock', 'dustbowl'],
-    payout: [0, 3, 6, 10, 18, 30]
+    payout: [30, 18, 10, 6, 3, 0] // by finishing place, P1 first
   };
 
   return {

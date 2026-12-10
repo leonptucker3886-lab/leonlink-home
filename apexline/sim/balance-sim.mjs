@@ -1,6 +1,7 @@
 /* Balance sim: runs thousands of headless races and checks the tuning.
    node apexline/sim/balance-sim.mjs */
 import { createRequire } from 'node:module';
+import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const Core = require('../js/race-core.js');
 const D = require('../js/data.js');
@@ -63,7 +64,7 @@ keys.forEach(k => {
 const econ = [];
 for (const track of D.TRACKS) {
   const payout = Core.payoutFor({ place: 1, clean: true, laps: track.laps, fieldSize: 8 }, track, track.diff);
-  econ.push({ id: track.id, chrome: payout.chrome, glow: Core.glowFor({ place: 1 }, track.diff) });
+  econ.push({ id: track.id, chrome: payout.chrome, glow: Core.glowFor({ place: 1, laps: track.laps, fieldSize: 8 }, track.diff, track) });
 }
 results.rows.push('PAYOUTS: ' + econ.map(e => `${e.id} c${e.chrome}/g${e.glow}`).join(' '));
 const avgWin = econ.reduce((a, b) => a + b.chrome, 0) / econ.length;
@@ -87,6 +88,43 @@ for (const track of D.TRACKS) {
 
 // 6. Glow payouts stay small and honest.
 for (const g of econ) if (g.glow > 6) results.fails.push('glow payout too high ' + g.id);
+
+// 7. Economy guards: solo/short/easy farming must not pay like a real race,
+// weekly Glow must reward winning, quests must be attainable, rivals hold
+// on the grid during the countdown, and the SW cache version must match.
+{
+  const gauntlet = D.TRACKS.find(t => t.id === 'gauntlet');
+  const solo = Core.payoutFor({ place: 1, clean: true, laps: 1, fieldSize: 1 }, gauntlet, 5);
+  if (solo.chrome !== 0) results.fails.push('solo race pays chrome: ' + solo.chrome);
+  if (Core.glowFor({ place: 1, laps: 1, fieldSize: 1 }, 5, gauntlet) !== 0)
+    results.fails.push('solo race pays glow');
+  if (Core.glowFor({ place: 1, laps: 1, fieldSize: 7 }, 5, gauntlet) !== 0)
+    results.fails.push('short race pays glow');
+  const wk = D.WEEKLY.payout;
+  for (let i = 1; i < wk.length; i++)
+    if (wk[i] > wk[i - 1]) results.fails.push('weekly payout not descending at P' + (i + 1));
+  const maxTop = Math.max(...D.VEHICLES.map(v => Core.perf(v, upgrades(6)).topKmh * 1.09));
+  const q8 = D.QUESTS.find(q => q.id === 'q8');
+  if (maxTop < q8.target) results.fails.push('q8 unattainable: max ' + maxTop.toFixed(0) + ' < ' + q8.target);
+  const v = D.VEHICLES[0];
+  const race = Core.createRace({ track: Core.buildTrack(D.TRACKS[0]), vehicle: v, upgrades: {},
+    perf: Core.perf(v, {}), stockPerf: Core.perf(v, {}), laps: 2, rivals: 6, difficulty: 1,
+    rivalNames: D.RIVAL_NAMES, seed: 42 });
+  const gridBefore = race.opponents.map(o => o.progress);
+  let guard = 0;
+  while (!race.started && guard++ < 600) Core.step(race, { steer: 0, throttle: true }, Core.STEP);
+  if (race.opponents.some((o, i) => o.progress !== gridBefore[i]))
+    results.fails.push('rivals move during countdown');
+  try {
+    const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+    const m = sw.match(/VERSION = '([^']+)'/);
+    if (!m || m[1] !== D.GAME.version)
+      results.fails.push('sw VERSION ' + (m && m[1]) + ' != game version ' + D.GAME.version);
+    if (!sw.includes('carart.js')) results.fails.push('sw precache missing carart.js');
+  } catch (e) { results.fails.push('cannot read sw.js: ' + e.message); }
+  results.rows.push('GUARDS: solo payout 0, weekly descending, q8 max ' + maxTop.toFixed(0) +
+    ' km/h, grid holds, sw version ' + D.GAME.version);
+}
 
 console.log(results.rows.join('\n'));
 console.log(results.fails.length ? 'FAILS:\n' + results.fails.slice(0, 30).join('\n') : 'ALL CHECKS PASS');

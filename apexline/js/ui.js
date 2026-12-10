@@ -196,7 +196,7 @@
       '<p class="muted mt-1">' + esc(v.blurb) + '</p></div>' +
       '<div class="text-right"><span class="chip">' + esc(v.drive) + '</span><p class="mt-1 text-[12px] dim">' + Math.round(perf.topKmh) + ' km/h</p></div>' +
       '</div>' +
-      '<div class="mx-auto mt-1 max-w-[430px]">' + carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div>' +
+      '<div class="showroom mx-auto mt-2 max-w-[430px]">' + carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div>' +
       '</div>' +
       '<div class="grid grid-cols-2 gap-2 p-3">' +
       '<button class="btn btn-gold" data-act="quick">Race now</button>' +
@@ -255,7 +255,7 @@
         return '<button class="card tight text-left ' + (owned ? '' : 'opacity-90') + '" data-act="car" data-arg="' + v.id + '">' +
           '<div class="flex items-center justify-between gap-2"><div><b class="text-[16px]">' + esc(v.name) + '</b><p class="muted">' + esc(v.klass + ' · ' + v.year + ' · ' + v.drive) + '</p></div>' +
           (owned ? '<span class="chip win">Owned</span>' : '<span class="chip">C ' + money(v.price) + '</span>') + '</div>' +
-          carSVG(car.paint, v.body, { small: true, look: v.look, label: v.name }) +
+          '<div class="showroom mt-1">' + carSVG(car.paint, v.body, { small: true, look: v.look, label: v.name }) + '</div>' +
           '<div class="flex items-center justify-between text-[12px] dim"><span>' + perf.power + ' hp</span><span>' + Math.round(perf.topKmh) + ' km/h</span><span>' + perf.mass + ' kg</span></div>' +
           '</button>';
       }).join('') + '</div></div>';
@@ -333,7 +333,7 @@
       '<div class="flex items-start justify-between gap-2"><div><p class="kick">' + esc(v.klass) + ' class · ' + esc(v.year) + ' · ' + esc(v.drive) + '</p>' +
       '<h1 class="mt-1 text-[26px] leading-none">' + esc(v.name) + '</h1></div>' +
       (owned ? '<span class="chip win">Owned</span>' : '<span class="chip">C ' + money(v.price) + '</span>') + '</div>' +
-      carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div>' +
+      '<div class="showroom mt-2">' + carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div></div>' +
       '<div class="grid grid-cols-2 gap-2 p-3">' +
       (owned ? '<button class="btn ' + (S.activeCarId() === id ? 'btn-line' : 'btn-gold') + '" data-act="select" data-arg="' + id + '" ' + (S.activeCarId() === id ? 'disabled' : '') + '>' + (S.activeCarId() === id ? 'Active car' : 'Drive this') + '</button>' +
         '<button class="btn" data-act="racecar" data-arg="' + id + '">Test drive</button>'
@@ -376,13 +376,13 @@
     };
     if (!cfg) cfg = { trackId: trackId, laps: t.laps, rivals: 6, diff: t.diff, reverse: false, career: null };
     view.setup = cfg;
-    sheet('<div class="flex items-start justify-between gap-2"><div><p class="kick">' + esc(t.region) + '</p><h2 class="h2">' + esc(t.name) + '</h2></div>' +
-      '<button class="btn btn-sm" data-act="closeSheet">Close</button></div>' +
-      '<p class="muted mt-1">' + esc(t.blurb) + '</p>' +
-      '<div class="mt-3 flex items-center gap-2 rounded-xl border border-line bg-night2 p-2">' + carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div>' +
-      '<div class="mt-2 text-[12px] dim">' + esc(v.name) + ' · ' + perf.power + ' hp · ' + Math.round(perf.topKmh) + ' km/h</div>' +
-      (opts.career ? '<p class="mt-2 chip gold">Career · target P' + opts.career.target + '</p>' : '') +
-      '<div class="mt-3 grid grid-cols-2 gap-2">' +
+    var locked = !!(cfg.career || cfg.weekly);
+    var maxWin = C.payoutFor({ place: 1, clean: true, laps: cfg.laps, fieldSize: cfg.rivals + 1 }, t, cfg.diff).chrome;
+    var controls = locked
+      ? '<div class="card tight mt-3 text-center"><p class="kick">' + (cfg.career ? 'Career event' : 'Weekly event') + '</p>' +
+        '<p class="muted mt-1">' + cfg.laps + ' laps · ' + cfg.rivals + ' rivals · difficulty ' + cfg.diff +
+        (cfg.reverse ? ' · reverse layout' : '') + '<br>Event settings are fixed.</p></div>'
+      : '<div class="mt-3 grid grid-cols-2 gap-2">' +
       '<div class="card tight"><p class="kick">Laps</p><div class="mt-1 flex items-center justify-between"><button class="btn btn-sm" data-act="setopt" data-arg="laps-">-</button><b>' + cfg.laps + '</b><button class="btn btn-sm" data-act="setopt" data-arg="laps+">+</button></div></div>' +
       '<div class="card tight"><p class="kick">Rivals</p><div class="mt-1 flex items-center justify-between"><button class="btn btn-sm" data-act="setopt" data-arg="rivals-">-</button><b>' + cfg.rivals + '</b><button class="btn btn-sm" data-act="setopt" data-arg="rivals+">+</button></div></div>' +
       '<div class="card tight col-span-2"><p class="kick">Difficulty</p><div class="mt-1 flex gap-1">' + [1, 2, 3, 4, 5].map(function (d) {
@@ -390,9 +390,18 @@
       }).join('') + '</div></div>' +
       '<div class="card tight col-span-2 flex items-center justify-between"><div><p class="kick">Reverse layout</p><small class="muted">Same road, other way round.</small></div>' +
       '<button class="btn btn-sm ' + (cfg.reverse ? 'btn-gold' : '') + '" data-act="setopt" data-arg="reverse">' + (cfg.reverse ? 'On' : 'Off') + '</button></div>' +
-      '</div>' +
+      '</div>';
+    sheet('<div class="flex items-start justify-between gap-2"><div><p class="kick">' + esc(t.region) + '</p><h2 class="h2">' + esc(t.name) + '</h2></div>' +
+      '<button class="btn btn-sm" data-act="closeSheet">Close</button></div>' +
+      '<p class="muted mt-1">' + esc(t.blurb) + '</p>' +
+      '<div class="showroom mt-3">' + carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div>' +
+      '<div class="mt-2 text-[12px] dim">' + esc(v.name) + ' · ' + perf.power + ' hp · ' + Math.round(perf.topKmh) + ' km/h</div>' +
+      (cfg.career ? '<p class="mt-2 chip gold">Career · target P' + cfg.career.target + '</p>' : '') +
+      controls +
       '<button class="btn btn-gold mt-3 w-full" data-act="startRace">Start race</button>' +
-      '<p class="muted mt-2 text-center">Entry C ' + money(t.entry) + ' · win up to C ' + money(Math.round(t.reward * 1.6)) + '</p>');
+      '<p class="muted mt-2 text-center">' + (cfg.rivals === 0
+        ? 'Solo time trial · no entry fee, no Chrome or Glow'
+        : (cfg.career ? 'No entry fee' : 'Entry C ' + money(t.entry)) + ' · win up to C ' + money(maxWin)) + '</p>');
   }
 
   /* ---------------- career ---------------- */
@@ -510,6 +519,26 @@
     return list.slice(0, 10);
   }
 
+  /* ---------------- app: install + updates ---------------- */
+  function appCard() {
+    var up = window.ApexUpdater;
+    var installed = up && up.isInstalled();
+    var offline = !!(up && up.offlineBundle);
+    var status = up ? up.statusText() : 'Checks itself for updates.';
+    return '<section class="card mt-3"><div class="panel-head"><h2 class="h2">' +
+      (installed ? 'Updates' : 'Install &amp; updates') + '</h2>' +
+      '<span class="chip">v' + esc(D.GAME.version) + '</span></div>' +
+      '<div class="kv"><span>Version</span><b>' + esc(D.GAME.version) + '</b></div>' +
+      '<p class="muted mt-1" id="apex-update-status">' + esc(status) + '</p>' +
+      '<p class="muted" id="apex-install-hint"></p>' +
+      (offline ? '' :
+        '<div class="mt-2 grid grid-cols-2 gap-2">' +
+        '<button class="btn" data-act="checkUpdate">Check for updates</button>' +
+        (installed ? '' : '<button class="btn btn-gold" id="apex-install-btn" data-act="installApp">Install on this device</button>') +
+        '</div>') +
+      '<p class="muted mt-2">Updates never touch your garage, Chrome or progress.</p></section>';
+  }
+
   /* ---------------- profile ---------------- */
   function screenProfile() {
     var s = S.get();
@@ -542,6 +571,8 @@
       '<div class="kv"><span>Graphics</span><button class="btn btn-sm" data-act="toggle" data-arg="quality">' + (s.settings.quality === 'high' ? 'High' : 'Light') + '</button></div>' +
       '<div class="kv"><span>Driving assist</span><button class="btn btn-sm ' + (s.settings.assist ? 'btn-gold' : '') + '" data-act="toggle" data-arg="assist">' + (s.settings.assist ? 'On' : 'Off') + '</button></div>' +
       '<p class="muted mt-2">Assist keeps the car a little straighter on long corners. Turn it off for the full fight.</p></section>' +
+
+      appCard() +
 
       '<section class="card mt-3"><div class="panel-head"><h2 class="h2">Admin</h2><span class="chip ' + (s.admin ? 'win' : '') + '">' + (s.admin ? 'On' : 'Off') + '</span></div>' +
       '<p class="muted">Test account. Unlocks every car, every part at level 6, every paint, and 5,000,000 Chrome.</p>' +
@@ -615,7 +646,7 @@
           break;
         }
         case 'setopt': {
-          if (!view.setup) break;
+          if (!view.setup || view.setup.career || view.setup.weekly) break;
           var c = view.setup;
           if (arg === 'laps+' && c.laps < 5) c.laps++;
           if (arg === 'laps-' && c.laps > 1) c.laps--;
@@ -728,6 +759,12 @@
         }
         case 'reset':
           if (window.confirm('Reset all Apexline progress on this device?')) { S.reset(); go('home'); }
+          break;
+        case 'checkUpdate':
+          if (window.ApexUpdater) window.ApexUpdater.check(true);
+          break;
+        case 'installApp':
+          if (window.ApexUpdater) window.ApexUpdater.install();
           break;
         case 'glow':
           if (window.LLGlow) window.LLGlow.open();

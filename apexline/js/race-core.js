@@ -139,7 +139,7 @@
     var spread = [-0.08, -0.045, -0.01, 0.02, 0.04, 0.06, 0.075, 0.09, 0.1];
     var s = spread[Math.min(index, spread.length - 1)] || 0;
     var d = { 1: -0.075, 2: -0.03, 3: 0.01, 4: 0.05, 5: 0.085 }[clamp(difficulty || 2, 1, 5)];
-    var factor = 0.9 + s * 0.6 + d + (0.5 - (index / Math.max(1, total))) * 0.02;
+    var factor = 0.94 + s * 0.6 + d + (0.5 - (index / Math.max(1, total))) * 0.02;
     return {
       topKmh: playerPerf.topKmh * clamp(factor, 0.72, 1.16),
       accel: playerPerf.accelRate * clamp(factor * 1.02, 0.7, 1.2),
@@ -171,10 +171,10 @@
         id: 'r' + i,
         name: names[i % names.length] || ('Rival ' + (i + 1)),
         pace: pace,
-        kmh: pace.topKmh * 0.35,
+        kmh: 0,
         lateral: lane,
         targetLateral: lane,
-        progress: (i - (rivalCount - 1) / 2) * 2.4 - rnd() * 1.5,   // mid-grid start
+        progress: 4 + i * 3.2 - rnd() * 1.0,   // grid ahead of the player, who starts last
         finishTime: null,
         car: (cfg.rivalCars && cfg.rivalCars.length) ? cfg.rivalCars[(i * 3 + 1) % cfg.rivalCars.length] : null,
         color: ['#c62828', '#d8a13a', '#26523c', '#234f9b', '#4a2a52', '#7d8c6a', '#e9e2d0', '#a35a2a', '#1c5a63'][i % 9]
@@ -238,8 +238,7 @@
     if (!race.started) {
       race.countdown -= dt;
       if (race.countdown <= 0) { race.started = true; race.countdown = 0; }
-      stepOpponents(race, dt, true);
-      return race;
+      return race; // rivals hold on the grid until GO
     }
     if (race.finished) return race;
     race.elapsed += dt;
@@ -280,7 +279,7 @@
     }
     if (p.offroad) p.kmh -= 45 * dt;
     // corner drag: a fast car in a tight corner scrubs speed
-    p.kmh -= Math.abs(curve) * speedPct * 1.7 * dt;
+    p.kmh -= Math.abs(curve) * speedPct * 1.7 * dt / pr.gripFactor;
     p.kmh = clamp(p.kmh, 0, top);
 
     // Lateral: steering fights the corner. Grip is how much the corner pushes.
@@ -463,22 +462,28 @@
 
   /* ---------------- money ---------------- */
   function payoutFor(result, trackDef, difficulty) {
-    var field = Math.max(2, result.fieldSize);
+    var field = Math.max(1, result.fieldSize || 1);
     var base = trackDef.reward || 3000;
     var placeMul = [1.6, 1.0, 0.68, 0.46, 0.32, 0.22, 0.16, 0.12, 0.09, 0.07];
     var mul = placeMul[Math.min(result.place - 1, placeMul.length - 1)] || 0.05;
-    var diffMul = 0.8 + (difficulty || 2) * 0.12;
-    var chrome = Math.round(base * mul * diffMul * (result.laps > 2 ? 1.15 : 1));
+    var diffMul = 0.45 + (difficulty || 2) * 0.19;
+    // A real field and a full-distance race pay full. Solo time trials pay
+    // nothing; short fields and short races scale down in proportion.
+    var fieldFactor = clamp((field - 1) / 5, 0, 1);
+    var lapsFactor = clamp((result.laps || trackDef.laps || 1) / (trackDef.laps || 1), 0.34, 1.25);
     var bonus = 0;
-    if (result.place === 1) bonus += Math.round(base * 0.25);
-    if (result.clean) bonus += Math.round(base * 0.2);
-    return { chrome: chrome + bonus, bonus: bonus, field: field };
+    if (result.place === 1) bonus += base * 0.25;
+    if (result.clean) bonus += base * 0.2;
+    var total = (base * mul * diffMul + bonus) * fieldFactor * lapsFactor;
+    return { chrome: Math.round(total), bonus: Math.round(bonus * fieldFactor * lapsFactor), field: field };
   }
 
-  function glowFor(result, difficulty) {
+  function glowFor(result, difficulty, trackDef, career) {
     if (result.place > 3) return 0;
+    if ((result.fieldSize || 1) < 4) return 0; // a podium needs rivals to beat
+    if (trackDef && !career && (result.laps || 0) < (trackDef.laps || 0)) return 0; // full distance
     var base = result.place === 1 ? 4 : result.place === 2 ? 2 : 1;
-    return Math.max(1, Math.round(base * (0.8 + (difficulty || 2) * 0.1)));
+    return Math.max(1, Math.round(base * (0.55 + (difficulty || 2) * 0.15)));
   }
 
   function weeklySeed(date) {
