@@ -9,7 +9,7 @@
 <meta property="og:url" content="https://www.leonlink.net/games/tarots-plus.html">
 <meta property="og:image" content="https://www.leonlink.net/img/cards/tarots-plus.jpg">
 <meta name="theme-color" content="#0a0f16">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600;700&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="/games/tarots-plus.webmanifest">
 <link rel="icon" href="/img/tarots-plus-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/cards/tarots-plus.jpg">
@@ -218,7 +218,6 @@ footer{padding:20px 0 24px}
 .numbox{border-radius:15px 12px 17px 13px/13px 17px 12px 15px}
 .numgrid .numbox:nth-child(odd){transform:rotate(-.5deg)}
 .numgrid .numbox:nth-child(even){transform:rotate(.45deg)}
-s=s.replace('"Build it":"Continue"','"Show me":"Keep going"')
 .numbox .n{border-style:dashed}
 .kicker{transform:rotate(-.6deg);display:inline-block}
 .synth{background:repeating-linear-gradient(180deg,#f6ecd2 0 27px,#e9d9b4 27px 28px);color:#2c2416;border:1px solid #c9ae72;border-radius:6px 14px 8px 12px;transform:rotate(-.25deg);box-shadow:0 10px 24px rgba(0,0,0,.35)}
@@ -251,6 +250,36 @@ footer .hand{font-size:23px}
 .pickcard.sel{border-color:var(--gold);background:linear-gradient(180deg,rgba(232,163,61,.22),rgba(232,163,61,.08));box-shadow:0 0 0 2px rgba(232,163,61,.35)}
 .pickcard.sel .pt:after{content:" \2713";color:var(--gold2)}
 .pickcard:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+
+/* ===== v2.3.4 Numbers readouts: big, stylized, symbols & art; math last ===== */
+.numgrid{grid-template-columns:repeat(2,1fr);gap:12px}
+.numbox{position:relative;overflow:hidden;padding:18px 10px 15px;background:radial-gradient(120% 90% at 50% -10%,rgba(232,163,61,.20),transparent 58%),linear-gradient(165deg,#182233,#0d1420 75%);border:1px solid rgba(232,163,61,.45);box-shadow:inset 0 0 0 4px rgba(10,15,22,.55),inset 0 0 0 5px rgba(232,163,61,.28),0 12px 26px rgba(0,0,0,.4)}
+.numbox:before,.numbox:after{content:"✦";position:absolute;color:rgba(244,192,106,.75);font-size:13px;text-shadow:0 0 8px rgba(232,163,61,.8)}
+.numbox:before{top:7px;left:10px}.numbox:after{bottom:7px;right:10px}
+.numbox .sym{position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);font-size:118px;line-height:1;color:rgba(232,163,61,.10);pointer-events:none}
+.numbox .n{position:relative;width:92px;height:92px;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:50px;color:var(--gold2);border:2px dashed var(--gold);box-shadow:0 0 0 6px rgba(232,163,61,.10),0 0 26px rgba(232,163,61,.28),inset 0 0 22px rgba(232,163,61,.22);text-shadow:0 2px 0 rgba(179,35,42,.55),0 0 18px rgba(232,163,61,.5)}
+.numbox .t{position:relative;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:16px;letter-spacing:.14em;text-transform:uppercase;margin-top:12px}
+.numbox .d{position:relative;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+.numbox .d .mean{display:block;font-family:Caveat,cursive;font-size:25px;line-height:1.1;letter-spacing:0;text-transform:none;color:var(--gold2);transform:rotate(-1deg)}
+.numbox.hero{grid-column:1/-1;padding:22px 14px 18px;transform:rotate(-.3deg)}
+.numbox.hero .sym{font-size:190px}
+.numbox.hero .n{width:128px;height:128px;font-size:72px;border-width:3px}
+.numbox.hero .t{font-size:21px}
+.numbox.hero .d .mean{font-size:34px}
+.cyclestrip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.cycle{position:relative;text-align:center;padding:14px 6px 12px;border:1px solid rgba(232,163,61,.4);border-radius:14px 18px 13px 17px;background:radial-gradient(110% 90% at 50% 0%,rgba(232,163,61,.16),transparent 60%),var(--night2);overflow:hidden}
+.cycle .csym{font-size:22px;color:var(--gold2);text-shadow:0 0 12px rgba(232,163,61,.7)}
+.cycle .cn{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:44px;line-height:1.05;color:var(--gold2);text-shadow:0 2px 0 rgba(179,35,42,.5)}
+.cycle .ct{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase}
+.cycle .cd{font-family:Caveat,cursive;font-size:19px;color:var(--dim);line-height:1.15}
+.orndiv{text-align:center;color:var(--gold);letter-spacing:.7em;font-size:15px;margin:16px 0 4px;text-shadow:0 0 10px rgba(232,163,61,.65)}
+#numOut .reading{font-size:18px;line-height:1.55;padding:20px 18px}
+#numOut .reading h3{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:26px;letter-spacing:.03em;color:var(--gold2);text-align:center}
+#numOut .reading h3 .hand{display:block;font-size:26px}
+#numOut .reading p b:first-child{font-family:Cinzel,Georgia,serif;font-size:19px;color:var(--gold2);letter-spacing:.02em}
+.mathcard{margin-top:18px}
+.mathcard summary{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:17px;letter-spacing:.06em;color:var(--gold2);padding:6px 2px}
+@media (max-width:380px){.numbox .n{width:80px;height:80px;font-size:44px}.numbox.hero .n{width:112px;height:112px;font-size:64px}.cycle .cn{font-size:38px}}
 </style><script>
 /* Detect installed PWA before first paint so Install never flashes */
 (function(){try{
@@ -358,7 +387,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.3.3";
+const APP_VERSION="2.3.4";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -477,28 +506,30 @@ const SIGNORDER=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorp
 function risingApprox(profile){if(!profile.time)return null;const[h,mi]=profile.time.split(":").map(Number);const sun=sunSign(profile.dob.m,profile.dob.d);const idx=SIGNORDER.indexOf(sun.name);const hoursFromSunrise=(h+mi/60)-6;const shift=Math.floor(((hoursFromSunrise%24)+24)%24/2);return SIGNORDER[(idx+shift)%12];}
 function chineseZodiac(y){const animals=["Rat","Ox","Tiger","Rabbit","Dragon","Snake","Horse","Goat","Monkey","Rooster","Dog","Pig"];return animals[((y-4)%12+12)%12];}
 /* ===== NUMBERS RENDER ===== */
-function numBox(label,obj,sub){const mean=NUMMEAN[obj.value];return`<div class="numbox"><div class="n">${obj.value}</div><div class="t">${label}</div><div class="d">${mean?mean.title:""}${sub?"<br>"+sub:""}</div></div>`;}
+function numBox(label,obj,sub,sym,hero){const mean=NUMMEAN[obj.value];return`<div class="numbox${hero?" hero":""}"><div class="sym" aria-hidden="true">${sym||"✦"}</div><div class="n">${obj.value}</div><div class="t">${sym||"✦"} ${label}</div><div class="d">${mean?`<span class="mean">${mean.title}</span>`:""}${sub||""}</div></div>`;}
 function renderNumbers(){const out=$("#numOut");if(!profile){out.innerHTML=`<div class="card"><p class="muted">Do the four steps on Today.</p></div>`;return;}
 const n=numerology(profile);const sun=sunSign(profile.dob.m,profile.dob.d);const rising=risingApprox(profile);
 const lp=n.lifePath,ex=n.expression,su=n.soulUrge,pe=n.personality;
 const combo=(a,b)=>{const A=NUMMEAN[a],B=NUMMEAN[b];if(a===b)return`Same number twice — ${a} and ${a}. No hiding from that one. You get the gift double (${A.core}) and the rough edge double too (${A.shadow}).`;return`Here's where it gets interesting. Your ${a} side wants ${A.core.split(",")[0]}. Your ${b} side keeps pulling at ${B.core.split(",")[0]}. When they agree, you move fast and it feels easy. When they don't — that's the week where nothing sits right and you can't say why.`;};
 out.innerHTML=`
-<div class="numgrid">${numBox("Life Path",lp,"the road")}${numBox("Expression",ex,"built to do")}${numBox("Soul Urge",su,"what you want")}${numBox("Personality",pe,"met first")}${numBox("Birthday",n.birthday,"a handed talent")}${numBox("Attitude",n.attitude,"new rooms")}</div>
-<div class="card"><h3>The math — check it yourself</h3><div class="math">Life Path: month ${profile.dob.m} → <b>${lp.month}</b> · day ${profile.dob.d} → <b>${lp.day}</b> · year ${profile.dob.y} digits sum ${lp.yearRaw} → <b>${lp.year}</b>
+<div class="numgrid">${numBox("Life Path",lp,"the road you were handed","☉",true)}${numBox("Expression",ex,"built to do","♫")}${numBox("Soul Urge",su,"what you want","☾")}${numBox("Personality",pe,"met first","◐")}${numBox("Birthday",n.birthday,"a handed talent","★")}${numBox("Attitude",n.attitude,"new rooms","❋")}</div>
+<div class="orndiv" aria-hidden="true">✦ ☾ ✦</div>
+<div class="cyclestrip"><div class="cycle"><div class="csym">☀</div><div class="cn">${n.cycles.year}</div><div class="ct">Personal Year</div><div class="cd">${n.cycles.calYear}</div></div><div class="cycle"><div class="csym">☾</div><div class="cn">${n.cycles.month}</div><div class="ct">Personal Month</div><div class="cd">this month</div></div><div class="cycle"><div class="csym">★</div><div class="cn">${n.cycles.day}</div><div class="ct">Personal Day</div><div class="cd">today</div></div></div>
+<div class="card reading"><h3>✦ Alright ${esc(firstName())} ✦<span class="hand">here's your read, straight</span></h3>
+<p><b>Life Path ${lp.value} — ${NUMMEAN[lp.value].title}.</b> This is the road you were handed: ${NUMMEAN[lp.value].core}. Every road has a ditch, and yours is ${NUMMEAN[lp.value].shadow}. Work-wise, you ${NUMMEAN[lp.value].work}. In love — ${NUMMEAN[lp.value].love}. Money: ${NUMMEAN[lp.value].money}. None of that's a sentence. It's just the terrain.</p>
+<p><b>Expression ${ex.value} against Soul Urge ${su.value}.</b> ${combo(ex.value,su.value)} Strangers meet your Personality ${pe.value} first (${NUMMEAN[pe.value].core.split(",")[0]}), so most people never guess how much ${NUMMEAN[su.value].core.split(",")[0]} matters underneath. That gap? That's where you get misunderstood.</p>
+${n.currentExpression?`<p><b>The name you live under now vibrates ${n.currentExpression.value}</b> (${NUMMEAN[n.currentExpression.value].title}) against your birth Expression ${ex.value}. ${n.currentExpression.value===ex.value?"Same number — the name fits the blueprint.":"That gap is real: daily life asks "+NUMMEAN[n.currentExpression.value].core.split(",")[0]+" of you, while the blueprint underneath runs "+NUMMEAN[ex.value].core.split(",")[0]+". Neither is wrong. Know which one is driving on a given day."}</p>`:""}
+<p><b>Timing.</b> You are in a <b>Personal Year ${n.cycles.year}</b>: ${CYCLEMEAN[n.cycles.year]}. This month runs <b>${n.cycles.month}</b> (${CYCLEMEAN[n.cycles.month].split("—")[1]||CYCLEMEAN[n.cycles.month]}), and today itself is a <b>${n.cycles.day}</b> day. A Life Path ${lp.value} in a Personal Year ${n.cycles.year} should ${n.cycles.year===9?"close and clear rather than launch":n.cycles.year===1?"start the thing they have been circling":n.cycles.year===5?"expect the plan to bend and use the bend":"work the year's theme instead of fighting it"} — that is the difference between pushing with the current and against it.</p>
+<p><b>Born under:</b> Sun in <b>${sun.name}</b> (${sun.el}, ruled by ${sun.ruler})${rising?", Rising approximately <b>"+rising+"</b> (approximate)":""}. Chinese zodiac: <b>${chineseZodiac(profile.dob.y)}</b>. A ${sun.el} sun with a Life Path ${lp.value} means your element and your number ${sun.el==="Fire"||sun.el==="Air"?"both push outward — visibility helps you":"both pull inward — depth and privacy recharge you"}.</p>
+</div>
+<details class="mathcard"><summary>☾ The math — check it yourself ✦</summary><div class="math">Life Path: month ${profile.dob.m} → <b>${lp.month}</b> · day ${profile.dob.d} → <b>${lp.day}</b> · year ${profile.dob.y} digits sum ${lp.yearRaw} → <b>${lp.year}</b>
 ${lp.month} + ${lp.day} + ${lp.year} = ${lp.total} → <b>${lp.value}</b>${MASTERS.includes(lp.value)?" (master number — kept, not reduced)":""}
 Expression: ${esc(profile.birthName.toUpperCase())}
 ${ex.rows.join("  ")}
 total ${ex.raw} → <b>${ex.value}</b>
 Soul Urge (vowels only): ${su.raw} → <b>${su.value}</b> · Personality (consonants): ${pe.raw} → <b>${pe.value}</b>
 Personal Year ${n.cycles.calYear}: birth month + birth day + ${n.cycles.calYear} → <b>${n.cycles.year}</b> · Personal Month <b>${n.cycles.month}</b> · Personal Day <b>${n.cycles.day}</b></div>
-<p class="small muted">AJS=1 BKT=2 CLU=3 DMV=4 ENW=5 FOX=6 GPY=7 HQZ=8 IR=9</p></div>
-<div class="card reading"><h3>Alright ${esc(firstName())}, here's your read</h3>
-<p><b>Life Path ${lp.value} — ${NUMMEAN[lp.value].title}.</b> This is the road you were handed: ${NUMMEAN[lp.value].core}. Every road has a ditch, and yours is ${NUMMEAN[lp.value].shadow}. Work-wise, you ${NUMMEAN[lp.value].work}. In love — ${NUMMEAN[lp.value].love}. Money: ${NUMMEAN[lp.value].money}. None of that's a sentence. It's just the terrain.</p>
-<p><b>Expression ${ex.value} against Soul Urge ${su.value}.</b> ${combo(ex.value,su.value)} Strangers meet your Personality ${pe.value} first (${NUMMEAN[pe.value].core.split(",")[0]}), so most people never guess how much ${NUMMEAN[su.value].core.split(",")[0]} matters underneath. That gap? That's where you get misunderstood.</p>
-${n.currentExpression?`<p><b>The name you live under now vibrates ${n.currentExpression.value}</b> (${NUMMEAN[n.currentExpression.value].title}) against your birth Expression ${ex.value}. ${n.currentExpression.value===ex.value?"Same number — the name fits the blueprint.":"That gap is real: daily life asks "+NUMMEAN[n.currentExpression.value].core.split(",")[0]+" of you, while the blueprint underneath runs "+NUMMEAN[ex.value].core.split(",")[0]+". Neither is wrong. Know which one is driving on a given day."}</p>`:""}
-<p><b>Timing.</b> You are in a <b>Personal Year ${n.cycles.year}</b>: ${CYCLEMEAN[n.cycles.year]}. This month runs <b>${n.cycles.month}</b> (${CYCLEMEAN[n.cycles.month].split("—")[1]||CYCLEMEAN[n.cycles.month]}), and today itself is a <b>${n.cycles.day}</b> day. A Life Path ${lp.value} in a Personal Year ${n.cycles.year} should ${n.cycles.year===9?"close and clear rather than launch":n.cycles.year===1?"start the thing they have been circling":n.cycles.year===5?"expect the plan to bend and use the bend":"work the year's theme instead of fighting it"} — that is the difference between pushing with the current and against it.</p>
-<p><b>Born under:</b> Sun in <b>${sun.name}</b> (${sun.el}, ruled by ${sun.ruler})${rising?", Rising approximately <b>"+rising+"</b> (approximate)":""}. Chinese zodiac: <b>${chineseZodiac(profile.dob.y)}</b>. A ${sun.el} sun with a Life Path ${lp.value} means your element and your number ${sun.el==="Fire"||sun.el==="Air"?"both push outward — visibility helps you":"both pull inward — depth and privacy recharge you"}.</p>
-</div>`;}
+<p class="small muted">AJS=1 BKT=2 CLU=3 DMV=4 ENW=5 FOX=6 GPY=7 HQZ=8 IR=9</p></details>`;}
 /* ===== LEAD QUESTIONS + READING ===== */
 const lead={mode:"",area:"",timeframe:"",stake:"",tried:"",fearWant:"",question:"",spread:"three"};
 let leadStep=-1;
