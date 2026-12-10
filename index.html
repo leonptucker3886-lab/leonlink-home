@@ -426,8 +426,8 @@ window.addEventListener('hashchange',openDoor);openDoor();
 })();
 // What's New: newest dated entries from the blog, kept to four.
 fetch('/blog.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
-  var re=/\{id:'([^']+)',t:'((?:[^'\\]|\\.)*)',u:'([^']+)'[^}]*?d:'(\d{4}-\d{2}-\d{2})'/g,items=[],m;
-  while((m=re.exec(h))){items.push({t:m[2].replace(/\\'/g,"'"),u:m[3],d:m[4],i:items.length})}
+  var re=/\{id:'([^']+)',t:'((?:[^'\\]|\\.)*)',u:'([^']+)',c:'([^']+)'[^}]*?d:'(\d{4}-\d{2}-\d{2})'/g,items=[],m;
+  while((m=re.exec(h))){if(m[4]==='trades')continue;items.push({t:m[2].replace(/\\'/g,"'"),u:m[3],d:m[5],i:items.length})}
   if(!items.length)return;
   items.sort(function(a,b){return b.d.localeCompare(a.d)||a.i-b.i});
   var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
