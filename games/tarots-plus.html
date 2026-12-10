@@ -828,7 +828,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="3.1.0";
+const APP_VERSION="3.2.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -1188,7 +1188,7 @@ function __frame(){const d=(x,y)=>`<path d="M${x} ${y-7} L${x+7} ${y} L${x} ${y+
   return `<rect x="5" y="5" width="190" height="326" rx="12" fill="none" stroke="${GOLD}" stroke-width="2.6"/><rect x="11" y="11" width="178" height="314" rx="9" fill="none" stroke="${GOLD2}" stroke-width="1.1" opacity="0.75"/>${d(11,11)}${d(189,11)}${d(11,325)}${d(189,325)}`}
 
 /* ===== Painted card art (v3.1.0): real watercolor panels, SVG only for pips/frames ===== */
-const PAINTED_MAJORS=["fool","magician","priestess","empress","emperor","hierophant","lovers","chariot","strength","hermit","wheel","justice","hanged","death","temperance","devil"];
+const PAINTED_MAJORS=["fool","magician","priestess","empress","emperor","hierophant","lovers","chariot","strength","hermit","wheel","justice","hanged","death","temperance","devil","tower","star","moon","sun","judgement","world"];
 const PAINTED_FOCAL={fool:"62% 50%",magician:"58% 50%",lovers:"45% 50%",chariot:"55% 50%",death:"55% 50%",wheel:"45% 50%",hermit:"55% 50%",page:"60% 50%",king:"42% 50%",queen:"55% 50%",knight:"50% 50%"};
 function __painted(name,alt){return `<img class="painted" loading="lazy" decoding="async" src="/img/tarots/${name}.svg" alt="${alt||""}" style="object-position:${PAINTED_FOCAL[name]||"50% 50%"}">`}
 function __pipOverlay(c){
@@ -1201,7 +1201,7 @@ function cardArt(c){
   if(c.major){
     const i=MAJORS.findIndex(m=>m[0]===c.name);
     if(i>=0&&i<PAINTED_MAJORS.length)return __painted(PAINTED_MAJORS[i],c.name)+`<svg class="pips" viewBox="0 0 200 336" preserveAspectRatio="none" aria-hidden="true">${__frame()}</svg>`;
-    return cardArtSVG(c); /* Tower..World: painted sheet pending, SVG for now */
+    return cardArtSVG(c); /* all 22 majors painted */
   }
   const rank=+c.rn,suit=c.suit.toLowerCase();
   if(rank===1&&c.suit==="Cups")return __painted("ace-cups",c.name)+`<svg class="pips" viewBox="0 0 200 336" preserveAspectRatio="none" aria-hidden="true">${__frame()}</svg>`;
