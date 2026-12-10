@@ -286,7 +286,7 @@ footer .hand{font-size:23px}
 .face.back{padding:0;background:#0d1424;display:block}
 .face.back svg,.artwrap svg{width:100%;height:100%;display:block}
 .front{padding:0;background:#101722;display:block;text-align:center}
-.artwrap{position:absolute;inset:0}
+.artwrap{position:absolute;inset:0}.artwrap img.painted{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.artwrap svg.pips{position:absolute;inset:0;width:100%;height:100%;display:block}
 .front.rev .artwrap{transform:rotate(180deg)}
 .plate{position:absolute;left:7px;right:7px;bottom:7px;background:linear-gradient(180deg,rgba(253,246,223,.97),rgba(240,220,175,.97));border:1px solid rgba(138,90,18,.7);border-radius:10px;box-shadow:inset 0 0 0 3px rgba(253,246,223,.55),inset 0 0 0 4px rgba(138,90,18,.35),0 6px 16px rgba(0,0,0,.4);padding:6px 8px 7px;color:#26324a}
 .plate .prow{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-height:14px}
@@ -531,7 +531,7 @@ h2,h3{text-shadow:0 2px 18px rgba(163,22,33,.35)}
 .dailywrap .tcard{width:128px;aspect-ratio:200/336}
 .libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
 .libcard{background:#07090c;border:1px solid var(--line);border-radius:12px;padding:6px;color:var(--ink);cursor:pointer;text-align:center}
-.libcard svg{width:100%;height:auto;display:block;border-radius:8px;filter:saturate(.85) contrast(1.1) brightness(.9)}
+.libcard svg,.libcard img.painted{width:100%;height:auto;display:block;aspect-ratio:5/8.4;object-fit:cover;border-radius:8px;filter:saturate(.85) contrast(1.1) brightness(.9)}
 .libcard b{display:block;font-size:.78rem;margin-top:5px;line-height:1.2}
 .libcard span{font-size:.68rem;color:var(--dim)}
 .hist{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.35)}
@@ -828,7 +828,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="3.0.0";
+const APP_VERSION="3.1.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -1186,7 +1186,33 @@ function __sfSuit(suit,rank){
 
 function __frame(){const d=(x,y)=>`<path d="M${x} ${y-7} L${x+7} ${y} L${x} ${y+7} L${x-7} ${y}Z" fill="${GOLD}"/>`;
   return `<rect x="5" y="5" width="190" height="326" rx="12" fill="none" stroke="${GOLD}" stroke-width="2.6"/><rect x="11" y="11" width="178" height="314" rx="9" fill="none" stroke="${GOLD2}" stroke-width="1.1" opacity="0.75"/>${d(11,11)}${d(189,11)}${d(11,325)}${d(189,325)}`}
+
+/* ===== Painted card art (v3.1.0): real watercolor panels, SVG only for pips/frames ===== */
+const PAINTED_MAJORS=["fool","magician","priestess","empress","emperor","hierophant","lovers","chariot","strength","hermit","wheel","justice","hanged","death","temperance","devil"];
+const PAINTED_FOCAL={fool:"62% 50%",magician:"58% 50%",lovers:"45% 50%",chariot:"55% 50%",death:"55% 50%",wheel:"45% 50%",hermit:"55% 50%",page:"60% 50%",king:"42% 50%",queen:"55% 50%",knight:"50% 50%"};
+function __painted(name,alt){return `<img class="painted" loading="lazy" decoding="async" src="/img/tarots/${name}.svg" alt="${alt||""}" style="object-position:${PAINTED_FOCAL[name]||"50% 50%"}">`}
+function __pipOverlay(c){
+  const rank=+c.rn;
+  const L={1:[[100,150]],2:[[100,80],[100,220]],3:[[100,70],[62,180],[138,180]],4:[[62,82],[138,82],[62,218],[138,218]],5:[[62,78],[138,78],[100,150],[62,222],[138,222]],6:[[62,72],[138,72],[62,150],[138,150],[62,228],[138,228]],7:[[62,66],[138,66],[100,108],[62,158],[138,158],[62,234],[138,234]],8:[[62,62],[138,62],[62,122],[138,122],[62,182],[138,182],[62,242],[138,242]],9:[[62,60],[138,60],[62,118],[138,118],[100,152],[62,186],[138,186],[62,244],[138,244]],10:[[62,58],[138,58],[100,90],[62,128],[138,128],[62,176],[138,176],[100,208],[62,244],[138,244]]}[rank]||[];
+  const sz=(rank===1?54:(rank<=4?30:23))*(c.suit==="Swords"?1.25:1);
+  return `<svg class="pips" viewBox="0 0 200 336" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="pv${rank}${c.suit}" cx="50%" cy="42%" r="75%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".45"/></radialGradient></defs><rect width="200" height="336" fill="url(#pv${rank}${c.suit})"/>${L.map(pt=>`<circle cx="${pt[0]}" cy="${pt[1]}" r="${sz*.78}" fill="#07090f" opacity=".38"/>`+__emblem(c.suit,pt[0],pt[1],sz)).join("")}${__frame()}</svg>`;
+}
 function cardArt(c){
+  if(c.major){
+    const i=MAJORS.findIndex(m=>m[0]===c.name);
+    if(i>=0&&i<PAINTED_MAJORS.length)return __painted(PAINTED_MAJORS[i],c.name)+`<svg class="pips" viewBox="0 0 200 336" preserveAspectRatio="none" aria-hidden="true">${__frame()}</svg>`;
+    return cardArtSVG(c); /* Tower..World: painted sheet pending, SVG for now */
+  }
+  const rank=+c.rn,suit=c.suit.toLowerCase();
+  if(rank===1&&c.suit==="Cups")return __painted("ace-cups",c.name)+`<svg class="pips" viewBox="0 0 200 336" preserveAspectRatio="none" aria-hidden="true">${__frame()}</svg>`;
+  if(rank>=11){
+    const court={11:"page",12:"knight",13:"queen",14:"king"}[rank];
+    return __painted(court,c.name)+`<svg class="pips" viewBox="0 0 200 336" preserveAspectRatio="none" aria-hidden="true"><circle cx="168" cy="34" r="24" fill="#07090f" opacity=".55"/><circle cx="168" cy="34" r="24" fill="none" stroke="${GOLD}" stroke-width="1.6"/>${__emblem(c.suit,168,34,17)}${__frame()}</svg>`;
+  }
+  return __painted(suit,c.name)+__pipOverlay(c);
+}
+
+function cardArtSVG(c){
   const uid="a"+(++__artUid);
   let sky,scene,seed;
   if(c.major){
