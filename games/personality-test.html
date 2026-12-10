@@ -4,7 +4,7 @@
 <title>After Dark — Personality Test | LeonLink Presents</title>
 <meta name="description" content="Free personality test. 32 story questions. Get your 16-type code — INTJ, ENFP and the rest — plus your painted archetype. No account. Stays on your phone.">
 <meta name="theme-color" content="#07060a">
-<meta name="version" content="1.0.0">
+<meta name="version" content="1.0.1">
 <link rel="manifest" href="/games/personality-test.webmanifest">
 <link rel="icon" href="/img/personality/crossroads.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,6 +57,7 @@ button{font-family:Cinzel,serif;cursor:pointer}
 .choice{display:block;width:100%;text-align:left;margin:10px 0;padding:15px 16px;border-radius:16px 20px 14px 22px;background:linear-gradient(160deg,rgba(38,26,48,.95),rgba(16,11,24,.97));border:1px solid rgba(232,163,61,.45);color:#f0e4c8;font-family:"EB Garamond",serif;font-size:20px;line-height:1.35;box-shadow:inset 0 0 0 1px rgba(232,163,61,.12)}
 .choice:hover,.choice:active{border-color:#e8a33d;box-shadow:0 0 18px rgba(232,163,61,.45)}
 .choice b{color:#e8a33d;font-family:Cinzel,serif;margin-right:8px}
+.choice.sel{border-color:#e8a33d;box-shadow:0 0 18px rgba(232,163,61,.55);background:linear-gradient(160deg,rgba(74,44,32,.95),rgba(28,16,24,.97))}
 .archcard{position:relative;border-radius:20px;overflow:hidden;border:2px solid rgba(232,163,61,.75);box-shadow:0 18px 44px rgba(0,0,0,.65),0 0 30px rgba(122,20,32,.4);margin:14px 0}
 .archcard img{width:100%;height:460px;object-fit:cover;object-position:center 22%;display:block}
 .archcard .plate{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 16px;background:linear-gradient(180deg,transparent,rgba(5,4,8,.94) 55%);text-align:center}
@@ -153,7 +154,7 @@ button{font-family:Cinzel,serif;cursor:pointer}
 </nav>
 <script>
 "use strict";
-const VERSION="1.0.0";document.getElementById('ver').textContent="v"+VERSION;
+const VERSION="1.0.1";document.getElementById('ver').textContent="v"+VERSION;
 const $=id=>document.getElementById(id);
 const ARCH={
 lantern:{name:"The Lantern Keeper",img:"lantern-keeper",line:"You carry light into dark places. Quietly.",strength:"People find you when it's bad. You don't panic, you don't preach, you just show up with the lantern and stay till the road makes sense again.",shadow:"You carry everybody's dark and call it nothing. Then one night you're empty and nobody knows, because you never said.",seen:"Steady. A little mysterious. The one they'd call at 2 a.m.",work:"Best where trust matters more than noise. Worst in a job that wants you loud and selling.",love:"Slow to open, loyal past reason once you do. You love by staying.",friend:"Few, deep, for life. You'd rather have two real ones than twenty loud ones.",next:"Tell one person one true thing about your own dark this week. Let somebody carry the lantern for you once.",click:["watchdog","moonwatcher","hearthkeeper"],rub:["storm","trailblazer"]},
@@ -186,7 +187,7 @@ ESFP:["The Entertainer","Se Fi Te Ni","You turn ordinary nights into stories. Ge
 const FUNC={Ni:"Introverted Intuition — sees the pattern and where it's heading, all at once.",Ne:"Extraverted Intuition — sparks possibilities, connects far-apart things.",Si:"Introverted Sensing — memory, detail, what worked before.",Se:"Extraverted Sensing — right here, right now, senses wide open.",Ti:"Introverted Thinking — builds the model until it's airtight.",Te:"Extraverted Thinking — organizes the outside world to get it done.",Fi:"Introverted Feeling — inner compass, values that don't bend.",Fe:"Extraverted Feeling — reads the room, keeps people in harmony."};
 const Q=[
 ["EI","Friday night, long week behind you. The porch lights are on down the road — folks gathered, music going. You…",[["Head down there. Being around people puts charge back in me.","E",2,"campfire"],["Go, but I know I'll slip home early to recharge.","E",1,"hearthkeeper"],["Stay home. Quiet is how I come back to life.","I",2,"moonwatcher"],["One good person, my porch, that's plenty.","I",1,"lantern"]]],
-["EI","At a gathering where you know almost nobody, you usually…",[["Work the room. Strangers are just stories I haven't heard.","E",2,"storm"],["Find one or two people and go deep.","I",1,"porch"],["Stick near somebody I know and watch first.","I",2,"watchdog"],["End up hosting somehow, even at somebody else's place.","E",1,"campfire"]]],
+["EI","At a gathering where you know almost nobody, you usually…",[["Work the room. Strangers are just stories I haven't heard.","E",2,"storm"],["End up hosting somehow, even at somebody else's place.","E",1,"campfire"],["Stick near somebody I know and watch first.","I",2,"watchdog"],["Find one or two people and go deep.","I",1,"porch"]]],
 ["EI","You get big news, good or bad. First move?",[["Call somebody. It isn't real till I say it out loud.","E",2,"campfire"],["Text one person, then sit with it.","E",1,"hearthkeeper"],["Sit with it alone until I know what I think.","I",2,"porch"],["Tell the dog. Mushroom keeps secrets.","I",1,"ridge"]]],
 ["EI","Your ideal workday looks like…",[["People, movement, things happening.","E",2,"trailblazer"],["A mix — some people, some quiet to think.","E",1,"fixer"],["Head down, door closed, deep in it.","I",2,"moonwatcher"],["Mostly solo, check in when it matters.","I",1,"ridge"]]],
 ["EI","After a full day around people, you feel…",[["Wired up. Let's keep going.","E",2,"storm"],["Fine, if it was my people.","E",1,"campfire"],["Drained, even if it was fun. I need my cave.","I",2,"moonwatcher"],["Tired in a good way, ready for quiet.","I",1,"lantern"]]],
@@ -217,27 +218,42 @@ const Q=[
 ["JP","Your to-do list is…",[["Written, checked off, satisfying.","J",2,"hearthkeeper"],["In my head, but it's handled.","J",1,"fixer"],["A suggestion. The day decides.","P",2,"moonwatcher"],["What list?","P",1,"ridge"]]],
 ["JP","Finishing a project feels better than starting one.",[["Yes. Closed loops let me breathe.","J",2,"watchdog"],["Mostly — done is a good feeling.","J",1,"fixer"],["No — starting is the alive part.","P",2,"trailblazer"],["Finishing is fine. Starting is electric.","P",1,"storm"]]],
 ["JP","Pick your road-trip style:",[["Route planned, stops picked, tank full.","J",2,"fixer"],["Loose plan, firm destination.","J",1,"lantern"],["Point the truck and see.","P",2,"ridge"],["Detours are the whole point.","P",1,"trailblazer"]]]];
-let answers=[],idx=0,lastResult=null;
+let answers=[],idx=0,lastResult=null,finishing=false;
+function loadSaved(){try{const v=JSON.parse(localStorage.getItem('ad-results')||'[]');return Array.isArray(v)?v.filter(r=>r&&T16[r.code]&&ARCH[r.archKey]&&Array.isArray(r.axisPct)&&Array.isArray(r.traits)):[];}catch(e){return[];}}
 function go(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('scr-'+name).classList.add('on');
 document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===name));window.scrollTo(0,0);
 if(name==='saved')renderSaved();}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-function start(){answers=[];idx=0;$('testHome').style.display='none';$('quiz').style.display='block';showQ();}
+function start(){answers=[];idx=0;finishing=false;$('testHome').style.display='none';$('quiz').style.display='block';showQ();}
 $('startBtn').onclick=start;
 function showQ(){const[axis,q,choices]=Q[idx];
 $('qmeta').textContent="QUESTION "+(idx+1)+" OF "+Q.length+" · ANSWER STRAIGHT";
 $('qbar').style.width=((idx)/Q.length*100)+"%";$('qtext').textContent=q;
 $('backBtn').style.visibility=idx?"visible":"hidden";
-$('choices').innerHTML=choices.map((c,i)=>`<button class="choice" data-i="${i}"><b>${"ABCD"[i]}</b>${c[0]}</button>`).join('');
+const order=[0,1,2,3].map(k=>(idx%4+k)%4);
+$('choices').innerHTML=order.map((i,pos)=>`<button class="choice${answers[idx]===i?' sel':''}" data-i="${i}"><b>${"ABCD"[pos]}</b>${choices[i][0]}</button>`).join('');
 document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{answers[idx]=+b.dataset.i;idx++;if(idx<Q.length)showQ();else finish();});}
 $('backBtn').onclick=()=>{if(idx>0){idx--;showQ();}};
-function score(ans){const pole={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0},arch={};
-ans.forEach((a,i)=>{const c=Q[i][2][a];pole[c[1]]+=c[2];arch[c[3]]=(arch[c[3]]||0)+1;});
+const ARCH_SLOTS={};Q.forEach(q=>q[2].forEach(c=>ARCH_SLOTS[c[3]]=(ARCH_SLOTS[c[3]]||0)+1));
+function score(ans){const pole={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0},cnt={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0},arch={},archW={},archFirst={},firstPole={};
+ans.forEach((a,i)=>{const c=Q[i][2][a];pole[c[1]]+=c[2];cnt[c[1]]++;
+arch[c[3]]=(arch[c[3]]||0)+1;archW[c[3]]=(archW[c[3]]||0)+c[2];
+if(!(c[3] in archFirst))archFirst[c[3]]=i;
+if(!(Q[i][0] in firstPole))firstPole[Q[i][0]]=c[1];});
 const axes=[["EI","E","I","Extraverted","Introverted"],["SN","S","N","Sensing","Intuitive"],["TF","T","F","Thinking","Feeling"],["JP","J","P","Judging","Perceiving"]];
 let code="",axisPct=[];
-axes.forEach(([k,a,b,an,bn])=>{const tot=pole[a]+pole[b]||1;const pa=Math.round(pole[a]/tot*100);
-const win=pa>=50?a:b;code+=win;axisPct.push({a,b,an,bn,pa,pb:100-pa,win,winPct:Math.max(pa,100-pa)});});
-const archKey=Object.entries(arch).sort((x,y)=>y[1]-x[1])[0][0];
+axes.forEach(([k,a,b,an,bn])=>{
+/* Signed percent: 50 = dead even, 75 = every answer leaned this way gently,
+   100 = every answer leaned this way hard. (Share-of-points called gentle 100.) */
+const pa=Math.round(50+(pole[a]-pole[b])*100/32);
+/* Exact tie: more answers leaning that way wins; still tied, first instinct wins.
+   (Ties used to always go to E/S/T/J, making ESTJ twice as likely as INFP.) */
+const win=pole[a]!==pole[b]?(pole[a]>pole[b]?a:b):cnt[a]!==cnt[b]?(cnt[a]>cnt[b]?a:b):firstPole[k];
+code+=win;axisPct.push({a,b,an,bn,pa,pb:100-pa,win,winPct:Math.max(pa,100-pa)});});
+/* Card score = share of its chances you took. Cards get unequal chances
+   (Fixer 18 options, Trailblazer 9), so raw votes buried the rare cards. */
+const archKey=Object.keys(arch).sort((x,y)=>
+(arch[y]/ARCH_SLOTS[y]-arch[x]/ARCH_SLOTS[x])||(archW[y]-archW[x])||(arch[y]-arch[x])||(archFirst[x]-archFirst[y]))[0];
 const traits=[["Spark",axisPct[0].pa],["Wonder",axisPct[1].pb],["Heart",axisPct[2].pb],["Grit",axisPct[3].pa],["Wild",axisPct[3].pb]];
 return{code,axisPct,archKey,traits};}
 function archCard(key,sub){const a=ARCH[key];return `<div class="archcard"><img src="/img/personality/${a.img}.svg" alt="Painted card: ${a.name}"><div class="plate"><h2>${a.name}</h2><p>${sub||a.line}</p></div></div>`;}
@@ -266,15 +282,19 @@ ${archCard(r.archKey)}
 <button class="bigbtn" id="shareBtn">Share my result</button>
 <div class="row"><button class="ghostbtn" id="retakeBtn">Retake the test</button><button class="ghostbtn" data-go2="types">See all ten cards</button></div>
 <p class="small center">Same four-letter system as INTJ / ENFP. Not the official MBTI test — no test on a phone is. This one just refuses to bore you.</p>`;}
-function finish(){const r=score(answers);lastResult=r;
-const saved=JSON.parse(localStorage.getItem('ad-results')||'[]');
+function finish(){if(finishing)return;finishing=true;const r=score(answers);lastResult=r;
+try{const saved=loadSaved();
 saved.unshift({code:r.code,archKey:r.archKey,axisPct:r.axisPct,traits:r.traits,date:new Date().toISOString()});
-localStorage.setItem('ad-results',JSON.stringify(saved.slice(0,30)));
+localStorage.setItem('ad-results',JSON.stringify(saved.slice(0,30)));}catch(e){}
 $('resultBox').innerHTML=resultHTML(r,new Date().toLocaleDateString());wireResult();go('result');
 $('quiz').style.display='none';$('testHome').style.display='block';}
 function wireResult(){const s=$('shareBtn');if(s)s.onclick=async()=>{const a=ARCH[lastResult.archKey];
 const text=`I'm ${lastResult.code} — ${T16[lastResult.code][0]} — and my card is ${a.name}. "${a.line}" Take the After Dark personality test: https://www.leonlink.net/games/personality-test.html`;
-try{if(navigator.share)await navigator.share({title:"After Dark — Personality Test",text});else{await navigator.clipboard.writeText(text);s.textContent="Copied — paste it anywhere";}}catch(e){}};
+try{if(navigator.share)await navigator.share({title:"After Dark — Personality Test",text});
+else{await navigator.clipboard.writeText(text);s.textContent="Copied — paste it anywhere";}}
+catch(e){if(e&&e.name==='AbortError')return;
+try{await navigator.clipboard.writeText(text);s.textContent="Copied — paste it anywhere";}
+catch(e2){s.textContent="Couldn't share — screenshot your card";}}};
 const rt=$('retakeBtn');if(rt)rt.onclick=()=>{go('test');start();};
 document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));}
 $('resultBox').innerHTML=`<div class="card" style="margin-top:22px"><h3>No result yet</h3><p>The mirror's waiting. 32 questions, four minutes, one honest code.</p><button class="bigbtn" onclick="go('test');start()">Start the test</button></div>`;
@@ -282,7 +302,7 @@ $('typeGrid').innerHTML=Object.entries(ARCH).map(([k,a])=>`<button class="typece
 document.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{const a=ARCH[b.dataset.arch];
 $('typeDetail').innerHTML=archCard(b.dataset.arch)+`<div class="card"><p><b>Strength.</b> ${a.strength}</p><p><b>Shadow.</b> ${a.shadow}</p><p><b>Love.</b> ${a.love}</p><p class="hand">Next move: ${a.next}</p><button class="bigbtn" onclick="go('test');start()">Which one am I?</button></div>`;
 $('typeDetail').scrollIntoView({behavior:'smooth'});});
-function renderSaved(){const saved=JSON.parse(localStorage.getItem('ad-results')||'[]');
+function renderSaved(){const saved=loadSaved();
 $('savedList').innerHTML=saved.length?saved.map((r,i)=>`<button class="saveditem" data-saved="${i}"><img src="/img/personality/${ARCH[r.archKey].img}.svg" alt=""><span><b style="font-family:Cinzel,serif">${r.code}</b> · ${ARCH[r.archKey].name}<br><span class="small">${new Date(r.date).toLocaleDateString()}</span></span></button>`).join('')
 :`<div class="card"><p>Nothing saved yet. Your first result lands here on its own.</p></div>`;
 document.querySelectorAll('[data-saved]').forEach(b=>b.onclick=()=>{const r=saved[+b.dataset.saved];lastResult=r;
