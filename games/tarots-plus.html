@@ -828,7 +828,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.9.0";
+const APP_VERSION="3.0.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -1102,6 +1102,88 @@ function __majorScene(i,pal){
   }
   return "";
 }
+
+/* ===== Sun N Fun escape-art layer (v3.0.0): LeonLink style on every card =====
+   Watercolor-and-ink night square: trailer, porch light, pickup, pond, backroad,
+   woods, Mushroom the dog — woven into each card's own meaning. Dark edge kept. */
+function __wash(seed){const r=__rng(seed*3+7);let o="";const cols=["#e8a33d","#7fc4d8","#c94d63","#f6ecd2","#5d8a4a"];
+  for(let i=0;i<9;i++){const x=(r()*200).toFixed(0),y=(r()*300).toFixed(0),rx=(26+r()*58).toFixed(0),ry=(12+r()*30).toFixed(0);
+    o+=`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${cols[i%5]}" opacity="${(0.05+r()*0.07).toFixed(2)}" transform="rotate(${(r()*50-25).toFixed(0)} ${x} ${y})"/>`}
+  /* ink hatch, hand-drawn feel */
+  for(let i=0;i<14;i++){const x=(6+r()*188).toFixed(0),y=(20+r()*290).toFixed(0);
+    o+=`<path d="M${x} ${y} q${(4+r()*9).toFixed(0)} ${(r()*6-3).toFixed(0)} ${(10+r()*14).toFixed(0)} ${(r()*8-4).toFixed(0)}" stroke="#0a0d18" stroke-width="1.3" fill="none" opacity="0.35" stroke-linecap="round"/>`}
+  return o}
+function __trailer(x,y,w,lit,body){const h=w*0.42,b=body||"#d8cdb4";
+  return `<g><ellipse cx="${x+w/2}" cy="${y+h+7}" rx="${w*0.52}" ry="6" fill="#000" opacity="0.45"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h*0.32}" fill="${b}" stroke="#141c2e" stroke-width="2.4"/>
+  <path d="M${x+3} ${y+h*0.34} H${x+w-3}" stroke="#a8324d" stroke-width="${Math.max(2.4,h*0.13)}" opacity="0.85"/>
+  <path d="M${x+w*0.10} ${y+h*0.62} H${x+w*0.90}" stroke="#141c2e" stroke-width="1.6" opacity="0.35"/>
+  <rect x="${x+w*0.12}" y="${y+h*0.16}" width="${w*0.20}" height="${h*0.30}" rx="3" fill="${lit?"#ffd98a":"#26324a"}" stroke="#141c2e" stroke-width="2"/>
+  <rect x="${x+w*0.66}" y="${y+h*0.16}" width="${w*0.20}" height="${h*0.30}" rx="3" fill="${lit?"#ffca5e":"#26324a"}" stroke="#141c2e" stroke-width="2"/>
+  <rect x="${x+w*0.42}" y="${y+h*0.14}" width="${w*0.16}" height="${h*0.72}" rx="3" fill="#5a3d24" stroke="#141c2e" stroke-width="2"/>
+  <circle cx="${x+w*0.54}" cy="${y+h*0.52}" r="2.2" fill="${GOLD2}"/>
+  ${lit?`<circle cx="${x+w*0.50}" cy="${y-4}" r="13" fill="${GOLD2}" opacity="0.35"/><circle cx="${x+w*0.50}" cy="${y-4}" r="3.4" fill="#ffe9b0"/>`:""}
+  <circle cx="${x+w*0.30}" cy="${y+h+3}" r="${h*0.16}" fill="#141c2e"/><circle cx="${x+w*0.30}" cy="${y+h+3}" r="${h*0.07}" fill="#9aa4b2"/>
+  <circle cx="${x+w*0.72}" cy="${y+h+3}" r="${h*0.16}" fill="#141c2e"/><circle cx="${x+w*0.72}" cy="${y+h+3}" r="${h*0.07}" fill="#9aa4b2"/>
+  <path d="M${x+w*0.40} ${y+h} h${w*0.20} l4 8 h-${w*0.20+8}Z" fill="#4a2f1a"/></g>`}
+function __stringLights(x1,y1,x2,y2,sag,n){let o=`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${Math.max(y1,y2)+(sag||26)} ${x2} ${y2}" fill="none" stroke="#141c2e" stroke-width="2"/>`;
+  const cols=["#ffd98a","#ff9a7a","#a8dcec","#f4c06a"];
+  for(let i=1;i<(n||7);i++){const t=i/(n||7),x=x1+(x2-x1)*t,y=y1+(y2-y1)*t+Math.sin(t*Math.PI)*(sag||26)*0.92;
+    o+=`<circle cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" r="7" fill="${cols[i%4]}" opacity="0.30"/><circle cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" r="3" fill="${cols[i%4]}"/>`}
+  return o}
+function __pickup(x,y,w,color){const h=w*0.40,c=color||"#b3542e";
+  return `<g><ellipse cx="${x+w/2}" cy="${y+h+8}" rx="${w*0.54}" ry="6" fill="#000" opacity="0.5"/>
+  <path d="M${x} ${y+h*0.78} V${y+h*0.38} H${x+w*0.38} L${x+w*0.50} ${y} H${x+w*0.74} L${x+w*0.88} ${y+h*0.36} H${x+w} V${y+h*0.78} Q${x+w} ${y+h*0.92} ${x+w*0.94} ${y+h*0.92} H${x+w*0.06} Q${x} ${y+h*0.92} ${x} ${y+h*0.78}Z" fill="${c}" stroke="#141c2e" stroke-width="2.6"/>
+  <path d="M${x+w*0.43} ${y+h*0.34} L${x+w*0.53} ${y+h*0.08} H${x+w*0.70} L${x+w*0.80} ${y+h*0.34}Z" fill="#a8dcec" opacity="0.9" stroke="#141c2e" stroke-width="2"/>
+  <path d="M${x+w*0.04} ${y+h*0.44} H${x+w*0.96}" stroke="#141c2e" stroke-width="2" opacity="0.4"/>
+  <circle cx="${x+w*0.06}" cy="${y+h*0.62}" r="${h*0.10}" fill="#ffe9b0"/><circle cx="${x+w*0.94}" cy="${y+h*0.62}" r="${h*0.10}" fill="#ffe9b0"/>
+  <circle cx="${x+w*0.22}" cy="${y+h*0.92}" r="${h*0.24}" fill="#141c2e"/><circle cx="${x+w*0.22}" cy="${y+h*0.92}" r="${h*0.11}" fill="#c9d8ee"/>
+  <circle cx="${x+w*0.78}" cy="${y+h*0.92}" r="${h*0.24}" fill="#141c2e"/><circle cx="${x+w*0.78}" cy="${y+h*0.92}" r="${h*0.11}" fill="#c9d8ee"/></g>`}
+function __road(y){return `<path d="M62 336 L92 ${y} H112 L146 336Z" fill="#232733"/><path d="M102 336 L100 ${y+8}" stroke="#f4c06a" stroke-width="3.4" stroke-dasharray="12 11" opacity="0.85"/><path d="M62 336 L92 ${y} M146 336 L112 ${y}" stroke="#0a0d18" stroke-width="3"/>`}
+function __pond(y){return `<path d="M0 ${y} Q52 ${y-16} 104 ${y-2} T200 ${y-8} V336 H0Z" fill="#174a63"/><path d="M8 ${y+22} q16-9 32 0 t32 0 t32 0 t32 0 t32 0 M20 ${y+44} q16-9 32 0 t32 0 t32 0 t32 0" fill="none" stroke="#a8dcec" stroke-width="3" opacity="0.65"/><ellipse cx="100" cy="${y+16}" rx="30" ry="5" fill="#f6ecd2" opacity="0.35"/>`}
+function __woods(y,dark){let o="";const c=dark||"#10231a";
+  [[8,86],[34,64],[168,70],[192,92],[52,48],[150,50]].forEach(t=>{const x=t[0],h=t[1];
+    o+=`<path d="M${x} ${y} L${x-13} ${y-h*0.42} H${x-7} L${x-16} ${y-h*0.72} H${x-6} L${x} ${y-h} L${x+6} ${y-h*0.72} H${x+16} L${x+7} ${y-h*0.42} H${x+13}Z" fill="${c}"/><rect x="${x-2.4}" y="${y-4}" width="4.8" height="9" fill="#2c1a0e"/>`});
+  return o}
+function __mushroom(cx,base,s){return __dog(cx,base,s,"#b06a3a")+`<ellipse cx="${cx+s*0.05}" cy="${base-s*0.58}" rx="${s*0.34}" ry="${s*0.20}" fill="#f6ecd2" opacity="0.9"/><path d="M${cx+s*0.44} ${base-s*1.02} q${s*0.16} ${-s*0.10} ${s*0.30} 0 l${-s*0.04} ${s*0.20} q${-s*0.14} ${-s*0.08} ${-s*0.26} 0Z" fill="#f6ecd2"/><circle cx="${cx+s*0.66}" cy="${base-s*0.92}" r="${s*0.055}" fill="#141c2e"/>`}
+function __campfire(cx,base,s){return `<g><path d="M${cx-s} ${base} L${cx+s} ${base-s*0.22} M${cx+s} ${base} L${cx-s} ${base-s*0.22}" stroke="#4a2f1a" stroke-width="${s*0.20}" stroke-linecap="round"/><circle cx="${cx}" cy="${base-s*0.55}" r="${s*0.95}" fill="#e87a2e" opacity="0.25"/><path d="M${cx} ${base-s*1.55} Q${cx+s*0.55} ${base-s*0.85} ${cx+s*0.34} ${base-s*0.30} Q${cx} ${base-s*0.05} ${cx-s*0.34} ${base-s*0.30} Q${cx-s*0.55} ${base-s*0.85} ${cx} ${base-s*1.55}Z" fill="#e87a2e"/><path d="M${cx} ${base-s*1.05} Q${cx+s*0.30} ${base-s*0.62} ${cx+s*0.16} ${base-s*0.28} Q${cx} ${base-s*0.12} ${cx-s*0.16} ${base-s*0.28} Q${cx-s*0.30} ${base-s*0.62} ${cx} ${base-s*1.05}Z" fill="${GOLD2}"/></g>`}
+function __mailbox(x,y){return `<g><rect x="${x-2.4}" y="${y}" width="4.8" height="34" fill="#4a2f1a"/><path d="M${x-13} ${y+2} a13 11 0 0 1 26 0 v9 h-26Z" fill="#33477a" stroke="#141c2e" stroke-width="2"/><path d="M${x+13} ${y-4} v-13 h11 v7 h-11" fill="#c94d4d"/></g>`}
+function __fence(y){let o=`<path d="M0 ${y} H200 M0 ${y+15} H200" stroke="#5a3d24" stroke-width="4"/>`;
+  [14,52,90,128,166].forEach(x=>{o+=`<rect x="${x}" y="${y-9}" width="7" height="36" rx="2" fill="#6a4a2a" stroke="#2c1a0e" stroke-width="1.4"/>`});return o}
+function __porch(x,y,w){const h=w*0.62;return `<g><path d="M${x-6} ${y} H${x+w+6} L${x+w-4} ${y-13} H${x+4}Z" fill="#4a2f1a"/><rect x="${x+4}" y="${y}" width="6" height="${h}" fill="#5a3d24"/><rect x="${x+w-10}" y="${y}" width="6" height="${h}" fill="#5a3d24"/><path d="M${x} ${y+h} H${x+w} M${x+3} ${y+h-13} H${x+w-3}" stroke="#5a3d24" stroke-width="4.4"/></g>`}
+function __sfMajor(i){
+  switch(i){
+  case 0:return __trailer(6,196,74,true)+__road(252)+__mushroom(150,262,24); /* Fool leaves the park, dog at heels */
+  case 1:return __stringLights(14,84,186,84,30,8); /* Magician works the porch table */
+  case 2:return __trailer(58,238,84,false,"#c9bfa8")+__stringLights(20,70,180,70,22,7); /* Priestess, screen-door quiet */
+  case 3:return __trailer(118,206,76,true)+__fence(268); /* Empress garden by the trailer */
+  case 4:return __woods(258)+__fence(262); /* Emperor, fence line and woods */
+  case 5:return __trailer(124,222,70,true)+__trailer(6,222,70,false); /* Hierophant, neighbors gathered */
+  case 6:return __stringLights(8,116,192,116,34,9)+__trailer(62,240,76,true); /* Lovers under porch lights */
+  case 7:return `<rect x="30" y="214" width="140" height="104" fill="#12283f" opacity="0.92"/>`+__pickup(34,232,132)+__road(292)+__mushroom(170,300,20); /* Chariot is the pickup */
+  case 8:return __mushroom(152,272,30)+__fence(276); /* Strength, gentle with Mushroom */
+  case 9:return __road(238)+__trailer(140,196,56,true); /* Hermit, lantern on backroad, one far light */
+  case 10:return __road(258)+__mailbox(168,222)+__woods(252); /* Wheel turns on the backroad */
+  case 11:return __stringLights(16,58,184,58,20,8)+__fence(272); /* Justice on the courthouse porch */
+  case 12:return __woods(268)+__pond(292); /* Hanged Man over the pond */
+  case 13:return __trailer(4,226,64,false,"#9a8f7a")+__trailer(132,226,64,true); /* Death rides past, one light still on */
+  case 14:return __pond(288)+__trailer(136,214,60,true); /* Temperance pours by the pond */
+  case 15:return __trailer(52,232,96,false,"#7a5a52")+__campfire(100,300,20); /* Devil's trailer, fire out front */
+  case 16:return __trailer(8,244,70,false)+__trailer(122,244,70,true); /* Tower storm over the park */
+  case 17:return __pond(282)+__mushroom(42,282,22); /* Star over the pond, dog watching */
+  case 18:return __pond(290)+__trailer(2,206,58,false)+__trailer(140,206,58,false); /* Moon, pond, two dark trailers */
+  case 19:return __trailer(4,234,66,true)+__fence(276)+__mushroom(162,284,24); /* Sun, morning over the park */
+  case 20:return __trailer(8,238,66,true)+__trailer(126,238,66,true)+__stringLights(16,150,184,150,26,8); /* Judgement, every porch light on */
+  case 21:return __road(262)+__mushroom(160,276,24)+__trailer(6,224,62,true); /* World, the whole square */
+  }
+  return ""}
+function __sfSuit(suit,rank){
+  if(suit==="Wands")return __woods(262)+__campfire(100,300,17)+(rank>=11?__trailer(118,214,74,true):"");
+  if(suit==="Cups")return __pond(284)+__woods(262,"#0e2a30")+(rank>=11?__stringLights(16,74,184,74,24,8):"");
+  if(suit==="Swords")return __road(252)+`<path d="M6 66 Q100 96 194 60 M6 84 Q100 114 194 78" fill="none" stroke="#0a0d18" stroke-width="2.6"/><path d="M24 58 V150 M176 52 V150 M14 74 h20 M166 68 h20" stroke="#2c1a0e" stroke-width="4.4"/>`+(rank>=11?__pickup(116,238,76,"#33477a"):"");
+  return __trailer(52,232,96,true)+__fence(282)+(rank>=11?__mushroom(164,288,22):""); /* Pentacles: home ground */
+}
+
 function __frame(){const d=(x,y)=>`<path d="M${x} ${y-7} L${x+7} ${y} L${x} ${y+7} L${x-7} ${y}Z" fill="${GOLD}"/>`;
   return `<rect x="5" y="5" width="190" height="326" rx="12" fill="none" stroke="${GOLD}" stroke-width="2.6"/><rect x="11" y="11" width="178" height="314" rx="9" fill="none" stroke="${GOLD2}" stroke-width="1.1" opacity="0.75"/>${d(11,11)}${d(189,11)}${d(11,325)}${d(189,325)}`}
 function cardArt(c){
@@ -1109,7 +1191,7 @@ function cardArt(c){
   let sky,scene,seed;
   if(c.major){
     const i=MAJORS.findIndex(m=>m[0]===c.name),pal=MAJORPAL[i<0?0:i];
-    sky=pal;seed=100+i*17;scene=__majorScene(i<0?0:i,pal);
+    sky=pal;seed=100+i*17;scene=__majorScene(i<0?0:i,pal)+__sfMajor(i<0?0:i);
   }else{
     const sa=SUITART[c.suit],rank=+c.rn;sky=sa.sky;seed=rank*31+c.suit.length*7;
     const arch=`<path d="M34 252 V118 Q100 34 166 118 V252" fill="${sa.accent}" opacity="0.10"/><path d="M34 252 V118 Q100 34 166 118 V252" fill="none" stroke="${sa.accent}" stroke-width="2.2" opacity="0.55"/><path d="M46 252 V124 Q100 52 154 124 V252" fill="none" stroke="${GOLD}" stroke-width="1.2" opacity="0.45"/>`;
@@ -1117,7 +1199,7 @@ function cardArt(c){
       const L={1:[[100,138]],2:[[100,74],[100,202]],3:[[100,66],[62,168],[138,168]],4:[[62,76],[138,76],[62,200],[138,200]],5:[[62,72],[138,72],[100,138],[62,204],[138,204]],6:[[62,66],[138,66],[62,138],[138,138],[62,210],[138,210]],7:[[62,62],[138,62],[100,102],[62,146],[138,146],[62,216],[138,216]],8:[[62,58],[138,58],[62,112],[138,112],[62,166],[138,166],[62,220],[138,220]],9:[[62,56],[138,56],[62,108],[138,108],[100,140],[62,172],[138,172],[62,224],[138,224]],10:[[62,54],[138,54],[100,84],[62,118],[138,118],[62,164],[138,164],[100,196],[62,226],[138,226]]}[rank];
       const s=(rank===1?52:(rank<=4?30:23))*(c.suit==="Swords"?1.28:1);
       scene=arch+(rank===1?__halo(100,138,78,GOLD)+__rays(100,138,62,88,18,GOLD,0.5):__halo(100,140,86,sa.accent))
-        +L.map(p=>__emblem(c.suit,p[0],p[1],s)).join("")
+        +__sfSuit(c.suit,rank)+L.map(p=>__emblem(c.suit,p[0],p[1],s)).join("")
         +__hills("#141c2e","#0d1420",262);
     }else{
       const court={11:"Page",12:"Knight",13:"Queen",14:"King"}[rank];
@@ -1126,16 +1208,16 @@ function cardArt(c){
       if(rank===12)extra=__horse(100,300,58,"#4d4438")+`<path d="M78 104 Q100 78 122 104 L118 124 Q100 112 82 124Z" fill="#c9d8ee"/><path d="M100 82 Q126 62 142 74 Q118 84 108 100Z" fill="#a8324d"/>`+__emblem(c.suit,152,158,24);
       if(rank===13){pre=`<rect x="52" y="96" width="96" height="156" rx="12" fill="#26324a"/><rect x="60" y="104" width="80" height="140" rx="9" fill="${sa.robe}" opacity="0.55"/>`;extra=__crown(100,104,19,GOLD)+__emblem(c.suit,148,188,25);}
       if(rank===14){pre=`<rect x="50" y="92" width="100" height="162" rx="12" fill="#26324a"/><rect x="58" y="100" width="84" height="146" rx="9" fill="${sa.robe}" opacity="0.55"/>`;extra=__crown(100,100,21,GOLD)+`<path d="M86 128 Q100 168 114 128 Q108 158 100 162 Q92 158 86 128Z" fill="#e8e0cc"/>`+__emblem(c.suit,50,188,25);}
-      scene=arch+__halo(100,142,72,GOLD)+pre
+      scene=arch+__sfSuit(c.suit,rank)+__halo(100,142,72,GOLD)+pre
         +__fig(100,rank===12?238:264,rank===12?118:138,sa.robe,sa.trim,rank===11?"oneup":"down")
         +extra
-        +__hills("#141c2e","#0d1420",272)+__flowers(seed,292);
+        +__hills("#141c2e","#0d1420",296)+__flowers(seed,300);
     }
   }
   return `<svg viewBox="0 0 200 336" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
   <linearGradient id="${uid}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="0.62" stop-color="${sky[1]}"/><stop offset="1" stop-color="#0d1420"/></linearGradient>
   <radialGradient id="${uid}v" cx="0.5" cy="0.38" r="0.85"><stop offset="0.42" stop-color="#000" stop-opacity="0"/><stop offset="0.78" stop-color="#12030a" stop-opacity="0.38"/><stop offset="1" stop-color="#000" stop-opacity="0.78"/></radialGradient></defs>
-  <rect width="200" height="336" fill="url(#${uid}s)"/>${__stars(seed,34,220)}${scene}
+  <rect width="200" height="336" fill="url(#${uid}s)"/>${__stars(seed,34,220)}${scene}${__wash(seed)}
   <circle cx="168" cy="42" r="17" fill="#7a1016" opacity="0.55"/><circle cx="168" cy="42" r="17" fill="none" stroke="#a31621" stroke-width="1.4" opacity="0.7"/>
   <path d="M0 286 Q50 262 100 284 T200 278 V336 H0Z" fill="#cfd6dd" opacity="0.10"/><path d="M0 306 Q60 288 120 304 T200 300 V336 H0Z" fill="#cfd6dd" opacity="0.13"/>
   <path d="M8 336 Q14 250 6 170 Q2 110 12 40 M192 336 Q186 250 194 170 Q198 110 188 40" fill="none" stroke="#1c0a0d" stroke-width="5" opacity="0.8"/>
@@ -1150,7 +1232,7 @@ function cardBackArt(){
   <rect width="200" height="336" fill="url(#${uid}g)"/>${lattice}${__stars(99,40,320)}
   ${__halo(100,158,74,GOLD)}<circle cx="100" cy="158" r="58" fill="#0d1424" opacity="0.72"/><circle cx="100" cy="158" r="58" fill="none" stroke="${GOLD}" stroke-width="2.6"/><circle cx="100" cy="158" r="50" fill="none" stroke="${GOLD2}" stroke-width="1.1" opacity="0.8"/>
   ${__moon(94,158,34,GOLD2,"#0d1424")}${__star8(126,128,15,CREAM)}${__star8(74,196,9,GOLD2)}
-  ${__star8(100,52,11,GOLD2)}${__star8(100,268,11,GOLD2)}
+  ${__star8(100,52,11,GOLD2)}${__star8(100,268,11,GOLD2)}${__trailer(52,252,96,true,"#8a7a5e")}${__mushroom(164,300,20)}${__stringLights(24,60,176,60,24,8)}
   <path d="M34 84 Q52 66 70 84 M130 84 Q148 66 166 84 M34 236 Q52 254 70 236 M130 236 Q148 254 166 236" fill="none" stroke="${GOLD}" stroke-width="2" opacity="0.75"/>
   ${__frame()}</svg>`;
 }

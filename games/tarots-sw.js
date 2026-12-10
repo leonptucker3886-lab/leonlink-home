@@ -1,6 +1,6 @@
 /* Tarots+ service worker — versioned cache, clean update flow.
    Bump VERSION with every release; old caches are deleted on activate. */
-const VERSION = "2.9.0";
+const VERSION = "3.0.0";
 const CACHE = "tarots-plus-" + VERSION;
 const CORE = [
   "/games/tarots-plus.html",
