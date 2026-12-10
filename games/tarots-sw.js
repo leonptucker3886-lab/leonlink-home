@@ -1,12 +1,13 @@
 /* Tarots+ service worker — versioned cache, clean update flow.
    Bump VERSION with every release; old caches are deleted on activate. */
-const VERSION = "2.2.2";
+const VERSION = "2.2.3";
 const CACHE = "tarots-plus-" + VERSION;
 const CORE = [
   "/games/tarots-plus.html",
   "/games/tarots-plus.webmanifest",
   "/img/tarots-plus-icon.svg",
-  "/img/cards/tarots-plus.jpg"
+  "/img/cards/tarots-plus.jpg",
+  "/img/mushroom.svg"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)));

@@ -87,7 +87,7 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 @media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}html{scroll-behavior:auto}}
 @media (max-width:420px){.spread{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.card{padding:16px}}
 
-/* ===== App shell (v2.2.2): Ledgerline-style header + bottom tabs ===== */
+/* ===== App shell (v2.2.3): Ledgerline-style header + bottom tabs ===== */
 body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px}
 .appbar{position:fixed;top:0;left:0;right:0;z-index:900;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;gap:10px;background:rgba(10,15,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -126,7 +126,7 @@ body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px 
 #ll-load .ll-wait{font-size:12px;letter-spacing:.18em;color:#c9bfa8}
 @media (prefers-reduced-motion:reduce){#ll-load{transition:none}#ll-load .ll-bar i{animation:none;width:100%}}
 
-/* ===== v2.2.2 art-forward LeonLink style: more art, way less words ===== */
+/* ===== v2.2.3 art-forward LeonLink style: more art, way less words ===== */
 body{background:radial-gradient(900px 520px at 80% -8%,rgba(232,163,61,.16),transparent 62%),radial-gradient(700px 460px at 6% 14%,rgba(38,51,74,.6),transparent 60%),var(--night)}
 .hero{padding:14px 0 4px}
 .heroart{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5)}
@@ -157,7 +157,7 @@ html.is-installed .install-ui{display:none!important}
 html.is-installed .installed-note{display:block}
 @media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){.install-ui{display:none!important}.installed-note{display:block}}
 
-/* ===== v2.2.2 density: interface first, no space-eaters ===== */
+/* ===== v2.2.3 density: interface first, no space-eaters ===== */
 body{font-size:16px;line-height:1.45;padding-top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .wrap{padding:0 14px}
 .appbar{height:calc(52px + env(safe-area-inset-top));padding-left:12px;padding-right:12px}
@@ -208,6 +208,16 @@ details{padding:11px 13px;margin:8px 0}
 .hist{padding:9px 0}
 footer{padding:20px 0 24px}
 @media (max-width:420px){.card{padding:13px}}
+
+/* Dancing Mushroom intro */
+.ll-mush{position:relative;width:150px;height:150px}
+.ll-mush img{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid #e8a33d;box-shadow:0 0 0 6px rgba(232,163,61,.15),0 16px 36px rgba(0,0,0,.55);animation:mushDance .62s ease-in-out infinite alternate}
+@keyframes mushDance{0%{transform:translateY(0) rotate(-6deg) scale(1)}45%{transform:translateY(-16px) rotate(2deg) scale(1.04)}100%{transform:translateY(2px) rotate(7deg) scale(.98)}}
+.ll-mush .note{position:absolute;color:#f4c06a;font-size:26px;text-shadow:0 0 12px rgba(232,163,61,.8);animation:noteFloat 1.15s ease-in-out infinite alternate}
+.ll-mush .n1{left:-30px;top:8px}.ll-mush .n2{right:-32px;top:2px;animation-delay:.25s}
+.ll-mush .n3{left:-24px;bottom:14px;font-size:20px;animation-delay:.5s}.ll-mush .n4{right:-26px;bottom:20px;animation-delay:.7s}
+@keyframes noteFloat{from{transform:translateY(6px) rotate(-8deg);opacity:.65}to{transform:translateY(-12px) rotate(10deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ll-mush img,.ll-mush .note{animation:none}}
 </style><script>
 /* Detect installed PWA before first paint so Install never flashes */
 (function(){try{
@@ -220,11 +230,11 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="ll-eyebrow">ONE GUY · ONE DOG · ONE BOT</div>
 <div class="ll-word">LEONLINK</div>
 <div class="ll-presents">presents</div>
-<img class="ll-art" src="/img/cards/tarots-plus.jpg" alt="">
+<div class="ll-mush" aria-hidden="true"><span class="note n1">&#9834;</span><span class="note n2">&#9835;</span><span class="note n3">&#10022;</span><img src="/img/mushroom.svg" alt=""><span class="note n4">&#9834;</span></div>
 <div class="ll-game">Tarots<span class="plus">+</span></div>
 <div class="ll-line">Ask a real question. Get a specific answer.</div>
 <div class="ll-bar"><i></i></div>
-<div class="ll-wait">TAP TO SKIP</div>
+<div class="ll-wait">MUSHROOM DANCES · TAP TO SKIP</div>
 </div>
 <noscript><style>#ll-load{display:none}</style></noscript>
 <header class="appbar">
@@ -315,7 +325,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.2.2";
+const APP_VERSION="2.2.3";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -595,18 +605,19 @@ var bi=document.getElementById("barInstall");
 if(bi)bi.addEventListener("click",function(){var t=document.getElementById("installBtn2");if(t)t.click();});
 var bu=document.getElementById("barUpdate");
 if(bu)bu.addEventListener("click",function(){show("scr-app");var t=document.getElementById("checkUpdate");if(t)t.click();});
-/* Intro: min 900ms, dismiss on load, hard timeout 3.5s, tap to skip */
+/* Intro: Mushroom dances 5 seconds, tap to skip, reduced-motion shorter */
 var intro=document.getElementById("ll-load"),t0=Date.now(),done=false;
+var holdMs=window.matchMedia("(prefers-reduced-motion: reduce)").matches?1200:5000;
 function dismiss(){
   if(done||!intro)return;done=true;
-  var wait=Math.max(0,900-(Date.now()-t0));
+  var wait=Math.max(0,holdMs-(Date.now()-t0));
   setTimeout(function(){intro.classList.add("ll-done");setTimeout(function(){intro.remove();},500);},wait);
 }
 if(intro){
-  intro.addEventListener("click",function(){done=false;t0=0;dismiss();});
+  intro.addEventListener("click",function(){done=false;t0=0;holdMs=0;dismiss();});
   if(document.readyState==="complete")dismiss();
   else window.addEventListener("load",dismiss);
-  setTimeout(dismiss,3500);
+  setTimeout(dismiss,holdMs+2000);
 }
 })();
 </script>
