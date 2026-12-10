@@ -294,6 +294,42 @@ footer .hand{font-size:23px}
 .front .revtag{font-size:9.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#b3232a;min-height:0}
 .front .cname{display:block;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:clamp(14px,4.4vw,17.5px);line-height:1.15;color:#26324a;margin:1px 0 2px}
 .front .kw{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;line-height:1.35;color:#5a4a2a}
+
+/* ===== Deeper numerology (v2.5.0) ===== */
+.deepsec{margin-top:16px}
+.deepsec h3{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:23px;color:var(--gold2);text-align:center;margin:4px 0 2px}
+.deepsec .hand{display:block;font-family:Caveat,cursive;font-size:24px;color:var(--dim);text-align:center;transform:rotate(-1deg)}
+.deepsec p{font-size:16.5px;line-height:1.5}
+.pinrow{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px dashed rgba(232,163,61,.3)}
+.pinrow:last-child{border-bottom:0}
+.pinrow.now{background:radial-gradient(90% 120% at 0% 50%,rgba(232,163,61,.18),transparent 65%);border-radius:12px}
+.pinmed{width:62px;height:62px;border:2px dashed var(--gold);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:27px;color:var(--gold2);background:radial-gradient(circle at 50% 35%,rgba(232,163,61,.3),rgba(10,15,22,.9) 72%);box-shadow:0 0 18px rgba(232,163,61,.3);line-height:1}
+.pinmed small{font-size:9px;letter-spacing:.14em;color:var(--dim)}
+.pinrow .ages{font-family:Caveat,cursive;font-size:21px;color:var(--gold2)}
+.pinrow .ptxt{font-size:15.5px;line-height:1.45}
+.chal{display:inline-block;border:1px solid rgba(179,35,42,.65);color:#f0a8a8;border-radius:999px;padding:1px 9px;font-size:12.5px;font-weight:800;letter-spacing:.05em;margin:3px 0}
+.outlook{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0 4px}
+.outlook .yr{text-align:center;padding:10px 2px;border:1px solid rgba(232,163,61,.35);border-radius:12px;background:var(--night2)}
+.outlook .yr.now{border-color:var(--gold);box-shadow:0 0 16px rgba(232,163,61,.35)}
+.outlook .yn{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:30px;color:var(--gold2);line-height:1.1}
+.outlook .yl{font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.freq{display:grid;gap:5px;margin:10px 0}
+.freqrow{display:grid;grid-template-columns:26px 1fr 30px;gap:8px;align-items:center;font-family:Cinzel,Georgia,serif;font-weight:900;color:var(--gold2)}
+.freqbar{height:15px;border-radius:8px;background:rgba(232,163,61,.14);overflow:hidden}
+.freqbar i{display:block;height:100%;background:linear-gradient(90deg,#b97a1e,var(--gold2));border-radius:8px}
+.freqrow.miss{opacity:.45}.freqrow.miss .freqbar i{background:#5a4a2a}
+.letterchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.lchip{min-width:38px;text-align:center;padding:6px 4px 4px;border:1px solid rgba(232,163,61,.45);border-radius:10px 13px 9px 12px;background:var(--night2);font-family:Cinzel,Georgia,serif;font-weight:900;font-size:18px;color:var(--ink)}
+.lchip small{display:block;font-size:12px;color:var(--gold2)}
+.lchip.vow{border-color:rgba(244,192,106,.95);background:radial-gradient(90% 90% at 50% 0%,rgba(232,163,61,.32),var(--night2) 75%)}
+.planegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.plane{text-align:center;padding:14px 8px;border:1px solid rgba(232,163,61,.4);border-radius:15px 12px 17px 13px;background:radial-gradient(110% 90% at 50% 0%,rgba(232,163,61,.16),transparent 60%),var(--night2)}
+.plane .psym{font-size:26px;color:var(--gold2);text-shadow:0 0 12px rgba(232,163,61,.7)}
+.plane .pn{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:40px;color:var(--gold2);line-height:1.1}
+.plane .pt{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:12px;letter-spacing:.15em;text-transform:uppercase}
+.plane .pd{font-size:13px;color:var(--dim)}
+.karmic{border-color:rgba(179,35,42,.55)}
+.bigline{font-family:Caveat,cursive;font-size:27px;color:var(--gold2);text-align:center;transform:rotate(-1deg)}
 </style><script>
 /* Detect installed PWA before first paint so Install never flashes */
 (function(){try{
@@ -401,7 +437,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.4.0";
+const APP_VERSION="2.5.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -412,12 +448,43 @@ function digitSum(n){return String(Math.abs(n)).split("").reduce((a,d)=>a+ +d,0)
 function nameParts(name){const letters=String(name||"").toUpperCase().replace(/[^A-Z]/g,"").split("");const vowels="AEIOU";let all=0,vow=0,con=0;const rows=letters.map(ch=>{const v=PYTH[ch];all+=v;if(vowels.includes(ch))vow+=v;else con+=v;return ch+"="+v;});return{letters,rows,all,vow,con};}
 function lifePath(y,m,d){const rm=reduceNum(m),rd=reduceNum(d),ry=reduceNum(digitSum(y));const total=rm+rd+ry;return{value:reduceNum(total),month:rm,day:rd,year:ry,yearRaw:digitSum(y),total};}
 function personalCycles(y,m,d,now=new Date()){const cy=now.getFullYear(),cm=now.getMonth()+1,cd=now.getDate();const py=reduceNum(reduceNum(m)+reduceNum(d)+reduceNum(digitSum(cy)),false);const pm=reduceNum(py+cm,false);const pd=reduceNum(pm+cd,false);return{year:py,month:pm,day:pd,calYear:cy};}
+
+/* ===== DEEPER NUMEROLOGY (v2.5.0) ===== */
+const KARMICMEAN={13:"work you can't shortcut. Every time you try the fast way, life sends you back to do it right. Annoying — and it's exactly how you got good at things.",14:"freedom with a governor on it. Appetites, change, restlessness — the lesson is enjoying the ride without letting it drive.",16:"the tower lesson. Pride builds it, life knocks the false part down, you rebuild truer. It hurts less once you stop defending the false part.",19:"independence that has to learn to take a hand. You can do it alone. The lesson is you don't always have to."};
+const LESSONMEAN={1:"standing on your own call instead of waiting for a push",2:"patience, tact, and letting somebody else be right out loud",3:"saying the thing, making the thing, being seen",4:"order, routine, finishing the boring part",5:"change without panic, freedom without wreckage",6:"responsibility at home, and receiving care back",7:"quiet, study, trusting your own read",8:"money and authority handled clean, without apology",9:"letting go, forgiving, seeing past your own fence"};
+const CHALLENGEMEAN={0:"the challenge of choice — everything's on the table, so you have to actually pick a direction and own it",1:"people-pleasing versus your own spine. Say what you want, plain",2:"thin skin and second-guessing. Feelings are data, not orders",3:"scattering and self-criticism. Finish one thing, then talk about it",4:"resisting structure, then drowning without it. Build the routine yourself",5:"fear of change on one side, chasing it on the other. Pick your changes",6:"perfectionism at home and carrying everybody. Good enough, shared, beats perfect, alone",7:"trust — of people, of your own gut. Hiding feels safe and costs plenty",8:"money and power tangles. Charge fair, pay fair, don't grip"};
+const PLANES=[["Physical","⬢","DEMW","body, work, money, the stuff you can touch — how you handle the real world"],["Mental","☿","AGHJLNP","thinking, planning, arguing it out in your head before you move"],["Emotional","♥","BIORSTXZ","feelings first — love, mood, loyalty, what hits you in the chest"],["Intuitive","☾","CFKQUVY","the gut hit, the dream, knowing before you can prove it"]];
+function rootNum(n){return reduceNum(n,false);}
+function debtChain(raw,label){const out=[];let n=Math.abs(Math.trunc(raw));while(n>9){if([13,14,16,19].includes(n))out.push({num:n,source:label,root:rootNum(n)});n=digitSum(n);}return out;}
+function ageNow(y,m,d,now){let a=now.getFullYear()-y;if(now.getMonth()+1<m||(now.getMonth()+1===m&&now.getDate()<d))a--;return Math.max(0,a);}
+function deepNumerology(profile,lp,full,exValue,now=new Date()){
+const{y,m,d}=profile.dob;const rm=lp.month,rd=lp.day,ry=lp.year;
+const p1=reduceNum(rm+rd),p2=reduceNum(rd+ry),p3=reduceNum(p1+p2),p4=reduceNum(rm+ry);
+const cm=rootNum(rm),cd=rootNum(rd),cy=rootNum(ry);
+const c1=Math.abs(cm-cd),c2=Math.abs(cd-cy),c3=Math.abs(c1-c2),c4=Math.abs(cm-cy);
+const end1=36-rootNum(lp.value);const ages=[[0,end1],[end1+1,end1+9],[end1+10,end1+18],[end1+19,null]];
+const age=ageNow(y,m,d,now);
+const pinnacles=[p1,p2,p3,p4].map((v,i)=>({value:v,challenge:[c1,c2,c3,c4][i],from:ages[i][0],to:ages[i][1],now:age>=ages[i][0]&&(ages[i][1]===null||age<=ages[i][1])}));
+const debts=[...debtChain(lp.total,"Life Path"),...debtChain(full.all,"Expression"),...debtChain(full.vow,"Soul Urge"),...debtChain(full.con,"Personality"),...debtChain(d,"Birthday")];
+const freq={};for(let i=1;i<=9;i++)freq[i]=0;full.letters.forEach(ch=>freq[PYTH[ch]]++);
+const lessons=[1,2,3,4,5,6,7,8,9].filter(i=>freq[i]===0);
+const maxF=Math.max(...Object.values(freq));const hidden=[1,2,3,4,5,6,7,8,9].filter(i=>freq[i]===maxF&&maxF>0);
+const initials=String(profile.birthName||"").toUpperCase().split(/[^A-Z]+/).filter(Boolean).map(w=>w[0]);
+const balanceRaw=initials.reduce((a,ch)=>a+PYTH[ch],0);
+const maturityRaw=lp.value+exValue;
+const planes=PLANES.map(([name,sym,letters,desc])=>{const mine=full.letters.filter(ch=>letters.includes(ch));const raw=mine.reduce((a,ch)=>a+PYTH[ch],0);return{name,sym,desc,count:mine.length,raw,value:raw?reduceNum(raw):0,letters:mine.join("")};});
+const outlook=[];for(let i=0;i<5;i++){const yr=now.getFullYear()+i;outlook.push({calYear:yr,value:reduceNum(reduceNum(m)+reduceNum(d)+reduceNum(digitSum(yr)),false),now:i===0});}
+return{pinnacles,age,debts,freq,lessons,hidden,hiddenCount:maxF,
+balance:{value:reduceNum(balanceRaw),raw:balanceRaw,initials},
+maturity:{value:reduceNum(maturityRaw),raw:maturityRaw},
+planes,outlook,
+weekday:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][new Date(y,m-1,d).getDay()]};}
 function numerology(profile,now=new Date()){const{y,m,d}=profile.dob;const full=nameParts(profile.birthName);const cur=profile.currentName?nameParts(profile.currentName):null;const lp=lifePath(y,m,d);return{
 lifePath:lp,expression:{value:reduceNum(full.all),raw:full.all,rows:full.rows},
 soulUrge:{value:reduceNum(full.vow),raw:full.vow},personality:{value:reduceNum(full.con),raw:full.con},
 birthday:{value:reduceNum(d),raw:d},attitude:{value:reduceNum(reduceNum(m)+reduceNum(d)),raw:reduceNum(m)+reduceNum(d)},
 currentExpression:cur?{value:reduceNum(cur.all),raw:cur.all}:null,
-cycles:personalCycles(y,m,d,now)};}
+cycles:personalCycles(y,m,d,now),deep:deepNumerology(profile,lp,full,reduceNum(full.all),now)};}
 const NUMMEAN={
 1:{title:"The Starter",core:"going first, doing it your own way, not waiting on permission",shadow:"impatience, going it alone past the point it helps",work:"lead the thing instead of waiting for permission",love:"needs respect for their space and their direction",money:"earns by initiative, loses by impulse buys to prove a point"},
 2:{title:"The Diplomat",core:"reading people, good timing, doing better with somebody beside you",shadow:"waiting too long, swallowing the truth to keep peace",work:"the person who makes two sides workable",love:"loyal and tuned-in, wilts under coldness",money:"steady through cooperation, leaks through lending to keep harmony"},
@@ -657,6 +724,9 @@ function numBox(label,obj,sub,sym,hero){const mean=NUMMEAN[obj.value];return`<di
 function renderNumbers(){const out=$("#numOut");if(!profile){out.innerHTML=`<div class="card"><p class="muted">Do the four steps on Today.</p></div>`;return;}
 const n=numerology(profile);const sun=sunSign(profile.dob.m,profile.dob.d);const rising=risingApprox(profile);
 const lp=n.lifePath,ex=n.expression,su=n.soulUrge,pe=n.personality;
+const dp=n.deep;const masterList=[["Life Path",lp.value],["Expression",ex.value],["Soul Urge",su.value],["Personality",pe.value],["Birthday",n.birthday.value],["Maturity",dp.maturity.value]].filter(x=>MASTERS.includes(x[1]));
+const fullParts=nameParts(profile.birthName);const maxFreq=Math.max(1,...Object.values(dp.freq));
+const pinNames=["First","Second","Third","Fourth"];
 const combo=(a,b)=>{const A=NUMMEAN[a],B=NUMMEAN[b];if(a===b)return`Same number twice — ${a} and ${a}. No hiding from that one. You get the gift double (${A.core}) and the rough edge double too (${A.shadow}).`;return`Here's where it gets interesting. Your ${a} side wants ${A.core.split(",")[0]}. Your ${b} side keeps pulling at ${B.core.split(",")[0]}. When they agree, you move fast and it feels easy. When they don't — that's the week where nothing sits right and you can't say why.`;};
 out.innerHTML=`
 <div class="numgrid">${numBox("Life Path",lp,"the road you were handed","☉",true)}${numBox("Expression",ex,"built to do","♫")}${numBox("Soul Urge",su,"what you want","☾")}${numBox("Personality",pe,"met first","◐")}${numBox("Birthday",n.birthday,"a handed talent","★")}${numBox("Attitude",n.attitude,"new rooms","❋")}</div>
@@ -669,13 +739,60 @@ ${n.currentExpression?`<p><b>The name you live under now vibrates ${n.currentExp
 <p><b>Timing.</b> You are in a <b>Personal Year ${n.cycles.year}</b>: ${CYCLEMEAN[n.cycles.year]}. This month runs <b>${n.cycles.month}</b> (${CYCLEMEAN[n.cycles.month].split("—")[1]||CYCLEMEAN[n.cycles.month]}), and today itself is a <b>${n.cycles.day}</b> day. A Life Path ${lp.value} in a Personal Year ${n.cycles.year} should ${n.cycles.year===9?"close and clear rather than launch":n.cycles.year===1?"start the thing they have been circling":n.cycles.year===5?"expect the plan to bend and use the bend":"work the year's theme instead of fighting it"} — that is the difference between pushing with the current and against it.</p>
 <p><b>Born under:</b> Sun in <b>${sun.name}</b> (${sun.el}, ruled by ${sun.ruler})${rising?", Rising approximately <b>"+rising+"</b> (approximate)":""}. Chinese zodiac: <b>${chineseZodiac(profile.dob.y)}</b>. A ${sun.el} sun with a Life Path ${lp.value} means your element and your number ${sun.el==="Fire"||sun.el==="Air"?"both push outward — visibility helps you":"both pull inward — depth and privacy recharge you"}.</p>
 </div>
+
+<div class="orndiv" aria-hidden="true">✦ ☉ ✦</div>
+<div class="numgrid">${numBox("Maturity",dp.maturity,"who you're growing into","♄")}${numBox("Balance",dp.balance,"how you handle a crisis","⚖")}${dp.hidden.map(h=>numBox("Hidden Passion",{value:h},dp.hiddenCount+" letters strong","♨")).join("")}</div>
+<div class="card deepsec"><h3>♄ Maturity ${dp.maturity.value} — ${NUMMEAN[dp.maturity.value].title}<span class="hand">the second half of the story</span></h3>
+<p>Life Path ${lp.value} plus Expression ${ex.value} makes ${dp.maturity.raw} → <b>${dp.maturity.value}</b>. This one wakes up slow, usually strongest after your mid-thirties. It's who you're growing into whether you plan it or not: ${NUMMEAN[dp.maturity.value].core}. For a Life Path ${lp.value}, that means the road (${NUMMEAN[lp.value].core.split(",")[0]}) eventually hands the wheel to ${NUMMEAN[dp.maturity.value].core.split(",")[0]}. Watch the ditch that comes with it: ${NUMMEAN[dp.maturity.value].shadow}.</p>
+<p><b>Balance ${dp.balance.value}</b> — from your initials (${dp.balance.initials.join(" · ")}). When things go sideways, this is the gear you grab: ${NUMMEAN[dp.balance.value].core.split(",")[0]}. ${dp.balance.value===lp.value?"Same as your Life Path, so crisis-you and everyday-you pull the same direction. That helps more than people know.":"Different from your Life Path "+lp.value+", so under pressure you can surprise even yourself. Now you know why."}</p>
+<p><b>Hidden Passion ${dp.hidden.join(" and ")}</b> — ${dp.hiddenCount} of your name letters carry ${dp.hidden.length>1?"these numbers":"this number"}, more than any other. It's the talent that keeps showing up uninvited: ${dp.hidden.map(h=>NUMMEAN[h].core.split(",")[0]).join("; ")}. You probably do it without noticing. Other people notice.</p></div>
+
+<div class="card deepsec"><h3>▲ Pinnacles &amp; Challenges<span class="hand">your life in four chapters — you're ${dp.age}</span></h3>
+<p>Your Life Path is the whole road. Pinnacles split it into four stretches — the climate of each chapter. The Challenge riding along is the habit that trips you in that stretch until you meet it head-on.</p>
+${dp.pinnacles.map((pin,i)=>`<div class="pinrow${pin.now?" now":""}"><div class="pinmed">${pin.value}<small>PINNACLE</small></div><div><span class="ages">${pinNames[i]} chapter · ages ${pin.from}–${pin.to===null?"onward":pin.to}${pin.now?" · ← you are here":""}</span><div class="ptxt"><b>${pin.value} — ${NUMMEAN[pin.value]?NUMMEAN[pin.value].title:""}</b>: this stretch rewards ${NUMMEAN[pin.value]?NUMMEAN[pin.value].core:""}.<br><span class="chal">Challenge ${pin.challenge}</span> ${CHALLENGEMEAN[pin.challenge]}.</div></div></div>`).join("")}
+<p>${dp.pinnacles.find(x=>x.now)?"Right now you're in the <b>"+pinNames[dp.pinnacles.findIndex(x=>x.now)].toLowerCase()+" chapter</b> — a "+dp.pinnacles.find(x=>x.now).value+" climate on a Life Path "+lp.value+" road. Work the climate you're in, not the one you miss.":""}</p></div>
+
+<div class="card deepsec${dp.debts.length?" karmic":""}"><h3>☽ Karmic Debt<span class="hand">${dp.debts.length?"the numbers that ask extra":"clean slate here"}</span></h3>
+${dp.debts.length?dp.debts.map(dbt=>`<p><b>${dbt.num}/${dbt.root} in your ${dbt.source}.</b> ${KARMICMEAN[dbt.num]} It doesn't cancel your ${dbt.root} — it just makes that number earn its keep.</p>`).join(""):`<p>No 13, 14, 16, or 19 hiding in your core numbers. Whatever lessons you carry, they came through the front door, not the back. Your work is the plain kind: ${NUMMEAN[lp.value].shadow} — that's the ditch to watch.</p>`}
+<h3 style="margin-top:18px">✦ Karmic Lessons<span class="hand">what your name left out</span></h3>
+${dp.lessons.length?`<p>Your birth name has no ${dp.lessons.join(", no ")} in it. Missing numbers are the lessons life keeps assigning until they stick:</p>${dp.lessons.map(l=>`<p><b>${l} — ${NUMMEAN[l].title}:</b> ${LESSONMEAN[l]}. With a Life Path ${lp.value} you may try to route around it. Life notices.</p>`).join("")}`:`<p>Every number 1 through 9 shows up in your name. No missing lessons — a full toolbox. The work for you isn't learning a missing skill, it's picking which tool and putting the others down.</p>`}</div>
+
+<div class="card deepsec"><h3>✦ Master Numbers<span class="hand">11 · 22 · 33 — kept whole, not reduced</span></h3>
+${masterList.length?masterList.map(([label,v])=>`<p><b>${label} ${v} — ${NUMMEAN[v].title}.</b> ${NUMMEAN[v].core}. Master numbers run hotter than their root (${rootNum(v)}): more voltage, more static. The shadow is real too — ${NUMMEAN[v].shadow}. On the days you live at the root ${rootNum(v)} instead, that's not failure. That's rest.</p>`).join(""):`<p>None of your core numbers land on 11, 22, or 33, and that's not a downgrade. Master numbers are louder, not better. Your chart runs on ${lp.value} and ${ex.value} — plain numbers, honestly earned, no static. Plenty of strong lives are built exactly like that.</p>`}</div>
+
+<div class="card deepsec"><h3>☀ The Next Five Years<span class="hand">personal years, one season at a time</span></h3>
+<div class="outlook">${dp.outlook.map(o=>`<div class="yr${o.now?" now":""}"><div class="yn">${o.value}</div><div class="yl">${o.calYear}${o.now?" · now":""}</div></div>`).join("")}</div>
+${dp.outlook.map(o=>`<p><b>${o.calYear} — Personal Year ${o.value}.</b> ${CYCLEMEAN[o.value]}</p>`).join("")}
+<p>Read them as seasons, not orders. A Life Path ${lp.value} planting in a 9 year or clearing in a 1 year fights the weather. Same effort, right season, half the bruises.</p></div>
+
+<div class="card deepsec"><h3>⬢ Planes of Expression<span class="hand">where your name actually lives</span></h3>
+<div class="planegrid">${dp.planes.map(pl=>`<div class="plane"><div class="psym">${pl.sym}</div><div class="pn">${pl.value||"—"}</div><div class="pt">${pl.name}</div><div class="pd">${pl.count} letter${pl.count===1?"":"s"}${pl.raw?" · total "+pl.raw:""}</div></div>`).join("")}</div>
+${dp.planes.map(pl=>`<p><b>${pl.sym} ${pl.name} ${pl.value||"—"}:</b> ${pl.desc}. ${pl.count===0?"No letters here at all — this room of the house stays quiet unless life furnishes it for you.":pl.value&&NUMMEAN[pl.value]?"It runs in a "+pl.value+" key: "+NUMMEAN[pl.value].core.split(",")[0]+".":""}</p>`).join("")}
+<p>Your strongest plane is <b>${[...dp.planes].sort((a,b)=>b.count-a.count)[0].name}</b> (${[...dp.planes].sort((a,b)=>b.count-a.count)[0].count} letters). That's the room you live in most. The quietest one is where people who love you keep trying to reach you.</p></div>
+
+<div class="card deepsec"><h3>♫ Your Name, Letter by Letter<span class="hand">gold chips are vowels — your Soul Urge</span></h3>
+<div class="letterchips">${fullParts.letters.map(ch=>`<span class="lchip${"AEIOU".includes(ch)?" vow":""}">${ch}<small>${PYTH[ch]}</small></span>`).join("")}</div>
+<p>${esc(profile.birthName)} adds to ${ex.raw} → <b>Expression ${ex.value}</b>. Vowels alone: ${su.raw} → <b>Soul Urge ${su.value}</b>, the want underneath. Consonants: ${pe.raw} → <b>Personality ${pe.value}</b>, what strangers meet first. ${fullParts.letters[0]?"Your name starts on <b>"+fullParts.letters[0]+" ("+PYTH[fullParts.letters[0]]+")</b> — first impressions lean "+NUMMEAN[PYTH[fullParts.letters[0]]].core.split(",")[0]+".":""}</p>
+<h3 style="margin-top:18px">✦ Number Frequency<span class="hand">how many of each number your name carries</span></h3>
+<div class="freq">${[1,2,3,4,5,6,7,8,9].map(i=>`<div class="freqrow${dp.freq[i]===0?" miss":""}"><span>${i}</span><span class="freqbar"><i style="width:${Math.round(dp.freq[i]/maxFreq*100)}%"></i></span><span>${dp.freq[i]}×</span></div>`).join("")}</div>
+<p>Tall bars are your loud notes${dp.hidden.length?" — "+dp.hidden.join(" and ")+" loudest, your Hidden Passion":""}. Empty bars are the Karmic Lessons above. A name is a chord, not a single note. Yours sounds like this.</p>
+<h3 style="margin-top:18px">☉ Your Birth Date, Taken Apart<span class="hand">born on a ${dp.weekday}</span></h3>
+<p><b>Month ${profile.dob.m} → ${lp.month}</b> (${NUMMEAN[lp.month]?NUMMEAN[lp.month].title:""}): the season you arrived in, and it colors your early years. <b>Day ${profile.dob.d} → ${n.birthday.value}</b>: your Birthday number, a talent handed to you — ${NUMMEAN[n.birthday.value].core.split(",")[0]}. <b>Year ${profile.dob.y} → ${lp.year}</b>: the generation weather you were born into. Add them — ${lp.month} + ${lp.day} + ${lp.year} = ${lp.total} — and you get <b>Life Path ${lp.value}</b>. Attitude ${n.attitude.value} (month + day) is how you walk into new rooms: ${NUMMEAN[n.attitude.value].core.split(",")[0]}.</p></div>
 <details class="mathcard"><summary>☾ The math — check it yourself ✦</summary><div class="math">Life Path: month ${profile.dob.m} → <b>${lp.month}</b> · day ${profile.dob.d} → <b>${lp.day}</b> · year ${profile.dob.y} digits sum ${lp.yearRaw} → <b>${lp.year}</b>
 ${lp.month} + ${lp.day} + ${lp.year} = ${lp.total} → <b>${lp.value}</b>${MASTERS.includes(lp.value)?" (master number — kept, not reduced)":""}
 Expression: ${esc(profile.birthName.toUpperCase())}
 ${ex.rows.join("  ")}
 total ${ex.raw} → <b>${ex.value}</b>
 Soul Urge (vowels only): ${su.raw} → <b>${su.value}</b> · Personality (consonants): ${pe.raw} → <b>${pe.value}</b>
-Personal Year ${n.cycles.calYear}: birth month + birth day + ${n.cycles.calYear} → <b>${n.cycles.year}</b> · Personal Month <b>${n.cycles.month}</b> · Personal Day <b>${n.cycles.day}</b></div>
+Personal Year ${n.cycles.calYear}: birth month + birth day + ${n.cycles.calYear} → <b>${n.cycles.year}</b> · Personal Month <b>${n.cycles.month}</b> · Personal Day <b>${n.cycles.day}</b>
+Maturity: Life Path ${lp.value} + Expression ${ex.value} = ${dp.maturity.raw} → <b>${dp.maturity.value}</b>
+Balance: initials ${dp.balance.initials.map(ch=>ch+"="+PYTH[ch]).join(" + ")} = ${dp.balance.raw} → <b>${dp.balance.value}</b>
+Hidden Passion: most frequent name value(s) <b>${dp.hidden.join(", ")}</b> (${dp.hiddenCount} letters) · Karmic Lessons (missing): <b>${dp.lessons.join(", ")||"none"}</b>
+Pinnacles: month+day, day+year, 1st+2nd, month+year → <b>${dp.pinnacles.map(x=>x.value).join(" · ")}</b> (first ends age ${dp.pinnacles[0].to} = 36 − Life Path root ${rootNum(lp.value)}, then 9 years each)
+Challenges: |month−day|, |day−year|, |1st−2nd|, |month−year| → <b>${dp.pinnacles.map(x=>x.challenge).join(" · ")}</b>
+Karmic Debt check (13/14/16/19 in reduction): <b>${dp.debts.length?dp.debts.map(x=>x.num+" in "+x.source).join(", "):"none found"}</b>
+Planes: ${dp.planes.map(pl=>pl.name+" "+(pl.letters||"—")+" = "+pl.raw+" → "+(pl.value||"—")).join(" · ")}
+Outlook: ${dp.outlook.map(o=>o.calYear+" → "+o.value).join(" · ")}</div>
 <p class="small muted">AJS=1 BKT=2 CLU=3 DMV=4 ENW=5 FOX=6 GPY=7 HQZ=8 IR=9</p></details>`;}
 /* ===== LEAD QUESTIONS + READING ===== */
 const lead={mode:"",area:"",timeframe:"",stake:"",tried:"",fearWant:"",question:"",spread:"three"};
