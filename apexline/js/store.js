@@ -63,6 +63,20 @@
       ['stats', 'settings', 'glow', 'avatar', 'cars'].forEach(function (k) {
         Object.keys(base[k]).forEach(function (kk) { if (d[k][kk] == null) d[k][kk] = base[k][kk]; });
       });
+      /* cars gained stock identities (accent, livery, number, rims):
+         hand them to owned cars whose paint was never customised */
+      Object.keys(d.cars).forEach(function (cid) {
+        var c = d.cars[cid], v = vehicleOf(cid);
+        if (!c || !v || !c.paint) return;
+        var stockish = (!c.paint.livery || c.paint.livery === 'none') && !c.paint.number &&
+          (!c.paint.accent || c.paint.accent === '#d8a13a') &&
+          (!c.paint.rim || c.paint.rim === '#c9c3b2');
+        if (stockish) {
+          ['accent', 'livery', 'number', 'rim', 'finish', 'glow'].forEach(function (k) {
+            if (v.paint[k] != null) c.paint[k] = v.paint[k];
+          });
+        }
+      });
       if (!d.cars[d.active]) d.active = Object.keys(d.cars)[0] || 'sable';
       if (!d.cars[d.active]) d.cars[d.active] = defaultCar(d.active);
       d.v = 2;

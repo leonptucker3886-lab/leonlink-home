@@ -196,7 +196,7 @@
       '<p class="muted mt-1">' + esc(v.blurb) + '</p></div>' +
       '<div class="text-right"><span class="chip">' + esc(v.drive) + '</span><p class="mt-1 text-[12px] dim">' + Math.round(perf.topKmh) + ' km/h</p></div>' +
       '</div>' +
-      '<div class="mx-auto mt-1 max-w-[430px]">' + carSVG(car.paint, v.body) + '</div>' +
+      '<div class="mx-auto mt-1 max-w-[430px]">' + carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div>' +
       '</div>' +
       '<div class="grid grid-cols-2 gap-2 p-3">' +
       '<button class="btn btn-gold" data-act="quick">Race now</button>' +
@@ -255,7 +255,7 @@
         return '<button class="card tight text-left ' + (owned ? '' : 'opacity-90') + '" data-act="car" data-arg="' + v.id + '">' +
           '<div class="flex items-center justify-between gap-2"><div><b class="text-[16px]">' + esc(v.name) + '</b><p class="muted">' + esc(v.klass + ' · ' + v.year + ' · ' + v.drive) + '</p></div>' +
           (owned ? '<span class="chip win">Owned</span>' : '<span class="chip">C ' + money(v.price) + '</span>') + '</div>' +
-          carSVG(car.paint, v.body, { small: true }) +
+          carSVG(car.paint, v.body, { small: true, look: v.look, label: v.name }) +
           '<div class="flex items-center justify-between text-[12px] dim"><span>' + perf.power + ' hp</span><span>' + Math.round(perf.topKmh) + ' km/h</span><span>' + perf.mass + ' kg</span></div>' +
           '</button>';
       }).join('') + '</div></div>';
@@ -333,7 +333,7 @@
       '<div class="flex items-start justify-between gap-2"><div><p class="kick">' + esc(v.klass) + ' class · ' + esc(v.year) + ' · ' + esc(v.drive) + '</p>' +
       '<h1 class="mt-1 text-[26px] leading-none">' + esc(v.name) + '</h1></div>' +
       (owned ? '<span class="chip win">Owned</span>' : '<span class="chip">C ' + money(v.price) + '</span>') + '</div>' +
-      carSVG(car.paint, v.body) + '</div>' +
+      carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div>' +
       '<div class="grid grid-cols-2 gap-2 p-3">' +
       (owned ? '<button class="btn ' + (S.activeCarId() === id ? 'btn-line' : 'btn-gold') + '" data-act="select" data-arg="' + id + '" ' + (S.activeCarId() === id ? 'disabled' : '') + '>' + (S.activeCarId() === id ? 'Active car' : 'Drive this') + '</button>' +
         '<button class="btn" data-act="racecar" data-arg="' + id + '">Test drive</button>'
@@ -379,7 +379,7 @@
     sheet('<div class="flex items-start justify-between gap-2"><div><p class="kick">' + esc(t.region) + '</p><h2 class="h2">' + esc(t.name) + '</h2></div>' +
       '<button class="btn btn-sm" data-act="closeSheet">Close</button></div>' +
       '<p class="muted mt-1">' + esc(t.blurb) + '</p>' +
-      '<div class="mt-3 flex items-center gap-2 rounded-xl border border-line bg-night2 p-2">' + carSVG(car.paint, v.body) + '</div>' +
+      '<div class="mt-3 flex items-center gap-2 rounded-xl border border-line bg-night2 p-2">' + carSVG(car.paint, v.body, { look: v.look, label: v.name }) + '</div>' +
       '<div class="mt-2 text-[12px] dim">' + esc(v.name) + ' · ' + perf.power + ' hp · ' + Math.round(perf.topKmh) + ' km/h</div>' +
       (opts.career ? '<p class="mt-2 chip gold">Career · target P' + opts.career.target + '</p>' : '') +
       '<div class="mt-3 grid grid-cols-2 gap-2">' +

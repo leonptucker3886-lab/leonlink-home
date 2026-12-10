@@ -369,13 +369,15 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawRivalCar(segment, color, fog, scale) {
+  function drawRivalCar(segment, color, fog, scale, car) {
     if (!segment) return;
     var w = (segment.p1.w || 40) * 0.42;
     if (w < 3) return;
     var x = segment.p1.x + (scale || 0) * segment.p1.w * 0.9;
     var y = segment.p1.y;
-    var pic = rearImg({ color: color, accent: '#0b0d12', livery: 'none', finish: 'gloss' }, 'coupe');
+    var pic = car
+      ? rearImg(Object.assign({ accent: '#d8a13a', livery: 'none', number: '', rim: '#c9c3b2', finish: 'gloss', glow: '#000000' }, car.paint), car.body, car.look)
+      : rearImg({ color: color, accent: '#0b0d12', livery: 'none', finish: 'gloss' }, 'coupe');
     if (pic && w >= 16) {
       var cw = w * 1.25, ch = cw * 0.646;
       ctx.globalAlpha = Math.max(0.06, 1 - segment.fog * 0.9);
@@ -426,12 +428,13 @@
 
   /* Rear art from ApexCarArt, cached per paint. Falls back to the drawn car. */
   var rearCache = {};
-  function rearImg(paint, body) {
+  function rearImg(paint, body, look) {
     if (!window.ApexCarArt) return null;
-    var key = [body, paint.color, paint.accent, paint.livery, paint.number, paint.rim, paint.finish].join('|');
+    var key = [body, paint.color, paint.accent, paint.livery, paint.number, paint.rim, paint.finish,
+      look ? JSON.stringify(look) : ''].join('|');
     if (!rearCache[key]) {
       var img = new Image();
-      img.src = window.ApexCarArt.rearURL(paint, body);
+      img.src = window.ApexCarArt.rearURL(paint, body, look);
       rearCache[key] = img;
     }
     var pic = rearCache[key];
@@ -450,7 +453,7 @@
     var x = W / 2 + p.lateral * W * 0.26;
     var y = H * 0.73 + bob;
     var lean = clamp(-wheelAngle * 0.06 + (p.drift > 0 ? -0.03 : 0), -0.09, 0.09);
-    var pic = rearImg(col, bodyOf());
+    var pic = rearImg(col, bodyOf(), hooks.look ? hooks.look() : null);
     if (pic) {
       var cw = baseW * 1.32, ch = cw * 0.646;
       ctx.save();
@@ -623,7 +626,7 @@
       list.push({ o: o, seg: seg });
     });
     list.sort(function (a, b) { return b.seg.idx - a.seg.idx; });
-    list.forEach(function (it) { drawRivalCar(it.seg, it.o.color, it.seg.fog, it.o.lateral); });
+    list.forEach(function (it) { drawRivalCar(it.seg, it.o.color, it.seg.fog, it.o.lateral, it.o.car); });
   }
 
   function drawSprites(view) {

@@ -24,6 +24,11 @@
         var v = S.vehicle(current.carId);
         return (v && v.body) || 'coupe';
       },
+      look: function () {
+        if (!current) return null;
+        var v = S.vehicle(current.carId);
+        return (v && v.look) || null;
+      },
       onFinish: finishRace
     });
     wireControls();
@@ -53,7 +58,11 @@
       laps: cfg.laps || trackDef.laps, rivals: cfg.rivals == null ? 6 : cfg.rivals,
       difficulty: cfg.diff || trackDef.diff, reverse: !!cfg.reverse,
       assist: S.get().settings.assist,
-      rivalNames: D.RIVAL_NAMES, seed: (Date.now() % 99991), mode: cfg.mode
+      rivalNames: D.RIVAL_NAMES,
+      rivalCars: D.VEHICLES.filter(function (x) { return x.klass === vehicle.klass && x.id !== vehicle.id; })
+        .concat(D.VEHICLES.filter(function (x) { return x.klass !== vehicle.klass && x.id !== vehicle.id; }))
+        .map(function (x) { return { body: x.body, paint: x.paint, look: x.look }; }),
+      seed: (Date.now() % 99991), mode: cfg.mode
     });
     current = { cfg: cfg, race: race, carId: carId, trackDef: trackDef, fee: fee, startedAt: Date.now() };
     lastCfg = cfg;

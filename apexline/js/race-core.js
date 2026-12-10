@@ -176,6 +176,7 @@
         targetLateral: lane,
         progress: (i - (rivalCount - 1) / 2) * 2.4 - rnd() * 1.5,   // mid-grid start
         finishTime: null,
+        car: (cfg.rivalCars && cfg.rivalCars.length) ? cfg.rivalCars[(i * 3 + 1) % cfg.rivalCars.length] : null,
         color: ['#c62828', '#d8a13a', '#26523c', '#234f9b', '#4a2a52', '#7d8c6a', '#e9e2d0', '#a35a2a', '#1c5a63'][i % 9]
       });
     }
