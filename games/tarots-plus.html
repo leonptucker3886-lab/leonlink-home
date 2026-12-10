@@ -241,6 +241,16 @@ footer .hand{font-size:23px}
 .ll-mush .n3{left:-24px;bottom:14px;font-size:20px;animation-delay:.5s}.ll-mush .n4{right:-26px;bottom:20px;animation-delay:.7s}
 @keyframes noteFloat{from{transform:translateY(6px) rotate(-8deg);opacity:.65}to{transform:translateY(-12px) rotate(10deg);opacity:1}}
 @media (prefers-reduced-motion:reduce){.ll-mush img,.ll-mush .note{animation:none}}
+
+/* Guided reading-type pick */
+.pickgrid{display:grid;gap:10px;margin:12px 0}
+.pickcard{display:block;width:100%;text-align:left;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--night2);color:var(--ink);cursor:pointer;font-family:inherit}
+.pickcard .pt{display:block;font:700 20px Georgia,serif;margin-bottom:4px}
+.pickcard .pd{display:block;font:15px/1.45 system-ui,sans-serif;opacity:.85}
+.pickcard .pk{display:block;font:700 12px system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin-bottom:6px}
+.pickcard.sel{border-color:var(--gold);background:linear-gradient(180deg,rgba(232,163,61,.22),rgba(232,163,61,.08));box-shadow:0 0 0 2px rgba(232,163,61,.35)}
+.pickcard.sel .pt:after{content:" \2713";color:var(--gold2)}
+.pickcard:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
 </style><script>
 /* Detect installed PWA before first paint so Install never flashes */
 (function(){try{
@@ -348,7 +358,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.3.2";
+const APP_VERSION="2.3.3";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -490,8 +500,8 @@ ${n.currentExpression?`<p><b>The name you live under now vibrates ${n.currentExp
 <p><b>Born under:</b> Sun in <b>${sun.name}</b> (${sun.el}, ruled by ${sun.ruler})${rising?", Rising approximately <b>"+rising+"</b> (approximate)":""}. Chinese zodiac: <b>${chineseZodiac(profile.dob.y)}</b>. A ${sun.el} sun with a Life Path ${lp.value} means your element and your number ${sun.el==="Fire"||sun.el==="Air"?"both push outward — visibility helps you":"both pull inward — depth and privacy recharge you"}.</p>
 </div>`;}
 /* ===== LEAD QUESTIONS + READING ===== */
-const lead={mode:"specific",area:"",timeframe:"",stake:"",tried:"",fearWant:"",question:"",spread:"three"};
-let leadStep=0;
+const lead={mode:"",area:"",timeframe:"",stake:"",tried:"",fearWant:"",question:"",spread:"three"};
+let leadStep=-1;
 const LEAD=[
 {key:"area",title:"What part of life is this about?",why:"So I don't read a money answer to a love question.",type:"chips",opts:Object.entries(AREAS).filter(([k])=>k!=="general")},
 {key:"timeframe",title:"When does this need to move?",why:"'Someday' and 'Friday' get different advice. Be honest.",type:"chips",opts:Object.entries(TIMEFRAMES)},
@@ -500,23 +510,35 @@ const LEAD=[
 {key:"fearWant",title:"What do you fear — and what do you actually want?",why:"Both of them. The fear and the want usually share a root.",type:"text",ph:"e.g. I fear looking foolish. I want to be chosen without begging."},
 {key:"question",title:"Now ask it plain",why:"One question, the way you'd say it at the kitchen table.",type:"text",ph:"Your question to the cards"}];
 function renderLead(){
-const paths=`<div class="chips"><button class="chip ${lead.mode==="specific"?"sel":""}" id="pathSpecific">I have a specific question</button><button class="chip ${lead.mode==="general"?"sel":""}" id="pathGeneral">General reading — no topic</button></div>`;
+if(leadStep<0){
+$("#leadBody").innerHTML=`<div class="kicker">Step 1 — pick one</div><h3>What kind of reading?</h3><p class="muted">No wrong answer. Just pick how you want to start.</p>
+<div class="pickgrid" role="radiogroup" aria-label="Reading type">
+<button type="button" class="pickcard ${lead.mode==="general"?"sel":""}" id="pickGeneral" role="radio" aria-checked="${lead.mode==="general"}"><span class="pk">No topic needed</span><span class="pt">General reading</span><span class="pd">Don't know what to ask? Start here. The cards read where you stand right now.</span></button>
+<button type="button" class="pickcard ${lead.mode==="specific"?"sel":""}" id="pickSpecific" role="radio" aria-checked="${lead.mode==="specific"}"><span class="pk">You have a question</span><span class="pt">Specific question</span><span class="pd">Love, money, work, a decision — I'll ask a few straight questions first, then you ask yours.</span></button>
+</div>
+<div class="btnrow"><button class="btn" id="pickContinue" ${lead.mode?"":"disabled"}>Continue</button></div>
+<p class="small muted">${lead.mode?"Good. Tap Continue.":"Tap one of the two cards above to continue."}</p>`;
+$("#pickGeneral").onclick=()=>{lead.mode="general";renderLead();};
+$("#pickSpecific").onclick=()=>{lead.mode="specific";renderLead();};
+$("#pickContinue").onclick=()=>{if(!lead.mode)return;leadStep=0;renderLead();};
+return;}
+const changePick=`<div class="btnrow"><button class="btn small ghost" id="changePick">\u2190 Change reading type</button></div>`;
 if(lead.mode==="general"){
-$("#leadBody").innerHTML=paths+`<h3>General reading</h3><p class="muted">No question needed. Sometimes you don't know what to ask — that's the point of this one. Cards read where you stand right now${profile?", against your numbers and the year you're in":""}. Pick how deep:</p><div class="chips">${Object.entries(SPREADS).map(([v,sp])=>`<button class="chip ${lead.spread===v?"sel":""}" data-spread="${v}">${esc(sp.label)}</button>`).join("")}</div><div class="btnrow"><button class="btn" id="generalDraw">Shuffle &amp; draw</button></div>`;
-$("#pathSpecific").onclick=()=>{lead.mode="specific";leadStep=0;renderLead();};
-$("#pathGeneral").onclick=()=>renderLead();
+$("#leadBody").innerHTML=changePick+`<h3>General reading — no topic</h3><p class="muted">No question needed. Sometimes you don't know what to ask — that's the point of this one. Cards read where you stand right now${profile?", against your numbers and the year you're in":""}. Pick how deep:</p><div class="chips">${Object.entries(SPREADS).map(([v,sp])=>`<button class="chip ${lead.spread===v?"sel":""}" data-spread="${v}">${esc(sp.label)}</button>`).join("")}</div><div class="btnrow"><button class="btn" id="generalDraw">Shuffle &amp; draw</button></div>`;
+$("#changePick").onclick=()=>{leadStep=-1;renderLead();};
 $$("#leadBody .chip[data-spread]").forEach(c=>c.onclick=()=>{lead.spread=c.dataset.spread;renderLead();});
 $("#generalDraw").onclick=()=>{lead.area="general";lead.timeframe="season";lead.question="What do I need to see right now?";lead.stake="whatever season of life this is";lead.tried="showing up and seeing";lead.fearWant="not naming one — just show me";drawReading();};
 return;}
-const L=LEAD[leadStep];let body=paths+`<div class="steps">${LEAD.map((_,i)=>`<span class="${i<=leadStep?"on":""}"></span>`).join("")}</div><h3>${L.title}</h3><p class="muted">${L.why}</p>`;
+const L=LEAD[leadStep];let body=changePick+`<div class="steps">${LEAD.map((_,i)=>`<span class="${i<=leadStep?"on":""}"></span>`).join("")}</div><h3>${L.title}</h3><p class="muted">${L.why}</p>`;
 if(L.type==="chips")body+=`<div class="chips">${L.opts.map(([v,t])=>`<button class="chip ${lead[L.key]===v?"sel":""}" data-v="${v}">${esc(t)}</button>`).join("")}</div>`;
 else body+=`<textarea id="leadText" placeholder="${esc(L.ph)}">${esc(lead[L.key])}</textarea>`;
 if(leadStep===LEAD.length-1){body+=`<label>Choose your spread</label><div class="chips">${Object.entries(SPREADS).map(([v,s])=>`<button class="chip ${lead.spread===v?"sel":""}" data-spread="${v}">${esc(s.label)}</button>`).join("")}</div>`;}
-body+=`<div class="err" id="leadErr"></div><div class="btnrow"><button class="btn ghost" id="leadBack" ${leadStep===0?"disabled":""}>Back</button><button class="btn" id="leadNext">${leadStep===LEAD.length-1?"Shuffle &amp; draw":"Continue"}</button></div>`;
+body+=`<div class="err" id="leadErr"></div><div class="btnrow"><button class="btn ghost" id="leadBack">${leadStep===0?"Back to pick":"Back"}</button><button class="btn" id="leadNext">${leadStep===LEAD.length-1?"Shuffle &amp; draw":"Continue"}</button></div>`;
 $("#leadBody").innerHTML=body;
+$("#changePick").onclick=()=>{leadStep=-1;renderLead();};
 $$("#leadBody .chip[data-v]").forEach(c=>c.onclick=()=>{lead[L.key]=c.dataset.v;renderLead();});
 $$("#leadBody .chip[data-spread]").forEach(c=>c.onclick=()=>{lead.spread=c.dataset.spread;renderLead();});
-$("#leadBack").onclick=()=>{if(leadStep>0){leadStep--;renderLead();}};
+$("#leadBack").onclick=()=>{if(leadStep>0){leadStep--;renderLead();}else{leadStep=-1;renderLead();}};
 $("#leadNext").onclick=()=>{if(L.type==="text"){lead[L.key]=$("#leadText").value.trim();if(lead[L.key].length<3){$("#leadErr").textContent="Give me a few honest words. Short is fine, empty is not.";return;}}
 else if(!lead[L.key]){$("#leadErr").textContent="Pick one — closest counts.";return;}
 if(leadStep<LEAD.length-1){leadStep++;renderLead();}else drawReading();};}
@@ -566,7 +588,7 @@ ${n?`<p>Your numbers agree with the cards in a specific way: Life Path <b>${n.li
 <p><b>Next move, and keep it small:</b> ${esc(timeTxt)}, do one real, visible act of <b>${esc(last.verb)}</b> about ${esc(areaTxt)}. Small enough to finish. Real enough that ${esc(L.stake)} feels it. Then stop. Watch what answers back. <span class="hand">cards point — you walk it</span></p></div>
 <div class="btnrow"><button class="btn" id="againBtn">Ask another one</button><button class="btn ghost" id="saveBtn">Keep this one</button></div></div>`;
 $("#readingOut").innerHTML=html;$("#readingOut").scrollIntoView({behavior:"smooth"});
-$("#againBtn").onclick=()=>{leadStep=0;lead.question="";lead.mode="specific";renderLead();$("#ask").scrollIntoView({behavior:"smooth"});};
+$("#againBtn").onclick=()=>{leadStep=-1;lead.question="";lead.mode="";$("#spreadOut").innerHTML="";$("#readingOut").innerHTML="";renderLead();$("#ask").scrollIntoView({behavior:"smooth"});};
 $("#saveBtn").onclick=saveReading;}
 function saveReading(){if(!currentDraw)return;let hist=[];try{hist=JSON.parse(localStorage.getItem("tarotsPlusHistory")||"[]");}catch(e){}
 hist.unshift({when:currentDraw.when,question:currentDraw.lead.question,area:currentDraw.lead.area,cards:currentDraw.cards.map(c=>c.name+(c.reversed?" (R)":""))});
