@@ -69,9 +69,12 @@
 .col.antic{box-shadow:0 0 0 2px var(--gold),0 0 22px #ffd84d,inset 0 0 18px #ffd84d66;animation:antic .45s ease-in-out infinite alternate}
 @keyframes antic{to{box-shadow:0 0 0 2px var(--p),0 0 28px #ff3dc8,inset 0 0 22px #ff3dc866}}
 .cell{aspect-ratio:1;display:grid;place-items:center;position:relative;will-change:transform}
+.cell:before{content:"";position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 50% 42%,#8b5cff33,#ffd84d14 55%,transparent 72%);box-shadow:inset 0 0 0 1px #ffd84d14}
+.cell.k-Z:before{background:radial-gradient(circle at 50% 45%,#ffd84d40,#ff3dc81f 58%,transparent 74%)}
+.cell svg{position:relative;z-index:1}
 .cell svg{width:88%;height:88%;overflow:visible}
-.cell.lo svg{filter:drop-shadow(0 0 4px var(--gc,#22f0ff))}
-.cell.hi svg{filter:drop-shadow(0 0 5px #ffd84d88)}
+.cell.lo svg{filter:drop-shadow(0 3px 3px #000a) drop-shadow(0 0 6px var(--gc,#22f0ff))}
+.cell.hi svg{filter:drop-shadow(0 3px 3px #000a) drop-shadow(0 0 7px #ffd84daa)}
 .cell.k-Z svg{width:96%;height:96%;filter:drop-shadow(0 0 8px #ffd84d)}
 .board.won .cell{opacity:.35;transition:opacity .2s}
 .board.won .cell.win,.board.won .cell.k-M{opacity:1}
@@ -125,7 +128,7 @@ body.reduced .zs-sky .cl,body.reduced .zeus .chest{animation:none}
 .ptab{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .ptab .pr{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
 .ptab .pr.wide{grid-column:1/-1}
-.ptab svg{width:44px;height:44px;flex:none;overflow:visible}
+.ptab svg{width:44px;height:44px;flex:none;overflow:visible;filter:drop-shadow(0 2px 3px #000a) drop-shadow(0 0 5px #ffd84d66)}
 .ptab .pv{font:700 12px/1.45 var(--mono);color:var(--txt)}
 .ptab .pv i{font-style:normal;color:var(--faint);display:inline-block;width:44px}
 .ptab .pv.txt{font-family:var(--sans);font-weight:500;color:var(--dim)}
