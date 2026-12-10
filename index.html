@@ -89,19 +89,29 @@ h1{font-family:var(--marker);font-weight:400;font-size:clamp(52px,13vw,96px);lin
 @media(max-width:640px){.hero{padding:64px 18px 60px}.hero .bg{object-position:62% 38%}}
 
 
-/* scrolling news ticker, back by Leon's request */
+/* world news: one whole story at a time, never letter by letter */
 .ticker{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--night2);overflow:hidden}
 .ticker .tag{flex:none;display:flex;align-items:center;padding:10px 14px;background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
-.ticker .view{overflow:hidden;flex:1;display:flex;align-items:center}
-.ticker .track{display:flex;white-space:nowrap;animation:tick 90s linear infinite;will-change:transform}
-.ticker:hover .track,.ticker:focus-within .track{animation-play-state:paused}
-.ticker .track a{display:inline-block;padding:10px 22px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:16px}
-.ticker .track a:hover{color:#fff;text-decoration:underline}
-.ticker .track a span{color:var(--gold);font-family:var(--sans);font-size:12.5px;font-weight:700;margin-right:8px;letter-spacing:.06em}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker .view{overflow:hidden;flex:1;display:flex;align-items:center;min-width:0}
+.ticker .track{flex:1;min-width:0}
+.ticker .track a{display:none;padding:10px 16px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:16px;line-height:1.35;letter-spacing:normal;white-space:normal;overflow-wrap:break-word}
+.ticker .track a.on{display:block;animation:storyIn .45s ease both}
+.ticker .track a:hover,.ticker .track a:focus-visible{color:#fff;text-decoration:underline}
+.ticker .track a span{color:var(--gold);font-family:var(--sans);font-size:12.5px;font-weight:700;margin-right:8px;letter-spacing:.06em;white-space:nowrap}
+.ticker .step[hidden]{display:none}
+.ticker .step{flex:none;display:flex;align-items:center;gap:2px;padding-right:8px}
+.ticker .step button{appearance:none;border:0;background:transparent;color:var(--gold);font-size:20px;line-height:1;padding:10px 6px;cursor:pointer}
+.ticker .step button:hover,.ticker .step button:focus-visible{color:#fff}
+.ticker .count{color:var(--ink-dim);font-family:var(--sans);font-size:12px;font-weight:700;min-width:34px;text-align:center}
+@keyframes storyIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media(max-width:640px){
+  .ticker .tag{padding:10px;letter-spacing:.12em}
+  .ticker .track a{padding:10px 12px;font-size:15.5px}
+  .ticker .count{display:none}
+  .ticker .step{padding-right:4px}
+}
 @media(prefers-reduced-motion:reduce){
-  .ticker .view{overflow-x:auto}
-  .ticker .track{animation:none!important}
+  .ticker .track a.on{animation:none}
 }
 
 /* ---- sections unfold one at a time ---- */
@@ -246,8 +256,13 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
 <div class="ticker" id="world-ticker" aria-label="World news headlines">
   <span class="tag">World</span>
   <div class="view"><div class="track" id="ticker-track">
-    <a href="https://www.bbc.co.uk/news/world" target="_blank" rel="noopener"><span>BBC</span>World headlines loading&hellip;</a>
+    <a class="on" href="https://www.bbc.co.uk/news/world" target="_blank" rel="noopener"><span>BBC</span>World headlines loading&hellip;</a>
   </div></div>
+  <div class="step" id="ticker-step" hidden>
+    <button type="button" id="ticker-prev" aria-label="Previous story">&#8249;</button>
+    <span class="count" id="ticker-count" aria-hidden="true"></span>
+    <button type="button" id="ticker-next" aria-label="Next story">&#8250;</button>
+  </div>
 </div>
 
 <!-- The letter unfolds -->
@@ -442,15 +457,46 @@ fetch('/blog.html',{cache:'no-store'}).then(function(r){return r.text()}).then(f
   var bar=document.getElementById('world-ticker');
   if(!tr)return;
   function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+  var idx=0,timer=null,paused=false;
+  var step=document.getElementById('ticker-step');
+  var count=document.getElementById('ticker-count');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function paint(){
+    var links=tr.children;
+    for(var i=0;i<links.length;i++)links[i].className=(i===idx?'on':'');
+    if(count&&links.length)count.textContent=(idx+1)+' / '+links.length;
+  }
+  function go(n){
+    var len=tr.children.length;if(!len)return;
+    idx=((n%len)+len)%len;paint();
+  }
+  function start(){
+    stop();
+    if(reduce||tr.children.length<2)return;
+    timer=setInterval(function(){if(!paused&&!document.hidden)go(idx+1)},5000);
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null}}
   function show(items,src){
     var list=(items||[]).filter(function(x){return x&&x.title&&x.link}).slice(0,10);
     if(!list.length)return false;
-    var html=list.map(function(x){
+    tr.innerHTML=list.map(function(x){
       return '<a href="'+esc(x.link)+'" target="_blank" rel="noopener"><span>'+src+'</span>'+esc(x.title)+'</a>';
     }).join('');
-    tr.innerHTML=html+html;
+    idx=0;paint();
+    if(step)step.hidden=list.length<2;
+    start();
     return true;
   }
+  if(bar){
+    bar.addEventListener('mouseenter',function(){paused=true});
+    bar.addEventListener('mouseleave',function(){paused=false});
+    bar.addEventListener('focusin',function(){paused=true});
+    bar.addEventListener('focusout',function(){paused=false});
+    bar.addEventListener('touchstart',function(){paused=true;setTimeout(function(){paused=false},8000)},{passive:true});
+  }
+  var prev=document.getElementById('ticker-prev'),next=document.getElementById('ticker-next');
+  if(prev)prev.addEventListener('click',function(){go(idx-1);start()});
+  if(next)next.addEventListener('click',function(){go(idx+1);start()});
   function feed(rss,src){
     return fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss))
       .then(function(r){return r.json()})
