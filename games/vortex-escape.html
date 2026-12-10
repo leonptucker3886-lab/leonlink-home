@@ -185,7 +185,7 @@ body.in-game .gacct{display:none!important}
   <div id="objective">Get out.</div>
   <canvas id="minimap" width="236" height="236"></canvas>
   <div id="score">SECTOR 1 · KILLS 0</div>
-  <div class="bottomright"><div id="ammo">30 <small>/ 120</small></div><div id="grenades">GRENADES ●●●</div></div>
+  <div class="bottomright"><div id="ammo">30 <small>/ 90</small></div><div id="grenades">GRENADES ●●●</div></div>
   <div id="comms"><img src="/games/vortex-mushroom.svg" alt="Mushroom the dog on the radio"><div class="bubble"><div class="ruff" id="ruffText">Ruff.</div><div class="trans" id="transText"></div></div></div>
   <div id="prompt" hidden>USE</div>
 </div>
@@ -220,7 +220,7 @@ body.in-game .gacct{display:none!important}
     <p class="controls-note">Phone: left stick moves, drag anywhere on the screen to look around (or hold &#9664; &#9654; to turn), FIRE / GRENADE / USE buttons.<br>
     Computer: WASD + mouse (click the game to grab the mouse), click or Space fires, G grenade, E use, R reload, Shift sprint.<br>
     Coffee restores hull and reality. Of course it does. I&rsquo;m a coffee guy.</p>
-    <div class="ver" id="verLine">VERSION 1.0.2 · FREE · NO ACCOUNT</div>
+    <div class="ver" id="verLine">VERSION 1.0.3 · FREE · NO ACCOUNT</div>
   </div>
 </section>
 
@@ -252,7 +252,7 @@ body.in-game .gacct{display:none!important}
 <script src="/js/glow-account.js?v=4" defer></script>
 <script>
 "use strict";
-const VERSION="1.0.2";
+const VERSION="1.0.3";
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist2=(x1,y1,x2,y2)=>(x2-x1)*(x2-x1)+(y2-y1)*(y2-y1);
 /* ---------- PWA / updater (Tarots+ pattern) ---------- */
@@ -301,7 +301,7 @@ $("btnSound").onclick=()=>{soundOn=!soundOn;localStorage.setItem("vortex-sound",
 /* ---------- levels ---------- */
 /* # % & = wall flavours, D = door. Coordinates are tile centres. */
 const LEVELS=[
-{name:"SECTOR 1 · THE BAD LINE OF CODE",time:240,terminals:1,
+{name:"SECTOR 1 · THE BAD LINE OF CODE",time:150,terminals:1,
  map:[
 "################",
 "#......#.......#",
@@ -321,7 +321,7 @@ const LEVELS=[
 "################"],
  enemies:[["chaser",13.5,5.5],["chaser",5.5,9.5],["shooter",12.5,13.5],["chaser",9.5,13.5]],
  pickups:[["coffee",2.5,13.5],["ammo",13.5,2.5],["grenade",8.5,9.5],["coffee",13.5,8.5]]},
-{name:"SECTOR 2 · CORRUPTED SAVE FILE",time:300,terminals:2,
+{name:"SECTOR 2 · CORRUPTED SAVE FILE",time:185,terminals:2,
  map:[
 "##################",
 "#....#.....#.....#",
@@ -343,7 +343,7 @@ const LEVELS=[
 "##################"],
  enemies:[["chaser",8.5,5.5],["shooter",15.5,2.5],["chaser",5.5,8.5],["brute",8.5,14.5],["shooter",15.5,15.5],["chaser",12.5,8.5]],
  pickups:[["coffee",2.5,15.5],["ammo",16.5,4.5],["grenade",8.5,8.5],["coffee",16.5,9.5],["ammo",2.5,6.5]]},
-{name:"SECTOR 3 · SOMEBODY ELSE'S SIM",time:360,terminals:2,
+{name:"SECTOR 3 · SOMEBODY ELSE'S SIM",time:215,terminals:2,
  map:[
 "####################",
 "#....#......#......#",
@@ -415,13 +415,13 @@ function loadLevel(idx,keep){
   let spawn={x:2.5,y:2.5};
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=map[y][x];
     if(c==="S")spawn={x:x+.5,y:y+.5};
-    if(c==="T")terminals.push({x:x+.5,y:y+.5,done:false,kind:terminals.length%3});
+    if(c==="T")terminals.push({x:x+.5,y:y+.5,done:false,kind:(idx+terminals.length)%3});
     if(c==="P")portal={x:x+.5,y:y+.5,open:false};}
   const prev=keep&&player?player:null;
-  player={x:spawn.x,y:spawn.y,a:0,pitch:0,hp:prev?Math.min(100,prev.hp+35):100,
-    ammo:prev?prev.ammo:30,reserve:prev?prev.reserve+60:120,grenades:prev?Math.min(6,prev.grenades+1):3,
+  player={x:spawn.x,y:spawn.y,a:0,pitch:0,hp:prev?Math.min(100,prev.hp+45):100,
+    ammo:prev?prev.ammo:30,reserve:prev?prev.reserve+60:90,grenades:prev?Math.min(6,prev.grenades+1):3,
     stab:100,stabRate:100/L.time,reloadT:0,fireT:0,grenT:0};
-  const HP={chaser:40,shooter:55,brute:170},SP={chaser:1.55,shooter:.85,brute:.8};
+  const HP={chaser:40,shooter:55,brute:150},SP={chaser:1.55,shooter:.85,brute:.8};
   enemies=L.enemies.map(e=>({type:e[0],x:e[1],y:e[2],hp:HP[e[0]],maxhp:HP[e[0]],sp:SP[e[0]],
     shootT:1+Math.random()*1.5,hitT:0,phase:Math.random()*7,dead:false,seen:false}));
   pickups=L.pickups.map(p=>({kind:p[0],x:p[1],y:p[2],taken:false,phase:Math.random()*7}));
