@@ -4,156 +4,201 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#07060f">
-<title>Afterglow Casino and Arcade | LeonLink</title>
-<style>
-:root{--bg:#07060f;--glow:#ff3df2;--cyan:#22e6ff;--gold:#ffd25a;--snes:#9a9af0;--txt:#f3eefe}
-*{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;background:radial-gradient(ellipse at top,#2a0b45 0%,var(--bg) 60%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(90deg,transparent 0 79px,rgba(34,230,255,.05) 80px),repeating-linear-gradient(0deg,transparent 0 79px,rgba(255,61,242,.05) 80px);pointer-events:none}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 5vw}
-.logo{font-weight:900;font-size:1.6rem;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,var(--glow),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(255,61,242,.6))}
-nav a{color:var(--txt);text-decoration:none;margin-left:22px;opacity:.8}nav a:hover{opacity:1;color:var(--cyan)}
-.hero{text-align:center;padding:9vh 5vw 5vh}
-.hero h1{font-size:clamp(2.6rem,8vw,6rem);font-weight:900;letter-spacing:.06em;text-shadow:0 0 18px var(--glow),0 0 42px rgba(255,61,242,.5);animation:flick 4s infinite}
-.hero p{margin-top:14px;font-size:1.15rem;opacity:.8}
-@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.6}95%{opacity:1}97%{opacity:.75}}
-.doors{display:grid;grid-template-columns:1fr 1fr;gap:0;width:100%;min-height:70vh}
-.doors .door{border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6vh 4vw}
-@media(max-width:640px){.doors .door{padding:5vh 5vw}.door h2{font-size:1.6rem}.door ul{font-size:.9rem}}
-.door{position:relative;display:block;padding:44px 32px;border-radius:22px;text-decoration:none;color:var(--txt);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);transition:transform .25s,box-shadow .25s}
-.door:hover{transform:translateY(-6px)}
-.casino{box-shadow:0 0 0 1px var(--glow) inset}.casino:hover{box-shadow:0 0 40px rgba(255,61,242,.55),0 0 0 1px var(--glow) inset}
-.arcade{box-shadow:0 0 0 1px var(--cyan) inset}.arcade:hover{box-shadow:0 0 40px rgba(34,230,255,.55),0 0 0 1px var(--cyan) inset}
-.door .tag{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;opacity:.7}
-.door h2{font-size:2.2rem;margin:10px 0}
-.casino h2{color:var(--glow);text-shadow:0 0 14px var(--glow)}.arcade h2{color:var(--cyan);text-shadow:0 0 14px var(--cyan)}
-.door ul{list-style:none;margin:16px 0 26px;opacity:.85;line-height:1.8}
-.btn{display:inline-block;padding:12px 26px;border-radius:999px;font-weight:700;color:#07060f}
-.casino .btn{background:var(--glow)}.arcade .btn{background:var(--cyan)}
-.coins{text-align:center;padding:0 5vw 6vh;color:var(--gold);text-shadow:0 0 10px rgba(255,210,90,.5)}
-footer{text-align:center;padding:24px;opacity:.5;font-size:.85rem}
-.bangers{padding:7vh 5vw 4vh;text-align:center}
-.bangers h2{font-size:clamp(2rem,5vw,3.4rem);font-weight:900;color:var(--gold);text-shadow:0 0 16px rgba(255,210,90,.7);letter-spacing:.06em}
-.bangers .sub{opacity:.75;margin:8px 0 28px}
-.bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1200px;margin:0 auto;text-align:left}
-@media(min-width:720px){.bgrid{grid-template-columns:repeat(3,1fr);gap:16px}}
-@media(min-width:1100px){.bgrid{grid-template-columns:repeat(4,1fr)}}
-.gc{position:relative;display:block;border-radius:16px;overflow:hidden;border:1px solid #ffffff1f;background:#0e0c1c;color:var(--txt);text-decoration:none;transition:transform .15s,border-color .2s}
-.gc:hover{transform:translateY(-3px);border-color:var(--cyan);box-shadow:0 10px 30px #000a,0 0 24px #22e6ff33}
-.gc .art{aspect-ratio:16/10;display:grid;place-items:center;position:relative;font-size:clamp(2.4rem,6vw,3.6rem)}
-.gc .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.gc .art::before{display:none;content:"";position:absolute;inset:12% 18%;border-radius:50%;background:radial-gradient(closest-side,#22e6ff22,#ff3df214 60%,transparent)}
-.gc .meta{padding:10px 12px 12px}
-.gc h3{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gc small{display:block;opacity:.55;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gc .badge{position:absolute;top:8px;left:8px;font:900 10px system-ui;letter-spacing:.1em;padding:4px 8px;border-radius:6px;background:#32325a;color:#fff}
-.gc .play{position:absolute;inset:0;display:grid;place-items:center;background:#05050a99;opacity:0;transition:opacity .2s}
-.gc .play span{background:var(--cyan);color:#031417;font-weight:900;padding:10px 20px;border-radius:999px;box-shadow:0 0 18px #22e6ff88}
-.gc:hover .play{opacity:1}
-.gc.soon{pointer-events:none;opacity:.55}.gc.soon .art{filter:grayscale(.6)}
-
-/* mobile-first polish */
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:20;flex-wrap:wrap;gap:8px;padding:12px 4vw;background:#07060fcc;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12}
-.logo{font-size:1.2rem}
-nav{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav a{margin:0;padding:8px 12px;border-radius:999px;border:1px solid #ffffff1f;font-size:.85rem;white-space:nowrap;min-height:36px;display:inline-flex;align-items:center}
-.hero{padding:5vh 5vw 3vh}
-.hero h1{font-size:clamp(2.2rem,11vw,6rem)}
-.hero p{font-size:clamp(.95rem,3.6vw,1.15rem)}
-.doors{min-height:auto;gap:8px;padding:0 8px}
-.doors .door{min-height:42vh;padding:4vh 3vw;border-radius:16px}
-.door h2{font-size:clamp(1.3rem,6vw,2.6rem)}
-.door ul{font-size:clamp(.75rem,3vw,1rem);line-height:1.6;margin:10px 0 16px}
-.door .tag{font-size:clamp(.6rem,2.4vw,.8rem)}
-.btn{padding:12px 20px;min-height:44px}
-.bangers{padding:5vh 3vw 3vh}
-.bgrid{gap:10px}
-.gc .meta{padding:8px 10px 10px}
-.gc h3{font-size:clamp(13px,3.6vw,15px)}
-.gc .play{display:none}
-.gc:active{transform:scale(.97)}
-@media(min-width:720px){header{padding:18px 5vw}.logo{font-size:1.6rem}.doors{gap:0;padding:0}.doors .door{min-height:70vh;border-radius:0;padding:6vh 4vw}.bgrid{gap:16px}}
-@media(hover:hover){.gc .play{display:grid}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.door{overflow:hidden}.door>*:not(.fan){position:relative;z-index:2}
-.fan{position:absolute;left:50%;top:50%;width:0;height:0;z-index:0;pointer-events:none}
-.fan i{position:absolute;width:clamp(70px,11vw,150px);aspect-ratio:5/7;left:calc(clamp(70px,11vw,150px)/-2);top:calc(clamp(70px,11vw,150px)*-.7);border-radius:12px;background-size:cover;background-position:center;border:2px solid rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:.4;transform-origin:50% 120%;transition:transform .35s,opacity .35s}
-.fan i:nth-child(1){transform:rotate(-24deg) translateY(-8%)}.fan i:nth-child(2){transform:rotate(-8deg) translateY(-14%)}.fan i:nth-child(3){transform:rotate(8deg) translateY(-14%)}.fan i:nth-child(4){transform:rotate(24deg) translateY(-8%)}
-.door:hover .fan i{opacity:.6}.door:hover .fan i:nth-child(1){transform:rotate(-32deg) translateY(-10%)}.door:hover .fan i:nth-child(4){transform:rotate(32deg) translateY(-10%)}
-.casino .fan i{display:flex;align-items:center;justify-content:center;font:900 clamp(.7rem,1.4vw,1.1rem)/1.1 system-ui;color:#fff;text-align:center;text-shadow:0 0 10px var(--glow);border-color:var(--glow)}
-.door:before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,rgba(7,6,15,.55),rgba(7,6,15,.2) 70%);pointer-events:none}
-.doors{grid-template-columns:repeat(4,1fr)!important}.bangers-door{box-shadow:0 0 0 1px var(--gold) inset}.bangers-door:hover{box-shadow:0 0 40px rgba(255,200,80,.5),0 0 0 1px var(--gold) inset}.bangers-door h2{color:var(--gold);text-shadow:0 0 14px var(--gold)}.bangers-door .btn{background:var(--gold)}@media(max-width:640px){.doors{grid-template-columns:1fr 1fr!important}}
-.buyglow{display:inline-block;margin-top:12px;padding:9px 20px;border-radius:999px;font-weight:700;font-size:.85rem;color:var(--gold);border:1.5px solid var(--gold);background:rgba(0,0,0,.35);cursor:pointer;position:relative;z-index:3}.buyglow:hover{background:var(--gold);color:#07060f}.door .btn+.buyglow{margin-left:8px}@media(max-width:640px){.door .btn+.buyglow{margin-left:0;display:block}}
-.door{background-size:cover!important;background-position:center!important}
-.door:before{background:linear-gradient(180deg,rgba(7,6,15,.35),rgba(7,6,15,.85))!important}
-.door:hover{filter:brightness(1.1)}
-.casino{background-image:radial-gradient(circle at 30% 30%,#ff3df2aa,transparent 50%),radial-gradient(circle at 70% 70%,#22e6ff88,transparent 50%),linear-gradient(160deg,#2a0b45,#07060f)!important}
-.arcade{background-image:url(https://www.leonlink.net/img/cards/dominion.jpg)!important}
-.bangers-door{background-image:url(https://www.leonlink.net/img/cards/sootfather.jpg)!important}
-.snes-door{box-shadow:0 0 0 1px var(--snes) inset}.snes-door:hover{box-shadow:0 0 40px rgba(154,154,240,.5),0 0 0 1px var(--snes) inset}.snes-door h2{color:var(--snes);text-shadow:0 0 14px var(--snes)}.snes-door .btn{background:var(--snes)}.snes-door .ftab{background:var(--snes)}
-.snes-door{background-image:radial-gradient(circle at 30% 30%,#6b6bd688,transparent 50%),linear-gradient(160deg,#2a2a40,#18181B)!important}
-
-/* folder look */
-.doors{padding:28px 8px 0!important;gap:14px!important;align-items:end}
-@media(min-width:720px){.doors{padding:40px 4vw 0!important;gap:22px!important}.doors .door{min-height:56vh!important}}
-.doors .door{overflow:visible!important;border-radius:0 16px 16px 16px!important;margin-top:26px}
-.ftab{position:absolute!important;z-index:3!important;left:-1px;top:-26px;height:27px;padding:0 16px;display:flex;align-items:center;border-radius:12px 12px 0 0;font:800 .72rem/1 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#07060f}
-.ftab:after{content:"";position:absolute;right:-14px;bottom:0;width:15px;height:100%;background:inherit;clip-path:polygon(0 0,0 100%,100% 100%)}
-.casino .ftab{background:var(--glow)}.arcade .ftab{background:var(--cyan)}.bangers-door .ftab{background:var(--gold)}
-.door:before{border-radius:inherit}
-.casino{background-image:url(https://www.leonlink.net/casino/og.png),linear-gradient(160deg,#2a0b45,#07060f)!important}
-.arcade{background-image:url(https://www.leonlink.net/og.png),url(https://www.leonlink.net/img/cards/dominion.jpg)!important}
-.door .count{display:inline-block;margin-bottom:12px;font-size:.8rem;opacity:.85}
-</style>
-<meta name="description" content="Afterglow Casino and Arcade: free browser games from LeonLink. No install, play now.">
-<link rel="canonical" href="https://www.leonlink.net/games.html">
-<meta property="og:title" content="Afterglow Casino and Arcade | LeonLink">
-<meta property="og:description" content="Afterglow Casino and Arcade: free browser games from LeonLink. No install, play now.">
-<meta property="og:url" content="https://www.leonlink.net/games.html">
+<title>Afterglow · LeonLink games</title>
+<meta name="description" content="Threadglow, Sugar Fiends, Sun N Fun and more games, one Glow balance, free in your browser. No real money, ever.">
+<link rel="canonical" href="/lobby/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.leonlink.net/og.png">
-<meta property="og:site_name" content="LeonLink">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Afterglow Casino and Arcade | LeonLink">
-<meta name="twitter:description" content="Afterglow Casino and Arcade: free browser games from LeonLink. No install, play now.">
-<meta name="twitter:image" content="https://www.leonlink.net/og.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Afterglow Casino and Arcade | LeonLink", "description": "Afterglow Casino and Arcade: free browser games from LeonLink. No install, play now.", "url": "https://www.leonlink.net/games.html", "image": "https://www.leonlink.net/og.png", "publisher": {"@type": "Organization", "name": "LeonLink", "url": "https://www.leonlink.net/"}}</script>
-<script src="/js/nav.js" defer></script>
-<style>/* nav scroll safety */.lln .dd ul{max-height:calc(100dvh - 70px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}@media(max-width:860px){.lln .mn{max-height:calc(100dvh - 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style></head>
-<body><!--llnav--><style>.lln{position:sticky;top:0;z-index:9999;display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:rgba(10,13,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid #1d2b25;font:600 15px "JetBrains Mono",ui-monospace,Menlo,monospace;color:#d7ffe9;box-sizing:border-box}.lln *{box-sizing:border-box;margin:0;padding:0}.lln a{color:inherit;text-decoration:none}.lln ul{list-style:none}.lln .lg{color:#39ff9f;font-weight:800}.lln .lg:before{content:"~/"}.lln .mn{display:flex;gap:2px}.lln .mn>li{position:relative}.lln .mn>li>a{display:block;padding:9px 12px;border-radius:8px}.lln .mn>li>a:hover{color:#39ff9f;background:#11211a}.lln i{font-style:normal;font-size:11px;opacity:.6}.lln .dd ul{position:absolute;left:0;top:100%;min-width:200px;padding:8px;border-radius:10px;background:#0f1714;border:1px solid #39ff9f55;box-shadow:0 0 24px #39ff9f22;opacity:0;visibility:hidden;transition:.18s}.lln .dd:hover ul,.lln .dd:focus-within ul{opacity:1;visibility:visible}.lln .dd ul a{display:block;padding:8px 10px;border-radius:6px;font-weight:500}.lln .dd ul a:before{content:"> ";color:#39ff9f}.lln .dd ul a:hover{background:#39ff9f;color:#0a0d0c}.lln #llnt{display:none}.lln .bg{display:none;cursor:pointer;font-size:24px}@media(max-width:860px){.lln .bg{display:block}.lln .mn{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;padding:10px 5vw 18px;background:#0f1714;border-bottom:1px solid #1d2b25}.lln #llnt:checked~.mn{display:flex}.lln .dd ul{position:static;opacity:1;visibility:visible;border:0;box-shadow:none;padding:0 0 0 14px;background:none}}.lln .si{border:1px solid #39ff9f;color:#39ff9f!important;margin-left:6px}.lln .si:hover{background:#39ff9f!important;color:#0a0d0c!important}.llh,header.gh,nav.snav,nav.gnav{display:none!important}</style><header class="lln"><a class="lg" href="/">LeonLink</a><input type="checkbox" id="llnt"><label for="llnt" class="bg" aria-label="Menu">☰</label><ul class="mn"><li><a href="/">Home</a></li><li class="dd"><a href="/software.html">Software <i>▾</i></a><ul><li><a href="https://app.leonlink.net">Ledgerline</a></li><li><a href="https://onetruck.leonlink.net">OneTruck</a></li><li><a href="/software.html">All software</a></li></ul></li><li class="dd"><a href="/games.html">Games <i>▾</i></a><ul><li><a href="/games/tarots-plus.html">Tarots+</a></li><li><a href="/games/sun-n-fun.html">Sun N Fun</a></li><li><a href="/lobby/">Afterglow Casino and Arcade</a></li><li><a href="/games.html">All games</a></li></ul></li><li><a href="/scenario-survival/">Scenario Survival</a></li><li class="dd"><a href="/blog.html">Read <i>▾</i></a><ul><li><a href="/blog.html">Blog</a></li><li><a href="/journal/stich-us.html">Stich-Us</a></li><li><a href="/ebooks.html">Ebooks</a></li></ul></li><li><a class="si" href="/account.html">Sign in</a></li></ul></header><!--/llnav-->
-<header>
-  <div class="logo">Afterglow Casino and Arcade</div>
-  <nav><a href="/lobby/#casino">Casino</a><a href="/lobby/#arcade">Arcade</a><a href="/lobby/#bangers">Original Bangers</a><a href="/games/snes/">SNES</a><a href="https://leonlink.net">LeonLink</a></nav>
-</header>
-<section class="hero">
-  <p class="welcome" style="font-size:1.25rem;font-weight:700;letter-spacing:.08em;color:var(--cyan);text-shadow:0 0 12px var(--cyan);margin-bottom:12px">Welcome to Afterglow Casino and Arcade</p>
-  <h1>AFTERGLOW CASINO AND ARCADE</h1>
-  <p class="tagline" style="letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:10px">All LeonLink Games</p>
-  <p>One login. One Glow balance. Casino and arcade under the same neon.</p>
-</section>
-<section class="doors">
-  <a class="door casino" href="/lobby/">
-    <span class="ftab">Casino</span>
-    <h2>Casino</h2>
-    <ul><li>Slots: Neon, Sun n Fun, Zeus and more</li><li>Table games and mines</li><li>Glow store and wallet</li></ul>
-    <span class="btn">Open →</span>
-  </a>
-  <a class="door arcade" href="/lobby/#arcade">
-    <span class="ftab">Arcade</span>
-    <h2>Arcade</h2>
-    <ul><li>Skill and arcade games</li><li>Your player dashboard</li><li>Leaderboards and progress</li></ul>
-    <span class="btn">Open →</span>
-  </a>
-<a class="door bangers-door" href="/lobby/#bangers"><span class="ftab">Original Bangers</span><h2>Original Bangers</h2><ul><li>16 original games</li><li>Adventure, racing, survival</li><li>New drops coming soon</li></ul><span class="btn">Open →</span></a>
-<a class="door snes-door" href="/games/snes/"><span class="ftab">SNES</span><h2>SNES</h2><ul><li>Play SNES games you own</li><li>Right in your browser</li><li>Controls guide and FAQ</li></ul><span class="btn">Open →</span></a>
-</section>
+<meta property="og:title" content="Afterglow Casino and Arcade">
+<meta property="og:description" content="Threadglow, Sugar Fiends, Sun N Fun and more games, one Glow balance, free in your browser. No real money, ever.">
+<meta property="og:url" content="https://www.leonlink.net/lobby/">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--bg:#07060f;--glow:#ff3df2;--cyan:#22e6ff;--gold:#ffd25a;--txt:#f3eefe}
+*{box-sizing:border-box;margin:0;padding:0}html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:radial-gradient(ellipse at top,#2a0b45 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 4vw;background:#07060fcc;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12}
+.logo{font-weight:900;font-size:1.3rem;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,var(--glow),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}nav::-webkit-scrollbar{display:none}
+nav a{color:var(--txt);text-decoration:none;opacity:.8;padding:8px 12px;border-radius:999px;border:1px solid #ffffff1f;font-size:.85rem;white-space:nowrap}nav a[aria-current],nav a:hover{opacity:1;color:var(--cyan)}
+@media(max-width:700px){header{flex-direction:column}}
+.jump{display:flex;gap:8px;overflow-x:auto;padding:14px 4vw 4px;scrollbar-width:none}.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;color:var(--txt);text-decoration:none;font-size:.82rem;font-weight:700;padding:8px 14px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1f}
+.hero{position:relative;margin:12px 4vw 6px;height:clamp(260px,52vw,460px);border-radius:20px;overflow:hidden;border:1px solid #ffffff1f;box-shadow:0 0 40px #ff3df233}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,4vw,48px);background-size:cover;background-position:center;color:var(--txt);text-decoration:none;opacity:0;transition:opacity .7s;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}
+.kick{font-size:.72rem;letter-spacing:.25em;text-transform:uppercase;color:var(--gold)}
+.slide h2{font-size:clamp(1.8rem,6vw,3.6rem);font-weight:900;text-shadow:0 0 18px var(--glow);margin:6px 0}
+.slide p{max-width:30em;opacity:.85}
+.btn{align-self:flex-start;margin-top:14px;padding:12px 24px;border-radius:999px;font-weight:800;background:var(--cyan);color:#031417;box-shadow:0 0 18px #22e6ff88}
+.dots{position:absolute;right:18px;bottom:16px;display:flex;gap:8px;z-index:2}.dots button{width:12px;height:12px;border-radius:50%;border:0;background:#ffffff55;cursor:pointer}.dots button.on{background:var(--glow)}
+.row{padding:22px 0 4px}
+.rh{display:flex;align-items:baseline;gap:10px;padding:0 4vw 10px;flex-wrap:wrap}
+.rh h2{font-size:clamp(1.15rem,3.6vw,1.6rem);font-weight:900}
+.rs{opacity:.55;font-size:.85rem}.more{margin-left:auto;color:var(--cyan);text-decoration:none;font-size:.85rem;font-weight:700}
+#casino h2{color:var(--glow)}#bangers h2{color:var(--gold)}#arcade h2{color:var(--cyan)}#paper h2{color:#f3e6c8}
+.track{position:relative}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4vw 14px;scroll-padding:0 4vw;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.gc{flex:none;width:clamp(150px,42vw,240px);scroll-snap-align:start;position:relative;display:block;border-radius:14px;overflow:hidden;border:1px solid #ffffff1f;background:#0e0c1c;color:var(--txt);text-decoration:none;transition:transform .15s,border-color .2s,box-shadow .2s}
+.gc:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 0 24px #22e6ff44}.gc:active{transform:scale(.97)}
+.gc .art{aspect-ratio:16/10;display:grid;place-items:center;font-size:clamp(2.2rem,8vw,3.2rem)}
+.gc .meta{padding:9px 11px 11px}.gc h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc small{display:block;opacity:.55;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .badge{position:absolute;top:8px;left:8px;font:900 10px system-ui;letter-spacing:.1em;padding:4px 8px;border-radius:6px}
+.arr{display:none;position:absolute;top:0;bottom:14px;width:44px;border:0;color:#fff;font-size:2rem;cursor:pointer;z-index:3;background:linear-gradient(90deg,#07060fdd,transparent);left:0}.arr.r{left:auto;right:0;background:linear-gradient(270deg,#07060fdd,transparent)}
+@media(hover:hover) and (min-width:720px){.track:hover .arr{display:block}}
+.note{text-align:center;opacity:.5;font-size:.78rem;padding:18px 5vw 0}
+.coins{text-align:center;padding:14px 5vw;color:var(--gold)}
+footer{text-align:center;padding:20px;opacity:.5;font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:18px 5vw 4px}.perk{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:#120d24;box-shadow:inset 0 0 0 1px #ff3dc844;color:inherit;text-decoration:none;transition:box-shadow .2s,transform .2s}.perk:hover{box-shadow:inset 0 0 0 1px #ff3dc8,0 0 18px #ff3dc855;transform:translateY(-2px)}.perk .i{font-size:1.6rem}.perk h3{margin:0;font-size:1rem}.perk small{opacity:.75}
+</style>
+<style id="arcade-skin">@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
+body{background:#0a0014 !important;color:#fff}
+header{background:#12002b !important;border-bottom:3px solid #ff2d95 !important}
+.logo{font-family:'Press Start 2P',monospace !important;font-size:14px !important;color:#ffe14d !important;text-shadow:2px 2px 0 #ff2d95}
+.nsky{margin:0 calc(50% - 50vw);background:linear-gradient(#12002b,#3b0a5c 55%,#ff3d7f 85%,#ffb347);padding:34px 16px 0;text-align:center;overflow:hidden}
+.nsky .t{font:clamp(24px,7vw,60px)/1.2 'Press Start 2P',monospace;color:#ffe14d;text-shadow:4px 4px 0 #ff2d95,8px 8px 0 #2de2ff}
+.nsky p{margin:14px 0 18px;font:24px 'VT323',monospace;letter-spacing:2px}
+.nsky .ins{font:12px 'Press Start 2P',monospace;color:#2de2ff;animation:nb 1s steps(2) infinite}
+@keyframes nb{50%{opacity:0}}
+.nsky .g{height:100px;margin-top:26px;background:repeating-linear-gradient(90deg,#ff2d95 0 2px,transparent 2px 60px),repeating-linear-gradient(0deg,#ff2d95 0 2px,transparent 2px 22px);transform:perspective(200px) rotateX(55deg);transform-origin:top}
+@media (prefers-reduced-motion:reduce){.nsky .ins{animation:none}}
+.nsky{position:relative;z-index:0;margin-top:0!important;padding-top:34px}
+header.lln{flex-direction:row!important;flex-wrap:nowrap!important;gap:0}
 
-<p class="coins">Your Glow balance follows you everywhere you sign in.</p>
-<footer>&copy; Afterglow Casino and Arcade &middot; a LeonLink games property</footer>
-<script src="/js/bottom-nav.js" defer></script>
-<script src="/js/glow-account.js?v=4" defer></script>
+.rh h2{font:14px/1.6 'Press Start 2P',monospace !important;color:#ff2d95 !important;text-shadow:2px 2px 0 #000}
+.rs{font:20px 'VT323',monospace !important;color:#2de2ff !important}
+.more{font:9px 'Press Start 2P',monospace !important;color:#ffe14d !important}
+.gc{border:2px solid #2de2ff !important;border-radius:10px !important;background:#1c0636 !important;box-shadow:0 0 12px #2de2ff55}
+.gc:hover{box-shadow:0 0 18px #ff2d95,0 0 4px #ffe14d !important;border-color:#ff2d95 !important}
+.meta h3{font:10px/1.5 'Press Start 2P',monospace !important;color:#fff;text-shadow:2px 2px 0 #ff2d95}
+.meta small{font:16px 'VT323',monospace !important;color:#ffe14d !important}
+.badge{font:8px 'Press Start 2P',monospace !important}
+.hero .slide h2{font-family:'Press Start 2P',monospace !important;color:#ffe14d !important;text-shadow:3px 3px 0 #ff2d95}
+.hero .btn{font:10px 'Press Start 2P',monospace !important;background:#ff2d95 !important;color:#fff !important;border-radius:999px !important}
+</style>
+<style id="two-rows">
+.row .strip{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(42vw,170px),1fr));overflow:visible!important;scroll-snap-type:none!important;padding:4px 4vw 8px}
+.row .strip .gc{width:auto!important}
+.row .arr{display:none!important}
+.row .strip .gc.hid{display:none!important}
+.seemore{display:block;margin:4px auto 10px;padding:9px 22px;border-radius:999px;border:1px solid #ff3dc8aa;background:#120d24;color:inherit;font:inherit;cursor:pointer}
+.seemore:hover{box-shadow:0 0 14px #ff3dc866}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Afterglow Casino and Arcade", "description": "Threadglow, Sugar Fiends, Sun N Fun and more games, one Glow balance, free in your browser. No real money, ever.", "url": "https://www.leonlink.net/lobby/", "gamePlatform": "Web browser", "isAccessibleForFree": true}</script><style>/* nav scroll safety */.lln .dd ul{max-height:calc(100dvh - 70px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}@media(max-width:860px){.lln .mn{max-height:calc(100dvh - 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style></head>
+<body>
+<!--llnav--><style>.lln{position:sticky;top:0;z-index:9999;display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:rgba(10,13,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid #1d2b25;font:600 15px "JetBrains Mono",ui-monospace,Menlo,monospace;color:#d7ffe9;box-sizing:border-box}.lln *{box-sizing:border-box;margin:0;padding:0}.lln a{color:inherit;text-decoration:none}.lln ul{list-style:none}.lln .lg{color:#39ff9f;font-weight:800}.lln .lg:before{content:"~/"}.lln .mn{display:flex;gap:2px}.lln .mn>li{position:relative}.lln .mn>li>a{display:block;padding:9px 12px;border-radius:8px}.lln .mn>li>a:hover{color:#39ff9f;background:#11211a}.lln i{font-style:normal;font-size:11px;opacity:.6}.lln .dd ul{position:absolute;left:0;top:100%;min-width:200px;padding:8px;border-radius:10px;background:#0f1714;border:1px solid #39ff9f55;box-shadow:0 0 24px #39ff9f22;opacity:0;visibility:hidden;transition:.18s}.lln .dd:hover ul,.lln .dd:focus-within ul{opacity:1;visibility:visible}.lln .dd ul a{display:block;padding:8px 10px;border-radius:6px;font-weight:500}.lln .dd ul a:before{content:"> ";color:#39ff9f}.lln .dd ul a:hover{background:#39ff9f;color:#0a0d0c}.lln #llnt{display:none}.lln .bg{display:none;cursor:pointer;font-size:24px}@media(max-width:860px){.lln .bg{display:block}.lln .mn{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;padding:10px 5vw 18px;background:#0f1714;border-bottom:1px solid #1d2b25}.lln #llnt:checked~.mn{display:flex}.lln .dd ul{position:static;opacity:1;visibility:visible;border:0;box-shadow:none;padding:0 0 0 14px;background:none}}.lln .si{border:1px solid #39ff9f;color:#39ff9f!important;margin-left:6px}.lln .si:hover{background:#39ff9f!important;color:#0a0d0c!important}.llh,header.gh,nav.snav,nav.gnav{display:none!important}</style><header class="lln"><a class="lg" href="/">LeonLink</a><input type="checkbox" id="llnt"><label for="llnt" class="bg" aria-label="Menu">☰</label><ul class="mn"><li><a href="/">Home</a></li><li class="dd"><a href="/software.html">Software <i>▾</i></a><ul><li><a href="https://app.leonlink.net">Ledgerline</a></li><li><a href="https://onetruck.leonlink.net">OneTruck</a></li><li><a href="/software.html">All software</a></li></ul></li><li class="dd"><a href="/lobby/">Games <i>▾</i></a><ul><li><a href="/games/sun-n-fun.html">Sun N Fun</a></li><li><a href="/lobby/">Afterglow Casino and Arcade</a></li></ul></li><li class="dd"><a href="/#know-thyself">Know Thyself <i>▾</i></a><ul><li><a href="/games/tarots-plus.html">Tarots+</a></li><li><a href="/games/personality-test.html">After Dark: Personality Test</a></li></ul></li><li><a href="/scenario-survival/">Scenario Survival</a></li><li class="dd"><a href="/blog.html">Read <i>▾</i></a><ul><li><a href="/blog.html">Blog</a></li><li><a href="/journal/stich-us.html">Stich-Us</a></li><li><a href="/ebooks.html">Ebooks</a></li></ul></li><li><a class="si" href="#signin">Sign in</a></li></ul></header><!--/llnav--><div class="nsky" aria-hidden="true"><div class="t">GAMES</div><p>ONE GLOW BALANCE &middot; FREE TO PLAY</p><span class="ins">INSERT COIN &#9654; PRESS START</span><div class="g"></div></div>
+<h1 style="position:absolute;left:-9999px">LeonLink games</h1>
+<style>
+.kg-wrap{max-width:1080px;margin:0 auto;padding:0 16px 40px}
+.kg-feat{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 8px}
+.kg-big{display:block;border:1px solid rgba(255,210,90,.45);border-radius:18px;overflow:hidden;background:#100e22;color:#f3eefe;text-decoration:none}
+.kg-big img{width:100%;height:340px;object-fit:cover;object-position:center 38%;display:block}
+.kg-big .km{display:block;padding:16px 18px 18px}
+.kg-big b{font-size:26px;display:block}
+.kg-big small{opacity:.85;font-size:15px;line-height:1.45;display:block;margin-top:4px}
+.kg-glow{color:#ffd25a;font-weight:800}
+.kg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.kg{display:block;border:1px solid #2a2750;border-radius:14px;overflow:hidden;background:#100e22;color:#f3eefe;text-decoration:none}
+.kg .kv{display:block;height:104px;overflow:hidden}
+.kg .kv img{width:100%;height:104px;object-fit:cover;display:block}
+.kg .tile{display:flex;height:104px;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:rgba(255,255,255,.92);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.kg .km{display:block;padding:10px 12px 12px}
+.kg b{display:block;font-size:16px;line-height:1.25}
+.kg small{opacity:.75;font-size:13px}
+.kg:hover,.kg-big:hover{border-color:#ffd25a}
+.kg-note{opacity:.85;line-height:1.55;max-width:720px}
+@media(max-width:640px){.kg-feat{grid-template-columns:1fr}.kg-big img{height:260px}.kg-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
+</style><style>
+/* Afterglow in Leon's style: night square, parchment, one gold accent (STYLE.md) */
+body{background:#0a0f16!important;color:#f3ead8!important;font-family:Georgia,'Times New Roman',serif!important}
+.nsky{background:radial-gradient(120% 140% at 50% 0%,#16233a 0%,#0a0f16 70%)!important;border-bottom:1px solid #26334a;padding:34px 16px 26px;text-align:center}
+.nsky .t{font-family:'Permanent Marker',Georgia,serif!important;font-size:52px;color:#f3ead8;letter-spacing:.02em;text-shadow:3px 3px 0 #b3232a}
+.nsky p{color:#c9bfa8;letter-spacing:.18em;font-size:13px}
+.nsky .ins{color:#e8a33d;font-style:italic;letter-spacing:0;text-transform:none;font-size:17px}
+.nsky .g{display:none}
+.perk{background:#141c29!important;border:1px solid #26334a!important;color:#f3ead8!important;border-radius:14px}
+.perk small{color:#c9bfa8!important}
+.kg-big,.kg{background:#141c29;border-color:#26334a;color:#f3ead8}
+.kg-big b,.kg b{font-family:Georgia,serif}
+.kg-big small,.kg small{color:#c9bfa8;opacity:1}
+.kg-glow{color:#e8a33d}
+.kg:hover,.kg-big:hover{border-color:#e8a33d}
+.kg-note{color:#c9bfa8;font-size:17px}
+.kg-glowbox{background:#fdf6df;color:#26324a;border-radius:14px;padding:16px 18px;margin:16px 0;max-width:720px}
+.kg-glowbox b{font-size:19px}
+.kg-glowbox p{margin:6px 0 0;line-height:1.55}
+.kg-plus{color:#e8a33d;font-size:28px;line-height:1}
+.perk b{display:block;font-size:19px;line-height:1.3}
+.perk small{display:block;margin-top:3px;font-size:15px;line-height:1.45}
+.kg-featgame{display:block;border:1px solid rgba(232,163,61,.6);border-radius:18px;overflow:hidden;background:#141c29;color:#f3ead8;text-decoration:none;margin:16px 0 4px}
+.kg-featgame img{width:100%;height:300px;object-fit:cover;object-position:center 42%;display:block}
+.kg-featgame .km{display:block;padding:16px 18px 18px}
+.kg-featgame .kick2{color:#e8a33d;letter-spacing:.22em;font-size:12px;text-transform:uppercase}
+.kg-featgame b{font-size:28px;display:block;margin-top:4px}
+.kg-featgame small{color:#c9bfa8;font-size:16px;line-height:1.5;display:block;margin-top:4px}
+.kg-featgame:hover{border-color:#e8a33d}
+@media(max-width:640px){.kg-featgame img{height:220px}}
+details.kg-glowbox summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.kg-glowbox summary::-webkit-details-marker{display:none}
+details.kg-glowbox .kg-plus{color:#b3232a;font-size:28px;line-height:1}
+details.kg-glowbox[open ] .kg-plus{transform:rotate(45deg)}
+.coins{color:#c9bfa8}
+footer{color:#c9bfa8;text-align:center;line-height:1.6}
+@media(max-width:640px){.nsky .t{font-size:40px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="kg-wrap">
+<section class="perks" aria-label="Your Glow"><a class="perk" href="/lobby/rewards.html#wheel"><span><b>Daily Wheel &amp; Rewards</b><small>Free daily spin, Orbit Drop &amp; refuels</small></span></a><a class="perk" href="/lobby/profile.html"><span><b>Profile</b><small>Glow balance, stats &amp; history</small></span></a></section>
+<a class="kg-featgame" href="/apexline/" style="border-color:#e8a33d"><img src="/img/cards/apexline.jpg" alt="Apexline card art: a midnight-blue car under a blood-red moon on a wet mountain road, dark watercolour and ink" loading="lazy" decoding="async"><span class="km"><span class="kick2">Spotlight · new game</span><b>Apexline: Night Runs</b><small>Twenty cars, eight part types, paint and liveries, twelve roads. Tune it, paint it, race it. <span class="kg-glow">Earns Glow</span> on every podium. Play in your browser or download it and play offline.</small><span class="btn" style="display:inline-block;margin-top:10px;padding:10px 22px;border-radius:999px;background:#e8a33d;color:#241503;font:800 15px Georgia,serif">Play Apexline</span></span></a>
+<div class="kg-feat">
+<a class="kg-big" href="https://threadglow.vercel.app"><img src="/img/cards/threadglow.svg" alt="Threadglow card art: a glowing loom of letter tiles, watercolor and ink" decoding="async"><span class="km"><b>Threadglow</b><small>Word scramble · Zen, Sprint, Daily. <span class="kg-glow">Earns Glow: +5 per word solved</span> when you are signed in.</small></span></a>
+<a class="kg-big" href="https://sugar-fiends-holiday-2026.vercel.app"><img src="/img/cards/sugar-fiends.svg" alt="Sugar Fiends card art: three candy fiends in the snow, watercolor and ink" loading="lazy" decoding="async"><span class="km"><b>Sugar Fiends</b><small>Seasonal Holidays 2026 · link-3, 12 levels. <span class="kg-glow">Earns Glow: +25 per level cleared</span> when you are signed in.</small></span></a>
+</div>
+
+
+<section id="know-thyself" aria-label="Know Thyself" style="margin:26px 0 4px">
+<h2 style="font-family:Georgia,serif;font-size:28px;color:#f3ead8">Know Thyself</h2>
+<p class="kg-note" style="margin-top:6px">Know thyself. Not games &mdash; mirrors.</p>
+<div class="kg-feat">
+<a class="kg-big" href="/games/tarots-plus.html"><img src="/img/cards/tarots-plus.jpg" alt="Tarots+ painted card art: fortune teller and crystal ball under a night sky, watercolor and ink" loading="lazy" decoding="async"><span class="km"><b>Tarots+</b><small>Tarot, numerology &amp; astrology. Ask a real question &mdash; the cards answer it straight. Free, installs on your phone.</small></span></a>
+<a class="kg-big" href="/games/personality-test.html"><img src="/img/personality/crossroads.svg" alt="After Dark painted card art: a crossroads under a night sky, watercolor and ink" loading="lazy" decoding="async"><span class="km"><b>After Dark: Personality Test</b><small>32 story choices. INTJ, ENFP, whichever one is actually you &mdash; and your painted card. Free, installs on your phone.</small></span></a>
+</div>
+</section>
+<div class="kg-grid">
+<a class="kg" href="/casino/games/sunnfun.html"><span class="kv"><img src="/img/cards/sun-n-fun-slots.svg" alt="Sun N Fun Slots card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Sun N Fun Slots</b><small>Casino</small></span></a>
+<a class="kg" href="/games/sun-n-fun.html"><span class="kv"><img src="/img/cards/sunnfun.jpg" alt="Sun N Fun: War Over Bunny Man card art" loading="lazy" decoding="async"></span><span class="km"><b>Sun N Fun: War Over Bunny Man</b><small>Tactics · trailer park war</small></span></a>
+<a class="kg" href="https://www.leonlink.net/sootfather.html"><span class="kv"><img src="/img/cards/sootfather.jpg" alt="Sootfather card art" loading="lazy" decoding="async"></span><span class="km"><b>Sootfather</b><small>Adventure</small></span></a>
+<a class="kg" href="/games/trailer-house-rules.html"><span class="kv"><img src="/img/cards/trailer-house-rules.jpg" alt="Trailer House Rules card art" loading="lazy" decoding="async"></span><span class="km"><b>Trailer House Rules</b><small>Cards · Hold 'Em & Glowjack</small></span></a>
+<a class="kg" href="https://loudspeaker-gold.vercel.app/source/neon-flush/pp.html"><span class="kv"><img src="/img/cards/neon-flush.svg" alt="Neon Flush card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Neon Flush</b><small>Arcade</small></span></a>
+<a class="kg" href="/arcadeline/games/torcs-and-thrones/"><span class="kv"><img src="/img/cards/torcs-and-thrones.svg" alt="Torcs & Thrones card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Torcs & Thrones</b><small>Strategy · Gaul, 58 BC</small></span></a>
+<a class="kg" href="/games/primordia.html"><span class="kv"><img src="/img/cards/primordia.jpg" alt="Primordia card art" loading="lazy" decoding="async"></span><span class="km"><b>Primordia</b><small>Evolution · cell to tribe</small></span></a>
+<a class="kg" href="/arcadeline/orbitfall/"><span class="kv"><img src="/img/cards/orbitfall.svg" alt="Orbitfall card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Orbitfall</b><small>Arcade</small></span></a>
+<a class="kg" href="https://loudspeaker-gold.vercel.app/source/neon-dice/index.html"><span class="kv"><img src="/img/cards/neon-dice.svg" alt="Neon Dice card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Neon Dice</b><small>Arcade</small></span></a>
+<a class="kg" href="https://loudspeaker-gold.vercel.app/source/neon-roulette/index.html"><span class="kv"><img src="/img/cards/neon-roulette.svg" alt="Neon Roulette card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Neon Roulette</b><small>Arcade</small></span></a>
+<a class="kg" href="https://ashfall.leonlink.net/"><span class="kv"><img src="/img/cards/ashfall.svg" alt="ASHFALL card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>ASHFALL</b><small>Survival</small></span></a>
+<a class="kg" href="/arcadeline/neon-centipede.html"><span class="kv"><img src="/img/cards/neon-centipede.svg" alt="Neon Centipede card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Neon Centipede</b><small>Arcade</small></span></a>
+<a class="kg" href="/arcadeline/neon-mini-golf.html"><span class="kv"><img src="/img/cards/neon-mini-golf.svg" alt="Neon Mini Golf card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Neon Mini Golf</b><small>Arcade</small></span></a>
+<a class="kg" href="/games/syntax-of-excision.html"><span class="kv"><img src="/img/cards/syntax-of-excision.jpg" alt="Syntax of Excision card art" loading="lazy" decoding="async"></span><span class="km"><b>Syntax of Excision</b><small>Arcade</small></span></a>
+<a class="kg" href="https://www.leonlink.net/games/sun-n-fun-park.html"><span class="kv"><img src="/img/cards/sun-n-fun-park.svg" alt="Sun N Fun Park card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Sun N Fun Park</b><small>Casino · trailer park hangout</small></span></a>
+<a class="kg" href="https://www.leonlink.net/started-from-a-baby.html"><span class="kv"><img src="/img/cards/lifesim.jpg" alt="Started From a Baby card art" loading="lazy" decoding="async"></span><span class="km"><b>Started From a Baby</b><small>Life sim</small></span></a>
+<a class="kg" href="https://www.leonlink.net/huntline.html"><span class="kv"><img src="/img/cards/huntline.jpg" alt="Huntline card art" loading="lazy" decoding="async"></span><span class="km"><b>Huntline</b><small>Hunting</small></span></a>
+<a class="kg" href="/casino/games/poker.html"><span class="kv"><img src="/img/cards/jack-or-better.svg" alt="Jack or Better card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Jack or Better</b><small>Casino · video poker</small></span></a>
+<a class="kg" href="/casino/games/diamonds.html"><span class="kv"><img src="/img/cards/diamond-fever.svg" alt="Diamond Fever card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Diamond Fever</b><small>Casino</small></span></a>
+<a class="kg" href="/casino/games/buffalo.html"><span class="kv"><img src="/img/cards/thunder-herd.svg" alt="Thunder Herd card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Thunder Herd</b><small>Casino</small></span></a>
+<a class="kg" href="/casino/games/coinflip.html"><span class="kv"><img src="/img/cards/heads-or-tails.svg" alt="Heads or Tails card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Heads or Tails</b><small>Casino</small></span></a>
+<a class="kg" href="/casino/games/joker.html"><span class="kv"><img src="/img/cards/mystical-joker.jpg" alt="Neon Joker card art" loading="lazy" decoding="async"></span><span class="km"><b>Neon Joker</b><small>Casino</small></span></a>
+<a class="kg" href="/casino/games/fishing.html"><span class="kv"><img src="/img/cards/lucky-lure.svg" alt="Lucky Lure card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Lucky Lure</b><small>Casino</small></span></a>
+<a class="kg" href="/casino/games/plinko.html"><span class="kv"><img src="/img/cards/starfall-plinko.svg" alt="Starfall Plinko card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Starfall Plinko</b><small>Casino</small></span></a>
+<a class="kg" href="/casino/games/zeus.html"><span class="kv"><img src="/img/cards/storm-of-olympus.svg" alt="Storm of Olympus card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Storm of Olympus</b><small>Casino</small></span></a>
+<a class="kg" href="/casino/games/fireball.html"><span class="kv"><img src="/img/cards/fireball-fury.svg" alt="Fireball Fury card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Fireball Fury</b><small>Casino</small></span></a>
+<a class="kg" href="/casino/games/liftoff.html"><span class="kv"><img src="/img/cards/liftoff.svg" alt="Liftoff card art, watercolor and ink" loading="lazy" decoding="async"></span><span class="km"><b>Liftoff</b><small>Casino</small></span></a>
+</div>
+<p class="kg-note">Come on in. Most of it is free, and the Glow follows you from game to game.</p>
+<details class="kg-glowbox"><summary><b>How Glow works</b><span class="kg-plus" aria-hidden="true">+</span></summary><p>Glow is just points. No real money, ever, and it buys nothing outside here. One balance follows you from game to game. Threadglow pays +5 a word. Sugar Fiends pays +25 a level, +10 an endless round. The casino games bet it and pay it back. You sign in once inside each app, but it is the same account and the same balance everywhere. That is the whole economy.</p></details>
+<p class="coins">Your Glow balance follows you everywhere you sign in. Glow has no cash value and cannot be redeemed. 18+ for casino games.</p>
+<footer>&copy; LeonLink games<br>— Leon, Mushroom, and Field Marshall</footer>
+</div>
+<script src="/js/glow-account.js?v=5" defer></script>
 </body>
 </html>
