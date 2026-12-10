@@ -91,7 +91,7 @@ button{font-family:Cinzel,serif;cursor:pointer}
 #prompt{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(7,6,15,.8);border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:8px 18px;font-size:14px;letter-spacing:.08em}
 #prompt[hidden]{display:none}
 #hitmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:20px;height:20px;border:2px solid #ffdf6b;opacity:0}
-@media(max-width:640px){#minimap{width:88px;height:88px}.topleft{min-width:132px;padding:6px 9px}#objective{top:calc(108px + env(safe-area-inset-top));font-size:12px}#ammo{font-size:26px}.bottomright{bottom:calc(150px + env(safe-area-inset-bottom))}#score{bottom:calc(150px + env(safe-area-inset-bottom))}#comms{bottom:calc(196px + env(safe-area-inset-bottom))}}
+@media(max-width:640px){#minimap{width:88px;height:88px}.topleft{min-width:132px;padding:6px 9px}#objective{top:calc(108px + env(safe-area-inset-top));font-size:12px}}
 /* touch */
 #touch{position:fixed;inset:0;z-index:20;pointer-events:none}
 #touch[hidden]{display:none}
@@ -108,6 +108,42 @@ button{font-family:Cinzel,serif;cursor:pointer}
 #btnTurnR{left:calc(50% + 12px);bottom:calc(24px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:24px}
 #lookHint{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:rgba(7,6,15,.82);border:1px solid var(--cyan);color:var(--cyan);border-radius:99px;padding:9px 18px;font-family:Cinzel,serif;font-size:14px;letter-spacing:.1em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
 #lookHint.show{opacity:1}
+/* mobile controls: no overlaps (portrait first) */
+@media(max-width:640px){
+#joy{left:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:112px;height:112px}
+#joyKnob{width:50px;height:50px}
+#btnTurnL{left:16px;bottom:calc(142px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:20px}
+#btnTurnR{left:76px;bottom:calc(142px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:20px}
+#btnFire{right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:84px;height:84px;font-size:15px}
+#btnGren{right:112px;bottom:calc(18px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:10px;letter-spacing:.02em}
+#btnReload{right:115px;bottom:calc(92px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:10px}
+#btnUse{right:26px;bottom:calc(114px + env(safe-area-inset-bottom));width:62px;height:62px;font-size:13px}
+.bottomright{right:14px;bottom:calc(188px + env(safe-area-inset-bottom));padding:6px 12px}
+#ammo{font-size:26px}
+#grenades{font-size:13px;white-space:nowrap}
+#score{left:14px;bottom:calc(206px + env(safe-area-inset-bottom));font-size:12px;white-space:nowrap}
+#comms{left:12px;bottom:calc(248px + env(safe-area-inset-bottom));max-width:76vw}
+#prompt{bottom:calc(292px + env(safe-area-inset-bottom));white-space:nowrap}
+}
+@media(orientation:landscape) and (max-height:540px){
+#minimap{width:72px;height:72px}
+.topleft{min-width:128px;padding:5px 9px}
+#objective{top:calc(10px + env(safe-area-inset-top));font-size:12px;max-width:44vw}
+#joy{left:14px;bottom:calc(12px + env(safe-area-inset-bottom));width:96px;height:96px}
+#joyKnob{width:44px;height:44px}
+#btnTurnL{left:calc(50% - 58px);bottom:calc(12px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:20px}
+#btnTurnR{left:calc(50% + 6px);bottom:calc(12px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:20px}
+#btnFire{right:14px;bottom:calc(12px + env(safe-area-inset-bottom));width:76px;height:76px;font-size:14px}
+#btnGren{right:102px;bottom:calc(12px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:9px}
+#btnReload{right:105px;bottom:calc(80px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:9px}
+#btnUse{right:22px;bottom:calc(100px + env(safe-area-inset-bottom));width:56px;height:56px;font-size:12px}
+.bottomright{right:12px;bottom:calc(168px + env(safe-area-inset-bottom));padding:5px 10px}
+#ammo{font-size:24px}
+#grenades{font-size:12px;white-space:nowrap}
+#score{left:14px;bottom:calc(120px + env(safe-area-inset-bottom));font-size:12px;white-space:nowrap}
+#comms{left:12px;bottom:calc(158px + env(safe-area-inset-bottom));max-width:44vw}
+#prompt{bottom:calc(150px + env(safe-area-inset-bottom));white-space:nowrap}
+}
 body.in-game .gacct{display:none!important}
 /* puzzle */
 #puzzle .opts{display:grid;gap:10px;margin:14px 0}
@@ -184,7 +220,7 @@ body.in-game .gacct{display:none!important}
     <p class="controls-note">Phone: left stick moves, drag anywhere on the screen to look around (or hold &#9664; &#9654; to turn), FIRE / GRENADE / USE buttons.<br>
     Computer: WASD + mouse (click the game to grab the mouse), click or Space fires, G grenade, E use, R reload, Shift sprint.<br>
     Coffee restores hull and reality. Of course it does. I&rsquo;m a coffee guy.</p>
-    <div class="ver" id="verLine">VERSION 1.0.1 · FREE · NO ACCOUNT</div>
+    <div class="ver" id="verLine">VERSION 1.0.2 · FREE · NO ACCOUNT</div>
   </div>
 </section>
 
@@ -216,7 +252,7 @@ body.in-game .gacct{display:none!important}
 <script src="/js/glow-account.js?v=4" defer></script>
 <script>
 "use strict";
-const VERSION="1.0.1";
+const VERSION="1.0.2";
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, dist2=(x1,y1,x2,y2)=>(x2-x1)*(x2-x1)+(y2-y1)*(y2-y1);
 /* ---------- PWA / updater (Tarots+ pattern) ---------- */
