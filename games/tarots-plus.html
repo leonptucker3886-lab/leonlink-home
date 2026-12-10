@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tarots+">
 <style>
-:root{--night:#0a0f16;--night2:#101722;--panel:#141c29;--panel2:#182233;--line:#26334a;--ink:#f3ead8;--dim:#c9bfa8;--gold:#e8a33d;--gold2:#f4c06a;--gold-ink:#241503;--red:#b3232a;--paper:#fdf6df;--paper-ink:#26324a;--good:#8fc98f;--bad:#e08a7a}
+:root{--night:#030405;--night2:#07090c;--panel:#0b0d12;--panel2:#10131a;--line:#3a2a22;--blood:#7a1016;--blood2:#a31621;--ink:#f3ead8;--dim:#c9bfa8;--gold:#e8a33d;--gold2:#f4c06a;--gold-ink:#241503;--red:#b3232a;--paper:#fdf6df;--paper-ink:#26324a;--good:#8fc98f;--bad:#e08a7a}
 *{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:radial-gradient(900px 520px at 80% -8%,rgba(232,163,61,.13),transparent 62%),radial-gradient(700px 460px at 6% 14%,rgba(38,51,74,.55),transparent 60%),var(--night);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
 .wrap{max-width:860px;margin:0 auto;padding:0 18px}
@@ -513,6 +513,35 @@ details{background:radial-gradient(120% 90% at 85% 0%,rgba(232,163,61,.13),trans
 .front .kw{font-size:8.2cqw}
 .front .rn{font-size:7cqw}
 .front .revtag{font-size:6.5cqw}
+
+/* v2.9 dark demented */
+body{background:radial-gradient(900px 520px at 80% -8%,rgba(163,22,33,.16),transparent 62%),radial-gradient(700px 460px at 6% 14%,rgba(58,20,24,.5),transparent 60%),#030405}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.72) 100%),linear-gradient(180deg,rgba(0,0,0,.35),transparent 18%,transparent 82%,rgba(0,0,0,.5))}
+body::after{content:"";position:fixed;left:-20%;right:-20%;bottom:-12%;height:34vh;pointer-events:none;z-index:1;background:radial-gradient(60% 100% at 30% 100%,rgba(180,190,200,.10),transparent 70%),radial-gradient(55% 100% at 72% 100%,rgba(150,30,36,.10),transparent 70%);filter:blur(6px);animation:fogdrift 26s ease-in-out infinite alternate}
+@keyframes fogdrift{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+@media(prefers-reduced-motion:reduce){body::after{animation:none}}
+.card,.hist{box-shadow:0 18px 44px rgba(0,0,0,.75),inset 0 0 0 1px rgba(163,22,33,.14)}
+h2,h3{text-shadow:0 2px 18px rgba(163,22,33,.35)}
+.tcard .front{filter:saturate(.82) contrast(1.12) brightness(.88)}
+.tcard{transform:rotate(-.6deg)}
+.slot:nth-child(even) .tcard{transform:rotate(.7deg)}
+.plate{background:linear-gradient(180deg,#e9dcc0,#c9b48c)}
+
+.dailywrap{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center}
+.dailywrap .tcard{width:128px;aspect-ratio:200/336}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px}
+.libcard{background:#07090c;border:1px solid var(--line);border-radius:12px;padding:6px;color:var(--ink);cursor:pointer;text-align:center}
+.libcard svg{width:100%;height:auto;display:block;border-radius:8px;filter:saturate(.85) contrast(1.1) brightness(.9)}
+.libcard b{display:block;font-size:.78rem;margin-top:5px;line-height:1.2}
+.libcard span{font-size:.68rem;color:var(--dim)}
+.hist{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.35)}
+.hist textarea{width:100%;min-height:56px;margin-top:8px}
+.feelrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.shufflefx{display:flex;gap:8px;justify-content:center;padding:26px 0}
+.shufflefx span{width:54px;height:90px;border-radius:8px;border:1px solid var(--gold);background:radial-gradient(circle at 50% 42%,#2a0d12,#05070a 70%);animation:shuf .45s ease-in-out infinite alternate}
+.shufflefx span:nth-child(2){animation-delay:.12s}.shufflefx span:nth-child(3){animation-delay:.24s}
+@keyframes shuf{from{transform:translateY(6px) rotate(-5deg)}to{transform:translateY(-8px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.shufflefx span{animation:none}}
 </style><script>
 /* Detect installed PWA before first paint so Install never flashes */
 (function(){try{
@@ -626,6 +655,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </div>
 </header>
 
+<section id="dailySec"><div class="card" id="dailyCard"><div class="kicker">Card of the day</div><div id="dailyOut"><p class="muted">Pulling today's card…</p></div></div></section>
 <section id="profileSec">
 <div class="sechead"><h2>Who is this for?</h2><span>four quick steps. nothing leaves this phone.</span></div>
 <div class="card" id="wizard"><div class="mystic wiz guide" aria-hidden="true"><svg viewBox="0 0 180 200" role="img" aria-label="Wizard casting lightning"><defs>
@@ -756,13 +786,17 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </div>
 <div id="spreadOut"></div>
 <div id="readingOut"></div>
+<details class="card" id="libBox"><summary><b>Learn the cards</b> <span class="muted small">— all 78, plain meanings, no paywall</span></summary>
+<p class="muted small">Tap a card. Upright, reversed, and what it leans toward. This is the same deck I read you from — nothing hidden.</p>
+<input id="libSearch" placeholder="✦ Search a card — Tower, Cups, Queen…" aria-label="Search cards">
+<div class="chips" id="libChips"></div><div id="libDetail"></div><div class="libgrid" id="libGrid"></div></details>
 </section>
 
 </div>
 <div class="screen" id="scr-saved">
 <section id="historySec">
 <div class="scrart"><div class="runes" aria-hidden="true"><span>☾</span><span>✦</span><span>♆</span><span>☉</span><span>✦</span></div><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><path d="M322 22a26 26 0 1 0 14 44 32 32 0 1 1-14-44z" fill="#e8a33d"/><path d="M252 34l2.4 5.6L260 42l-5.6 2.4L252 50l-2.4-5.6L244 42l5.6-2.4zM356 78l1.8 4.2L362 84l-4.2 1.8L356 90l-1.8-4.2L350 84l4.2-1.8z" fill="#f4c06a"/></svg><div class="cap"><div class="kicker">Your readings</div><h2>Saved</h2></div></div>
-<div class="card"><div id="historyOut"><p class="muted">Nothing saved yet. First reading you keep will sit here.</p></div></div>
+<div class="card"><div id="patternOut"></div><div class="btnrow"><button class="btn ghost small" id="exportBtn">Export my journal (.txt)</button></div><div id="historyOut"><p class="muted">Nothing saved yet. First reading you keep will sit here.</p></div></div>
 </section>
 
 </div>
@@ -771,6 +805,8 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="scrart"><div class="runes" aria-hidden="true"><span>☾</span><span>✦</span><span>♆</span><span>☉</span><span>✦</span></div><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><rect x="282" y="14" width="42" height="88" rx="9" fill="#101722" stroke="#e8a33d" stroke-width="2"/><circle cx="303" cy="48" r="13" fill="none" stroke="#f4c06a"/><path d="M303 40a8 8 0 1 0 5 13 10 10 0 1 1-5-13z" fill="#e8a33d"/><path d="M296 92h14" stroke="#e8a33d" stroke-width="2" stroke-linecap="round"/></svg><div class="cap"><div class="kicker">The app</div><h2 id="appTitle">Install &amp; updates</h2></div></div>
 <div class="card">
 <p><b>Version:</b> <span id="verOut">—</span></p>
+<p class="muted">Free. No account, no ads, no paywall creep. Your name, birth details, readings and notes stay on this phone — export your journal anytime from Saved.</p>
+<label class="small"><input type="checkbox" id="revToggle" style="width:auto"> Read reversed cards <span class="muted">(off = every card upright)</span></label>
 <p class="muted" id="updateStatus">It checks for a newer version on its own. I fix things when I see them wrong.</p>
 <div class="btnrow"><button class="btn" id="checkUpdate">Check for updates</button><button class="btn ghost install-ui" id="installBtn2">Install on this device</button></div>
 <p class="small muted install-ui" id="installHow">Android: Install. iPhone: Share → Add to Home Screen. Works with no signal.</p><p class="small muted installed-note"><b>Installed.</b> Tarots+ lives on your home screen and works with no signal. Updates land here.</p>
@@ -792,7 +828,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.8.0";
+const APP_VERSION="2.9.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -1098,15 +1134,19 @@ function cardArt(c){
   }
   return `<svg viewBox="0 0 200 336" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
   <linearGradient id="${uid}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="0.62" stop-color="${sky[1]}"/><stop offset="1" stop-color="#0d1420"/></linearGradient>
-  <radialGradient id="${uid}v" cx="0.5" cy="0.38" r="0.85"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/></radialGradient></defs>
+  <radialGradient id="${uid}v" cx="0.5" cy="0.38" r="0.85"><stop offset="0.42" stop-color="#000" stop-opacity="0"/><stop offset="0.78" stop-color="#12030a" stop-opacity="0.38"/><stop offset="1" stop-color="#000" stop-opacity="0.78"/></radialGradient></defs>
   <rect width="200" height="336" fill="url(#${uid}s)"/>${__stars(seed,34,220)}${scene}
+  <circle cx="168" cy="42" r="17" fill="#7a1016" opacity="0.55"/><circle cx="168" cy="42" r="17" fill="none" stroke="#a31621" stroke-width="1.4" opacity="0.7"/>
+  <path d="M0 286 Q50 262 100 284 T200 278 V336 H0Z" fill="#cfd6dd" opacity="0.10"/><path d="M0 306 Q60 288 120 304 T200 300 V336 H0Z" fill="#cfd6dd" opacity="0.13"/>
+  <path d="M8 336 Q14 250 6 170 Q2 110 12 40 M192 336 Q186 250 194 170 Q198 110 188 40" fill="none" stroke="#1c0a0d" stroke-width="5" opacity="0.8"/>
+  <path d="M10 260 l14 -8 M9 200 l15 -6 M190 260 l-14 -8 M191 200 l-15 -6 M11 120 l13 -7 M189 120 l-13 -7" stroke="#3d0d12" stroke-width="3" stroke-linecap="round"/>
   <rect width="200" height="336" fill="url(#${uid}v)"/>${__frame()}</svg>`;
 }
 function cardBackArt(){
   const uid="b"+(++__artUid);let lattice="";
   for(let x=-336;x<220;x+=26){lattice+=`<path d="M${x} 336 L${x+336} 0" stroke="${GOLD}" stroke-width="1" opacity="0.16"/><path d="M${x} 0 L${x+336} 336" stroke="${GOLD}" stroke-width="1" opacity="0.16"/>`}
   return `<svg viewBox="0 0 200 336" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-  <radialGradient id="${uid}g" cx="0.5" cy="0.42" r="0.9"><stop offset="0" stop-color="#26355e"/><stop offset="0.55" stop-color="#141e38"/><stop offset="1" stop-color="#0a0f1e"/></radialGradient></defs>
+  <radialGradient id="${uid}g" cx="0.5" cy="0.42" r="0.9"><stop offset="0" stop-color="#2a0d16"/><stop offset="0.55" stop-color="#12060c"/><stop offset="1" stop-color="#030405"/></radialGradient></defs>
   <rect width="200" height="336" fill="url(#${uid}g)"/>${lattice}${__stars(99,40,320)}
   ${__halo(100,158,74,GOLD)}<circle cx="100" cy="158" r="58" fill="#0d1424" opacity="0.72"/><circle cx="100" cy="158" r="58" fill="none" stroke="${GOLD}" stroke-width="2.6"/><circle cx="100" cy="158" r="50" fill="none" stroke="${GOLD2}" stroke-width="1.1" opacity="0.8"/>
   ${__moon(94,158,34,GOLD2,"#0d1424")}${__star8(126,128,15,CREAM)}${__star8(74,196,9,GOLD2)}
@@ -1258,17 +1298,25 @@ $$("#leadBody .chip[data-spread]").forEach(c=>c.onclick=()=>{lead.spread=c.datas
 $("#generalDraw").onclick=()=>{lead.question="";drawReading();};
 return;}
 $("#leadBody").innerHTML=changePick+`<h3>What's your question?</h3><p class="muted">One question. The way you'd say it at the kitchen table. Don't dress it up.</p>
-<textarea id="leadText" placeholder="✦ e.g. Should I take this job, or stay where I am?">${esc(lead.question)}</textarea>`+spreadChips+
+<textarea id="leadText" placeholder="✦ e.g. Should I take this job, or stay where I am?">${esc(lead.question)}</textarea>
+<div class="chips">${["Should I take this job?","Will she come back?","What happens if I move?","Why does this keep happening?","When will the money come?"].map(q=>`<button type="button" class="chip qex">${q}</button>`).join("")}</div>
+<p class="small muted">Ask about your own road. For health, legal, or life-and-death calls, cards are a lantern, not a doctor or a lawyer — get the real help too.</p>`+spreadChips+
 `<div class="err" id="leadErr"></div><div class="btnrow"><button class="btn" id="specificDraw">Shuffle &amp; draw</button></div>`;
 $("#changePick").onclick=()=>{leadStep=-1;renderLead();};
 $$("#leadBody .chip[data-spread]").forEach(c=>c.onclick=()=>{lead.spread=c.dataset.spread;lead.question=$("#leadText").value;renderLead();});
+$$("#leadBody .qex").forEach(c=>c.onclick=()=>{$("#leadText").value=c.textContent;$("#leadText").focus();});
 $("#specificDraw").onclick=()=>{lead.question=$("#leadText").value.trim();
 if(lead.question.length<3){$("#leadErr").textContent="Give me the question first. Short is fine, empty is not.";return;}
 drawReading();};}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 let currentDraw=null;
-function drawReading(){const spread=SPREADS[lead.spread];const cards=shuffle(DECK).slice(0,spread.positions.length).map(c=>({...c,reversed:Math.random()<0.28}));
-currentDraw={cards,lead:{...lead},when:new Date().toISOString(),revealed:0};
+function reversalsOn(){try{return localStorage.getItem("tarotsPlusReversals")!=="0";}catch(e){return true;}}
+function drawReading(){const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(reduced)return drawReadingNow();
+$("#readingOut").innerHTML="";$("#spreadOut").innerHTML=`<div class="card"><h3>Shuffling…</h3><p class="muted">Hold your ${lead.mode==="specific"?"question":"mind"} still. Let the deck get honest.</p><div class="shufflefx" aria-hidden="true"><span></span><span></span><span></span></div></div>`;
+$("#spreadOut").scrollIntoView({behavior:"smooth"});setTimeout(drawReadingNow,950);}
+function drawReadingNow(){const spread=SPREADS[lead.spread];const cards=shuffle(DECK).slice(0,spread.positions.length).map(c=>({...c,reversed:reversalsOn()&&Math.random()<0.28}));
+currentDraw={cards,lead:{...lead},when:new Date().toISOString(),revealed:0,paras:null};
 $("#readingOut").innerHTML="";
 $("#spreadOut").innerHTML=`<div class="card"><h3>${esc(spread.label)}</h3><p class="muted">${lead.mode==="specific"?`“${esc(lead.question)}” — shuffled honest.`:"No question, no topic. Shuffled honest."} Tap them when you're ready. No take-backs.</p>
 <div class="spread n${cards.length}">${cards.map((c,i)=>`<div class="slot"><div class="pos">${esc(spread.positions[i])}</div>
@@ -1402,17 +1450,36 @@ const tl=timingLine(cards,P,n);if(tl)paras.push(tl);
 if(n)paras.push(`Your numbers back the timing up. Life Path <b>${n.lifePath.value}</b>, ${NUMMEAN[n.lifePath.value].title}, in a Personal Year <b>${n.cycles.year}</b>: ${CYCLEMEAN[n.cycles.year]} Today is a Personal Day <b>${n.cycles.day}</b>, so today is a fine day for the first real step. Not next month. Today.`);
 paras.push(`So here is the next move, and keep it small: <b>${esc(last.verb)}</b>. One real, visible act of it today or tomorrow. Small enough to finish, real enough that it counts. Then stop and watch what answers back. I could be wrong about the timing. I am rarely wrong about that part. <span class="hand">cards point — you walk it</span>`);
 let html=`<div class="card reading">${paras.map(x=>`<p>${x}</p>`).join("")}
-<div class="btnrow"><button class="btn" id="againBtn">Ask another one</button><button class="btn ghost" id="saveBtn">Keep this one</button></div></div>`;
+<div class="btnrow"><button class="btn" id="againBtn">Ask another one</button><button class="btn ghost" id="saveBtn">Keep this one</button><button class="btn ghost" id="shareBtn">Share</button></div></div>`;currentDraw.paras=paras.map(x=>x.replace(/<[^>]+>/g,""));
 $("#readingOut").innerHTML=html;$("#readingOut").scrollIntoView({behavior:"smooth"});
 $("#againBtn").onclick=()=>{leadStep=-1;lead.question="";lead.mode="";$("#spreadOut").innerHTML="";$("#readingOut").innerHTML="";renderLead();$("#ask").scrollIntoView({behavior:"smooth"});};
-$("#saveBtn").onclick=saveReading;}
+$("#saveBtn").onclick=saveReading;
+$("#shareBtn").onclick=()=>shareText(readingShareText(currentDraw));}
+function readingShareText(d){const q=d.lead&&d.lead.question?`"${d.lead.question}"\n`:"General reading\n";
+return "Tarots+ — LeonLink\n"+q+d.cards.map(c=>c.name+(c.reversed?" (reversed)":"")).join(" · ")+"\n\n"+(d.paras||[]).join("\n\n")+"\n\nFree, no account: https://www.leonlink.net/games/tarots-plus.html";}
+async function shareText(t){try{if(navigator.share){await navigator.share({title:"Tarots+ reading",text:t});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+try{await navigator.clipboard.writeText(t);alert("Copied. Paste it wherever you want.");}catch(e){prompt("Copy your reading:",t);}}
 
 function saveReading(){if(!currentDraw)return;let hist=[];try{hist=JSON.parse(localStorage.getItem("tarotsPlusHistory")||"[]");}catch(e){}
-hist.unshift({when:currentDraw.when,question:currentDraw.lead.question||"General reading",area:currentDraw.lead.mode,cards:currentDraw.cards.map(c=>c.name+(c.reversed?" (R)":""))});
-localStorage.setItem("tarotsPlusHistory",JSON.stringify(hist.slice(0,30)));renderHistory();$("#saveBtn").textContent="Kept. It's on this phone.";$("#saveBtn").disabled=true;}
-function renderHistory(){let hist=[];try{hist=JSON.parse(localStorage.getItem("tarotsPlusHistory")||"[]");}catch(e){}
-if(!hist.length)return;$("#historyOut").innerHTML=hist.map(h=>`<div class="hist"><b>“${esc(h.question)}”</b><br><span class="small muted">${new Date(h.when).toLocaleDateString()} · ${esc(AREAS[h.area]||h.area)} · ${h.cards.map(esc).join(" · ")}</span></div>`).join("");}
-
+hist.unshift({id:Date.now(),when:currentDraw.when,question:currentDraw.lead.question||"General reading",area:currentDraw.lead.mode,spread:currentDraw.lead.spread,cards:currentDraw.cards.map(c=>c.name+(c.reversed?" (R)":"")),paras:currentDraw.paras||[],note:"",feel:""});
+try{localStorage.setItem("tarotsPlusHistory",JSON.stringify(hist.slice(0,100)));}catch(e){localStorage.setItem("tarotsPlusHistory",JSON.stringify(hist.slice(0,30)));}
+renderHistory();$("#saveBtn").textContent="Kept. It's in your journal.";$("#saveBtn").disabled=true;}
+function loadHist(){try{return JSON.parse(localStorage.getItem("tarotsPlusHistory")||"[]");}catch(e){return[];}}
+function storeHist(h){try{localStorage.setItem("tarotsPlusHistory",JSON.stringify(h));}catch(e){}}
+function renderHistory(){const hist=loadHist();const po=$("#patternOut");
+if(po){if(hist.length>=3){const counts={};hist.forEach(h=>(h.cards||[]).forEach(c=>{const n=c.replace(" (R)","");counts[n]=(counts[n]||0)+1;}));
+const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+po.innerHTML=top&&top[1]>1?`<p class="muted">Pattern in your journal: <b>${esc(top[0])}</b> keeps showing up (${top[1]} times). Cards repeat themselves when we don't listen the first time.</p>`:"";}else po.innerHTML="";}
+if(!hist.length){$("#historyOut").innerHTML=`<p class="muted">Nothing saved yet. First reading you keep will sit here — with the full words, your notes, and how it felt.</p>`;return;}
+$("#historyOut").innerHTML=hist.map((h,i)=>`<div class="hist"><b>“${esc(h.question)}”</b><br><span class="small muted">${new Date(h.when).toLocaleDateString()} · ${esc(AREAS[h.area]||h.area||"")} · ${(h.cards||[]).map(esc).join(" · ")}</span>
+${h.paras&&h.paras.length?`<details><summary class="small">Read it again</summary>${h.paras.map(x=>`<p>${esc(x)}</p>`).join("")}</details>`:""}
+<div class="feelrow" role="group" aria-label="How it felt">${["Hit home","Not sure yet","Didn't fit"].map(f=>`<button class="chip ${h.feel===f?"sel":""}" data-feel="${i}|${f}">${f}</button>`).join("")}</div>
+<textarea data-note="${i}" placeholder="✦ Your note — what happened after?">${esc(h.note||"")}</textarea>
+<div class="btnrow"><button class="btn ghost small" data-savenote="${i}">Save note</button><button class="btn ghost small" data-sharehist="${i}">Share</button><button class="btn ghost small" data-delhist="${i}">Delete</button></div></div>`).join("");
+$$("#historyOut [data-feel]").forEach(b=>b.onclick=()=>{const[i,f]=b.dataset.feel.split("|");const h=loadHist();h[+i].feel=h[+i].feel===f?"":f;storeHist(h);renderHistory();});
+$$("#historyOut [data-savenote]").forEach(b=>b.onclick=()=>{const i=+b.dataset.savenote;const h=loadHist();h[i].note=document.querySelector(`[data-note="${i}"]`).value;storeHist(h);b.textContent="Saved.";});
+$$("#historyOut [data-delhist]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this reading from your journal?"))return;const h=loadHist();h.splice(+b.dataset.delhist,1);storeHist(h);renderHistory();});
+$$("#historyOut [data-sharehist]").forEach(b=>b.onclick=()=>{const h=loadHist()[+b.dataset.sharehist];shareText("Tarots+ — LeonLink\n\""+h.question+"\"\n"+(h.cards||[]).join(" · ")+"\n\n"+(h.paras||[]).join("\n\n")+"\n\nFree, no account: https://www.leonlink.net/games/tarots-plus.html");});}
 /* ===== PWA: INSTALL + UPDATE CHECKING ===== */
 let deferredInstall=null;
 function isInstalledApp(){return document.documentElement.classList.contains("is-installed")||window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches||window.matchMedia("(display-mode: minimal-ui)").matches||navigator.standalone===true;}
@@ -1455,9 +1522,48 @@ checkForUpdates(false);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkForUpdates(false);});
 window.addEventListener("focus",()=>checkForUpdates(false));
 setInterval(()=>checkForUpdates(false),5*60*1000);}
+
+/* ===== v2.9: daily card, card library, journal export, settings ===== */
+function daySeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function renderDaily(){const out=$("#dailyOut");if(!out)return;
+const today=new Date();const key=today.getFullYear()+"-"+(today.getMonth()+1)+"-"+today.getDate();
+const seed=daySeed(key+"|"+(profile?profile.birthName:"tarots"));
+const card=DECK[seed%DECK.length];const rev=reversalsOn()&&((seed>>8)%4===0);
+const c={...card,reversed:rev};
+let daily={};try{daily=JSON.parse(localStorage.getItem("tarotsPlusDaily")||"{}");}catch(e){}
+const revealed=daily.date===key&&daily.revealed;
+const n=profile?numerology(profile):null;
+out.innerHTML=`<div class="dailywrap"><button class="tcard ${revealed?"flipped":""}" id="dailyFlip" aria-label="Reveal today's card"><span class="inner">
+<span class="face back">${cardBackArt()}</span>
+<span class="face front ${rev?"rev":""}"><span class="artwrap">${cardArt(c)}</span><span class="plate"><span class="prow"><span class="rn">${esc(c.rn)}${c.major?" · MAJOR":""}</span><span class="revtag">${rev?"Reversed":""}</span></span><span class="cname">${esc(c.name)}</span><span class="kw">${esc(c.kw)}</span></span></span>
+</span></button><div>${revealed?`<h3>${esc(c.name)}${rev?" reversed":""}</h3><p>${esc(rev?c.rev:c.up)}</p><p class="muted">Today's move: <b>${esc(c.verb)}</b>.${n?` Personal Day <b>${n.cycles.day}</b> — ${esc(CYCLEMEAN[n.cycles.day]||"")}`:""}</p>${daily.streak>1?`<p class="small muted">${daily.streak} days running. The deck notices.</p>`:""}`
+:`<h3>One card. Today's weather.</h3><p class="muted">Same card all day, no re-rolls. Tap it when you're ready to hear it.</p>`}</div></div>`;
+const btn=$("#dailyFlip");if(btn)btn.onclick=()=>{if(revealed)return;
+const y=new Date(today-864e5);const yk=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+const streak=daily.date===yk?(daily.streak||1)+1:1;
+try{localStorage.setItem("tarotsPlusDaily",JSON.stringify({date:key,revealed:true,streak}));}catch(e){}
+renderDaily();};}
+let libFilter="All",libBuilt=false;
+function renderLibrary(){const grid=$("#libGrid");if(!grid)return;
+const groups=["All","Majors","Wands","Cups","Swords","Pentacles"];
+$("#libChips").innerHTML=groups.map(g=>`<button class="chip ${libFilter===g?"sel":""}" data-lib="${g}">${g}</button>`).join("");
+$$("#libChips [data-lib]").forEach(b=>b.onclick=()=>{libFilter=b.dataset.lib;renderLibrary();});
+const q=($("#libSearch").value||"").toLowerCase();
+const list=DECK.filter(c=>(libFilter==="All"||(libFilter==="Majors"?c.major:c.suit===libFilter))&&(!q||c.name.toLowerCase().includes(q)||c.kw.toLowerCase().includes(q)));
+grid.innerHTML=list.length?list.map(c=>`<button class="libcard" data-card="${esc(c.name)}">${cardArt({...c,reversed:false})}<b>${esc(c.name)}</b><span>${esc(c.kw)}</span></button>`).join(""):`<p class="muted">No card by that name. Check the spelling, or clear the search.</p>`;
+$$("#libGrid [data-card]").forEach(b=>b.onclick=()=>{const c=DECK.find(x=>x.name===b.dataset.card);if(!c)return;
+$("#libDetail").innerHTML=`<div class="card"><h3>${esc(c.name)}${c.major?" · Major":" · "+esc(c.suit||"")}</h3><p class="muted">${esc(c.kw)} · leans <b>${esc(c.yes)}</b> on a yes/no</p><p><b>Upright.</b> ${esc(c.up)}</p><p><b>Reversed.</b> ${esc(c.rev)}</p><p class="muted">Its move: <b>${esc(c.verb)}</b>.</p></div>`;
+$("#libDetail").scrollIntoView({behavior:"smooth",block:"nearest"});});}
+const libBox=$("#libBox");if(libBox)libBox.addEventListener("toggle",()=>{if(libBox.open&&!libBuilt){libBuilt=true;renderLibrary();}});
+const libSearch=$("#libSearch");if(libSearch)libSearch.addEventListener("input",()=>{if(libBuilt)renderLibrary();});
+const revT=$("#revToggle");if(revT){revT.checked=reversalsOn();revT.onchange=()=>{try{localStorage.setItem("tarotsPlusReversals",revT.checked?"1":"0");}catch(e){}renderDaily();};}
+const expB=$("#exportBtn");if(expB)expB.onclick=()=>{const hist=loadHist();
+const txt="Tarots+ journal — exported "+new Date().toLocaleString()+"\nFree, on-device, yours.\n\n"+(hist.length?hist.map(h=>new Date(h.when).toLocaleString()+"\n\""+h.question+"\"\n"+(h.cards||[]).join(" · ")+"\n"+(h.paras||[]).join("\n\n")+(h.feel?"\nFelt: "+h.feel:"")+(h.note?"\nMy note: "+h.note:"")).join("\n\n———\n\n"):"Nothing saved yet.");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="tarots-plus-journal.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);};
+
 /* ===== INIT ===== */
 $("#verOut").textContent=APP_VERSION;
-renderWiz();renderProfile();renderNumbers();renderLead();renderHistory();
+renderWiz();renderProfile();renderNumbers();renderLead();renderHistory();renderDaily();
 
 </script>
 
