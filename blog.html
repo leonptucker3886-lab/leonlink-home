@@ -446,6 +446,8 @@ html[data-theme="light"] footer a{color:#0b5cad!important}
     <span class="ph-k">The LeonLink blog</span>
     <h1>Big questions. <em>Interactive</em> answers.</h1>
     <p style="margin:16px 0 0"><a href="https://onetruck.leonlink.net/blog/" style="display:inline-block;padding:9px 16px;border:1px solid #e8a33d;border-radius:999px;color:#e8a33d;font-weight:700;font-size:14px;text-decoration:none">OneTruck trades blog &rarr;</a></p>
+<style id="blogcat-css">.bcats{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}.bcat{appearance:none;border:1px solid rgba(232,163,61,.45);background:rgba(255,255,255,.04);color:#f5f1e6;border-radius:999px;padding:7px 12px;font:700 13px/1 system-ui,sans-serif;cursor:pointer}.bcat:hover{border-color:#e8a33d}.bcat.on{background:#e8a33d;color:#171006;border-color:#e8a33d}.bcat:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:560px){.bcats{gap:6px}.bcat{padding:7px 10px;font-size:12.5px}}</style>
+<div class="bcats" id="blogcats" role="group" aria-label="Blog categories"></div>
   </div>
 </section>
 
@@ -579,13 +581,23 @@ const fmtDate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'shor
 // library: searchable card grid, same small cards as games/software
 const rows=document.getElementById('rows'),q=document.getElementById('libq'),lc=document.getElementById('lcount');
 const LIB=DATA.filter(o=>o.c==='blog'&&['borrowed-fire','kingdom-he-meant','word-not-in-bible','the-parting'].indexOf(o.id)<0);
+const BCAT={'priest-big-bang':'religion','why-religions-last':'religion','religions':'religion','abrahamic':'religion','afterlife':'religion','fireworks':'science','humanspecies':'science','procrastinate':'science','musicsmarter':'science','on-us':'science','arecomputersalive':'science','dream':'science','aliens':'science','simulation':'science','longway':'science','relformula':'relationship','partnercheating':'relationship','traumabond':'relationship','wrongpeople':'relationship','debauchery':'games','scenario-survival':'misc','presidents':'misc','selfmade':'misc','commonwealth':'misc','hiddensites':'misc','executions':'misc','ghosts':'misc','flatprices':'misc','clowns':'misc','war':'misc'};
+const BCATS=[['all','All'],['religion','Religion'],['science','Science'],['relationship','Relationship'],['games','Games'],['misc','Misc']];
+let activeCat='all';
+(function(){var box=document.getElementById('blogcats');if(!box)return;
+  box.innerHTML=BCATS.map(function(c){var n=c[0]==='all'?LIB.length:LIB.filter(function(o){return (BCAT[o.id]||'misc')===c[0]}).length;
+    return '<button type="button" class="bcat'+(c[0]==='all'?' on':'')+'" data-cat="'+c[0]+'" aria-pressed="'+(c[0]==='all')+'">'+c[1]+' \u00b7 '+n+'</button>'}).join('');
+  box.addEventListener('click',function(e){var b=e.target.closest('.bcat');if(!b)return;activeCat=b.dataset.cat;
+    box.querySelectorAll('.bcat').forEach(function(x){var on=x.dataset.cat===activeCat;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    render();});
+})();
 function render(){
   const term='';
-  let list=LIB;
+  let list=activeCat==='all'?LIB:LIB.filter(o=>(BCAT[o.id]||'misc')===activeCat);
   if(term)list=list.filter(o=>(o.t+' '+o.x+' '+o.tags.join(' ')).toLowerCase().includes(term));
   if(lc)lc.textContent=list.length+' post'+(list.length===1?'':'s');
   if(!list.length){rows.innerHTML='<div class="empty">Nothing matches that. Try another word.</div>';return}
-  var CARD=o=>`<a class="pitem" href="${o.u}"${ext(o)}><div class="pim"><img src="${img(o)}" alt="${esc(o.t)}" loading="lazy"></div><div class="pbd"><h3>${esc(o.t)}</h3><p>${esc(o.x)}</p><span class="pgo">Read \u2192</span></div></a>`;rows.innerHTML=(function(){var RANK=['borrowed-fire','kingdom-he-meant','word-not-in-bible','the-parting','why-religions-last','priest-big-bang','debauchery','fireworks','humanspecies','religions','presidents','on-us','simulation','traumabond','flatprices','wrongpeople','hiddensites','longway','arecomputersalive','war','ghosts','dream','partnercheating','afterlife','relformula','clowns','executions','abrahamic','aliens','selfmade','commonwealth','perseat'];var seen={},l=[];RANK.forEach(function(id){var o=list.find(function(x){return x.id===id});if(o&&!seen[id]){seen[id]=1;l.push(o)}});list.forEach(function(o){if(!seen[o.id]){seen[o.id]=1;l.push(o)}});return '<div class="plist">'+'<a class="series-banner" href="/series.html"><img src="/img/cards/borrowed-fire.jpg" alt="" loading="lazy"><span class="sb-x"><span class="sb-k">Blog series</span><b>Every series, in one place</b><span class="sb-p">Stich-Us, Borrowed Fire, Life of an AI Captain, What Is AI, Really? and The Paper Table &mdash; every part, in reading order.</span><span class="sb-go">Open the series page \u2192</span></span></a>'+l.map(CARD).join('')+'</div>'})();
+  var CARD=o=>`<a class="pitem" data-cat="${BCAT[o.id]||'misc'}" href="${o.u}"${ext(o)}><div class="pim"><img src="${img(o)}" alt="${esc(o.t)}" loading="lazy"></div><div class="pbd"><h3>${esc(o.t)}</h3><p>${esc(o.x)}</p><span class="pgo">Read \u2192</span></div></a>`;rows.innerHTML=(function(){var RANK=['borrowed-fire','kingdom-he-meant','word-not-in-bible','the-parting','why-religions-last','priest-big-bang','debauchery','fireworks','humanspecies','religions','presidents','on-us','simulation','traumabond','flatprices','wrongpeople','hiddensites','longway','arecomputersalive','war','ghosts','dream','partnercheating','afterlife','relformula','clowns','executions','abrahamic','aliens','selfmade','commonwealth','perseat'];var seen={},l=[];RANK.forEach(function(id){var o=list.find(function(x){return x.id===id});if(o&&!seen[id]){seen[id]=1;l.push(o)}});list.forEach(function(o){if(!seen[o.id]){seen[o.id]=1;l.push(o)}});return '<div class="plist">'+'<a class="series-banner" href="/series.html"><img src="/img/cards/borrowed-fire.jpg" alt="" loading="lazy"><span class="sb-x"><span class="sb-k">Blog series</span><b>Every series, in one place</b><span class="sb-p">Stich-Us, Borrowed Fire, Life of an AI Captain, What Is AI, Really? and The Paper Table &mdash; every part, in reading order.</span><span class="sb-go">Open the series page \u2192</span></span></a>'+l.map(CARD).join('')+'</div>'})();
 }
 if(q){let qt;q.addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,120)});
 q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';render()}});}
