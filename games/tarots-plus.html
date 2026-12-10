@@ -9,7 +9,7 @@
 <meta property="og:url" content="https://www.leonlink.net/games/tarots-plus.html">
 <meta property="og:image" content="https://www.leonlink.net/img/cards/tarots-plus.jpg">
 <meta name="theme-color" content="#0a0f16">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="/games/tarots-plus.webmanifest">
 <link rel="icon" href="/img/tarots-plus-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/cards/tarots-plus.jpg">
@@ -87,7 +87,7 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 @media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}html{scroll-behavior:auto}}
 @media (max-width:420px){.spread{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.card{padding:16px}}
 
-/* ===== App shell (v2.2.3): Ledgerline-style header + bottom tabs ===== */
+/* ===== App shell (v2.3.0): Ledgerline-style header + bottom tabs ===== */
 body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px}
 .appbar{position:fixed;top:0;left:0;right:0;z-index:900;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;gap:10px;background:rgba(10,15,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -126,7 +126,7 @@ body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px 
 #ll-load .ll-wait{font-size:12px;letter-spacing:.18em;color:#c9bfa8}
 @media (prefers-reduced-motion:reduce){#ll-load{transition:none}#ll-load .ll-bar i{animation:none;width:100%}}
 
-/* ===== v2.2.3 art-forward LeonLink style: more art, way less words ===== */
+/* ===== v2.3.0 art-forward LeonLink style: more art, way less words ===== */
 body{background:radial-gradient(900px 520px at 80% -8%,rgba(232,163,61,.16),transparent 62%),radial-gradient(700px 460px at 6% 14%,rgba(38,51,74,.6),transparent 60%),var(--night)}
 .hero{padding:14px 0 4px}
 .heroart{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5)}
@@ -157,7 +157,7 @@ html.is-installed .install-ui{display:none!important}
 html.is-installed .installed-note{display:block}
 @media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){.install-ui{display:none!important}.installed-note{display:block}}
 
-/* ===== v2.2.3 density: interface first, no space-eaters ===== */
+/* ===== v2.3.0 density: interface first, no space-eaters ===== */
 body{font-size:16px;line-height:1.45;padding-top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .wrap{padding:0 14px}
 .appbar{height:calc(52px + env(safe-area-inset-top));padding-left:12px;padding-right:12px}
@@ -209,6 +209,29 @@ details{padding:11px 13px;margin:8px 0}
 footer{padding:20px 0 24px}
 @media (max-width:420px){.card{padding:13px}}
 
+
+/* Hand-made layer — Leon's notebook, not a template */
+.hand{font-family:Caveat,cursive;font-size:21px;color:var(--gold2);transform:rotate(-1.2deg);display:inline-block}
+.heroart .hand{margin-top:2px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.card{border-radius:14px 18px 13px 17px/17px 13px 18px 14px;position:relative}
+#wizard::before,#leadCard::before{content:"";position:absolute;top:-9px;left:34px;width:74px;height:20px;background:rgba(232,201,140,.5);transform:rotate(-3deg);border-left:1px dashed rgba(90,70,30,.35);border-right:1px dashed rgba(90,70,30,.35);z-index:2}
+.numbox{border-radius:15px 12px 17px 13px/13px 17px 12px 15px}
+.numgrid .numbox:nth-child(odd){transform:rotate(-.5deg)}
+.numgrid .numbox:nth-child(even){transform:rotate(.45deg)}
+s=s.replace('"Build it":"Continue"','"Show me":"Keep going"')
+.numbox .n{border-style:dashed}
+.kicker{transform:rotate(-.6deg);display:inline-block}
+.synth{background:repeating-linear-gradient(180deg,#f6ecd2 0 27px,#e9d9b4 27px 28px);color:#2c2416;border:1px solid #c9ae72;border-radius:6px 14px 8px 12px;transform:rotate(-.25deg);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.synth h3{color:#7a4d08;font-family:Caveat,cursive;font-size:30px}
+.synth b{color:#5d3c05}
+.math{background:repeating-linear-gradient(180deg,#101722 0 24px,rgba(232,163,61,.07) 24px 25px)}
+.front{border-radius:10px 13px 9px 12px/12px 9px 13px 10px}
+.slot:nth-child(odd) .tcard{transform:rotate(-.7deg)}
+.slot:nth-child(even) .tcard{transform:rotate(.6deg)}
+footer .hand{font-size:23px}
+.chip{border-radius:999px 940px 980px 920px/920px 980px 940px 999px}
+.btn{border-radius:999px 930px 985px 945px/945px 985px 930px 999px}
+
 /* Dancing Mushroom intro */
 .ll-mush{position:relative;width:150px;height:150px}
 .ll-mush img{width:150px;height:150px;border-radius:50%;object-fit:cover;border:3px solid #e8a33d;box-shadow:0 0 0 6px rgba(232,163,61,.15),0 16px 36px rgba(0,0,0,.55);animation:mushDance .62s ease-in-out infinite alternate}
@@ -232,7 +255,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="ll-presents">presents</div>
 <div class="ll-mush" aria-hidden="true"><span class="note n1">&#9834;</span><span class="note n2">&#9835;</span><span class="note n3">&#10022;</span><img src="/img/mushroom.svg" alt=""><span class="note n4">&#9834;</span></div>
 <div class="ll-game">Tarots<span class="plus">+</span></div>
-<div class="ll-line">Ask a real question. Get a specific answer.</div>
+<div class="ll-line">Ask it straight. Read it straight back.</div>
 <div class="ll-bar"><i></i></div>
 <div class="ll-wait">MUSHROOM DANCES · TAP TO SKIP</div>
 </div>
@@ -253,7 +276,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="shade"></div><div class="cap">
 <span class="mark">LEONLINK</span>
 <div class="wordmark">Tarots<span class="plus">+</span></div>
-<p class="lede">Ask a real question. Get a specific answer.</p>
+<p class="lede">Ask it straight. I'll read it straight back.</p><span class="hand">built in Kentucky — Mushroom supervises</span>
 </div></div>
 <div class="btnrow herocta">
 <a class="btn" href="#ask">Ask the cards</a>
@@ -262,7 +285,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </header>
 
 <section id="profileSec">
-<div class="sechead"><h2>Who is this for?</h2><span>4 steps · no account · stays on your phone</span></div>
+<div class="sechead"><h2>Who is this for?</h2><span>four quick steps. nothing leaves this phone.</span></div>
 <div class="card" id="wizard">
 <div class="steps" id="wizSteps"><span></span><span></span><span></span><span></span></div>
 <div id="wizBody"></div>
@@ -276,14 +299,14 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="screen" id="scr-numbers">
 <section id="numbers">
 <div class="scrart"><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="300" cy="46" r="30" fill="none" stroke="#e8a33d" stroke-width="2"/><circle cx="300" cy="46" r="21" fill="none" stroke="#e8a33d" opacity=".45"/><text x="300" y="58" text-anchor="middle" font-family="Georgia" font-size="30" fill="#f4c06a">7</text><circle cx="238" cy="66" r="17" fill="none" stroke="#e8a33d" opacity=".7"/><text x="238" y="73" text-anchor="middle" font-family="Georgia" font-size="17" fill="#f4c06a">3</text><circle cx="352" cy="78" r="14" fill="none" stroke="#e8a33d" opacity=".7"/><text x="352" y="84" text-anchor="middle" font-family="Georgia" font-size="14" fill="#f4c06a">11</text><path d="M238 66 L282 52 M318 58 L340 70" stroke="#e8a33d" opacity=".4"/></svg><div class="cap"><div class="kicker">Numerology</div><h2>Your numbers</h2></div></div>
-<div id="numOut"><div class="card"><p class="muted">Do the four steps on Today. Your numbers land here.</p></div></div>
+<div id="numOut"><div class="card"><p class="muted">Nothing here yet. Do the four steps on Today and I'll show my work.</p></div></div>
 </section>
 
 </div>
 <div class="screen" id="scr-cards">
 <section id="ask">
 <div class="scrart"><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><g transform="rotate(-14 270 90)"><rect x="246" y="26" width="48" height="80" rx="7" fill="#101722" stroke="#e8a33d"/></g><g transform="rotate(14 330 90)"><rect x="306" y="26" width="48" height="80" rx="7" fill="#101722" stroke="#e8a33d"/></g><rect x="276" y="16" width="48" height="84" rx="7" fill="#141c29" stroke="#f4c06a" stroke-width="2"/><path d="M306 34a13 13 0 1 0 8 22 16 16 0 1 1-8-22z" fill="#e8a33d"/></svg><div class="cap"><div class="kicker">Future telling</div><h2>Ask the cards</h2></div></div>
-<p class="muted">Vague in, vague out. Answer straight.</p>
+<p class="muted">Don't dress it up for the cards. They can tell.</p>
 <div class="card" id="leadCard">
 <div id="leadBody"></div>
 </div>
@@ -295,7 +318,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="screen" id="scr-saved">
 <section id="historySec">
 <div class="scrart"><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><path d="M322 22a26 26 0 1 0 14 44 32 32 0 1 1-14-44z" fill="#e8a33d"/><path d="M252 34l2.4 5.6L260 42l-5.6 2.4L252 50l-2.4-5.6L244 42l5.6-2.4zM356 78l1.8 4.2L362 84l-4.2 1.8L356 90l-1.8-4.2L350 84l4.2-1.8z" fill="#f4c06a"/></svg><div class="cap"><div class="kicker">Your readings</div><h2>Saved</h2></div></div>
-<div class="card"><div id="historyOut"><p class="muted">Nothing saved yet.</p></div></div>
+<div class="card"><div id="historyOut"><p class="muted">Nothing saved yet. First reading you keep will sit here.</p></div></div>
 </section>
 
 </div>
@@ -304,15 +327,15 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 <div class="scrart"><svg viewBox="0 0 420 118" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="210" cy="22" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="390" cy="30" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="225" cy="92" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="405" cy="88" r="1.6" fill="#f3ead8" opacity=".7"/><circle cx="330" cy="14" r="1.6" fill="#f3ead8" opacity=".7"/><rect x="282" y="14" width="42" height="88" rx="9" fill="#101722" stroke="#e8a33d" stroke-width="2"/><circle cx="303" cy="48" r="13" fill="none" stroke="#f4c06a"/><path d="M303 40a8 8 0 1 0 5 13 10 10 0 1 1-5-13z" fill="#e8a33d"/><path d="M296 92h14" stroke="#e8a33d" stroke-width="2" stroke-linecap="round"/></svg><div class="cap"><div class="kicker">The app</div><h2 id="appTitle">Install &amp; updates</h2></div></div>
 <div class="card">
 <p><b>Version:</b> <span id="verOut">—</span></p>
-<p class="muted" id="updateStatus">Checks itself for updates.</p>
+<p class="muted" id="updateStatus">It checks for a newer version on its own. I fix things when I see them wrong.</p>
 <div class="btnrow"><button class="btn" id="checkUpdate">Check for updates</button><button class="btn ghost install-ui" id="installBtn2">Install on this device</button></div>
 <p class="small muted install-ui" id="installHow">Android: Install. iPhone: Share → Add to Home Screen. Works with no signal.</p><p class="small muted installed-note"><b>Installed.</b> Tarots+ lives on your home screen and works with no signal. Updates land here.</p>
 </div>
 </section>
 
 <footer>
-<p><a href="/">LeonLink</a>. Free means free. The cards point, you decide.</p>
-<p>— Leon, Mushroom, and Field Marshall</p>
+<p><a href="/">LeonLink</a>. Free means free — no catch hiding in the fine print, because there isn't any.</p>
+<p class="hand">— Leon, Mushroom, and Field Marshall</p><p class="small">Cards point. You still have to walk it.</p>
 </footer>
 </div>
 </div>
@@ -325,7 +348,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.2.3";
+const APP_VERSION="2.3.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -343,19 +366,19 @@ birthday:{value:reduceNum(d),raw:d},attitude:{value:reduceNum(reduceNum(m)+reduc
 currentExpression:cur?{value:reduceNum(cur.all),raw:cur.all}:null,
 cycles:personalCycles(y,m,d,now)};}
 const NUMMEAN={
-1:{title:"The Starter",core:"independence, first moves, being the one who goes first",shadow:"impatience, going it alone past the point it helps",work:"lead the thing instead of waiting for permission",love:"needs respect for their space and their direction",money:"earns by initiative, loses by impulse buys to prove a point"},
-2:{title:"The Diplomat",core:"timing, partnership, reading the room before it speaks",shadow:"waiting too long, swallowing the truth to keep peace",work:"the person who makes two sides workable",love:"loyal and tuned-in, wilts under coldness",money:"steady through cooperation, leaks through lending to keep harmony"},
-3:{title:"The Voice",core:"expression, humor, making the thing people repeat",shadow:"scattering energy, performing instead of finishing",work:"sells, teaches, writes, entertains",love:"needs laughter and talk, dies in silence",money:"money follows visibility, drains through fun-first spending"},
-4:{title:"The Builder",core:"order, stamina, systems that hold weight",shadow:"rigidity, mistaking control for safety",work:"the backbone — schedules, structures, follow-through",love:"shows love by showing up, not by speeches",money:"builds slowly and keeps it, hates speculative risk"},
-5:{title:"The Mover",core:"change, freedom, learning by living it",shadow:"restlessness, quitting at the boring middle",work:"thrives where no two days match",love:"needs air in the relationship or they bolt",money:"feast-or-famine unless a system catches the feast"},
-6:{title:"The Keeper",core:"responsibility, home, fixing what is broken for people",shadow:"carrying everyone, keeping score silently",work:"the one customers and crew trust",love:"devoted, domestic, needs appreciation spoken out loud",money:"spends on home and people first, self last"},
-7:{title:"The Seeker",core:"analysis, solitude, needing the why under the why",shadow:"withdrawing, trusting no one's read but their own",work:"research, craft mastery, specialist depth",love:"slow to open, all-in once they do",money:"does well with expertise income, poorly with hype"},
-8:{title:"The Operator",core:"power, money, results measured in the real world",shadow:"work swallowing life, control battles",work:"runs the business, not just the job",love:"protective and providing, must soften to be close",money:"built to accumulate, must watch leverage and pride"},
-9:{title:"The Finisher",core:"compassion, completion, the wide view",shadow:"holding on past the end, rescuing at own expense",work:"mentors, serves, closes chapters others avoid",love:"big-hearted, needs a partner who gives back",money:"money comes when purpose leads, leaks through guilt-giving"},
-11:{title:"The Illuminator (Master 11)",core:"intuition turned up loud, inspiration, nervous-system sensitivity",shadow:"anxiety, doubting the signal they clearly received",work:"teaches or creates from insight, not routine",love:"soul-level connection or nothing",money:"uneven until they trust their own read"},
-22:{title:"The Master Builder (Master 22)",core:"big vision with builder's hands — the rarest working number",shadow:"crushing self-pressure, all-or-nothing thinking",work:"builds things that outlast them",love:"needs a partner who respects the mission",money:"capable of serious wealth through systems, not luck"},
-33:{title:"The Master Teacher (Master 33)",core:"healing through service, love as a discipline",shadow:"self-erasure, martyrdom dressed as kindness",work:"counsel, care, teaching at scale",love:"gives everything, must learn to receive",money:"provided for when serving, strained when self-sacrificing"}};
-const CYCLEMEAN={1:"a planting year — start the thing, sign the thing, be seen starting",2:"a patience year — partnerships, timing, let roots form before you judge results",3:"a voice year — publish, pitch, socialize, let people hear you",4:"a work year — systems, health, paperwork, boring bricks that hold",5:"a change year — moves, pivots, travel; do not sign anything that chains you",6:"a home year — family, responsibility, repair the base",7:"a study year — pull back, learn, audit your life quietly",8:"a harvest year — money, authority, collect what you are owed",9:"a clearing year — finish, forgive, release; do not start the next chapter yet"};
+1:{title:"The Starter",core:"going first, doing it your own way, not waiting on permission",shadow:"impatience, going it alone past the point it helps",work:"lead the thing instead of waiting for permission",love:"needs respect for their space and their direction",money:"earns by initiative, loses by impulse buys to prove a point"},
+2:{title:"The Diplomat",core:"reading people, good timing, doing better with somebody beside you",shadow:"waiting too long, swallowing the truth to keep peace",work:"the person who makes two sides workable",love:"loyal and tuned-in, wilts under coldness",money:"steady through cooperation, leaks through lending to keep harmony"},
+3:{title:"The Voice",core:"talking, joking, making the thing people repeat later",shadow:"scattering energy, performing instead of finishing",work:"sells, teaches, writes, entertains",love:"needs laughter and talk, dies in silence",money:"money follows visibility, drains through fun-first spending"},
+4:{title:"The Builder",core:"steady work, order, building something that holds",shadow:"rigidity, mistaking control for safety",work:"the backbone — schedules, structures, follow-through",love:"shows love by showing up, not by speeches",money:"builds slowly and keeps it, hates speculative risk"},
+5:{title:"The Mover",core:"change, freedom, learning it by living it, not reading about it",shadow:"restlessness, quitting at the boring middle",work:"thrives where no two days match",love:"needs air in the relationship or they bolt",money:"feast-or-famine unless a system catches the feast"},
+6:{title:"The Keeper",core:"home, responsibility, fixing what's broke for the people you love",shadow:"carrying everyone, keeping score silently",work:"the one customers and crew trust",love:"devoted, domestic, needs appreciation spoken out loud",money:"spends on home and people first, self last"},
+7:{title:"The Seeker",core:"quiet, digging, needing to know why under the why",shadow:"withdrawing, trusting no one's read but their own",work:"research, craft mastery, specialist depth",love:"slow to open, all-in once they do",money:"does well with expertise income, poorly with hype"},
+8:{title:"The Operator",core:"money, power, results you can point at",shadow:"work swallowing life, control battles",work:"runs the business, not just the job",love:"protective and providing, must soften to be close",money:"built to accumulate, must watch leverage and pride"},
+9:{title:"The Finisher",core:"a big heart, finishing things, seeing the whole picture",shadow:"holding on past the end, rescuing at own expense",work:"mentors, serves, closes chapters others avoid",love:"big-hearted, needs a partner who gives back",money:"money comes when purpose leads, leaks through guilt-giving"},
+11:{title:"The Illuminator (Master 11)",core:"gut feelings turned up loud — sometimes too loud",shadow:"anxiety, doubting the signal they clearly received",work:"teaches or creates from insight, not routine",love:"soul-level connection or nothing",money:"uneven until they trust their own read"},
+22:{title:"The Master Builder (Master 22)",core:"big plans and the hands to actually build them",shadow:"crushing self-pressure, all-or-nothing thinking",work:"builds things that outlast them",love:"needs a partner who respects the mission",money:"capable of serious wealth through systems, not luck"},
+33:{title:"The Master Teacher (Master 33)",core:"helping people heal, loving on purpose instead of by accident",shadow:"self-erasure, martyrdom dressed as kindness",work:"counsel, care, teaching at scale",love:"gives everything, must learn to receive",money:"provided for when serving, strained when self-sacrificing"}};
+const CYCLEMEAN={1:"a planting year. Start the thing. Sign the thing. Let people see you start.",2:"a patience year. Roots first. Don't dig it up every week to check.",3:"a year to be heard. Post it, pitch it, say it out loud.",4:"a work year. Paperwork, health, boring bricks. They hold the house up.",5:"a change year. Things move whether you planned it or not. Don't sign anything that chains you down.",6:"a home year. Family, repairs, tend the base before you run.",7:"a study year — pull back, learn, audit your life quietly",8:"a harvest year — money, authority, collect what you are owed",9:"a clearing year — finish, forgive, release; do not start the next chapter yet"};
 /* ===== 78-CARD DECK ===== */
 const MAJORS=[
 ["The Fool","0","☀","Air","a leap before the map is finished","recklessness, or fear dressed as caution","begin","You are at the edge on purpose. The step is smaller than the story you tell about it."],
@@ -380,10 +403,10 @@ const MAJORS=[
 ["The Sun","XIX","☀","Fire","clarity, warmth, plain success","forced cheer over a real problem","shine","This is simpler and better than you feared. Let it be good."],
 ["Judgement","XX","♇","Fire","the call — a reckoning and a rising","refusing the call, staying buried","rise","You already know what you are being called to. Answer it."],
 ["The World","XXI","♄","Earth","completion, the whole circle closed","almost-done, leaving the last knot","complete","Finish the last ten percent. The door to the next chapter is this one, closed properly."]];
-const SUITS={Wands:{el:"Fire",sym:"♣",domain:"drive, work, desire, the spark to act",shadow:"burnout and scattered fire"},
-Cups:{el:"Water",sym:"♥",domain:"feelings, love, intuition, what fills you",shadow:"mood ruling the schedule"},
-Swords:{el:"Air",sym:"♠",domain:"mind, truth, conflict, decisions",shadow:"overthinking and sharp words"},
-Pentacles:{el:"Earth",sym:"◆",domain:"money, body, home, the practical ground",shadow:"fear of not-enough running the show"}};
+const SUITS={Wands:{el:"Fire",sym:"♣",domain:"wanting something and going after it",shadow:"burnout and scattered fire"},
+Cups:{el:"Water",sym:"♥",domain:"feelings, love, what fills you up and what drains you",shadow:"mood ruling the schedule"},
+Swords:{el:"Air",sym:"♠",domain:"your head, the truth, hard talks",shadow:"overthinking and sharp words"},
+Pentacles:{el:"Earth",sym:"◆",domain:"money, body, home — the stuff you can touch",shadow:"fear of not-enough running the show"}};
 const RANKS=[["Ace","a seed offered — pure potential, one clear opening","a blocked or refused opening"],
 ["Two","a balance point — two forces held, a choice forming","indecision, a stalemate that costs"],
 ["Three","first growth — collaboration, early results","friction in the team, plans scattering"],
@@ -399,7 +422,7 @@ const RANKS=[["Ace","a seed offered — pure potential, one clear opening","a bl
 ["Queen","mastery turned inward — nurture, intuition, command of the element","the element turned sour: control, mood, or fear"],
 ["King","mastery turned outward — authority, provision, final say","authority abused or abdicated"]];
 function buildDeck(){const deck=MAJORS.map(m=>({name:m[0],rn:m[1],sym:m[2],el:m[3],kw:m[4],rev:m[5],verb:m[6],line:m[7],major:true}));
-for(const[suit,info]of Object.entries(SUITS))RANKS.forEach((r,i)=>{deck.push({name:r[0]+" of "+suit,rn:String(i+1),sym:info.sym,el:info.el,suit,kw:r[1]+" — in the realm of "+info.domain,rev:r[2]+" — watch for "+info.shadow,verb:["begin","balance","grow","hold","endure","receive","assess","push","persist","complete","learn","pursue","tend","lead"][i],line:"The "+r[0]+" of "+suit+" speaks to "+info.domain+": "+r[1]+".",major:false});});
+for(const[suit,info]of Object.entries(SUITS))RANKS.forEach((r,i)=>{deck.push({name:r[0]+" of "+suit,rn:String(i+1),sym:info.sym,el:info.el,suit,kw:r[1]+" — "+info.domain,rev:r[2]+" — watch out for "+info.shadow,verb:["begin","balance","grow","hold","endure","receive","assess","push","persist","complete","learn","pursue","tend","lead"][i],line:["Here's the plain of it: "+r[1]+", and it lands in "+info.domain+".","This one's about "+info.domain+". "+r[1].charAt(0).toUpperCase()+r[1].slice(1)+" — that's the shape of it.","Don't overthink this card. "+r[1].charAt(0).toUpperCase()+r[1].slice(1)+", right where "+info.domain+" is concerned.","In everyday terms: "+r[1]+". Watch how it shows up in "+info.domain+"."][(i+suit.length)%4],major:false});});
 return deck;}
 const DECK=buildDeck();
 const SPREADS={
@@ -414,13 +437,13 @@ let profile=null;try{profile=JSON.parse(localStorage.getItem("tarotsPlusProfile"
 let wizStep=0;const wizDraft={birthName:"",currentName:"",dob:"",time:"",place:""};
 if(profile){wizDraft.birthName=profile.birthName||"";wizDraft.currentName=profile.currentName||"";wizDraft.time=profile.time||"";wizDraft.place=profile.place||"";if(profile.dob)wizDraft.dob=profile.dob.y+"-"+String(profile.dob.m).padStart(2,"0")+"-"+String(profile.dob.d).padStart(2,"0");}
 const WIZ=[
-{title:"Your full birth name",why:"The math runs on this name. Every letter counts.",field:()=>`<label for="wBirth">Full birth name</label><input id="wBirth" autocomplete="name" placeholder="e.g. Mary Ann Smith" value="${esc(wizDraft.birthName)}">`,
-read:()=>{wizDraft.birthName=$("#wBirth").value.trim();if(wizDraft.birthName.replace(/[^A-Za-z]/g,"").length<3)return"First and last, at least.";if(!/\s/.test(wizDraft.birthName))return"Add the rest of the name.";return"";}},
-{title:"The name you go by now",why:"Optional. I read both names.",field:()=>`<label for="wCur">Name you go by (optional)</label><input id="wCur" placeholder="Name you use day to day" value="${esc(wizDraft.currentName)}">`,
+{title:"Your full birth name",why:"The name on your birth certificate. That's the one the math was built on — every letter counts, even the ones you don't like.",field:()=>`<label for="wBirth">Full birth name</label><input id="wBirth" autocomplete="name" placeholder="e.g. Mary Ann Smith" value="${esc(wizDraft.birthName)}">`,
+read:()=>{wizDraft.birthName=$("#wBirth").value.trim();if(wizDraft.birthName.replace(/[^A-Za-z]/g,"").length<3)return"That's not a full name yet. First and last, at least.";if(!/\s/.test(wizDraft.birthName))return"Add the rest of the name.";return"";}},
+{title:"The name you go by now",why:"Optional. Plenty of us go by a name we weren't handed. I read both and tell you where they rub.",field:()=>`<label for="wCur">Name you go by (optional)</label><input id="wCur" placeholder="Name you use day to day" value="${esc(wizDraft.currentName)}">`,
 read:()=>{wizDraft.currentName=$("#wCur").value.trim();return"";}},
-{title:"Your birth date",why:"Life Path and timing come from this date.",field:()=>`<label for="wDob">Date of birth</label><input id="wDob" type="date" value="${esc(wizDraft.dob)}">`,
-read:()=>{wizDraft.dob=$("#wDob").value;if(!wizDraft.dob)return"Need the birth date.";const[y,m,d]=wizDraft.dob.split("-").map(Number);const dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return"That date is not real. Check it.";if(y<1900||dt>new Date())return"Year looks off.";return"";}},
-{title:"Birth time & place",why:"Optional. Sharpens your Rising sign.",field:()=>`<label for="wTime">Birth time (optional)</label><input id="wTime" type="time" value="${esc(wizDraft.time)}"><label for="wPlace">Birth place (optional)</label><input id="wPlace" placeholder="City, state" value="${esc(wizDraft.place)}">`,
+{title:"Your birth date",why:"Your road and your timing both hang off this date. Get it right.",field:()=>`<label for="wDob">Date of birth</label><input id="wDob" type="date" value="${esc(wizDraft.dob)}">`,
+read:()=>{wizDraft.dob=$("#wDob").value;if(!wizDraft.dob)return"I need the date. No date, no road.";const[y,m,d]=wizDraft.dob.split("-").map(Number);const dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return"That date doesn't exist. Check it and try again.";if(y<1900||dt>new Date())return"Year looks off.";return"";}},
+{title:"Birth time & place",why:"Optional. Only sharpens the Rising sign, and even then it's a close guess, not gospel.",field:()=>`<label for="wTime">Birth time (optional)</label><input id="wTime" type="time" value="${esc(wizDraft.time)}"><label for="wPlace">Birth place (optional)</label><input id="wPlace" placeholder="City, state" value="${esc(wizDraft.place)}">`,
 read:()=>{wizDraft.time=$("#wTime").value;wizDraft.place=$("#wPlace").value.trim();return"";}}];
 function renderWiz(){$$("#wizSteps span").forEach((s,i)=>s.className=i<=wizStep?"on":"");
 $("#wizBody").innerHTML=`<h3>${wizStep+1}/4 — ${WIZ[wizStep].title}</h3><p class="muted">${WIZ[wizStep].why}</p>`+WIZ[wizStep].field();
@@ -434,7 +457,7 @@ localStorage.setItem("tarotsPlusProfile",JSON.stringify(profile));
 renderProfile();renderNumbers();$("#numbers").scrollIntoView({behavior:"smooth"});};
 function firstName(){return profile?(profile.currentName||profile.birthName).split(/\s+/)[0]:"friend";}
 function renderProfile(){if(!profile){$("#profileSummary").innerHTML="";return;}
-$("#profileSummary").innerHTML=`<div class="card"><h3>Reading for ${esc(profile.birthName)}</h3><p class="muted">Born ${profile.dob.m}/${profile.dob.d}/${profile.dob.y}${profile.time?" at "+esc(profile.time):""}${profile.place?" in "+esc(profile.place):""}. On this phone only. <button class="btn small ghost" id="editProfile">Edit</button> <button class="btn small ghost" id="clearProfile">Forget me</button></p></div>`;
+$("#profileSummary").innerHTML=`<div class="card"><h3>Alright, ${esc(firstName())} — here's who I'm reading for</h3><p class="muted">Born ${profile.dob.m}/${profile.dob.d}/${profile.dob.y}${profile.time?" at "+esc(profile.time):""}${profile.place?" in "+esc(profile.place):""}. Sits on this phone and nowhere else. I don't want it. <button class="btn small ghost" id="editProfile">Edit</button> <button class="btn small ghost" id="clearProfile">Forget me</button></p></div>`;
 $("#editProfile").onclick=()=>{wizStep=0;renderWiz();$("#wizard").scrollIntoView({behavior:"smooth"});};
 $("#clearProfile").onclick=()=>{profile=null;localStorage.removeItem("tarotsPlusProfile");renderProfile();renderNumbers();};}
 /* ===== ASTROLOGY (sun sign exact; rising approximate, labeled) ===== */
@@ -448,10 +471,10 @@ function numBox(label,obj,sub){const mean=NUMMEAN[obj.value];return`<div class="
 function renderNumbers(){const out=$("#numOut");if(!profile){out.innerHTML=`<div class="card"><p class="muted">Do the four steps on Today.</p></div>`;return;}
 const n=numerology(profile);const sun=sunSign(profile.dob.m,profile.dob.d);const rising=risingApprox(profile);
 const lp=n.lifePath,ex=n.expression,su=n.soulUrge,pe=n.personality;
-const combo=(a,b)=>{const A=NUMMEAN[a],B=NUMMEAN[b];if(a===b)return`Both run ${a} — ${A.title} twice over. That doubles the gift and the shadow: ${A.core}, and watch ${A.shadow}.`;return`${a} (${A.title}) walking with ${b} (${B.title}): the ${a} in you wants ${A.core.split(",")[0]}, while the ${b} keeps pulling toward ${B.core.split(",")[0]}. When those two agree you move fast; when they fight, you feel it as a week where nothing sits right.`;};
+const combo=(a,b)=>{const A=NUMMEAN[a],B=NUMMEAN[b];if(a===b)return`Same number twice — ${a} and ${a}. No hiding from that one. You get the gift double (${A.core}) and the rough edge double too (${A.shadow}).`;return`Here's where it gets interesting. Your ${a} side wants ${A.core.split(",")[0]}. Your ${b} side keeps pulling at ${B.core.split(",")[0]}. When they agree, you move fast and it feels easy. When they don't — that's the week where nothing sits right and you can't say why.`;};
 out.innerHTML=`
 <div class="numgrid">${numBox("Life Path",lp,"the road")}${numBox("Expression",ex,"built to do")}${numBox("Soul Urge",su,"what you want")}${numBox("Personality",pe,"met first")}${numBox("Birthday",n.birthday,"a handed talent")}${numBox("Attitude",n.attitude,"new rooms")}</div>
-<div class="card"><h3>The math</h3><div class="math">Life Path: month ${profile.dob.m} → <b>${lp.month}</b> · day ${profile.dob.d} → <b>${lp.day}</b> · year ${profile.dob.y} digits sum ${lp.yearRaw} → <b>${lp.year}</b>
+<div class="card"><h3>The math — check it yourself</h3><div class="math">Life Path: month ${profile.dob.m} → <b>${lp.month}</b> · day ${profile.dob.d} → <b>${lp.day}</b> · year ${profile.dob.y} digits sum ${lp.yearRaw} → <b>${lp.year}</b>
 ${lp.month} + ${lp.day} + ${lp.year} = ${lp.total} → <b>${lp.value}</b>${MASTERS.includes(lp.value)?" (master number — kept, not reduced)":""}
 Expression: ${esc(profile.birthName.toUpperCase())}
 ${ex.rows.join("  ")}
@@ -459,9 +482,9 @@ total ${ex.raw} → <b>${ex.value}</b>
 Soul Urge (vowels only): ${su.raw} → <b>${su.value}</b> · Personality (consonants): ${pe.raw} → <b>${pe.value}</b>
 Personal Year ${n.cycles.calYear}: birth month + birth day + ${n.cycles.calYear} → <b>${n.cycles.year}</b> · Personal Month <b>${n.cycles.month}</b> · Personal Day <b>${n.cycles.day}</b></div>
 <p class="small muted">AJS=1 BKT=2 CLU=3 DMV=4 ENW=5 FOX=6 GPY=7 HQZ=8 IR=9</p></div>
-<div class="card reading"><h3>${esc(firstName())}, your read</h3>
-<p><b>Life Path ${lp.value} — ${NUMMEAN[lp.value].title}.</b> Your road runs on ${NUMMEAN[lp.value].core}. The trap on this road is ${NUMMEAN[lp.value].shadow}. At work that means: ${NUMMEAN[lp.value].work}. In love: ${NUMMEAN[lp.value].love}. With money: ${NUMMEAN[lp.value].money}.</p>
-<p><b>Expression ${ex.value} against Soul Urge ${su.value}.</b> ${combo(ex.value,su.value)} People meet your Personality ${pe.value} first — ${NUMMEAN[pe.value].core.split(",")[0]} — so they often misread how much ${NUMMEAN[su.value].core.split(",")[0]} matters to you underneath.</p>
+<div class="card reading"><h3>Alright ${esc(firstName())}, here's your read</h3>
+<p><b>Life Path ${lp.value} — ${NUMMEAN[lp.value].title}.</b> This is the road you were handed: ${NUMMEAN[lp.value].core}. Every road has a ditch, and yours is ${NUMMEAN[lp.value].shadow}. Work-wise, you ${NUMMEAN[lp.value].work}. In love — ${NUMMEAN[lp.value].love}. Money: ${NUMMEAN[lp.value].money}. None of that's a sentence. It's just the terrain.</p>
+<p><b>Expression ${ex.value} against Soul Urge ${su.value}.</b> ${combo(ex.value,su.value)} Strangers meet your Personality ${pe.value} first (${NUMMEAN[pe.value].core.split(",")[0]}), so most people never guess how much ${NUMMEAN[su.value].core.split(",")[0]} matters underneath. That gap? That's where you get misunderstood.</p>
 ${n.currentExpression?`<p><b>The name you live under now vibrates ${n.currentExpression.value}</b> (${NUMMEAN[n.currentExpression.value].title}) against your birth Expression ${ex.value}. ${n.currentExpression.value===ex.value?"Same number — the name fits the blueprint.":"That gap is real: daily life asks "+NUMMEAN[n.currentExpression.value].core.split(",")[0]+" of you, while the blueprint underneath runs "+NUMMEAN[ex.value].core.split(",")[0]+". Neither is wrong. Know which one is driving on a given day."}</p>`:""}
 <p><b>Timing.</b> You are in a <b>Personal Year ${n.cycles.year}</b>: ${CYCLEMEAN[n.cycles.year]}. This month runs <b>${n.cycles.month}</b> (${CYCLEMEAN[n.cycles.month].split("—")[1]||CYCLEMEAN[n.cycles.month]}), and today itself is a <b>${n.cycles.day}</b> day. A Life Path ${lp.value} in a Personal Year ${n.cycles.year} should ${n.cycles.year===9?"close and clear rather than launch":n.cycles.year===1?"start the thing they have been circling":n.cycles.year===5?"expect the plan to bend and use the bend":"work the year's theme instead of fighting it"} — that is the difference between pushing with the current and against it.</p>
 <p><b>Born under:</b> Sun in <b>${sun.name}</b> (${sun.el}, ruled by ${sun.ruler})${rising?", Rising approximately <b>"+rising+"</b> (approximate)":""}. Chinese zodiac: <b>${chineseZodiac(profile.dob.y)}</b>. A ${sun.el} sun with a Life Path ${lp.value} means your element and your number ${sun.el==="Fire"||sun.el==="Air"?"both push outward — visibility helps you":"both pull inward — depth and privacy recharge you"}.</p>
@@ -470,12 +493,12 @@ ${n.currentExpression?`<p><b>The name you live under now vibrates ${n.currentExp
 const lead={area:"",timeframe:"",stake:"",tried:"",fearWant:"",question:"",spread:"three"};
 let leadStep=0;
 const LEAD=[
-{key:"area",title:"What part of life?",why:"Aims every card.",type:"chips",opts:Object.entries(AREAS)},
-{key:"timeframe",title:"When does this need to move?",why:"Timing changes the advice.",type:"chips",opts:Object.entries(TIMEFRAMES)},
-{key:"stake",title:"What is actually at stake?",why:"Name the real thing.",type:"text",ph:"e.g. If this job falls through I cannot make the truck payment"},
-{key:"tried",title:"What have you already tried?",why:"What failed is information.",type:"text",ph:"e.g. I asked twice, I saved for a month, I tried staying quiet"},
-{key:"fearWant",title:"What do you fear — and what do you actually want?",why:"Both. Honest.",type:"text",ph:"e.g. I fear looking foolish. I want to be chosen without begging."},
-{key:"question",title:"Ask it plain",why:"One question. Specific beats grand.",type:"text",ph:"Your question to the cards"}];
+{key:"area",title:"What part of life is this about?",why:"So I don't read a money answer to a love question.",type:"chips",opts:Object.entries(AREAS)},
+{key:"timeframe",title:"When does this need to move?",why:"'Someday' and 'Friday' get different advice. Be honest.",type:"chips",opts:Object.entries(TIMEFRAMES)},
+{key:"stake",title:"What is actually at stake?",why:"Not the polite version. The real thing you're scared to lose.",type:"text",ph:"e.g. If this job falls through I cannot make the truck payment"},
+{key:"tried",title:"What have you already tried?",why:"What didn't work tells me as much as what did. Don't skip it.",type:"text",ph:"e.g. I asked twice, I saved for a month, I tried staying quiet"},
+{key:"fearWant",title:"What do you fear — and what do you actually want?",why:"Both of them. The fear and the want usually share a root.",type:"text",ph:"e.g. I fear looking foolish. I want to be chosen without begging."},
+{key:"question",title:"Now ask it plain",why:"One question, the way you'd say it at the kitchen table.",type:"text",ph:"Your question to the cards"}];
 function renderLead(){const L=LEAD[leadStep];let body=`<div class="steps">${LEAD.map((_,i)=>`<span class="${i<=leadStep?"on":""}"></span>`).join("")}</div><h3>${L.title}</h3><p class="muted">${L.why}</p>`;
 if(L.type==="chips")body+=`<div class="chips">${L.opts.map(([v,t])=>`<button class="chip ${lead[L.key]===v?"sel":""}" data-v="${v}">${esc(t)}</button>`).join("")}</div>`;
 else body+=`<textarea id="leadText" placeholder="${esc(L.ph)}">${esc(lead[L.key])}</textarea>`;
@@ -485,21 +508,21 @@ $("#leadBody").innerHTML=body;
 $$("#leadBody .chip[data-v]").forEach(c=>c.onclick=()=>{lead[L.key]=c.dataset.v;renderLead();});
 $$("#leadBody .chip[data-spread]").forEach(c=>c.onclick=()=>{lead.spread=c.dataset.spread;renderLead();});
 $("#leadBack").onclick=()=>{if(leadStep>0){leadStep--;renderLead();}};
-$("#leadNext").onclick=()=>{if(L.type==="text"){lead[L.key]=$("#leadText").value.trim();if(lead[L.key].length<3){$("#leadErr").textContent="A few honest words.";return;}}
-else if(!lead[L.key]){$("#leadErr").textContent="Pick one.";return;}
+$("#leadNext").onclick=()=>{if(L.type==="text"){lead[L.key]=$("#leadText").value.trim();if(lead[L.key].length<3){$("#leadErr").textContent="Give me a few honest words. Short is fine, empty is not.";return;}}
+else if(!lead[L.key]){$("#leadErr").textContent="Pick one — closest counts.";return;}
 if(leadStep<LEAD.length-1){leadStep++;renderLead();}else drawReading();};}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 let currentDraw=null;
 function drawReading(){const spread=SPREADS[lead.spread];const cards=shuffle(DECK).slice(0,spread.positions.length).map(c=>({...c,reversed:Math.random()<0.28}));
 currentDraw={cards,lead:{...lead},when:new Date().toISOString(),revealed:0};
 $("#readingOut").innerHTML="";
-$("#spreadOut").innerHTML=`<div class="card"><h3>${esc(spread.label)}</h3><p class="muted">Your question: <b>“${esc(lead.question)}”</b><br>Tap each card.</p>
+$("#spreadOut").innerHTML=`<div class="card"><h3>${esc(spread.label)}</h3><p class="muted">“${esc(lead.question)}” — shuffled honest. Tap them when you're ready. No take-backs.</p>
 <div class="spread">${cards.map((c,i)=>`<div class="slot"><div class="pos">${esc(spread.positions[i])}</div>
 <button class="tcard" data-i="${i}" aria-label="Reveal card ${i+1}"><span class="inner">
 <span class="face back"><span class="moon">☽</span></span>
 <span class="face front ${c.reversed?"rev":""}"><span class="rn">${esc(c.rn)}${c.major?" · MAJOR":""}</span><span class="sym">${c.sym}</span><span class="cname">${esc(c.name)}</span><span class="revtag">${c.reversed?"Reversed":""}</span><span class="kw">${esc(c.reversed?c.rev:c.kw)}</span></span>
 </span></button><div class="tap" id="tap${i}">Tap</div></div>`).join("")}</div>
-<div class="btnrow"><button class="btn ghost" id="revealAll">Reveal all</button></div></div>`;
+<div class="btnrow"><button class="btn ghost" id="revealAll">Just show me all of them</button></div></div>`;
 $$(".tcard").forEach(el=>el.onclick=()=>revealCard(+el.dataset.i));
 $("#revealAll").onclick=()=>cards.forEach((_,i)=>revealCard(i));
 $("#spreadOut").scrollIntoView({behavior:"smooth"});}
@@ -507,31 +530,38 @@ function revealCard(i){const el=document.querySelector(`.tcard[data-i="${i}"]`);
 if(currentDraw.revealed>=currentDraw.cards.length)renderReading();}
 function elementRead(cards){const count={};cards.forEach(c=>count[c.el]=(count[c.el]||0)+1);const top=Object.entries(count).sort((a,b)=>b[1]-a[1])[0];
 const majors=cards.filter(c=>c.major).length;const rev=cards.filter(c=>c.reversed).length;
-let s=`Elementally this spread runs <b>${top[0]}</b> (${top[1]} of ${cards.length} cards) — ${{Fire:"drive and desire are running the show; watch burnout and hasty words",Water:"feelings are the real current here, whatever the surface story is",Air:"this is being decided in the head — truth and talk matter more than force",Earth:"the practical ground decides: money, body, time, proof"}[top[0]]}.`;
-s+=majors>=Math.ceil(cards.length/2)?` <b>${majors} Major Arcana</b> — this is not small weather, it is a life-chapter turn.`:` ${majors} Major Arcana — mostly day-to-day forces, which means your choices steer this more than fate does.`;
-s+=rev?` ${rev} reversed card${rev>1?"s":""} — energy blocked, turned inward, or arriving late; read those as the honest friction, not doom.`:" No reversals — the energy runs straight, for better or worse.";
+let s=`Count the suits and this spread leans <b>${top[0]}</b> — ${top[1]} of ${cards.length} cards. ${{Fire:"That's want and drive running the show. Fine, till you burn out or say the hasty thing.",Water:"Feelings are the real current here, whatever story you're telling on the surface.",Air:"This gets decided in your head first. Truth and a hard talk beat forcing it.",Earth:"The practical stuff decides this one. Money, body, time, proof."}[top[0]]}`;
+s+=majors>=Math.ceil(cards.length/2)?` And <b>${majors} Major Arcana</b> — that's a lot. This isn't small weather, this is a chapter turning.`:` Only ${majors} Major Arcana, which honestly is good news: day-to-day choices steer this more than fate does.`;
+s+=rev?` ${rev} card${rev>1?"s":""} came up reversed. Not doom — just blocked, turned inward, or running late. That's the friction to deal with first.`:" Nothing reversed. It runs straight, for better or worse.";
 return s;}
 function renderReading(){const{cards}=currentDraw;const L=currentDraw.lead;const spread=SPREADS[L.spread];
 const n=profile?numerology(profile):null;const name=firstName();
 const areaTxt=AREAS[L.area],timeTxt=TIMEFRAMES[L.timeframe];
-let html=`<div class="card reading"><h3>The reading — ${esc(areaTxt)}, ${esc(timeTxt)}</h3>
-<p class="muted">You asked: <b>“${esc(L.question)}”</b> · At stake: ${esc(L.stake)} · Already tried: ${esc(L.tried)}</p>`;
+let html=`<div class="card reading"><h3>Here's your reading</h3>
+<p class="muted">You asked <b>“${esc(L.question)}”</b> — ${esc(areaTxt)}, ${esc(timeTxt)}. At stake: ${esc(L.stake)}. Already tried: ${esc(L.tried)}. Alright. Here's what fell.</p>`;
 cards.forEach((c,i)=>{const pos=spread.positions[i];
-html+=`<div class="poshead">${esc(pos)} — ${esc(c.name)}${c.reversed?" (reversed)":""}</div>
-<p>${c.reversed?`Turned over, this card warns of ${esc(c.rev)}. In the ${esc(pos.toLowerCase())} seat, for a ${esc(areaTxt)} question, that reads plain: the ${esc(c.verb)} energy here is blocked or bent. ${esc(c.line)} Reversed, it asks you to fix the block before you push harder.`:`${esc(c.line)} In the ${esc(pos.toLowerCase())} seat, answering “${esc(L.question)}”, it says: ${esc(c.kw)}. The move it points to is to <b>${esc(c.verb)}</b> — specifically about ${esc(areaTxt)}, inside ${esc(timeTxt)}.`}</p>`;});
+const up=[`${esc(c.line)} Sitting in the ${esc(pos.toLowerCase())} spot, on a ${esc(areaTxt)} question, I read that as: ${esc(c.kw)}. If you do one thing with it, <b>${esc(c.verb)}</b> — about ${esc(areaTxt)}, ${esc(timeTxt)}.`,
+`This card doesn't mince words. ${esc(c.line)} For “${esc(L.question)}” that points at ${esc(c.kw)}. The verb here is <b>${esc(c.verb)}</b>. Not someday. ${esc(timeTxt)}.`,
+`Look at where it fell — ${esc(pos.toLowerCase())}. ${esc(c.line)} So the ${esc(areaTxt)} side of this runs on ${esc(c.kw)}, and the honest move is to <b>${esc(c.verb)}</b> before ${esc(timeTxt)} runs out on you.`,
+`${esc(c.name)} in this seat is about as subtle as a screen door in a storm. ${esc(c.line)} Take it at face value: ${esc(c.kw)}. <b>${esc(c.verb)}</b>, and mean it.`][i%4];
+const dn=[`Reversed, so read it bent. ${esc(c.rev)} — that's the warning. In the ${esc(pos.toLowerCase())} seat it says the ${esc(c.verb)} part is stuck. Unstick that before you push harder; pushing harder is what got it stuck.`,
+`Upside down changes the flavor. ${esc(c.line)} But reversed it warns of ${esc(c.rev)}. On a ${esc(areaTxt)} question, that's not fate talking — that's a block with your name on it.`,
+`This one came up reversed, and I won't sugar it: ${esc(c.rev)}. Whatever you're forcing about ${esc(areaTxt)}, this card says the forcing is the problem.`,
+`Reversed ${esc(c.name)}. The good version is ${esc(c.kw)}; you're getting the bent version — ${esc(c.rev)}. Fix the bend first, then ${esc(c.verb)}.`][i%4];
+html+=`<div class="poshead">${esc(pos)} — ${esc(c.name)}${c.reversed?" (reversed)":""}</div><p>${c.reversed?dn:up}</p>`;});
 const first=cards[0],last=cards[cards.length-1];
-html+=`<div class="synth"><h3>Put together, ${esc(name)}</h3>
-<p>You came in fearing and wanting this: <i>${esc(L.fearWant)}</i> The spread opens on <b>${esc(first.name)}</b> and lands on <b>${esc(last.name)}</b> — the story moves from ${esc(first.kw.split("—")[0].trim())} toward ${esc(last.kw.split("—")[0].trim())}. That arc, against what is at stake (${esc(L.stake)}), says the outcome is not decided by luck; it is decided by whether you do the ${esc(last.verb)} work the last card names, in ${esc(timeTxt)}.</p>
+html+=`<div class="synth"><h3>Put together, ${esc(name)} —</h3>
+<p>You told me the fear and the want plain: <i>${esc(L.fearWant)}</i> Good. Now look at the shape of it — opens on <b>${esc(first.name)}</b>, lands on <b>${esc(last.name)}</b>. Starts at ${esc(first.kw.split("—")[0].trim())}, ends at ${esc(last.kw.split("—")[0].trim())}. With ${esc(L.stake)} on the line, I don't think luck decides this. I think you do, by whether you actually <b>${esc(last.verb)}</b> ${esc(timeTxt)}. I could be wrong about the timing. I'm rarely wrong about that part.</p>
 <p>${elementRead(cards)}</p>
 ${n?`<p>Your numbers agree with the cards in a specific way: Life Path <b>${n.lifePath.value}</b> (${NUMMEAN[n.lifePath.value].title}) in a Personal Year <b>${n.cycles.year}</b> — ${CYCLEMEAN[n.cycles.year]}. So for ${esc(areaTxt)} right now, the timing favors ${n.cycles.year===9?"closing and clearing over starting":n.cycles.year===1?"starting boldly over waiting for perfect":n.cycles.year===5?"flexibility over locking in":"steady work on the year's theme over forcing a result"}. Today is a Personal Day <b>${n.cycles.day}</b> — ${CYCLEMEAN[n.cycles.day].split("—")[1]||""} That is your window for the first concrete step.</p>`:`<p>Add your birth name and date above and this synthesis locks to your Life Path and personal year — the timing half of the answer.</p>`}
-<p><b>Your next move, concrete:</b> within ${esc(timeTxt)}, do one visible act of <b>${esc(last.verb)}</b> aimed at ${esc(areaTxt)} — small enough to finish, real enough that ${esc(L.stake)} feels it. Then stop and watch what answers. The cards point. You decide.</p></div>
-<div class="btnrow"><button class="btn" id="againBtn">Ask another question</button><button class="btn ghost" id="saveBtn">Save this reading</button></div></div>`;
+<p><b>Next move, and keep it small:</b> ${esc(timeTxt)}, do one real, visible act of <b>${esc(last.verb)}</b> about ${esc(areaTxt)}. Small enough to finish. Real enough that ${esc(L.stake)} feels it. Then stop. Watch what answers back. <span class="hand">cards point — you walk it</span></p></div>
+<div class="btnrow"><button class="btn" id="againBtn">Ask another one</button><button class="btn ghost" id="saveBtn">Keep this one</button></div></div>`;
 $("#readingOut").innerHTML=html;$("#readingOut").scrollIntoView({behavior:"smooth"});
 $("#againBtn").onclick=()=>{leadStep=0;lead.question="";renderLead();$("#ask").scrollIntoView({behavior:"smooth"});};
 $("#saveBtn").onclick=saveReading;}
 function saveReading(){if(!currentDraw)return;let hist=[];try{hist=JSON.parse(localStorage.getItem("tarotsPlusHistory")||"[]");}catch(e){}
 hist.unshift({when:currentDraw.when,question:currentDraw.lead.question,area:currentDraw.lead.area,cards:currentDraw.cards.map(c=>c.name+(c.reversed?" (R)":""))});
-localStorage.setItem("tarotsPlusHistory",JSON.stringify(hist.slice(0,30)));renderHistory();$("#saveBtn").textContent="Saved on this phone";$("#saveBtn").disabled=true;}
+localStorage.setItem("tarotsPlusHistory",JSON.stringify(hist.slice(0,30)));renderHistory();$("#saveBtn").textContent="Kept. It's on this phone.";$("#saveBtn").disabled=true;}
 function renderHistory(){let hist=[];try{hist=JSON.parse(localStorage.getItem("tarotsPlusHistory")||"[]");}catch(e){}
 if(!hist.length)return;$("#historyOut").innerHTML=hist.map(h=>`<div class="hist"><b>“${esc(h.question)}”</b><br><span class="small muted">${new Date(h.when).toLocaleDateString()} · ${esc(AREAS[h.area]||h.area)} · ${h.cards.map(esc).join(" · ")}</span></div>`).join("");}
 /* ===== PWA: INSTALL + UPDATE CHECKING ===== */
