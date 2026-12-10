@@ -9,6 +9,7 @@
 <meta property="og:url" content="https://www.leonlink.net/games/tarots-plus.html">
 <meta property="og:image" content="https://www.leonlink.net/img/cards/tarots-plus.jpg">
 <meta name="theme-color" content="#0a0f16">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="manifest" href="/games/tarots-plus.webmanifest">
 <link rel="icon" href="/img/tarots-plus-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/img/cards/tarots-plus.jpg">
@@ -85,10 +86,68 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 .hist{border-top:1px solid var(--line);padding:12px 0}
 @media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}html{scroll-behavior:auto}}
 @media (max-width:420px){.spread{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.card{padding:16px}}
+
+/* ===== App shell (v2.1.0): Ledgerline-style header + bottom tabs ===== */
+body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px}
+.appbar{position:fixed;top:0;left:0;right:0;z-index:900;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;gap:10px;background:rgba(10,15,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbar .mark{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);object-fit:cover}
+.appbar .ttl{font-family:Georgia,serif;font-weight:700;font-size:21px;letter-spacing:.01em}
+.appbar .ttl .plus{color:var(--gold)}
+.appbar .sub{font-size:11px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.appbar .sp{flex:1}
+.iconbtn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 13px;font:600 13px system-ui,sans-serif;cursor:pointer;min-height:38px}
+.iconbtn:active{transform:scale(.97)}
+.iconbtn.gold{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;background:rgba(13,19,29,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;appearance:none;background:none;border:0;color:var(--dim);font:600 11px/1.2 system-ui,sans-serif;padding:9px 2px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px}
+.tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--gold)}
+.tabbar button.on svg{filter:drop-shadow(0 0 6px rgba(232,163,61,.55))}
+.screen{display:none}
+.screen.on{display:block;animation:scrIn .28s ease both}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{padding-top:22px}
+.banner{margin-top:14px}
+@media (prefers-reduced-motion:reduce){.screen.on{animation:none}}
+/* ===== LEONLINK presents intro (games loading-screen pattern) ===== */
+#ll-load{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:24px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#101722 0%,#0a0f16 60%);color:#f3ead8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .45s ease;cursor:pointer}
+#ll-load.ll-done{opacity:0;pointer-events:none}
+#ll-load .ll-eyebrow{font-size:12px;font-weight:800;letter-spacing:.26em;color:#e8a33d}
+#ll-load .ll-presents{font-size:13px;letter-spacing:.3em;color:#c9bfa8;text-transform:uppercase}
+#ll-load .ll-word{font-family:'Permanent Marker',Georgia,serif;font-size:46px;line-height:1;transform:rotate(-2deg);text-shadow:3px 3px 0 #b3232a}
+#ll-load .ll-art{width:min(240px,70vw);aspect-ratio:4/3;object-fit:cover;border:2px solid #26334a;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.55)}
+#ll-load .ll-game{font-family:Georgia,serif;font-weight:700;font-size:30px}
+#ll-load .ll-game .plus{color:#e8a33d}
+#ll-load .ll-line{color:#c9bfa8;font-size:16px;line-height:1.5;max-width:340px}
+#ll-load .ll-bar{width:min(240px,70vw);height:6px;border-radius:3px;background:#26334a;overflow:hidden}
+#ll-load .ll-bar i{display:block;height:100%;width:40%;border-radius:3px;background:#e8a33d;animation:ll-slide 1.1s ease-in-out infinite alternate}
+@keyframes ll-slide{from{transform:translateX(-60%)}to{transform:translateX(210%)}}
+#ll-load .ll-wait{font-size:12px;letter-spacing:.18em;color:#c9bfa8}
+@media (prefers-reduced-motion:reduce){#ll-load{transition:none}#ll-load .ll-bar i{animation:none;width:100%}}
 </style></head><body>
+<div id="ll-load" role="status" aria-label="LeonLink presents Tarots plus">
+<div class="ll-eyebrow">ONE GUY · ONE DOG · ONE BOT</div>
+<div class="ll-word">LEONLINK</div>
+<div class="ll-presents">presents</div>
+<img class="ll-art" src="/img/cards/tarots-plus.jpg" alt="">
+<div class="ll-game">Tarots<span class="plus">+</span></div>
+<div class="ll-line">Ask a real question. Get a specific answer.</div>
+<div class="ll-bar"><i></i></div>
+<div class="ll-wait">TAP TO SKIP</div>
+</div>
+<noscript><style>#ll-load{display:none}</style></noscript>
+<header class="appbar">
+<img class="mark" src="/img/cards/tarots-plus.jpg" alt="">
+<div><div class="ttl">Tarots<span class="plus">+</span></div><div class="sub">LeonLink presents</div></div>
+<div class="sp"></div>
+<button class="iconbtn" id="barUpdate" type="button">Updates</button>
+<button class="iconbtn gold" id="barInstall" type="button">Install</button>
+</header>
 <div class="wrap">
 <div class="banner" id="updateBanner" role="alert"><span>A new version of Tarots+ is ready.</span><button class="btn small" id="updateNow">Update now</button><button class="btn small ghost" id="updateLater" style="color:#241503;border-color:#241503">Later</button></div>
 
+<div class="screen on" id="scr-today">
 <header class="hero">
 <div class="eyebrow">ONE GUY · ONE DOG · ONE BOT</div>
 <div class="wordmark">Tarots<span class="plus">+</span></div>
@@ -115,6 +174,8 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 <div id="profileSummary"></div>
 </section>
 
+</div>
+<div class="screen" id="scr-numbers">
 <section id="numbers">
 <div class="kicker">Numerology</div>
 <h2>Your numbers, with the math shown</h2>
@@ -122,6 +183,8 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 <div id="numOut"><div class="card"><p class="muted">Finish the four steps above and your numbers land here — Life Path, Expression, Soul Urge, Personality, Birthday, and the personal year, month and day you are standing in right now.</p></div></div>
 </section>
 
+</div>
+<div class="screen" id="scr-cards">
 <section id="ask">
 <div class="kicker">Future telling</div>
 <h2>Ask the cards a real question</h2>
@@ -133,12 +196,16 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 <div id="readingOut"></div>
 </section>
 
+</div>
+<div class="screen" id="scr-saved">
 <section id="historySec">
 <div class="kicker">Your readings</div>
 <h2>Saved on this phone</h2>
 <div class="card"><div id="historyOut"><p class="muted">No readings yet. Your past readings save here, on this device only.</p></div></div>
 </section>
 
+</div>
+<div class="screen" id="scr-app">
 <section id="appSec">
 <div class="kicker">The app</div>
 <h2>Install &amp; updates</h2>
@@ -155,9 +222,17 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 <p>— Leon, Mushroom, and Field Marshall</p>
 </footer>
 </div>
+</div>
+<nav class="tabbar" aria-label="Tarots plus">
+<button type="button" data-scr="scr-today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>Today</button>
+<button type="button" data-scr="scr-numbers"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Numbers</button>
+<button type="button" data-scr="scr-cards"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M12 8l1.2 2.4L16 11l-2 1.9.5 2.8L12 14.4l-2.5 1.3L10 12.9 8 11l2.8-.6z"/></svg>Cards</button>
+<button type="button" data-scr="scr-saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+<button type="button" data-scr="scr-app"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>App</button>
+</nav>
 <script>
 "use strict";
-const APP_VERSION="2.0.0";
+const APP_VERSION="2.1.0";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -403,5 +478,44 @@ setInterval(()=>checkForUpdates(false),5*60*1000);}
 $("#verOut").textContent=APP_VERSION;
 renderWiz();renderProfile();renderNumbers();renderLead();renderHistory();
 
+</script>
+
+<script>
+/* App shell navigation + LEONLINK presents intro */
+(function(){
+"use strict";
+var tabs=[].slice.call(document.querySelectorAll(".tabbar button"));
+var hashMap={"#ask":"scr-cards","#numbers":"scr-numbers","#historySec":"scr-saved","#appSec":"scr-app","#profileSec":"scr-today"};
+function show(id){
+  document.querySelectorAll(".screen").forEach(function(el){el.classList.toggle("on",el.id===id);});
+  tabs.forEach(function(b){b.classList.toggle("on",b.dataset.scr===id);});
+  window.scrollTo({top:0,behavior:"instant" in window?"instant":"auto"});
+}
+tabs.forEach(function(b){b.addEventListener("click",function(){show(b.dataset.scr);});});
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener("click",function(e){
+    var id=hashMap[a.getAttribute("href")];
+    if(id){e.preventDefault();show(id);}
+  });
+});
+if(hashMap[location.hash])show(hashMap[location.hash]);
+var bi=document.getElementById("barInstall");
+if(bi)bi.addEventListener("click",function(){var t=document.getElementById("installBtn");if(t)t.click();});
+var bu=document.getElementById("barUpdate");
+if(bu)bu.addEventListener("click",function(){show("scr-app");var t=document.getElementById("checkUpdate");if(t)t.click();});
+/* Intro: min 900ms, dismiss on load, hard timeout 3.5s, tap to skip */
+var intro=document.getElementById("ll-load"),t0=Date.now(),done=false;
+function dismiss(){
+  if(done||!intro)return;done=true;
+  var wait=Math.max(0,900-(Date.now()-t0));
+  setTimeout(function(){intro.classList.add("ll-done");setTimeout(function(){intro.remove();},500);},wait);
+}
+if(intro){
+  intro.addEventListener("click",function(){done=false;t0=0;dismiss();});
+  if(document.readyState==="complete")dismiss();
+  else window.addEventListener("load",dismiss);
+  setTimeout(dismiss,3500);
+}
+})();
 </script>
 </body></html>
