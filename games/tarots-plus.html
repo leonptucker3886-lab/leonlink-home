@@ -87,7 +87,7 @@ footer{padding:36px 0 44px;color:var(--dim);font-size:14px}
 @media (prefers-reduced-motion:reduce){.tcard .inner{transition:none}html{scroll-behavior:auto}}
 @media (max-width:420px){.spread{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.card{padding:16px}}
 
-/* ===== App shell (v2.3.0): Ledgerline-style header + bottom tabs ===== */
+/* ===== App shell (v2.3.1): Ledgerline-style header + bottom tabs ===== */
 body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px}
 .appbar{position:fixed;top:0;left:0;right:0;z-index:900;height:calc(58px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;gap:10px;background:rgba(10,15,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -126,7 +126,7 @@ body{padding-top:calc(58px + env(safe-area-inset-top));padding-bottom:calc(76px 
 #ll-load .ll-wait{font-size:12px;letter-spacing:.18em;color:#c9bfa8}
 @media (prefers-reduced-motion:reduce){#ll-load{transition:none}#ll-load .ll-bar i{animation:none;width:100%}}
 
-/* ===== v2.3.0 art-forward LeonLink style: more art, way less words ===== */
+/* ===== v2.3.1 art-forward LeonLink style: more art, way less words ===== */
 body{background:radial-gradient(900px 520px at 80% -8%,rgba(232,163,61,.16),transparent 62%),radial-gradient(700px 460px at 6% 14%,rgba(38,51,74,.6),transparent 60%),var(--night)}
 .hero{padding:14px 0 4px}
 .heroart{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5)}
@@ -157,7 +157,7 @@ html.is-installed .install-ui{display:none!important}
 html.is-installed .installed-note{display:block}
 @media (display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui){.install-ui{display:none!important}.installed-note{display:block}}
 
-/* ===== v2.3.0 density: interface first, no space-eaters ===== */
+/* ===== v2.3.1 density: interface first, no space-eaters ===== */
 body{font-size:16px;line-height:1.45;padding-top:calc(52px + env(safe-area-inset-top));padding-bottom:calc(62px + env(safe-area-inset-bottom))}
 .wrap{padding:0 14px}
 .appbar{height:calc(52px + env(safe-area-inset-top));padding-left:12px;padding-right:12px}
@@ -348,7 +348,7 @@ else if(localStorage.getItem("tarotsPlusInstalled")==="1"){document.documentElem
 </nav>
 <script>
 "use strict";
-const APP_VERSION="2.3.0";
+const APP_VERSION="2.3.1";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* ===== NUMEROLOGY CORE (pure, testable) ===== */
@@ -430,7 +430,7 @@ one:{label:"One card — the straight answer",positions:["The answer"]},
 three:{label:"Three cards — root, now, next",positions:["The root of it","Where you stand now","The next move"]},
 five:{label:"Five cards — the full picture",positions:["You in this","The other force","What helps you","What works against you","Where it leads if nothing changes"]},
 celtic:{label:"Celtic Cross — ten cards, no hiding",positions:["The heart of the matter","What crosses you","The root underneath","What is passing","What could crown it","What is coming","You in this","The people around it","Hopes and fears","The outcome if you stay the course"]}};
-const AREAS={love:"love and partnership",money:"money and security",work:"work and calling",health:"health and energy",decision:"a decision you are circling",family:"family and home"};
+const AREAS={general:"where you stand right now",love:"love and partnership",money:"money and security",work:"work and calling",health:"health and energy",decision:"a decision you are circling",family:"family and home"};
 const TIMEFRAMES={now:"the next few weeks",season:"this season",year:"this year",open:"whenever it ripens"};
 /* ===== PROFILE + WIZARD ===== */
 let profile=null;try{profile=JSON.parse(localStorage.getItem("tarotsPlusProfile")||"null");}catch(e){}
@@ -490,16 +490,25 @@ ${n.currentExpression?`<p><b>The name you live under now vibrates ${n.currentExp
 <p><b>Born under:</b> Sun in <b>${sun.name}</b> (${sun.el}, ruled by ${sun.ruler})${rising?", Rising approximately <b>"+rising+"</b> (approximate)":""}. Chinese zodiac: <b>${chineseZodiac(profile.dob.y)}</b>. A ${sun.el} sun with a Life Path ${lp.value} means your element and your number ${sun.el==="Fire"||sun.el==="Air"?"both push outward — visibility helps you":"both pull inward — depth and privacy recharge you"}.</p>
 </div>`;}
 /* ===== LEAD QUESTIONS + READING ===== */
-const lead={area:"",timeframe:"",stake:"",tried:"",fearWant:"",question:"",spread:"three"};
+const lead={mode:"specific",area:"",timeframe:"",stake:"",tried:"",fearWant:"",question:"",spread:"three"};
 let leadStep=0;
 const LEAD=[
-{key:"area",title:"What part of life is this about?",why:"So I don't read a money answer to a love question.",type:"chips",opts:Object.entries(AREAS)},
+{key:"area",title:"What part of life is this about?",why:"So I don't read a money answer to a love question.",type:"chips",opts:Object.entries(AREAS).filter(([k])=>k!=="general")},
 {key:"timeframe",title:"When does this need to move?",why:"'Someday' and 'Friday' get different advice. Be honest.",type:"chips",opts:Object.entries(TIMEFRAMES)},
 {key:"stake",title:"What is actually at stake?",why:"Not the polite version. The real thing you're scared to lose.",type:"text",ph:"e.g. If this job falls through I cannot make the truck payment"},
 {key:"tried",title:"What have you already tried?",why:"What didn't work tells me as much as what did. Don't skip it.",type:"text",ph:"e.g. I asked twice, I saved for a month, I tried staying quiet"},
 {key:"fearWant",title:"What do you fear — and what do you actually want?",why:"Both of them. The fear and the want usually share a root.",type:"text",ph:"e.g. I fear looking foolish. I want to be chosen without begging."},
 {key:"question",title:"Now ask it plain",why:"One question, the way you'd say it at the kitchen table.",type:"text",ph:"Your question to the cards"}];
-function renderLead(){const L=LEAD[leadStep];let body=`<div class="steps">${LEAD.map((_,i)=>`<span class="${i<=leadStep?"on":""}"></span>`).join("")}</div><h3>${L.title}</h3><p class="muted">${L.why}</p>`;
+function renderLead(){
+const paths=`<div class="chips"><button class="chip ${lead.mode==="specific"?"sel":""}" id="pathSpecific">I have a specific question</button><button class="chip ${lead.mode==="general"?"sel":""}" id="pathGeneral">General reading — no topic</button></div>`;
+if(lead.mode==="general"){
+$("#leadBody").innerHTML=paths+`<h3>General reading</h3><p class="muted">No question needed. Sometimes you don't know what to ask — that's the point of this one. Cards read where you stand right now${profile?", against your numbers and the year you're in":""}. Pick how deep:</p><div class="chips">${Object.entries(SPREADS).map(([v,sp])=>`<button class="chip ${lead.spread===v?"sel":""}" data-spread="${v}">${esc(sp.label)}</button>`).join("")}</div><div class="btnrow"><button class="btn" id="generalDraw">Shuffle &amp; draw</button></div>`;
+$("#pathSpecific").onclick=()=>{lead.mode="specific";leadStep=0;renderLead();};
+$("#pathGeneral").onclick=()=>renderLead();
+$$("#leadBody .chip[data-spread]").forEach(c=>c.onclick=()=>{lead.spread=c.dataset.spread;renderLead();});
+$("#generalDraw").onclick=()=>{lead.area="general";lead.timeframe="season";lead.question="What do I need to see right now?";lead.stake="whatever season of life this is";lead.tried="showing up and seeing";lead.fearWant="not naming one — just show me";drawReading();};
+return;}
+const L=LEAD[leadStep];let body=paths+`<div class="steps">${LEAD.map((_,i)=>`<span class="${i<=leadStep?"on":""}"></span>`).join("")}</div><h3>${L.title}</h3><p class="muted">${L.why}</p>`;
 if(L.type==="chips")body+=`<div class="chips">${L.opts.map(([v,t])=>`<button class="chip ${lead[L.key]===v?"sel":""}" data-v="${v}">${esc(t)}</button>`).join("")}</div>`;
 else body+=`<textarea id="leadText" placeholder="${esc(L.ph)}">${esc(lead[L.key])}</textarea>`;
 if(leadStep===LEAD.length-1){body+=`<label>Choose your spread</label><div class="chips">${Object.entries(SPREADS).map(([v,s])=>`<button class="chip ${lead.spread===v?"sel":""}" data-spread="${v}">${esc(s.label)}</button>`).join("")}</div>`;}
@@ -538,7 +547,7 @@ function renderReading(){const{cards}=currentDraw;const L=currentDraw.lead;const
 const n=profile?numerology(profile):null;const name=firstName();
 const areaTxt=AREAS[L.area],timeTxt=TIMEFRAMES[L.timeframe];
 let html=`<div class="card reading"><h3>Here's your reading</h3>
-<p class="muted">You asked <b>“${esc(L.question)}”</b> — ${esc(areaTxt)}, ${esc(timeTxt)}. At stake: ${esc(L.stake)}. Already tried: ${esc(L.tried)}. Alright. Here's what fell.</p>`;
+<p class="muted">${L.mode==="general"?"No question, no topic — just where you stand. Here's what fell.":`You asked <b>“${esc(L.question)}”</b> — ${esc(areaTxt)}, ${esc(timeTxt)}. At stake: ${esc(L.stake)}. Already tried: ${esc(L.tried)}. Alright. Here's what fell.`}</p>`;
 cards.forEach((c,i)=>{const pos=spread.positions[i];
 const up=[`${esc(c.line)} Sitting in the ${esc(pos.toLowerCase())} spot, on a ${esc(areaTxt)} question, I read that as: ${esc(c.kw)}. If you do one thing with it, <b>${esc(c.verb)}</b> — about ${esc(areaTxt)}, ${esc(timeTxt)}.`,
 `This card doesn't mince words. ${esc(c.line)} For “${esc(L.question)}” that points at ${esc(c.kw)}. The verb here is <b>${esc(c.verb)}</b>. Not someday. ${esc(timeTxt)}.`,
@@ -557,7 +566,7 @@ ${n?`<p>Your numbers agree with the cards in a specific way: Life Path <b>${n.li
 <p><b>Next move, and keep it small:</b> ${esc(timeTxt)}, do one real, visible act of <b>${esc(last.verb)}</b> about ${esc(areaTxt)}. Small enough to finish. Real enough that ${esc(L.stake)} feels it. Then stop. Watch what answers back. <span class="hand">cards point — you walk it</span></p></div>
 <div class="btnrow"><button class="btn" id="againBtn">Ask another one</button><button class="btn ghost" id="saveBtn">Keep this one</button></div></div>`;
 $("#readingOut").innerHTML=html;$("#readingOut").scrollIntoView({behavior:"smooth"});
-$("#againBtn").onclick=()=>{leadStep=0;lead.question="";renderLead();$("#ask").scrollIntoView({behavior:"smooth"});};
+$("#againBtn").onclick=()=>{leadStep=0;lead.question="";lead.mode="specific";renderLead();$("#ask").scrollIntoView({behavior:"smooth"});};
 $("#saveBtn").onclick=saveReading;}
 function saveReading(){if(!currentDraw)return;let hist=[];try{hist=JSON.parse(localStorage.getItem("tarotsPlusHistory")||"[]");}catch(e){}
 hist.unshift({when:currentDraw.when,question:currentDraw.lead.question,area:currentDraw.lead.area,cards:currentDraw.cards.map(c=>c.name+(c.reversed?" (R)":""))});
