@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0906">
+<title>Midnight Lanes · LeonLink</title>
+<meta name="description" content="Bowling under the fog: aim, power, spin, ten frames, real scoring. Free, installs on your phone, earns Glow.">
+<link rel="canonical" href="https://www.leonlink.net/games/midnight-lanes.html">
+<meta property="og:type" content="website"><meta property="og:title" content="Midnight Lanes">
+<meta property="og:description" content="Ten frames. Real scoring. Aim for the pocket.">
+<meta property="og:url" content="https://www.leonlink.net/games/midnight-lanes.html">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/midnight-lanes.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/games/midnight-lanes.webmanifest">
+<link rel="icon" href="/games/midnight-lanes-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0906;--panel:#171208;--panel2:#201809;--gold:#c9a24b;--gold2:#e8c877;--blood:#7a1f1f;--parch:#e9dcc0;--mut:#b7ab8d;--line:#c9a24b55}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}body{background:radial-gradient(1000px 600px at 50% -10%,#33240e,var(--bg) 62%);color:var(--parch);font-family:"EB Garamond",Georgia,serif;font-size:18px;min-height:100dvh}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif}button{font-family:inherit;cursor:pointer}
+.btn{background:linear-gradient(180deg,#3a2a10,#1d1406);color:var(--parch);border:1px solid var(--gold);border-radius:12px;padding:12px 18px;font-family:Cinzel,serif;font-weight:700;letter-spacing:.04em;font-size:16px;box-shadow:0 0 14px #c9a24b22,inset 0 1px 0 #ffffff22;min-height:52px}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.42;cursor:default}
+.btn.gold{background:linear-gradient(180deg,#e8c877,#b98f35);color:#241a05}.btn.blood{background:linear-gradient(180deg,#8c2727,#571313);border-color:#d98a8a}
+.btn.small{padding:8px 12px;font-size:13px;min-height:42px}.btn.on{outline:3px solid var(--gold2)}
+#intro{position:fixed;inset:0;z-index:90;background:#050604;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;transition:opacity .6s}
+#intro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.55}
+#intro>*{position:relative}#intro .eye{letter-spacing:.42em;font-size:13px;color:var(--gold2);font-family:Cinzel,serif}
+#intro .mark{font-family:"Permanent Marker",cursive;font-size:clamp(44px,13vw,84px);color:#fff;text-shadow:0 4px 30px #000}
+#intro .pres{font-family:Cinzel,serif;letter-spacing:.5em;color:var(--parch)}#intro .skip{position:absolute;bottom:26px;font-size:12px;letter-spacing:.3em;color:#fffc;font-family:Cinzel,serif}
+header{position:sticky;top:0;z-index:30;background:#0a0906ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 12px}
+.hrow{display:flex;align-items:center;gap:8px;max-width:860px;margin:auto}
+.logo{font-family:"Cinzel Decorative",Cinzel,serif;font-weight:900;color:var(--gold2);font-size:18px;white-space:nowrap}
+.res{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.pill{background:#0008;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px;white-space:nowrap}.pill b{color:var(--gold2)}
+main{max-width:860px;margin:auto;padding:12px 12px 40px}
+.hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--gold);margin-bottom:12px;min-height:240px;display:flex;align-items:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#050604e8)}
+.hero .in{position:relative;padding:18px}.hero h1{font-family:"Cinzel Decorative",serif;font-size:clamp(30px,8vw,50px);color:#fff;line-height:1.05;text-shadow:0 3px 18px #000}
+.hero p{font-size:19px;max-width:34em}.hand{font-family:Caveat,cursive;font-size:25px;color:var(--gold2)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0008}
+.card h2{color:var(--gold2);font-size:20px;margin-bottom:6px}
+canvas.stage{width:100%;display:block;border-radius:14px;border:1px solid var(--gold);background:#0d0a05;touch-action:manipulation}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}
+.big{width:100%;font-size:20px;padding:16px}
+.meter{height:22px;background:#000a;border:1px solid var(--line);border-radius:99px;position:relative;overflow:hidden;margin:8px 0}
+.meter .zone{position:absolute;top:0;bottom:0;background:#c9a24b55;border-left:2px solid var(--gold2);border-right:2px solid var(--gold2)}
+.meter .needle{position:absolute;top:-2px;bottom:-2px;width:5px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff}
+.meter .fill{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#7a1f1f,#c9a24b,#e8c877)}
+.lab{font-family:Cinzel,serif;font-size:13px;letter-spacing:.14em;color:var(--mut)}
+.log{font-size:17px;line-height:1.45}.log div{padding:6px 0;border-bottom:1px dashed #ffffff1c}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:6px 4px;border-bottom:1px dashed #ffffff1c;text-align:left}
+th{font-family:Cinzel,serif;color:var(--gold2);font-size:13px;letter-spacing:.08em}
+.scoregrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.scoregrid .fr{border:1px solid var(--line);border-radius:8px;background:#0007;text-align:center;padding:4px 1px;font-size:13px;min-height:52px}
+.scoregrid .fr b{display:block;color:var(--gold2);font-size:16px}.scoregrid .fr.on{outline:2px solid var(--gold2)}
+.horse{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#0007;border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--parch);margin-bottom:8px;font-size:17px}
+.horse.on{outline:3px solid var(--gold2)}.horse .silk{width:34px;height:34px;border-radius:50%;flex:none;border:2px solid #fff8}
+.horse small{color:var(--mut);display:block}.horse .odds{margin-left:auto;text-align:right;font-family:Cinzel,serif;color:var(--gold2);font-weight:700}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;background:#171208;border:1px solid var(--gold);color:var(--parch);border-radius:99px;padding:10px 18px;max-width:92vw;text-align:center;box-shadow:0 8px 30px #000}
+#toast[hidden]{display:none}
+#updateBanner{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;background:#171208;border:1px solid var(--gold);border-radius:99px;padding:10px 18px;font-family:Cinzel,serif;color:var(--gold2)}
+#updateBanner[hidden]{display:none}#updateBanner button{background:var(--gold);border:0;border-radius:99px;padding:6px 14px;font-weight:800;margin-left:10px}
+footer{color:var(--mut);text-align:center;padding:10px 0 4px}
+@media(max-width:700px){.logo{font-size:15px}.pill{font-size:12.5px;padding:2px 7px}.hero{min-height:200px}main{padding:10px 10px 36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="intro"><img src="/img/cards/midnight-lanes.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
+<header><div class="hrow"><div class="logo">MIDNIGHT LANES</div><div class="res" id="resBar"></div></div></header>
+<main>
+<section class="hero"><img src="/img/cards/midnight-lanes.svg" alt="Midnight Lanes painted card art, watercolor and ink"><div class="shade"></div>
+<div class="in"><h1>Midnight Lanes</h1><p>Ten frames under the fog. Aim, power, spin — three taps a ball, real scoring, tenth frame and all.</p><p class="hand">Mushroom is not allowed on the lane. He knows why.</p></div></section>
+
+<section class="card">
+<div class="row spread"><span class="lab" id="frameLab">FRAME 1 · BALL 1</span><span class="pill">Score <b id="scoreOut">0</b></span><span class="pill">Best <b id="bestOut">0</b></span></div>
+<canvas class="stage" id="cv" width="720" height="520" style="margin-top:10px" aria-label="Bowling lane"></canvas>
+<div class="lab" id="meterLab" style="margin-top:12px">AIM — stop it in the pocket</div>
+<div class="meter"><div class="zone" id="zone"></div><div class="needle" id="needle"></div></div>
+<button class="btn gold big" id="btnMain">LOCK AIM</button>
+<p id="msg" style="margin-top:10px;min-height:28px">Ten frames, real scoring. Aim for the pocket, not the middle. The middle is where splits live.</p>
+<div class="scoregrid" id="grid" style="margin-top:10px"></div>
+<div class="row" style="margin-top:12px"><button class="btn small" id="btnNew">New game</button>
+<span class="pill">Strikes pay <b>+3 Glow</b></span><span class="pill">150+ pays <b>+15</b></span><span class="pill">200+ pays <b>+40</b></span></div>
+</section>
+<section class="card"><h2>How it rolls</h2>
+<p>Three taps a ball: <b>aim</b>, <b>power</b>, <b>spin</b>. The needle moves faster every frame. Hit the pocket with pace and a little hook and the pins do the rest. Miss and you are picking up spares like the rest of us. Tenth frame works like the real thing — strike or spare earns the extra balls.</p></section>
+
+<section class="card"><h2>The app</h2>
+<p>Free, no account needed. Sign in and your Glow follows you. Installs on your phone and keeps itself updated.</p>
+<div class="row" style="margin-top:10px"><button class="btn gold" id="btnInstall">Install app</button>
+<button class="btn" id="btnUpdate">Check for updates</button><span class="pill">Version <b id="verOut"></b></span></div></section>
+<footer>— Leon, Mushroom, and Field Marshall</footer>
+</main>
+<div id="toast" hidden></div>
+<div id="updateBanner" hidden>Update ready.<button id="btnDoUpdate">UPDATE NOW</button></div>
+<script src="/js/glow-account.js?v=5" defer></script>
+<script>
+"use strict";
+const VERSION="1.0.0",SLUG="midnight-lanes";
+$("verOut").textContent=VERSION;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function glowAward(n,r){try{if(window.LLGlow&&window.LLGlow.user&&window.LLGlow.user())return window.LLGlow.delta(n,r)}catch(e){}return Promise.resolve(null)}
+function signedIn(){try{return !!(window.LLGlow&&window.LLGlow.user&&window.LLGlow.user())}catch(e){return false}}
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3600)}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+/* intro / PWA / updater (LeonLink pattern) */
+const intro=$("intro");let introDone=false;
+function endIntro(){if(introDone)return;introDone=true;intro.style.opacity="0";setTimeout(()=>intro.remove(),650)}
+intro.onclick=endIntro;setTimeout(endIntro,matchMedia("(prefers-reduced-motion: reduce)").matches?1200:5000);
+let deferredInstall=null,waitingSW=null;
+function refreshInstall(){const b=$("btnInstall");if(!b)return;const installed=matchMedia("(display-mode: standalone)").matches||navigator.standalone||store(SLUG+"-installed");b.hidden=!!installed}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;refreshInstall()});
+addEventListener("appinstalled",()=>{store(SLUG+"-installed",1);refreshInstall()});
+$("btnInstall").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;if(r&&r.outcome==="accepted"){store(SLUG+"-installed",1);refreshInstall()}deferredInstall=null}else toast("Use your browser menu: Add to Home Screen.")};
+async function checkUpdates(manual){
+ if(!("serviceWorker" in navigator)){if(manual)alert("This browser does not support app updates — the game still works online.");return}
+ try{const reg=await navigator.serviceWorker.register("/games/"+SLUG+"-sw.js",{scope:"/games/"});
+  if(reg.waiting){waitingSW=reg.waiting;$("updateBanner").hidden=false}
+  reg.addEventListener("updatefound",()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller){waitingSW=nw;$("updateBanner").hidden=false}})});
+  await reg.update();if(manual&&!waitingSW)alert("You are on the latest version ("+VERSION+").");
+ }catch(e){if(manual)alert("Update check failed — you are probably offline. The game still runs.")}}
+$("btnDoUpdate").onclick=()=>{if(waitingSW)waitingSW.postMessage({type:"SKIP_WAITING"})};
+$("btnUpdate").onclick=()=>checkUpdates(true);
+if("serviceWorker" in navigator){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload()}});
+ checkUpdates(false);setInterval(()=>checkUpdates(false),5*60*1000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdates(false)})}
+refreshInstall();
+
+
+/* Midnight Lanes — aim/power/spin, 10 frames, real scoring */
+const cv=$("cv"),ctx=cv.getContext("2d");
+let rolls=[],frame=0,ballInFrame=0,standing=10,pinsUp=Array(10).fill(true);
+let phase="aim",locked={},needlePos=0,needleDir=1,anim=null,gameOver=false,paid={};
+let best=store("midnight-lanes-best")||0;$("bestOut").textContent=best;
+const TARGETS={aim:{v:.62,w:.09,label:"AIM — stop it in the pocket",btn:"LOCK AIM"},
+ power:{v:.78,w:.11,label:"POWER — firm, not wild",btn:"LOCK POWER"},
+ spin:{v:.38,w:.13,label:"SPIN — a little hook, not a boomerang",btn:"ROLL IT"}};
+const SPEEDS={aim:1.15,power:1.35,spin:1.55};
+function frameRolls(){const fr=[];let i=0;for(let f=0;f<10;f++){if(f<9){if(rolls[i]===10){fr.push([10]);i+=1}else{fr.push(rolls.slice(i,i+2));i+=2}}else fr.push(rolls.slice(i))}return fr}
+function totalScore(){let s=0,i=0;for(let f=0;f<10;f++){if(rolls[i]===undefined)break;
+ if(f<9){if(rolls[i]===10){s+=10+(rolls[i+1]||0)+(rolls[i+2]||0);i+=1}
+  else if((rolls[i]||0)+(rolls[i+1]||0)===10){s+=10+(rolls[i+2]||0);i+=2}
+  else{s+=(rolls[i]||0)+(rolls[i+1]||0);i+=2}}
+ else{s+=rolls.slice(i).reduce((a,b)=>a+b,0)}}return s}
+function mark(fr,f){const r=fr[f]||[];const m=v=>v===10?"X":v===0?"–":v;
+ if(f<9){if(r[0]===10)return"X";if(r.length<2)return r[0]===undefined?"":m(r[0]);return m(r[0])+" "+(r[0]+r[1]===10?"/":m(r[1]))}
+ return r.map((v,j)=>{if(v===10)return"X";if(j>0&&r[j-1]!==10&&r[j-1]+v===10)return"/";return m(v)}).join(" ")}
+function renderGrid(){const fr=frameRolls();let run=0,i=0,out="";
+ for(let f=0;f<10;f++){let cum="";
+  if(f<9){if(rolls[i]!==undefined&&(rolls[i]===10?rolls[i+2]!==undefined:rolls[i+1]!==undefined&&((rolls[i]+rolls[i+1]<10)||rolls[i+2]!==undefined))){
+    if(rolls[i]===10)run+=10+rolls[i+1]+rolls[i+2];else if(rolls[i]+rolls[i+1]===10)run+=10+rolls[i+2];else run+=rolls[i]+rolls[i+1];cum=run}
+   i+=rolls[i]===10?1:2}
+  else if(gameOver){run=totalScore();cum=run}
+  out+=`<div class="fr${f===frame&&!gameOver?" on":""}">${f+1}<br>${mark(fr,f)||"&nbsp;"}<b>${cum}</b></div>`}
+ $("grid").innerHTML=out;$("scoreOut").textContent=totalScore();
+ $("frameLab").textContent=gameOver?"GAME OVER":`FRAME ${frame+1} · BALL ${ballInFrame+1} · ${standing} STANDING`;
+ $("resBar").innerHTML=`<span class="pill">Frame <b>${Math.min(frame+1,10)}/10</b></span><span class="pill">Score <b>${totalScore()}</b></span>`}
+const PINXY=[[360,86],[330,116],[390,116],[300,146],[360,146],[420,146],[270,176],[330,176],[390,176],[450,176]];
+function draw(ball){
+ ctx.clearRect(0,0,720,520);
+ const g=ctx.createLinearGradient(0,0,0,520);g.addColorStop(0,"#14100a");g.addColorStop(1,"#2b1d0d");ctx.fillStyle=g;ctx.fillRect(0,0,720,520);
+ ctx.fillStyle="#050403";ctx.beginPath();ctx.moveTo(150,520);ctx.lineTo(240,60);ctx.lineTo(480,60);ctx.lineTo(570,520);ctx.closePath();ctx.fill();
+ const lg=ctx.createLinearGradient(0,60,0,520);lg.addColorStop(0,"#8a6a3a");lg.addColorStop(1,"#c9a24b");
+ ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(190,520);ctx.lineTo(262,60);ctx.lineTo(458,60);ctx.lineTo(530,520);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#00000033";for(let i=0;i<=6;i++){ctx.beginPath();ctx.moveTo(190+i*56.6,520);ctx.lineTo(262+i*32.6,60);ctx.stroke()}
+ ctx.fillStyle="#e8c877";for(let i=0;i<9;i++){const y=90+i*50,t=(y-60)/460;
+  ctx.beginPath();ctx.arc(262-72*t-14,y,4,0,7);ctx.arc(458+72*t+14,y,4,0,7);ctx.fill()}
+ PINXY.forEach((p,i)=>{if(!pinsUp[i])return;const[x,y]=p;
+  ctx.fillStyle="#f4ecd8";ctx.beginPath();ctx.ellipse(x,y,13,20,0,0,7);ctx.fill();
+  ctx.fillStyle="#a52a2a";ctx.fillRect(x-8,y-12,16,5)});
+ if(ball){const[x,y,r]=ball;const bg=ctx.createRadialGradient(x-r/3,y-r/3,2,x,y,r);
+  bg.addColorStop(0,"#c04a4a");bg.addColorStop(1,"#4a0f0f");ctx.fillStyle=bg;
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  ctx.fillStyle="#000a";[[-.25,-.2],[.15,-.35],[0,.05]].forEach(o=>{ctx.beginPath();ctx.arc(x+o[0]*r,y+o[1]*r,r*.13,0,7);ctx.fill()})}
+ else drawBallAt(190+ (locked.aim!==undefined?locked.aim:needlePos)*340,478,30);
+}
+function drawBallAt(x,y,r){const bg=ctx.createRadialGradient(x-r/3,y-r/3,2,x,y,r);
+ bg.addColorStop(0,"#c04a4a");bg.addColorStop(1,"#4a0f0f");ctx.fillStyle=bg;
+ ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ ctx.fillStyle="#000a";[[-.25,-.2],[.15,-.35],[0,.05]].forEach(o=>{ctx.beginPath();ctx.arc(x+o[0]*r,y+o[1]*r,r*.13,0,7);ctx.fill()})}
+function setPhase(p){phase=p;const t=TARGETS[p];
+ $("meterLab").textContent=t.label;$("btnMain").textContent=t.btn;$("btnMain").disabled=false;
+ $("zone").style.left=((t.v-t.w)*100)+"%";$("zone").style.width=(t.w*2*100)+"%"}
+let lastT=performance.now();
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(!anim&&!gameOver){needlePos+=needleDir*SPEEDS[phase]*(1+frame*.045)*dt;
+  if(needlePos>1){needlePos=1;needleDir=-1}if(needlePos<0){needlePos=0;needleDir=1}
+  $("needle").style.left=`calc(${needlePos*100}% - 2px)`;draw()}
+ requestAnimationFrame(tick)}
+function pinfall(){const a=locked.aim,p=locked.power,s=locked.spin;
+ const err=Math.abs(a-.62)*1.35+Math.abs(p-.78)*.72+Math.abs(s-.38)*.6;
+ let q=clamp(1-err,0,1);
+ if(standing<10){/* spare shot: aim at what's left, spin matters less */
+  const left=pinsUp.map((u,i)=>u?PINXY[i][0]:null).filter(v=>v!==null);
+  const cx=left.reduce((x,y)=>x+y,0)/left.length,ideal=clamp((cx-190)/340,.08,.92);
+  const e2=Math.abs(a-ideal)*1.35+Math.abs(p-.72)*.5;q=clamp(1-e2,0,1)}
+ let n=Math.round(standing*Math.pow(q,1.22)+(Math.random()-.5)*1.6);
+ if(q>.92&&standing===10&&Math.random()<.85)n=10;
+ if(q<.18)n=Math.min(n,2);
+ return clamp(n,0,standing)}
+function knockPins(n){const order=[0,1,2,3,4,5,6,7,8,9].filter(i=>pinsUp[i])
+  .sort((x,y)=>Math.abs(PINXY[x][0]-360)-Math.abs(PINXY[y][0]-360)+ (Math.random()-.5)*90);
+ order.slice(0,n).forEach(i=>pinsUp[i]=false);standing-=n}
+function afterRoll(n){
+ rolls.push(n);
+ const fr=frameRolls(),cur=fr[frame]||[];
+ let msg="";
+ if(n===10&&ballInFrame===0&&frame<9){msg="STRIKE. The whole alley heard that one.";glowAward(3,"Midnight Lanes strike");toast("+3 Glow — strike")}
+ else if(frame<9&&ballInFrame===1&&cur[0]+n===10)msg="Spare picked up. Clean.";
+ else if(n===0)msg="Gutter. We do not talk about that one.";
+ else msg=n+" pin"+(n===1?"":"s")+" down.";
+ if(frame<9){
+  if(ballInFrame===0&&n<10){ballInFrame=1}
+  else{frame++;ballInFrame=0;standing=10;pinsUp=Array(10).fill(true)}
+ }else{
+  const r=fr[9];
+  if(ballInFrame===0){ballInFrame=1;if(n===10){standing=10;pinsUp=Array(10).fill(true)}}
+  else if(ballInFrame===1){
+   if(r[0]===10){ballInFrame=2;if(n===10||standing===0){standing=10;pinsUp=Array(10).fill(true)}}
+   else if(r[0]+r[1]===10){ballInFrame=2;standing=10;pinsUp=Array(10).fill(true)}
+   else return endGame(msg)}
+  else return endGame(msg)}
+ locked={};setPhase("aim");$("msg").textContent=msg;renderGrid();draw()}
+function endGame(msg){gameOver=true;const s=totalScore();
+ if(s>best){best=s;store("midnight-lanes-best",best);$("bestOut").textContent=best}
+ let bonus=0;if(s>=200)bonus=40;else if(s>=150)bonus=15;else if(s>=100)bonus=5;
+ if(bonus){glowAward(bonus,"Midnight Lanes "+s);toast("+"+bonus+" Glow — "+s+" game")}
+ $("msg").textContent=(msg?msg+" ":"")+"Final: "+s+". "+(s>=200?"That is a real game, Leon.":s>=150?"Solid night at the lanes.":s>=100?"Respectable. The pocket is right there.":"The pins win this round. Run it back.");
+ $("btnMain").textContent="PLAY AGAIN";$("btnMain").disabled=false;$("meterLab").textContent="FULL TIME";
+ renderGrid();draw()}
+function rollBall(){const n=pinfall();const aimX=190+locked.aim*340;
+ const hook=(locked.spin-.38)*160,pocketX=aimX+ (locked.aim-.62)*-120+hook*.4;
+ const t0=performance.now();$("btnMain").disabled=true;
+ anim=true;
+ (function step(now){const t=clamp((now-t0)/950,0,1),e=t*t;
+  const x=aimX+(clamp(pocketX,240,480)-aimX)*e+Math.sin(t*3.1)*hook*.12*t;
+  const y=478-(478-120)*e,r=30-17*e;
+  draw([x,y,r]);
+  if(t<1)requestAnimationFrame(step);
+  else{anim=null;knockPins(n);draw();setTimeout(()=>afterRoll(n),420)}})(t0)}
+$("btnMain").onclick=()=>{
+ if(gameOver)return newGame();
+ if(anim)return;
+ locked[phase]=needlePos;
+ if(phase==="aim")setPhase("power");
+ else if(phase==="power")setPhase("spin");
+ else rollBall()};
+function newGame(){rolls=[];frame=0;ballInFrame=0;standing=10;pinsUp=Array(10).fill(true);
+ locked={};gameOver=false;anim=null;setPhase("aim");
+ $("msg").textContent="Fresh rack. Aim for the pocket, not the middle.";renderGrid();draw()}
+$("btnNew").onclick=newGame;
+setPhase("aim");renderGrid();draw();requestAnimationFrame(tick);
+
+</script></body></html>
