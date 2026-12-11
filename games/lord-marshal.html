@@ -193,9 +193,13 @@ a{color:var(--gold2)}
 .feed.bad{color:var(--bad)}
 .kbd{display:none;font-size:12px;color:var(--dim);text-align:center;margin-top:6px}
 @media(hover:hover){.kbd{display:block}}
-.overlay{position:absolute;inset:0;z-index:5;display:none;place-items:center;padding:16px;background:rgba(6,10,16,.82);backdrop-filter:blur(3px)}
-.overlay.on{display:grid}
-.overlay .inner{max-width:440px;width:100%;text-align:center}
+.overlay{position:absolute;inset:0;z-index:5;display:none;padding:12px;background:rgba(6,10,16,.82);backdrop-filter:blur(3px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.overlay.on{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.overlay .inner{max-width:440px;width:100%;text-align:center;margin:auto}
+.overlay .tcard.introcard{max-width:200px;margin:0 auto}
+.overlay .say{margin:10px 0 4px;font-size:13.5px;line-height:1.45}
+.overlay .say.tactic{margin:0 0 10px;font-size:12px;color:var(--dim)}
+@media(max-width:620px){.overlay{position:fixed;inset:0;z-index:60;padding:14px}.overlay .tcard.introcard{max-width:118px}.overlay .quote{font-size:13.5px;margin:6px 0 2px!important}.overlay .say{margin:4px 0 2px;font-size:12px}.overlay .say.tactic{margin:0 0 8px;font-size:11px;line-height:1.35}.resultcard{padding:12px 12px 10px}}
 .overlay h2{font-family:'Cinzel',Georgia,serif;font-size:clamp(22px,5vw,32px);margin-bottom:2px}
 .resultcard{background:linear-gradient(170deg,var(--paper),var(--paper2));color:var(--paper-ink);border-radius:12px;padding:16px 16px 14px;text-align:center;
   box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(138,90,18,.5),0 18px 40px rgba(0,0,0,.5)}
@@ -243,6 +247,10 @@ a{color:var(--gold2)}
 .questline{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .questline .st{font:700 10px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
 .questline .st.open{color:var(--gold);border-color:rgba(232,163,61,.5)}
+#updateBanner{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;background:var(--night2);border:1px solid var(--gold);border-radius:999px;padding:9px 10px 9px 18px;font:600 13px system-ui,sans-serif;color:var(--ink);box-shadow:0 14px 34px rgba(0,0,0,.55)}
+#updateBanner[hidden]{display:none}
+#updateBanner button{appearance:none;border:0;border-radius:999px;background:var(--gold);color:#1a1206;font:700 12px system-ui,sans-serif;letter-spacing:.06em;padding:8px 14px;min-height:36px;cursor:pointer}
+.verline{font-size:12px;color:var(--dim);margin-top:8px}
 footer{padding:26px 0 40px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line);margin-top:26px}
 footer a{color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -282,7 +290,9 @@ footer a{color:var(--dim)}
       <div class="btnrow">
         <button class="btn" id="btnBegin">Enter the lists</button>
         <button class="btn ghost" id="btnHow">How to joust</button>
+        <button class="btn ghost small" id="btnUpdate">Check for updates</button>
       </div>
+      <p class="verline" id="verLine">Version 1.0.0 &middot; saves on this device</p>
       <div class="ledger" id="titleLedger"></div>
     </div>
     <article class="tcard herocard" aria-label="The Lord Marshal card">
@@ -419,6 +429,8 @@ footer a{color:var(--dim)}
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="sheet"><button class="x" id="modalX" aria-label="Close">&times;</button><div id="modalBody"></div></div>
 </div>
+
+<div id="updateBanner" hidden>Update ready.<button id="btnDoUpdate">Update now</button></div>
 
 <footer class="wrap">
   <p>Lord Marshal &middot; The Lists of Europe. A LeonLink game. Card art made for this game. Historical fiction: the people were real, the jousts were not.</p>
@@ -647,14 +659,14 @@ function openBout(i){
   hud();setTrack('aimTrack',false);setTrack('strikeTrack',false);$('defRow').classList.remove('on');setAction('Set the lance',false);feed('');
   promptHTML('The heralds call your name.','Make ready for the first pass.');
   $('boutOverlayInner').innerHTML=`
-    <article class="tcard" style="max-width:240px;margin:0 auto">
+    <article class="tcard introcard">
       <div class="num">${esc(ch.n)} &#183; ${esc(ch.place)}</div>
       <div class="art">${B.boss.art?`<img src="${B.boss.art}" alt="${esc(B.boss.name)} card art">`:`<div class="fallback"><div><b>${esc(B.boss.initial)}</b><i>${esc(B.boss.glyph)} ${esc(B.boss.sub)}</i></div></div>`}</div>
       <div class="name">${esc(B.boss.name)}</div>
       <div class="sig">${esc(B.boss.sub)}</div>
     </article>
-    <p class="quote" style="margin:12px 0 4px">&ldquo;${esc(B.boss.quote)}&rdquo;</p>
-    <p class="small muted" style="margin:0 0 12px">${esc(B.boss.tactic)}</p>
+    <p class="quote">&ldquo;${esc(B.boss.quote)}&rdquo;</p>
+    <p class="say tactic">${esc(B.boss.tactic)}</p>
     <button class="btn" id="btnCouch">Couch lances</button>
     <button class="btn ghost small" id="btnWithdrawBout" style="margin-left:6px">Withdraw</button>`;
   $('boutOverlay').classList.add('on');
@@ -1440,10 +1452,33 @@ function wire(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden){B.last=performance.now();}});
   let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(B.active)fitCanvas();},150)});
 }
+/* ---------------- auto updater ---------------- */
+const VERSION='1.0.0';
+let waitingSW=null;
+async function checkUpdates(manual){
+  if(!('serviceWorker' in navigator)){if(manual)alert('This browser cannot take app updates. The game still works online.');return}
+  try{
+    const reg=await navigator.serviceWorker.register('/games/lord-marshal-sw.js',{scope:'/games/'});
+    if(reg.waiting){waitingSW=reg.waiting;$('updateBanner').hidden=false}
+    reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller){waitingSW=nw;$('updateBanner').hidden=false}})});
+    await reg.update();
+    if(manual&&!waitingSW)alert('You are on the newest version ('+VERSION+').');
+  }catch(e){if(manual)alert('Update check failed. You may be offline. The game still runs.')}
+}
+function wireUpdater(){
+  $('btnDoUpdate').onclick=()=>{if(waitingSW)waitingSW.postMessage({type:'SKIP_WAITING'});else location.reload();};
+  $('btnUpdate').onclick=()=>checkUpdates(true);
+  if(!('serviceWorker' in navigator))return;
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded){reloaded=true;location.reload();}});
+  checkUpdates(false);
+  setInterval(()=>checkUpdates(false),5*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdates(false);});
+}
 let booted=false;
 function boot(){
   if(booted)return;booted=true;
-  initCanvas();wire();renderTitle();
+  initCanvas();wire();renderTitle();wireUpdater();
   requestAnimationFrame(frame);
 }
 document.addEventListener('DOMContentLoaded',boot);
