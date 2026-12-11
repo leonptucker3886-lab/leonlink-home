@@ -65,6 +65,7 @@ th{font-family:Cinzel,serif;color:var(--gold2);font-size:13px;letter-spacing:.08
 footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 @media(max-width:700px){.logo{font-size:15px}.pill{font-size:12.5px;padding:2px 7px}.hero{min-height:200px}main{padding:10px 10px 36px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes introFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}#intro{animation:introFailsafe .6s ease 5.8s forwards}
 </style></head><body>
 <div id="intro"><img src="/img/cards/pond-at-night.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
 <header><div class="hrow"><div class="logo">POND AT NIGHT</div><div class="res" id="resBar"></div></div></header>
@@ -97,10 +98,9 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.0.0",SLUG="pond-at-night";
-$("verOut").textContent=VERSION;
-
+const VERSION="1.0.1",SLUG="pond-at-night";
 const $=id=>document.getElementById(id);
+$("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function glowAward(n,r){try{if(window.LLGlow&&window.LLGlow.user&&window.LLGlow.user())return window.LLGlow.delta(n,r)}catch(e){}return Promise.resolve(null)}
@@ -212,7 +212,7 @@ function endNight(msg){gameOver=true;phase="done";
  let bonus=0;if(totalLb>=25)bonus=25;else if(totalLb>=15)bonus=10;else if(totalLb>=8)bonus=4;
  if(bonus){glowAward(bonus,"Pond at Night stringer "+totalLb);toast("+"+bonus+" Glow — stringer")}
  $("msg").textContent=(msg?msg+" ":"")+`Stringer: ${totalLb.toFixed(1)} lb. `+(totalLb>=25?"That is a story with witnesses.":totalLb>=10?"Good night on the pond.":"The pond keeps its secrets tonight.");
- $("btnMain").textContent="FISH AGAIN";$("meterLab").textContent="FULL TIME";render()}
+ $("btnMain").textContent="FISH AGAIN";$("btnMain").disabled=false;$("meterLab").textContent="FULL TIME";render()}
 $("btnMain").onclick=()=>{
  if(gameOver)return newNight();
  if(phase==="cast"){depth=power;startWait();

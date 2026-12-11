@@ -1,5 +1,5 @@
-/* Mud & Gold service worker — v1.0.0 */
-const CACHE = "mud-and-gold-v1.0.0";
+/* Mud & Gold service worker — v1.0.1 */
+const CACHE = "mud-and-gold-v1.0.1";
 const ASSETS = ["/games/mud-and-gold.html","/games/mud-and-gold.webmanifest","/games/mud-and-gold-icon.svg","/img/cards/mud-and-gold.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {})); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("mud-and-gold-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
