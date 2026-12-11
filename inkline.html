@@ -113,6 +113,29 @@ body[data-theme=constitution] #editor{padding:var(--ink-my,56px) var(--ink-mx,cl
 .stats{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:14;background:rgba(7,9,15,.96);border:1px solid #3a2f16;border-radius:12px;padding:8px 10px;margin-top:4px}
 @media(min-width:900px){main{padding-left:18px;padding-right:18px}#editor{--ink-mx:96px}}
 @media(max-width:560px){.hero{display:none}#editor{min-height:calc(100dvh - 250px)}#ruler span:nth-child(even){display:none}}
+/* v2.0 Writer tools */
+#editor .cols{column-gap:28px}#editor .cols-2{columns:2}#editor .cols-3{columns:3}
+#editor .sectionbreak{border:0;border-top:3px double #c9a227;margin:28px 0}
+.doc-hf{color:#8a7a52;font-size:13px;font-style:italic;padding:6px 4px;border-bottom:1px solid #3a2f1655}
+#docFooter{border-bottom:0;border-top:1px solid #3a2f1655;text-align:center}
+#editor .field{background:#c9a22733;border:1px dashed #c9a227;border-radius:4px;padding:0 4px}
+#editor .note{font-size:.88em}#editor .bib-entry{padding-left:24px;text-indent:-24px}
+#editor .formfield{display:inline-block;margin:4px 8px 4px 0}#editor .formfield input,#editor .formfield select,#editor .formfield textarea{background:#fff8;color:inherit;border:1px solid #8a6b35;border-radius:8px;padding:6px 8px;font:inherit}
+#editor .shapefig{text-align:center;margin:16px 0}#editor .shape,#editor .chart{max-width:min(100%,420px);height:auto}
+#editor ins.track-ins{background:#2e7d3244;text-decoration:underline}#editor del.track-del{background:#b71c1c33;text-decoration:line-through}
+#editor .bookmark{background:#c9a22733;border-radius:4px}#editor .index-entry{background:#4a6b8a33}
+#editor .toc p{margin:4px 0}#editor .toc-h2{padding-left:18px}#editor .toc-h3{padding-left:36px}
+#editor .st-title{text-align:center;font-size:2em}#editor .st-subtitle{text-align:center;font-style:italic;opacity:.85}
+#editor .st-caption{text-align:center;font-size:.88em;font-style:italic;opacity:.85}
+#editor .st-centered{text-align:center}#editor .st-justified{text-align:justify}
+#editor .cs-smallcaps{font-variant:small-caps}#editor .cs-spaced{letter-spacing:.18em}
+#editor .cs-sup{vertical-align:super;font-size:.75em}#editor .cs-sub{vertical-align:sub;font-size:.75em}
+#editor .cs-mark{background:#ffe082;color:#222}#editor .cs-mono{font-family:"IBM Plex Mono",monospace}
+#editor.linenums{counter-reset:ln}#editor.linenums>p{counter-increment:ln;position:relative}
+#editor.linenums>p:before{content:counter(ln);position:absolute;left:-34px;color:#8a7a52;font-size:12px}
+.toolcard select,.toolcard input[type=text],.toolcard textarea{width:100%;margin:6px 0;padding:12px;border-radius:12px;border:1px solid #57451a;background:#171207;color:#f3e9d2}
+.toolcard label{display:block;margin:10px 0}
+@media print{.doc-hf{color:#555}}
 /* v1.3.1: Open, front and center */
 #openBtn{background:linear-gradient(180deg,#e8c96a,#b98a1e);color:#171207;border-color:#ffe9a8;font-weight:700}
 #openMenu{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px}
@@ -140,7 +163,7 @@ body[data-theme=constitution] #editor{padding:var(--ink-my,56px) var(--ink-mx,cl
 <button id="linkBtn">Link</button><button id="imgBtn">Image</button><button id="tableBtn">Table</button><button id="hrBtn">— Rule</button>
 <button data-cmd="removeFormat">Clear</button><button id="findBtn">Find</button><button id="outlineBtn">Outline</button><button id="historyBtn">History</button><button id="commentBtn">Comment</button><button id="dictateBtn">🎙 Dictate</button><button id="styleCheckBtn">Style check</button><button id="focusLineBtn">Focus line</button>
 <select id="themeSel" aria-label="Page theme"><option value="constitution">🇺🇸 Constitution</option><option value="square">LeonLink Square</option><option value="night">Night page</option><option value="parchment">Parchment</option><option value="velvet">Velvet</option><option value="typewriter">Typewriter</option><option value="library">Midnight Library</option><option value="forest">Forest</option><option value="newsprint">Newsprint</option><option value="royal">Royal</option><option value="rosewood">Rosewood</option></select>
-<select id="zoomSel" aria-label="Zoom" title="Zoom"><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button id="pageBreakBtn" title="Insert page break">⤓ Page break</button>
+<select id="zoomSel" aria-label="Zoom" title="Zoom"><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button id="pageBreakBtn" title="Insert page break">⤓ Page break</button><button id="toolsBtn" title="Writer tools"><b>🛠 Tools</b></button><button data-cmd="superscript" title="Superscript">x²</button><button data-cmd="subscript" title="Subscript">x₂</button><button data-cmd="indent" title="Indent">⇥</button><button data-cmd="outdent" title="Outdent">⇤</button>
 </div>
 <div class="card" id="findCard" hidden><h2>Find &amp; replace</h2><input type="text" id="findText" placeholder="Find"><input type="text" id="replaceText" placeholder="Replace with"><button class="big" id="replaceBtn">Replace all</button><p class="muted" id="findMsg"></p></div>
 <div class="card" id="outlineCard" hidden><h2>Outline</h2><p class="muted">Built from your headings. Tap one to jump there.</p><div id="outlineList"></div><button class="big ghost" id="tocBtn">Insert table of contents at top</button></div>
@@ -169,6 +192,95 @@ body[data-theme=constitution] #editor{padding:var(--ink-my,56px) var(--ink-mx,cl
 
 <section class="panel" id="panel-templates"><div class="card"><h2>Templates</h2><p class="muted">A good shape saves a blank page.</p><div class="grid" id="tplGrid"></div></div></section>
 
+<section class="panel" id="panel-tools">
+<div class="card"><h2>Writer tools</h2><p class="muted">OpenOffice Writer breadth, Inkline style — free, on this device, no account. Tap a tool, it works on the page in Write.</p>
+<div class="grid">
+<button class="choice" data-tool="styles"><b>Styles</b><small>Named paragraph &amp; character styles</small></button>
+<button class="choice" data-tool="navigator"><b>Navigator</b><small>Headings, bookmarks, tables, images</small></button>
+<button class="choice" data-tool="sections"><b>Sections &amp; columns</b><small>1, 2 or 3 columns, section breaks</small></button>
+<button class="choice" data-tool="headerfooter"><b>Header &amp; footer</b><small>Page numbers, title, date</small></button>
+<button class="choice" data-tool="notes"><b>Footnotes &amp; endnotes</b><small>Numbered, linked, renumbered</small></button>
+<button class="choice" data-tool="biblio"><b>Bibliography</b><small>Citations &amp; source list</small></button>
+<button class="choice" data-tool="merge"><b>Mail merge</b><small>{{fields}} + a list of people</small></button>
+<button class="choice" data-tool="forms"><b>Form fields</b><small>Text, checkbox, dropdown, date</small></button>
+<button class="choice" data-tool="draw"><b>Drawing shapes</b><small>Boxes, arrows, stars, callouts</small></button>
+<button class="choice" data-tool="chart"><b>Charts</b><small>Bar &amp; pie from your numbers</small></button>
+<button class="choice" data-tool="track"><b>Track changes</b><small>Insertions &amp; deletions, accept/reject</small></button>
+<button class="choice" data-tool="autocorrect"><b>Autocorrect</b><small>Common typos, capitals, smart quotes</small></button>
+<button class="choice" data-tool="thesaurus"><b>Thesaurus</b><small>Synonyms for common words</small></button>
+<button class="choice" data-tool="bookmarks"><b>Bookmarks &amp; cross-refs</b><small>Mark a spot, link to it</small></button>
+<button class="choice" data-tool="index"><b>Contents &amp; index</b><small>TOC and alphabetical index</small></button>
+<button class="choice" data-tool="macros"><b>Macros &amp; snippets</b><small>One-tap repeated work</small></button>
+</div></div>
+
+<div class="card toolcard" id="tool-styles" hidden><h2>Styles</h2><p class="muted">Select words for character styles, or put the cursor in a paragraph for paragraph styles.</p>
+<select id="namedStyle"><optgroup label="Paragraph"><option value="p-title">Title</option><option value="p-subtitle">Subtitle</option><option value="p-h1">Heading 1</option><option value="p-h2">Heading 2</option><option value="p-h3">Heading 3</option><option value="p-quote">Quote</option><option value="p-caption">Caption</option><option value="p-code">Code block</option><option value="p-dropcap">Drop cap</option><option value="p-centered">Centered</option><option value="p-justified">Justified</option></optgroup><optgroup label="Character"><option value="c-smallcaps">Small caps</option><option value="c-spaced">Letter-spaced</option><option value="c-sup">Superscript</option><option value="c-sub">Subscript</option><option value="c-mark">Highlighted</option><option value="c-mono">Monospace</option></optgroup></select>
+<button class="big" id="applyStyle">Apply style</button>
+<div class="grid"><button class="choice" data-case="upper"><b>UPPERCASE</b><small>Selected text</small></button><button class="choice" data-case="lower"><b>lowercase</b><small>Selected text</small></button><button class="choice" data-case="title"><b>Title Case</b><small>Selected text</small></button><button class="choice" data-case="sentence"><b>Sentence case</b><small>Selected text</small></button></div>
+<button class="big ghost" id="sortParas">Sort paragraphs A–Z</button><button class="big ghost" id="dedupeLines">Remove duplicate lines</button>
+<label class="muted"><input type="checkbox" id="hyphenToggle"> Hyphenate long words</label>
+<label class="muted"><input type="checkbox" id="lineNumToggle"> Line numbers</label></div>
+
+<div class="card toolcard" id="tool-navigator" hidden><h2>Navigator</h2><p class="muted">Everything with a name in this document. Tap to jump.</p><button class="big" id="navRefresh">Refresh navigator</button><div id="navList"></div></div>
+
+<div class="card toolcard" id="tool-sections" hidden><h2>Sections &amp; columns</h2>
+<div class="grid"><button class="choice" data-cols="1"><b>One column</b><small>Normal section</small></button><button class="choice" data-cols="2"><b>Two columns</b><small>Newsletter style</small></button><button class="choice" data-cols="3"><b>Three columns</b><small>Flyer style</small></button><button class="choice" id="sectionBreak"><b>Section break</b><small>New section, fresh start</small></button></div>
+<p class="muted">Columns apply to a new section inserted at the cursor — write inside it.</p></div>
+
+<div class="card toolcard" id="tool-headerfooter" hidden><h2>Header &amp; footer</h2>
+<input type="text" id="headerText" placeholder="Header — use {title} {date} {page}">
+<input type="text" id="footerText" placeholder="Footer — e.g. Page {page} · {title}">
+<button class="big" id="applyHF">Apply header &amp; footer</button>
+<div class="grid"><button class="choice" data-field="page"><b>Insert page number</b><small>At cursor</small></button><button class="choice" data-field="date"><b>Insert date</b><small>At cursor</small></button><button class="choice" data-field="time"><b>Insert time</b><small>At cursor</small></button><button class="choice" data-field="title"><b>Insert title</b><small>At cursor</small></button></div></div>
+
+<div class="card toolcard" id="tool-notes" hidden><h2>Footnotes &amp; endnotes</h2>
+<input type="text" id="noteText" placeholder="Note text">
+<div class="grid"><button class="choice" id="addFootnote"><b>Add footnote</b><small>Numbered, at page end section</small></button><button class="choice" id="addEndnote"><b>Add endnote</b><small>Collected at document end</small></button></div>
+<button class="big ghost" id="renumberNotes">Renumber notes</button></div>
+
+<div class="card toolcard" id="tool-biblio" hidden><h2>Bibliography</h2>
+<input type="text" id="bibAuthor" placeholder="Author — e.g. Campbell, Thomas"><input type="text" id="bibTitle" placeholder="Title"><input type="text" id="bibYear" placeholder="Year"><input type="text" id="bibUrl" placeholder="Link or publisher (optional)">
+<button class="big" id="addSource">Add source &amp; insert citation</button>
+<button class="big ghost" id="buildBiblio">Build bibliography at end</button><div id="bibList"></div></div>
+
+<div class="card toolcard" id="tool-merge" hidden><h2>Mail merge</h2><p class="muted">Write {{name}}, {{town}} — any {{field}} — in your document. Paste rows below: first line is field names, comma separated.</p>
+<textarea id="mergeData" rows="5" placeholder="name,town&#10;Ada,Rineyville&#10;Marcus,Elizabethtown"></textarea>
+<div class="grid"><button class="choice" id="mergePreview"><b>Preview first</b><small>See it filled in</small></button><button class="choice" id="mergeRun"><b>Merge all</b><small>One document per row, in Library</small></button></div><div id="mergeOut" class="muted"></div></div>
+
+<div class="card toolcard" id="tool-forms" hidden><h2>Form fields</h2><p class="muted">Inserted at the cursor. Readers can fill them in the page and in .html exports.</p>
+<div class="grid"><button class="choice" data-form="text"><b>Text field</b><small>One line answer</small></button><button class="choice" data-form="area"><b>Long answer</b><small>Box for writing</small></button><button class="choice" data-form="check"><b>Checkbox</b><small>Yes / no</small></button><button class="choice" data-form="select"><b>Dropdown</b><small>Pick one</small></button><button class="choice" data-form="date"><b>Date field</b><small>Calendar picker</small></button><button class="choice" data-form="sign"><b>Signature line</b><small>Name &amp; date</small></button></div></div>
+
+<div class="card toolcard" id="tool-draw" hidden><h2>Drawing shapes</h2>
+<div class="grid"><button class="choice" data-shape="box"><b>▭ Box</b><small>With caption</small></button><button class="choice" data-shape="circle"><b>○ Circle</b><small>With caption</small></button><button class="choice" data-shape="arrow"><b>➔ Arrow</b><small>Point at it</small></button><button class="choice" data-shape="star"><b>★ Star</b><small>Mark it</small></button><button class="choice" data-shape="callout"><b>💬 Callout</b><small>Say it plain</small></button><button class="choice" data-shape="line"><b>― Line</b><small>Divider</small></button></div></div>
+
+<div class="card toolcard" id="tool-chart" hidden><h2>Charts</h2><p class="muted">One row per slice: label, number.</p>
+<textarea id="chartData" rows="5" placeholder="Apples,12&#10;Pears,7&#10;Plums,4"></textarea>
+<div class="grid"><button class="choice" id="chartBar"><b>Bar chart</b><small>Compare amounts</small></button><button class="choice" id="chartPie"><b>Pie chart</b><small>Share of the whole</small></button></div></div>
+
+<div class="card toolcard" id="tool-track" hidden><h2>Track changes</h2><p class="muted">While it is on, new typing shows as insertions and deleted selections stay struck through. Accept or reject when done.</p>
+<button class="big" id="trackToggle">Turn track changes on</button>
+<div class="grid"><button class="choice" id="trackAccept"><b>Accept all</b><small>Keep insertions, drop deletions</small></button><button class="choice" id="trackReject"><b>Reject all</b><small>Undo the tracked edits</small></button></div></div>
+
+<div class="card toolcard" id="tool-autocorrect" hidden><h2>Autocorrect</h2><p class="muted">Fixes common typos (teh, recieve, adress…), capitalizes sentence starts, tidies double spaces and straight quotes. Plain rules, no AI.</p>
+<label class="muted"><input type="checkbox" id="autoToggle"> Autocorrect while I type</label>
+<button class="big" id="autoRun">Autocorrect whole document</button></div>
+
+<div class="card toolcard" id="tool-thesaurus" hidden><h2>Thesaurus</h2><p class="muted">Select a word in the page, or type one. Built-in list for common words — honest and small, works offline.</p>
+<input type="text" id="thesWord" placeholder="Word"><button class="big" id="thesLookup">Find synonyms</button><div id="thesOut"></div></div>
+
+<div class="card toolcard" id="tool-bookmarks" hidden><h2>Bookmarks &amp; cross-refs</h2>
+<input type="text" id="bookmarkName" placeholder="Bookmark name"><button class="big" id="addBookmark">Bookmark cursor spot</button>
+<button class="big ghost" id="addCrossRef">Insert cross-reference link</button><div id="bookmarkList"></div></div>
+
+<div class="card toolcard" id="tool-index" hidden><h2>Contents &amp; index</h2>
+<div class="grid"><button class="choice" id="tocInsert2"><b>Table of contents</b><small>From headings, at top</small></button><button class="choice" id="indexMark"><b>Mark index entry</b><small>Selected words</small></button><button class="choice" id="indexBuild"><b>Build index</b><small>Alphabetical, at end</small></button><button class="choice" id="captionInsert"><b>Caption</b><small>Figure / table caption</small></button></div></div>
+
+<div class="card toolcard" id="tool-macros" hidden><h2>Macros &amp; snippets</h2><p class="muted">One-tap repeated work. Inkline macros are saved actions and text snippets — no scripting engine, nothing runs behind your back.</p>
+<div class="grid"><button class="choice" data-macro="datestamp"><b>Date stamp</b><small>Today, written out</small></button><button class="choice" data-macro="sigblock"><b>Signature block</b><small>Name, town, contact</small></button><button class="choice" data-macro="headpara"><b>Heading + paragraph</b><small>New section shape</small></button><button class="choice" data-macro="table33"><b>Table 3×3</b><small>With header row</small></button><button class="choice" data-macro="cleanup"><b>Cleanup</b><small>Autocorrect + tidy spaces</small></button><button class="choice" data-macro="wordcount"><b>Word count note</b><small>Insert count at end</small></button></div>
+<input type="text" id="snippetName" placeholder="Snippet name"><textarea id="snippetText" rows="3" placeholder="Snippet text — insert it anywhere with one tap"></textarea>
+<button class="big" id="snippetSave">Save snippet macro</button><div id="snippetList"></div></div>
+</section>
+
 <section class="panel" id="panel-vault"><div class="card"><h2>Token Vault</h2>
 <p class="warn">For API tokens, keys, codes and private notes. Encrypted on this device with your passphrase (AES-GCM). Not cloud, not sent anywhere, and never included in document exports. If you forget the passphrase, nobody can recover it — not even us.</p>
 <div id="vaultSetup"><input type="password" id="vaultPass" placeholder="Vault passphrase" autocomplete="current-password"><button class="big" id="vaultOpen">Unlock / create vault</button></div>
@@ -182,7 +294,7 @@ body[data-theme=constitution] #editor{padding:var(--ink-my,56px) var(--ink-mx,cl
 <p class="muted">The backup file stays encrypted with your passphrase. A plain-text backup would hand your tokens to whoever finds the file, so Inkline does not make one.</p></div>
 </div></section>
 
-<section class="panel" id="panel-app"><div class="card"><h2>Inkline</h2><p>Version <b id="ver">1.3.1</b></p><p class="muted">Free forever — no ads, no energy timers, no paywall, no account. Documents and vault stay on this device.</p>
+<section class="panel" id="panel-app"><div class="card"><h2>Inkline</h2><p>Version <b id="ver">2.0.0</b></p><p class="muted">Free forever — no ads, no energy timers, no paywall, no account. Documents and vault stay on this device.</p>
 <h2>Page theme</h2><p class="muted">Pick a page. It applies right away and Inkline remembers it on this device.</p>
 <div class="themeGrid" id="themeGrid">
 <button class="themeCard" data-theme-pick="constitution" aria-pressed="false"><span class="sw sw-constitution">We the People</span><b>🇺🇸 Constitution</b><small>Aged parchment, script, double rule</small></button>
@@ -222,10 +334,10 @@ body[data-theme=constitution] #editor{padding:var(--ink-my,56px) var(--ink-mx,cl
 </main>
 <div id="quickbar" aria-label="Quick tools"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>U</u></button><button id="qHead">Heading</button><button data-cmd="undo">↶ Undo</button><button id="qDictate">🎙</button><button id="qOutline">Outline</button></div>
 <div id="openMenu" hidden role="dialog" aria-modal="true" aria-label="Open document"><div class="sheet"><h2>Open</h2><p class="muted">Where is the document?</p><button class="choice" id="openFromDevice"><b>📂 From this device</b><small>.txt, .md, .html or .doc file</small></button><button class="choice" id="openFromLibrary"><b>📚 From your Library</b><small>Documents saved in Inkline on this device</small></button><button class="choice" id="openCancel"><b>Cancel</b><small>Keep writing</small></button></div></div>
-<nav id="tabs"><button data-p="write" class="on">Write</button><button data-p="library">Library</button><button data-p="templates">Templates</button><button data-p="vault">Vault</button><button data-p="app">App</button></nav>
+<nav id="tabs"><button data-p="write" class="on">Write</button><button data-p="library">Library</button><button data-p="templates">Templates</button><button data-p="tools">Tools</button><button data-p="vault">Vault</button><button data-p="app">App</button></nav>
 <div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id), editor=$("editor"), VERSION="1.3.1"; $("ver").textContent=VERSION;
+const $=id=>document.getElementById(id), editor=$("editor"), VERSION="2.0.0"; $("ver").textContent=VERSION;
 setTimeout(()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),650)},5000);
 $("intro").addEventListener("pointerdown",()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),300)});
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -460,6 +572,184 @@ addEventListener("resize",()=>{buildRuler();pageCount()});
 applyComfort();
 window.addEventListener("beforeunload",()=>persist());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)persist()});
+/* Inkline 2.0 Writer tools — OpenOffice breadth, browser-feasible, no AI */
+function ins(html){editor.focus();document.execCommand("insertHTML",false,html);queueSave()}
+function selText(){const s=getSelection();return s&&!s.isCollapsed&&editor.contains(s.anchorNode)?s.toString():""}
+function blockEl(){const s=getSelection();let n=s&&s.anchorNode;while(n&&n!==editor&&!/^(P|H1|H2|H3|BLOCKQUOTE|LI|DIV)$/.test(n.nodeName))n=n.parentNode;return n&&n!==editor?n:null}
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".toolcard").forEach(c=>c.hidden=c.id!=="tool-"+b.dataset.tool);const c=$("tool-"+b.dataset.tool);if(c)c.scrollIntoView({behavior:"smooth",block:"start"});if(b.dataset.tool==="navigator")renderNav();if(b.dataset.tool==="biblio")renderBib();if(b.dataset.tool==="bookmarks")renderBookmarks();if(b.dataset.tool==="macros")renderSnippets()});
+/* Styles */
+$("applyStyle").onclick=()=>{const v=$("namedStyle").value;editor.focus();
+ if(v.startsWith("c-")){const cls=v.slice(2);if(selText())document.execCommand("insertHTML",false,'<span class="cs-'+cls+'">'+esc(selText())+"</span>");else toast("Select some words first")}
+ else{const map={"p-title":["h1","st-title"],"p-subtitle":["p","st-subtitle"],"p-h1":["h1",""],"p-h2":["h2",""],"p-h3":["h3",""],"p-quote":["blockquote",""],"p-caption":["p","st-caption"],"p-code":["pre",""],"p-dropcap":["p","dropcap"],"p-centered":["p","st-centered"],"p-justified":["p","st-justified"]};const m=map[v];document.execCommand("formatBlock",false,m[0]);const b=blockEl();if(b&&m[1])b.className=m[1]}
+ queueSave();show("write");toast("Style applied")};
+document.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>{let t=selText();if(!t){toast("Select some words first");return}const k=b.dataset.case;t=k==="upper"?t.toUpperCase():k==="lower"?t.toLowerCase():k==="title"?t.replace(/\w\S*/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()):t.charAt(0).toUpperCase()+t.slice(1).toLowerCase();editor.focus();document.execCommand("insertText",false,t);queueSave();show("write")});
+$("sortParas").onclick=()=>{const ps=[...editor.querySelectorAll(":scope > p")];ps.sort((a,b)=>a.innerText.localeCompare(b.innerText)).forEach(p=>editor.appendChild(p));queueSave();show("write");toast("Paragraphs sorted")};
+$("dedupeLines").onclick=()=>{const seen=new Set();let n=0;[...editor.querySelectorAll(":scope > p")].forEach(p=>{const k=p.innerText.trim().toLowerCase();if(k&&seen.has(k)){p.remove();n++}seen.add(k)});queueSave();show("write");toast(n?n+" duplicate line(s) removed":"No duplicates found")};
+$("hyphenToggle").onchange=e=>{editor.style.hyphens=e.target.checked?"auto":"manual";toast(e.target.checked?"Hyphenation on":"Hyphenation off")};
+$("lineNumToggle").onchange=e=>{editor.classList.toggle("linenums",e.target.checked)};
+/* Navigator */
+function renderNav(){const items=[];editor.querySelectorAll("h1,h2,h3").forEach((h,i)=>{h.id=h.id||"nav-h-"+i;items.push(["§",h.innerText||"Heading",h.id])});
+ editor.querySelectorAll("[data-bookmark]").forEach(b=>items.push(["🔖",b.dataset.bookmark,b.id]));
+ editor.querySelectorAll("table").forEach((t,i)=>{t.id=t.id||"nav-t-"+i;items.push(["▦","Table "+(i+1),t.id])});
+ editor.querySelectorAll("img").forEach((t,i)=>{t.id=t.id||"nav-i-"+i;items.push(["🖼","Image "+(i+1),t.id])});
+ editor.querySelectorAll(".footnote-ref,.endnote-ref").forEach((t,i)=>items.push(["¹","Note "+(i+1),t.id]));
+ $("navList").innerHTML=items.length?items.map(x=>'<button class="choice" style="width:100%;margin:6px 0" data-jump="'+x[2]+'"><b>'+x[0]+" "+esc(x[1].slice(0,70))+"</b></button>").join(""):'<p class="muted">No headings, bookmarks, tables or images yet.</p>';
+ document.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{show("write");const el=document.getElementById(b.dataset.jump);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.style.outline="2px solid #c9a227";setTimeout(()=>el.style.outline="",1600)}})}
+$("navRefresh").onclick=renderNav;
+/* Sections & columns */
+document.querySelectorAll("[data-cols]").forEach(b=>b.onclick=()=>{ins('<div class="cols cols-'+b.dataset.cols+'"><p>Write in columns here. </p><p>Keep going — the text flows from one column to the next, newsletter style.</p></div><p></p>');show("write");toast(b.dataset.cols+"-column section in")});
+$("sectionBreak").onclick=()=>{ins('<hr class="sectionbreak"><p></p>');show("write");toast("Section break in")};
+/* Header/footer + fields */
+function fillFields(t){return esc(t).replace(/\{title\}/g,esc($("title").value||"Untitled")).replace(/\{date\}/g,new Date().toLocaleDateString()).replace(/\{page\}/g,"1")}
+function applyHF(){let h=$("docHeader"),f=$("docFooter");const wrap=$("pageWrap");
+ if(!h){h=document.createElement("div");h.id="docHeader";h.className="doc-hf";wrap.insertBefore(h,editor)}
+ if(!f){f=document.createElement("div");f.id="docFooter";f.className="doc-hf";wrap.appendChild(f)}
+ h.innerHTML=fillFields($("headerText").value);f.innerHTML=fillFields($("footerText").value);
+ h.style.display=$("headerText").value?"block":"none";f.style.display=$("footerText").value?"block":"none";
+ localStorage.setItem("inkline-hf",JSON.stringify({h:$("headerText").value,f:$("footerText").value}));toast("Header & footer applied")}
+$("applyHF").onclick=()=>{applyHF();show("write")};
+try{const hf=JSON.parse(localStorage.getItem("inkline-hf")||"null");if(hf){$("headerText").value=hf.h||"";$("footerText").value=hf.f||"";if(hf.h||hf.f)applyHF()}}catch(e){}
+document.querySelectorAll("[data-field]").forEach(b=>b.onclick=()=>{const k=b.dataset.field;const v=k==="page"?"1":k==="date"?new Date().toLocaleDateString():k==="time"?new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):($("title").value||"Untitled");ins('<span class="field" title="'+k+' field">'+esc(v)+"</span> ");show("write")});
+/* Footnotes / endnotes */
+function addNote(kind){const t=$("noteText").value.trim();if(!t){toast("Write the note text first");return}
+ const n=editor.querySelectorAll("."+kind+"-ref").length+1,id=kind+"-"+Date.now();
+ ins('<sup class="'+kind+'-ref" id="ref-'+id+'"><a href="#'+id+'">['+n+"]</a></sup> ");
+ let sec=editor.querySelector("#"+kind+"s");if(!sec){editor.insertAdjacentHTML("beforeend",'<hr><div id="'+kind+'s"><h3>'+(kind==="footnote"?"Footnotes":"Endnotes")+"</h3></div>");sec=editor.querySelector("#"+kind+"s")}
+ sec.insertAdjacentHTML("beforeend",'<p class="note" id="'+id+'"><b>['+n+"]</b> "+esc(t)+' <a href="#ref-'+id+'">↩</a></p>');
+ $("noteText").value="";queueSave();show("write");toast(kind==="footnote"?"Footnote added":"Endnote added")}
+$("addFootnote").onclick=()=>addNote("footnote");$("addEndnote").onclick=()=>addNote("endnote");
+$("renumberNotes").onclick=()=>{["footnote","endnote"].forEach(kind=>{editor.querySelectorAll("."+kind+"-ref a").forEach((a,i)=>a.textContent="["+(i+1)+"]");const sec=editor.querySelector("#"+kind+"s");if(sec)sec.querySelectorAll(".note b").forEach((b,i)=>b.textContent="["+(i+1)+"]")});queueSave();toast("Notes renumbered")};
+/* Bibliography */
+function bibSources(){try{return JSON.parse(localStorage.getItem("inkline-bib")||"[]")}catch(e){return[]}}
+function renderBib(){const s=bibSources();$("bibList").innerHTML=s.length?s.map((x,i)=>'<div class="doc"><div><b>'+esc(x.author)+"</b> ("+esc(x.year)+") <i>"+esc(x.title)+"</i>"+(x.url?"<br><small>"+esc(x.url)+"</small>":"")+'</div><button class="pill" data-bibdel="'+i+'">Remove</button></div>').join(""):'<p class="muted">No sources yet.</p>';
+ document.querySelectorAll("[data-bibdel]").forEach(b=>b.onclick=()=>{const s=bibSources();s.splice(+b.dataset.bibdel,1);localStorage.setItem("inkline-bib",JSON.stringify(s));renderBib()})}
+$("addSource").onclick=()=>{const src={author:$("bibAuthor").value.trim(),title:$("bibTitle").value.trim(),year:$("bibYear").value.trim(),url:$("bibUrl").value.trim()};
+ if(!src.author||!src.title){toast("Author and title, at least");return}
+ const s=bibSources();s.push(src);localStorage.setItem("inkline-bib",JSON.stringify(s));renderBib();
+ ins(" ("+esc(src.author.split(",")[0])+(src.year?" "+esc(src.year):"")+") ");show("write");toast("Citation in, source saved")};
+$("buildBiblio").onclick=()=>{const s=bibSources();if(!s.length){toast("Add a source first");return}
+ const old=editor.querySelector("#bibliography");if(old)old.remove();
+ const items=s.slice().sort((a,b)=>a.author.localeCompare(b.author)).map(x=>"<p class=\"bib-entry\">"+esc(x.author)+(x.year?" ("+esc(x.year)+").":"")+" <i>"+esc(x.title)+".</i>"+(x.url?" "+esc(x.url):"")+"</p>").join("");
+ editor.insertAdjacentHTML("beforeend",'<div id="bibliography"><h2>Bibliography</h2>'+items+"</div>");queueSave();show("write");toast("Bibliography built")};
+/* Mail merge */
+function mergeRows(){const lines=$("mergeData").value.trim().split(/\n/).filter(Boolean);if(lines.length<2)return null;
+ const head=lines[0].split(",").map(x=>x.trim());
+ return lines.slice(1).map(l=>{const v=l.split(",").map(x=>x.trim());const o={};head.forEach((h,i)=>o[h]=v[i]||"");return o})}
+function mergedHtml(row){return editor.innerHTML.replace(/\{\{(\w+)\}\}/g,(m,k)=>esc(row[k]!==undefined?row[k]:m))}
+$("mergePreview").onclick=()=>{const r=mergeRows();if(!r){toast("Paste field names, then rows");return}
+ const tmp=document.createElement("div");tmp.innerHTML=mergedHtml(r[0]);$("mergeOut").textContent="Preview: "+tmp.innerText.slice(0,300)};
+$("mergeRun").onclick=()=>{const r=mergeRows();if(!r){toast("Paste field names, then rows");return}
+ persist();const base=$("title").value||"Merged";r.forEach((row,i)=>{const d={id:(Date.now()+i)+"-m",title:base+" — "+(row.name||("copy "+(i+1))),html:mergedHtml(row),updated:Date.now(),history:[],comments:[],pinned:false};docs.unshift(d)});
+ saveDocs();renderLibrary();toast(r.length+" merged document(s) in your Library");show("library")};
+/* Forms */
+document.querySelectorAll("[data-form]").forEach(b=>b.onclick=()=>{const k=b.dataset.form;
+ const html=k==="text"?'<label class="formfield">Answer <input type="text" placeholder="Type here"></label> ':
+ k==="area"?'<label class="formfield">Answer<textarea rows="3" placeholder="Write here"></textarea></label>':
+ k==="check"?'<label class="formfield"><input type="checkbox"> Yes</label> ':
+ k==="select"?'<label class="formfield">Pick one <select><option>Choose…</option><option>Yes</option><option>No</option><option>Maybe</option></select></label> ':
+ k==="date"?'<label class="formfield">Date <input type="date"></label> ':
+ '<p class="formfield">Signature ______________________&nbsp;&nbsp;Date ______________</p>';
+ ins(html);show("write");toast("Form field in")});
+/* Shapes */
+document.querySelectorAll("[data-shape]").forEach(b=>b.onclick=()=>{const k=b.dataset.shape;const cap=prompt("Caption (optional)","")||"";
+ const svg=k==="box"?'<svg viewBox="0 0 200 110" class="shape"><rect x="8" y="8" width="184" height="94" rx="12" fill="none" stroke="#c9a227" stroke-width="3"/></svg>':
+ k==="circle"?'<svg viewBox="0 0 140 140" class="shape"><circle cx="70" cy="70" r="58" fill="none" stroke="#c9a227" stroke-width="3"/></svg>':
+ k==="arrow"?'<svg viewBox="0 0 220 60" class="shape"><path d="M10 30 H175 M150 10 L185 30 L150 50" fill="none" stroke="#c9a227" stroke-width="5" stroke-linecap="round"/></svg>':
+ k==="star"?'<svg viewBox="0 0 120 120" class="shape"><path d="M60 8 L74 46 L114 47 L82 72 L93 112 L60 88 L27 112 L38 72 L6 47 L46 46 Z" fill="#c9a227" stroke="#8a6b1d" stroke-width="2"/></svg>':
+ k==="callout"?'<svg viewBox="0 0 220 110" class="shape"><path d="M15 12 H205 V78 H90 L55 102 V78 H15 Z" fill="none" stroke="#c9a227" stroke-width="3"/></svg>':
+ '<svg viewBox="0 0 300 20" class="shape"><line x1="5" y1="10" x2="295" y2="10" stroke="#c9a227" stroke-width="3"/></svg>';
+ ins('<figure class="shapefig">'+svg+(cap?"<figcaption>"+esc(cap)+"</figcaption>":"")+"</figure><p></p>");show("write")});
+/* Charts */
+function chartRows(){return $("chartData").value.trim().split(/\n/).map(l=>{const p=l.split(",");return[p[0].trim(),parseFloat(p[1])||0]}).filter(r=>r[0]&&r[1]>0)}
+$("chartBar").onclick=()=>{const r=chartRows();if(!r.length){toast("Label, number — one per line");return}
+ const max=Math.max(...r.map(x=>x[1]));const bars=r.map((x,i)=>'<rect x="90" y="'+(12+i*34)+'" width="'+Math.round(260*x[1]/max)+'" height="22" fill="#c9a227"/><text x="84" y="'+(28+i*34)+'" text-anchor="end" font-size="13" fill="currentColor">'+esc(x[0])+'</text><text x="'+(96+Math.round(260*x[1]/max))+'" y="'+(28+i*34)+'" font-size="13" fill="currentColor">'+x[1]+"</text>").join("");
+ ins('<figure class="shapefig"><svg viewBox="0 0 420 '+(24+r.length*34)+'" class="chart">'+bars+"</svg></figure><p></p>");show("write");toast("Bar chart in")};
+$("chartPie").onclick=()=>{const r=chartRows();if(!r.length){toast("Label, number — one per line");return}
+ const total=r.reduce((a,x)=>a+x[1],0),cols=["#c9a227","#7a5c14","#e8d9ae","#4a6b8a","#8a4a4a","#4a8a5c","#6b4a8a","#8a6b4a"];let a=-Math.PI/2;const paths=r.map((x,i)=>{const f=x[1]/total,a2=a+f*2*Math.PI;const large=f>0.5?1:0;const p='<path d="M110 110 L'+(110+95*Math.cos(a)).toFixed(1)+" "+(110+95*Math.sin(a)).toFixed(1)+" A95 95 0 "+large+" 1 "+(110+95*Math.cos(a2)).toFixed(1)+" "+(110+95*Math.sin(a2)).toFixed(1)+' Z" fill="'+cols[i%cols.length]+'" stroke="#10131c" stroke-width="2"/>';a=a2;return p}).join("");
+ const legend=r.map((x,i)=>'<span style="color:'+cols[i%cols.length]+'">■</span> '+esc(x[0])+" ("+Math.round(x[1]/total*100)+"%)").join(" · ");
+ ins('<figure class="shapefig"><svg viewBox="0 0 220 220" class="chart">'+paths+'</svg><figcaption>'+legend+"</figcaption></figure><p></p>");show("write");toast("Pie chart in")};
+/* Track changes */
+let tracking=false;
+$("trackToggle").onclick=()=>{tracking=!tracking;$("trackToggle").textContent=tracking?"Turn track changes off":"Turn track changes on";toast(tracking?"Tracking on — edits show in color":"Tracking off");show("write")};
+editor.addEventListener("beforeinput",e=>{if(!tracking)return;
+ if(e.inputType==="insertText"&&e.data){e.preventDefault();document.execCommand("insertHTML",false,'<ins class="track-ins">'+esc(e.data)+"</ins>");queueSave()}
+ else if(e.inputType.startsWith("delete")){const t=selText();if(t){e.preventDefault();document.execCommand("insertHTML",false,'<del class="track-del">'+esc(t)+"</del>");queueSave()}}});
+$("trackAccept").onclick=()=>{editor.querySelectorAll("ins.track-ins").forEach(n=>n.replaceWith(...n.childNodes));editor.querySelectorAll("del.track-del").forEach(n=>n.remove());queueSave();show("write");toast("Changes accepted")};
+$("trackReject").onclick=()=>{editor.querySelectorAll("ins.track-ins").forEach(n=>n.remove());editor.querySelectorAll("del.track-del").forEach(n=>n.replaceWith(...n.childNodes));queueSave();show("write");toast("Changes rejected")};
+/* Autocorrect */
+const FIXES={teh:"the",recieve:"receive",adress:"address",seperate:"separate",occured:"occurred",definately:"definitely",goverment:"government",enviroment:"environment",accomodate:"accommodate",neccessary:"necessary",untill:"until",withing:"within",writting:"writing",langauge:"language",publich:"publish",freind:"friend",beleive:"believe",acheive:"achieve",existance:"existence",independant:"independent",liason:"liaison",millenium:"millennium",noticable:"noticeable",posession:"possession",preferance:"preference",refering:"referring",rember:"remember",rythm:"rhythm",succesful:"successful",tommorrow:"tomorrow",truely:"truly",vaccuum:"vacuum",wierd:"weird",writen:"written",cant:"can't",dont:"don't",wont:"won't",isnt:"isn't",didnt:"didn't",doesnt:"doesn't",havent:"haven't",couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't",im:"I'm",ive:"I've",ill:"I'll",id:"I'd",thats:"that's",whats:"what's",lets:"let's"};
+function autocorrectText(t){t=t.replace(/[ ]{2,}/g," ");
+ t=t.replace(/\b([A-Za-z']+)\b/g,(m,w)=>{const f=FIXES[w.toLowerCase()];if(!f)return m;return w[0]===w[0].toUpperCase()?f[0].toUpperCase()+f.slice(1):f});
+ t=t.replace(/(^|[.!?]\s+)([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+ t=t.replace(/"([^"]*)"/g,"“$1”").replace(/\s--\s/g," — ").replace(/\.\.\./g,"…");return t}
+function autocorrectDoc(){const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(n=>{if(n.parentNode.closest("pre,code"))return;n.textContent=autocorrectText(n.textContent)});queueSave()}
+$("autoRun").onclick=()=>{autocorrectDoc();show("write");toast("Autocorrected")};
+editor.addEventListener("keydown",e=>{if(!$("autoToggle").checked||e.key!==" ")return;
+ const s=getSelection();if(!s.rangeCount)return;const node=s.anchorNode;if(node.nodeType!==3)return;
+ const before=node.textContent.slice(0,s.anchorOffset);const m=before.match(/([A-Za-z']+)$/);if(!m)return;
+ const f=FIXES[m[1].toLowerCase()];if(!f)return;
+ const fixed=m[1][0]===m[1][0].toUpperCase()?f[0].toUpperCase()+f.slice(1):f;
+ node.textContent=before.slice(0,before.length-m[1].length)+fixed+node.textContent.slice(s.anchorOffset);
+ const r=document.createRange();r.setStart(node,s.anchorOffset-m[1].length+fixed.length);r.collapse(true);s.removeAllRanges();s.addRange(r)});
+/* Thesaurus */
+const THES={big:["large","great","huge","vast","major"],small:["little","tiny","minor","slight","modest"],good:["fine","solid","sound","worthy","excellent"],bad:["poor","rough","wrong","harmful","awful"],happy:["glad","pleased","content","joyful","cheerful"],sad:["sorry","down","blue","gloomy","heavy"],fast:["quick","swift","rapid","speedy","brisk"],slow:["gradual","easy","unhurried","steady"],strong:["sturdy","tough","mighty","firm","hardy"],weak:["frail","faint","thin","shaky"],smart:["sharp","bright","clever","wise","keen"],beautiful:["lovely","fair","handsome","striking"],important:["vital","key","grave","weighty","central"],say:["tell","state","remark","declare","note"],make:["build","create","forge","shape","produce"],get:["gain","earn","fetch","receive","land"],go:["head","travel","move","set out","leave"],come:["arrive","show up","reach","appear"],see:["notice","spot","watch","witness","behold"],think:["believe","reckon","suppose","figure","hold"],know:["understand","grasp","realize","be sure"],want:["wish","hope","aim","seek","need"],need:["require","lack","must have","call for"],help:["aid","assist","back","support","lend a hand"],start:["begin","open","launch","kick off"],end:["finish","close","wrap up","conclude"],hard:["tough","rough","steep","demanding"],easy:["simple","plain","smooth","light"],new:["fresh","novel","recent","modern"],old:["ancient","aged","worn","former"],true:["real","honest","genuine","actual"],free:["open","loose","unbound","at liberty"],love:["adore","cherish","hold dear"],fear:["dread","worry","awe","alarm"],hope:["wish","trust","expect","look for"],work:["labor","toil","effort","job","craft"],home:["house","place","dwelling","hearth"],road:["path","way","route","trail","lane"],night:["dark","evening","dusk","midnight"],light:["glow","shine","lamp","beam","dawn"],dark:["dim","shadowed","murky","black"],quiet:["still","calm","hushed","silent"],loud:["noisy","booming","shrill","ringing"],brave:["bold","game","fearless","stout-hearted"],kind:["gentle","decent","warm","gracious"],angry:["mad","hot","cross","furious"],tired:["worn","spent","weary","drained"],rich:["wealthy","flush","well-off","loaded"],poor:["broke","hard-up","needy","lean"],young:["youthful","fresh","junior"],story:["tale","account","yarn","report"],word:["term","name","saying","promise"],idea:["notion","thought","plan","spark"],change:["shift","turn","alter","revise"],keep:["hold","save","guard","retain"],give:["hand","offer","grant","pass"],take:["grab","claim","carry","accept"],find:["locate","discover","uncover","spot"],lose:["misplace","forfeit","drop","surrender"],win:["prevail","triumph","come out ahead"],fight:["battle","clash","struggle","scrap"],build:["raise","erect","put up","assemble"],write:["pen","draft","compose","set down"],read:["study","scan","peruse","go over"],speak:["talk","address","voice","utter"],listen:["hear","heed","attend","take in"],walk:["stroll","stride","amble","hike"],run:["dash","race","bolt","sprint"],sit:["settle","perch","rest"],stand:["rise","hold","bear","endure"],wait:["hold on","linger","bide","stay"],remember:["recall","recollect","keep in mind"],forget:["overlook","lose track","let slip"],begin:["start","open","commence"],finish:["complete","close","wrap up"],ask:["inquire","question","request"],answer:["reply","respond","return"],show:["display","reveal","present","prove"],hide:["conceal","cover","bury","mask"],open:["unlock","unfold","begin","clear"],close:["shut","seal","end","near"],high:["tall","lofty","steep","soaring"],low:["short","deep","humble","soft"],long:["lengthy","extended","drawn-out"],short:["brief","compact","curt","small"],full:["complete","whole","packed","brimming"],empty:["bare","hollow","vacant","blank"],hot:["warm","heated","fiery","blazing"],cold:["chilly","frosty","icy","cool"],wet:["damp","soaked","drenched"],dry:["parched","arid","brittle"],clean:["neat","tidy","fresh","pure"],dirty:["soiled","grimy","muddy","foul"],safe:["secure","sound","sheltered"],dangerous:["risky","perilous","hazardous"],certain:["sure","positive","settled"],possible:["likely","feasible","within reach"],real:["actual","genuine","true","solid"],strange:["odd","curious","queer","uncommon"],common:["ordinary","usual","everyday","plain"],special:["particular","distinct","rare","chosen"],simple:["plain","easy","basic","clear"],difficult:["hard","tricky","tough","complex"],ready:["set","prepared","primed","willing"],able:["capable","fit","equal to"],careful:["cautious","watchful","prudent"],quick:["fast","swift","prompt","rapid"],sudden:["abrupt","sharp","unexpected"],gentle:["soft","mild","tender","easy"],rough:["coarse","rugged","harsh","uneven"],smooth:["even","sleek","polished","easy"],bright:["shining","vivid","clear","smart"],deep:["profound","bottomless","intense"],wide:["broad","vast","spacious"],narrow:["tight","slim","close","limited"],heavy:["weighty","dense","grave","laden"],light2:["pale","faint","easy"]};
+$("thesLookup").onclick=()=>{const w=($("thesWord").value.trim()||selText().trim()).toLowerCase().replace(/[^a-z]/g,"");
+ const syn=THES[w];$("thesOut").innerHTML=syn?'<p class="muted">Synonyms for <b>'+esc(w)+'</b> — tap to swap in:</p>'+syn.map(s=>'<button class="pill" data-syn="'+esc(s)+'">'+esc(s)+"</button>").join(" "):'<p class="muted">No entry for “'+esc(w)+'” in the built-in list. Try a common word.</p>';
+ document.querySelectorAll("[data-syn]").forEach(b=>b.onclick=()=>{if(selText()){editor.focus();document.execCommand("insertText",false,b.dataset.syn);queueSave();show("write");toast("Swapped in")}else toast("Select the word in the page first")})};
+/* Bookmarks & cross-refs */
+function renderBookmarks(){const bs=[...editor.querySelectorAll("[data-bookmark]")];
+ $("bookmarkList").innerHTML=bs.length?bs.map(b=>'<div class="doc"><div><b>🔖 '+esc(b.dataset.bookmark)+'</b></div><button class="pill" data-jump2="'+b.id+'">Jump</button></div>').join(""):'<p class="muted">No bookmarks yet.</p>';
+ document.querySelectorAll("[data-jump2]").forEach(b=>b.onclick=()=>{show("write");const el=document.getElementById(b.dataset.jump2);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})})}
+$("addBookmark").onclick=()=>{const name=$("bookmarkName").value.trim()||prompt("Bookmark name");if(!name)return;
+ ins('<span class="bookmark" id="bm-'+Date.now()+'" data-bookmark="'+esc(name)+'">🔖</span> ');$("bookmarkName").value="";renderBookmarks();show("write");toast("Bookmarked: "+name)};
+$("addCrossRef").onclick=()=>{const targets=[...editor.querySelectorAll("h1,h2,h3")].map((h,i)=>{h.id=h.id||"xref-h-"+i;return[h.innerText||"Heading",h.id]})
+ .concat([...editor.querySelectorAll("[data-bookmark]")].map(b=>[b.dataset.bookmark,b.id]));
+ if(!targets.length){toast("Add a heading or bookmark first");return}
+ const pick=prompt("Cross-reference to:\n"+targets.map((t,i)=>(i+1)+". "+t[0]).join("\n")+"\n\nType the number");const t=targets[parseInt(pick)-1];if(!t)return;
+ ins('<a href="#'+t[1]+'" class="xref">see “'+esc(t[0])+'”</a> ');show("write");toast("Cross-reference in")};
+/* TOC / index / captions */
+$("tocInsert2").onclick=()=>{const hs=[...editor.querySelectorAll("h1,h2,h3")];if(!hs.length){toast("Add headings first");return}
+ hs.forEach((h,i)=>h.id=h.id||"toc-h-"+i);
+ const toc='<div class="toc"><h2>Contents</h2>'+hs.map(h=>'<p class="toc-'+h.tagName.toLowerCase()+'"><a href="#'+h.id+'">'+esc(h.innerText)+"</a></p>").join("")+"</div>";
+ editor.insertAdjacentHTML("afterbegin",toc);queueSave();show("write");toast("Contents in")};
+$("indexMark").onclick=()=>{const t=selText().trim();if(!t){toast("Select the words to index");return}
+ editor.focus();document.execCommand("insertHTML",false,'<span class="index-entry" data-index="'+esc(t)+'">'+esc(t)+"</span>");queueSave();show("write");toast("Indexed: "+t)};
+$("indexBuild").onclick=()=>{const entries=[...editor.querySelectorAll(".index-entry")];if(!entries.length){toast("Mark index entries first");return}
+ const map={};entries.forEach((e,i)=>{e.id=e.id||"idx-"+i;(map[e.dataset.index]=map[e.dataset.index]||[]).push(e.id)});
+ const old=editor.querySelector("#docIndex");if(old)old.remove();
+ const html='<div id="docIndex"><h2>Index</h2>'+Object.keys(map).sort((a,b)=>a.localeCompare(b)).map(k=>"<p>"+esc(k)+" — "+map[k].map((id,i)=>'<a href="#'+id+'">'+(i+1)+"</a>").join(", ")+"</p>").join("")+"</div>";
+ editor.insertAdjacentHTML("beforeend",html);queueSave();show("write");toast("Index built")};
+let capN=0;$("captionInsert").onclick=()=>{capN=editor.querySelectorAll(".caption").length+1;const kind=prompt("Caption kind — Figure or Table","Figure")||"Figure";
+ ins('<p class="caption st-caption">'+esc(kind)+" "+capN+": </p>");show("write")};
+/* Macros & snippets */
+document.querySelectorAll("[data-macro]").forEach(b=>b.onclick=()=>{const k=b.dataset.macro;
+ if(k==="datestamp")ins(esc(new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"}))+" ");
+ else if(k==="sigblock")ins('<p></p><p>Yours,</p><p class="signature"></p><p>Kentucky · info@leonlink.net</p>');
+ else if(k==="headpara")ins("<h2>New section</h2><p></p>");
+ else if(k==="table33")ins("<table><tr><th>Item</th><th>Detail</th><th>Notes</th></tr><tr><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td></tr></table><p></p>");
+ else if(k==="cleanup"){autocorrectDoc();toast("Cleaned up")}
+ else if(k==="wordcount"){const w=editor.innerText.trim().split(/\s+/).filter(Boolean).length;editor.insertAdjacentHTML("beforeend",'<p class="st-caption">Word count: '+w+"</p>");queueSave()}
+ show("write")});
+function snippets(){try{return JSON.parse(localStorage.getItem("inkline-snippets")||"[]")}catch(e){return[]}}
+function renderSnippets(){const s=snippets();$("snippetList").innerHTML=s.length?s.map((x,i)=>'<div class="doc"><div><b>'+esc(x.name)+'</b><br><small>'+esc(x.text.slice(0,80))+'</small></div><button class="pill" data-snip="'+i+'">Insert</button><button class="pill" data-snipdel="'+i+'">Delete</button></div>').join(""):'<p class="muted">No snippet macros yet.</p>';
+ document.querySelectorAll("[data-snip]").forEach(b=>b.onclick=()=>{ins(esc(snippets()[+b.dataset.snip].text).replace(/\n/g,"<br>")+" ");show("write")});
+ document.querySelectorAll("[data-snipdel]").forEach(b=>b.onclick=()=>{const s=snippets();s.splice(+b.dataset.snipdel,1);localStorage.setItem("inkline-snippets",JSON.stringify(s));renderSnippets()})}
+$("snippetSave").onclick=()=>{const name=$("snippetName").value.trim(),text=$("snippetText").value.trim();if(!name||!text){toast("Name and text, both");return}
+ const s=snippets();s.push({name,text});localStorage.setItem("inkline-snippets",JSON.stringify(s));$("snippetName").value="";$("snippetText").value="";renderSnippets();toast("Snippet macro saved")};
+/* Extra templates */
+const EXTRA_TPL=[["Report","Report","<h1>Report</h1><p><b>To:</b> </p><p><b>Date:</b> </p><h2>Summary</h2><p></p><h2>Findings</h2><p></p><h2>Recommendation</h2><p></p>"],
+["Essay","Essay title","<h1>Essay title</h1><p><i>Thesis in one line.</i></p><h2>First point</h2><p></p><h2>Second point</h2><p></p><h2>Conclusion</h2><p></p>"],
+["Business letter","Business letter","<p>Date</p><p>Dear ____,</p><p>I am writing about </p><p></p><p>Sincerely,</p><p></p>"],
+["Newsletter","Newsletter","<h1>The Square — Newsletter</h1><h2>This week</h2><p></p><h2>Coming up</h2><ul><li></li></ul>"],
+["Book chapter","Chapter","<h1>Chapter</h1><p class=\"dropcap\">It started the way most things start around here — quietly, and then all at once.</p><p></p>"],
+["Agreement","Agreement","<h1>Agreement</h1><p>This agreement is between ____ and ____, dated ____.</p><h2>Terms</h2><ol><li></li></ol><p>Signature ______________________ Date __________</p>"],
+["Meeting agenda","Agenda","<h1>Meeting agenda</h1><p><b>When:</b> </p><ol><li>Welcome</li><li></li><li>Decisions</li></ol>"],
+["Cover letter","Cover letter","<p>Dear Hiring Manager,</p><p>I am applying for </p><p>What I bring: </p><p>Thank you for your time.</p><p></p>"]];
+EXTRA_TPL.forEach(t=>{const b=document.createElement("button");b.className="choice";b.innerHTML="<b>"+t[0]+"</b><small>Start from this shape</small>";
+ b.onclick=()=>{persist();newDoc(t[1],t[2]);show("write");toast(t[0]+" ready")};$("tplGrid").appendChild(b)});
+
+$("toolsBtn").onclick=()=>show("tools");
 /* PWA + updater */
 let deferred;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!localStorage.getItem("inkline-installed"))$("installBtn").hidden=false;$("installHelp").textContent="Tap Install Inkline and confirm — it lands on your home screen like an app, documents still on this device."});
 async function doInstall(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$("installBtn").hidden=true;return}
