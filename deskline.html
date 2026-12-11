@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Deskline — Workspace | LeonLink</title>
+<meta name="description" content="Deskline: projects, tasks, chat, calendar, timesheets, files, docs and call links in one free workspace. No AI, no account, stays on your device.">
+<link rel="canonical" href="https://www.leonlink.net/deskline.html">
+<meta property="og:type" content="website"><meta property="og:title" content="Deskline — Workspace | LeonLink">
+<meta property="og:description" content="Projects, tasks, chat, calendar, timesheets, files, docs and calls. Free, no AI, no account.">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/deskline.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/deskline.webmanifest"><meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="/deskline-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,500;0,700;1,500&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e14;--bg2:#121826;--card:#171f31;--line:#c9a24b55;--gold:#c9a24b;--ink:#f2e8d5;--mut:#b8ab90;--red:#7a2230;--ok:#7fb069}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#26355a,#0b0e14 60%);color:var(--ink);font-family:"EB Garamond",Georgia,serif;font-size:18px;padding-bottom:86px}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;margin:.2em 0}button,input,select,textarea{font:inherit}
+#intro{position:fixed;inset:0;z-index:99;background:#07090f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;transition:opacity .6s}
+#intro img{width:min(62vw,300px);border-radius:14px;border:1px solid var(--line)}
+#intro .eye{letter-spacing:.35em;color:var(--gold);font-size:13px}#intro .mark{font-family:Cinzel;font-size:42px;font-weight:800}
+#intro small{color:var(--mut)}
+header{position:sticky;top:0;z-index:20;background:#0b0e14ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px}
+header .row{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:980px;margin:auto}
+.logo{font-family:Cinzel;font-weight:800;font-size:24px}.logo span{color:var(--gold)}
+main{max-width:980px;margin:auto;padding:16px 14px}
+.hero{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.hero img{width:100%;height:230px;object-fit:cover;object-position:center 35%;display:block}
+.hero .cap{position:absolute;inset:auto 0 0;padding:38px 18px 14px;background:linear-gradient(transparent,#0b0e14f2)}
+.hero h1{font-size:34px}.hero p{margin:2px 0;color:var(--ink)}
+nav.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chip{flex:0 0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.chip.on{background:var(--gold);color:#171106;font-weight:700}
+.card{background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px}
+.grid{display:grid;gap:12px}@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}.board{grid-template-columns:1fr 1fr 1fr}}
+.stat b{font-size:32px;color:var(--gold);display:block}
+input,select,textarea{width:100%;background:#0d1220;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;margin:5px 0}
+textarea{min-height:220px;line-height:1.5}
+.btn{background:var(--gold);color:#171106;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.btn.small{padding:6px 12px;font-size:15px}
+.item{border:1px solid #ffffff1c;border-radius:12px;padding:12px;margin:10px 0;background:#0d122099}
+.item .meta{color:var(--mut);font-size:15px}.rowb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.board{display:grid;gap:12px}.col h3{color:var(--gold)}
+.msg{max-width:85%;padding:9px 13px;border-radius:14px;margin:8px 0;background:#232f4d}
+.msg.me{margin-left:auto;background:var(--red)}
+.msg small{color:var(--mut);display:block}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal div{min-height:64px;border:1px solid #ffffff1c;border-radius:9px;padding:5px;font-size:14px;overflow:hidden}
+.cal .today{border-color:var(--gold)}.cal .ev{background:#c9a24b33;border-radius:5px;padding:1px 4px;margin-top:3px}
+.hand{font-family:Caveat,cursive;font-size:23px;color:var(--gold)}
+#tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#0b0e14f5;border-top:1px solid var(--line);display:flex}
+#tabs button{flex:1;background:none;border:0;color:var(--mut);padding:11px 2px calc(11px + env(safe-area-inset-bottom));cursor:pointer;font-size:14px}
+#tabs button.on{color:var(--gold);font-weight:700}
+#banner{display:none;background:var(--gold);color:#171106;padding:10px 14px;text-align:center;font-weight:700}
+.hidden{display:none!important}a{color:var(--gold)}
+iframe.call{width:100%;height:62vh;border:1px solid var(--line);border-radius:14px;background:#000}
+</style></head><body>
+<div id="intro"><div class="eye">LEONLINK PRESENTS</div><img src="/img/cards/deskline.svg" alt="Painted desk at night with ledger, folders, calendar and coffee"><div class="mark">Deskline</div><small>Your whole office. No AI. Tap to skip.</small></div>
+<div id="banner">Update ready. <button class="btn small" onclick="location.reload()">Reload</button></div>
+<header><div class="row"><div class="logo">Desk<span>line</span></div><div id="clock" class="hand"></div></div></header>
+<main>
+<section class="hero"><img src="/img/cards/deskline.svg" alt="Painted workspace desk, watercolor and ink"><div class="cap"><h1>One desk for the whole job.</h1><p>Projects, tasks, chat, calendar, timesheets, files, docs and calls. Free. No AI, no account — it lives on your device.</p></div></section>
+<nav class="chips" id="chips"></nav>
+<div id="view"></div>
+</main>
+<nav id="tabs"></nav>
+<script>
+const VERSION="1.0.0";
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+let S;
+try{S=JSON.parse(localStorage.getItem("deskline-v1"))}catch(e){}
+if(!S||!S.projects){S={name:"Leon",projects:[{id:uid(),name:"First project",note:"Edit me, or delete me and start your own.",color:"#c9a24b"}],tasks:[{id:uid(),title:"Try the board — move this card",project:"",due:today(),col:"todo"}],events:[],shifts:[],clockIn:null,rooms:[{id:uid(),name:"Crew"}],msgs:[],docs:[{id:uid(),title:"Notes",body:"Write here. It saves itself."}],files:[],calls:[]}}
+const save=()=>{try{localStorage.setItem("deskline-v1",JSON.stringify(S))}catch(e){alert("Storage full — export a backup and remove big files.")}};
+let tab="home",room=S.rooms[0]?.id,doc=S.docs[0]?.id,calOff=0;
+const TABS=[["home","Home"],["projects","Projects"],["tasks","Tasks"],["chat","Chat"],["calendar","Calendar"],["time","Timesheets"],["files","Files"],["docs","Docs"],["calls","Calls"],["app","App"]];
+function nav(){ $("#chips").innerHTML=TABS.map(([k,l])=>`<button class="chip ${tab===k?"on":""}" onclick="go('${k}')">${l}</button>`).join("");
+ $("#tabs").innerHTML=[["home","Home"],["tasks","Tasks"],["chat","Chat"],["calendar","Calendar"],["app","App"]].map(([k,l])=>`<button class="${tab===k?"on":""}" onclick="go('${k}')">${l}</button>`).join("");}
+window.go=k=>{tab=k;nav();render();scrollTo(0,0)};
+const projName=id=>S.projects.find(p=>p.id===id)?.name||"";
+function render(){const v=$("#view");
+ if(tab==="home"){const open=S.tasks.filter(t=>t.col!=="done").length,ev=S.events.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  v.innerHTML=`<div class="grid">
+  <div class="card stat"><b>${S.projects.length}</b>Projects</div>
+  <div class="card stat"><b>${open}</b>Open tasks</div>
+  <div class="card stat"><b>${S.clockIn?"On the clock":"Clocked out"}</b>${S.clockIn?"Since "+new Date(S.clockIn).toLocaleTimeString():"Timesheets ready when you are"}</div>
+  <div class="card stat"><b>${ev?esc(ev.title):"Clear"}</b>${ev?esc(ev.date):"Nothing coming up"}</div></div>
+  <div class="card"><h2>Quick add a task</h2><input id="qt" placeholder="What needs doing?"><button class="btn" onclick="addTask(document.getElementById('qt').value)">Add task</button>
+  <p class="hand">Everything here is yours. It saves on this device — export a backup in App.</p></div>`}
+ if(tab==="projects"){v.innerHTML=`<div class="card"><h2>New project</h2><input id="pn" placeholder="Project name"><input id="pnote" placeholder="Note (optional)"><button class="btn" onclick="addProject()">Add project</button></div>`+
+  S.projects.map(p=>`<div class="card"><h2 style="color:${esc(p.color||"#c9a24b")}">${esc(p.name)}</h2><p>${esc(p.note)}</p><p>${S.tasks.filter(t=>t.project===p.id&&t.col!=="done").length} open tasks</p><div class="rowb"><button class="btn small" onclick="go('tasks')">Tasks</button><button class="btn small ghost" onclick="del('projects','${p.id}')">Delete</button></div></div>`).join("")}
+ if(tab==="tasks"){const cols=[["todo","To do"],["doing","Doing"],["done","Done"]];
+  v.innerHTML=`<div class="card"><h2>New task</h2><input id="tt" placeholder="Task"><select id="tp"><option value="">No project</option>${S.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select><input id="td" type="date" value="${today()}"><button class="btn" onclick="addTask(document.getElementById('tt').value,document.getElementById('tp').value,document.getElementById('td').value)">Add task</button></div>
+  <div class="board">${cols.map(([c,l])=>`<div class="card col"><h3>${l}</h3>${S.tasks.filter(t=>t.col===c).map(t=>`<div class="item"><b>${esc(t.title)}</b><div class="meta">${esc(projName(t.project))} ${t.due?"· due "+esc(t.due):""}</div><div class="rowb">${c!=="todo"?`<button class="btn small ghost" onclick="move('${t.id}',-1)">←</button>`:""}${c!=="done"?`<button class="btn small" onclick="move('${t.id}',1)">→</button>`:""}<button class="btn small ghost" onclick="del('tasks','${t.id}')">Delete</button></div></div>`).join("")||"<p>Nothing here.</p>"}</div>`).join("")}</div>`}
+ if(tab==="chat"){const r=S.rooms.find(x=>x.id===room)||S.rooms[0];room=r?.id;
+  v.innerHTML=`<div class="card"><h2>Chat</h2><p>Rooms and messages save on this device. Share the export file to hand a room to somebody — live team chat needs a server, and this app does not pretend otherwise.</p>
+  <div class="rowb">${S.rooms.map(x=>`<button class="chip ${x.id===room?"on":""}" onclick="room='${x.id}';render()">${esc(x.name)}</button>`).join("")}</div>
+  <input id="rn" placeholder="New room name"><button class="btn small" onclick="addRoom()">Add room</button>
+  <div>${S.msgs.filter(m=>m.room===room).map(m=>`<div class="msg ${m.who===S.name?"me":""}"><small>${esc(m.who)} · ${new Date(m.at).toLocaleString()}</small>${esc(m.text)}</div>`).join("")||"<p>No messages yet.</p>"}</div>
+  <input id="mn" placeholder="Your name" value="${esc(S.name)}"><input id="mt" placeholder="Message"><button class="btn" onclick="sendMsg()">Send</button></div>`}
+ if(tab==="calendar"){const d=new Date();d.setMonth(d.getMonth()+calOff);const y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let cells="";for(let i=0;i<first;i++)cells+="<div></div>";
+  for(let i=1;i<=days;i++){const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(i).padStart(2,"0")}`;
+   cells+=`<div class="${ds===today()?"today":""}"><b>${i}</b>${S.events.filter(e=>e.date===ds).map(e=>`<div class="ev">${esc(e.title)}</div>`).join("")}</div>`}
+  v.innerHTML=`<div class="card"><div class="rowb" style="justify-content:space-between"><button class="btn small ghost" onclick="calOff--;render()">←</button><h2>${d.toLocaleString(undefined,{month:"long",year:"numeric"})}</h2><button class="btn small ghost" onclick="calOff++;render()">→</button></div><div class="cal">${cells}</div></div>
+  <div class="card"><h2>Add event</h2><input id="et" placeholder="Event"><input id="ed" type="date" value="${today()}"><input id="etime" type="time"><button class="btn" onclick="addEvent()">Add event</button>
+  ${S.events.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(e=>`<div class="item"><b>${esc(e.title)}</b><div class="meta">${esc(e.date)} ${esc(e.time||"")}</div><button class="btn small ghost" onclick="del('events','${e.id}')">Delete</button></div>`).join("")}</div>`}
+ if(tab==="time"){const week=S.shifts.filter(s=>Date.now()-s.end<7*864e5).reduce((a,s)=>a+(s.end-s.start),0)/36e5;
+  v.innerHTML=`<div class="card"><h2>Timesheets</h2><p class="stat"><b>${week.toFixed(2)} hrs</b>Last 7 days</p>
+  ${S.clockIn?`<p>Clocked in ${new Date(S.clockIn).toLocaleString()}</p><button class="btn" onclick="clockOut()">Clock out</button>`:`<button class="btn" onclick="clockIn()">Clock in</button>`}
+  ${S.shifts.slice().reverse().map(s=>`<div class="item"><b>${((s.end-s.start)/36e5).toFixed(2)} hrs</b><div class="meta">${new Date(s.start).toLocaleString()} → ${new Date(s.end).toLocaleString()}</div><button class="btn small ghost" onclick="del('shifts','${s.id}')">Delete</button></div>`).join("")}</div>`}
+ if(tab==="files"){v.innerHTML=`<div class="card"><h2>Files</h2><p>Files save inside this app on your device. Keep them under about 2 MB each.</p>
+  <input type="file" id="fu"><button class="btn" onclick="addFile()">Save file</button>
+  ${S.files.map(f=>`<div class="item"><b>${esc(f.name)}</b><div class="meta">${Math.round(f.size/1024)} KB · ${new Date(f.at).toLocaleDateString()}</div><div class="rowb"><a class="btn small" href="${f.data}" download="${esc(f.name)}">Download</a><button class="btn small ghost" onclick="del('files','${f.id}')">Delete</button></div></div>`).join("")}</div>`}
+ if(tab==="docs"){const d=S.docs.find(x=>x.id===doc)||S.docs[0];doc=d?.id;
+  v.innerHTML=`<div class="card"><h2>Docs</h2><div class="rowb">${S.docs.map(x=>`<button class="chip ${x.id===doc?"on":""}" onclick="doc='${x.id}';render()">${esc(x.title)}</button>`).join("")}<button class="chip" onclick="addDoc()">+ New doc</button></div>
+  ${d?`<input value="${esc(d.title)}" oninput="editDoc('title',this.value)"><textarea oninput="editDoc('body',this.value)">${esc(d.body)}</textarea><p class="hand">Saves itself as you type.</p><button class="btn small ghost" onclick="del('docs','${d.id}')">Delete doc</button>`:""}</div>`}
+ if(tab==="calls"){v.innerHTML=`<div class="card"><h2>Calls</h2><p>Make a call room link and send it to your crew. The call itself runs in a free meeting room — anybody with the link can join, no account. Deskline does not record or listen in.</p>
+  <button class="btn" onclick="newCall()">Make a call link</button>
+  ${S.calls.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="meta">${esc(c.url)}</div><div class="rowb"><button class="btn small" onclick="navigator.clipboard&&navigator.clipboard.writeText('${c.url}');alert('Link copied')">Copy link</button><a class="btn small ghost" target="_blank" rel="noopener" href="${c.url}">Open call</a><button class="btn small ghost" onclick="joinCall('${c.url}')">Join here</button><button class="btn small ghost" onclick="del('calls','${c.id}')">Delete</button></div></div>`).join("")}
+  <div id="callbox"></div></div>`}
+ if(tab==="app"){v.innerHTML=`<div class="card"><h2>App</h2><p>Deskline v${VERSION}. Free, no AI, no account. Your work saves on this device.</p>
+  <div class="rowb"><button class="btn" id="installBtn" onclick="installApp()">Install app</button><button class="btn ghost" onclick="checkUpdate(true)">Check for updates</button></div>
+  <h3>Backup</h3><div class="rowb"><button class="btn" onclick="exportData()">Export backup</button><label class="btn ghost">Import backup<input type="file" accept=".json" class="hidden" onchange="importData(this)"></label></div>
+  <p>Chat and files are on-device. Live team chat and built-in calling need a server — calls use shareable meeting links instead. That is the honest trade for free and private.</p></div>`}
+}
+window.addProject=()=>{const n=$("#pn").value.trim();if(!n)return;S.projects.push({id:uid(),name:n,note:$("#pnote").value,color:"#c9a24b"});save();render()};
+window.addTask=(t,p,d)=>{if(!t||!t.trim())return;S.tasks.push({id:uid(),title:t.trim(),project:p||"",due:d||today(),col:"todo"});save();render()};
+window.move=(id,dir)=>{const cols=["todo","doing","done"],t=S.tasks.find(x=>x.id===id);t.col=cols[Math.max(0,Math.min(2,cols.indexOf(t.col)+dir))];save();render()};
+window.del=(k,id)=>{if(!confirm("Delete this?"))return;S[k]=S[k].filter(x=>x.id!==id);save();render()};
+window.addRoom=()=>{const n=$("#rn").value.trim();if(!n)return;const r={id:uid(),name:n};S.rooms.push(r);room=r.id;save();render()};
+window.sendMsg=()=>{const t=$("#mt").value.trim();if(!t)return;S.name=$("#mn").value.trim()||S.name;S.msgs.push({id:uid(),room,who:S.name,text:t,at:Date.now()});save();render()};
+window.addEvent=()=>{const t=$("#et").value.trim();if(!t)return;S.events.push({id:uid(),title:t,date:$("#ed").value,time:$("#etime").value});save();render()};
+window.clockIn=()=>{S.clockIn=Date.now();save();render()};
+window.clockOut=()=>{S.shifts.push({id:uid(),start:S.clockIn,end:Date.now()});S.clockIn=null;save();render()};
+window.addFile=()=>{const f=$("#fu").files[0];if(!f)return;if(f.size>2e6){alert("Keep files under about 2 MB.");return}
+ const r=new FileReader();r.onload=()=>{S.files.push({id:uid(),name:f.name,size:f.size,data:r.result,at:Date.now()});save();render()};r.readAsDataURL(f)};
+window.addDoc=()=>{const d={id:uid(),title:"Untitled",body:""};S.docs.push(d);doc=d.id;save();render()};
+window.editDoc=(k,val)=>{const d=S.docs.find(x=>x.id===doc);if(d){d[k]=val;save()}};
+window.newCall=()=>{const slug="deskline-"+Math.random().toString(36).slice(2,10);S.calls.unshift({id:uid(),name:"Call room "+new Date().toLocaleDateString(),url:"https://meet.jit.si/"+slug});save();render()};
+window.joinCall=url=>{$("#callbox").innerHTML=`<iframe class="call" allow="camera; microphone; fullscreen; display-capture" src="${url}"></iframe>`};
+window.exportData=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));a.download="deskline-backup.json";a.click()};
+window.importData=input=>{const f=input.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!d.projects)throw 0;S=d;save();render();alert("Backup imported.")}).catch(()=>alert("That file did not import."))};
+let deferred=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e});
+window.installApp=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else alert("Use your browser menu: Add to Home Screen / Install app.")};
+if(matchMedia("(display-mode: standalone)").matches||localStorage.getItem("deskline-installed"))document.addEventListener("DOMContentLoaded",()=>{const b=$("#installBtn");if(b)b.style.display="none"});
+addEventListener("appinstalled",()=>localStorage.setItem("deskline-installed","1"));
+window.checkUpdate=async(manual)=>{try{const r=await fetch("/deskline.html?u="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/VERSION="([\d.]+)"/);
+ if(m&&m[1]!==VERSION)$("#banner").style.display="block";else if(manual)alert("You have the latest Deskline.")}catch(e){if(manual)alert("Could not check right now.")}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/deskline-sw.js").catch(()=>{});
+setInterval(()=>{$("#clock").textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})},1000);
+setInterval(()=>checkUpdate(false),300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate(false)});
+nav();render();checkUpdate(false);
+const intro=$("#intro");const hide=()=>{intro.style.opacity=0;setTimeout(()=>intro.remove(),650)};
+intro.onclick=hide;setTimeout(hide,matchMedia("(prefers-reduced-motion: reduce)").matches?1200:5000);
+</script></body></html>
