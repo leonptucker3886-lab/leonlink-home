@@ -1,5 +1,5 @@
-/* Midnight Lanes service worker — v1.1.0 */
-const CACHE = "midnight-lanes-v1.1.0";
+/* Midnight Lanes service worker — v1.2.0 */
+const CACHE = "midnight-lanes-v1.2.0";
 const ASSETS = ["/games/midnight-lanes.html","/games/midnight-lanes.webmanifest","/games/midnight-lanes-icon.svg","/img/cards/midnight-lanes.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {})); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("midnight-lanes-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

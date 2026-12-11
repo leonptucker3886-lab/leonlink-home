@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Midnight Lanes">
 <meta property="og:description" content="Ten frames. Real scoring. Aim for the pocket.">
 <meta property="og:url" content="https://www.leonlink.net/games/midnight-lanes.html">
-<meta property="og:image" content="https://www.leonlink.net/img/cards/midnight-lanes.svg">
+<meta property="og:image" content="https://www.leonlink.net/img/games/midnight-lanes-scene.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/games/midnight-lanes.webmanifest">
 <link rel="icon" href="/games/midnight-lanes-icon.svg">
@@ -41,7 +41,7 @@ main{max-width:860px;margin:auto;padding:12px 12px 40px}
 .hero p{font-size:19px;max-width:34em}.hand{font-family:Caveat,cursive;font-size:25px;color:var(--gold2)}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0008}
 .card h2{color:var(--gold2);font-size:20px;margin-bottom:6px}
-canvas.stage{width:100%;display:block;border-radius:14px;border:1px solid var(--gold);background:#0d0a05;touch-action:manipulation}
+canvas.stage{width:100%;display:block;border-radius:14px;border:1px solid var(--gold);background:#0d0a05;touch-action:manipulation;box-shadow:0 18px 44px #000c,inset 0 0 0 1px #e8c87733}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}
 .big{width:100%;font-size:20px;padding:16px}
 .meter{height:22px;background:#000a;border:1px solid var(--line);border-radius:99px;position:relative;overflow:hidden;margin:8px 0}
@@ -72,10 +72,10 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 .uchoice button{background:#241a0d;color:var(--parch);border:1px solid #c9a24b88;border-radius:99px;padding:9px 13px;font-weight:700;min-height:42px}
 .uchoice button.on{background:var(--gold);color:#171208} .paintstrip{height:74px;border-radius:10px;background-size:cover;background-position:center 30%;border:1px solid #c9a24b55;margin-bottom:10px}
 </style></head><body>
-<div id="intro"><img src="/img/cards/midnight-lanes.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
+<div id="intro"><img src="/img/games/midnight-lanes-scene.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
 <header><div class="hrow"><div class="logo">MIDNIGHT LANES</div><div class="res" id="resBar"></div></div></header>
 <main>
-<section class="hero"><img src="/img/cards/midnight-lanes.svg" alt="Midnight Lanes painted card art, watercolor and ink"><div class="shade"></div>
+<section class="hero"><img src="/img/games/midnight-lanes-scene.svg" alt="Midnight Lanes painted card art, watercolor and ink"><div class="shade"></div>
 <div class="in"><h1>Midnight Lanes</h1><p>Ten frames under the fog. Aim, power, spin — three taps a ball, real scoring, tenth frame and all.</p><p class="hand">Mushroom is not allowed on the lane. He knows why.</p></div></section>
 
 <section class="card">
@@ -89,7 +89,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <div class="row" style="margin-top:12px"><button class="btn small" id="btnNew">New game</button>
 <span class="pill">Strikes pay <b>+3 Glow</b></span><span class="pill">150+ pays <b>+15</b></span><span class="pill">200+ pays <b>+40</b></span></div>
 </section>
-<section class="card"><div class="paintstrip" style="background-image:url(/img/cards/midnight-lanes.svg)"></div><div class="upanel" style="margin-top:0"><h3>League night</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="leagueOut"></p><p>Spare coach calls the leave. Clyde is your league rival — his pace updates every frame.</p><div class="uchoice"><button id="btnSound" type="button">Sound: on</button></div></div></section>
+<section class="card"><div class="paintstrip" style="background-image:url(/img/games/midnight-lanes-scene.svg)"></div><div class="upanel" style="margin-top:0"><h3>League night</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="leagueOut"></p><p>Spare coach calls the leave. Clyde is your league rival — his pace updates every frame.</p><div class="uchoice"><button id="btnSound" type="button">Sound: on</button></div></div></section>
 <section class="card"><h2>How it rolls</h2>
 <p>Three taps a ball: <b>aim</b>, <b>power</b>, <b>spin</b>. The needle moves faster every frame. Hit the pocket with pace and a little hook and the pins do the rest. Miss and you are picking up spares like the rest of us. Tenth frame works like the real thing — strike or spare earns the extra balls.</p></section>
 
@@ -104,7 +104,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.1.0",SLUG="midnight-lanes";
+const VERSION="1.2.0",SLUG="midnight-lanes";
 const $=id=>document.getElementById(id);
 $("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -167,26 +167,28 @@ function renderGrid(){const fr=frameRolls();let run=0,i=0,out="";
  $("resBar").innerHTML=`<span class="pill">Frame <b>${Math.min(frame+1,10)}/10</b></span><span class="pill">Score <b>${totalScore()}</b></span>`}
 const PINXY=[[360,86],[330,116],[390,116],[300,146],[360,146],[420,146],[270,176],[330,176],[390,176],[450,176]];
 function draw(ball){
- ctx.clearRect(0,0,720,520);if(window.__paint&&__paint.complete){ctx.globalAlpha=.30;ctx.drawImage(__paint,0,0,720,520);ctx.globalAlpha=1}
- const g=ctx.createLinearGradient(0,0,0,520);g.addColorStop(0,"#14100a");g.addColorStop(1,"#2b1d0d");ctx.fillStyle=g;ctx.fillRect(0,0,720,520);
- ctx.fillStyle="#050403";ctx.beginPath();ctx.moveTo(150,520);ctx.lineTo(240,60);ctx.lineTo(480,60);ctx.lineTo(570,520);ctx.closePath();ctx.fill();
- const lg=ctx.createLinearGradient(0,60,0,520);lg.addColorStop(0,"#8a6a3a");lg.addColorStop(1,"#c9a24b");
+ ctx.clearRect(0,0,720,520);if(window.__paint&&__paint.complete){ctx.drawImage(__paint,0,0,720,520)}
+ ctx.fillStyle="#05040355";ctx.fillRect(0,0,720,520);
+ const lg=ctx.createLinearGradient(0,60,0,520);lg.addColorStop(0,"#8a6a3a66");lg.addColorStop(1,"#c9a24b88");
  ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(190,520);ctx.lineTo(262,60);ctx.lineTo(458,60);ctx.lineTo(530,520);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#e8c877aa";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(190,520);ctx.lineTo(262,60);ctx.lineTo(458,60);ctx.lineTo(530,520);ctx.stroke();ctx.lineWidth=1;
  ctx.strokeStyle="#00000033";for(let i=0;i<=6;i++){ctx.beginPath();ctx.moveTo(190+i*56.6,520);ctx.lineTo(262+i*32.6,60);ctx.stroke()}
  ctx.fillStyle="#e8c877";for(let i=0;i<9;i++){const y=90+i*50,t=(y-60)/460;
   ctx.beginPath();ctx.arc(262-72*t-14,y,4,0,7);ctx.arc(458+72*t+14,y,4,0,7);ctx.fill()}
  PINXY.forEach((p,i)=>{if(!pinsUp[i])return;const[x,y]=p;
-  ctx.fillStyle="#f4ecd8";ctx.beginPath();ctx.ellipse(x,y,13,20,0,0,7);ctx.fill();
-  ctx.fillStyle="#a52a2a";ctx.fillRect(x-8,y-12,16,5)});
+  ctx.fillStyle="#00000066";ctx.beginPath();ctx.ellipse(x+3,y+19,13,4,0,0,7);ctx.fill();
+  const pg=ctx.createLinearGradient(x-13,y,x+13,y);pg.addColorStop(0,"#cbbfa5");pg.addColorStop(.45,"#fffaf0");pg.addColorStop(1,"#a99a7d");ctx.fillStyle=pg;
+  ctx.beginPath();ctx.moveTo(x-6,y-20);ctx.quadraticCurveTo(x-13,y-6,x-11,y+8);ctx.quadraticCurveTo(x-9,y+19,x,y+19);ctx.quadraticCurveTo(x+9,y+19,x+11,y+8);ctx.quadraticCurveTo(x+13,y-6,x+6,y-20);ctx.quadraticCurveTo(x,y-24,x-6,y-20);ctx.fill();
+  ctx.fillStyle="#a52a2a";ctx.fillRect(x-7,y-13,14,4);ctx.fillRect(x-8,y-7,16,3)});
  if(ball){const[x,y,r]=ball;const bg=ctx.createRadialGradient(x-r/3,y-r/3,2,x,y,r);
-  bg.addColorStop(0,"#c04a4a");bg.addColorStop(1,"#4a0f0f");ctx.fillStyle=bg;
-  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  bg.addColorStop(0,"#e88a7a");bg.addColorStop(.35,"#a52a2a");bg.addColorStop(1,"#2b0707");ctx.fillStyle="#00000077";ctx.beginPath();ctx.ellipse(x+4,y+r*.92,r*.9,r*.28,0,0,7);ctx.fill();ctx.fillStyle=bg;
+  ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(x-r*.38,y-r*.42,r*.28,r*.16,-.6,0,7);ctx.fill();
   ctx.fillStyle="#000a";[[-.25,-.2],[.15,-.35],[0,.05]].forEach(o=>{ctx.beginPath();ctx.arc(x+o[0]*r,y+o[1]*r,r*.13,0,7);ctx.fill()})}
  else drawBallAt(190+ (locked.aim!==undefined?locked.aim:needlePos)*340,478,30);
 }
 function drawBallAt(x,y,r){const bg=ctx.createRadialGradient(x-r/3,y-r/3,2,x,y,r);
- bg.addColorStop(0,"#c04a4a");bg.addColorStop(1,"#4a0f0f");ctx.fillStyle=bg;
- ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+ bg.addColorStop(0,"#e88a7a");bg.addColorStop(.35,"#a52a2a");bg.addColorStop(1,"#2b0707");ctx.fillStyle="#00000077";ctx.beginPath();ctx.ellipse(x+4,y+r*.92,r*.9,r*.28,0,0,7);ctx.fill();ctx.fillStyle=bg;
+ ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle="#ffffff55";ctx.beginPath();ctx.ellipse(x-r*.38,y-r*.42,r*.28,r*.16,-.6,0,7);ctx.fill();
  ctx.fillStyle="#000a";[[-.25,-.2],[.15,-.35],[0,.05]].forEach(o=>{ctx.beginPath();ctx.arc(x+o[0]*r,y+o[1]*r,r*.13,0,7);ctx.fill()})}
 function setPhase(p){phase=p;const t=TARGETS[p];
  $("meterLab").textContent=t.label;$("btnMain").textContent=t.btn;$("btnMain").disabled=false;
@@ -270,7 +272,7 @@ let seed=0;for(const c of today+SLUG)seed=(seed*31+c.charCodeAt(0))>>>0;
 window.__dailySeed=seed;window.__today=today;
 const rnd=n=>{seed=(seed*1103515245+12345)>>>0;return seed%n};
 window.__dailyRnd=rnd;
-window.__paint=new Image();__paint.src="/img/cards/"+SLUG+".svg";
+window.__paint=new Image();__paint.src="/img/games/"+SLUG+"-scene.svg";__paint.onload=()=>{try{draw(performance.now())}catch(e){}};
 let soundOn=store(SLUG+"-sound")!==0;const sb=document.getElementById("btnSound");
 function paintSound(){if(sb){sb.textContent="Sound: "+(soundOn?"on":"off");sb.classList.toggle("on",soundOn)}}
 if(sb)sb.onclick=()=>{soundOn=!soundOn;store(SLUG+"-sound",soundOn?1:0);paintSound();beep(660)};

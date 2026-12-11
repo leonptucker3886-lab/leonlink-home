@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Derby Night">
 <meta property="og:description" content="The wall is 380. Dead center sends it to the parking lot.">
 <meta property="og:url" content="https://www.leonlink.net/games/derby-night.html">
-<meta property="og:image" content="https://www.leonlink.net/img/cards/derby-night.svg">
+<meta property="og:image" content="https://www.leonlink.net/img/games/derby-night-scene.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/games/derby-night.webmanifest">
 <link rel="icon" href="/games/derby-night-icon.svg">
@@ -41,7 +41,7 @@ main{max-width:860px;margin:auto;padding:12px 12px 40px}
 .hero p{font-size:19px;max-width:34em}.hand{font-family:Caveat,cursive;font-size:25px;color:var(--gold2)}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0008}
 .card h2{color:var(--gold2);font-size:20px;margin-bottom:6px}
-canvas.stage{width:100%;display:block;border-radius:14px;border:1px solid var(--gold);background:#0d0a05;touch-action:manipulation}
+canvas.stage{width:100%;display:block;border-radius:14px;border:1px solid var(--gold);background:#0d0a05;touch-action:manipulation;box-shadow:0 18px 44px #000c,inset 0 0 0 1px #e8c87733}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}
 .big{width:100%;font-size:20px;padding:16px}
 .meter{height:22px;background:#000a;border:1px solid var(--line);border-radius:99px;position:relative;overflow:hidden;margin:8px 0}
@@ -72,10 +72,10 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 .uchoice button{background:#241a0d;color:var(--parch);border:1px solid #c9a24b88;border-radius:99px;padding:9px 13px;font-weight:700;min-height:42px}
 .uchoice button.on{background:var(--gold);color:#171208} .paintstrip{height:74px;border-radius:10px;background-size:cover;background-position:center 30%;border:1px solid #c9a24b55;margin-bottom:10px}
 </style></head><body>
-<div id="intro"><img src="/img/cards/derby-night.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
+<div id="intro"><img src="/img/games/derby-night-scene.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
 <header><div class="hrow"><div class="logo">DERBY NIGHT</div><div class="res" id="resBar"></div></div></header>
 <main>
-<section class="hero"><img src="/img/cards/derby-night.svg" alt="Derby Night painted card art, watercolor and ink"><div class="shade"></div>
+<section class="hero"><img src="/img/games/derby-night-scene.svg" alt="Derby Night painted card art, watercolor and ink"><div class="shade"></div>
 <div class="in"><h1>Derby Night</h1><p>Three rounds, ten swings each, three sluggers who did not come to watch. The wall is 380 feet of bad news.</p><p class="hand">Mushroom shags fly balls. Slowly. With dignity.</p></div></section>
 
 <section class="card">
@@ -89,7 +89,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <span class="pill">Homer pays <b>+2 Glow</b></span><span class="pill">450 ft+ pays <b>+10</b></span><span class="pill">Win the derby <b>+25</b></span></div>
 </section>
 <section class="card"><h2>The bracket</h2><div id="bracket"></div></section>
-<section class="card"><div class="paintstrip" style="background-image:url(/img/cards/derby-night.svg)"></div><div class="upanel" style="margin-top:0"><h3>Derby night extras</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="pitchOut"></p><p>Call your shot once a derby: arm it, then homer on the next swing for +10 Glow. Miss and it is gone.</p><div class="uchoice"><button id="btnCall" type="button">Call my shot</button><button id="btnSound" type="button">Sound: on</button></div></div></section>
+<section class="card"><div class="paintstrip" style="background-image:url(/img/games/derby-night-scene.svg)"></div><div class="upanel" style="margin-top:0"><h3>Derby night extras</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="pitchOut"></p><p>Call your shot once a derby: arm it, then homer on the next swing for +10 Glow. Miss and it is gone.</p><div class="uchoice"><button id="btnCall" type="button">Call my shot</button><button id="btnSound" type="button">Sound: on</button></div></div></section>
 <section class="card"><h2>How it swings</h2>
 <p>Tap to swing as the pitch crosses the gold. Dead center is a moonshot. A little early or late still flies — just shorter, and sometimes foul. Pitches get faster every round, and the other three sluggers are not here to watch.</p></section>
 
@@ -104,7 +104,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.1.0",SLUG="derby-night";
+const VERSION="1.2.0",SLUG="derby-night";
 const $=id=>document.getElementById(id);
 $("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -150,34 +150,20 @@ function renderBracket(){$("bracket").innerHTML="<table><tr><th>Slugger</th><th>
  $("hrOut").textContent=homers;$("longOut").textContent=longest+" ft";
  $("roundLab").textContent=gameOver?"DERBY OVER":`ROUND ${round} · SWING ${Math.min(swings+1,10)} OF 10`;
  $("resBar").innerHTML=`<span class="pill">Round <b>${Math.min(round,3)}/3</b></span><span class="pill">Homers <b>${homers}</b></span><span class="pill">Best <b>${best}</b></span>`}
-function draw(t,ball){ctx.clearRect(0,0,720,480);if(window.__paint&&__paint.complete){ctx.globalAlpha=.24;ctx.drawImage(__paint,0,0,720,480);ctx.globalAlpha=1}
- const g=ctx.createLinearGradient(0,0,0,480);g.addColorStop(0,"#160d18");g.addColorStop(.6,"#2b1410");g.addColorStop(1,"#14240f");
- ctx.fillStyle=g;ctx.fillRect(0,0,720,480);
- [[90,60],[630,60]].forEach(p=>{ctx.fillStyle="#3a3a3a";ctx.fillRect(p[0]-3,p[1],6,150);
-  ctx.fillStyle="#fff3c9";for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(p[0]-26+(i%3)*26,p[1]-16+Math.floor(i/3)*24,9,0,7);ctx.fill()}
-  ctx.fillStyle="#e8c87722";ctx.beginPath();ctx.arc(p[0],p[1],86,0,7);ctx.fill()});
- ctx.fillStyle="#1d3312";ctx.fillRect(0,330,720,150);
- ctx.fillStyle="#274a18";for(let i=0;i<6;i++)ctx.fillRect(i*120,330,60,150);
- ctx.fillStyle="#0f2a1a";ctx.fillRect(0,286,720,48);
- ctx.strokeStyle="#c9a24b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,286);ctx.lineTo(720,286);ctx.stroke();ctx.lineWidth=1;
- ctx.fillStyle="#e8c877";ctx.font="700 20px Cinzel,serif";ctx.fillText("380",338,318);
- ctx.fillStyle="#5a3a1a";ctx.beginPath();ctx.ellipse(360,452,120,26,0,0,7);ctx.fill();
- ctx.fillStyle="#f4ecd8";ctx.beginPath();ctx.moveTo(346,446);ctx.lineTo(374,446);ctx.lineTo(374,456);ctx.lineTo(360,464);ctx.lineTo(346,456);ctx.closePath();ctx.fill();
- /* slugger */
+function draw(t,ball){ctx.clearRect(0,0,720,480);if(window.__paint&&__paint.complete){ctx.drawImage(__paint,0,0,720,480)}
+ ctx.fillStyle="#0a061033";ctx.fillRect(0,0,720,480);
+ ctx.fillStyle="#0f2a1acc";ctx.fillRect(318,292,84,30);ctx.strokeStyle="#c9a24b";ctx.strokeRect(318,292,84,30);
+ ctx.fillStyle="#e8c877";ctx.font="700 19px Cinzel,serif";ctx.textAlign="center";ctx.fillText("380",360,314);ctx.textAlign="left";
  const swingA=ballFlight?clamp((t-ballFlight.t0)/260,0,1):0;
- ctx.fillStyle="#0d0a06";ctx.beginPath();ctx.arc(316,398,15,0,7);ctx.fill();
- ctx.fillRect(302,410,27,44);ctx.fillRect(300,450,11,26);ctx.fillRect(324,450,11,26);
- ctx.strokeStyle="#0d0a06";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(322,420);ctx.lineTo(352,404);ctx.stroke();ctx.lineWidth=1;
- ctx.strokeStyle="#c9a24b";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(352,404);
- const ba=-2.2+swingA*3.4;ctx.lineTo(352+Math.cos(ba)*66,404+Math.sin(ba)*66);ctx.stroke();ctx.lineWidth=1;
+ if(swingA>0&&swingA<1){ctx.strokeStyle="#e8c87788";ctx.lineWidth=7;ctx.beginPath();ctx.arc(300,392,74,-2.4+swingA*2.6,-1.7+swingA*2.6);ctx.stroke();ctx.lineWidth=1}
  if(phase==="pitch"){const p=clamp((t-pitchT0)/pitchDur,0,1);
   const x=620-(620-368)*p,y=210+(424-210)*p*p+(window.__curve?Math.sin(p*Math.PI)*46:0),r=5+9*p;
-  ctx.fillStyle="#f4ecd8";ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  ctx.fillStyle="#fff3c966";ctx.beginPath();ctx.arc(x,y,r*2.1,0,7);ctx.fill();ctx.fillStyle="#fffaf0";ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
   ctx.strokeStyle="#a52a2a";ctx.beginPath();ctx.arc(x,y,r*.7,.4,2.4);ctx.stroke();
   $("needle").hidden=false;$("needle").style.left=`calc(${p*100}% - 2px)`}
  if(ballFlight){const p=clamp((t-ballFlight.t0)/1400,0,1);
   const x=368+(ballFlight.x-368)*p,y=424-Math.sin(p*Math.PI)*ballFlight.h-(424-ballFlight.y)*p;
-  ctx.fillStyle="#f4ecd8";ctx.beginPath();ctx.arc(x,y,8-4*p,0,7);ctx.fill();
+  ctx.fillStyle="#fff3c977";ctx.beginPath();ctx.arc(x,y,(8-4*p)*2.2,0,7);ctx.fill();ctx.fillStyle="#fffaf0";ctx.beginPath();ctx.arc(x,y,8-4*p,0,7);ctx.fill();ctx.strokeStyle="#a52a2a";ctx.beginPath();ctx.arc(x,y,(8-4*p)*.65,.4,2.4);ctx.stroke();
   ctx.strokeStyle="#e8c87788";ctx.beginPath();ctx.moveTo(368,424);
   ctx.quadraticCurveTo((368+ballFlight.x)/2,424-ballFlight.h*1.15,x,y);ctx.stroke()}}
 function tick(now){draw(now);
@@ -248,7 +234,7 @@ let seed=0;for(const c of today+SLUG)seed=(seed*31+c.charCodeAt(0))>>>0;
 window.__dailySeed=seed;window.__today=today;
 const rnd=n=>{seed=(seed*1103515245+12345)>>>0;return seed%n};
 window.__dailyRnd=rnd;
-window.__paint=new Image();__paint.src="/img/cards/"+SLUG+".svg";
+window.__paint=new Image();__paint.src="/img/games/"+SLUG+"-scene.svg";__paint.onload=()=>{try{draw(performance.now())}catch(e){}};
 let soundOn=store(SLUG+"-sound")!==0;const sb=document.getElementById("btnSound");
 function paintSound(){if(sb){sb.textContent="Sound: "+(soundOn?"on":"off");sb.classList.toggle("on",soundOn)}}
 if(sb)sb.onclick=()=>{soundOn=!soundOn;store(SLUG+"-sound",soundOn?1:0);paintSound();beep(660)};

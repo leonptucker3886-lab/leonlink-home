@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="Mud & Gold">
 <meta property="og:description" content="Six horses. Honest odds. The house edge stated to your face.">
 <meta property="og:url" content="https://www.leonlink.net/games/mud-and-gold.html">
-<meta property="og:image" content="https://www.leonlink.net/img/cards/mud-and-gold.svg">
+<meta property="og:image" content="https://www.leonlink.net/img/games/mud-and-gold-scene.svg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/games/mud-and-gold.webmanifest">
 <link rel="icon" href="/games/mud-and-gold-icon.svg">
@@ -41,7 +41,7 @@ main{max-width:860px;margin:auto;padding:12px 12px 40px}
 .hero p{font-size:19px;max-width:34em}.hand{font-family:Caveat,cursive;font-size:25px;color:var(--gold2)}
 .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0008}
 .card h2{color:var(--gold2);font-size:20px;margin-bottom:6px}
-canvas.stage{width:100%;display:block;border-radius:14px;border:1px solid var(--gold);background:#0d0a05;touch-action:manipulation}
+canvas.stage{width:100%;display:block;border-radius:14px;border:1px solid var(--gold);background:#0d0a05;touch-action:manipulation;box-shadow:0 18px 44px #000c,inset 0 0 0 1px #e8c87733}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}
 .big{width:100%;font-size:20px;padding:16px}
 .meter{height:22px;background:#000a;border:1px solid var(--line);border-radius:99px;position:relative;overflow:hidden;margin:8px 0}
@@ -72,10 +72,10 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 .uchoice button{background:#241a0d;color:var(--parch);border:1px solid #c9a24b88;border-radius:99px;padding:9px 13px;font-weight:700;min-height:42px}
 .uchoice button.on{background:var(--gold);color:#171208} .paintstrip{height:74px;border-radius:10px;background-size:cover;background-position:center 30%;border:1px solid #c9a24b55;margin-bottom:10px}
 </style></head><body>
-<div id="intro"><img src="/img/cards/mud-and-gold.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
+<div id="intro"><img src="/img/games/mud-and-gold-scene.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
 <header><div class="hrow"><div class="logo">MUD & GOLD</div><div class="res" id="resBar"></div></div></header>
 <main>
-<section class="hero"><img src="/img/cards/mud-and-gold.svg" alt="Mud & Gold painted card art, watercolor and ink"><div class="shade"></div>
+<section class="hero"><img src="/img/games/mud-and-gold-scene.svg" alt="Mud & Gold painted card art, watercolor and ink"><div class="shade"></div>
 <div class="in"><h1>Mud & Gold</h1><p>Six horses under the lights. The odds are honest — true chances, minus the house's cut, about 8%, said out loud.</p><p class="hand">Mushroom has a favorite. He will tell you after the race.</p></div></section>
 
 <section class="card">
@@ -92,7 +92,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <span class="pill">Win pays <b>stake × odds</b></span><span class="pill">House edge <b>~8%</b>, stated plain</span></div>
 </section>
 <section class="card"><h2>The call</h2><div class="log" id="log"><div>The horses are circling. Mushroom has a favorite and will not say.</div></div></section>
-<section class="card"><div class="paintstrip" style="background-image:url(/img/cards/mud-and-gold.svg)"></div><div class="upanel" style="margin-top:0"><h3>The card room</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="seasonOut"></p><p>Win pays if yours is first. Place pays if yours is first or second — smaller money, better chance. Odds stay honest either way.</p><div class="uchoice"><button data-bettype="win" class="bettype on" type="button">Win</button><button data-bettype="place" class="bettype" type="button">Place (top 2)</button><button id="btnSound" type="button">Sound: on</button></div></div></section>
+<section class="card"><div class="paintstrip" style="background-image:url(/img/games/mud-and-gold-scene.svg)"></div><div class="upanel" style="margin-top:0"><h3>The card room</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="seasonOut"></p><p>Win pays if yours is first. Place pays if yours is first or second — smaller money, better chance. Odds stay honest either way.</p><div class="uchoice"><button data-bettype="win" class="bettype on" type="button">Win</button><button data-bettype="place" class="bettype" type="button">Place (top 2)</button><button id="btnSound" type="button">Sound: on</button></div></div></section>
 <section class="card"><h2>How it runs</h2>
 <p>Six horses, one winner, no funny business. The number by each horse is its true chance of winning tonight — the payout is that chance turned into odds, less about 8% so the track keeps the lights on. Long shots pay big because they lose big. That is the whole secret and there is no other.</p></section>
 
@@ -107,7 +107,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.1.0",SLUG="mud-and-gold";
+const VERSION="1.2.0",SLUG="mud-and-gold";
 const $=id=>document.getElementById(id);
 $("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -173,19 +173,15 @@ function updatePay(){document.querySelectorAll(".bet").forEach(b=>b.classList.to
  $("payOut").innerHTML=`${bet} on ${esc(h.name)} pays <b>${Math.floor(bet*h.odds)}</b>`;
  $("btnMain").disabled=racing}
 document.querySelectorAll(".bet").forEach(b=>b.onclick=()=>{bet=+b.dataset.b;updatePay()});
-function draw(t){ctx.clearRect(0,0,720,430);if(window.__paint&&__paint.complete){ctx.globalAlpha=.24;ctx.drawImage(__paint,0,0,720,430);ctx.globalAlpha=1}
- const g=ctx.createLinearGradient(0,0,0,430);g.addColorStop(0,"#141021");g.addColorStop(.5,"#2b1a10");g.addColorStop(1,"#1d1208");
- ctx.fillStyle=g;ctx.fillRect(0,0,720,430);
- ctx.fillStyle="#e8c877";for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(70+i*116,44,7,0,7);ctx.fill();
-  ctx.fillStyle="#e8c87733";ctx.beginPath();ctx.arc(70+i*116,44,26,0,7);ctx.fill();ctx.fillStyle="#e8c877"}
- ctx.fillStyle="#0d0a06";ctx.fillRect(0,66,720,34);
- ctx.fillStyle="#e9dcc055";for(let i=0;i<60;i++)ctx.fillRect((i*47)%720,76+(i%3)*8,4,5);
+function draw(t){ctx.clearRect(0,0,720,430);if(window.__paint&&__paint.complete){ctx.drawImage(__paint,0,0,720,430)}
+ ctx.fillStyle="#120a0438";ctx.fillRect(0,0,720,430);
  horses.forEach((h,i)=>{const y=128+i*48;
-  ctx.fillStyle=i%2?"#3a2612":"#33200f";ctx.fillRect(0,y-21,720,46);
+  ctx.fillStyle=i%2?"#3a2612aa":"#24160899";ctx.fillRect(0,y-21,720,46);
   ctx.strokeStyle="#e9dcc044";ctx.beginPath();ctx.moveTo(0,y+23);ctx.lineTo(720,y+23);ctx.stroke();
   const x=44+positions[i]*596,bob=racing?Math.sin(t/70+i*2)*3:0;
   ctx.fillStyle="#00000055";ctx.beginPath();ctx.ellipse(x,y+16,34,6,0,0,7);ctx.fill();
-  ctx.fillStyle="#4a2c14";ctx.beginPath();ctx.ellipse(x,y+bob,32,14,0,0,7);ctx.fill();
+  if(racing){ctx.fillStyle="#c9a24b33";for(let d=0;d<4;d++){ctx.beginPath();ctx.ellipse(x-38-d*14,y+16+((d*7)%9),13-d*2,5,0,0,7);ctx.fill()}}
+  const coats=["#5a3418","#3a2410","#6a4420","#2b1a0c","#7a4a22","#4a2c14"];const hg=ctx.createLinearGradient(x,y-16,x,y+16);hg.addColorStop(0,coats[i%6]);hg.addColorStop(1,"#1d1006");ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(x,y+bob,34,15,0,0,7);ctx.fill();
   ctx.beginPath();ctx.ellipse(x+30,y-12+bob,15,8,-.6,0,7);ctx.fill();
   ctx.strokeStyle="#4a2c14";ctx.lineWidth=5;
   const ph=racing?t/60+i*1.7:0;
@@ -193,7 +189,9 @@ function draw(t){ctx.clearRect(0,0,720,430);if(window.__paint&&__paint.complete)
    ctx.lineTo(x+o[0]+Math.sin(ph+j*1.6)*13,y+24);ctx.stroke()});
   ctx.lineWidth=1;ctx.strokeStyle="#2b1a0a";ctx.lineWidth=4;ctx.beginPath();
   ctx.moveTo(x-31,y-6+bob);ctx.quadraticCurveTo(x-46,y+4+bob,x-42,y+16);ctx.stroke();ctx.lineWidth=1;
-  ctx.fillStyle=h.silk;ctx.beginPath();ctx.arc(x+2,y-22+bob,9,0,7);ctx.fill();
+  ctx.strokeStyle="#140a04";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+16,y-14+bob);ctx.quadraticCurveTo(x+26,y-22+bob,x+38,y-18+bob);ctx.stroke();ctx.lineWidth=1;
+  ctx.fillStyle=h.silk;ctx.fillRect(x-12,y-13+bob,24,11);ctx.strokeStyle="#e8c877";ctx.strokeRect(x-12,y-13+bob,24,11);
+  ctx.beginPath();ctx.arc(x+2,y-24+bob,9,0,7);ctx.fill();ctx.fillStyle="#e9dcc0";ctx.beginPath();ctx.arc(x+2,y-24+bob,4,0,7);ctx.fill();ctx.fillStyle=h.silk;
   ctx.fillRect(x-6,y-16+bob,17,13);
   ctx.fillStyle="#e9dcc0";ctx.font="700 13px Cinzel,serif";ctx.fillText(String(i+1),10,y+4);
   if(i===pick){ctx.strokeStyle="#e8c877";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-4+bob,42,0,7);ctx.stroke();ctx.lineWidth=1}});
@@ -253,7 +251,7 @@ let seed=0;for(const c of today+SLUG)seed=(seed*31+c.charCodeAt(0))>>>0;
 window.__dailySeed=seed;window.__today=today;
 const rnd=n=>{seed=(seed*1103515245+12345)>>>0;return seed%n};
 window.__dailyRnd=rnd;
-window.__paint=new Image();__paint.src="/img/cards/"+SLUG+".svg";
+window.__paint=new Image();__paint.src="/img/games/"+SLUG+"-scene.svg";__paint.onload=()=>{try{draw(performance.now())}catch(e){}};
 let soundOn=store(SLUG+"-sound")!==0;const sb=document.getElementById("btnSound");
 function paintSound(){if(sb){sb.textContent="Sound: "+(soundOn?"on":"off");sb.classList.toggle("on",soundOn)}}
 if(sb)sb.onclick=()=>{soundOn=!soundOn;store(SLUG+"-sound",soundOn?1:0);paintSound();beep(660)};

@@ -1,5 +1,5 @@
-/* Derby Night service worker — v1.1.0 */
-const CACHE = "derby-night-v1.1.0";
+/* Derby Night service worker — v1.2.0 */
+const CACHE = "derby-night-v1.2.0";
 const ASSETS = ["/games/derby-night.html","/games/derby-night.webmanifest","/games/derby-night-icon.svg","/img/cards/derby-night.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {})); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("derby-night-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
