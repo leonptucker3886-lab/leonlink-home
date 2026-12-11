@@ -292,7 +292,7 @@ footer a{color:var(--dim)}
         <button class="btn ghost" id="btnHow">How to joust</button>
         <button class="btn ghost small" id="btnUpdate">Check for updates</button>
       </div>
-      <p class="verline" id="verLine">Version 1.0.0 &middot; saves on this device</p>
+      <p class="verline" id="verLine">Version 1.0.1 &middot; saves on this device</p>
       <div class="ledger" id="titleLedger"></div>
     </div>
     <article class="tcard herocard" aria-label="The Lord Marshal card">
@@ -898,7 +898,7 @@ function drawScene(now){
   // aim reticle over the open line
   if(B.phase==='aim'||B.phase==='lull'){
     const z=B.aimZone>=0?B.aimZone:Math.floor(Math.min(.999,B.aimPos)*3);
-    const zy=[-202,-160,-126][z], zx=[6,-32,-40][z];
+    const zy=[-210,-174,-174][z], zx=[0,6,44][z];
     const guarded=z===B.aimGuard;
     c.save();c.translate(bx+zx*sc,by+zy*sc);c.strokeStyle=guarded?'rgba(224,138,122,.95)':'rgba(244,192,106,.98)';c.lineWidth=2.4;
     c.beginPath();c.arc(0,0,16,0,7);c.stroke();
@@ -1019,85 +1019,103 @@ function drawBarrier(c,w,h,hor,ch){
 }
 function drawRival(c,x,y,sc,boss,now,prog){
   const col=boss.colours||{},cap=col.cap||'#7a1016',trim=col.trim||'#e8a33d',plume=col.plume||'#f4c06a',charge=col.charge||'#fdf6df';
-  const horse='#4a3423',horseDark='#33241a',steel='#c8cbc8',steelDark='#9aa09c',inkc='rgba(30,20,10,.72)';
-  c.save();c.translate(x,y);c.scale(sc,sc);c.lineCap='round';
+  const horse='#6b4d33',horseDark='#4a3524',steel='#c8cbc8',steelDark='#9aa09c',inkc='rgba(30,20,10,.72)';
+  const guard=(B.phase==='aim'||B.phase==='lull')?B.aimGuard:-1;
+  c.save();c.translate(x,y);c.scale(sc*1.12,sc);c.lineCap='round';
   const gait=now/110;
-  const leg=(lx,ph,dark,width)=>{const sw=Math.sin(gait+ph)*10;c.strokeStyle=dark?'#2a1c12':'#3a2a1c';c.lineWidth=width||8;c.beginPath();c.moveTo(lx,-76);c.lineTo(lx+sw*.45,-40);c.lineTo(lx+sw,-2);c.stroke();c.fillStyle='#241a10';c.beginPath();c.ellipse(lx+sw,-1,5.5,3,0,0,7);c.fill();};
-  leg(-30,gait+2.4,true,7);leg(28,gait+4.2,true,7);
-  // tail
-  c.strokeStyle='#241a12';c.lineWidth=8;c.beginPath();c.moveTo(-54,-110);c.bezierCurveTo(-82,-100,-86,-74,-76,-48);c.stroke();
-  // body
-  c.fillStyle=horse;c.beginPath();c.ellipse(0,-96,60,35,0,0,7);c.fill();c.beginPath();c.arc(36,-94,29,0,7);c.fill();c.beginPath();c.arc(-38,-96,31,0,7);c.fill();
-  shade(c,0,-80,54,13,.16);
-  c.strokeStyle=inkc;c.lineWidth=2;c.beginPath();c.ellipse(0,-96,60,35,0,0,7);c.stroke();
-  // caparison
-  c.fillStyle=cap;c.beginPath();c.moveTo(-56,-122);c.lineTo(52,-122);c.lineTo(48,-80);
-  for(let i=0;i<4;i++){const xx=48-i*24;c.quadraticCurveTo(xx-12,-72,xx-24,-80);}
+  // hind hooves, wide behind the chest
+  [[-46,2.1],[46,-.4]].forEach(([lx,ph])=>{
+    const sw=Math.sin(gait+ph)*5;
+    c.strokeStyle='#4a3320';c.lineWidth=11;
+    c.beginPath();c.moveTo(lx*.6,-76);c.lineTo(lx*.88+sw*.5,-36);c.lineTo(lx+sw,-2);c.stroke();
+    c.fillStyle='#241a10';c.beginPath();c.ellipse(lx+sw,-1,7.5,4,0,0,7);c.fill();
+  });
+  // barrel and chest, seen head-on
+  c.fillStyle=horseDark;c.beginPath();c.ellipse(0,-118,36,32,0,0,7);c.fill();
+  c.fillStyle=horse;c.beginPath();c.ellipse(0,-98,48,48,0,0,7);c.fill();
+  shade(c,0,-72,38,16,.22);
+  c.strokeStyle=inkc;c.lineWidth=2;c.beginPath();c.ellipse(0,-98,48,48,0,0,7);c.stroke();
+  // neck and head, thrown to our left so the rider stays clear
+  c.strokeStyle=inkc;c.lineWidth=27;c.beginPath();c.moveTo(20,-132);c.quadraticCurveTo(0,-144,-24,-126);c.stroke();
+  c.strokeStyle=horse;c.lineWidth=23;c.beginPath();c.moveTo(20,-132);c.quadraticCurveTo(0,-144,-24,-126);c.stroke();
+  c.strokeStyle='#2a1c12';c.lineWidth=4;
+  for(let i=0;i<5;i++){const t=i/4;c.beginPath();c.moveTo(14-t*34,-140-t*4);c.lineTo(6-t*34,-148-t*3);c.stroke();}
+  c.save();c.translate(-34,-124);c.rotate(-.08);
+  c.fillStyle='#6b4d33';c.beginPath();c.ellipse(0,0,19,24,0,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
+  c.fillStyle='#4a3320';
+  c.beginPath();c.moveTo(-11,-16);c.lineTo(-16,-33);c.lineTo(-2,-20);c.closePath();c.fill();
+  c.beginPath();c.moveTo(7,-18);c.lineTo(13,-34);c.lineTo(15,-14);c.closePath();c.fill();
+  c.strokeStyle=inkc;c.lineWidth=1.2;c.beginPath();c.moveTo(-11,-16);c.lineTo(-16,-33);c.stroke();c.beginPath();c.moveTo(7,-18);c.lineTo(13,-34);c.stroke();
+  c.fillStyle='#a68a63';c.beginPath();c.ellipse(1,3,4.5,13,0,0,7);c.fill();
+  c.fillStyle='#f3ead8';c.beginPath();c.arc(-8,-7,2.4,0,7);c.fill();c.beginPath();c.arc(11,-8,2.2,0,7);c.fill();
+  c.fillStyle='#1a120a';c.beginPath();c.arc(-8,-7,1.3,0,7);c.fill();c.beginPath();c.arc(11,-8,1.2,0,7);c.fill();
+  c.fillStyle='#8a6b4a';c.beginPath();c.ellipse(1,19,10,9,0,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();
+  c.fillStyle='#2a1c12';c.beginPath();c.ellipse(-3,17,1.8,1.4,0,0,7);c.fill();c.beginPath();c.ellipse(5,17,1.8,1.4,0,0,7);c.fill();
+  c.strokeStyle='rgba(30,20,10,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(-4,22);c.lineTo(6,22);c.stroke();
+  c.strokeStyle='#c9a227';c.lineWidth=2;
+  c.beginPath();c.moveTo(-15,-10);c.lineTo(14,-12);c.stroke();
+  c.beginPath();c.moveTo(-16,6);c.lineTo(15,4);c.stroke();
+  c.strokeStyle=plume;c.lineWidth=3;c.beginPath();c.moveTo(-2,-20);c.quadraticCurveTo(6,-34,16,-30);c.stroke();
+  c.restore();
+  // caparison over the chest
+  c.fillStyle=cap;c.beginPath();c.moveTo(-46,-144);c.lineTo(46,-144);c.lineTo(42,-88);
+  for(let i=0;i<3;i++){const xx=42-i*28;c.quadraticCurveTo(xx-14,-64,xx-28,-88);}
   c.closePath();c.fill();
   c.strokeStyle=trim;c.lineWidth=3;c.stroke();
-  c.fillStyle=charge;c.beginPath();c.moveTo(-9,-114);c.lineTo(9,-114);c.lineTo(9,-105);c.lineTo(18,-105);c.lineTo(18,-95);c.lineTo(9,-95);c.lineTo(9,-86);c.lineTo(-9,-86);c.lineTo(-9,-95);c.lineTo(-18,-95);c.lineTo(-18,-105);c.lineTo(-9,-105);c.closePath();c.fill();
-  c.strokeStyle='rgba(60,40,16,.5)';c.lineWidth=1.4;c.stroke();
-  // legs near (in front of the cloth)
-  leg(-20,gait+5.1,false,9);leg(20,gait+.4,false,9);
-  // saddle
-  c.fillStyle='#3b2a1a';c.beginPath();c.ellipse(0,-126,18,8,0,0,7);c.fill();
-  // neck
-  c.fillStyle=horse;c.beginPath();c.moveTo(26,-112);c.bezierCurveTo(48,-118,60,-124,66,-130);c.lineTo(82,-126);c.bezierCurveTo(80,-112,64,-98,44,-92);c.closePath();c.fill();
-  c.strokeStyle=inkc;c.lineWidth=1.8;c.stroke();
-  // head
-  c.save();c.translate(82,-132);c.rotate(-.55);
-  c.fillStyle=horse;c.beginPath();c.ellipse(0,0,21,10.5,0,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
-  shade(c,4,4,15,4.5,.18);
-  c.fillStyle='#241a10';c.beginPath();c.moveTo(-16,-5);c.lineTo(-23,-13);c.lineTo(-11,-10);c.closePath();c.fill();
-  c.beginPath();c.moveTo(-8,-8);c.lineTo(-12,-17);c.lineTo(-2,-10);c.closePath();c.fill();
-  c.fillStyle='#f3ead8';c.beginPath();c.arc(6,-3,1.9,0,7);c.fill();c.fillStyle='#1a120a';c.beginPath();c.arc(6.6,-3,1,0,7);c.fill();
-  c.fillStyle='#1a120a';c.beginPath();c.ellipse(-16,3,3,1.7,0,0,7);c.fill();
-  c.strokeStyle='#241a12';c.lineWidth=2.2;c.beginPath();c.moveTo(-7,-9);c.quadraticCurveTo(3,-13,13,-5);c.stroke();
-  c.restore();
-  // mane
-  c.strokeStyle='#2a1c12';c.lineWidth=3;
-  for(let i=0;i<4;i++){c.beginPath();c.moveTo(38+i*6,-112-i*4);c.lineTo(30+i*6,-106-i*4);c.stroke();}
-  // reins
-  c.strokeStyle='#2a1c12';c.lineWidth=1.6;c.beginPath();c.moveTo(68,-130);c.quadraticCurveTo(24,-138,2,-136);c.stroke();
-  // rider leg
-  c.fillStyle=steelDark;c.beginPath();c.moveTo(-4,-140);c.lineTo(15,-136);c.lineTo(19,-108);c.lineTo(3,-110);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();
-  c.fillStyle='#c8a227';c.beginPath();c.arc(18,-102,4,0,7);c.fill();
+  c.fillStyle=charge;c.beginPath();c.moveTo(-8,-134);c.lineTo(8,-134);c.lineTo(8,-122);c.lineTo(17,-122);c.lineTo(17,-110);c.lineTo(8,-110);c.lineTo(8,-98);c.lineTo(-8,-98);c.lineTo(-8,-110);c.lineTo(-17,-110);c.lineTo(-17,-122);c.lineTo(-8,-122);c.closePath();c.fill();
+  c.strokeStyle='rgba(60,40,16,.45)';c.lineWidth=1.3;c.stroke();
+  // fore legs under the cloth
+  [[-21,.4],[22,Math.PI+.4]].forEach(([lx,ph])=>{
+    const sw=Math.sin(gait+ph)*4;
+    c.strokeStyle='#5c4029';c.lineWidth=12;
+    c.beginPath();c.moveTo(lx,-88);c.lineTo(lx+sw*.5,-44);c.lineTo(lx+sw,-2);c.stroke();
+    c.fillStyle='#241a10';c.beginPath();c.ellipse(lx+sw,-1,8,4,0,0,7);c.fill();
+    c.fillStyle='#efe6d2';c.beginPath();c.ellipse(lx+sw,-1,3.4,1.8,0,0,7);c.fill();
+  });
+  // rider legs down the flanks
+  [-1,1].forEach(s=>{
+    c.fillStyle=steelDark;c.beginPath();c.moveTo(s*12,-150);c.lineTo(s*30,-146);c.lineTo(s*34,-108);c.lineTo(s*18,-108);c.closePath();c.fill();
+    c.strokeStyle=inkc;c.lineWidth=1.3;c.stroke();
+    c.fillStyle='#c8a227';c.beginPath();c.arc(s*33,-106,4,0,7);c.fill();
+  });
   // torso
-  c.fillStyle=steel;c.beginPath();c.moveTo(-18,-186);c.lineTo(18,-186);c.lineTo(14,-142);c.lineTo(-14,-142);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
-  c.strokeStyle='rgba(60,50,30,.35)';c.lineWidth=1.2;c.beginPath();c.moveTo(0,-182);c.lineTo(0,-144);c.moveTo(-13,-166);c.lineTo(13,-166);c.stroke();
-  c.fillStyle=cap;c.beginPath();c.moveTo(-6,-186);c.lineTo(6,-186);c.lineTo(5,-143);c.lineTo(-5,-143);c.closePath();c.fill();
-  // fauld
-  c.fillStyle=steelDark;c.beginPath();c.moveTo(-14,-144);c.lineTo(14,-144);c.lineTo(16,-128);c.lineTo(-16,-128);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();
-  // pauldrons
-  [-20,20].forEach(px=>{c.fillStyle=steel;c.beginPath();c.arc(px,-184,11,Math.PI,0);c.lineTo(px+11,-176);c.lineTo(px-11,-176);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.1;c.stroke();});
-  // arms
-  c.strokeStyle=steelDark;c.lineWidth=9;c.beginPath();c.moveTo(17,-178);c.lineTo(29,-162);c.lineTo(25,-150);c.stroke();
-  c.beginPath();c.moveTo(-17,-178);c.lineTo(-28,-164);c.stroke();
+  c.fillStyle=steel;c.beginPath();c.moveTo(-21,-192);c.lineTo(21,-192);c.lineTo(16,-146);c.lineTo(-16,-146);c.closePath();c.fill();
+  c.strokeStyle=inkc;c.lineWidth=1.8;c.stroke();
+  c.strokeStyle='rgba(60,50,30,.35)';c.lineWidth=1.2;c.beginPath();c.moveTo(0,-188);c.lineTo(0,-150);c.moveTo(-16,-170);c.lineTo(16,-170);c.stroke();
+  c.fillStyle=cap;c.beginPath();c.moveTo(-7,-192);c.lineTo(7,-192);c.lineTo(6,-147);c.lineTo(-6,-147);c.closePath();c.fill();
+  [-24,24].forEach(px=>{c.fillStyle=steel;c.beginPath();c.arc(px,-190,12,Math.PI,0);c.lineTo(px+12,-182);c.lineTo(px-12,-182);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();});
+  // arms: lance to our left, shield to our right
+  c.strokeStyle=steelDark;c.lineWidth=9;
+  c.beginPath();c.moveTo(-23,-186);c.lineTo(-31,-166);c.stroke();
+  c.beginPath();c.moveTo(23,-186);c.lineTo(30,-172);c.stroke();
   // helm
-  c.fillStyle=steel;c.beginPath();c.arc(0,-202,15,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
-  c.strokeStyle=trim;c.lineWidth=2.2;c.beginPath();c.arc(0,-202,15,0,7);c.stroke();
-  c.fillStyle='#20180f';c.beginPath();c.moveTo(-12,-206);c.lineTo(12,-206);c.lineTo(10,-200);c.lineTo(-10,-200);c.closePath();c.fill();
-  c.strokeStyle='#8f9490';c.lineWidth=1.2;c.beginPath();c.moveTo(-6,-194);c.lineTo(6,-194);c.stroke();
+  c.fillStyle=steel;c.beginPath();c.arc(0,-210,16,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.8;c.stroke();
+  c.strokeStyle=trim;c.lineWidth=2.4;c.beginPath();c.arc(0,-210,16,0,7);c.stroke();
+  c.fillStyle='#20180f';c.beginPath();c.moveTo(-13,-214);c.lineTo(13,-214);c.lineTo(11,-207);c.lineTo(-11,-207);c.closePath();c.fill();
+  c.strokeStyle='#8f9490';c.lineWidth=1.3;c.beginPath();c.moveTo(-7,-199);c.lineTo(7,-199);c.stroke();
   // plume
-  c.strokeStyle=plume;c.lineWidth=7;c.beginPath();c.moveTo(2,-214);c.bezierCurveTo(-8,-232,-26,-240,-40,-232);c.stroke();
-  c.lineWidth=3;c.beginPath();c.moveTo(2,-214);c.bezierCurveTo(-2,-230,-14,-240,-28,-244);c.stroke();
-  // shield
-  let sx=-32,sy=-168,sw=32,sh=40;
-  if(B.phase==='aim'&&B.aimGuard===0){sx=14;sy=-192;sw=22;sh=27;}
-  else if(B.phase==='aim'&&B.aimGuard===2){sx=-40;sy=-144;sw=27;sh=33;}
-  c.save();c.translate(sx,sy);
+  c.strokeStyle=plume;c.lineWidth=8;c.beginPath();c.moveTo(2,-224);c.bezierCurveTo(-8,-242,-26,-248,-40,-240);c.stroke();
+  c.lineWidth=3;c.beginPath();c.moveTo(2,-224);c.bezierCurveTo(-2,-238,-14,-248,-28,-252);c.stroke();
+  // shield, on his left arm
+  let sx=38,sy=-172,sw=32,sh=42;
+  if(guard===0){sx=1;sy=-208;sw=30;sh=34;}
+  else if(guard===1){sx=10;sy=-176;sw=34;sh=44;}
+  c.save();c.translate(sx,sy);if(sx>20)c.rotate(.12);
   c.fillStyle=charge;c.beginPath();c.moveTo(-sw/2,-sh/2);c.lineTo(sw/2,-sh/2);c.lineTo(sw/2,sh*.05);c.quadraticCurveTo(0,sh*.6,0,sh*.55);c.quadraticCurveTo(0,sh*.6,-sw/2,sh*.05);c.closePath();c.fill();
   c.strokeStyle='rgba(38,26,12,.8)';c.lineWidth=2;c.stroke();
   c.fillStyle=cap;c.fillRect(-sw*.09,-sh*.42,sw*.18,sh*.62);c.fillRect(-sw*.34,-sh*.16,sw*.68,sh*.16);
-  c.strokeStyle='rgba(38,26,12,.35)';c.lineWidth=1;c.strokeRect(-sw*.34,-sh*.16,sw*.68,sh*.16);
+  c.strokeStyle=trim;c.lineWidth=1.6;c.strokeRect(-sw*.34,-sh*.16,sw*.68,sh*.16);
   c.restore();
-  // couched lance with pennon
-  c.strokeStyle='#c9b183';c.lineWidth=5;c.beginPath();c.moveTo(29,-168);c.lineTo(-52,-138);c.stroke();
-  c.strokeStyle='rgba(60,44,24,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(29,-168);c.lineTo(-52,-138);c.stroke();
-  c.fillStyle='#e8e4d6';c.beginPath();c.moveTo(-52,-138);c.lineTo(-62,-135);c.lineTo(-54,-131);c.closePath();c.fill();
-  c.fillStyle=cap;c.beginPath();c.moveTo(-24,-164);c.lineTo(-44,-148);c.lineTo(-36,-142);c.lineTo(-18,-156);c.closePath();c.fill();
-  c.fillStyle=trim;c.beginPath();c.arc(13,-165,6,0,7);c.fill();
-  c.restore();
+  // couched lance, foreshortened toward the viewer
+  const hx=-30,hy=-162,lx=-104,ly=-66;
+  c.fillStyle='#a5824e';c.beginPath();c.moveTo(hx-3,hy-3);c.lineTo(hx+3,hy+3);c.lineTo(lx+5,ly+7);c.lineTo(lx-5,ly-7);c.closePath();c.fill();
+  c.strokeStyle='rgba(50,34,16,.65)';c.lineWidth=1.3;c.stroke();
+  c.fillStyle='#5a4227';c.beginPath();c.ellipse(hx-24,hy+26,7,10,-.55,0,7);c.fill();
+  c.strokeStyle='rgba(232,163,61,.7)';c.lineWidth=1.6;c.stroke();
+  c.fillStyle='#e8e4d6';c.beginPath();c.ellipse(lx,ly,9,7,-.55,0,7);c.fill();
+  c.strokeStyle='rgba(60,50,30,.55)';c.lineWidth=1.3;c.stroke();
+  c.fillStyle='rgba(255,252,240,.7)';c.beginPath();c.ellipse(lx-3,ly-2,3.2,2.4,-.55,0,7);c.fill();
+    c.restore();
 }
 function drawPlayer(c,w,h,now){
   const bob=Math.sin(now/150)*3;
@@ -1453,7 +1471,7 @@ function wire(){
   let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(B.active)fitCanvas();},150)});
 }
 /* ---------------- auto updater ---------------- */
-const VERSION='1.0.0';
+const VERSION='1.0.1';
 let waitingSW=null;
 async function checkUpdates(manual){
   if(!('serviceWorker' in navigator)){if(manual)alert('This browser cannot take app updates. The game still works online.');return}
