@@ -60,6 +60,38 @@ body[data-theme=square] #editor .we-the-people{color:#ffe9a8}
 .sw-square{background:linear-gradient(180deg,#0b0e14,#171207);color:#ffe9a8;font-family:Cinzel,serif;font-size:13px!important;letter-spacing:.12em;padding-top:12px!important}
 .sw-night{background:#11141d;color:#f3e9d2}.sw-parchment{background:#f6ead0;color:#2b2114}
 .sw-velvet{background:#2a0f18;color:#ffe9ef}.sw-typewriter{background:#f4f1e8;color:#222;font-family:"Courier New",monospace;font-size:15px!important}
+
+.toolbar{position:sticky;top:66px;z-index:15;background:rgba(7,9,15,.97);border:1px solid #3a2f16;border-radius:14px;padding:8px}
+#editor{font-size:var(--ink-fs,19px);line-height:var(--ink-lh,1.75)}
+main{max-width:var(--ink-w,980px)}
+body.focusline #editor>*{opacity:.32;transition:opacity .25s}body.focusline #editor>*.cur{opacity:1}
+mark.ink-comment{background:#c9a22766;color:inherit;border-bottom:2px dotted #c9a227;border-radius:3px}
+mark.ink-comment.resolved{background:transparent;border-bottom:1px solid #8a7a4a}
+.outlineBtn{display:block;width:100%;text-align:left;background:#171207;color:#f3e9d2;border:1px solid #3a2f16;border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer;min-height:44px}
+.outlineBtn.l2{margin-left:18px;width:calc(100% - 18px)}.outlineBtn.l3{margin-left:36px;width:calc(100% - 36px)}
+#quickbar{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:29;display:flex;gap:6px;justify-content:center;pointer-events:none}
+#quickbar button{pointer-events:auto;flex:1;max-width:92px;min-height:48px;border-radius:14px;border:1px solid #c9a227;background:rgba(23,18,7,.96);color:#ffe9a8;font-family:Cinzel,serif;font-size:13px;cursor:pointer;touch-action:manipulation}
+#quickbar button:active{transform:scale(.96);background:#4a380d}
+body.focus #quickbar{display:none}
+main{padding-bottom:170px}
+.goalbar{height:8px;background:#241b0a;border:1px solid #6b5518;border-radius:99px;overflow:hidden;flex:1;min-width:120px}.goalbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a6b1d,#ffe9a8);transition:width .4s}
+input[type=range]{width:100%;accent-color:#c9a227;min-height:40px}
+body[data-theme=library] #editor{background:linear-gradient(180deg,#17110b,#241809);color:#f0dfba;border:1px solid #8a6b35;box-shadow:inset 0 0 50px #000c}
+body[data-theme=library] #editor h1,body[data-theme=library] #editor h2{font-family:Cinzel,serif;color:#e8c96a}
+body[data-theme=forest] #editor{background:linear-gradient(180deg,#0d1f16,#12291c);color:#e6f2df;border:1px solid #3f6b4a}
+body[data-theme=forest] #editor h1,body[data-theme=forest] #editor h2{font-family:"EB Garamond",Georgia,serif;color:#bfe3b0}
+body[data-theme=newsprint] #editor{background:#f7f3e8;color:#191919;font-family:"Times New Roman",Georgia,serif;border:1px solid #bbb}
+body[data-theme=newsprint] #editor h1,body[data-theme=newsprint] #editor h2{font-family:"Times New Roman",Georgia,serif;text-align:center;color:#111}
+body[data-theme=royal] #editor{background:linear-gradient(180deg,#1b1030,#2a1745);color:#f1e8ff;border:2px solid #c9a227;box-shadow:inset 0 0 0 4px #1b1030,inset 0 0 0 5px #8a6b1d}
+body[data-theme=royal] #editor h1,body[data-theme=royal] #editor h2{font-family:Cinzel,serif;color:#ffe9a8;text-align:center}
+body[data-theme=rosewood] #editor{background:linear-gradient(180deg,#2b1410,#3d1c14);color:#ffe8d6;border:1px solid #a05a3a}
+body[data-theme=rosewood] #editor h1,body[data-theme=rosewood] #editor h2{font-family:"EB Garamond",Georgia,serif;color:#ffc9a3}
+.sw-library{background:linear-gradient(180deg,#17110b,#241809);color:#e8c96a;font-family:Cinzel,serif}
+.sw-forest{background:#12291c;color:#bfe3b0}.sw-newsprint{background:#f7f3e8;color:#191919;font-family:"Times New Roman",serif}
+.sw-royal{background:#2a1745;color:#ffe9a8;font-family:Cinzel,serif}.sw-rosewood{background:#3d1c14;color:#ffc9a3}
+.seal{display:inline-flex;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c0392b,#7b1d12 70%);color:#ffe9a8;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:22px;box-shadow:0 4px 14px #0008;transform:rotate(-8deg)}
+.signature{font-family:"Pinyon Script","Great Vibes",cursive;font-size:42px;line-height:1.1}
+@media(max-width:560px){.toolbar{top:112px}header p{display:none}}
 @media print{header,nav,.toolbar,.hero,.stats,#title{display:none!important}body{background:#fff}main{padding:0}#pageWrap{border:0;box-shadow:none;background:#fff}#editor{background:#fff!important;color:#000!important;border:0!important;outline:0!important;box-shadow:none!important}}
 </style><link rel="stylesheet" href="/css/leon-style.css?v=1"></head><body data-theme="constitution">
 <div id="intro"><img src="/img/cards/inkline.svg" alt="Painted writer desk with gold fountain pen and Mushroom sleeping beside it"><div class="eyebrow">LEONLINK PRESENTS</div><div class="mark">Inkline</div><div class="bar"><i></i></div><small>TAP TO SKIP</small></div>
@@ -78,12 +110,16 @@ body[data-theme=square] #editor .we-the-people{color:#ffe9a8}
 <button data-cmd="justifyLeft">⬅</button><button data-cmd="justifyCenter">↔</button><button data-cmd="justifyRight">➡</button><button data-cmd="justifyFull">☰</button>
 <button data-cmd="insertUnorderedList">• List</button><button data-cmd="insertOrderedList">1. List</button>
 <button id="linkBtn">Link</button><button id="imgBtn">Image</button><button id="tableBtn">Table</button><button id="hrBtn">— Rule</button>
-<button data-cmd="removeFormat">Clear</button><button id="findBtn">Find</button>
-<select id="themeSel" aria-label="Page theme"><option value="constitution">🇺🇸 Constitution</option><option value="square">LeonLink Square</option><option value="night">Night page</option><option value="parchment">Parchment</option><option value="velvet">Velvet</option><option value="typewriter">Typewriter</option></select>
+<button data-cmd="removeFormat">Clear</button><button id="findBtn">Find</button><button id="outlineBtn">Outline</button><button id="historyBtn">History</button><button id="commentBtn">Comment</button><button id="dictateBtn">🎙 Dictate</button><button id="styleCheckBtn">Style check</button><button id="focusLineBtn">Focus line</button>
+<select id="themeSel" aria-label="Page theme"><option value="constitution">🇺🇸 Constitution</option><option value="square">LeonLink Square</option><option value="night">Night page</option><option value="parchment">Parchment</option><option value="velvet">Velvet</option><option value="typewriter">Typewriter</option><option value="library">Midnight Library</option><option value="forest">Forest</option><option value="newsprint">Newsprint</option><option value="royal">Royal</option><option value="rosewood">Rosewood</option></select>
 </div>
 <div class="card" id="findCard" hidden><h2>Find &amp; replace</h2><input type="text" id="findText" placeholder="Find"><input type="text" id="replaceText" placeholder="Replace with"><button class="big" id="replaceBtn">Replace all</button><p class="muted" id="findMsg"></p></div>
+<div class="card" id="outlineCard" hidden><h2>Outline</h2><p class="muted">Built from your headings. Tap one to jump there.</p><div id="outlineList"></div><button class="big ghost" id="tocBtn">Insert table of contents at top</button></div>
+<div class="card" id="historyCard" hidden><h2>Version history</h2><p class="muted">Snapshots stay on this device. Inkline keeps one every few minutes while you write, plus any you take yourself. Restoring snapshots the current version first, so nothing is lost.</p><button class="big" id="snapshotBtn">Take snapshot now</button><div id="historyList"></div></div>
+<div class="card" id="commentsCard" hidden><h2>Comments</h2><p class="muted">Select words in the page, tap Comment, leave yourself a note in the margin. Comments travel in .html exports, not in plain text.</p><div id="commentsList"></div></div>
+<div class="card" id="styleCard" hidden><h2>Style check</h2><p class="muted">Plain counting, no AI: filler words, repeated words, and sentences that run long. You decide what to cut.</p><div id="styleList"></div></div>
 <div id="pageWrap"><div id="editor" contenteditable="true" spellcheck="true"><h1 class="we-the-people">We the People</h1><p class="dropcap">Begin somewhere true. Write the first line like you mean it. Inkline saves on this device as you go — no account, no ads, nobody reading over your shoulder but Mushroom.</p></div></div>
-<div class="stats"><span><b id="words">0</b> words</span><span><b id="chars">0</b> characters</span><span><b id="readTime">0</b> min read</span><span id="saved" aria-live="polite">Autosave on — saved on this device</span></div>
+<div class="stats"><span><b id="words">0</b> words</span><span><b id="chars">0</b> characters</span><span><b id="readTime">0</b> min read</span><span id="saved" aria-live="polite">Autosave on — saved on this device</span><span id="selWords"></span><span><b id="goalNow">0</b>/<button class="pill" id="goalBtn" style="min-height:32px;padding:2px 10px">500 word goal</button></span><span class="goalbar"><i id="goalFill"></i></span></div>
 <div class="grid">
 <button class="choice" id="saveBtn2"><b>Save</b><small>Save now, on this device</small></button>
 <button class="choice" id="saveFileBtn"><b>Save to device file</b><small>Pick a file to keep (.html)</small></button>
@@ -92,8 +128,12 @@ body[data-theme=square] #editor .we-the-people{color:#ffe9a8}
 <button class="choice" id="exportHtml"><b>Export .html</b><small>Styled page</small></button>
 <button class="choice" id="exportDoc"><b>Export .doc</b><small>Opens in Word</small></button>
 <button class="choice" id="printBtn"><b>Print / PDF</b><small>Clean page only</small></button>
-<button class="choice" id="importBtn"><b>Import</b><small>.txt or .html</small></button>
-</div><input type="file" id="importFile" accept=".txt,.html,.htm" hidden><input type="file" id="imgFile" accept="image/*" hidden>
+<button class="choice" id="importBtn"><b>Import</b><small>.txt, .md or .html</small></button>
+<button class="choice" id="exportMd"><b>Export .md</b><small>Markdown, yours to keep</small></button>
+<button class="choice" id="copyMd"><b>Copy Markdown</b><small>Paste anywhere</small></button>
+<button class="choice" id="shareBtn"><b>Share / copy</b><small>Send a copy, no account</small></button>
+<button class="choice" id="signBtn"><b>Sign &amp; seal</b><small>Signature + wax seal</small></button>
+</div><input type="file" id="importFile" accept=".txt,.md,.markdown,.html,.htm" hidden><input type="file" id="imgFile" accept="image/*" hidden>
 </section>
 
 <section class="panel" id="panel-library"><div class="card"><h2>Library</h2><p class="muted">Every document lives on this device. Export anything you cannot afford to lose.</p><input type="search" id="docSearch" placeholder="Search documents"><div id="docList"></div></div></section>
@@ -113,7 +153,7 @@ body[data-theme=square] #editor .we-the-people{color:#ffe9a8}
 <p class="muted">The backup file stays encrypted with your passphrase. A plain-text backup would hand your tokens to whoever finds the file, so Inkline does not make one.</p></div>
 </div></section>
 
-<section class="panel" id="panel-app"><div class="card"><h2>Inkline</h2><p>Version <b id="ver">1.1.0</b></p><p class="muted">Free forever — no ads, no energy timers, no paywall, no account. Documents and vault stay on this device.</p>
+<section class="panel" id="panel-app"><div class="card"><h2>Inkline</h2><p>Version <b id="ver">1.2.0</b></p><p class="muted">Free forever — no ads, no energy timers, no paywall, no account. Documents and vault stay on this device.</p>
 <h2>Page theme</h2><p class="muted">Pick a page. It applies right away and Inkline remembers it on this device.</p>
 <div class="themeGrid" id="themeGrid">
 <button class="themeCard" data-theme-pick="constitution" aria-pressed="false"><span class="sw sw-constitution">We the People</span><b>🇺🇸 Constitution</b><small>Aged parchment, script, double rule</small></button>
@@ -122,7 +162,18 @@ body[data-theme=square] #editor .we-the-people{color:#ffe9a8}
 <button class="themeCard" data-theme-pick="parchment" aria-pressed="false"><span class="sw sw-parchment">Parchment</span><b>Parchment</b><small>Warm plain paper</small></button>
 <button class="themeCard" data-theme-pick="velvet" aria-pressed="false"><span class="sw sw-velvet">Velvet</span><b>Velvet</b><small>Deep red, soft light</small></button>
 <button class="themeCard" data-theme-pick="typewriter" aria-pressed="false"><span class="sw sw-typewriter">Typewriter_</span><b>Typewriter</b><small>Courier on white</small></button>
+<button class="themeCard" data-theme-pick="library" aria-pressed="false"><span class="sw sw-library">Midnight Library</span><b>Midnight Library</b><small>Dark wood, brass, quiet</small></button>
+<button class="themeCard" data-theme-pick="forest" aria-pressed="false"><span class="sw sw-forest">Forest</span><b>Forest</b><small>Pine shade, soft green</small></button>
+<button class="themeCard" data-theme-pick="newsprint" aria-pressed="false"><span class="sw sw-newsprint">Newsprint</span><b>Newsprint</b><small>Front page, black on white</small></button>
+<button class="themeCard" data-theme-pick="royal" aria-pressed="false"><span class="sw sw-royal">Royal</span><b>Royal</b><small>Purple and gold</small></button>
+<button class="themeCard" data-theme-pick="rosewood" aria-pressed="false"><span class="sw sw-rosewood">Rosewood</span><b>Rosewood</b><small>Warm red-brown</small></button>
 </div>
+<h2>Reading comfort</h2>
+<label class="muted">Text size <b id="fsVal"></b></label><input type="range" id="fsRange" min="16" max="26" step="1">
+<label class="muted">Line spacing</label><input type="range" id="lhRange" min="140" max="220" step="5">
+<label class="muted">Page width</label><select id="widthSel" style="width:100%;min-height:48px;border-radius:12px;background:#0b0e14;color:#fff;border:1px solid #57451a;padding:10px"><option value="760">Narrow — like a book</option><option value="980">Regular</option><option value="1240">Wide — desk spread</option></select>
+<h2>Working with other people</h2>
+<p class="muted">Honest limit: Inkline has no live co-editing. That needs a server and accounts, and Inkline is built to need neither. What you can do: Share / copy, export .html or .md, and leave margin comments in the file you send. Their copy is theirs — nothing of yours sits on a company server.</p>
 <h2>Save &amp; screen</h2>
 <button class="big" id="saveBtn3">Save now</button>
 <button class="big ghost" id="saveFileBtn2">Save to device file (.html)</button>
@@ -137,22 +188,26 @@ body[data-theme=square] #editor .we-the-people{color:#ffe9a8}
 <p class="muted">Shortcuts: Ctrl/⌘+B bold · I italic · U underline · S save · F find · Shift+F focus. Double-tap Focus button or press Esc to leave focus mode.</p>
 <p class="muted">LeonLink · info@leonlink.net</p></div></section>
 </main>
+<div id="quickbar" aria-label="Quick tools"><button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>U</u></button><button id="qHead">Heading</button><button data-cmd="undo">↶ Undo</button><button id="qDictate">🎙</button><button id="qOutline">Outline</button></div>
 <nav id="tabs"><button data-p="write" class="on">Write</button><button data-p="library">Library</button><button data-p="templates">Templates</button><button data-p="vault">Vault</button><button data-p="app">App</button></nav>
 <div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id), editor=$("editor"), VERSION="1.1.0"; $("ver").textContent=VERSION;
+const $=id=>document.getElementById(id), editor=$("editor"), VERSION="1.2.0"; $("ver").textContent=VERSION;
 setTimeout(()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),650)},5000);
 $("intro").addEventListener("pointerdown",()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),300)});
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
 let docs=[]; try{docs=JSON.parse(localStorage.getItem("inkline-docs")||"[]")}catch(e){}
 let curId=localStorage.getItem("inkline-cur")||null;
 function saveDocs(){localStorage.setItem("inkline-docs",JSON.stringify(docs));localStorage.setItem("inkline-cur",curId||"")}
 function current(){return docs.find(d=>d.id===curId)}
-function newDoc(title,html){const d={id:Date.now()+"",title:title||"Untitled",html:html||"<p></p>",updated:Date.now()};docs.unshift(d);curId=d.id;loadDoc();saveDocs();return d}
-function loadDoc(){const d=current();if(!d)return;$("title").value=d.title;editor.innerHTML=d.html;stats();renderLibrary()}
-function persist(){let d=current();if(!d)d=newDoc($("title").value,editor.innerHTML);d.title=$("title").value||"Untitled";d.html=editor.innerHTML;d.updated=Date.now();saveDocs();const st="Autosaved "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+" · on this device";$("saved").textContent=st;const sa=$("saveStatusApp");if(sa)sa.textContent=st;stats()}
+function newDoc(title,html){const d={id:Date.now()+"",title:title||"Untitled",html:html||"<p></p>",updated:Date.now(),history:[],comments:[],pinned:false};docs.unshift(d);curId=d.id;loadDoc();saveDocs();return d}
+function loadDoc(){const d=current();if(!d)return;d.history=d.history||[];d.comments=d.comments||[];$("title").value=d.title;editor.innerHTML=d.html;stats();renderLibrary();renderComments()}
+function snapshot(manual){const d=current();if(!d)return;d.history=d.history||[];const html=editor.innerHTML;const last=d.history[0];if(last&&last.html===html&&!manual)return;if(!manual&&last&&Date.now()-last.t<300000)return;d.history.unshift({t:Date.now(),title:$("title").value||"Untitled",html,manual:!!manual});d.history=d.history.slice(0,25)}
+function persist(){let d=current();if(!d)d=newDoc($("title").value,editor.innerHTML);snapshot(false);d.title=$("title").value||"Untitled";d.html=editor.innerHTML;d.updated=Date.now();saveDocs();const st="Autosaved "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+" · on this device";$("saved").textContent=st;const sa=$("saveStatusApp");if(sa)sa.textContent=st;stats()}
 let saveT;function queueSave(){$("saved").textContent="Saving…";clearTimeout(saveT);saveT=setTimeout(persist,500)}
-function stats(){const t=editor.innerText.trim();const w=t?t.split(/\s+/).length:0;$("words").textContent=w;$("chars").textContent=t.length;$("readTime").textContent=Math.max(0,Math.ceil(w/200))}
+let goal=+localStorage.getItem("inkline-goal")||500;
+function stats(){const t=editor.innerText.trim();const w=t?t.split(/\s+/).length:0;$("words").textContent=w;$("chars").textContent=t.length;$("readTime").textContent=Math.max(0,Math.ceil(w/200));const g=$("goalNow");if(g){g.textContent=w;$("goalBtn").textContent=goal+" word goal";$("goalFill").style.width=Math.min(100,goal?w/goal*100:0)+"%"}}
 editor.addEventListener("input",queueSave);$("title").addEventListener("input",queueSave);
 if(!docs.length)newDoc("Untitled",editor.innerHTML);else if(!current()){curId=docs[0].id;loadDoc()}else loadDoc();
 document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();document.execCommand(b.dataset.cmd,false,null);queueSave()}));
@@ -161,7 +216,7 @@ $("fontSel").onchange=e=>{document.execCommand("fontName",false,e.target.value);
 $("sizeSel").onchange=e=>{document.execCommand("fontSize",false,e.target.value);queueSave()};
 $("colorPick").oninput=e=>{document.execCommand("foreColor",false,e.target.value);queueSave()};
 $("hiPick").oninput=e=>{document.execCommand("hiliteColor",false,e.target.value);queueSave()};
-const THEMES=["constitution","square","night","parchment","velvet","typewriter"];
+const THEMES=["constitution","square","night","parchment","velvet","typewriter","library","forest","newsprint","royal","rosewood"];
 function setTheme(t,save=true){if(!THEMES.includes(t))t="constitution";document.body.dataset.theme=t;$("themeSel").value=t;
 document.querySelectorAll("[data-theme-pick]").forEach(c=>{const on=c.dataset.themePick===t;c.classList.toggle("on",on);c.setAttribute("aria-pressed",on?"true":"false")});
 if(save)localStorage.setItem("inkline-theme",t)}
@@ -213,9 +268,10 @@ $("exportHtml").onclick=()=>download(safe()+".html","<!doctype html><meta charse
 $("exportDoc").onclick=()=>download(safe()+".doc","<html xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset=utf-8></head><body>"+editor.innerHTML+"</body></html>","application/msword");
 $("printBtn").onclick=()=>window.print();
 $("importBtn").onclick=()=>$("importFile").click();
-$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{persist();newDoc(f.name.replace(/\.[^.]+$/,""),/\.html?$/.test(f.name)?t:"<p>"+t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\n\n+/g,"</p><p>").replace(/\n/g,"<br>")+"</p>");toast("Imported")})};
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{persist();const html=/\.html?$/.test(f.name)?t:/\.(md|markdown)$/.test(f.name)?mdToHtml(t):"<p>"+esc(t).replace(/\n\n+/g,"</p><p>").replace(/\n/g,"<br>")+"</p>";newDoc(f.name.replace(/\.[^.]+$/,""),html);toast("Imported")})};
 $("backupBtn").onclick=()=>download("inkline-documents-backup.json",JSON.stringify({docs},null,2),"application/json");
-function renderLibrary(){const q=($("docSearch").value||"").toLowerCase();$("docList").innerHTML=docs.filter(d=>d.title.toLowerCase().includes(q)).map(d=>'<div class="doc"><div><b>'+d.title.replace(/</g,"&lt;")+'</b><br><small>'+new Date(d.updated).toLocaleString()+'</small></div><button class="pill" data-open="'+d.id+'">Open</button><button class="pill" data-dup="'+d.id+'">Copy</button><button class="pill" data-del="'+d.id+'">Delete</button></div>').join("")||'<p class="muted">No documents yet.</p>';
+function renderLibrary(){const q=($("docSearch").value||"").toLowerCase();const list=docs.filter(d=>(d.title+" "+d.html.replace(/<[^>]+>/g," ")).toLowerCase().includes(q)).slice().sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||b.updated-a.updated);$("docList").innerHTML=list.map(d=>'<div class="doc"><div><b>'+(d.pinned?"📌 ":"")+d.title.replace(/</g,"&lt;")+'</b><br><small>'+new Date(d.updated).toLocaleString()+' · '+((d.html.replace(/<[^>]+>/g," ").trim().split(/\s+/).filter(Boolean).length))+' words</small></div><button class="pill" data-open="'+d.id+'">Open</button><button class="pill" data-pin="'+d.id+'">'+(d.pinned?"Unpin":"Pin")+'</button><button class="pill" data-dup="'+d.id+'">Copy</button><button class="pill" data-del="'+d.id+'">Delete</button></div>').join("")||'<p class="muted">No documents yet.</p>';
+document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.id===b.dataset.pin);d.pinned=!d.pinned;saveDocs();renderLibrary()});
 document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{persist();curId=b.dataset.open;loadDoc();show("write")});
 document.querySelectorAll("[data-dup]").forEach(b=>b.onclick=()=>{const d=docs.find(x=>x.id===b.dataset.dup);newDoc(d.title+" copy",d.html);renderLibrary()});
 document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(!confirm("Delete this document?"))return;docs=docs.filter(x=>x.id!==b.dataset.del);if(curId===b.dataset.del)curId=docs[0]?.id||null;saveDocs();if(curId)loadDoc();else newDoc();renderLibrary()})}
@@ -256,6 +312,92 @@ $("vLock").onclick=()=>{vaultKey=null;vaultItems=[];$("vaultMain").hidden=true;$
 $("vExport").onclick=()=>download("inkline-vault-encrypted-backup.json",JSON.stringify({app:"inkline-vault",salt:localStorage.getItem("inkline-vault-salt"),vault:JSON.parse(localStorage.getItem("inkline-vault")||"null")},null,2),"application/json");
 $("vImportBtn").onclick=()=>$("vImportFile").click();
 $("vImportFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const o=JSON.parse(t);if(o.app!=="inkline-vault"||!o.salt||!o.vault)throw 0;localStorage.setItem("inkline-vault-salt",o.salt);localStorage.setItem("inkline-vault",JSON.stringify(o.vault));$("vLock").click();toast("Encrypted backup imported — unlock with its passphrase")}).catch(()=>toast("Not an Inkline vault backup"))};
+
+/* v1.2: outline, history, comments, style check, dictation, markdown, comfort */
+function toggleCard(id){const c=$(id),was=c.hidden;["outlineCard","historyCard","commentsCard","styleCard","findCard"].forEach(x=>$(x).hidden=true);c.hidden=!was;if(was)c.scrollIntoView({block:"nearest",behavior:"smooth"});return was}
+function headings(){return[...editor.querySelectorAll("h1,h2,h3")].filter(h=>h.innerText.trim())}
+function renderOutline(){const hs=headings();$("outlineList").innerHTML=hs.length?hs.map((h,i)=>'<button class="outlineBtn l'+h.tagName[1]+'" data-oi="'+i+'">'+esc(h.innerText.trim())+'</button>').join(""):'<p class="muted">No headings yet. Make a line a Title or Heading and it shows up here.</p>';
+document.querySelectorAll("[data-oi]").forEach(b=>b.onclick=()=>{const h=headings()[+b.dataset.oi];if(h){h.scrollIntoView({block:"center",behavior:"smooth"});h.style.outline="2px solid #c9a227";setTimeout(()=>h.style.outline="",1200)}})}
+$("outlineBtn").onclick=()=>{if(toggleCard("outlineCard"))renderOutline()};
+$("qOutline").onclick=()=>$("outlineBtn").click();
+$("tocBtn").onclick=()=>{const hs=headings();if(!hs.length){toast("Add headings first");return}
+const toc="<h2>Contents</h2><ul>"+hs.map(h=>"<li>"+esc(h.innerText.trim())+"</li>").join("")+"</ul><hr>";
+editor.innerHTML=toc+editor.innerHTML;queueSave();renderOutline();toast("Contents inserted at top")};
+function renderHistory(){const d=current(),hs=(d&&d.history)||[];$("historyList").innerHTML=hs.length?hs.map((h,i)=>'<div class="doc"><div><b>'+esc(h.title)+'</b>'+(h.manual?' <small>· your snapshot</small>':'')+'<br><small>'+new Date(h.t).toLocaleString()+' · '+h.html.replace(/<[^>]+>/g," ").trim().split(/\s+/).filter(Boolean).length+' words</small></div><button class="pill" data-restore="'+i+'">Restore</button></div>').join(""):'<p class="muted">No snapshots yet. Take one now, or keep writing — Inkline snapshots every few minutes.</p>';
+document.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{const d=current(),h=d.history[+b.dataset.restore];if(!h||!confirm("Restore this version? Your current version gets snapshotted first."))return;snapshot(true);$("title").value=h.title;editor.innerHTML=h.html;persist();renderHistory();renderComments();toast("Restored")})}
+$("historyBtn").onclick=()=>{if(toggleCard("historyCard"))renderHistory()};
+$("snapshotBtn").onclick=()=>{snapshot(true);persist();renderHistory();toast("Snapshot taken")};
+function renderComments(){const d=current(),cs=(d&&d.comments)||[];const el=$("commentsList");if(!el)return;
+el.innerHTML=cs.length?cs.map(c=>'<div class="doc"><div><b>“'+esc(c.quote.slice(0,90))+'”</b><br>'+esc(c.text)+'<br><small>'+new Date(c.created).toLocaleString()+(c.resolved?' · resolved':'')+'</small></div><button class="pill" data-cres="'+c.id+'">'+(c.resolved?"Reopen":"Resolve")+'</button><button class="pill" data-cdel="'+c.id+'">Delete</button></div>').join(""):'<p class="muted">No comments yet.</p>';
+document.querySelectorAll("[data-cres]").forEach(b=>b.onclick=()=>{const c=current().comments.find(x=>x.id===b.dataset.cres);c.resolved=!c.resolved;const m=editor.querySelector('mark[data-cid="'+c.id+'"]');if(m)m.classList.toggle("resolved",c.resolved);persist();renderComments()});
+document.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=()=>{const d=current();d.comments=d.comments.filter(x=>x.id!==b.dataset.cdel);const m=editor.querySelector('mark[data-cid="'+b.dataset.cdel+'"]');if(m)m.replaceWith(...m.childNodes);persist();renderComments()})}
+$("commentBtn").onclick=()=>{const sel=getSelection(),text=sel?sel.toString().trim():"";
+if(!text||!editor.contains(sel.anchorNode)){toggleCard("commentsCard");renderComments();toast("Select words in the page first, then tap Comment");return}
+const note=prompt("Comment on “"+text.slice(0,60)+"”");if(!note)return;const d=current();d.comments=d.comments||[];
+const id="c"+Date.now();try{const r=sel.getRangeAt(0),m=document.createElement("mark");m.className="ink-comment";m.dataset.cid=id;r.surroundContents(m)}catch(e){}
+d.comments.unshift({id,quote:text,text:note,created:Date.now(),resolved:false});persist();if(toggleCard("commentsCard"))renderComments();toast("Comment added")};
+$("styleCheckBtn").onclick=()=>{if(!toggleCard("styleCard"))return;const t=editor.innerText;
+const filler=["very","really","just","actually","basically","literally","quite","rather","somewhat","in order to","due to the fact that"];
+const rows=filler.map(f=>{const n=(t.toLowerCase().match(new RegExp("\\b"+f+"\\b","g"))||[]).length;return n?'<div class="doc"><div><b>'+f+'</b></div><span>'+n+'×</span></div>':""}).join("");
+const reps=[...t.matchAll(/\b(\w+)\s+\1\b/gi)].map(m=>m[0]);
+const long=t.split(/[.!?]+/).map(x=>x.trim()).filter(x=>x.split(/\s+/).length>32);
+$("styleList").innerHTML=(rows||'<p class="muted">No filler words found. Tight.</p>')
++(reps.length?'<p class="warn">Repeated words: '+esc([...new Set(reps)].slice(0,8).join(", "))+'</p>':'<p class="muted">No doubled words.</p>')
++(long.length?'<p class="warn">'+long.length+' sentence(s) over 32 words. Longest: '+Math.max(...long.map(x=>x.split(/\s+/).length))+' words.</p>':'<p class="muted">No runaway sentences.</p>')};
+let recog=null;
+function dictate(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){toast("Dictation is not available in this browser — your keyboard mic still works");return}
+if(recog){recog.stop();recog=null;$("dictateBtn").textContent="🎙 Dictate";return}
+recog=new SR();recog.lang="en-US";recog.interimResults=false;recog.continuous=true;
+recog.onresult=e=>{let txt="";for(const r of e.results)if(r.isFinal)txt+=r[0].transcript+" ";
+if(txt){editor.focus();document.execCommand("insertText",false,txt);queueSave()}};
+recog.onend=()=>{recog=null;$("dictateBtn").textContent="🎙 Dictate"};
+recog.onerror=()=>toast("Dictation stopped — check mic permission");
+recog.start();$("dictateBtn").textContent="■ Stop dictating";toast("Listening — tap Dictate again to stop")}
+$("dictateBtn").onclick=dictate;$("qDictate").onclick=dictate;
+$("qHead").addEventListener("pointerdown",e=>{e.preventDefault();document.execCommand("formatBlock",false,"h2");queueSave()});
+$("focusLineBtn").onclick=()=>{const on=document.body.classList.toggle("focusline");markCurrent();toast(on?"Focus line on — current paragraph stays lit":"Focus line off")};
+function markCurrent(){if(!document.body.classList.contains("focusline"))return;const sel=getSelection();let n=sel&&sel.anchorNode;
+while(n&&n.parentNode!==editor)n=n.parentNode;[...editor.children].forEach(c=>c.classList.toggle("cur",c===n))}
+editor.addEventListener("keyup",markCurrent);editor.addEventListener("click",markCurrent);
+document.addEventListener("selectionchange",()=>{const sel=getSelection(),t=sel?sel.toString().trim():"";
+$("selWords").textContent=t&&editor.contains(sel.anchorNode)?t.split(/\s+/).length+" selected":""});
+$("goalBtn").onclick=()=>{const v=prompt("Word goal for this sitting",goal);if(v===null)return;goal=Math.max(0,parseInt(v)||0);localStorage.setItem("inkline-goal",goal);stats();toast(goal?"Goal set: "+goal+" words":"Goal cleared")};
+function inlineMd(n){let out="";n.childNodes.forEach(c=>{if(c.nodeType===3)out+=c.textContent;else if(c.nodeType===1){const t=c.tagName.toLowerCase(),inner=inlineMd(c);
+if(t==="b"||t==="strong")out+="**"+inner+"**";else if(t==="i"||t==="em")out+="*"+inner+"*";
+else if(t==="s"||t==="del")out+="~~"+inner+"~~";else if(t==="code")out+="`"+inner+"`";
+else if(t==="a")out+="["+inner+"]("+(c.getAttribute("href")||"")+")";else if(t==="br")out+="\n";else out+=inner}});return out}
+function toMarkdown(){const lines=["# "+($("title").value||"Untitled"),""];
+[...editor.children].forEach(el=>{const t=el.tagName.toLowerCase(),txt=inlineMd(el).trim();
+if(t==="h1")lines.push("# "+txt,"");else if(t==="h2")lines.push("## "+txt,"");else if(t==="h3")lines.push("### "+txt,"");
+else if(t==="blockquote")lines.push("> "+txt,"");else if(t==="hr")lines.push("---","");
+else if(t==="ul")[...el.children].forEach(li=>lines.push("- "+inlineMd(li).trim())),lines.push("");
+else if(t==="ol")[...el.children].forEach((li,i)=>lines.push((i+1)+". "+inlineMd(li).trim())),lines.push("");
+else if(txt)lines.push(txt,"")});return lines.join("\n")}
+function mdToHtml(md){const inl=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+return md.split(/\n{2,}/).map(b=>{b=b.trim();if(!b)return"";
+if(b.startsWith("### "))return"<h3>"+inl(b.slice(4))+"</h3>";if(b.startsWith("## "))return"<h2>"+inl(b.slice(3))+"</h2>";
+if(b.startsWith("# "))return"<h1>"+inl(b.slice(2))+"</h1>";if(b==="---")return"<hr>";
+if(b.startsWith("> "))return"<blockquote>"+inl(b.slice(2))+"</blockquote>";
+if(/^- /m.test(b))return"<ul>"+b.split("\n").map(l=>"<li>"+inl(l.replace(/^- /,""))+"</li>").join("")+"</ul>";
+return"<p>"+inl(b).replace(/\n/g,"<br>")+"</p>"}).join("")}
+$("exportMd").onclick=()=>download(safe()+".md",toMarkdown(),"text/markdown");
+$("copyMd").onclick=async()=>{await navigator.clipboard.writeText(toMarkdown());toast("Markdown copied")};
+$("shareBtn").onclick=async()=>{persist();const data={title:$("title").value,text:editor.innerText};
+if(navigator.share){try{await navigator.share(data);return}catch(e){if(e&&e.name==="AbortError")return}}
+await navigator.clipboard.writeText(editor.innerText);toast("Copied — paste it anywhere")};
+$("signBtn").onclick=()=>{const name=prompt("Sign as");if(name===null)return;
+editor.focus();document.execCommand("insertHTML",false,'<p></p><p class="signature">'+esc(name||"")+'</p><p><span class="seal">LL</span></p><p></p>');queueSave();toast("Signed and sealed")};
+/* comfort */
+function applyComfort(){const fs=localStorage.getItem("inkline-fs")||"19",lh=localStorage.getItem("inkline-lh")||"175",w=localStorage.getItem("inkline-w")||"980";
+document.documentElement.style.setProperty("--ink-fs",fs+"px");document.documentElement.style.setProperty("--ink-lh",lh/100);
+document.documentElement.style.setProperty("--ink-w",w+"px");$("fsRange").value=fs;$("lhRange").value=lh;$("widthSel").value=w;$("fsVal").textContent=fs+"px"}
+$("fsRange").oninput=e=>{localStorage.setItem("inkline-fs",e.target.value);applyComfort()};
+$("lhRange").oninput=e=>{localStorage.setItem("inkline-lh",e.target.value);applyComfort()};
+$("widthSel").onchange=e=>{localStorage.setItem("inkline-w",e.target.value);applyComfort()};
+applyComfort();
+window.addEventListener("beforeunload",()=>persist());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)persist()});
 /* PWA + updater */
 let deferred;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;if(!localStorage.getItem("inkline-installed"))$("installBtn").hidden=false;$("installHelp").textContent="Tap Install Inkline and confirm — it lands on your home screen like an app, documents still on this device."});
 async function doInstall(){if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$("installBtn").hidden=true;return}
