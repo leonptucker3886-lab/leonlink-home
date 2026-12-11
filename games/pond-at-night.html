@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0906">
+<title>The Pond at Night · LeonLink</title>
+<meta name="description" content="Fishing the misty pond with Mushroom: cast deep, set the hook, fight the tension. Ten casts, real species, Glow for the big ones.">
+<link rel="canonical" href="https://www.leonlink.net/games/pond-at-night.html">
+<meta property="og:type" content="website"><meta property="og:title" content="The Pond at Night">
+<meta property="og:description" content="Ten casts. Deep water. Something old lives past the reeds.">
+<meta property="og:url" content="https://www.leonlink.net/games/pond-at-night.html">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/pond-at-night.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/games/pond-at-night.webmanifest">
+<link rel="icon" href="/games/pond-at-night-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Caveat:wght@600&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0906;--panel:#171208;--panel2:#201809;--gold:#c9a24b;--gold2:#e8c877;--blood:#7a1f1f;--parch:#e9dcc0;--mut:#b7ab8d;--line:#c9a24b55}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}body{background:radial-gradient(1000px 600px at 50% -10%,#33240e,var(--bg) 62%);color:var(--parch);font-family:"EB Garamond",Georgia,serif;font-size:18px;min-height:100dvh}
+h1,h2,h3,.cz{font-family:Cinzel,Georgia,serif}button{font-family:inherit;cursor:pointer}
+.btn{background:linear-gradient(180deg,#3a2a10,#1d1406);color:var(--parch);border:1px solid var(--gold);border-radius:12px;padding:12px 18px;font-family:Cinzel,serif;font-weight:700;letter-spacing:.04em;font-size:16px;box-shadow:0 0 14px #c9a24b22,inset 0 1px 0 #ffffff22;min-height:52px}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.42;cursor:default}
+.btn.gold{background:linear-gradient(180deg,#e8c877,#b98f35);color:#241a05}.btn.blood{background:linear-gradient(180deg,#8c2727,#571313);border-color:#d98a8a}
+.btn.small{padding:8px 12px;font-size:13px;min-height:42px}.btn.on{outline:3px solid var(--gold2)}
+#intro{position:fixed;inset:0;z-index:90;background:#050604;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;transition:opacity .6s}
+#intro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;opacity:.55}
+#intro>*{position:relative}#intro .eye{letter-spacing:.42em;font-size:13px;color:var(--gold2);font-family:Cinzel,serif}
+#intro .mark{font-family:"Permanent Marker",cursive;font-size:clamp(44px,13vw,84px);color:#fff;text-shadow:0 4px 30px #000}
+#intro .pres{font-family:Cinzel,serif;letter-spacing:.5em;color:var(--parch)}#intro .skip{position:absolute;bottom:26px;font-size:12px;letter-spacing:.3em;color:#fffc;font-family:Cinzel,serif}
+header{position:sticky;top:0;z-index:30;background:#0a0906ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:8px 12px}
+.hrow{display:flex;align-items:center;gap:8px;max-width:860px;margin:auto}
+.logo{font-family:"Cinzel Decorative",Cinzel,serif;font-weight:900;color:var(--gold2);font-size:18px;white-space:nowrap}
+.res{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.pill{background:#0008;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px;white-space:nowrap}.pill b{color:var(--gold2)}
+main{max-width:860px;margin:auto;padding:12px 12px 40px}
+.hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--gold);margin-bottom:12px;min-height:240px;display:flex;align-items:flex-end}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,#050604e8)}
+.hero .in{position:relative;padding:18px}.hero h1{font-family:"Cinzel Decorative",serif;font-size:clamp(30px,8vw,50px);color:#fff;line-height:1.05;text-shadow:0 3px 18px #000}
+.hero p{font-size:19px;max-width:34em}.hand{font-family:Caveat,cursive;font-size:25px;color:var(--gold2)}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0008}
+.card h2{color:var(--gold2);font-size:20px;margin-bottom:6px}
+canvas.stage{width:100%;display:block;border-radius:14px;border:1px solid var(--gold);background:#0d0a05;touch-action:manipulation}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spread{justify-content:space-between}
+.big{width:100%;font-size:20px;padding:16px}
+.meter{height:22px;background:#000a;border:1px solid var(--line);border-radius:99px;position:relative;overflow:hidden;margin:8px 0}
+.meter .zone{position:absolute;top:0;bottom:0;background:#c9a24b55;border-left:2px solid var(--gold2);border-right:2px solid var(--gold2)}
+.meter .needle{position:absolute;top:-2px;bottom:-2px;width:5px;background:#fff;border-radius:3px;box-shadow:0 0 10px #fff}
+.meter .fill{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#7a1f1f,#c9a24b,#e8c877)}
+.lab{font-family:Cinzel,serif;font-size:13px;letter-spacing:.14em;color:var(--mut)}
+.log{font-size:17px;line-height:1.45}.log div{padding:6px 0;border-bottom:1px dashed #ffffff1c}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:6px 4px;border-bottom:1px dashed #ffffff1c;text-align:left}
+th{font-family:Cinzel,serif;color:var(--gold2);font-size:13px;letter-spacing:.08em}
+.scoregrid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.scoregrid .fr{border:1px solid var(--line);border-radius:8px;background:#0007;text-align:center;padding:4px 1px;font-size:13px;min-height:52px}
+.scoregrid .fr b{display:block;color:var(--gold2);font-size:16px}.scoregrid .fr.on{outline:2px solid var(--gold2)}
+.horse{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#0007;border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--parch);margin-bottom:8px;font-size:17px}
+.horse.on{outline:3px solid var(--gold2)}.horse .silk{width:34px;height:34px;border-radius:50%;flex:none;border:2px solid #fff8}
+.horse small{color:var(--mut);display:block}.horse .odds{margin-left:auto;text-align:right;font-family:Cinzel,serif;color:var(--gold2);font-weight:700}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;background:#171208;border:1px solid var(--gold);color:var(--parch);border-radius:99px;padding:10px 18px;max-width:92vw;text-align:center;box-shadow:0 8px 30px #000}
+#toast[hidden]{display:none}
+#updateBanner{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:70;background:#171208;border:1px solid var(--gold);border-radius:99px;padding:10px 18px;font-family:Cinzel,serif;color:var(--gold2)}
+#updateBanner[hidden]{display:none}#updateBanner button{background:var(--gold);border:0;border-radius:99px;padding:6px 14px;font-weight:800;margin-left:10px}
+footer{color:var(--mut);text-align:center;padding:10px 0 4px}
+@media(max-width:700px){.logo{font-size:15px}.pill{font-size:12.5px;padding:2px 7px}.hero{min-height:200px}main{padding:10px 10px 36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@keyframes introFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}#intro{animation:introFailsafe .6s ease 5.8s forwards}
+.upanel{border:1px solid #c9a24b66;border-radius:14px;padding:12px;margin-top:12px;background:#120d07cc}
+.upanel h3{margin:0 0 6px;font-family:Cinzel,serif;color:var(--gold2);font-size:16px}
+.upanel p{margin:4px 0;color:var(--mut)} .uchoice{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.uchoice button{background:#241a0d;color:var(--parch);border:1px solid #c9a24b88;border-radius:99px;padding:9px 13px;font-weight:700;min-height:42px}
+.uchoice button.on{background:var(--gold);color:#171208} .paintstrip{height:74px;border-radius:10px;background-size:cover;background-position:center 30%;border:1px solid #c9a24b55;margin-bottom:10px}
+</style></head><body>
+<div id="intro"><img src="/img/cards/pond-at-night.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
+<header><div class="hrow"><div class="logo">POND AT NIGHT</div><div class="res" id="resBar"></div></div></header>
+<main>
+<section class="hero"><img src="/img/cards/pond-at-night.svg" alt="The Pond at Night painted card art, watercolor and ink"><div class="shade"></div>
+<div class="in"><h1>The Pond at Night</h1><p>Ten casts before the fog takes the pond. Bluegill by the dock, bass out deep, and something old past the far reeds.</p><p class="hand">Mushroom supervises. He has never once been wrong about a bobber.</p></div></section>
+
+<section class="card">
+<div class="row spread"><span class="lab" id="castLab">CAST 1 OF 10</span><span class="pill">Stringer <b id="scoreOut">0 lb</b></span><span class="pill">Best <b id="bestOut">0 lb</b></span></div>
+<canvas class="stage" id="cv" width="720" height="480" style="margin-top:10px" aria-label="The pond at night"></canvas>
+<div class="lab" id="meterLab" style="margin-top:12px">CAST — deeper water, bigger fish, harder fight</div>
+<div class="meter"><div class="fill" id="fill" style="width:0%"></div><div class="zone" id="zone" hidden></div><div class="needle" id="needle" hidden></div></div>
+<button class="btn gold big" id="btnMain">CAST</button>
+<p id="msg" style="margin-top:10px;min-height:28px">Ten casts before the fog takes the pond. Stop the cast deep, set the hook when it dips, then keep the tension in the gold.</p>
+<div class="row" style="margin-top:12px"><button class="btn small" id="btnNew">New night</button>
+<span class="pill">Bass 5lb+ pays <b>+10 Glow</b></span><span class="pill">25 lb stringer <b>+25</b></span></div>
+</section>
+<section class="card"><h2>Tonight's stringer</h2><div class="log" id="log"><div>Nothing yet. The pond is deciding.</div></div></section>
+<section class="card"><div class="paintstrip" style="background-image:url(/img/cards/pond-at-night.svg)"></div><div class="upanel" style="margin-top:0"><h3>Tonight on the pond</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="collectOut"></p><p>Pick your lure before you cast. It changes what comes looking.</p><div class="uchoice"><button data-lure="worm" class="lure on" type="button">Worm</button><button data-lure="spoon" class="lure" type="button">Spoon</button><button data-lure="crawler" class="lure" type="button">Nightcrawler</button><button id="btnSound" type="button">Sound: on</button></div></div></section>
+<section class="card"><h2>How it fishes</h2>
+<p>One tap to cast, deeper is better and meaner. Watch the bobber — when it dips you have a breath to set the hook. Then tap to reel: keep the needle in the gold. Too slack and he shakes off, too tight and the line sings and snaps. Bluegill near the dock, bass out deep, and something old lives past the far reeds.</p></section>
+
+<section class="card"><h2>The app</h2>
+<p>Free, no account needed. Sign in and your Glow follows you. Installs on your phone and keeps itself updated.</p>
+<div class="row" style="margin-top:10px"><button class="btn gold" id="btnInstall">Install app</button>
+<button class="btn" id="btnUpdate">Check for updates</button><span class="pill">Version <b id="verOut"></b></span></div></section>
+<footer>— Leon, Mushroom, and Field Marshall</footer>
+</main>
+<div id="toast" hidden></div>
+<div id="updateBanner" hidden>Update ready.<button id="btnDoUpdate">UPDATE NOW</button></div>
+<script src="/js/glow-account.js?v=5" defer></script>
+<script>
+"use strict";
+const VERSION="1.1.0",SLUG="pond-at-night";
+const $=id=>document.getElementById(id);
+$("verOut").textContent=VERSION;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function glowAward(n,r){try{if(window.LLGlow&&window.LLGlow.user&&window.LLGlow.user())return window.LLGlow.delta(n,r)}catch(e){}return Promise.resolve(null)}
+function signedIn(){try{return !!(window.LLGlow&&window.LLGlow.user&&window.LLGlow.user())}catch(e){return false}}
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3600)}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+/* intro / PWA / updater (LeonLink pattern) */
+const intro=$("intro");let introDone=false;
+function endIntro(){if(introDone)return;introDone=true;intro.style.opacity="0";setTimeout(()=>intro.remove(),650)}
+intro.onclick=endIntro;setTimeout(endIntro,matchMedia("(prefers-reduced-motion: reduce)").matches?1200:5000);
+let deferredInstall=null,waitingSW=null;
+function refreshInstall(){const b=$("btnInstall");if(!b)return;const installed=matchMedia("(display-mode: standalone)").matches||navigator.standalone||store(SLUG+"-installed");b.hidden=!!installed}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;refreshInstall()});
+addEventListener("appinstalled",()=>{store(SLUG+"-installed",1);refreshInstall()});
+$("btnInstall").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();const r=await deferredInstall.userChoice;if(r&&r.outcome==="accepted"){store(SLUG+"-installed",1);refreshInstall()}deferredInstall=null}else toast("Use your browser menu: Add to Home Screen.")};
+async function checkUpdates(manual){
+ if(!("serviceWorker" in navigator)){if(manual)alert("This browser does not support app updates — the game still works online.");return}
+ try{const reg=await navigator.serviceWorker.register("/games/"+SLUG+"-sw.js",{scope:"/games/"});
+  if(reg.waiting){waitingSW=reg.waiting;$("updateBanner").hidden=false}
+  reg.addEventListener("updatefound",()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller){waitingSW=nw;$("updateBanner").hidden=false}})});
+  await reg.update();if(manual&&!waitingSW)alert("You are on the latest version ("+VERSION+").");
+ }catch(e){if(manual)alert("Update check failed — you are probably offline. The game still runs.")}}
+$("btnDoUpdate").onclick=()=>{if(waitingSW)waitingSW.postMessage({type:"SKIP_WAITING"})};
+$("btnUpdate").onclick=()=>checkUpdates(true);
+if("serviceWorker" in navigator){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!reloaded){reloaded=true;location.reload()}});
+ checkUpdates(false);setInterval(()=>checkUpdates(false),5*60*1000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdates(false)})}
+refreshInstall();
+
+
+/* The Pond at Night — cast, hook timing, tension fight, species by depth */
+const cv=$("cv"),ctx=cv.getContext("2d");
+let cast=0,totalLb=0,phase="cast",power=0,pdir=1,depth=0,biteAt=0,biteWindow=0,fish=null,tension=.5,fightT=0,gameOver=false,logLines=[];
+let best=store("pond-at-night-best")||0;$("bestOut").textContent=best+" lb";
+const SPECIES=[
+ {n:"Bluegill",w:[.2,.9],min:0,max:.55,wt:34,fight:.5,glow:0,line:"Bluegill. Honest little fish."},
+ {n:"Crappie",w:[.5,1.6],min:.25,max:.8,wt:24,fight:.7,glow:0,line:"Crappie. Dinner is getting serious."},
+ {n:"Channel Cat",w:[1,4],min:.45,max:1,wt:15,fight:1.1,glow:2,line:"Channel cat. He pulled like a truck in low gear."},
+ {n:"Largemouth Bass",w:[.8,5],min:.5,max:1,wt:15,fight:1.25,glow:3,line:"Largemouth. That is the one you tell people about."},
+ {n:"Old Mossback",w:[6,10],min:.82,max:1,wt:2,fight:1.8,glow:15,line:"OLD MOSSBACK. The pond just gave up its secret."},
+ {n:"Boot",w:[.8,.8],min:0,max:.4,wt:4,fight:.3,glow:0,line:"A boot. Left foot. Somebody had a night."}];
+function pickFish(d){const pool=SPECIES.filter(s=>d>=s.min&&d<=s.max);
+ const lureW=s=>{const L=window.__lure||'worm';if(L==='spoon')return s.wt*((s.n==='Largemouth Bass'||s.n==='Channel Cat')?1.9:.55);if(L==='crawler')return s.wt*(s.n==='Old Mossback'?1.9:s.n==='Channel Cat'?1.5:.7);return s.wt*((s.n==='Bluegill'||s.n==='Crappie')?1.8:.8)};
+ let tot=pool.reduce((a,s)=>a+lureW(s),0),r=Math.random()*tot;
+ for(const s of pool){r-=lureW(s);if(r<=0)return s}return pool[0]}
+function render(){$("castLab").textContent=gameOver?"THE FOG TAKES THE POND":`CAST ${Math.min(cast+1,10)} OF 10`;
+ $("scoreOut").textContent=totalLb.toFixed(1)+" lb";
+ $("resBar").innerHTML=`<span class="pill">Cast <b>${Math.min(cast+1,10)}/10</b></span><span class="pill">Stringer <b>${totalLb.toFixed(1)} lb</b></span>`;
+ $("log").innerHTML=logLines.length?logLines.map(l=>`<div>${esc(l)}</div>`).join(""):"<div>Nothing yet. The pond is deciding.</div>"}
+function draw(t){ctx.clearRect(0,0,720,480);if(window.__paint&&__paint.complete){ctx.globalAlpha=.26;ctx.drawImage(__paint,0,0,720,480);ctx.globalAlpha=1}
+ const g=ctx.createLinearGradient(0,0,0,480);g.addColorStop(0,"#0b1220");g.addColorStop(.55,"#10202e");g.addColorStop(1,"#07141c");
+ ctx.fillStyle=g;ctx.fillRect(0,0,720,480);
+ ctx.fillStyle="#e9dcc0";ctx.beginPath();ctx.arc(590,74,34,0,7);ctx.fill();
+ ctx.fillStyle="#0b1220";ctx.beginPath();ctx.arc(574,62,30,0,7);ctx.fill();
+ ctx.fillStyle="#ffffff22";for(let i=0;i<40;i++){ctx.fillRect((i*173)%720,(i*97)%190,2,2)}
+ ctx.fillStyle="#0a1a14";ctx.beginPath();ctx.moveTo(0,250);
+ for(let x=0;x<=720;x+=60)ctx.lineTo(x,238+Math.sin(x*.02)*10);ctx.lineTo(720,480);ctx.lineTo(0,480);ctx.fill();
+ ctx.strokeStyle="#c9a24b33";for(let i=0;i<7;i++){ctx.beginPath();
+  ctx.ellipse(360,300+i*26,120+i*46,10+i*3,0,0,7);ctx.stroke()}
+ /* dock + fisherman + dog silhouettes */
+ ctx.fillStyle="#1d1409";ctx.fillRect(0,352,250,16);for(let i=0;i<5;i++)ctx.fillRect(18+i*52,368,12,60);
+ ctx.fillStyle="#0d0a06";ctx.beginPath();ctx.arc(196,262,17,0,7);ctx.fill();
+ ctx.fillRect(182,276,28,78);ctx.fillRect(196,292,52,11);
+ ctx.fillStyle="#a52a2a";ctx.fillRect(178,250,36,9);
+ ctx.strokeStyle="#0d0a06";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(244,296);
+ ctx.quadraticCurveTo(330,210,430,238);ctx.stroke();ctx.lineWidth=1;
+ ctx.fillStyle="#0d0a06";ctx.beginPath();ctx.ellipse(120,338,30,17,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(148,322,13,0,7);ctx.fill();ctx.fillRect(96,348,9,20);ctx.fillRect(132,348,9,20);
+ const bx=250+depth*420,by=300+depth*70+Math.sin(t/420)*3;
+ if(phase!=="cast"&&phase!=="done"){
+  ctx.strokeStyle="#e9dcc099";ctx.beginPath();ctx.moveTo(430,238);ctx.lineTo(bx,by);ctx.stroke();
+  const dip=(phase==="bite")?10:0;
+  ctx.fillStyle="#a52a2a";ctx.beginPath();ctx.arc(bx,by+dip,9,0,7);ctx.fill();
+  ctx.fillStyle="#f4ecd8";ctx.beginPath();ctx.arc(bx,by+dip-5,6,0,7);ctx.fill();
+  if(phase==="fight"){ctx.strokeStyle="#e8c877";ctx.lineWidth=3;ctx.beginPath();
+   ctx.ellipse(bx,by+16,44+Math.sin(t/90)*10,12,0,0,7);ctx.stroke();ctx.lineWidth=1;
+   ctx.fillStyle="#3f5a3a";ctx.beginPath();ctx.ellipse(bx,by+4,34,13,-.5,0,7);ctx.fill();
+   ctx.beginPath();ctx.moveTo(bx-30,by+12);ctx.lineTo(bx-52,by-4);ctx.lineTo(bx-50,by+22);ctx.closePath();ctx.fill()}}
+ ctx.fillStyle="#ffffff14";for(let i=0;i<5;i++){ctx.beginPath();
+  ctx.ellipse((i*190+t/60)%820-50,270+i*38,150,17,0,0,7);ctx.fill()}}
+let lastT=performance.now();
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(phase==="cast"&&!gameOver){power+=pdir*dt*.85;if(power>1){power=1;pdir=-1}if(power<0){power=0;pdir=1}
+  $("fill").style.width=(power*100)+"%"}
+ if(phase==="wait"&&now>biteAt){phase="bite";biteWindow=now+(780-Math.min(260,depth*260))*(window.__biteFactor||1);
+  $("msg").textContent="It dips — SET THE HOOK.";$("btnMain").textContent="SET THE HOOK"}
+ if(phase==="bite"&&now>biteWindow){endCast("Too slow. He tasted it and left.")}
+ if(phase==="fight"){fightT-=dt;
+  tension+= (Math.random()-.5)*dt*1.5*fish.fight - dt*.16;
+  tension=clamp(tension,-.15,1.15);
+  $("needle").style.left=`calc(${clamp(tension,0,1)*100}% - 2px)`;
+  if(tension<=0)endCast("Slack line. He shook the hook and told his friends.");
+  else if(tension>=1)endCast("SNAP. The line sang, then it didn't.");
+  else if(fightT<=0)landFish()}
+ draw(now);requestAnimationFrame(tick)}
+function startWait(){phase="wait";biteAt=performance.now()+900+Math.random()*2600;
+ $("btnMain").textContent="WAIT FOR IT…";$("msg").textContent="Bobber's out. Mushroom is watching it harder than you are."}
+function endCast(msg){if(phase==="done")return;phase="done";cast++;
+ $("zone").hidden=true;$("needle").hidden=true;$("fill").style.width="0%";
+ if(cast>=10)return endNight(msg);
+ $("msg").textContent=msg;$("btnMain").textContent="CAST AGAIN";render()}
+function landFish(){const lb=fish.n==="Boot"?.8:+(fish.w[0]+Math.random()*(fish.w[1]-fish.w[0])).toFixed(1);
+ if(fish.n!=="Boot")totalLb=+(totalLb+lb).toFixed(1);
+ logLines.unshift(`${fish.n} — ${lb.toFixed(1)} lb`);
+ let g=fish.glow;if(fish.n==="Largemouth Bass"&&lb>=5)g+=10;
+ if(g){glowAward(g,"Pond at Night "+fish.n);toast("+"+g+" Glow — "+fish.n)}
+ endCast(fish.line+" ("+lb.toFixed(1)+" lb)")}
+function endNight(msg){gameOver=true;phase="done";
+ if(totalLb>best){best=totalLb;store("pond-at-night-best",best);$("bestOut").textContent=best+" lb"}
+ let bonus=0;if(totalLb>=25)bonus=25;else if(totalLb>=15)bonus=10;else if(totalLb>=8)bonus=4;
+ if(bonus){glowAward(bonus,"Pond at Night stringer "+totalLb);toast("+"+bonus+" Glow — stringer")}
+ $("msg").textContent=(msg?msg+" ":"")+`Stringer: ${totalLb.toFixed(1)} lb. `+(totalLb>=25?"That is a story with witnesses.":totalLb>=10?"Good night on the pond.":"The pond keeps its secrets tonight.");
+ $("btnMain").textContent="FISH AGAIN";$("btnMain").disabled=false;$("meterLab").textContent="FULL TIME";render()}
+$("btnMain").onclick=()=>{
+ if(gameOver)return newNight();
+ if(phase==="cast"){depth=power;startWait();
+  $("meterLab").textContent=depth>.82?"DEEP WATER — something old lives here":depth>.5?"OUT PAST THE REEDS":"CLOSE TO THE DOCK"}
+ else if(phase==="wait"){endCast("You yanked it out of his mouth. Patience, Leon.")}
+ else if(phase==="bite"){fish=pickFish(depth);phase="fight";tension=.5;
+  fightT=3.2+fish.fight*2.2;
+  $("fill").style.width="0%";$("zone").hidden=false;$("needle").hidden=false;
+  $("zone").style.left="32%";$("zone").style.width="36%";
+  $("meterLab").textContent="TENSION — tap to reel, keep it in the gold";
+  $("btnMain").textContent="REEL";$("msg").textContent="HOOKED. Something with opinions."}
+ else if(phase==="fight"){tension=clamp(tension+.16,0,1.15)}
+ else if(phase==="done"){phase="cast";power=0;pdir=1;
+  $("meterLab").textContent="CAST — deeper water, bigger fish, harder fight";
+  $("btnMain").textContent="CAST";render()}};
+function newNight(){cast=0;totalLb=0;phase="cast";power=0;depth=0;gameOver=false;logLines=[];
+ $("zone").hidden=true;$("needle").hidden=true;$("fill").style.width="0%";
+ $("meterLab").textContent="CAST — deeper water, bigger fish, harder fight";
+ $("btnMain").textContent="CAST";
+ $("msg").textContent="Ten casts before the fog takes the pond.";render()}
+$("btnNew").onclick=newNight;
+render();requestAnimationFrame(tick);
+
+</script>
+<script>
+/* v1.1.0 improvement layer */
+(function(){
+const today=new Date().toISOString().slice(0,10);
+let seed=0;for(const c of today+SLUG)seed=(seed*31+c.charCodeAt(0))>>>0;
+window.__dailySeed=seed;window.__today=today;
+const rnd=n=>{seed=(seed*1103515245+12345)>>>0;return seed%n};
+window.__dailyRnd=rnd;
+window.__paint=new Image();__paint.src="/img/cards/"+SLUG+".svg";
+let soundOn=store(SLUG+"-sound")!==0;const sb=document.getElementById("btnSound");
+function paintSound(){if(sb){sb.textContent="Sound: "+(soundOn?"on":"off");sb.classList.toggle("on",soundOn)}}
+if(sb)sb.onclick=()=>{soundOn=!soundOn;store(SLUG+"-sound",soundOn?1:0);paintSound();beep(660)};
+paintSound();
+let AC=null;function beep(f){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||440;o.type="sine";g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.18);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.2)}catch(e){}}
+window.__beep=beep;
+document.getElementById("btnMain").addEventListener("click",()=>{beep(520);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}});
+const mush=["Mushroom is watching like this pays rent.","Mushroom approves. Probably. He is hard to read.","Mushroom just sighed. That is either coaching or judgment.","Mushroom says the next one is the one. He says that a lot."];
+document.getElementById("mushOut").textContent=mush[rnd(mush.length)];
+window.__rank=(label)=>{const n=store(SLUG+"-plays")||0;const ranks=["Rookie","Regular","Known quantity","Local problem","Legend of the square"];const r=ranks[Math.min(ranks.length-1,Math.floor(n/5))];
+ document.getElementById("rankOut").textContent=label+": "+n+" · Rank: "+r;return n};
+window.__bumpPlay=()=>{store(SLUG+"-plays",(store(SLUG+"-plays")||0)+1)};
+window.__dailyAward=(ok,label)=>{if(!ok)return false;const k=SLUG+"-daily-"+today;if(store(k))return false;store(k,1);glowAward(10,label+" daily challenge");toast("+10 Glow — daily challenge done");beep(880);return true};
+})();
+</script>
+<script>
+(function(){window.__lure="worm";document.querySelectorAll(".lure").forEach(b=>b.onclick=()=>{__lure=b.dataset.lure;document.querySelectorAll(".lure").forEach(x=>x.classList.toggle("on",x===b));__beep(600)});
+ const targets=["Crappie","Channel Cat","Largemouth Bass","Bluegill"];const target=targets[__dailyRnd(targets.length)];
+ const moons=["full moon — they bite bold, window is wider","thin moon — shy fish, set it quick","fog moon — steady and strange","bright water — patience pays"];
+ window.__biteFactor=[1.25,.8,1,1.1][__dailyRnd(4)];
+ document.getElementById("dailyOut").textContent="Daily challenge: land a "+target+" for +10 Glow (once today). "+moons[__dailySeed%moons.length]+".";
+ __rank("Nights fished");
+ function showCollect(){const c=store("pond-collection")||{};const got=Object.keys(c).filter(k=>c[k]>0);
+  document.getElementById("collectOut").textContent="Trophy log: "+(got.length?got.map(k=>k+" ×"+c[k]).join(" · "):"empty — go make a story")+" ("+got.length+"/6 species)"}
+ showCollect();let counted=false;
+ const _land=landFish;landFish=function(){const name=fish&&fish.n;_land();if(name){const c=store("pond-collection")||{};c[name]=(c[name]||0)+1;store("pond-collection",c);showCollect();__dailyAward(name===target,"Pond at Night")}};
+ const _end=endNight;endNight=function(m){_end(m);if(!counted){counted=true;__bumpPlay();__rank("Nights fished")}};
+ const _new=newNight;newNight=function(){counted=false;_new()};})();
+</script></body></html>
