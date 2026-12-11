@@ -1,5 +1,5 @@
-/* The Green Crown service worker — v1.0.0 */
-const CACHE = "green-crown-v1.0.0";
+/* The Green Crown service worker — v1.0.1 */
+const CACHE = "green-crown-v1.0.1";
 const ASSETS = [
   "/games/green-crown.html",
   "/games/green-crown.webmanifest",
