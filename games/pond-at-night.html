@@ -71,6 +71,12 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 .upanel p{margin:4px 0;color:var(--mut)} .uchoice{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .uchoice button{background:#241a0d;color:var(--parch);border:1px solid #c9a24b88;border-radius:99px;padding:9px 13px;font-weight:700;min-height:42px}
 .uchoice button.on{background:var(--gold);color:#171208} .paintstrip{height:74px;border-radius:10px;background-size:cover;background-position:center 30%;border:1px solid #c9a24b55;margin-bottom:10px}
+
+button,.horse,.bet,.lure,.bettype,.chip{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:52px}
+.btn.big{min-height:68px;font-size:22px;letter-spacing:.04em}
+canvas.stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button.pressed,.horse.pressed{transform:scale(.96)!important;filter:brightness(1.35)}
+.taphint{text-align:center;color:var(--mut);font-size:14px;margin-top:6px}
 </style></head><body>
 <div id="intro"><img src="/img/games/pond-at-night-scene.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
 <header><div class="hrow"><div class="logo">POND AT NIGHT</div><div class="res" id="resBar"></div></div></header>
@@ -104,7 +110,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.2.0",SLUG="pond-at-night";
+const VERSION="1.3.0",SLUG="pond-at-night";
 const $=id=>document.getElementById(id);
 $("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -169,6 +175,14 @@ function draw(t){ctx.clearRect(0,0,720,480);if(window.__paint&&__paint.complete)
    ctx.ellipse(bx,by+16,44+Math.sin(t/90)*10,12,0,0,7);ctx.stroke();ctx.lineWidth=1;
    const fg=ctx.createLinearGradient(bx-34,by,bx+34,by);fg.addColorStop(0,"#243d24");fg.addColorStop(.5,"#6a8a4a");fg.addColorStop(1,"#c9a24b");ctx.fillStyle=fg;ctx.beginPath();ctx.ellipse(bx,by+4,36,14,-.5,0,7);ctx.fill();ctx.fillStyle="#0d0a06";ctx.beginPath();ctx.arc(bx+24,by-3,3,0,7);ctx.fill();ctx.strokeStyle="#e8c87799";ctx.beginPath();ctx.arc(bx+12,by+2,10,-.8,.8);ctx.stroke();
    ctx.beginPath();ctx.moveTo(bx-30,by+12);ctx.lineTo(bx-52,by-4);ctx.lineTo(bx-50,by+22);ctx.closePath();ctx.fill()}}
+ // moonlight path + fireflies + bite rings
+ ctx.fillStyle="#e8c87722";for(let i=0;i<14;i++){const my=292+i*13,mw=26+((i*37)%46);
+  ctx.fillRect(560-mw/2+Math.sin(t/700+i)*7,my,mw,3)}
+ for(let i=0;i<16;i++){const fx=(i*97+Math.sin(t/900+i*2)*26+720)%720,fy=120+((i*53)%190)+Math.cos(t/800+i)*10;
+  ctx.fillStyle="rgba(232,200,119,"+(0.35+0.3*Math.sin(t/300+i*1.7))+")";
+  ctx.beginPath();ctx.arc(fx,fy,2.4,0,7);ctx.fill()}
+ if(phase==="bite"){ctx.strokeStyle="#e8c877";ctx.lineWidth=2.5;
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(bx,by+12,20+i*16+Math.sin(t/90)*4,6+i*4,0,0,7);ctx.stroke()}ctx.lineWidth=1}
  ctx.fillStyle="#ffffff14";for(let i=0;i<5;i++){ctx.beginPath();
   ctx.ellipse((i*190+t/60)%820-50,270+i*38,150,17,0,0,7);ctx.fill()}}
 let lastT=performance.now();
@@ -265,4 +279,29 @@ window.__dailyAward=(ok,label)=>{if(!ok)return false;const k=SLUG+"-daily-"+toda
  const _land=landFish;landFish=function(){const name=fish&&fish.n;_land();if(name){const c=store("pond-collection")||{};c[name]=(c[name]||0)+1;store("pond-collection",c);showCollect();__dailyAward(name===target,"Pond at Night")}};
  const _end=endNight;endNight=function(m){_end(m);if(!counted){counted=true;__bumpPlay();__rank("Nights fished")}};
  const _new=newNight;newNight=function(){counted=false;_new()};})();
+</script>
+<script>
+/* v1.3.0 fast touch: act on finger-down, not finger-up */
+(function(){
+ const main=document.getElementById("btnMain");
+ function fire(el){if(!el||el.disabled)return false;el.dataset.fastAt=Date.now();el.classList.add("pressed");
+  setTimeout(()=>el.classList.remove("pressed"),140);
+  try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+  el.click();return true}
+ document.addEventListener("pointerdown",e=>{
+   const b=e.target.closest&&e.target.closest("button,.horse");
+   if(b){if(b.disabled)return;e.preventDefault();fire(b);return}
+   const cv=e.target.closest&&e.target.closest("canvas.stage");
+   if(cv&&SLUG!=="mud-and-gold"){e.preventDefault();fire(main)}
+ },{capture:true,passive:false});
+ document.addEventListener("click",e=>{
+   const b=e.target.closest&&e.target.closest("button,.horse");
+   if(b&&e.isTrusted&&b.dataset.fastAt&&Date.now()-+b.dataset.fastAt<900){e.preventDefault();e.stopImmediatePropagation()}
+ },{capture:true});
+ document.addEventListener("keydown",e=>{
+   if((e.code==="Space"||e.code==="Enter")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();fire(main)}});
+ const cv=document.querySelector("canvas.stage");
+ if(cv&&SLUG!=="mud-and-gold"){const h=document.createElement("div");h.className="taphint";
+  h.textContent="Tap the picture or the big button — it answers on finger-down.";cv.after(h)}
+})();
 </script></body></html>

@@ -71,6 +71,12 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 .upanel p{margin:4px 0;color:var(--mut)} .uchoice{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .uchoice button{background:#241a0d;color:var(--parch);border:1px solid #c9a24b88;border-radius:99px;padding:9px 13px;font-weight:700;min-height:42px}
 .uchoice button.on{background:var(--gold);color:#171208} .paintstrip{height:74px;border-radius:10px;background-size:cover;background-position:center 30%;border:1px solid #c9a24b55;margin-bottom:10px}
+
+button,.horse,.bet,.lure,.bettype,.chip{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:52px}
+.btn.big{min-height:68px;font-size:22px;letter-spacing:.04em}
+canvas.stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button.pressed,.horse.pressed{transform:scale(.96)!important;filter:brightness(1.35)}
+.taphint{text-align:center;color:var(--mut);font-size:14px;margin-top:6px}
 </style></head><body>
 <div id="intro"><img src="/img/games/mud-and-gold-scene.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
 <header><div class="hrow"><div class="logo">MUD & GOLD</div><div class="res" id="resBar"></div></div></header>
@@ -107,7 +113,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.2.0",SLUG="mud-and-gold";
+const VERSION="1.3.0",SLUG="mud-and-gold";
 const $=id=>document.getElementById(id);
 $("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -195,6 +201,10 @@ function draw(t){ctx.clearRect(0,0,720,430);if(window.__paint&&__paint.complete)
   ctx.fillRect(x-6,y-16+bob,17,13);
   ctx.fillStyle="#e9dcc0";ctx.font="700 13px Cinzel,serif";ctx.fillText(String(i+1),10,y+4);
   if(i===pick){ctx.strokeStyle="#e8c877";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-4+bob,42,0,7);ctx.stroke();ctx.lineWidth=1}});
+ // rail posts + checkered finish strip
+ ctx.fillStyle="#e9dcc0";for(let x=20;x<720;x+=58){ctx.fillRect(x,100,4,14);ctx.fillRect(x,404,4,14)}
+ ctx.strokeStyle="#e9dcc088";ctx.beginPath();ctx.moveTo(0,106);ctx.lineTo(720,106);ctx.moveTo(0,410);ctx.lineTo(720,410);ctx.stroke();
+ for(let r=0;r<20;r++)for(let c=0;c<2;c++){ctx.fillStyle=(r+c)%2?"#0d0a05":"#f4ecd8";ctx.fillRect(636+c*8,104+r*15,8,15)}
  ctx.fillStyle="#e8c877";ctx.fillRect(640,104,4,300);
  ctx.font="700 13px Cinzel,serif";ctx.fillText("FINISH",606,98)}
 function sampleOrder(){const pool=horses.map((h,i)=>({i,w:h.p})),order=[];
@@ -292,4 +302,29 @@ window.__dailyAward=(ok,label)=>{if(!ok)return false;const k=SLUG+"-daily-"+toda
      if(signedIn()){glowAward(pay,"Mud & Gold place "+myHorse.name);toast("+"+pay+" Glow — placed")}else practice+=pay;
      document.getElementById("msg").textContent=myHorse.name+" ran second — place bet pays "+pay+". Smaller money, still money.";renderBank()}};
  newCard();})();
+</script>
+<script>
+/* v1.3.0 fast touch: act on finger-down, not finger-up */
+(function(){
+ const main=document.getElementById("btnMain");
+ function fire(el){if(!el||el.disabled)return false;el.dataset.fastAt=Date.now();el.classList.add("pressed");
+  setTimeout(()=>el.classList.remove("pressed"),140);
+  try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+  el.click();return true}
+ document.addEventListener("pointerdown",e=>{
+   const b=e.target.closest&&e.target.closest("button,.horse");
+   if(b){if(b.disabled)return;e.preventDefault();fire(b);return}
+   const cv=e.target.closest&&e.target.closest("canvas.stage");
+   if(cv&&SLUG!=="mud-and-gold"){e.preventDefault();fire(main)}
+ },{capture:true,passive:false});
+ document.addEventListener("click",e=>{
+   const b=e.target.closest&&e.target.closest("button,.horse");
+   if(b&&e.isTrusted&&b.dataset.fastAt&&Date.now()-+b.dataset.fastAt<900){e.preventDefault();e.stopImmediatePropagation()}
+ },{capture:true});
+ document.addEventListener("keydown",e=>{
+   if((e.code==="Space"||e.code==="Enter")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();fire(main)}});
+ const cv=document.querySelector("canvas.stage");
+ if(cv&&SLUG!=="mud-and-gold"){const h=document.createElement("div");h.className="taphint";
+  h.textContent="Tap the picture or the big button — it answers on finger-down.";cv.after(h)}
+})();
 </script></body></html>

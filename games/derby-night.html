@@ -71,6 +71,12 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 .upanel p{margin:4px 0;color:var(--mut)} .uchoice{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .uchoice button{background:#241a0d;color:var(--parch);border:1px solid #c9a24b88;border-radius:99px;padding:9px 13px;font-weight:700;min-height:42px}
 .uchoice button.on{background:var(--gold);color:#171208} .paintstrip{height:74px;border-radius:10px;background-size:cover;background-position:center 30%;border:1px solid #c9a24b55;margin-bottom:10px}
+
+button,.horse,.bet,.lure,.bettype,.chip{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-height:52px}
+.btn.big{min-height:68px;font-size:22px;letter-spacing:.04em}
+canvas.stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button.pressed,.horse.pressed{transform:scale(.96)!important;filter:brightness(1.35)}
+.taphint{text-align:center;color:var(--mut);font-size:14px;margin-top:6px}
 </style></head><body>
 <div id="intro"><img src="/img/games/derby-night-scene.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
 <header><div class="hrow"><div class="logo">DERBY NIGHT</div><div class="res" id="resBar"></div></div></header>
@@ -104,7 +110,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.2.0",SLUG="derby-night";
+const VERSION="1.3.0",SLUG="derby-night";
 const $=id=>document.getElementById(id);
 $("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -156,6 +162,7 @@ function draw(t,ball){ctx.clearRect(0,0,720,480);if(window.__paint&&__paint.comp
  ctx.fillStyle="#e8c877";ctx.font="700 19px Cinzel,serif";ctx.textAlign="center";ctx.fillText("380",360,314);ctx.textAlign="left";
  const swingA=ballFlight?clamp((t-ballFlight.t0)/260,0,1):0;
  if(swingA>0&&swingA<1){ctx.strokeStyle="#e8c87788";ctx.lineWidth=7;ctx.beginPath();ctx.arc(300,392,74,-2.4+swingA*2.6,-1.7+swingA*2.6);ctx.stroke();ctx.lineWidth=1}
+ drawBatter(t);
  if(phase==="pitch"){const p=clamp((t-pitchT0)/pitchDur,0,1);
   const x=620-(620-368)*p,y=210+(424-210)*p*p+(window.__curve?Math.sin(p*Math.PI)*46:0),r=5+9*p;
   ctx.fillStyle="#fff3c966";ctx.beginPath();ctx.arc(x,y,r*2.1,0,7);ctx.fill();ctx.fillStyle="#fffaf0";ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
@@ -166,6 +173,66 @@ function draw(t,ball){ctx.clearRect(0,0,720,480);if(window.__paint&&__paint.comp
   ctx.fillStyle="#fff3c977";ctx.beginPath();ctx.arc(x,y,(8-4*p)*2.2,0,7);ctx.fill();ctx.fillStyle="#fffaf0";ctx.beginPath();ctx.arc(x,y,8-4*p,0,7);ctx.fill();ctx.strokeStyle="#a52a2a";ctx.beginPath();ctx.arc(x,y,(8-4*p)*.65,.4,2.4);ctx.stroke();
   ctx.strokeStyle="#e8c87788";ctx.beginPath();ctx.moveTo(368,424);
   ctx.quadraticCurveTo((368+ballFlight.x)/2,424-ballFlight.h*1.15,x,y);ctx.stroke()}}
+
+function drawBatter(t){
+ const sw=window.__swingT?clamp((t-window.__swingT)/340,0,1):0;
+ const swinging=window.__swingT&&(t-window.__swingT)<900;
+ const ease=sw<.5?2*sw*sw:1-Math.pow(-2*sw+2,2)/2;
+ const idle=swinging?0:Math.sin(t/420)*3;
+ const bx=238,by=452; // feet
+ const hipX=bx+(swinging?ease*16:0),hipY=by-62;
+ const shX=hipX+6+(swinging?ease*10:idle*.4),shY=hipY-56;
+ // shadow + batter box dirt
+ ctx.fillStyle="#0009";ctx.beginPath();ctx.ellipse(bx+16,by+8,74,13,0,0,7);ctx.fill();
+ ctx.strokeStyle="#e8c87799";ctx.lineWidth=3;ctx.strokeRect(bx-52,by-16,150,26);
+ ctx.lineCap="round";
+ // legs (stride opens during swing)
+ const stride=swinging?ease*20:0;
+ ctx.strokeStyle="#e9e2d0";ctx.lineWidth=17;
+ ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(bx-24-stride,by-30);ctx.lineTo(bx-30-stride,by);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(bx+30,by-32);ctx.lineTo(bx+38,by);ctx.stroke();
+ ctx.strokeStyle="#7a1f1f";ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(bx-30-stride,by-14);ctx.lineTo(bx-30-stride,by-2);ctx.moveTo(bx+38,by-14);ctx.lineTo(bx+38,by-2);ctx.stroke();
+ // cleats
+ ctx.fillStyle="#1a1208";ctx.fillRect(bx-44-stride,by-3,30,8);ctx.fillRect(bx+24,by-3,32,8);
+ // torso jersey, twists with swing
+ ctx.strokeStyle="#f2ead6";ctx.lineWidth=30;
+ ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(shX,shY);ctx.stroke();
+ ctx.strokeStyle="#7a1f1f";ctx.lineWidth=7;
+ ctx.beginPath();ctx.moveTo(hipX-4,hipY-8);ctx.lineTo(shX-2,shY+16);ctx.stroke();
+ // head + helmet (eyes stay on ball: head turns through swing)
+ const hx=shX+10,hy=shY-26;
+ ctx.fillStyle="#c98d5f";ctx.beginPath();ctx.arc(hx,hy,17,0,7);ctx.fill();
+ ctx.fillStyle="#7a1f1f";ctx.beginPath();ctx.arc(hx-2,hy-4,19,Math.PI*.95,Math.PI*2.05);ctx.fill();
+ ctx.fillRect(hx+8,hy-9,22,6); // brim toward pitcher
+ ctx.fillStyle="#20140a";ctx.beginPath();ctx.arc(hx+11,hy+2,2.6,0,7);ctx.fill();
+ // bat angle: cocked back -> whips through zone -> follow-through over shoulder
+ const cocked=-2.25+idle*.012, thru=.55, follow=3.38;
+ let ang;
+ if(!swinging)ang=cocked;
+ else if(sw<.72)ang=cocked+(thru-cocked)*(sw/.72)*(sw/.72);
+ else ang=thru+(follow-thru)*((sw-.72)/.28);
+ const handX=shX+26+(swinging?ease*34:0),handY=shY+6-(swinging?Math.sin(ease*Math.PI)*16:0);
+ // arms to hands
+ ctx.strokeStyle="#c98d5f";ctx.lineWidth=12;
+ ctx.beginPath();ctx.moveTo(shX,shY+4);ctx.lineTo(handX,handY);ctx.stroke();
+ ctx.strokeStyle="#f2ead6";ctx.lineWidth=15;
+ ctx.beginPath();ctx.moveTo(shX,shY+2);ctx.lineTo(shX+(handX-shX)*.45,shY+(handY-shY)*.45);ctx.stroke();
+ // motion-blur arc while swinging
+ if(swinging&&sw>0&&sw<1){for(let i=1;i<=4;i++){const a=ang-i*.16;
+   ctx.strokeStyle="rgba(232,200,119,"+(0.30-i*0.06)+")";ctx.lineWidth=9;
+   ctx.beginPath();ctx.moveTo(handX,handY);ctx.lineTo(handX+Math.cos(a)*118,handY+Math.sin(a)*118);ctx.stroke()}}
+ // bat: handle to barrel, tapered, wood gradient
+ const tipX=handX+Math.cos(ang)*122,tipY=handY+Math.sin(ang)*122;
+ const bg=ctx.createLinearGradient(handX,handY,tipX,tipY);
+ bg.addColorStop(0,"#8a5a2b");bg.addColorStop(.7,"#c98d4b");bg.addColorStop(1,"#e8c877");
+ ctx.strokeStyle=bg;ctx.lineWidth=11;
+ ctx.beginPath();ctx.moveTo(handX-Math.cos(ang)*14,handY-Math.sin(ang)*14);ctx.lineTo(tipX,tipY);ctx.stroke();
+ ctx.fillStyle="#5a3a1a";ctx.beginPath();ctx.arc(handX-Math.cos(ang)*16,handY-Math.sin(ang)*16,7,0,7);ctx.fill();
+ // gloves
+ ctx.fillStyle="#fffaf0";ctx.beginPath();ctx.arc(handX,handY,10,0,7);ctx.fill();
+ ctx.lineCap="butt";
+}
 function tick(now){draw(now);
  if(phase==="pitch"&&now-pitchT0>pitchDur+140){swing(true)}
  if(ballFlight&&now-ballFlight.t0>1500){ballFlight=null;nextSwing()}
@@ -173,7 +240,7 @@ function tick(now){draw(now);
 function startPitch(){phase="pitch";pitchDur=1150-(round-1)*170-Math.random()*120;
  pitchT0=performance.now()+420;$("btnMain").textContent="SWING";
  $("msg").textContent=swings===0?"Here it comes. Gold zone. Let it travel.":"Next pitch…"}
-function swing(took){if(phase!=="pitch")return;phase="flight";
+function swing(took){if(phase!=="pitch")return;phase="flight";if(!took)window.__swingT=performance.now();
  const p=clamp((performance.now()-pitchT0)/pitchDur,0,1);
  $("needle").hidden=true;swings++;
  if(took||p<.34){$("msg").textContent=took?"You watched it go by. The crowd makes a noise.":"Way early. That ball is in the third-base seats.";
@@ -265,4 +332,29 @@ window.__dailyAward=(ok,label)=>{if(!ok)return false;const k=SLUG+"-daily-"+toda
      else document.getElementById("msg").textContent+=" The called shot dies quiet."}};
  const _end=endDerby;endDerby=function(){_end();if(!counted){counted=true;__bumpPlay();__rank("Derbies finished");__dailyAward(homers>=target,"Derby Night")}};
  const _new=newDerby;newDerby=function(){counted=false;callArmed=false;callUsed=false;cb.classList.remove("on");cb.textContent="Call my shot";_new()};})();
+</script>
+<script>
+/* v1.3.0 fast touch: act on finger-down, not finger-up */
+(function(){
+ const main=document.getElementById("btnMain");
+ function fire(el){if(!el||el.disabled)return false;el.dataset.fastAt=Date.now();el.classList.add("pressed");
+  setTimeout(()=>el.classList.remove("pressed"),140);
+  try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+  el.click();return true}
+ document.addEventListener("pointerdown",e=>{
+   const b=e.target.closest&&e.target.closest("button,.horse");
+   if(b){if(b.disabled)return;e.preventDefault();fire(b);return}
+   const cv=e.target.closest&&e.target.closest("canvas.stage");
+   if(cv&&SLUG!=="mud-and-gold"){e.preventDefault();fire(main)}
+ },{capture:true,passive:false});
+ document.addEventListener("click",e=>{
+   const b=e.target.closest&&e.target.closest("button,.horse");
+   if(b&&e.isTrusted&&b.dataset.fastAt&&Date.now()-+b.dataset.fastAt<900){e.preventDefault();e.stopImmediatePropagation()}
+ },{capture:true});
+ document.addEventListener("keydown",e=>{
+   if((e.code==="Space"||e.code==="Enter")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();fire(main)}});
+ const cv=document.querySelector("canvas.stage");
+ if(cv&&SLUG!=="mud-and-gold"){const h=document.createElement("div");h.className="taphint";
+  h.textContent="Tap the picture or the big button — it answers on finger-down.";cv.after(h)}
+})();
 </script></body></html>
