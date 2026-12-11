@@ -1,5 +1,5 @@
-/* Lord Marshal service worker — v1.1.0 */
-const CACHE = "lord-marshal-v1.1.0";
+/* Lord Marshal service worker — v1.1.1 */
+const CACHE = "lord-marshal-v1.1.1";
 const PAGE = "/games/lord-marshal.html";
 const IMG = [
   "/img/cards/lord-marshal.jpg",

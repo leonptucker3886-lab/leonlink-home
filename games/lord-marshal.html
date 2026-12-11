@@ -292,7 +292,7 @@ footer a{color:var(--dim)}
         <button class="btn ghost" id="btnHow">How to joust</button>
         <button class="btn ghost small" id="btnUpdate">Check for updates</button>
       </div>
-      <p class="verline" id="verLine">Version 1.1.0 &middot; saves on this device</p>
+      <p class="verline" id="verLine">Version 1.1.1 &middot; saves on this device</p>
       <div class="ledger" id="titleLedger"></div>
     </div>
     <article class="tcard herocard" aria-label="The Lord Marshal card">
@@ -1147,19 +1147,26 @@ function drawRival(c,x,y,sc,boss,now,prog){
   const gait=now/150;
   c.save();c.translate(x,y);c.scale(sc*1.12,sc);c.lineCap='round';
   c.translate(0,Math.sin(gait*2)*1.7);
-  const leg=(lx,ph,topY,col,wid,hoofW)=>{
-    const p=gait+ph, sw=Math.sin(p)*7, lift=Math.max(0,Math.cos(p))*10;
+  // four legs: the far pair sits higher and darker, the near pair lower and lighter
+  const leg=(lx,ph,topY,col,wid,hoofW,far)=>{
+    const p=gait+ph, sw=Math.sin(p)*(far?5:7), lift=Math.max(0,Math.cos(p))*(far?6:9);
+    if(far){
+      c.strokeStyle=col;c.lineWidth=wid;
+      c.beginPath();c.moveTo(lx*.9,-38);c.lineTo(lx+sw,-2-lift*.6);c.stroke();
+      c.fillStyle='#241a10';c.beginPath();c.ellipse(lx+sw,-1-lift*.6,hoofW,hoofW*.55,0,0,7);c.fill();
+      return;
+    }
     const kx=lx+sw*.4, ky=(topY-2-lift)/2-2;
     c.strokeStyle=col;c.lineJoin='round';
-    c.lineWidth=wid*1.55;c.beginPath();c.moveTo(lx,topY+6);c.lineTo(kx,ky);c.stroke();
-    c.lineWidth=wid*.9;c.beginPath();c.moveTo(kx,ky);c.lineTo(lx+sw,-2-lift);c.stroke();
-    c.fillStyle='#33241a';c.beginPath();c.arc(kx,ky,wid*.42,0,7);c.fill();
+    c.lineWidth=wid*1.5;c.beginPath();c.moveTo(lx,topY+4);c.lineTo(kx,ky);c.stroke();
+    c.lineWidth=wid*.85;c.beginPath();c.moveTo(kx,ky);c.lineTo(lx+sw,-2-lift);c.stroke();
+    c.fillStyle='#33241a';c.beginPath();c.arc(kx,ky,wid*.4,0,7);c.fill();
     c.fillStyle='#241a10';c.beginPath();c.ellipse(lx+sw,-1-lift,hoofW,hoofW*.55,0,0,7);c.fill();
-    if(near){c.fillStyle='#efe6d2';c.beginPath();c.ellipse(lx+sw,-1-lift,hoofW*.45,hoofW*.24,0,0,7);c.fill();}
+    if(near&&!far){c.fillStyle='#efe6d2';c.beginPath();c.ellipse(lx+sw,-1-lift,hoofW*.45,hoofW*.24,0,0,7);c.fill();}
   };
-  // hind hooves, wide behind the chest
-  leg(-44,2.1,-72,'#3a2a1c',13,8.5);
-  leg(44,-.4,-72,'#3a2a1c',13,8.5);
+  // far pair, behind the chest
+  leg(-20,2.1,-40,'#3a2a1c',10,7,true);
+  leg(20,-.4,-40,'#3a2a1c',10,7,true);
   // barrel and chest, seen head-on
   c.fillStyle=horseDark;c.beginPath();c.ellipse(0,-124,36,30,0,0,7);c.fill();
   c.fillStyle=horse;c.beginPath();
@@ -1178,15 +1185,16 @@ function drawRival(c,x,y,sc,boss,now,prog){
   c.strokeStyle=trim;c.lineWidth=3;c.stroke();
   c.fillStyle=charge;c.beginPath();c.moveTo(-6,-130);c.lineTo(6,-130);c.lineTo(6,-120);c.lineTo(13,-120);c.lineTo(13,-112);c.lineTo(6,-112);c.lineTo(6,-102);c.lineTo(-6,-102);c.lineTo(-6,-112);c.lineTo(-13,-112);c.lineTo(-13,-120);c.lineTo(-6,-120);c.closePath();c.fill();
   c.strokeStyle='rgba(60,40,16,.45)';c.lineWidth=1.3;c.stroke();
+  // near pair, under the cloth
+  leg(-32,.4,-66,'#5c4029',15,9);
+  leg(32,Math.PI+.4,-66,'#5c4029',15,9);
   // neck and head, thrown low to our left
-  c.strokeStyle=inkc;c.lineWidth=27;c.beginPath();c.moveTo(20,-132);c.quadraticCurveTo(0,-144,-24,-126);c.stroke();
-  c.strokeStyle=horse;c.lineWidth=23;c.beginPath();c.moveTo(20,-132);c.quadraticCurveTo(0,-144,-24,-126);c.stroke();
-  if(near){
-    c.strokeStyle='#2a1c12';c.lineWidth=4;
-    for(let j=0;j<5;j++){const t=j/4;c.beginPath();c.moveTo(14-t*34,-140-t*4);c.lineTo(6-t*34,-148-t*3);c.stroke();}
-  }
-  c.save();c.translate(-34,-124);c.rotate(-.08);
-  c.fillStyle='#6b4d33';c.beginPath();c.ellipse(0,0,19,24,0,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
+  c.strokeStyle=inkc;c.lineWidth=30;c.beginPath();c.moveTo(16,-128);c.quadraticCurveTo(-2,-142,-20,-126);c.stroke();
+  c.strokeStyle=horse;c.lineWidth=26;c.beginPath();c.moveTo(16,-128);c.quadraticCurveTo(-2,-142,-20,-126);c.stroke();
+  c.strokeStyle='#3a2a1c';c.lineWidth=5;
+  c.beginPath();c.moveTo(14,-137);c.quadraticCurveTo(-2,-147,-19,-135);c.stroke();
+  c.save();c.translate(-28,-122);c.rotate(-.08);
+  c.fillStyle='#7d5a3a';c.beginPath();c.ellipse(0,0,21,26,0,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
   c.fillStyle='#4a3320';
   c.beginPath();c.moveTo(-11,-16);c.lineTo(-16,-33);c.lineTo(-2,-20);c.closePath();c.fill();
   c.beginPath();c.moveTo(7,-18);c.lineTo(13,-34);c.lineTo(15,-14);c.closePath();c.fill();
@@ -1194,7 +1202,7 @@ function drawRival(c,x,y,sc,boss,now,prog){
   c.fillStyle='#a68a63';c.beginPath();c.ellipse(1,3,4.5,13,0,0,7);c.fill();
   c.fillStyle='#f3ead8';c.beginPath();c.arc(-8,-7,2.4,0,7);c.fill();c.beginPath();c.arc(11,-8,2.2,0,7);c.fill();
   c.fillStyle='#1a120a';c.beginPath();c.arc(-8,-7,1.3,0,7);c.fill();c.beginPath();c.arc(11,-8,1.2,0,7);c.fill();
-  c.fillStyle='#8a6b4a';c.beginPath();c.ellipse(1,19,10,9,0,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();
+  c.fillStyle='#a07c55';c.beginPath();c.ellipse(1,19,10,9,0,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();
   c.fillStyle='#2a1c12';c.beginPath();c.ellipse(-3,19,1.8,1.4,0,0,7);c.fill();c.beginPath();c.ellipse(5,19,1.8,1.4,0,0,7);c.fill();
   c.strokeStyle='rgba(30,20,10,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(-4,24);c.lineTo(6,24);c.stroke();
   if(near){
@@ -1204,15 +1212,6 @@ function drawRival(c,x,y,sc,boss,now,prog){
   }
   c.strokeStyle=plume;c.lineWidth=3;c.beginPath();c.moveTo(-2,-20);c.quadraticCurveTo(6,-34,16,-30);c.stroke();
   c.restore();
-  // fore legs under the cloth
-  leg(-20,.4,-80,'#5c4029',14,9);
-  leg(21,Math.PI+.4,-80,'#5c4029',14,9);
-  // rider legs down the flanks
-  [-1,1].forEach(s=>{
-    c.fillStyle=steelDark;c.beginPath();c.moveTo(s*12,-150);c.lineTo(s*30,-146);c.lineTo(s*34,-108);c.lineTo(s*18,-108);c.closePath();c.fill();
-    c.strokeStyle=inkc;c.lineWidth=1.3;c.stroke();
-    if(near){c.fillStyle='#c8a227';c.beginPath();c.arc(s*33,-106,4,0,7);c.fill();}
-  });
   // torso
   c.fillStyle=steel;c.beginPath();c.moveTo(-21,-192);c.lineTo(21,-192);c.lineTo(16,-146);c.lineTo(-16,-146);c.closePath();c.fill();
   c.strokeStyle=inkc;c.lineWidth=1.8;c.stroke();
@@ -1222,14 +1221,11 @@ function drawRival(c,x,y,sc,boss,now,prog){
     c.strokeStyle='rgba(255,248,225,.55)';c.lineWidth=1.6;c.beginPath();c.moveTo(9,-188);c.lineTo(7,-150);c.stroke();
   }
   c.fillStyle=cap;c.beginPath();c.moveTo(-10,-192);c.lineTo(10,-192);c.lineTo(9,-147);c.lineTo(-9,-147);c.closePath();c.fill();
-  c.fillStyle=trim;c.fillRect(-3,-176,6,16);
   [-24,24].forEach(px=>{c.fillStyle=steel;c.beginPath();c.arc(px,-190,12,Math.PI,0);c.lineTo(px+12,-182);c.lineTo(px-12,-182);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();});
   // arms: lance to our left, shield to our right
   c.strokeStyle='#a9ada9';c.lineWidth=7;
   c.beginPath();c.moveTo(-23,-186);c.lineTo(-31,-166);c.stroke();
   c.beginPath();c.moveTo(23,-186);c.lineTo(30,-172);c.stroke();
-  c.fillStyle='#8f9490';c.beginPath();c.arc(-31,-166,4.2,0,7);c.fill();
-  c.beginPath();c.arc(30,-172,4.2,0,7);c.fill();
   // helm
   c.fillStyle=steel;c.beginPath();c.arc(0,-210,16,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.8;c.stroke();
   c.strokeStyle=trim;c.lineWidth=2.4;c.beginPath();c.arc(0,-210,16,0,7);c.stroke();
@@ -1252,12 +1248,12 @@ function drawRival(c,x,y,sc,boss,now,prog){
   c.restore();
   // couched lance, foreshortened toward the viewer
   const hx=-30,hy=-162,lx=-104,ly=-66;
-  c.fillStyle='#a5824e';c.beginPath();c.moveTo(hx-3,hy-3);c.lineTo(hx+3,hy+3);c.lineTo(lx+5,ly+7);c.lineTo(lx-5,ly-7);c.closePath();c.fill();
+  c.fillStyle='#a5824e';c.beginPath();c.moveTo(hx-2,hy-2);c.lineTo(hx+2,hy+2);c.lineTo(lx+3,ly+5);c.lineTo(lx-3,ly-5);c.closePath();c.fill();
   c.strokeStyle='rgba(50,34,16,.65)';c.lineWidth=1.3;c.stroke();
   c.fillStyle='rgba(255,246,214,.35)';c.beginPath();c.moveTo(hx-1,hy-2);c.lineTo(hx+1,hy);c.lineTo(lx+1,ly+1);c.lineTo(lx-1,ly-1);c.closePath();c.fill();
-  c.fillStyle='#5a4227';c.beginPath();c.ellipse(hx-24,hy+26,7,10,-.55,0,7);c.fill();
+  c.fillStyle='#5a4227';c.beginPath();c.ellipse(hx-24,hy+26,5,7,-.55,0,7);c.fill();
   c.strokeStyle='rgba(232,163,61,.7)';c.lineWidth=1.6;c.stroke();
-  c.fillStyle='#e8e4d6';c.beginPath();c.ellipse(lx,ly,9,7,-.55,0,7);c.fill();
+  c.fillStyle='#e8e4d6';c.beginPath();c.ellipse(lx,ly,7,5.5,-.55,0,7);c.fill();
   c.strokeStyle='rgba(60,50,30,.55)';c.lineWidth=1.3;c.stroke();
   c.fillStyle='rgba(255,252,240,.7)';c.beginPath();c.ellipse(lx-3,ly-2,3.2,2.4,-.55,0,7);c.fill();
   c.restore();
@@ -1622,7 +1618,7 @@ function wire(){
   let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(B.active)fitCanvas();},150)});
 }
 /* ---------------- auto updater ---------------- */
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 let waitingSW=null;
 async function checkUpdates(manual){
   if(!('serviceWorker' in navigator)){if(manual)alert('This browser cannot take app updates. The game still works online.');return}
