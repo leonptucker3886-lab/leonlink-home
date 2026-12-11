@@ -1,5 +1,5 @@
-/* Deskline service worker — v1.0.0 */
-const CACHE = "deskline-v1.0.0";
+/* Deskline service worker — v1.0.1 */
+const CACHE = "deskline-v1.0.1";
 const ASSETS = [
   "/deskline.html",
   "/deskline.webmanifest",
