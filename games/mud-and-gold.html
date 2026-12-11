@@ -66,6 +66,11 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 @media(max-width:700px){.logo{font-size:15px}.pill{font-size:12.5px;padding:2px 7px}.hero{min-height:200px}main{padding:10px 10px 36px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @keyframes introFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}#intro{animation:introFailsafe .6s ease 5.8s forwards}
+.upanel{border:1px solid #c9a24b66;border-radius:14px;padding:12px;margin-top:12px;background:#120d07cc}
+.upanel h3{margin:0 0 6px;font-family:Cinzel,serif;color:var(--gold2);font-size:16px}
+.upanel p{margin:4px 0;color:var(--mut)} .uchoice{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.uchoice button{background:#241a0d;color:var(--parch);border:1px solid #c9a24b88;border-radius:99px;padding:9px 13px;font-weight:700;min-height:42px}
+.uchoice button.on{background:var(--gold);color:#171208} .paintstrip{height:74px;border-radius:10px;background-size:cover;background-position:center 30%;border:1px solid #c9a24b55;margin-bottom:10px}
 </style></head><body>
 <div id="intro"><img src="/img/cards/mud-and-gold.svg" alt=""><div class="eye">ONE GUY · ONE DOG · ONE BOT</div><div class="mark">LEONLINK</div><div class="pres">PRESENTS</div><div class="skip">TAP TO SKIP</div></div>
 <header><div class="hrow"><div class="logo">MUD & GOLD</div><div class="res" id="resBar"></div></div></header>
@@ -87,6 +92,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <span class="pill">Win pays <b>stake × odds</b></span><span class="pill">House edge <b>~8%</b>, stated plain</span></div>
 </section>
 <section class="card"><h2>The call</h2><div class="log" id="log"><div>The horses are circling. Mushroom has a favorite and will not say.</div></div></section>
+<section class="card"><div class="paintstrip" style="background-image:url(/img/cards/mud-and-gold.svg)"></div><div class="upanel" style="margin-top:0"><h3>The card room</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="seasonOut"></p><p>Win pays if yours is first. Place pays if yours is first or second — smaller money, better chance. Odds stay honest either way.</p><div class="uchoice"><button data-bettype="win" class="bettype on" type="button">Win</button><button data-bettype="place" class="bettype" type="button">Place (top 2)</button><button id="btnSound" type="button">Sound: on</button></div></div></section>
 <section class="card"><h2>How it runs</h2>
 <p>Six horses, one winner, no funny business. The number by each horse is its true chance of winning tonight — the payout is that chance turned into odds, less about 8% so the track keeps the lights on. Long shots pay big because they lose big. That is the whole secret and there is no other.</p></section>
 
@@ -101,7 +107,7 @@ footer{color:var(--mut);text-align:center;padding:10px 0 4px}
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.0.1",SLUG="mud-and-gold";
+const VERSION="1.1.0",SLUG="mud-and-gold";
 const $=id=>document.getElementById(id);
 $("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -148,6 +154,7 @@ function newCard(){const pool=[...NAMES].sort(()=>Math.random()-.5).slice(0,6);
  const tot=raw.reduce((a,b)=>a+b,0);
  horses=pool.map((n,i)=>{const p=raw[i]/tot;return{name:n[0],silk:n[1],note:n[2],p,
    odds:Math.max(1.1,(1/p)*.92)}});
+ if(window.__trackPow&&__trackPow!==1){const adj=horses.map(h=>Math.pow(h.p,__trackPow));const at=adj.reduce((a,b)=>a+b,0);horses.forEach((h,i)=>{h.p=adj[i]/at;h.odds=Math.max(1.1,(1/h.p)*.92)})}
  pick=-1;positions=horses.map(()=>0);finishOrder=[];
  $("raceLab").textContent=`RACE ${raceNo} · PICK YOUR HORSE`;
  $("btnMain").disabled=true;$("btnMain").textContent="THEY'RE OFF";
@@ -166,7 +173,7 @@ function updatePay(){document.querySelectorAll(".bet").forEach(b=>b.classList.to
  $("payOut").innerHTML=`${bet} on ${esc(h.name)} pays <b>${Math.floor(bet*h.odds)}</b>`;
  $("btnMain").disabled=racing}
 document.querySelectorAll(".bet").forEach(b=>b.onclick=()=>{bet=+b.dataset.b;updatePay()});
-function draw(t){ctx.clearRect(0,0,720,430);
+function draw(t){ctx.clearRect(0,0,720,430);if(window.__paint&&__paint.complete){ctx.globalAlpha=.24;ctx.drawImage(__paint,0,0,720,430);ctx.globalAlpha=1}
  const g=ctx.createLinearGradient(0,0,0,430);g.addColorStop(0,"#141021");g.addColorStop(.5,"#2b1a10");g.addColorStop(1,"#1d1208");
  ctx.fillStyle=g;ctx.fillRect(0,0,720,430);
  ctx.fillStyle="#e8c877";for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(70+i*116,44,7,0,7);ctx.fill();
@@ -237,4 +244,54 @@ $("btnNew").onclick=()=>{if(racing)return;if(!signedIn()&&practice<5)practice=10
 setInterval(()=>{if(!racing)draw(performance.now())},900);
 newCard();renderLog();
 
+</script>
+<script>
+/* v1.1.0 improvement layer */
+(function(){
+const today=new Date().toISOString().slice(0,10);
+let seed=0;for(const c of today+SLUG)seed=(seed*31+c.charCodeAt(0))>>>0;
+window.__dailySeed=seed;window.__today=today;
+const rnd=n=>{seed=(seed*1103515245+12345)>>>0;return seed%n};
+window.__dailyRnd=rnd;
+window.__paint=new Image();__paint.src="/img/cards/"+SLUG+".svg";
+let soundOn=store(SLUG+"-sound")!==0;const sb=document.getElementById("btnSound");
+function paintSound(){if(sb){sb.textContent="Sound: "+(soundOn?"on":"off");sb.classList.toggle("on",soundOn)}}
+if(sb)sb.onclick=()=>{soundOn=!soundOn;store(SLUG+"-sound",soundOn?1:0);paintSound();beep(660)};
+paintSound();
+let AC=null;function beep(f){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||440;o.type="sine";g.gain.setValueAtTime(.08,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.18);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.2)}catch(e){}}
+window.__beep=beep;
+document.getElementById("btnMain").addEventListener("click",()=>{beep(520);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}});
+const mush=["Mushroom is watching like this pays rent.","Mushroom approves. Probably. He is hard to read.","Mushroom just sighed. That is either coaching or judgment.","Mushroom says the next one is the one. He says that a lot."];
+document.getElementById("mushOut").textContent=mush[rnd(mush.length)];
+window.__rank=(label)=>{const n=store(SLUG+"-plays")||0;const ranks=["Rookie","Regular","Known quantity","Local problem","Legend of the square"];const r=ranks[Math.min(ranks.length-1,Math.floor(n/5))];
+ document.getElementById("rankOut").textContent=label+": "+n+" · Rank: "+r;return n};
+window.__bumpPlay=()=>{store(SLUG+"-plays",(store(SLUG+"-plays")||0)+1)};
+window.__dailyAward=(ok,label)=>{if(!ok)return false;const k=SLUG+"-daily-"+today;if(store(k))return false;store(k,1);glowAward(10,label+" daily challenge");toast("+10 Glow — daily challenge done");beep(880);return true};
+})();
+</script>
+<script>
+(function(){window.__betType="win";
+ const conds=[["fast track — favorites run true",1.15],["good track — no excuses",1],["mud — longshots wake up, favorites slip",.78],["heavy fog — the field bunches",.9]];
+ const cond=conds[__dailyRnd(conds.length)];window.__trackPow=cond[1];
+ document.getElementById("dailyOut").textContent="Daily challenge: pick a winner today for +10 Glow (once). Track: "+cond[0]+".";
+ __rank("Races played");
+ function season(){document.getElementById("seasonOut").textContent="Season points: "+(store("mud-season")||0)+" (10 for a winner, 6 second, 3 third)"}
+ season();
+ function placeProb(h){let p=h.p;horses.forEach(o=>{if(o!==h)p+=o.p*h.p/(1-o.p)});return p}
+ window.__placeOdds=h=>Math.max(1.05,(1/placeProb(h))*.92);
+ document.querySelectorAll(".bettype").forEach(b=>b.onclick=()=>{__betType=b.dataset.bettype;document.querySelectorAll(".bettype").forEach(x=>x.classList.toggle("on",x===b));updatePay()});
+ const _upd=updatePay;updatePay=function(){_upd();if(pick>=0&&__betType==="place"&&!racing){const h=horses[pick];
+   document.getElementById("payOut").innerHTML=bet+" to place on "+esc(h.name)+" pays <b>"+Math.floor(bet*__placeOdds(h))+"</b> if top 2"}};
+ const _field=renderField;renderField=function(){_field();const form=store("mud-form")||{};
+   document.querySelectorAll(".horse").forEach((el,i)=>{const f=form[horses[i].name];if(f&&f.length){const sm=el.querySelector("small");if(sm)sm.textContent+=" · form "+f.slice(-4).join("-")}});updatePay()};
+ const _settle=settle;settle=function(){const myPick=pick,myBet=bet,myType=__betType,myHorse=horses[pick];
+   _settle();__bumpPlay();__rank("Races played");
+   const form=store("mud-form")||{};finishOrder.forEach((hi,place)=>{const n=horses[hi].name;form[n]=(form[n]||[]);form[n].push(place+1);form[n]=form[n].slice(-6)});store("mud-form",form);
+   const myPlace=finishOrder.indexOf(myPick);
+   if(myPlace>=0&&myPlace<3){store("mud-season",(store("mud-season")||0)+[10,6,3][myPlace]);season()}
+   if(myPlace===0)__dailyAward(true,"Mud & Gold");
+   if(myType==="place"&&myPlace===1&&myHorse){const pay=Math.floor(myBet*__placeOdds(myHorse));
+     if(signedIn()){glowAward(pay,"Mud & Gold place "+myHorse.name);toast("+"+pay+" Glow — placed")}else practice+=pay;
+     document.getElementById("msg").textContent=myHorse.name+" ran second — place bet pays "+pay+". Smaller money, still money.";renderBank()}};
+ newCard();})();
 </script></body></html>
