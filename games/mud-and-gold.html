@@ -98,7 +98,7 @@ button.pressed,.horse.pressed{transform:scale(.96)!important;filter:brightness(1
 <span class="pill">Win pays <b>stake × odds</b></span><span class="pill">House edge <b>~8%</b>, stated plain</span></div>
 </section>
 <section class="card"><h2>The call</h2><div class="log" id="log"><div>The horses are circling. Mushroom has a favorite and will not say.</div></div></section>
-<section class="card"><div class="paintstrip" style="background-image:url(/img/games/mud-and-gold-scene.svg)"></div><div class="upanel" style="margin-top:0"><h3>The card room</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="mushOut" class="hand"></p><p id="seasonOut"></p><p>Win pays if yours is first. Place pays if yours is first or second — smaller money, better chance. Odds stay honest either way.</p><div class="uchoice"><button data-bettype="win" class="bettype on" type="button">Win</button><button data-bettype="place" class="bettype" type="button">Place (top 2)</button><button id="btnSound" type="button">Sound: on</button></div></div></section>
+<section class="card"><div class="paintstrip" style="background-image:url(/img/games/mud-and-gold-scene.svg)"></div><div class="upanel" style="margin-top:0"><h3>The card room</h3><p id="dailyOut"></p><p id="rankOut"></p><p id="compOut"></p><p><b>Race distance + show bet</b></p><div class="uchoice"><button data-dist="sprint" class="dist on" type="button">Sprint</button><button data-dist="mile" class="dist" type="button">Mile</button><button data-dist="long" class="dist" type="button">Long haul</button></div><div class="uchoice"><button data-bettype="show" class="bettype" type="button">Show (top 3)</button></div><p>Sprints wake the longshots. The long haul favors the favorite. Show pays if yours runs first, second, or third — smallest money, best chance. Odds stay honest.</p><p>Free forever — no ads, no energy timers, no paywall. Your records stay on this device and never reset.</p><p id="recordsOut"></p><p id="mushOut" class="hand"></p><p id="seasonOut"></p><p>Win pays if yours is first. Place pays if yours is first or second — smaller money, better chance. Odds stay honest either way.</p><div class="uchoice"><button data-bettype="win" class="bettype on" type="button">Win</button><button data-bettype="place" class="bettype" type="button">Place (top 2)</button><button id="btnSound" type="button">Sound: on</button></div></div></section>
 <section class="card"><h2>How it runs</h2>
 <p>Six horses, one winner, no funny business. The number by each horse is its true chance of winning tonight — the payout is that chance turned into odds, less about 8% so the track keeps the lights on. Long shots pay big because they lose big. That is the whole secret and there is no other.</p></section>
 
@@ -113,7 +113,7 @@ button.pressed,.horse.pressed{transform:scale(.96)!important;filter:brightness(1
 <script src="/js/glow-account.js?v=5" defer></script>
 <script>
 "use strict";
-const VERSION="1.3.0",SLUG="mud-and-gold";
+const VERSION="1.4.0",SLUG="mud-and-gold";
 const $=id=>document.getElementById(id);
 $("verOut").textContent=VERSION;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -304,7 +304,7 @@ window.__dailyAward=(ok,label)=>{if(!ok)return false;const k=SLUG+"-daily-"+toda
  newCard();})();
 </script>
 <script>
-/* v1.3.0 fast touch: act on finger-down, not finger-up */
+/* v1.4.0 fast touch: act on finger-down, not finger-up */
 (function(){
  const main=document.getElementById("btnMain");
  function fire(el){if(!el||el.disabled)return false;el.dataset.fastAt=Date.now();el.classList.add("pressed");
@@ -327,4 +327,34 @@ window.__dailyAward=(ok,label)=>{if(!ok)return false;const k=SLUG+"-daily-"+toda
  if(cv&&SLUG!=="mud-and-gold"){const h=document.createElement("div");h.className="taphint";
   h.textContent="Tap the picture or the big button — it answers on finger-down.";cv.after(h)}
 })();
-</script></body></html>
+</script>
+<script>
+/* v1.4.0 competitor layer: distance, show bet, stable record */
+(function(){let dist=store("mud-dist")||"mile";
+ function paint(){document.querySelectorAll(".dist").forEach(b=>b.classList.toggle("on",b.dataset.dist===dist))}
+ document.querySelectorAll(".dist").forEach(b=>b.onclick=()=>{if(racing)return;dist=b.dataset.dist;store("mud-dist",dist);paint();__beep(700);newCard();toast(b.textContent+" — new card, new odds")});paint();
+ const POW={sprint:.8,mile:1,long:1.25};
+ const _card=newCard;newCard=function(){_card();const pw=POW[dist];
+  if(pw!==1&&horses.length){const adj=horses.map(h=>Math.pow(h.p,pw));const at=adj.reduce((a,b)=>a+b,0);
+   horses.forEach((h,i)=>{h.p=adj[i]/at;h.odds=Math.max(1.1,(1/h.p)*.92)});renderField()}};
+ function showProb(h){let p=h.p;const others=horses.filter(o=>o!==h);
+  others.forEach(o=>{p+=o.p*h.p/(1-o.p);
+   others.forEach(q=>{if(q!==o)p+=o.p*(q.p/(1-o.p))*(h.p/(1-o.p-q.p))})});return Math.min(.97,p)}
+ window.__showOdds=h=>Math.max(1.03,(1/showProb(h))*.92);
+ const _upd2=updatePay;updatePay=function(){_upd2();if(pick>=0&&window.__betType==="show"&&!racing){const h=horses[pick];
+   document.getElementById("payOut").innerHTML=bet+" to show on "+esc(h.name)+" pays <b>"+Math.floor(bet*__showOdds(h))+"</b> if top 3"}};
+ function records(){const r=store("mud-records")||{races:0,wins:0,staked:0,returned:0};
+  document.getElementById("recordsOut").textContent="Your stable record: "+r.races+" races · "+r.wins+" winners picked · staked "+r.staked+" · returned "+r.returned}
+ records();
+ const _settle2=settle;settle=function(){const myPick=pick,myBet=bet,myType=window.__betType,myHorse=horses[pick];
+  _settle2();const place=finishOrder.indexOf(myPick);let ret=0;
+  if(place===0&&myHorse)ret=Math.floor(myBet*myHorse.odds);
+  else if(myType==="place"&&place===1&&myHorse)ret=Math.floor(myBet*__placeOdds(myHorse));
+  else if(myType==="show"&&(place===1||place===2)&&myHorse){ret=Math.floor(myBet*__showOdds(myHorse));
+   if(signedIn()){glowAward(ret,"Mud & Gold show "+myHorse.name);toast("+"+ret+" Glow — showed")}else practice+=ret;
+   document.getElementById("msg").textContent=myHorse.name+" ran "+(place===1?"second":"third")+" — show bet pays "+ret+". Small money, honest money.";renderBank()}
+  const r=store("mud-records")||{races:0,wins:0,staked:0,returned:0};
+  r.races++;if(place===0)r.wins++;r.staked+=myBet;r.returned+=ret;store("mud-records",r);records()};
+ newCard();})();
+</script>
+</body></html>

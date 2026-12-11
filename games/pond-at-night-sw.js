@@ -1,5 +1,5 @@
-/* The Pond at Night service worker — v1.3.0 */
-const CACHE = "pond-at-night-v1.3.0";
+/* The Pond at Night service worker — v1.4.0 */
+const CACHE = "pond-at-night-v1.4.0";
 const ASSETS = ["/games/pond-at-night.html","/games/pond-at-night.webmanifest","/games/pond-at-night-icon.svg","/img/cards/pond-at-night.svg"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).catch(() => {})); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("pond-at-night-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
