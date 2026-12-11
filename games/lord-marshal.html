@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lord Marshal — The Lists of Europe | LeonLink</title>
+<meta name="description" content="A jousting campaign through Europe, 1444 to 1454. Ride the lists in first person against real kings' champions, upgrade your harness, take side quests, and marry yourself into history by accident. Card art, fabricated chronicles, free in your browser.">
+<link rel="canonical" href="https://www.leonlink.net/games/lord-marshal.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lord Marshal — The Lists of Europe">
+<meta property="og:description" content="Joust across Europe, 1444 to 1454. Win the lists, take the side roads, and marry into history by accident.">
+<meta property="og:url" content="https://www.leonlink.net/games/lord-marshal.html">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/lm-banner.jpg">
+<meta name="theme-color" content="#0a0f16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Cinzel+Decorative:wght@700;900&family=EB+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0a0f16;--night2:#101722;--panel:#141c29;--panel2:#182334;--line:#26334a;
+  --ink:#f3ead8;--dim:#c9bfa8;--gold:#e8a33d;--gold2:#f4c06a;--gold-ink:#241503;
+  --red:#b3232a;--paper:#fdf6df;--paper2:#efdcb2;--paper-ink:#26324a;--brass:#8a5a12;
+  --good:#8fc98f;--bad:#e08a7a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(900px 520px at 82% -8%,rgba(232,163,61,.14),transparent 62%),
+             radial-gradient(720px 460px at 4% 10%,rgba(38,51,74,.55),transparent 60%),var(--night);
+  padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.15;margin:0 0 .4em}
+h1{font-size:clamp(28px,6vw,44px)}h2{font-size:clamp(22px,4.4vw,30px)}h3{font-size:19px}
+p{margin:.5em 0}
+a{color:var(--gold2)}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.small{font-size:14px}.muted{color:var(--dim)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+.appbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:rgba(10,15,22,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbar .mark{font-family:'Permanent Marker',Georgia,serif;font-weight:800;font-size:13px;letter-spacing:.06em;
+  transform:rotate(-2deg);text-shadow:2px 2px 0 var(--red)}
+.appbar .title{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:17px;letter-spacing:.06em;white-space:nowrap}
+.appbar .sp{flex:1}
+.appbar a.link{font-size:13px;color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;min-height:36px;display:inline-flex;align-items:center}
+.appbar a.link:hover{color:var(--ink);border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 20px;border-radius:999px;
+  border:1px solid var(--gold);background:var(--gold);color:var(--gold-ink);font:700 16px system-ui,sans-serif;cursor:pointer;text-decoration:none;touch-action:manipulation}
+.btn.ghost{background:transparent;color:var(--gold2)}
+.btn.small{min-height:42px;padding:8px 15px;font-size:14px}
+.btn.danger{background:transparent;border-color:#7a3a3a;color:var(--bad)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn:focus-visible,.node:focus-visible,.pin:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.screen{display:none;padding:18px 0 40px}
+.screen.on{display:block;animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.on{animation:none}html{scroll-behavior:auto}}
+
+/* ---------- tarot card ---------- */
+.tcard{position:relative;background:linear-gradient(170deg,#fdf6df,#f0ddb4 70%,#e7d09f);color:var(--paper-ink);
+  border-radius:9px;padding:8px;box-shadow:inset 0 0 0 3px #fdf6df,inset 0 0 0 4.5px rgba(138,90,18,.55),0 12px 26px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;gap:5px;text-align:center}
+.tcard:before{content:"";position:absolute;inset:11px;border:1px solid rgba(138,90,18,.28);border-radius:4px;pointer-events:none}
+.tcard .num{font:600 10px 'Cinzel',serif;letter-spacing:.2em;color:var(--brass);text-transform:uppercase;padding-top:2px}
+.tcard .art{position:relative;width:100%;aspect-ratio:4/5;border-radius:3px;overflow:hidden;border:1px solid rgba(138,90,18,.45);
+  background:#e4cf9d}
+.tcard .art img{width:100%;height:100%;object-fit:cover;object-position:center 46%;display:block;filter:saturate(.94) contrast(1.03)}
+.tcard .art .fallback{position:absolute;inset:0;display:grid;place-items:center;color:#5b3a10;
+  background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.5),transparent 60%),repeating-linear-gradient(135deg,#f3e3bd 0 8px,#ecd8ab 8px 16px)}
+.tcard .art .fallback b{font-family:'Cinzel Decorative',serif;font-size:clamp(32px,9vw,52px);opacity:.9;line-height:1;
+  text-shadow:0 2px 0 rgba(255,255,255,.5),0 -1px 0 rgba(90,60,20,.35)}
+.tcard .art .fallback i{display:block;font-style:normal;font-size:11px;letter-spacing:.18em;margin-top:6px;color:#7a4f14}
+.tcard .name{font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:14px;line-height:1.2;margin-top:2px}
+.tcard .kw{font-size:11.5px;color:#5a4a2a;line-height:1.35;min-height:2.7em}
+.tcard .sig{font:600 10px 'Cinzel',serif;letter-spacing:.12em;color:var(--brass);border-top:1px solid rgba(138,90,18,.3);padding-top:5px}
+.tcard.dark{background:linear-gradient(170deg,#141c29,#0b111a);color:var(--ink);box-shadow:inset 0 0 0 3px #0d141f,inset 0 0 0 4.5px rgba(232,163,61,.5),0 12px 26px rgba(0,0,0,.5)}
+.tcard.dark:before{border-color:rgba(232,163,61,.22)}
+.tcard.dark .num,.tcard.dark .sig{color:var(--gold)}
+.tcard.dark .kw{color:var(--dim)}
+.tcard.dark .name{color:var(--ink)}
+.tcard.dark .art{border-color:rgba(232,163,61,.4)}
+.tcard.locked{filter:grayscale(.75) brightness(.75)}
+.cardback{position:relative;border-radius:9px;aspect-ratio:5/8.4;border:1px solid rgba(232,163,61,.5);
+  background:radial-gradient(circle at 50% 40%,rgba(232,163,61,.3),transparent 48%),repeating-linear-gradient(45deg,#0d1420 0 10px,#16202f 10px 20px);
+  box-shadow:inset 0 0 0 6px rgba(10,15,22,.55),inset 0 0 0 8px rgba(232,163,61,.5);display:grid;place-items:center}
+.cardback span{width:52%;aspect-ratio:1;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;
+  font-family:'Cinzel',serif;color:var(--gold2);font-size:clamp(16px,4vw,26px);background:rgba(10,15,22,.6)}
+
+/* ---------- title ---------- */
+.heroart{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.5);margin-top:6px}
+.heroart img{display:block;width:100%;height:min(48vw,330px);object-fit:cover;object-position:center 44%}
+.heroart .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,22,.15),rgba(10,15,22,.4) 45%,rgba(10,15,22,.97))}
+.heroart .cap{position:absolute;left:16px;right:16px;bottom:14px}
+.heroart h1{margin:2px 0 0;font-family:'Cinzel',Georgia,serif;font-weight:800;letter-spacing:.02em;font-size:clamp(32px,8.5vw,58px);text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.heroart h1 .thin{display:block;font-family:'EB Garamond',Georgia,serif;font-weight:500;font-style:italic;font-size:clamp(15px,3.4vw,20px);color:var(--gold2);letter-spacing:.02em;margin-top:2px}
+.heroart .lede{margin:6px 0 0;font-size:16px;color:var(--ink);max-width:36em}
+.titlerow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start;margin:18px 0 0}
+@media(max-width:720px){.titlerow{grid-template-columns:1fr}}
+.herocard{max-width:230px;justify-self:center;transform:rotate(-1.2deg)}
+@media(max-width:720px){.herocard{max-width:172px;order:-1;transform:rotate(-2deg)}}
+.notebox{border-left:3px solid var(--gold);background:var(--night2);border-radius:0 10px 10px 0;padding:10px 14px;font-size:14px;color:var(--dim);margin:14px 0}
+.notebox b{color:var(--ink)}
+
+/* ---------- ledger / resources ---------- */
+.ledger{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--night2);font:600 14px system-ui,sans-serif;color:var(--ink)}
+.chip b{color:var(--gold2);font-variant-numeric:tabular-nums}
+.chip .lbl{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.chip.rank{border-color:rgba(232,163,61,.5)}
+
+/* ---------- map ---------- */
+.mapbox{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:radial-gradient(120% 120% at 50% 0%,#1b2537,#0c121b 70%);box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
+.mapbox svg{display:block;width:100%;height:auto}
+.maparea{position:relative}
+.node{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;
+  display:grid;place-items:center;border:2px solid var(--brass);background:linear-gradient(180deg,#fdf6df,#e7d09f);
+  color:#3a2a12;font:700 13px 'Cinzel',serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5);z-index:2;padding:0}
+.node small{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px;font:600 11px system-ui,sans-serif;
+  color:var(--dim);white-space:nowrap;text-shadow:0 1px 3px #000;letter-spacing:.02em}
+.node:hover{border-color:var(--gold);box-shadow:0 0 0 4px rgba(232,163,61,.25)}
+.node.done{background:linear-gradient(180deg,#e8a33d,#c98a2b);color:#241503;border-color:#f4c06a}
+.node.done small{color:var(--gold2)}
+.node.locked{background:#1a2434;color:#6b7a90;border-color:#33425a;cursor:not-allowed}
+.node.locked small{color:#6b7a90}
+.node.current{animation:pulse 2.2s ease-in-out infinite;border-color:#f4c06a}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(232,163,61,.5)}50%{box-shadow:0 0 0 9px rgba(232,163,61,0)}}
+@media (prefers-reduced-motion:reduce){.node.current{animation:none}}
+.pin{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:1px dashed var(--gold);
+  background:rgba(232,163,61,.14);color:var(--gold2);font:700 14px/1 system-ui;cursor:pointer;display:grid;place-items:center;z-index:3;padding:0}
+.pin:hover{background:rgba(232,163,61,.3)}
+.pin.done{border-style:solid;border-color:#4d6b52;background:rgba(80,140,90,.18);color:#9fd3a4}
+.maptip{position:absolute;left:12px;top:12px;z-index:4;font:600 11px system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);background:rgba(10,15,22,.8);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--dim);margin:8px 2px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.chapterlist{margin-top:18px;display:grid;gap:8px}
+.crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--night2);color:var(--ink);cursor:pointer;font:inherit;min-height:56px}
+.crow:hover{border-color:var(--gold)}
+.crow .rn{font:700 13px 'Cinzel',serif;color:var(--gold);min-width:26px}
+.crow .yr{font-size:12px;color:var(--dim);min-width:40px}
+.crow .pl{flex:1;font-weight:600;font-size:15px}
+.crow .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.crow.done .tag{color:var(--gold)}
+.crow.locked{opacity:.55;cursor:not-allowed}
+
+/* ---------- chapter panel ---------- */
+.panel{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:16px;margin:14px 0;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.panelhead{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:620px){.panelhead{grid-template-columns:1fr}.panelhead .tcard{max-width:200px;margin:0 auto}}
+.story p{color:var(--dim);font-size:15.5px}
+.story .stake{color:var(--ink);border-left:2px solid var(--gold);padding-left:10px;font-size:15px}
+.quote{font-family:'EB Garamond',Georgia,serif;font-style:italic;font-size:17px;color:var(--gold2);margin:10px 0 0}
+
+/* ---------- bout ---------- */
+#s-bout{padding-top:8px}
+.duelhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.hpwrap{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:2px 0 8px}
+.hpcol{min-width:0}
+.hpcol .nm{font:700 12px 'Cinzel',serif;letter-spacing:.06em;color:var(--ink);display:flex;justify-content:space-between;gap:6px;margin-bottom:4px}
+.hpcol .nm span{font-family:system-ui,sans-serif;font-size:11px;color:var(--dim);letter-spacing:0}
+.bar{height:12px;border-radius:99px;background:#1b2434;border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b3232a,#e8a33d);border-radius:99px;transition:width .35s ease}
+.hpcol.right .bar{display:flex;justify-content:flex-end}
+.hpcol.right .bar i{background:linear-gradient(90deg,#e8a33d,#b3232a)}
+.passbadge{font:700 11px 'Cinzel',serif;letter-spacing:.14em;color:var(--gold);border:1px solid rgba(232,163,61,.45);border-radius:999px;padding:5px 9px;white-space:nowrap;text-align:center}
+.fieldwrap{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b111a;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+#field{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:manipulation}
+@media(max-width:620px){#field{aspect-ratio:1.28}}
+.fieldtag{position:absolute;left:10px;top:10px;font:600 10px system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(243,234,216,.72);background:rgba(10,15,22,.55);border-radius:999px;padding:4px 9px;pointer-events:none}
+.phasebox{margin-top:10px}
+.prompt{min-height:46px;display:block;text-align:center;font:600 15.5px system-ui,sans-serif;color:var(--ink);padding:8px 4px}
+.prompt b{color:var(--gold2)}
+.prompt .sub{display:block;font-weight:500;font-size:13px;color:var(--dim);margin-top:3px}
+.track{position:relative;height:44px;border-radius:10px;background:#0d141f;border:1px solid var(--line);margin:6px 0;overflow:hidden;display:none}
+.track.on{display:block}
+.track .seg{position:absolute;top:0;bottom:0;display:grid;place-items:center;font:700 10.5px system-ui,sans-serif;letter-spacing:.12em;color:var(--dim)}
+.track .seg+.seg{border-left:1px solid var(--line)}
+.track .seg.guarded{background:repeating-linear-gradient(45deg,rgba(179,35,42,.22) 0 6px,rgba(179,35,42,.08) 6px 12px);color:#e08a7a}
+.track .band{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,rgba(232,163,61,.55),rgba(232,163,61,.25));border-left:1px solid var(--gold2);border-right:1px solid var(--gold2);pointer-events:none}
+.track .ptr{position:absolute;top:-2px;bottom:-2px;width:3px;background:#fdf6df;box-shadow:0 0 10px rgba(253,246,223,.9);pointer-events:none;left:0}
+.track .ptr:after{content:"";position:absolute;top:-1px;left:-5px;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #fdf6df}
+.defrow{display:none;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.defrow.on{display:grid}
+.defbtn{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--night2);color:var(--ink);
+  font:700 14px system-ui,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation}
+.defbtn span{font-size:17px;line-height:1;color:var(--gold2)}
+.defbtn small{font-weight:600;font-size:10px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.defbtn:hover{border-color:var(--gold)}
+.defbtn.hit{border-color:var(--gold);background:rgba(232,163,61,.18)}
+.defbtn.miss{border-color:#7a3a3a;background:rgba(179,35,42,.15)}
+.action{width:100%;min-height:54px;font-size:17px;letter-spacing:.04em;margin-top:4px}
+.feed{min-height:22px;text-align:center;font:600 13.5px system-ui,sans-serif;color:var(--gold2);margin-top:4px}
+.feed.bad{color:var(--bad)}
+.kbd{display:none;font-size:12px;color:var(--dim);text-align:center;margin-top:6px}
+@media(hover:hover){.kbd{display:block}}
+.overlay{position:absolute;inset:0;z-index:5;display:none;place-items:center;padding:16px;background:rgba(6,10,16,.82);backdrop-filter:blur(3px)}
+.overlay.on{display:grid}
+.overlay .inner{max-width:440px;width:100%;text-align:center}
+.overlay h2{font-family:'Cinzel',Georgia,serif;font-size:clamp(22px,5vw,32px);margin-bottom:2px}
+.resultcard{background:linear-gradient(170deg,var(--paper),var(--paper2));color:var(--paper-ink);border-radius:12px;padding:16px 16px 14px;text-align:center;
+  box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px rgba(138,90,18,.5),0 18px 40px rgba(0,0,0,.5)}
+.resultcard .kicker{color:var(--brass)}
+.resultcard h2{color:#26324a;font-family:'Cinzel',serif;font-size:clamp(24px,7vw,36px);letter-spacing:.06em;margin:2px 0 4px}
+.resultcard p{font-size:14.5px;line-height:1.5;color:#4a4029}
+.resultcard .score{display:flex;justify-content:space-around;gap:8px;border-top:1px solid rgba(138,90,18,.3);border-bottom:1px solid rgba(138,90,18,.3);padding:8px 0;margin:10px 0;font-size:13px}
+.resultcard .score b{display:block;font:700 19px 'Cinzel',serif;color:#7a1016}
+.resultcard .btn{background:#26324a;border-color:#26324a;color:var(--paper)}
+.resultcard .btn.ghost{background:transparent;color:#26324a;border-color:#26324a}
+
+/* ---------- armoury ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin:14px 0}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.upg{display:flex}
+.upcard{display:flex;flex-direction:column;width:100%;background:linear-gradient(170deg,#fdf6df,#efdcb2);color:var(--paper-ink);border-radius:9px;padding:12px 11px 11px;
+  box-shadow:inset 0 0 0 3px #fdf6df,inset 0 0 0 4.5px rgba(138,90,18,.55),0 10px 22px rgba(0,0,0,.4);text-align:center}
+.upcard .num{font:600 9.5px 'Cinzel',serif;letter-spacing:.2em;color:var(--brass);text-transform:uppercase}
+.upcard .glyph{font:700 30px 'Cinzel Decorative',serif;color:#7a1016;line-height:1;margin:6px 0 4px}
+.upcard .name{font:700 15px 'Cinzel',Georgia,serif;line-height:1.2}
+.upcard .kw{font-size:12.5px;color:#5a4a2a;line-height:1.4;margin:5px 0 8px;flex:1}
+.upcard .pips{display:flex;gap:4px;justify-content:center;margin:0 0 6px}
+.upcard .pips i{width:16px;height:6px;border-radius:2px;background:rgba(90,60,20,.22)}
+.upcard .pips i.on{background:#b3232a}
+.upcard .gain{font-size:11.5px;color:#7a4f14;line-height:1.3;min-height:2.6em}
+.upcard .buy{width:100%;margin-top:6px;min-height:40px;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid #26324a;background:#26324a;color:var(--paper);cursor:pointer;font-family:system-ui,sans-serif;font-weight:700}
+.upcard .buy:disabled{background:#cfc2a1;border-color:#cfc2a1;color:#6b5f45;cursor:not-allowed}
+
+/* ---------- chronicle ---------- */
+.entry{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--night2);margin:8px 0}
+.entry .yr{font:700 11px 'Cinzel',serif;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.entry p{font-size:15px;margin:4px 0 0;color:var(--dim)}
+.entry b{color:var(--ink)}
+.devotion{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.dev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--night2)}
+.dev .nm{font:700 13px 'Cinzel',serif;color:var(--ink);display:flex;justify-content:space-between;gap:6px}
+.dev .nm span{font-family:system-ui,sans-serif;font-size:11px;color:var(--dim)}
+.dev .bar{height:8px;margin-top:8px}
+.dev .bar i{background:linear-gradient(90deg,#b3232a,#e8a33d)}
+.modal{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:16px;background:rgba(4,7,12,.8);backdrop-filter:blur(4px)}
+.modal.on{display:grid}
+.modal .sheet{width:100%;max-width:560px;max-height:86vh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--night2);padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.modal .sheet h2{font-family:'Cinzel',serif;font-size:23px}
+.modal .x{float:right;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;min-width:40px;min-height:40px;font-size:18px;cursor:pointer}
+.questline{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.questline .st{font:700 10px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.questline .st.open{color:var(--gold);border-color:rgba(232,163,61,.5)}
+footer{padding:26px 0 40px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line);margin-top:26px}
+footer a{color:var(--dim)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.node.up small{top:auto;bottom:100%;margin-bottom:5px;margin-top:0}
+.node.lb-up small{top:auto;bottom:100%;margin-bottom:5px;margin-top:0}
+.node.lb-r small{top:50%;left:calc(100% + 7px);transform:translateY(-50%);margin-top:0}
+@media(max-width:620px){.mapbox{overflow-x:auto}.maparea{min-width:720px}}
+@media(max-width:560px){.node{width:34px;height:34px;font-size:11px}.node small{display:none}.node.current small{display:block;font-size:10px}.pin{width:24px;height:24px;font-size:12px}.node.up small{display:none}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <span class="mark">LEONLINK</span>
+  <span class="title">LORD MARSHAL</span>
+  <span class="sp"></span>
+  <a class="link" href="/lobby/" title="All LeonLink games">Games</a>
+</header>
+
+<main class="wrap">
+
+<!-- ============ TITLE ============ -->
+<section id="s-title" class="screen on" aria-label="Title">
+  <div class="heroart">
+    <img src="/img/cards/lm-banner.jpg" alt="The lists at dusk: two armoured jousters charge past the tilt barrier, banners and pavilions behind them. Watercolour and ink." fetchpriority="high" decoding="async">
+    <div class="shade"></div>
+    <div class="cap">
+      <div class="kicker">Europe &middot; 1444&ndash;1454</div>
+      <h1>Lord Marshal<span class="thin">The Lists of Europe</span></h1>
+      <p class="lede">Ride the lists in first person. Break lances against kings' champions. Marry yourself into history by accident.</p>
+    </div>
+  </div>
+
+  <div class="titlerow">
+    <div>
+      <p>You hold the office of Lord Marshal of the Lists. That is a real office: the man who keeps order on the tournament field. It pays badly. It puts you in front of every crown in Europe.</p>
+      <p class="small muted">The jousts here are invented. The people, years and weddings behind them are not. One fiction, one true frame.</p>
+      <div class="btnrow">
+        <button class="btn" id="btnBegin">Enter the lists</button>
+        <button class="btn ghost" id="btnHow">How to joust</button>
+      </div>
+      <div class="ledger" id="titleLedger"></div>
+    </div>
+    <article class="tcard herocard" aria-label="The Lord Marshal card">
+      <div class="num">I &middot; The Marshal</div>
+      <div class="art"><img src="/img/cards/lord-marshal.jpg" alt="Tarot card art: a Lord Marshal in plate armour with a red plume, lance upright, on a caparisoned warhorse." decoding="async"></div>
+      <div class="name">The Lord Marshal</div>
+      <div class="kw">Office, not birth. A good horse, a cracked lance, and the ear of every king who wants a spectacle.</div>
+      <div class="sig">Arms: a gold cross on crimson</div>
+    </article>
+  </div>
+  <div class="notebox"><b>Goal:</b> be the best jouster in Europe and marry into history without meaning to. The campaign runs eleven chapters. Wins unlock the next road. Side quests pay for your harness. Favour decides whose ring you end up wearing.</div>
+</section>
+
+<!-- ============ MAP ============ -->
+<section id="s-map" class="screen" aria-label="Campaign map">
+  <div class="ledger" id="mapLedger"></div>
+  <div class="btnrow" style="margin-top:4px">
+    <button class="btn small ghost" data-go="armoury">The armoury</button>
+    <button class="btn small ghost" data-go="chronicle">The chronicle</button>
+    <button class="btn small ghost" data-go="title">Title</button>
+  </div>
+  <div class="mapbox">
+    <div class="maptip" id="mapTip">The roads of Europe</div>
+    <div class="maparea" id="mapArea">
+      <svg viewBox="0 0 1000 700" role="img" aria-label="Parchment map of Europe with the campaign roads marked" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="sea" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#1d2a3d"/><stop offset="1" stop-color="#0c131d"/></radialGradient>
+          <linearGradient id="landg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c392"/><stop offset="1" stop-color="#c2aa78"/></linearGradient>
+          <pattern id="hatch" width="7" height="7" patternTransform="rotate(40)" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(80,58,30,.14)" stroke-width="1"/></pattern>
+          <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" result="n"/><feColorMatrix in="n" type="saturate" values="0" result="g"/><feComponentTransfer in="g" result="a"><feFuncA type="linear" slope=".14"/></feComponentTransfer><feComposite in="SourceGraphic" in2="a" operator="in"/></filter>
+        </defs>
+        <rect width="1000" height="700" fill="url(#sea)"/>
+        <g stroke="rgba(232,163,61,.10)" fill="none" stroke-width="1">
+          <path d="M0 120 Q250 80 500 130 T1000 90"/><path d="M0 260 Q300 210 600 260 T1000 220"/><path d="M0 420 Q260 380 520 430 T1000 380"/><path d="M0 560 Q280 520 560 570 T1000 520"/>
+        </g>
+        <!-- land -->
+        <path fill="url(#landg)" stroke="#8a6a3a" stroke-width="2.2" stroke-linejoin="round"
+          d="M120 520 L172 470 L232 474 L300 432 L332 362 L400 332 L432 292 L470 282 L502 250 L542 226 L560 190 L578 148 L600 172 L642 200 L716 182 L800 168 L852 200 L902 250 L884 330 L820 380 L860 420 L800 432 L760 470 L738 518 L700 540 L650 562 L600 590 L566 542 L582 600 L540 622 L520 562 L480 520 L450 480 L400 472 L350 500 L300 532 L200 562 L142 558 Z"/>
+        <path fill="url(#landg)" stroke="#8a6a3a" stroke-width="2" stroke-linejoin="round" d="M328 96 L374 102 L396 138 L386 176 L362 198 L372 224 L352 252 L320 238 L304 204 L314 174 L298 148 L308 116 Z"/>
+        <path fill="url(#landg)" stroke="#8a6a3a" stroke-width="2" d="M266 150 L292 140 L302 168 L290 198 L266 202 L256 174 Z"/>
+        
+        <path fill="url(#landg)" stroke="#8a6a3a" stroke-width="2" d="M622 62 L700 40 L742 120 L700 182 L660 152 L620 100 Z"/>
+        <path fill="url(#hatch)" d="M120 520 L172 470 L232 474 L300 432 L332 362 L400 332 L432 292 L470 282 L502 250 L542 226 L560 190 L578 148 L600 172 L642 200 L716 182 L800 168 L852 200 L902 250 L884 330 L820 380 L860 420 L800 432 L760 470 L738 518 L700 540 L650 562 L600 590 L566 542 L582 600 L540 622 L520 562 L480 520 L450 480 L400 472 L350 500 L300 532 L200 562 L142 558 Z"/>
+        <g fill="#7e6444" font-family="Cinzel, Georgia, serif" font-size="15" font-style="italic" opacity=".8">
+          <text x="150" y="330" transform="rotate(-72 150 330)">ATLANTIC</text>
+          <text x="480" y="180" transform="rotate(-24 480 180)">NORTH SEA</text>
+          <text x="600" y="640" font-size="16">MEDITERRANEAN</text>
+          <text x="790" y="415" font-size="13">BLACK SEA</text>
+        </g>
+        <g id="routeLayer" fill="none" stroke="rgba(232,163,61,.5)" stroke-width="2" stroke-dasharray="7 7"></g>
+        <g font-family="Cinzel, Georgia, serif" font-size="13" fill="rgba(243,234,216,.45)">
+          <text x="946" y="60" text-anchor="middle">N</text>
+          <path d="M946 78 L946 46 M946 46 l-7 12 M946 46 l7 12" stroke="rgba(243,234,216,.45)" stroke-width="1.5" fill="none"/>
+        </g>
+      </svg>
+      <div id="nodeLayer"></div>
+    </div>
+  </div>
+  <div class="legend"><span><i style="background:#e8a33d"></i>Won</span><span><i style="background:#fdf6df"></i>Open</span><span><i style="background:#33425a"></i>Locked</span><span><i style="border:1px dashed #e8a33d;background:transparent"></i>Side quest</span></div>
+  <div class="chapterlist" id="chapterList"></div>
+</section>
+
+<!-- ============ CHAPTER ============ -->
+<section id="s-chapter" class="screen" aria-label="Chapter">
+  <div class="btnrow"><button class="btn small ghost" data-go="map">&larr; The map</button></div>
+  <div id="chapterBody"></div>
+</section>
+
+<!-- ============ BOUT ============ -->
+<section id="s-bout" class="screen" aria-label="The lists">
+  <div class="duelhead"><span id="duelPlace">The lists</span><button id="btnQuit" style="appearance:none;background:none;border:1px solid var(--line);border-radius:999px;color:var(--dim);font:600 11px system-ui,sans-serif;letter-spacing:.08em;padding:5px 10px;cursor:pointer">Withdraw</button><span id="duelStake">Three passes</span></div>
+  <div class="hpwrap">
+    <div class="hpcol"><div class="nm"><b id="pName">You</b><span id="pHp">100</span></div><div class="bar"><i id="pBar" style="width:100%"></i></div></div>
+    <div class="passbadge" id="passBadge">PASS I</div>
+    <div class="hpcol right"><div class="nm"><span id="bHpTxt">100</span><b id="bName">Rival</b></div><div class="bar"><i id="bBar" style="width:100%"></i></div></div>
+  </div>
+  <div class="fieldwrap">
+    <canvas id="field" width="960" height="600" aria-label="First-person view down the lists"></canvas>
+    <div class="fieldtag" id="fieldTag">The lists</div>
+    <div class="overlay" id="boutOverlay"><div class="inner" id="boutOverlayInner"></div></div>
+  </div>
+  <div class="phasebox">
+    <div class="prompt" id="prompt" aria-live="polite">Make ready.</div>
+    <div class="track" id="aimTrack">
+      <div class="seg" data-z="0" style="left:0;width:33.33%">HELM</div>
+      <div class="seg" data-z="1" style="left:33.33%;width:33.34%">CHEST</div>
+      <div class="seg" data-z="2" style="left:66.67%;width:33.33%">SHIELD</div>
+      <div class="ptr" id="aimPtr"></div>
+    </div>
+    <div class="track" id="strikeTrack">
+      <div class="band" id="strikeBand"></div>
+      <div class="ptr" id="strikePtr"></div>
+    </div>
+    <div class="defrow" id="defRow">
+      <button class="defbtn" data-g="0"><span>&#8593;</span>Shield high<small>helm</small></button>
+      <button class="defbtn" data-g="1"><span>&#9670;</span>Couch<small>chest</small></button>
+      <button class="defbtn" data-g="2"><span>&#8595;</span>Duck<small>low</small></button>
+    </div>
+    <button class="btn action" id="btnAction">Set the lance</button>
+    <div class="feed" id="feed" aria-live="polite"></div>
+    <div class="kbd">Keyboard: Space to set, strike and couch. Arrow up or down to guard. One, two, three also work.</div>
+  </div>
+</section>
+
+<!-- ============ ARMOURY ============ -->
+<section id="s-armoury" class="screen" aria-label="The armoury">
+  <div class="btnrow"><button class="btn small ghost" data-go="map">&larr; The map</button></div>
+  <div class="kicker">The armoury</div>
+  <h1>The harness</h1>
+  <p class="muted small">Coin buys iron. Renown buys nothing; it only tells the world who you are. Every level lasts the whole campaign.</p>
+  <div class="ledger" id="armouryLedger"></div>
+  <div class="grid" id="upgradeGrid"></div>
+  <div class="notebox"><b>Where coin comes from:</b> winning passes, side quests, and the purse at each tournament. A defeat pays nothing but the crowd still learns your name.</div>
+</section>
+
+<!-- ============ CHRONICLE ============ -->
+<section id="s-chronicle" class="screen" aria-label="The chronicle">
+  <div class="btnrow"><button class="btn small ghost" data-go="map">&larr; The map</button></div>
+  <div class="kicker">The chronicle</div>
+  <h1>What Europe says happened</h1>
+  <p class="muted small">Dispatches written after each list. Some of this is true. The jousts are not. Real people, real years, invented lances.</p>
+  <div id="devotionBox"></div>
+  <div id="chronicleList"></div>
+  <div class="notebox" id="truthBox"><b>Historical note:</b> Margaret of Anjou married Henry VI in 1445. Mary of Guelders married James II of Scotland in 1449. Eleanor of Portugal married Frederick III in 1452. Isabella of Bourbon married Charles of Burgundy in 1454. Jacques de Lalaing, John Talbot, John Hunyadi and Antoine, Bastard of Burgundy, were real champions. This game lends them invented lances and lets you take their weddings.</div>
+</section>
+
+<!-- ============ EPILOGUE ============ -->
+<section id="s-epilogue" class="screen" aria-label="Epilogue">
+  <div id="epilogueBody"></div>
+</section>
+
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="sheet"><button class="x" id="modalX" aria-label="Close">&times;</button><div id="modalBody"></div></div>
+</div>
+
+<footer class="wrap">
+  <p>Lord Marshal &middot; The Lists of Europe. A LeonLink game. Card art made for this game. Historical fiction: the people were real, the jousts were not.</p>
+  <p><a href="/lobby/">More games</a> &middot; <a href="/games/tarots-plus.html">Tarots+</a> &middot; <a href="/">LeonLink</a></p>
+</footer>
+
+<script>
+/* ---------------- data ---------------- */
+const SAVE_KEY='ll-lord-marshal-v1';
+const ART={
+  marshal:'/img/cards/lord-marshal.jpg',banner:'/img/cards/lm-banner.jpg',lady:'/img/cards/lm-lady.jpg',
+  lalaing:'/img/cards/lm-lalaing.jpg',talbot:'/img/cards/lm-talbot.jpg',bastard:'/img/cards/lm-bastard.jpg',
+  turk:'/img/cards/lm-turk.jpg',charolais:'/img/cards/lm-charolais.jpg',hunyadi:'/img/cards/lm-hunyadi.jpg',
+  mary:'/img/cards/lm-mary.jpg',eleanor:'/img/cards/lm-eleanor.jpg'
+};
+const LADIES={
+  isabella:{name:'Isabella of Bourbon',house:'Bourbon',art:ART.lady,meet:3,note:'Betrothed to Charles of Burgundy. Keeps her own score of the lists.'},
+  mary:{name:'Mary of Guelders',house:'Guelders',art:ART.mary,meet:5,note:'Bride of James II of Scotland. Watches with a hawk on her wrist.'},
+  eleanor:{name:'Eleanor of Portugal',house:'Aviz',art:ART.eleanor,meet:6,note:'Being weighed by the Emperor\u2019s envoys. Asks what you would do with a crown.'}
+};
+const CHAPTERS=[
+ {id:'smithfield',n:'I',year:1444,place:'Smithfield',country:'England',x:362,y:214,sky:['#e8cfa0','#c58a50'],accent:'#b3232a',
+  title:'The office',
+  story:['Henry VI does not like tournaments. His new queen\u2019s household does. So the heralds have built the lists at Smithfield and handed you the baton of Lord Marshal, an office that keeps order on the field and pays you in prestige.',
+   'You are also expected to ride. The Duke of Suffolk\u2019s man, Sir Lionel Faucet, has told the court that a marshal who jousts is a smith who fights with his own tongs. He will say it again with a lance.'],
+  stake:'Win, and the office is yours in truth. The purse is thin, but the road to Flanders opens.',
+  reward:{coin:80,renown:140},
+  boss:{id:'faucet',name:'Sir Lionel Faucet',sub:'The Herald\u2019s Blade',art:null,glyph:'\u269C',initial:'F',hp:100,dmg:10,speed:.2,feint:0,guard:1,
+    colours:{cap:'#1d3557',trim:'#e8a33d',plume:'#f4c06a',charge:'#fdf6df'},
+    quote:'A marshal who jousts. How modern.',tactic:'Faucet guards one zone well and the other two badly. Find the open one.'},
+  win:'The crowd carried the splinters home. Suffolk paid the purse through his teeth. A sealed letter went to Bruges: the Duke of Burgundy\u2019s steward wants the marshal at the wedding lists.'},
+ {id:'bruges',n:'II',year:1445,place:'Bruges',country:'Flanders',x:448,y:282,sky:['#d9c7a2','#8f7452'],accent:'#7a1016',
+  title:'The knight without fear',
+  story:['The Burgundian court has turned jousting into government. A purse from Philip the Good buys your harness. A favour from Philip buys your name, and names are what a Lord Marshal has instead of land.',
+   'Jacques de Lalaing has not been unhorsed in living memory. He rides for the duke, for the duchess, and because he likes it.'],
+  stake:'Philip the Good is watching from the gilded box. So is every herald in the Low Countries.',
+  reward:{coin:140,renown:220},
+  boss:{id:'lalaing',name:'Jacques de Lalaing',sub:'The Good Knight',art:ART.lalaing,hp:130,dmg:13,speed:.5,feint:.15,guard:1,
+    colours:{cap:'#7a1016',trim:'#e8a33d',plume:'#f4c06a',charge:'#e8a33d'},
+    quote:'Couch your lance, Marshal. I have a reputation to keep.',tactic:'Lalaing changes his guard late. Watch the shield, not the herald.'},
+  win:'Lalaing picked you up himself and laughed like a boy. Philip gave you a golden spur. The duchess asked your name twice, which in Burgundy is a contract.'},
+ {id:'saumur',n:'III',year:1446,place:'Saumur',country:'Anjou',x:356,y:378,sky:['#cfd6c4','#7f8a6f'],accent:'#3f5a3a',
+  title:'The queen\u2019s letter',
+  story:['Ren\u00e9 of Anjou is king of nothing and the best tournament host in Europe. He has written a book about how a tournament should be run, and he tests every rule on the men who ride for him.',
+   'His daughter Margaret, queen of England, is at Saumur. She has a letter she will not trust to a courier, and a household that talks.'],
+  stake:'The queen\u2019s favour is not a marriage. It is a name that opens doors in England and France both.',
+  reward:{coin:160,renown:260},
+  boss:{id:'bueil',name:'Jean de Bueil',sub:'The Jouvencel',art:null,glyph:'\u2694',initial:'B',hp:140,dmg:14,speed:.45,feint:.2,guard:1,
+    colours:{cap:'#2f4a3a',trim:'#d9c48f',plume:'#fdf6df',charge:'#c9bfa8'},
+    quote:'Ren\u00e9 wrote the rules. I enforce them.',tactic:'Bueil is patient. He guards the chest, so take the helm when it shows.'},
+  win:'Ren\u00e9 closed his book and said the rules held. The queen\u2019s letter went north with your seal on it, and every man in the gallery saw whose seal it was.'},
+ {id:'dijon',n:'IV',year:1447,place:'Dijon',country:'Burgundy',x:430,y:352,sky:['#e2cfae','#9c7a54'],accent:'#6b4a8a',
+  title:'A boy with a grudge',
+  story:['Charles, count of Charolais, is twenty, in love with war, and jousts like a man who has never been hit. His betrothal to Isabella of Bourbon is being argued in the next room.',
+   'Isabella watches the lists with her women and keeps her own score. She is not the prize here, whatever the heralds say. She is the one keeping count.'],
+  stake:'Charles wants a name to carry into his own court. You want a purse and a favour. Neither of you has said so.',
+  reward:{coin:190,renown:300},
+  boss:{id:'charolais',name:'Charles of Charolais',sub:'Count of Charolais',art:ART.charolais,hp:150,dmg:17,speed:.7,feint:.1,guard:1,
+    colours:{cap:'#22222a',trim:'#e8a33d',plume:'#f4c06a',charge:'#c9a227'},
+    quote:'They say you are the best in Europe. They say it loudly, in my father\u2019s hall.',tactic:'Charles rides fast and swings wide. His guard drops when he is angry.'},
+  win:'Charles took the fall badly and the loss better. Isabella sent down a ribbon with no message attached, which is a message.'},
+ {id:'rouen',n:'V',year:1449,place:'Rouen',country:'Normandy',x:392,y:300,sky:['#c9c3b4','#6f6a60'],accent:'#7a1016',
+  title:'The old wolf',
+  story:['England holds Normandy on paper and very little else. John Talbot, Earl of Shrewsbury, has been fighting in France since before you could lift a lance, and he thinks tournaments are for boys with good teeth.',
+   'He rides anyway, because the king asked. The French captains in the stands have come to watch him fail.'],
+  stake:'A purse, and the kind of respect that only comes from being hit by Talbot and staying on.',
+  reward:{coin:220,renown:340},
+  boss:{id:'talbot',name:'John Talbot',sub:'Earl of Shrewsbury',art:ART.talbot,hp:170,dmg:19,speed:.35,feint:.25,guard:1,
+    colours:{cap:'#5a1414',trim:'#b9b2a4',plume:'#c9bfa8',charge:'#b3232a'},
+    quote:'You keep the field tidy, Marshal. I keep it honest.',tactic:'Talbot hits like a hammer and telegraphs it late. Guard early if you must guard at all.'},
+  win:'Talbot saluted with a broken lance and rode off before the applause. The French captains stopped laughing. One of them wrote your name down.'},
+ {id:'stirling',n:'VI',year:1449,place:'Stirling',country:'Scotland',x:344,y:142,sky:['#c3cbd0','#6d7c86'],accent:'#243b2f',
+  title:'The bride\u2019s champion',
+  story:['James II is marrying Mary of Guelders, and the Douglas earls mean to remind the crown who holds the roads. William Douglas rides as the bride\u2019s champion, which is a threat with ribbons on it.',
+   'Mary watches from the gallery with her Dutch ladies and a hawk on her wrist. She has been in Scotland for a month and has already learned who lies to her.'],
+  stake:'A Scottish purse, and a bride who is watching every pass with a hawk\u2019s patience.',
+  reward:{coin:250,renown:380},
+  boss:{id:'douglas',name:'William Douglas',sub:'8th Earl of Douglas',art:null,glyph:'\u2660',initial:'D',hp:175,dmg:18,speed:.55,feint:.3,guard:1,
+    colours:{cap:'#1b1b1f',trim:'#b9b2a4',plume:'#4a5a4a',charge:'#b9b2a4'},
+    quote:'The bride is mine to keep safe. You are mine to unhorse.',tactic:'Douglas feints. His true lane is the one he leaves until the last moment.'},
+  win:'Mary sent down her glove. Douglas went home with a cracked shoulder and a grudge that will outlive the treaty.'},
+ {id:'lisbon',n:'VII',year:1450,place:'Lisbon',country:'Portugal',x:158,y:494,sky:['#e6d3ae','#b07a4a'],accent:'#0f5a5a',
+  title:'The infanta\u2019s question',
+  story:['Portugal is selling the future: ships, sugar, and an infanta. Eleanor of Portugal is being weighed by the Emperor\u2019s envoys, who have brought a list of demands and no gifts.',
+   'A tournament on the Tagus is the excuse. The king\u2019s champion rides for the honour of the house. You ride for a purse you need more than honour.'],
+  stake:'Win, and the envoys must write your name in their dispatches next to the bride\u2019s.',
+  reward:{coin:280,renown:420},
+  boss:{id:'tagus',name:'Dom Rui de Menezes',sub:'The Tagus Champion',art:null,glyph:'\u2693',initial:'R',hp:165,dmg:17,speed:.5,feint:.2,guard:1,
+    colours:{cap:'#0f5a3a',trim:'#e8a33d',plume:'#fdf6df',charge:'#b3232a'},
+    quote:'The sea is ours. The lists can be yours for an afternoon.',tactic:'Menezes has a good shield arm. The helm stays open longer than it should.'},
+  win:'Eleanor asked what you would do with a crown. You said something honest, and she laughed, and the Emperor\u2019s envoys stopped writing.'},
+ {id:'mainz',n:'VIII',year:1451,place:'Mainz',country:'The Empire',x:540,y:312,sky:['#cfc9b6','#77705e'],accent:'#3a3a4a',
+  title:'The printed rumour',
+  story:['A printer in Mainz is pressing pages with movable type. The first thing he printed that anybody read was a rumour about a wedding, and the rumour named your name.',
+   'Baron Ulrich vom Rhein took offence on behalf of a cousin nobody has met. He has called the lists to settle it, which is what men do when they cannot read.'],
+  stake:'Your name is on paper for the first time. On paper, a loss travels faster than a horse.',
+  reward:{coin:300,renown:470},
+  boss:{id:'rhein',name:'Baron Ulrich vom Rhein',sub:'Baron of the Rhine',art:null,glyph:'\u269C',initial:'U',hp:180,dmg:18,speed:.45,feint:.3,guard:1,
+    colours:{cap:'#2a2a33',trim:'#c9a227',plume:'#b3232a',charge:'#e8a33d'},
+    quote:'Ink is cheap. Iron is not. Let us see which one you are.',tactic:'The baron is slow and heavy. He cannot guard the low line and the helm at once.'},
+  win:'Gutenberg printed your victory on a single sheet before the courier left. Europe read about the joust before it heard the thunder of it.'},
+ {id:'buda',n:'IX',year:1452,place:'Buda',country:'Hungary',x:652,y:356,sky:['#d8bb9a','#8a5a48'],accent:'#7a1016',
+  title:'The muster with ribbons',
+  story:['John Hunyadi has spent ten years keeping the Turk out of Hungary. He does not care about jousting. He cares about the hundred knights who will follow the man who wins.',
+   'The lists at Buda are a muster with ribbons on it. Every young lord in the kingdom has come to be seen. So has every spy.'],
+  stake:'Hunyadi\u2019s table is where the crusade is planned. A seat at it is worth more than a purse.',
+  reward:{coin:340,renown:520},
+  boss:{id:'hunyadi',name:'John Hunyadi',sub:'Voivode of Transylvania',art:ART.hunyadi,hp:200,dmg:21,speed:.65,feint:.35,guard:1,
+    colours:{cap:'#7a1016',trim:'#fdf6df',plume:'#fdf6df',charge:'#b9b2a4'},
+    quote:'I have killed better men than you with worse manners. Couch.',tactic:'Hunyadi gives you nothing. Every open zone closes a heartbeat after it opens.'},
+  win:'Hunyadi put you at his right hand and poured the wine himself. Then he said the only honest thing anyone said to you all year.'},
+ {id:'constantinople',n:'X',year:1453,place:'The Golden Horn',country:'Byzantium',x:736,y:470,sky:['#6f6a7a','#2a2430'],accent:'#0f5a5a',night:true,
+  title:'The last list',
+  story:['The great city is closing its gates. The Emperor\u2019s steward asks the Lord Marshal for one last list on the shore of the Golden Horn, to be seen from the walls. It is not for sport. It is so the city remembers it can be watched.',
+   'Across the water, the Sultan\u2019s champion accepts the challenge. He has a silk coat and no doubt at all.'],
+  stake:'A purse in gold, a city watching, and a ship waiting at the harbour for whoever needs it most.',
+  reward:{coin:400,renown:620},
+  boss:{id:'sinan',name:'Kara Sinan Bey',sub:'The Sultan\u2019s Champion',art:ART.turk,hp:215,dmg:22,speed:.7,feint:.45,guard:1,
+    colours:{cap:'#0f3f44',trim:'#e8a33d',plume:'#e8a33d',charge:'#fdf6df'},
+    quote:'The walls are a rumour. Let us give them one honest hour.',tactic:'Sinan feints twice. Trust the flash closest to impact, not the first.'},
+  win:'The city fell on the 29th of May, as it did in the world we know. What changed was smaller: three hundred men who should have slept were awake, and the sea walls held one hour longer. Long enough for a ship, and for the list of debts it carried.'},
+ {id:'pheasant',n:'XI',year:1454,place:'Bruges, the Pheasant Feast',country:'Burgundy',x:474,y:238,sky:['#e0cba6','#8c6a4a'],accent:'#6b4a8a',
+  title:'The last great list',
+  story:['Philip the Good has sworn a crusade he cannot pay for, and to sweeten the oaths he holds the greatest list of the age. In the morning Charles of Burgundy weds Isabella of Bourbon.',
+   'In the afternoon Antoine, Bastard of Burgundy, the best lance in Europe, rides for the bride\u2019s house. Somewhere in the treaty there is a clause about a champion\u2019s favour. Nobody read it.'],
+  stake:'Everything. The purse, the name, the treaty, and a clause with your name not yet on it.',
+  reward:{coin:500,renown:800},
+  boss:{id:'antoine',name:'Antoine, Bastard of Burgundy',sub:'The Best Lance in Europe',art:ART.bastard,hp:240,dmg:24,speed:.8,feint:.5,guard:1,
+    colours:{cap:'#1a1a2e',trim:'#c0c6d4',plume:'#3a2a5a',charge:'#c0c6d4'},
+    quote:'My father owns the field. I own the afternoon. Take a pass at it.',tactic:'Antoine is the best there is. Expect a late change of lane on every pass.'}
+ }
+];
+const UPGRADES=[
+ {id:'lance',name:'The Lance',kw:'Ash shaft, steel coronel. More of your strike reaches the man.',gain:n=>'+'+n*5+' strike damage',costs:[80,150,240,360]},
+ {id:'shield',name:'The Shield',kw:'A bigger heater and a better strap. Blocks hurt less, and the guard window opens sooner.',gain:n=>'+'+n*8+'% blocked, +'+n*80+'ms window',costs:[80,150,240,360]},
+ {id:'armour',name:'The Harness',kw:'Plate over mail over padding. You stay in the saddle longer than you should.',gain:n=>'+'+n*20+' health',costs:[80,150,240,360]},
+ {id:'horse',name:'The Destrier',kw:'A wide chest and a steady mouth. The aim reticle moves slower.',gain:n=>'Aim speed \u2212'+n*7+'%',costs:[90,160,250,380]},
+ {id:'helm',name:'The Helm',kw:'A narrow slit, a padded brow, and a longer eye for the timing band.',gain:n=>'Strike band +'+n*2.2+'%',costs:[90,160,250,380]}
+];
+const QUESTS=[
+ {id:'mill',ch:0,title:'The Widow\u2019s Mill',blurb:'A miller\u2019s widow has grain to move and the road is full of Suffolk\u2019s men. She offers what she has.',
+  options:[{label:'Escort the cart',res:'You rode the cart to market yourself, in armour, at a walk. The widow paid in coin and in a story that reached the taverns before you did.',eff:{coin:45,renown:70}},
+           {label:'Take the millstone as surety',res:'You took the millstone. The widow will not grind again this winter. Word of it travels, and not through taverns.',eff:{coin:85,renown:-25}}]},
+ {id:'salt',ch:1,title:'The Salt Road',blurb:'A Bruges salt merchant needs a name on a bill of lading. Two weeks and the ships come back.',
+  options:[{label:'Put in 60 deniers',cost:60,res:'The ships came back. The merchant paid you before the second pass and watched the rest of the list from the front row.',eff:{coin:210}},
+           {label:'Keep the purse shut',res:'You kept the purse. The merchant found another name, and it was not yours.',eff:{}}]},
+ {id:'letter',ch:2,title:'The Queen\u2019s Letter',blurb:'Margaret of Anjou wants a letter in England before the French court hears of it. Saumur is full of ears.',
+  options:[{label:'Carry it yourself',res:'You carried the queen\u2019s letter and rode two nights without sleeping. Whatever it said, it arrived first.',eff:{renown:90,favour:1}},
+           {label:'Read it, then burn it',res:'You read enough. You burned it. Margaret thanked you in front of the court, and looked at you the way people look at a closed door.',eff:{coin:50,renown:-20}}]},
+ {id:'armourer',ch:3,title:'The Armourer\u2019s Debt',blurb:'The Dijon armourer is two months behind on his rent. He offers a session at his bench instead of coin.',
+  options:[{label:'Pay his rent (80)',cost:80,res:'He fitted your lance himself, with the patience of a man working off a debt and the skill of one who wants to be remembered.',eff:{lance:1,renown:30}},
+           {label:'Let him sweat',res:'You let him sweat. He fitted Charles\u2019s harness that night, and told him where your guard sits low.',eff:{}}]},
+ {id:'spy',ch:4,title:'The Spy in the Stands',blurb:'A man in the Talbot colours is counting English lances and writing down windows. He has not noticed that you have noticed.',
+  options:[{label:'Have him seized',res:'They took him quietly, with the score sheet in his boot. The earl never thanked you. The French captains sent wine.',eff:{coin:60,renown:110}},
+           {label:'Sell him to Talbot',res:'You sold the man back to Talbot for a purse. It was the most profitable afternoon of the summer and the quietest.',eff:{coin:170,renown:-70}}]},
+ {id:'bread',ch:5,title:'The Kirk\u2019s Bread',blurb:'The crowd at Stirling paid to stand and cannot pay for dinner. The kirk is asking the riders for the price of bread.',
+  options:[{label:'Feed the crowd (50)',cost:50,res:'Bread for four hundred. Mary of Guelders saw the whole thing from the gallery and said nothing, which for a bride is a speech.',eff:{dev:{mary:2},renown:40}},
+           {label:'Ride on',res:'You rode on. The kirk bought flour on credit. Nobody died and everybody remembered.',eff:{}}]},
+ {id:'wager',ch:6,title:'The Lisbon Wager',blurb:'A Genoese factor will take your money at three to one against your own arm, if you have the nerve.',
+  options:[{label:'Back yourself (40)',cost:40,res:'He paid out at three to one, slowly, in public, with a face like a closing port.',eff:{coin:160,renown:30}},
+           {label:'Watch the ships',res:'You watched the ships instead. The factor won nothing from you and liked you for it.',eff:{renown:20}}]},
+ {id:'press',ch:7,title:'The Printer\u2019s Proof',blurb:'Gutenberg wants to set your coat of arms in type before the court reads the wrong version of your name.',
+  options:[{label:'Pay the printer (50)',cost:50,res:'Your arms came off the press on a single sheet, gold leaf on the initial. He kept a proof for himself. It is in a museum in a world that has one.',eff:{renown:120}},
+           {label:'Take a free proof',res:'You took the free proof. The printer took the credit in his own pamphlet, and spelled your name wrong for six editions.',eff:{renown:40}}]},
+ {id:'relic',ch:9,title:'The Relic at the Gate',blurb:'A priest is carrying a box out of the city before the gates close. He asks for a purse for the poor and gives nothing but a blessing.',
+  options:[{label:'Empty your purse (90)',cost:90,res:'You emptied your purse at the gate. The priest wrote your name in his book. Later, a copy of that page reached Bruges and a woman read it aloud.',eff:{favour:1,renown:110}},
+           {label:'Keep it for the ship',res:'You kept your purse for the ship. The priest did not judge you. There was no time to.',eff:{}}]}
+];
+const TITLES=[[0,'Lord Marshal of the Lists'],[300,'Knight of the Golden Spur'],[700,'Champion of the Lists'],[1300,'Constable of the Lists'],[2100,'Prince of the Lists']];
+const DEFAULTS={started:false,name:'',coin:120,renown:0,upg:{lance:0,shield:0,armour:0,horse:0,helm:0},cleared:[],progress:0,dev:{isabella:0,mary:0,eleanor:0},met:[],log:[],quests:{},wins:0,losses:0,flawless:0,favour:0,finished:false,ending:null};
+let S=loadState();
+function loadState(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return JSON.parse(JSON.stringify(DEFAULTS));const o=JSON.parse(raw);return Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),o,{upg:Object.assign({},DEFAULTS.upg,o.upg||{}),dev:Object.assign({},DEFAULTS.dev,o.dev||{})});}catch(e){return JSON.parse(JSON.stringify(DEFAULTS));}}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function num(n){return Math.round(n).toLocaleString('en-US')}
+function hpMax(){return 100+S.upg.armour*20}
+function dmgBase(){return 16+S.upg.lance*5}
+function rank(){let t=TITLES[0][1];for(const[k,n]of TITLES)if(S.renown>=k)t=n;return t}
+function favourTotal(){return S.favour+S.dev.isabella+S.dev.mary+S.dev.eleanor}
+function chapterState(i){if(S.cleared.includes(CHAPTERS[i].id))return'done';if(i<=S.progress)return'open';return'locked'}
+function ladyMet(id){return S.met.includes(id)}
+function logEvent(year,place,title,text){S.log.unshift({year,place,title,text});if(S.log.length>40)S.log.length=40}
+function cardHTML(o){
+  const fb=o.art?`<img src="${o.art}" alt="${esc(o.alt||o.name+' card art')}" loading="lazy" decoding="async">`:`<div class="fallback"><div><b>${esc(o.initial||o.name.charAt(0))}</b><i>${esc(o.glyph||'\u269C')} ${esc(o.sub||'')}</i></div></div>`;
+  return `<article class="tcard ${o.cls||''}" ${o.aria?'aria-label="'+esc(o.aria)+'"':''}>
+    <div class="num">${esc(o.num||'')}</div>
+    <div class="art">${fb}</div>
+    <div class="name">${esc(o.name)}</div>
+    <div class="kw">${o.kw||''}</div>
+    ${o.sig?`<div class="sig">${esc(o.sig)}</div>`:''}
+  </article>`;
+}
+function bossCard(boss,num){
+  return cardHTML({num:num||'The rival',name:boss.name,art:boss.art,initial:boss.initial,glyph:boss.glyph,sub:boss.sub,kw:esc(boss.tactic),sig:boss.sub});
+}
+/* ---------------- the lists (bout engine) ---------------- */
+const CV={el:null,ctx:null,w:960,h:600,ready:false};
+const B={active:false,i:0,ch:null,boss:null,phase:'idle',t0:0,hp:100,mhp:100,bhp:100,mbhp:100,pass:1,points:0,taken:0,flawless:true,
+  prog:0,aimPos:0,aimDir:1,aimGuard:1,aimZone:-1,aimQ:1,strikePos:0,strikeQ:0,bandW:.18,lane:-1,guardPick:-1,feinted:false,defEnd:0,defLen:1250,
+  shake:0,flash:0,parts:[],ended:false,log:[],last:0,acc:0,resolved:false,promptDone:false,reward:0,ren:0,first:false};
+const LANES=['HIGH','CHEST','LOW'];
+function fitCanvas(){if(!CV.el)return;const dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.max(280,CV.el.clientWidth||960);const h=w*(w<620?.78:.625);
+  CV.w=w;CV.h=h;CV.el.width=Math.round(w*dpr);CV.el.height=Math.round(h*dpr);CV.ctx.setTransform(dpr,0,0,dpr,0,0);CV.ready=true;}
+function initCanvas(){CV.el=$('field');if(!CV.el)return;CV.ctx=CV.el.getContext('2d');fitCanvas();window.addEventListener('resize',()=>{fitCanvas();});}
+
+function promptHTML(main,sub){$('prompt').innerHTML=esc(main)+(sub?'<span class="sub">'+sub+'</span>':'');}
+function feed(t,bad){const f=$('feed');f.textContent=t||'';f.className='feed'+(bad?' bad':'');}
+function hud(){
+  $('pName').textContent=(S.name||'The Marshal');
+  $('bName').textContent=B.boss?B.boss.name:'Rival';
+  $('pHp').textContent=Math.max(0,Math.round(B.hp));$('bHpTxt').textContent=Math.max(0,Math.round(B.bhp));
+  $('pBar').style.width=Math.max(0,B.hp/B.mhp*100)+'%';
+  $('bBar').style.width=Math.max(0,B.bhp/B.mbhp*100)+'%';
+  $('passBadge').textContent='PASS '+['I','II','III'][B.pass-1]+' / III';
+}
+function setTrack(id,on){$(id).classList.toggle('on',on)}
+function setAction(label,on){const b=$('btnAction');b.textContent=label;b.disabled=!on;b.style.display=on?'':'none';}
+
+function openBout(i){
+  const ch=CHAPTERS[i];
+  B.active=true;B.i=i;B.ch=ch;B.boss=ch.boss;B.phase='intro';B.pass=1;B.points=0;B.taken=0;B.flawless=true;B.prog=.22;B.parts=[];B.ended=false;B.resolved=false;B.shake=0;B.flash=0;
+  B.mhp=hpMax();B.hp=B.mhp;B.mbhp=ch.boss.hp;B.bhp=B.mbhp;
+  $('duelPlace').textContent=ch.place+', '+ch.year;
+  $('duelStake').textContent='Three passes';$('fieldTag').textContent=ch.place+' \u00b7 '+ch.year;
+  hud();setTrack('aimTrack',false);setTrack('strikeTrack',false);$('defRow').classList.remove('on');setAction('Set the lance',false);feed('');
+  promptHTML('The heralds call your name.','Make ready for the first pass.');
+  $('boutOverlayInner').innerHTML=`
+    <article class="tcard" style="max-width:240px;margin:0 auto">
+      <div class="num">${esc(ch.n)} &#183; ${esc(ch.place)}</div>
+      <div class="art">${B.boss.art?`<img src="${B.boss.art}" alt="${esc(B.boss.name)} card art">`:`<div class="fallback"><div><b>${esc(B.boss.initial)}</b><i>${esc(B.boss.glyph)} ${esc(B.boss.sub)}</i></div></div>`}</div>
+      <div class="name">${esc(B.boss.name)}</div>
+      <div class="sig">${esc(B.boss.sub)}</div>
+    </article>
+    <p class="quote" style="margin:12px 0 4px">&ldquo;${esc(B.boss.quote)}&rdquo;</p>
+    <p class="small muted" style="margin:0 0 12px">${esc(B.boss.tactic)}</p>
+    <button class="btn" id="btnCouch">Couch lances</button>
+    <button class="btn ghost small" id="btnWithdrawBout" style="margin-left:6px">Withdraw</button>`;
+  $('boutOverlay').classList.add('on');
+  $('btnCouch').onclick=()=>{$('boutOverlay').classList.remove('on');startPass();};
+  $('btnWithdrawBout').onclick=()=>{leaveBout();};
+}
+function startPass(){
+  B.phase='aim';B.t0=performance.now();B.aimPos=0;B.aimDir=1;B.aimZone=-1;B.strikeQ=0;B.lane=-1;B.guardPick=-1;B.feinted=false;
+  B.aimGuard=Math.random()<.5?1:(Math.random()<.5?0:2);B.bandW=.18+S.upg.helm*.022;B.prog=.02;
+  B.aimDur=3400-B.boss.speed*500;clearTimeout(B.aimTimer);clearTimeout(B.strikeTimer);clearTimeout(B.defTimer);
+  B.aimTimer=setTimeout(()=>{if(B.active&&B.phase==='aim')aimTap();},B.aimDur);
+  document.querySelectorAll('#aimTrack .seg').forEach(s=>s.classList.toggle('guarded',+s.dataset.z===B.aimGuard));
+  setTrack('aimTrack',true);setTrack('strikeTrack',false);$('defRow').classList.remove('on');setAction('Set the lance',true);feed('');
+  promptHTML('Pick your opening.','The '+['helm','chest','shield'][B.aimGuard]+' is guarded \u2014 that segment is marked red.');
+  hud();
+}
+function aimTap(){
+  if(B.phase!=='aim')return;
+  clearTimeout(B.aimTimer);
+  const pos=B.aimPos;const zone=pos<1/3?0:pos<2/3?1:2;
+  const centre=(zone+.5)/3;B.aimZone=zone;
+  let q=(zone===B.aimGuard)?.42:1;
+  if(Math.abs(pos-centre)<.05)q*=(zone===B.aimGuard?1:1.28);
+  B.aimQ=q;
+  setTrack('aimTrack',false);setAction('',false);
+  const zname=['helm','chest','shield'][zone];
+  if(zone===B.aimGuard){feed('He has the '+zname+' covered. Your point skids.',true);promptHTML('A poor line.','You take the guarded '+zname+'.');}
+  else{feed('Lance set for the '+zname+'.');promptHTML('Lance set for the '+zname+'.','Now time the strike.');}
+  B.phase='lull';B.t0=performance.now();
+  setTimeout(()=>{if(B.active&&B.phase==='lull')startStrike();},380);
+}
+function startStrike(){
+  if(!B.active)return;
+  B.phase='strike';B.t0=performance.now();B.strikePos=0;B.resolved=false;
+  clearTimeout(B.strikeTimer);B.strikeTimer=setTimeout(()=>{if(B.active&&B.phase==='strike')strikeTap();},1050);
+  $('strikeBand').style.left=((.5-B.bandW/2)*100)+'%';$('strikeBand').style.width=(B.bandW*100)+'%';
+  setTrack('strikeTrack',true);setAction('Strike now',true);feed('');
+  promptHTML('Strike at the meeting point.','Tap inside the gold band for a clean break.');
+}
+function strikeTap(){
+  if(B.phase!=='strike'||B.resolved)return;
+  B.resolved=true;
+  const pos=B.strikePos;const half=B.bandW/2;const d=Math.abs(pos-.5);
+  let q;
+  if(d<half)q=1.92-(d/half)*.55; else q=Math.max(.42,.95-(d-half)*2.3);
+  if(pos>=.985)q=.4;
+  B.strikeQ=q;setTrack('strikeTrack',false);setAction('',false);
+  resolveStrike();
+}
+function resolveStrike(){
+  const aimMult=([1.35,1,.82][B.aimZone>=0?B.aimZone:1])*B.aimQ;
+  const dmg=Math.max(4,dmgBase()*aimMult*B.strikeQ*(.9+Math.random()*.2));
+  B.bhp=Math.max(0,B.bhp-dmg);B.points+=dmg;
+  const good=B.strikeQ>=1.25;
+  addImpact(B.strikeQ>=1.2);B.flash=good?.45:.2;B.shake=good?11:6;
+  feed(good?'Clean break. The shaft shivers to the vamplate.':'A glancing hit. The lance slides off.',!good);
+  promptHTML(good?'A clean break!':'The point skids off.');
+  hud();
+  setTimeout(()=>{if(B.active&&B.bhp>0)startDefend();else if(B.active)finishBout();},820);
+}
+function startDefend(){
+  if(!B.active)return;
+  B.phase='defend';B.t0=performance.now();B.lane=Math.floor(Math.random()*3);B.guardPick=-1;B.feinted=false;
+  B.defLen=1250+S.upg.shield*80;B.defEnd=B.t0+B.defLen;
+  clearTimeout(B.defTimer);B.defTimer=setTimeout(()=>{if(B.active&&B.phase==='defend'){B.phase='defresolve';resolveDefend();}},B.defLen);
+  if(Math.random()<B.boss.feint){setTimeout(()=>{if(B.active&&B.phase==='defend'){B.lane=(B.lane+1+Math.floor(Math.random()*2))%3;B.feinted=true;announceLane(true);B.flash=.15;}},Math.round(B.defLen*.62));}
+  setTrack('aimTrack',false);setTrack('strikeTrack',false);$('defRow').classList.add('on');
+  document.querySelectorAll('.defbtn').forEach(b=>b.classList.remove('hit','miss'));
+  setAction('',false);feed('');
+  announceLane();
+}
+function announceLane(feint){
+  promptHTML((feint?'He changes his line \u2014 ':'His point drops in \u2014 ')+LANES[B.lane]+'!',feint?'Guard again, quickly.':'Pick your guard.');
+}
+function guardTap(g){
+  if(B.phase!=='defend')return;
+  if(performance.now()>B.defEnd)return;
+  B.guardPick=g;
+  document.querySelectorAll('.defbtn').forEach(b=>b.classList.toggle('hit',+b.dataset.g===g));
+  feed('Guard set: '+['shield high','couched','ducking'][g]+'.');
+}
+function resolveDefend(){
+  const blocked=B.guardPick===B.lane;
+  const dmg=blocked?Math.max(2,B.boss.dmg*.16*(1-S.upg.shield*.06)):B.boss.dmg*(1-S.upg.shield*.09);
+  B.hp=Math.max(0,B.hp-dmg);B.taken+=dmg;if(!blocked)B.flawless=false;
+  document.querySelectorAll('.defbtn').forEach(b=>{const g=+b.dataset.g;b.classList.remove('hit');b.classList.add(g===B.lane?'hit':'miss');});
+  if(blocked){feed('Blocked. '+(B.guardPick===2?'You are under his shaft.':'Sparks off the shield.'));promptHTML('He breaks his lance on you.','You keep the saddle.');}
+  else if(B.guardPick<0){feed('You never guard. His point finds you.',true);promptHTML('Unanswered.','That will be remembered.');}
+  else{feed('Wrong guard. The lance lands clean.',true);promptHTML('Wrong guard.','The crowd groans.');}
+  B.shake=blocked?6:14;B.flash=blocked?.12:.4;hud();
+  setTimeout(()=>{if(B.active)endPass();},900);
+}
+function endPass(){
+  if(B.bhp<=0||B.hp<=0){finishBout();return;}
+  if(B.pass>=3){finishBout();return;}
+  B.pass++;hud();
+  $('defRow').classList.remove('on');setTrack('aimTrack',false);setTrack('strikeTrack',false);setAction('',false);
+  promptHTML('Pass '+['I','II','III'][B.pass-2]+' is over.','Fresh lances. The stewards are already running.');
+  feed('The heralds call the '+['second','third'][B.pass-2]+' pass.');
+  B.phase='break';B.t0=performance.now();
+  setTimeout(()=>{if(B.active&&B.phase==='break')startPass();},1500);
+}
+function finishBout(){
+  if(B.ended)return;
+  B.ended=true;B.phase='done';setTrack('aimTrack',false);setTrack('strikeTrack',false);$('defRow').classList.remove('on');setAction('',false);
+  const pp=B.hp/B.mhp, bp=B.bhp/B.mbhp;
+  let win;
+  if(B.bhp<=0)win=true;else if(B.hp<=0)win=false;else win=bp<pp;
+  if(Math.abs(bp-pp)<.02&&B.bhp>0&&B.hp>0){win=Math.random()<.5+.05*favourTotal();}
+  const ch=B.ch;
+  let purse=0,ren=0,first=false;
+  if(win){
+    first=!S.cleared.includes(ch.id);
+    purse=first?ch.reward.coin:Math.round(ch.reward.coin*.35);
+    ren=first?ch.reward.renown:40;
+    if(B.flawless){S.flawless++;ren+=20;purse+=20;}
+    S.wins++;S.coin+=purse;S.renown+=ren;
+    if(first){S.cleared.push(ch.id);S.progress=Math.max(S.progress,B.i+1);logEvent(ch.year,ch.place,ch.boss.name+' unhorsed',ch.win);
+      Object.keys(LADIES).forEach(id=>{if(LADIES[id].meet===B.i&&!S.met.includes(id))S.met.push(id);});}
+    B.reward=purse;B.ren=ren;B.first=first;save();
+  }else{S.losses++;save();}
+  promptHTML(win?'The judges raise your hand.':'The judges call it for him.');
+  showResult(win,purse,ren,first);
+}
+function showResult(win,purse,ren,first){
+  const ch=B.ch;
+  let extra='';
+  if(win&&B.i===CHAPTERS.length-1)extra='<button class="btn" id="btnToEnd">The wedding at Bruges</button>';
+  else if(win)extra='<button class="btn" id="btnOn">Continue the road</button>';
+  else extra='<button class="btn" id="btnRetry">Ride again</button>';
+  const ded=win&&eligibleLadies().length?`<button class="btn ghost" id="btnDedicate">Dedicate the victory</button>`:'';
+  $('boutOverlayInner').innerHTML=`
+    <div class="resultcard">
+      <div class="kicker">${esc(ch.place)} &#183; ${esc(ch.year)}</div>
+      <h2>${win?'Victory':'Defeat'}</h2>
+      <p>${win?(first?esc(ch.win):'You know this ground now. The crowd still pays for a good break.'):'He was better on the day. The field is still there tomorrow, and so are you.'}</p>
+      <div class="score"><span>Purse<b>${win?num(purse)+' d':'0'}</b></span><span>Renown<b>${win?'+'+num(ren):'0'}</b></span><span>Damage<b>${num(B.points)}</b></span></div>
+      <div class="btnrow" style="justify-content:center;margin-bottom:0">${extra}${ded}<button class="btn ghost" id="btnBackMap">The map</button></div>
+    </div>`;
+  $('boutOverlay').classList.add('on');
+  if($('btnOn'))$('btnOn').onclick=()=>{B.active=false;show('map');};
+  if($('btnRetry'))$('btnRetry').onclick=()=>{$('boutOverlay').classList.remove('on');B.ended=false;B.pass=1;B.points=0;B.hp=B.mhp;B.bhp=B.mbhp;B.flawless=true;B.active=true;hud();startPass();};
+  if($('btnToEnd'))$('btnToEnd').onclick=()=>{B.active=false;showEpilogue();};
+  if($('btnBackMap'))$('btnBackMap').onclick=()=>{B.active=false;show('map');};
+  if($('btnDedicate'))$('btnDedicate').onclick=()=>showDedication();
+}
+function eligibleLadies(){return Object.keys(LADIES).filter(id=>ladyMet(id));}
+function showDedication(){
+  const list=eligibleLadies();
+  $('boutOverlayInner').innerHTML=`<div class="panel" style="text-align:left;max-height:74vh;overflow:auto">
+    <div class="kicker">A favour asked</div><h2 style="font-family:Cinzel,serif">Dedicate the victory</h2>
+    <p class="small muted">A win means nothing until someone is named. The woman you name will hear of it before the heralds finish.</p>
+    ${list.map(id=>`<div class="questline" style="align-items:center"><div style="flex:1"><b>${esc(LADIES[id].name)}</b><div class="small muted">${esc(LADIES[id].note)}</div></div><button class="btn small" data-ded="${id}">Dedicate</button></div>`).join('')}
+    <div class="btnrow" style="margin-bottom:0"><button class="btn ghost small" id="btnNoDed">Name no one, keep the purse</button></div>`;
+  $('boutOverlayInner').querySelectorAll('[data-ded]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.ded;S.dev[id]+=B.flawless?3:2;S.favour+=1;save();
+    $('boutOverlayInner').innerHTML=`<div class="resultcard"><div class="kicker">A favour given</div><h2>${esc(LADIES[id].name.split(' ')[0])}</h2><p>The herald said your name and hers in one breath. She will deny hearing it, and everyone will know she did.</p><div class="btnrow" style="justify-content:center;margin-bottom:0"><button class="btn" id="btnAfterDed">Continue</button></div></div>`;
+    $('btnAfterDed').onclick=()=>{B.active=false;show(B.i===CHAPTERS.length-1?'epilogue':'map');if(B.i===CHAPTERS.length-1)showEpilogue();};
+  });
+  $('btnNoDed').onclick=()=>{S.favour+=1;save();B.active=false;show(B.i===CHAPTERS.length-1?'epilogue':'map');if(B.i===CHAPTERS.length-1)showEpilogue();};
+}
+function addImpact(big){
+  const w=CV.w,h=CV.h;const x=w*.44,y=h*.5;
+  for(let i=0;i<(big?26:14);i++)B.parts.push({x:x+(Math.random()-.5)*20,y:y+(Math.random()-.5)*20,vx:(Math.random()-.5)*5-1.2,vy:(Math.random()-.5)*5-1.5,life:1,type:Math.random()<.5?'splinter':'spark',r:Math.random()*3+1.4,rot:Math.random()*6});
+  for(let i=0;i<10;i++)B.parts.push({x:w*.3+Math.random()*w*.2,y:h*.66+Math.random()*20,vx:(Math.random()-.5)*2,vy:-Math.random()*1.6,life:1,type:'dust',r:Math.random()*8+4});
+}
+function updateBout(now){
+  const dt=Math.min(60,now-(B.last||now));B.last=now;
+  B.shake*=.9;B.flash*=.9;
+  if(B.parts.length){for(const p of B.parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.type==='dust'?.02:.12;p.life-=.016;}
+    B.parts=B.parts.filter(p=>p.life>0);}
+  if(B.phase==='intro'||B.phase==='done')B.prog=Math.max(B.prog,.22);
+  if(B.phase==='aim'){
+    B.prog=Math.min(1,(now-B.t0)/B.aimDur);
+    const period=1500-S.upg.horse*80;
+    const t=((now-B.t0)%period)/period;
+    B.aimPos=t<.5?t*2:1-(t-.5)*2;
+    $('aimPtr').style.left=(B.aimPos*100)+'%';
+  }else if(B.phase==='strike'){
+    B.prog=1;B.strikePos=Math.min(1,(now-B.t0)/1050);
+    $('strikePtr').style.left=(B.strikePos*100)+'%';
+  }else if(B.phase==='defend'){
+    B.prog=1.06;
+  }else if(B.phase==='lull'||B.phase==='break'){B.prog=Math.max(B.prog,.6);}
+}
+/* ---------- canvas art: the lists, in ink and parchment ---------- */
+function inkPath(c,lw,col){c.lineWidth=lw||1.8;c.strokeStyle=col||'rgba(38,26,14,.65)';c.stroke();}
+function shade(c,x,y,rx,ry,a){c.fillStyle='rgba(40,24,12,'+(a||.12)+')';c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill();}
+function drawScene(now){
+  const c=CV.ctx;if(!c||!B.ch)return;
+  const w=CV.w,h=CV.h,hor=h*.44,pal=B.ch.sky,night=!!B.ch.night;
+  c.save();
+  if(B.shake>.3)c.translate((Math.random()-.5)*B.shake,(Math.random()-.5)*B.shake);
+  // sky
+  let g=c.createLinearGradient(0,0,0,hor+34);g.addColorStop(0,pal[0]);g.addColorStop(.7,pal[1]);g.addColorStop(1,night?'#3a3346':'#e6cfa0');c.fillStyle=g;c.fillRect(0,0,w,h);
+  // sun
+  const sx=w*(.72-.19*(B.i%3)),sy=hor*(.34+.09*(B.i%2));
+  g=c.createRadialGradient(sx,sy,2,sx,sy,hor*.62);g.addColorStop(0,night?'rgba(243,234,216,.5)':'rgba(255,248,222,.85)');g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.beginPath();c.arc(sx,sy,hor*.62,0,7);c.fill();
+  c.fillStyle=night?'#efe6cf':'#fff7dc';c.beginPath();c.arc(sx,sy,night?13:19,0,7);c.fill();
+  // clouds
+  for(let i=0;i<6;i++){
+    const cx=((i*.21+.05+B.i*.037)%1.1-.05)*w,cy=hor*(.12+.09*(i%3)),rw=w*(.09+.04*(i%3));
+    c.fillStyle=night?'rgba(210,206,224,.10)':'rgba(255,251,238,.34)';
+    c.beginPath();c.ellipse(cx,cy,rw,h*.018,0,0,7);c.ellipse(cx+rw*.55,cy-h*.011,rw*.62,h*.013,0,0,7);c.ellipse(cx-rw*.5,cy+h*.008,rw*.5,h*.011,0,0,7);c.fill();
+  }
+  // far hills
+  c.fillStyle=night?'rgba(46,40,58,.7)':'rgba(150,130,96,.42)';
+  c.beginPath();c.moveTo(0,hor+2);c.bezierCurveTo(w*.2,hor-16,w*.34,hor+8,w*.52,hor-6);c.bezierCurveTo(w*.7,hor-20,w*.86,hor+4,w,hor-2);c.lineTo(w,hor+22);c.lineTo(0,hor+22);c.closePath();c.fill();
+  drawTown(c,w,h,hor,B.ch);
+  // ground
+  g=c.createLinearGradient(0,hor,0,h);g.addColorStop(0,night?'#7c7058':'#d6bd8d');g.addColorStop(.55,night?'#8a7a5c':'#c3a877');g.addColorStop(1,night?'#5e523e':'#9b8154');
+  c.fillStyle=g;c.fillRect(0,hor,w,h-hor);
+  // raked sand
+  c.strokeStyle='rgba(92,68,38,.12)';c.lineWidth=1;
+  for(let i=0;i<18;i++){const t=i/18;const y=hor+(h-hor)*t*t*1.05;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(w*.3,y+2,w*.7,y-2,w,y+1);c.stroke();}
+  // hoof-turned earth down the centre
+  c.fillStyle='rgba(110,82,48,.18)';c.beginPath();c.moveTo(w*.34,hor+8);c.lineTo(w*.6,hor+8);c.lineTo(w*.72,h);c.lineTo(w*.3,h);c.closePath();c.fill();
+  drawTents(c,w,h,hor,B.ch,now);
+  drawStands(c,w,h,hor,B.ch,now);
+  drawBarrier(c,w,h,hor,B.ch);
+  // rival
+  const prog=B.prog,hs=h/604,sc=(.45+prog*.78)*hs;
+  const by=hor+30+(h*.64-hor-30)*Math.pow(prog,1.25);
+  const bx=w*(.47-.055*prog);
+  c.fillStyle='rgba(40,26,12,.22)';c.beginPath();c.ellipse(bx,by+3,74*sc,13*sc,0,0,7);c.fill();
+  drawRival(c,bx,by,sc,B.boss,now,prog);
+  // dust
+  for(let i=0;i<4;i++){const t=(now/600+i*.7)%1;c.fillStyle='rgba(226,206,166,'+(.18*(1-t))+')';c.beginPath();c.ellipse(bx-30*sc-i*6,by-2-t*12,20*sc*(1+t),6*sc,0,0,7);c.fill();}
+  // aim reticle over the open line
+  if(B.phase==='aim'||B.phase==='lull'){
+    const z=B.aimZone>=0?B.aimZone:Math.floor(Math.min(.999,B.aimPos)*3);
+    const zy=[-202,-160,-126][z], zx=[6,-32,-40][z];
+    const guarded=z===B.aimGuard;
+    c.save();c.translate(bx+zx*sc,by+zy*sc);c.strokeStyle=guarded?'rgba(224,138,122,.95)':'rgba(244,192,106,.98)';c.lineWidth=2.4;
+    c.beginPath();c.arc(0,0,16,0,7);c.stroke();
+    c.beginPath();c.arc(0,0,9,0,7);c.stroke();
+    [[0,-24,0,-16],[0,24,0,16],[-24,0,-16,0],[24,0,16,0]].forEach(([x1,y1,x2,y2])=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();});
+    c.fillStyle=guarded?'rgba(224,138,122,.9)':'rgba(244,192,106,.95)';c.beginPath();c.arc(0,0,2.6,0,7);c.fill();c.restore();
+  }
+  drawPlayer(c,w,h,now);
+  if(B.phase==='defend'||B.phase==='defresolve')drawIncoming(c,w,h,now);
+  // particles
+  for(const p of B.parts){c.save();c.globalAlpha=Math.max(0,p.life);
+    if(p.type==='dust'){c.fillStyle='#d8c095';c.beginPath();c.arc(p.x,p.y,p.r*(1.5-p.life),0,7);c.fill();}
+    else if(p.type==='spark'){c.strokeStyle='#f4c06a';c.lineWidth=1.8;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx*3,p.y-p.vy*3);c.stroke();}
+    else{c.translate(p.x,p.y);c.rotate(p.rot+p.life*4);c.fillStyle='#e8d9ae';c.fillRect(-p.r*2,-p.r*.5,p.r*4,p.r);c.strokeStyle='rgba(60,40,20,.4)';c.lineWidth=1;c.strokeRect(-p.r*2,-p.r*.5,p.r*4,p.r);}
+    c.restore();}
+  // vignette and flash
+  g=c.createRadialGradient(w/2,h*.46,h*.3,w/2,h*.52,h*.9);g.addColorStop(0,'rgba(10,8,4,0)');g.addColorStop(1,'rgba(10,8,4,.4)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  if(B.flash>.02){c.fillStyle='rgba(255,246,214,'+B.flash+')';c.fillRect(0,0,w,h);}
+  c.restore();
+}
+function drawTown(c,w,h,hor,ch){
+  const night=!!ch.night;const base=hor+10;
+  c.save();
+  c.fillStyle=night?'rgba(34,30,44,.92)':'rgba(122,99,68,.5)';
+  const blocks=[[.05,.14,.055],[.15,.1,.075],[.27,.13,.05],[.38,.08,.085],[.5,.12,.06],[.63,.1,.08],[.75,.13,.055],[.88,.09,.05]];
+  for(const[bx,bw,bh]of blocks){c.fillRect(bx*w,base-bh*h,bw*w,bh*h+2);}
+  c.fillStyle=night?'rgba(26,22,34,.96)':'rgba(96,76,50,.66)';
+  for(const[bx,bw]of blocks){if(bw>.09){const x=bx*w+bw*w*.5;c.beginPath();c.moveTo(x-9,base-h*.06);c.lineTo(x,base-h*.125);c.lineTo(x+9,base-h*.06);c.closePath();c.fill();}}
+  const cx=w*.6;c.fillRect(cx,base-h*.1,w*.032,h*.1);
+  c.beginPath();c.moveTo(cx-7,base-h*.1);c.lineTo(cx+w*.016,base-h*.175);c.lineTo(cx+w*.032+7,base-h*.1);c.closePath();c.fill();
+  c.fillRect(cx+w*.011,base-h*.2,4,h*.028);
+  c.fillRect(cx-14,base-h*.13,4,h*.04);
+  c.restore();
+}
+function drawTents(c,w,h,hor,ch,now){
+  const cap=ch.accent;
+  const tent=(x,y,s,stripe)=>{
+    c.save();c.translate(x,y);
+    c.strokeStyle='rgba(40,28,16,.55)';c.lineWidth=1.4;
+    c.fillStyle=stripe;c.beginPath();c.moveTo(0,-34*s);c.lineTo(26*s,0);c.lineTo(-26*s,0);c.closePath();c.fill();c.stroke();
+    c.fillStyle=cap;c.globalAlpha=.8;c.beginPath();c.moveTo(0,-34*s);c.lineTo(9*s,-12*s);c.lineTo(1*s,0);c.lineTo(-8*s,-12*s);c.closePath();c.fill();c.globalAlpha=1;
+    c.beginPath();c.moveTo(0,-34*s);c.lineTo(0,-44*s);c.stroke();
+    c.fillStyle='#e8a33d';c.beginPath();c.moveTo(0,-44*s);c.lineTo(10*s,-40*s);c.lineTo(0,-36*s);c.closePath();c.fill();
+    c.restore();
+  };
+  tent(w*.10,hor+16,.9,'#e6d3ae');tent(w*.2,hor+22,1.1,'#cdb489');tent(w*.88,hor+16,.9,'#e6d3ae');tent(w*.78,hor+22,1.1,'#cdb489');
+}
+function drawStands(c,w,h,hor,ch,now){
+  const cap=ch.accent,gold='#e8a33d',wood='#4a3520',woodDark='#2f2214',inkc='rgba(32,22,12,.6)';
+  const hats=['#7a1016','#244a6a','#5a4a2a','#3a4a2a','#6a3a2a','#4a2a4a'];
+  const cloth=['#c9b183','#a8905f','#d9c48f','#8f7a55'];
+  for(const side of [-1,1]){
+    const ox=side<0?0:w, dir=side<0?1:-1;
+    // structure
+    c.fillStyle=wood;c.beginPath();c.moveTo(ox,hor+8);c.lineTo(ox+dir*w*.33,hor+12);c.lineTo(ox+dir*w*.26,h);c.lineTo(ox,h);c.closePath();c.fill();
+    c.strokeStyle=inkc;c.lineWidth=2;c.stroke();
+    // roof
+    c.fillStyle=woodDark;c.beginPath();c.moveTo(ox,hor+8);c.lineTo(ox+dir*w*.33,hor+12);c.lineTo(ox+dir*w*.35,hor+26);c.lineTo(ox,hor+24);c.closePath();c.fill();
+    // beams
+    c.strokeStyle='rgba(24,16,8,.55)';c.lineWidth=3;
+    for(let i=0;i<4;i++){const t=i/3;const y=hor+18+(h-hor)*t*.72;const x=ox+dir*w*(.30-.045*t);c.beginPath();c.moveTo(ox,y);c.lineTo(x,y+4);c.stroke();}
+    // crowd rows
+    for(let row=0;row<4;row++){
+      const t=row/3;const y=hor+34+(h-hor)*t*.6+8;const near=ox+dir*w*(.07+.19*t);
+      for(let i=0;i<11;i++){
+        const f=i/10;const x=ox+dir*w*(.02+.22*t*f+.01)+Math.sin(i*2.3+row)*3;
+        const r=3.2+t*4.6;const hh=hats[(i*3+row*5)%hats.length];
+        c.fillStyle=cloth[(i+row)%cloth.length];c.beginPath();c.ellipse(x,y+r*1.4,r*1.7,r*2.1,0,0,7);c.fill();
+        c.fillStyle='#c9a98a';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+        if((i+row)%3===0){c.fillStyle=hh;c.beginPath();c.ellipse(x,y-r*.5,r*1.35,r*.55,0,0,7);c.fill();c.beginPath();c.moveTo(x-r*1.35,y-r*.5);c.lineTo(x-r*.7,y-r*1.7);c.lineTo(x+r*.7,y-r*1.7);c.lineTo(x+r*1.35,y-r*.5);c.closePath();c.fill();}
+        c.strokeStyle='rgba(40,26,12,.35)';c.lineWidth=1;c.beginPath();c.arc(x,y,r,0,7);c.stroke();
+      }
+    }
+    // front cloth on the inner edge
+    for(let i=0;i<8;i++){
+      const t=i/8,tn=(i+1)/8;
+      const y1=hor+54+(h-hor)*.72*t*t, y2=hor+54+(h-hor)*.72*tn*tn;
+      const x1=ox+dir*w*(.10+.16*t), x2=ox+dir*w*(.10+.16*tn);
+      c.fillStyle=i%2?cap:'#e6d3ae';c.globalAlpha=.9;
+      c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineTo(x2,y2+16+t*22);c.quadraticCurveTo((x1+x2)/2,y2+22+t*22,x1,y1+16+t*22);c.closePath();c.fill();c.globalAlpha=1;
+    }
+    // hanging banners with simple heraldry
+    for(let i=0;i<3;i++){
+      const bx=ox+dir*w*(.075+i*.085), by=hor+16, bw=w*.032, bh=h*.1, wob=Math.sin(now/700+i*1.4)*2;
+      c.fillStyle=[cap,gold,'#fdf6df'][i%3];c.beginPath();c.moveTo(bx,by);c.lineTo(bx+bw,by);c.lineTo(bx+bw+wob,by+bh);c.lineTo(bx+bw*.5+wob,by+bh*.86);c.lineTo(bx+wob,by+bh);c.closePath();c.fill();
+      c.strokeStyle='rgba(40,26,10,.4)';c.lineWidth=1;c.stroke();
+      c.fillStyle=i%3===0?gold:'#7a1016';c.fillRect(bx+bw*.42,by+bh*.2,bw*.16,bh*.45);c.fillRect(bx+bw*.24,by+bh*.32,bw*.52,bh*.14);
+      c.strokeStyle='rgba(60,44,24,.7)';c.beginPath();c.moveTo(bx,by);c.lineTo(bx+bw,by);c.stroke();
+    }
+    // near posts with pennants
+    c.strokeStyle='#5a4227';c.lineWidth=4;
+    for(let i=0;i<3;i++){const t=.35+i*.3;const x=ox+dir*w*(.25-.04*t);const y=h-(h*.24)*(1-t);c.beginPath();c.moveTo(x,y);c.lineTo(x,h);c.stroke();
+      c.fillStyle=i%2?gold:cap;c.beginPath();c.moveTo(x,y);c.lineTo(x+dir*16,y+4);c.lineTo(x+dir*12,y+18);c.lineTo(x+dir*4,y+12);c.closePath();c.fill();}
+  }
+  // back rail
+  c.strokeStyle='rgba(40,28,16,.55)';c.lineWidth=3;c.beginPath();c.moveTo(0,hor+30);c.lineTo(w*.33,hor+34);c.moveTo(w,hor+30);c.lineTo(w*.67,hor+34);c.stroke();
+}
+function drawBarrier(c,w,h,hor,ch){
+  const x0=w*.505,x1=w*.475;
+  c.fillStyle='#8a6a42';c.beginPath();c.moveTo(x0-4,hor);c.lineTo(x0+5,hor);c.lineTo(x1+24,h);c.lineTo(x1-6,h);c.closePath();c.fill();
+  c.strokeStyle='rgba(38,26,14,.6)';c.lineWidth=1.6;c.stroke();
+  // cloth cover
+  const steps=12;
+  for(let i=0;i<steps;i++){
+    const t=i/steps,t2=(i+1)/steps;
+    const y1=hor+(h-hor)*t*t*1.02,y2=hor+(h-hor)*t2*t2*1.02;
+    const xa=x0+(x1-x0)*t*t, xb=x0+(x1-x0)*t2*t2;
+    c.fillStyle=i%2?ch.accent:'#e6d3ae';c.globalAlpha=.92;
+    c.beginPath();c.moveTo(xa-3,y1);c.lineTo(xa+6,y1);c.lineTo(xb+6,y2);c.lineTo(xb-3,y2);c.closePath();c.fill();c.globalAlpha=1;
+    c.fillStyle='rgba(232,163,61,.7)';c.fillRect(xa-1,y1,2,Math.max(1,y2-y1));
+  }
+  // posts
+  for(let i=0;i<5;i++){
+    const t=.3+i*.17;const x=x0+(x1-x0)*t*t;const y=hor+(h-hor)*t*t;
+    c.strokeStyle='#6b4f30';c.lineWidth=3+t*4;c.beginPath();c.moveTo(x,y-6-t*16);c.lineTo(x,y+2);c.stroke();
+    c.fillStyle='#e8a33d';c.beginPath();c.moveTo(x,y-6-t*16);c.lineTo(x+7+t*4,y-6-t*16);c.lineTo(x+4+t*3,y-2-t*12);c.lineTo(x-3-t*3,y-2-t*12);c.closePath();c.fill();
+  }
+}
+function drawRival(c,x,y,sc,boss,now,prog){
+  const col=boss.colours||{},cap=col.cap||'#7a1016',trim=col.trim||'#e8a33d',plume=col.plume||'#f4c06a',charge=col.charge||'#fdf6df';
+  const horse='#4a3423',horseDark='#33241a',steel='#c8cbc8',steelDark='#9aa09c',inkc='rgba(30,20,10,.72)';
+  c.save();c.translate(x,y);c.scale(sc,sc);c.lineCap='round';
+  const gait=now/110;
+  const leg=(lx,ph,dark,width)=>{const sw=Math.sin(gait+ph)*10;c.strokeStyle=dark?'#2a1c12':'#3a2a1c';c.lineWidth=width||8;c.beginPath();c.moveTo(lx,-76);c.lineTo(lx+sw*.45,-40);c.lineTo(lx+sw,-2);c.stroke();c.fillStyle='#241a10';c.beginPath();c.ellipse(lx+sw,-1,5.5,3,0,0,7);c.fill();};
+  leg(-30,gait+2.4,true,7);leg(28,gait+4.2,true,7);
+  // tail
+  c.strokeStyle='#241a12';c.lineWidth=8;c.beginPath();c.moveTo(-54,-110);c.bezierCurveTo(-82,-100,-86,-74,-76,-48);c.stroke();
+  // body
+  c.fillStyle=horse;c.beginPath();c.ellipse(0,-96,60,35,0,0,7);c.fill();c.beginPath();c.arc(36,-94,29,0,7);c.fill();c.beginPath();c.arc(-38,-96,31,0,7);c.fill();
+  shade(c,0,-80,54,13,.16);
+  c.strokeStyle=inkc;c.lineWidth=2;c.beginPath();c.ellipse(0,-96,60,35,0,0,7);c.stroke();
+  // caparison
+  c.fillStyle=cap;c.beginPath();c.moveTo(-56,-122);c.lineTo(52,-122);c.lineTo(48,-80);
+  for(let i=0;i<4;i++){const xx=48-i*24;c.quadraticCurveTo(xx-12,-72,xx-24,-80);}
+  c.closePath();c.fill();
+  c.strokeStyle=trim;c.lineWidth=3;c.stroke();
+  c.fillStyle=charge;c.beginPath();c.moveTo(-9,-114);c.lineTo(9,-114);c.lineTo(9,-105);c.lineTo(18,-105);c.lineTo(18,-95);c.lineTo(9,-95);c.lineTo(9,-86);c.lineTo(-9,-86);c.lineTo(-9,-95);c.lineTo(-18,-95);c.lineTo(-18,-105);c.lineTo(-9,-105);c.closePath();c.fill();
+  c.strokeStyle='rgba(60,40,16,.5)';c.lineWidth=1.4;c.stroke();
+  // legs near (in front of the cloth)
+  leg(-20,gait+5.1,false,9);leg(20,gait+.4,false,9);
+  // saddle
+  c.fillStyle='#3b2a1a';c.beginPath();c.ellipse(0,-126,18,8,0,0,7);c.fill();
+  // neck
+  c.fillStyle=horse;c.beginPath();c.moveTo(26,-112);c.bezierCurveTo(48,-118,60,-124,66,-130);c.lineTo(82,-126);c.bezierCurveTo(80,-112,64,-98,44,-92);c.closePath();c.fill();
+  c.strokeStyle=inkc;c.lineWidth=1.8;c.stroke();
+  // head
+  c.save();c.translate(82,-132);c.rotate(-.55);
+  c.fillStyle=horse;c.beginPath();c.ellipse(0,0,21,10.5,0,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
+  shade(c,4,4,15,4.5,.18);
+  c.fillStyle='#241a10';c.beginPath();c.moveTo(-16,-5);c.lineTo(-23,-13);c.lineTo(-11,-10);c.closePath();c.fill();
+  c.beginPath();c.moveTo(-8,-8);c.lineTo(-12,-17);c.lineTo(-2,-10);c.closePath();c.fill();
+  c.fillStyle='#f3ead8';c.beginPath();c.arc(6,-3,1.9,0,7);c.fill();c.fillStyle='#1a120a';c.beginPath();c.arc(6.6,-3,1,0,7);c.fill();
+  c.fillStyle='#1a120a';c.beginPath();c.ellipse(-16,3,3,1.7,0,0,7);c.fill();
+  c.strokeStyle='#241a12';c.lineWidth=2.2;c.beginPath();c.moveTo(-7,-9);c.quadraticCurveTo(3,-13,13,-5);c.stroke();
+  c.restore();
+  // mane
+  c.strokeStyle='#2a1c12';c.lineWidth=3;
+  for(let i=0;i<4;i++){c.beginPath();c.moveTo(38+i*6,-112-i*4);c.lineTo(30+i*6,-106-i*4);c.stroke();}
+  // reins
+  c.strokeStyle='#2a1c12';c.lineWidth=1.6;c.beginPath();c.moveTo(68,-130);c.quadraticCurveTo(24,-138,2,-136);c.stroke();
+  // rider leg
+  c.fillStyle=steelDark;c.beginPath();c.moveTo(-4,-140);c.lineTo(15,-136);c.lineTo(19,-108);c.lineTo(3,-110);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();
+  c.fillStyle='#c8a227';c.beginPath();c.arc(18,-102,4,0,7);c.fill();
+  // torso
+  c.fillStyle=steel;c.beginPath();c.moveTo(-18,-186);c.lineTo(18,-186);c.lineTo(14,-142);c.lineTo(-14,-142);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
+  c.strokeStyle='rgba(60,50,30,.35)';c.lineWidth=1.2;c.beginPath();c.moveTo(0,-182);c.lineTo(0,-144);c.moveTo(-13,-166);c.lineTo(13,-166);c.stroke();
+  c.fillStyle=cap;c.beginPath();c.moveTo(-6,-186);c.lineTo(6,-186);c.lineTo(5,-143);c.lineTo(-5,-143);c.closePath();c.fill();
+  // fauld
+  c.fillStyle=steelDark;c.beginPath();c.moveTo(-14,-144);c.lineTo(14,-144);c.lineTo(16,-128);c.lineTo(-16,-128);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.2;c.stroke();
+  // pauldrons
+  [-20,20].forEach(px=>{c.fillStyle=steel;c.beginPath();c.arc(px,-184,11,Math.PI,0);c.lineTo(px+11,-176);c.lineTo(px-11,-176);c.closePath();c.fill();c.strokeStyle=inkc;c.lineWidth=1.1;c.stroke();});
+  // arms
+  c.strokeStyle=steelDark;c.lineWidth=9;c.beginPath();c.moveTo(17,-178);c.lineTo(29,-162);c.lineTo(25,-150);c.stroke();
+  c.beginPath();c.moveTo(-17,-178);c.lineTo(-28,-164);c.stroke();
+  // helm
+  c.fillStyle=steel;c.beginPath();c.arc(0,-202,15,0,7);c.fill();c.strokeStyle=inkc;c.lineWidth=1.6;c.stroke();
+  c.strokeStyle=trim;c.lineWidth=2.2;c.beginPath();c.arc(0,-202,15,0,7);c.stroke();
+  c.fillStyle='#20180f';c.beginPath();c.moveTo(-12,-206);c.lineTo(12,-206);c.lineTo(10,-200);c.lineTo(-10,-200);c.closePath();c.fill();
+  c.strokeStyle='#8f9490';c.lineWidth=1.2;c.beginPath();c.moveTo(-6,-194);c.lineTo(6,-194);c.stroke();
+  // plume
+  c.strokeStyle=plume;c.lineWidth=7;c.beginPath();c.moveTo(2,-214);c.bezierCurveTo(-8,-232,-26,-240,-40,-232);c.stroke();
+  c.lineWidth=3;c.beginPath();c.moveTo(2,-214);c.bezierCurveTo(-2,-230,-14,-240,-28,-244);c.stroke();
+  // shield
+  let sx=-32,sy=-168,sw=32,sh=40;
+  if(B.phase==='aim'&&B.aimGuard===0){sx=14;sy=-192;sw=22;sh=27;}
+  else if(B.phase==='aim'&&B.aimGuard===2){sx=-40;sy=-144;sw=27;sh=33;}
+  c.save();c.translate(sx,sy);
+  c.fillStyle=charge;c.beginPath();c.moveTo(-sw/2,-sh/2);c.lineTo(sw/2,-sh/2);c.lineTo(sw/2,sh*.05);c.quadraticCurveTo(0,sh*.6,0,sh*.55);c.quadraticCurveTo(0,sh*.6,-sw/2,sh*.05);c.closePath();c.fill();
+  c.strokeStyle='rgba(38,26,12,.8)';c.lineWidth=2;c.stroke();
+  c.fillStyle=cap;c.fillRect(-sw*.09,-sh*.42,sw*.18,sh*.62);c.fillRect(-sw*.34,-sh*.16,sw*.68,sh*.16);
+  c.strokeStyle='rgba(38,26,12,.35)';c.lineWidth=1;c.strokeRect(-sw*.34,-sh*.16,sw*.68,sh*.16);
+  c.restore();
+  // couched lance with pennon
+  c.strokeStyle='#c9b183';c.lineWidth=5;c.beginPath();c.moveTo(29,-168);c.lineTo(-52,-138);c.stroke();
+  c.strokeStyle='rgba(60,44,24,.5)';c.lineWidth=1.2;c.beginPath();c.moveTo(29,-168);c.lineTo(-52,-138);c.stroke();
+  c.fillStyle='#e8e4d6';c.beginPath();c.moveTo(-52,-138);c.lineTo(-62,-135);c.lineTo(-54,-131);c.closePath();c.fill();
+  c.fillStyle=cap;c.beginPath();c.moveTo(-24,-164);c.lineTo(-44,-148);c.lineTo(-36,-142);c.lineTo(-18,-156);c.closePath();c.fill();
+  c.fillStyle=trim;c.beginPath();c.arc(13,-165,6,0,7);c.fill();
+  c.restore();
+}
+function drawPlayer(c,w,h,now){
+  const bob=Math.sin(now/150)*3;
+  const dark='#2a1d13',dark2='#3a2a1c';
+  // own horse: neck and head, low and right of centre
+  c.save();c.translate(w*.665,h+bob);c.scale(.62,.62);
+  c.fillStyle=dark;c.beginPath();c.moveTo(-w*.08,0);c.bezierCurveTo(-w*.055,-h*.09,-w*.03,-h*.145,w*.012,-h*.16);c.bezierCurveTo(w*.048,-h*.174,w*.075,-h*.12,w*.10,0);c.closePath();c.fill();
+  c.strokeStyle='rgba(20,12,6,.7)';c.lineWidth=2;c.stroke();
+  // ears and poll only: the rest of the head is below the frame
+  c.fillStyle=dark2;c.beginPath();c.moveTo(-w*.038,-h*.148);c.lineTo(-w*.05,-h*.185);c.lineTo(-w*.018,-h*.166);c.closePath();c.fill();
+  c.beginPath();c.moveTo(-w*.014,-h*.16);c.lineTo(-w*.012,-h*.195);c.lineTo(w*.006,-h*.165);c.closePath();c.fill();
+  c.strokeStyle='rgba(20,12,6,.7)';c.lineWidth=1.4;c.beginPath();c.moveTo(-w*.038,-h*.148);c.lineTo(-w*.05,-h*.185);c.stroke();
+  // plume at the poll
+  c.strokeStyle='#b3232a';c.lineWidth=6;c.lineCap='round';c.beginPath();c.moveTo(-w*.024,-h*.178);c.bezierCurveTo(-w*.075,-h*.205,-w*.088,-h*.176,-w*.078,-h*.152);c.stroke();
+  c.strokeStyle='#7a1016';c.lineWidth=3;c.beginPath();c.moveTo(-w*.024,-h*.178);c.bezierCurveTo(-w*.048,-h*.193,-w*.052,-h*.172,-w*.047,-h*.158);c.stroke();
+  // bridle
+  c.strokeStyle='#c9a227';c.lineWidth=2;c.beginPath();c.moveTo(-w*.07,-h*.2);c.lineTo(-w*.042,-h*.148);c.stroke();
+  c.restore();
+  // shield
+  let sy=h*.8;
+  if(B.phase==='defend'||B.phase==='defresolve'){sy=h*(B.guardPick===0?.64:B.guardPick===2?.9:.79);}
+  const sw=w*.105,sh=sw*1.15,sx=w*.08;
+  c.save();c.translate(sx,sy);c.rotate(-.1);
+  c.fillStyle='rgba(40,26,12,.3)';c.beginPath();c.ellipse(0,sh*.55,sw*.48,9,0,0,7);c.fill();
+  c.fillStyle='#7a1016';c.beginPath();c.moveTo(-sw/2,-sh/2);c.lineTo(sw/2,-sh/2);c.lineTo(sw/2,sh*.06);c.quadraticCurveTo(0,sh*.62,0,sh*.58);c.quadraticCurveTo(0,sh*.62,-sw/2,sh*.06);c.closePath();c.fill();
+  c.strokeStyle='#e8a33d';c.lineWidth=3;c.stroke();
+  c.fillStyle='#e8a33d';c.fillRect(-sw*.075,-sh*.42,sw*.15,sh*.78);c.fillRect(-sw*.33,-sh*.13,sw*.66,sh*.15);
+  c.restore();
+  // our lance (put away while guarding)
+  if(B.phase==='defend'||B.phase==='defresolve')return;
+  const thrust=(B.phase==='strike'&&B.resolved)?1:0;
+  const tipX=w*(.47-thrust*.018),tipY=h*(.47-thrust*.018);
+  const bx=w*1.02,by=h*1.0;
+  const dx=tipX-bx,dy=tipY-by,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+  c.save();
+  c.fillStyle='#a5824e';
+  c.beginPath();c.moveTo(bx+nx*7,by+ny*7);c.lineTo(bx-nx*7,by-ny*7);c.lineTo(tipX-nx*3,tipY-ny*3);c.lineTo(tipX+nx*3,tipY+ny*3);c.closePath();c.fill();
+  c.strokeStyle='rgba(50,34,16,.65)';c.lineWidth=1.4;c.stroke();
+  // gold rings
+  for(let i=1;i<=3;i++){const t=i/4;const px=bx+dx*t,py=by+dy*t;c.strokeStyle='#e8a33d';c.lineWidth=2;c.beginPath();c.arc(px,py,3.4,0,7);c.stroke();}
+  // vamplate
+  const vx=bx+dx*.24,vy=by+dy*.24;
+  c.fillStyle='#5a4227';c.beginPath();c.ellipse(vx,vy,w*.026,w*.04,Math.atan2(dy,dx),0,7);c.fill();
+  c.strokeStyle='rgba(232,163,61,.7)';c.lineWidth=2;c.stroke();
+  // pennon
+  c.fillStyle='#b3232a';c.beginPath();c.moveTo(tipX+dx*-.06,tipY+dy*-.06);c.quadraticCurveTo(tipX+22,tipY+10,tipX+2,tipY+26);c.lineTo(tipX+dx*-.12,tipY+dy*-.12+6);c.closePath();c.fill();
+  c.strokeStyle='rgba(60,20,20,.5)';c.lineWidth=1;c.stroke();
+  // coronel
+  c.fillStyle='#e8e4d6';c.beginPath();c.moveTo(tipX,tipY);c.lineTo(tipX+w*.03,tipY-h*.011);c.lineTo(tipX+w*.016,tipY+h*.015);c.closePath();c.fill();c.strokeStyle='rgba(40,30,20,.5)';c.lineWidth=1;c.stroke();
+  c.restore();
+  if(B.phase==='strike'&&B.resolved&&B.strikeQ>=1.25){c.save();c.translate(w*.5,h*.47);c.rotate(.4);c.fillStyle='#e8d9ae';c.fillRect(-40,-3,60,6);c.strokeStyle='rgba(60,42,22,.5)';c.lineWidth=1;c.strokeRect(-40,-3,60,6);c.restore();}
+}
+function drawIncoming(c,w,h,now){
+  const laneY=[.32,.47,.62][Math.max(0,B.lane)];
+  const farX=w*.44,farY=h*.42;
+  const nearX=w*.005,nearY=h*laneY;
+  const wob=Math.sin(now/45)*3;
+  c.save();
+  const grad=c.createLinearGradient(nearX,nearY,farX,farY);
+  grad.addColorStop(0,'#b39662');grad.addColorStop(.6,'#8f7448');grad.addColorStop(1,'#5a4227');
+  const dx=farX-nearX,dy=farY-nearY,len=Math.hypot(dx,dy),nx=-dy/len,ny=dx/len;
+  c.fillStyle=grad;
+  c.beginPath();c.moveTo(nearX+nx*w*.017,nearY+ny*w*.017);c.lineTo(nearX-nx*w*.017,nearY-ny*w*.017);c.lineTo(farX-nx*3,farY-ny*3+wob);c.lineTo(farX+nx*3,farY+ny*3+wob);c.closePath();c.fill();
+  c.strokeStyle='rgba(40,26,12,.6)';c.lineWidth=1.6;c.stroke();
+  // pennon near the rival's hand
+  c.fillStyle='#7a1016';c.beginPath();c.moveTo(w*.14,farY+h*.02);c.quadraticCurveTo(w*.23,farY-h*.05,w*.3,farY+h*.02);c.lineTo(w*.16,farY+h*.07);c.closePath();c.fill();
+  // steel point at the camera edge
+  c.fillStyle='#efe9d8';c.beginPath();c.moveTo(nearX-w*.04,nearY+h*.045);c.lineTo(nearX+w*.012,nearY-h*.006);c.lineTo(nearX+w*.03,nearY+h*.014);c.closePath();c.fill();
+  c.strokeStyle='rgba(60,50,30,.55)';c.lineWidth=1.2;c.stroke();
+  c.strokeStyle='rgba(255,250,235,.55)';c.lineWidth=2;c.beginPath();c.moveTo(nearX+w*.014,nearY-h*.004);c.lineTo(nearX+w*.026,nearY+h*.008);c.stroke();
+  // motion streaks behind the point
+  c.strokeStyle='rgba(255,246,214,.28)';c.lineWidth=2;
+  for(let i=0;i<3;i++){const y=nearY+(i-1)*18;c.beginPath();c.moveTo(w*.02,y);c.lineTo(w*.13,y+8);c.stroke();}
+  c.restore();
+}
+function frame(now){
+  if(B.active){updateBout(now);if(CV.ready)drawScene(now);}
+  requestAnimationFrame(frame);
+}
+/* ---------------- screens, map, armoury, chronicle ---------------- */
+const SCREENS=['title','map','chapter','bout','armoury','chronicle','epilogue'];
+let currentChapter=0;
+function show(name){
+  SCREENS.forEach(s=>{const el=$('s-'+s);if(el)el.classList.toggle('on',s===name)});
+  window.scrollTo(0,0);
+  if(name==='title')renderTitle();
+  if(name==='map')renderMap();
+  if(name==='armoury')renderArmoury();
+  if(name==='chronicle')renderChronicle();
+}
+function ledgerHTML(extra){
+  return `<span class="chip"><span class="lbl">Purse</span><b>${num(S.coin)} d</b></span>
+    <span class="chip"><span class="lbl">Renown</span><b>${num(S.renown)}</b></span>
+    <span class="chip rank"><span class="lbl">Office</span>${esc(rank())}</span>
+    <span class="chip"><span class="lbl">Favour</span><b>${num(favourTotal())}</b></span>
+    ${extra||''}`;
+}
+function renderTitle(){
+  $('titleLedger').innerHTML=ledgerHTML(`<span class="chip"><span class="lbl">Campaign</span><b>${S.cleared.length} / ${CHAPTERS.length}</b></span>`);
+  $('btnBegin').textContent=S.started?'Continue the road':'Enter the lists';
+  if(S.started&&!$('btnReset')){
+    const b=document.createElement('button');b.className='btn ghost small';b.id='btnReset';b.textContent='Begin a new campaign';
+    b.onclick=()=>confirmReset();$('btnBegin').after(b);
+  }
+  if(!S.started&&$('btnReset'))$('btnReset').remove();
+}
+function renderMap(){
+  $('mapLedger').innerHTML=ledgerHTML(`<span class="chip"><span class="lbl">Campaign</span><b>${S.cleared.length} / ${CHAPTERS.length}</b></span>`);
+  $('mapTip').textContent=S.progress>=CHAPTERS.length?'The lists are done':'Chapter '+(S.progress+1)+' is open';
+  // routes
+  let routes='';
+  for(let i=0;i<CHAPTERS.length-1;i++){
+    const a=CHAPTERS[i],b=CHAPTERS[i+1];const done=S.cleared.includes(a.id);
+    const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-24;
+    routes+=`<path d="M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}" stroke="${done?'rgba(232,163,61,.95)':'rgba(232,163,61,.3)'}" stroke-width="${done?2.4:1.8}" ${done?'':'stroke-dasharray="6 9"'}/>`;
+  }
+  $('routeLayer').innerHTML=routes;
+  // nodes
+  let nodes='';
+  CHAPTERS.forEach((ch,i)=>{
+    const st=chapterState(i);
+    const label=ch.id==='pheasant'?'Bruges 1454':ch.place;
+    nodes+=`<button class="node ${st} ${st==='open'?'current':''} ${ch.id==='pheasant'?'up':''} ${ch.id==='bruges'?'lb-r':''} ${ch.id==='stirling'?'lb-up':''}" style="left:${ch.x/10}%;top:${ch.y/7}%" data-ch="${i}" title="${esc(ch.n+' \u00b7 '+ch.place+', '+ch.year)}" ${st==='locked'?'disabled':''}>${esc(ch.n)}<small>${esc(label)}</small></button>`;
+  });
+  // quest pins
+  QUESTS.forEach(q=>{
+    if(S.quests[q.id])return;
+    if(q.ch>S.progress)return;
+    const ch=CHAPTERS[q.ch];
+    const px=ch.x/10+(q.ch%2?2.9:-2.9),py=ch.y/7+4.2;
+    nodes+=`<button class="pin" style="left:${px}%;top:${py}%" data-quest="${q.id}" title="Side quest: ${esc(q.title)}" aria-label="Side quest: ${esc(q.title)}">+</button>`;
+  });
+  $('nodeLayer').innerHTML=nodes;
+  $('nodeLayer').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>openChapter(+b.dataset.ch));
+  $('nodeLayer').querySelectorAll('[data-quest]').forEach(b=>b.onclick=()=>openQuest(b.dataset.quest));
+  // chapter list
+  $('chapterList').innerHTML=CHAPTERS.map((ch,i)=>{
+    const st=chapterState(i);
+    return `<button class="crow ${st}" data-ch="${i}" ${st==='locked'?'disabled':''}>
+      <span class="rn">${esc(ch.n)}</span><span class="yr">${ch.year}</span>
+      <span class="pl">${esc(ch.place)}<br><span class="small muted">${esc(ch.title)}</span></span>
+      <span class="tag">${st==='done'?'Won':st==='open'?'Open':'Locked'}</span></button>`;
+  }).join('');
+  $('chapterList').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>openChapter(+b.dataset.ch));
+}
+function openChapter(i){
+  currentChapter=i;const ch=CHAPTERS[i];const st=chapterState(i);
+  if(st==='locked'){return}
+  const quests=QUESTS.filter(q=>q.ch===i);
+  const questHTML=quests.length?`<div class="panel"><div class="kicker">Side quests on this road</div>${quests.map(q=>
+    `<div class="questline"><div style="flex:1"><b>${esc(q.title)}</b><div class="small muted">${esc(q.blurb)}</div></div>
+     <span class="st ${S.quests[q.id]?'':'open'}">${S.quests[q.id]?'Done':'Open'}</span>
+     ${S.quests[q.id]?'':`<button class="btn small" data-q="${q.id}">Take it</button>`}</div>`).join('')}</div>`:'';
+  const rewardLine=`<p class="small muted">Purse ${num(ch.reward.coin)} deniers &middot; Renown +${num(ch.reward.renown)}${st==='done'?' &middot; already won, ride again for a smaller purse':''}</p>`;
+  $('chapterBody').innerHTML=`
+    <div class="kicker">Chapter ${esc(ch.n)} &middot; ${esc(ch.country)} &middot; ${ch.year}</div>
+    <h1>${esc(ch.title)}</h1>
+    <div class="panel">
+      <div class="panelhead">
+        ${bossCard(ch.boss,'Chapter '+ch.n)}
+        <div class="story">
+          <div class="kicker">${esc(ch.place)}</div>
+          ${ch.story.map(p=>'<p>'+esc(p)+'</p>').join('')}
+          <p class="stake">${esc(ch.stake)}</p>
+          <p class="quote">&ldquo;${esc(ch.boss.quote)}&rdquo;</p>
+          <p class="small muted">${esc(ch.boss.tactic)}</p>
+          ${rewardLine}
+          <div class="btnrow" style="margin-bottom:0">
+            <button class="btn" id="btnRide">${st==='done'?'Ride the lists again':'Ride the lists'}</button>
+            <button class="btn ghost small" data-go="map">Back to the map</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${questHTML}`;
+  $('btnRide').onclick=()=>beginBout(i);
+  $('chapterBody').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>openQuest(b.dataset.q));
+  show('chapter');
+}
+function beginBout(i){show('bout');requestAnimationFrame(()=>{fitCanvas();openBout(i);});}
+function leaveBout(){B.active=false;clearTimeout(B.aimTimer);clearTimeout(B.strikeTimer);clearTimeout(B.defTimer);$('boutOverlay').classList.remove('on');show('map');}
+/* ---- quests ---- */
+function openQuest(id){
+  const q=QUESTS.find(x=>x.id===id);if(!q||S.quests[id])return;
+  $('modalBody').innerHTML=`<div class="kicker">Side quest</div><h2 id="modalTitle">${esc(q.title)}</h2>
+    <p class="small muted">${esc(q.blurb)}</p>
+    <div class="btnrow" style="display:grid;gap:8px">${q.options.map((o,k)=>`<button class="btn ${k?'ghost':''}" data-opt="${k}" ${o.cost&&S.coin<o.cost?'disabled':''}>${esc(o.label)}${o.cost?' &middot; '+o.cost+' d':''}</button>`).join('')}</div>
+    ${S.coin<Math.min(...q.options.map(o=>o.cost||0))?'<p class="small muted">You are short of coin for some choices. Winning a pass fixes that.</p>':''}`;
+  $('modal').classList.add('on');
+  $('modalBody').querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{
+    const o=q.options[+b.dataset.opt];if(o.cost&&S.coin<o.cost)return;
+    if(o.cost)S.coin-=o.cost;
+    applyEffect(o.eff);S.quests[id]='done';save();
+    $('modalBody').innerHTML=`<div class="kicker">Side quest closed</div><h2 id="modalTitle">${esc(q.title)}</h2><p>${esc(o.res)}</p>
+      <div class="ledger">${effectChips(o.eff)}</div>
+      <div class="btnrow"><button class="btn" id="btnQuestDone">Continue</button></div>`;
+    $('btnQuestDone').onclick=()=>{closeModal();show('map');};
+  });
+}
+function applyEffect(eff){
+  if(!eff)return;
+  if(eff.coin)S.coin=Math.max(0,S.coin+eff.coin);
+  if(eff.renown)S.renown=Math.max(0,S.renown+eff.renown);
+  if(eff.favour)S.favour+=eff.favour;
+  if(eff.lance)S.upg.lance=Math.min(4,S.upg.lance+eff.lance);
+  if(eff.dev)for(const k in eff.dev)S.dev[k]=(S.dev[k]||0)+eff.dev[k];
+}
+function effectChips(eff){
+  if(!eff)return '<span class="chip"><span class="lbl">Result</span>No ledger change</span>';
+  const out=[];if(eff.coin)out.push(`<span class="chip"><span class="lbl">Purse</span><b>${eff.coin>0?'+':''}${eff.coin} d</b></span>`);
+  if(eff.renown)out.push(`<span class="chip"><span class="lbl">Renown</span><b>${eff.renown>0?'+':''}${eff.renown}</b></span>`);
+  if(eff.favour)out.push(`<span class="chip"><span class="lbl">Favour</span><b>+${eff.favour}</b></span>`);
+  if(eff.lance)out.push(`<span class="chip"><span class="lbl">Lance</span><b>+${eff.lance} level</b></span>`);
+  if(eff.dev)for(const k in eff.dev)out.push(`<span class="chip"><span class="lbl">${esc(LADIES[k].name.split(' ')[0])}</span><b>+${eff.dev[k]}</b></span>`);
+  return out.join('')||'<span class="chip"><span class="lbl">Result</span>No ledger change</span>';
+}
+/* ---- armoury ---- */
+function renderArmoury(){
+  $('armouryLedger').innerHTML=ledgerHTML();
+  const glyphs={lance:'\u2694',shield:'\u26E8',armour:'\u269C',horse:'\u265E',helm:'\u26C8'};
+  $('upgradeGrid').innerHTML=UPGRADES.map(u=>{
+    const lvl=S.upg[u.id];const max=lvl>=4;const cost=max?0:u.costs[lvl];
+    return `<div class="upg"><div class="upcard">
+      <div class="num">Armoury</div>
+      <div class="glyph" aria-hidden="true">${glyphs[u.id]}</div>
+      <div class="name">${esc(u.name)}</div>
+      <div class="kw">${esc(u.kw)}</div>
+      <div class="pips" aria-label="Level ${lvl} of 4">${[0,1,2,3].map(i=>`<i class="${i<lvl?'on':''}"></i>`).join('')}</div>
+      <div class="gain">${max?'Fully fitted.':esc(u.gain(lvl+1))}</div>
+      <button class="buy" data-up="${u.id}" ${max||S.coin<cost?'disabled':''}>${max?'Complete':cost+' d'}</button>
+    </div></div>`;
+  }).join('');
+  $('upgradeGrid').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>buyUpgrade(b.dataset.up));
+}
+function buyUpgrade(id){
+  const u=UPGRADES.find(x=>x.id===id);const lvl=S.upg[id];if(lvl>=4)return;const cost=u.costs[lvl];if(S.coin<cost)return;
+  S.coin-=cost;S.upg[id]=lvl+1;save();renderArmoury();
+}
+/* ---- chronicle ---- */
+function renderChronicle(){
+  const total=favourTotal();
+  $('devotionBox').innerHTML=`<div class="panel" style="padding:14px"><div class="kicker">Favour and the marriage question</div>
+    <p class="small muted">Favour is the sum of every good turn, every dedicated win and every woman who heard your name at the right moment.</p>
+    <div class="ledger"><span class="chip"><span class="lbl">Favour</span><b>${num(total)}</b></span><span class="chip"><span class="lbl">Wins</span><b>${S.wins}</b></span><span class="chip"><span class="lbl">Flawless</span><b>${S.flawless}</b></span></div>
+    <div class="devotion">${Object.keys(LADIES).map(id=>{const d=S.dev[id]||0;const max=12;
+      return `<div class="dev"><div class="nm">${esc(LADIES[id].name)}<span>${d} favour</span></div><div class="bar"><i style="width:${Math.min(100,d/max*100)}%"></i></div>
+      <div class="small muted" style="margin-top:6px">${ladyMet(id)?esc(LADIES[id].note):'Not met yet.'}</div></div>`}).join('')}</div>
+    <div class="btnrow" style="margin-bottom:0">${S.finished?'<button class="btn" id="btnEpilogue">Read the wedding</button>':''}<button class="btn ghost small" data-go="armoury">The armoury</button></div></div>`;
+  if($('btnEpilogue'))$('btnEpilogue').onclick=showEpilogue;
+  $('chronicleList').innerHTML=S.log.length?S.log.map(e=>`<div class="entry"><div class="yr">${e.year} &middot; ${esc(e.place)}</div><p><b>${esc(e.title)}</b> ${esc(e.text)}</p></div>`).join(''):'<div class="entry"><div class="yr">The ledger is empty</div><p>Win a pass and the chronicle starts writing. Until then, Europe has no opinion of you.</p></div>';
+}
+/* ---- epilogue ---- */
+function endingKey(){
+  let top=null,best=0;
+  for(const id in S.dev){if(S.dev[id]>best){best=S.dev[id];top=id;}}
+  return best>=2?top:'marshal';
+}
+const ENDINGS={
+  isabella:{title:'The Duchess of Burgundy',art:ART.lady,lines:[
+    'The clause said the champion of the lists might claim a favour of the bride\u2019s house. You meant a dance. The house produced a contract.',
+    'Isabella of Bourbon read it before Charles did. She had been keeping your score since Dijon, and she was tired of being a treaty. She signed.',
+    'Charles kept the duchy. You kept the lists and the duchess. The chroniclers, paid by Charles, wrote that the Marshal married into Burgundy by accident. He did. The accident had been planned for three years, by her.'],
+    hist:'In the world we know, Isabella of Bourbon married Charles of Burgundy in 1454, and that marriage held the Low Countries together for a generation. Here she married the man who kept the score.'},
+  mary:{title:'The Queen of Scots',art:ART.mary,lines:[
+    'The clause was read in French, in a hall where half the room did not speak it. By the time the Douglas understood it, Mary of Guelders had signed.',
+    'James II kept his crown. He lost the queen\u2019s household, the Dutch money and the northern roads, and he never forgave the herald who read the clause aloud.',
+    'Your sons were raised at Stirling with hawks and Latin. The Auld Alliance turned a little to the east. The histories say Scotland had a strange century and a stranger queen.'],
+    hist:'Mary of Guelders did marry James II of Scotland in 1449, and ruled as regent after his death. The lists had nothing to do with it. Here they had everything to do with it.'},
+  eleanor:{title:'The Empress That Was Not',art:ART.eleanor,lines:[
+    'The Emperor\u2019s envoys spent four months pricing Eleanor of Portugal. You spent one afternoon unhorsing the man they brought to impress her.',
+    'She tore their schedule in half in front of them. Frederick married elsewhere, and the Habsburgs spent a century explaining why the Portuguese match had gone cold.',
+    'You were given a Portuguese captaincy you never visited, and a wife who read lists like ledgers. Your son inherited a claim to a throne in Vienna and a very bad reputation there.'],
+    hist:'Eleanor of Portugal married Frederick III in 1452, and their son Maximilian began the Habsburg century. In this version one joust in Lisbon moved the wedding, and the map of Europe never quite settled.'},
+  marshal:{title:'The Marshal\u2019s Wife',art:ART.marshal,lines:[
+    'No clause named you. No bride sent a ribbon. You finished the season with a cracked lance, a paid purse, and a widow from Smithfield who had watched every pass and kept her own score.',
+    'You married her in the spring. The office passed to your son, and then to a man who could not ride, and the farm kept the name.',
+    'Europe went on without you, more or less as it did. That is the honest ending, and it is not a bad one.'],
+    hist:'Nothing in this ending happened to anyone. The weddings of 1444 to 1454 went ahead as history records them. You were not invited.'}
+};
+function showEpilogue(){
+  const key=endingKey();const e=ENDINGS[key];S.finished=true;if(!S.ending)S.ending=key;save();
+  $('epilogueBody').innerHTML=`
+    <div class="btnrow"><button class="btn small ghost" data-go="map">&larr; The map</button></div>
+    <div class="kicker">Bruges &middot; 17 February 1454</div>
+    <h1>${esc(e.title)}</h1>
+    <div class="panel">
+      <div class="panelhead">
+        ${cardHTML({num:'The wedding card',name:LADIES[key]?LADIES[key].name:'The Marshal\u2019s Wife',art:e.art,kw:'Married by a clause nobody read.',sig:LADIES[key]?LADIES[key].house:'Smithfield'})}
+        <div class="story">${e.lines.map(p=>'<p>'+esc(p)+'</p>').join('')}
+          <div class="ledger">${ledgerHTML()}</div>
+          <p class="small muted">Wins ${S.wins} &middot; flawless bouts ${S.flawless} &middot; defeats ${S.losses}</p>
+          <div class="btnrow" style="margin-bottom:0"><button class="btn" data-go="chronicle">The chronicle</button><button class="btn ghost small" data-go="map">Ride the roads again</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="notebox"><b>What really happened:</b> ${esc(e.hist)}</div>`;
+  show('epilogue');
+}
+/* ---- modal, reset, name ---- */
+function closeModal(){$('modal').classList.remove('on')}
+function confirmReset(){
+  $('modalBody').innerHTML=`<h2 id="modalTitle">Begin a new campaign?</h2><p>This clears the ledger: purse, harness, wins and favours. The old chronicle is lost.</p>
+    <div class="btnrow"><button class="btn danger" id="btnResetYes">Clear it</button><button class="btn ghost" id="btnResetNo">Keep riding</button></div>`;
+  $('modal').classList.add('on');
+  $('btnResetYes').onclick=()=>{S=JSON.parse(JSON.stringify(DEFAULTS));save();closeModal();show('title');};
+  $('btnResetNo').onclick=closeModal;
+}
+function askName(){
+  $('modalBody').innerHTML=`<div class="kicker">The office is yours</div><h2 id="modalTitle">Who keeps the lists?</h2>
+    <p class="small muted">You are the Lord Marshal, an office, not a birth. Give the heralds a name to call.</p>
+    <label for="nameInput" style="display:block;font-weight:700;margin:8px 0 4px">Name</label>
+    <input id="nameInput" maxlength="24" placeholder="The Lord Marshal" autocomplete="off" style="width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--night);color:var(--ink);padding:10px 12px;font:16px system-ui">
+    <div class="btnrow"><button class="btn" id="btnNameOk">Take the baton</button></div>
+    <p class="small muted">Fiction, built on real people and real years. The jousts are invented. The weddings were not.</p>`;
+  $('modal').classList.add('on');
+  const take=()=>{const v=($('nameInput').value||'').trim().slice(0,24);S.name=v||'The Lord Marshal';S.started=true;save();closeModal();show('map');};
+  $('btnNameOk').onclick=take;
+  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')take()});
+  setTimeout(()=>{const n=$('nameInput');if(n)n.focus()},80);
+}
+function howModal(){
+  $('modalBody').innerHTML=`<h2 id="modalTitle">How to joust</h2>
+    <p><b>1. Aim.</b> A gold pointer sweeps across helm, chest and shield. Tap <b>Set the lance</b> (or Space) when it is over the best open target. The red segment is guarded; a strike there skids.</p>
+    <p><b>2. Strike.</b> A second pointer sweeps fast. Tap inside the gold band for a clean break. The centre pays most.</p>
+    <p><b>3. Guard.</b> His lance comes at your high line, chest or low line. Pick shield high, couch, or duck. He may change his line late. The guard resolves when the window closes.</p>
+    <p>A bout is three passes. More health left than your rival wins the judges. Empty his health and he is unhorsed on the spot.</p>
+    <p class="small muted">Keyboard: Space sets, strikes and couches. Arrows or 1/2/3 choose a guard. On a phone, tap the buttons.</p>
+    <div class="btnrow"><button class="btn" id="btnHowClose">To the lists</button></div>`;
+  $('modal').classList.add('on');
+  $('btnHowClose').onclick=closeModal;
+}
+/* ---- wiring and start ---- */
+function wire(){
+  $('btnBegin').onclick=()=>{if(S.started)show('map');else askName();};
+  $('btnHow').onclick=howModal;
+  $('btnQuit').onclick=leaveBout;
+  $('modalX').onclick=closeModal;
+  $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+  document.body.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);}});
+  $('btnAction').onclick=()=>{if(B.phase==='aim')aimTap();else if(B.phase==='strike')strikeTap();else if(B.phase==='defend')guardTap(1);};
+  document.querySelectorAll('.defbtn').forEach(b=>b.onclick=()=>guardTap(+b.dataset.g));
+  $('field').addEventListener('pointerdown',e=>{e.preventDefault();if(B.phase==='aim')aimTap();else if(B.phase==='strike')strikeTap();});
+  document.addEventListener('keydown',e=>{
+    if(!B.active)return;
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();
+      if(B.phase==='aim')aimTap();else if(B.phase==='strike')strikeTap();else if(B.phase==='defend')guardTap(1);}
+    else if(e.key==='ArrowUp'||e.key==='1'){e.preventDefault();guardTap(0);}
+    else if(e.key==='2'){guardTap(1);}
+    else if(e.key==='ArrowDown'||e.key==='3'){e.preventDefault();guardTap(2);}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){B.last=performance.now();}});
+  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(B.active)fitCanvas();},150)});
+}
+let booted=false;
+function boot(){
+  if(booted)return;booted=true;
+  initCanvas();wire();renderTitle();
+  requestAnimationFrame(frame);
+}
+document.addEventListener('DOMContentLoaded',boot);
+if(document.readyState!=='loading')boot();
+</script>
+</body>
+</html>
