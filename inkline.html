@@ -2,7 +2,7 @@
 <title>Inkline — Fashionable Word Processor | LeonLink</title><meta name="description" content="Inkline: a free fashionable word processor. Rich text, templates, focus mode, documents on your device, export, and an encrypted token vault. No account, no ads.">
 <link rel="canonical" href="https://www.leonlink.net/inkline.html"><meta property="og:title" content="Inkline — Fashionable Word Processor"><meta property="og:description" content="Write beautifully. Free, on your device, with an encrypted vault for tokens and keys."><meta property="og:image" content="https://www.leonlink.net/img/cards/inkline.svg"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/inkline.webmanifest"><link rel="icon" href="/inkline-icon.svg"><meta name="theme-color" content="#0b0e14">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&family=Permanent+Marker&family=Pinyon+Script&family=Great+Vibes&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Caveat:wght@600&family=Permanent+Marker&family=Pinyon+Script&family=Great+Vibes&family=IM+Fell+English:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Roboto+Slab:wght@400;700&family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;600;800&family=Roboto:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Lato:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;700;900&family=Poppins:wght@400;600;800&family=Raleway:wght@400;700&family=Nunito:wght@400;700;900&family=Work+Sans:wght@400;600;800&family=DM+Sans:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@400;700;900&family=Oswald:wght@400;600&family=Bebas+Neue&family=Abril+Fatface&family=Alfa+Slab+One&family=Dancing+Script:wght@500;700&family=Pacifico&family=Satisfy&family=Kalam:wght@400;700&family=Architects+Daughter&family=Shadows+Into+Light&family=Special+Elite&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#07090f;color:#f3e9d2;font-family:Georgia,serif}button,input,select,textarea{font:inherit}
 #intro{position:fixed;inset:0;z-index:99;background:#07090f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .6s;cursor:pointer}
@@ -93,6 +93,27 @@ body[data-theme=rosewood] #editor h1,body[data-theme=rosewood] #editor h2{font-f
 .signature{font-family:"Pinyon Script","Great Vibes",cursive;font-size:42px;line-height:1.1}
 @media(max-width:560px){.toolbar{top:112px}header p{display:none}}
 @media print{header,nav,.toolbar,.hero,.stats,#title{display:none!important}body{background:#fff}main{padding:0}#pageWrap{border:0;box-shadow:none;background:#fff}#editor{background:#fff!important;color:#000!important;border:0!important;outline:0!important;box-shadow:none!important}}
+
+/* v1.3: fill the page like Docs/Word */
+main{max-width:none;width:100%;padding-left:8px;padding-right:8px}
+.hero{height:86px}.hero b{font-size:21px}.hero span{font-size:17px}
+#panel-write{width:100%}
+#title{max-width:none}
+#ruler{position:relative;height:26px;margin:8px auto 0;width:var(--ink-page-w,100%);max-width:100%;background:linear-gradient(180deg,#241b0a,#171207);border:1px solid #57451a;border-bottom:0;border-radius:10px 10px 0 0;overflow:hidden;color:#b7a67f;font:10px/1 ui-monospace,monospace}
+#ruler:before{content:"";position:absolute;inset:14px 0 0;background:repeating-linear-gradient(90deg,#8a6b35 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#c9a227 0 1px,transparent 1px 96px);opacity:.75}
+#ruler span{position:absolute;top:3px;transform:translateX(-50%)}
+#pageScroll{overflow-x:auto;overflow-y:visible;padding:0 0 14px;scrollbar-width:thin}
+#pageWrap{width:var(--ink-page-w,100%);max-width:none;margin:0 auto;border-radius:4px;padding:0;box-shadow:0 10px 34px #000c,0 2px 8px #0009}
+#editor{width:100%;min-height:var(--ink-page-h,calc(100dvh - 210px));border-radius:4px;padding:var(--ink-my,56px) var(--ink-mx,clamp(22px,7vw,96px));zoom:var(--ink-zoom,1)}
+body[data-theme=constitution] #editor{padding:var(--ink-my,56px) var(--ink-mx,clamp(26px,7vw,96px))}
+.pagebreak{border:0;border-top:2px dashed #c9a227;margin:34px -10px;position:relative;break-after:page;page-break-after:always}
+.pagebreak:after{content:"PAGE BREAK";position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:#171207;color:#ffe9a8;border:1px solid #c9a227;border-radius:999px;padding:2px 10px;font:10px Cinzel,serif;letter-spacing:.18em}
+#fontSel{max-width:190px}#fontSel optgroup{background:#171207;color:#ffe9a8}#fontSel option{background:#0b0e14;color:#f3e9d2;font-size:16px;padding:6px}
+.toolbar select#zoomSel{max-width:96px}
+.stats{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:14;background:rgba(7,9,15,.96);border:1px solid #3a2f16;border-radius:12px;padding:8px 10px;margin-top:4px}
+@media(min-width:900px){main{padding-left:18px;padding-right:18px}#editor{--ink-mx:96px}}
+@media(max-width:560px){.hero{display:none}#editor{min-height:calc(100dvh - 250px)}#ruler span:nth-child(even){display:none}}
+@media print{#ruler,#quickbar{display:none!important}main{padding:0}#pageScroll{overflow:visible;padding:0}#pageWrap{width:100%!important;box-shadow:none}#editor{min-height:auto!important;padding:0!important;zoom:1!important}.pagebreak{border:0;margin:0}.pagebreak:after{display:none}}
 </style><link rel="stylesheet" href="/css/leon-style.css?v=1"></head><body data-theme="constitution">
 <div id="intro"><img src="/img/cards/inkline.svg" alt="Painted writer desk with gold fountain pen and Mushroom sleeping beside it"><div class="eyebrow">LEONLINK PRESENTS</div><div class="mark">Inkline</div><div class="bar"><i></i></div><small>TAP TO SKIP</small></div>
 <header><a class="home" href="/" aria-label="LeonLink home">LEONLINK</a><img src="/inkline-icon.svg" alt=""><div><h1>Inkline</h1><p>Write beautifully. Mushroom supervises.</p></div><div class="sp"></div><button class="pill" id="installBtn" hidden>Install</button><button class="pill" id="saveBtn">Save</button><button class="pill fsBtn" id="fsBtn">Fullscreen</button><button class="pill" id="focusBtn">Focus</button></header>
@@ -103,8 +124,8 @@ body[data-theme=rosewood] #editor h1,body[data-theme=rosewood] #editor h2{font-f
 <div class="toolbar" id="toolbar">
 <button data-cmd="undo" title="Undo">↶</button><button data-cmd="redo" title="Redo">↷</button>
 <select id="styleSel" aria-label="Paragraph style"><option value="p">Body</option><option value="h1">Title</option><option value="h2">Heading</option><option value="h3">Subhead</option><option value="blockquote">Quote</option><option value="pre">Mono</option></select>
-<select id="fontSel" aria-label="Font"><option>Georgia</option><option>EB Garamond</option><option>Cinzel</option><option>Caveat</option><option>Pinyon Script</option><option>Great Vibes</option><option>IM Fell English</option><option>Arial</option><option>Courier New</option><option>Times New Roman</option></select>
-<select id="sizeSel" aria-label="Size"><option value="3">Normal</option><option value="2">Small</option><option value="4">Large</option><option value="5">Grand</option><option value="6">Huge</option></select>
+<select id="fontSel" aria-label="Font" title="Font — applies to selected text, or the whole page if nothing is selected"><optgroup label="Serif"><option value="Georgia" style="font-family:'Georgia',serif">Georgia</option><option value="EB Garamond" style="font-family:'EB Garamond',serif">EB Garamond</option><option value="Playfair Display" style="font-family:'Playfair Display',serif">Playfair Display</option><option value="Lora" style="font-family:'Lora',serif">Lora</option><option value="Merriweather" style="font-family:'Merriweather',serif">Merriweather</option><option value="Libre Baskerville" style="font-family:'Libre Baskerville',serif">Libre Baskerville</option><option value="Crimson Pro" style="font-family:'Crimson Pro',serif">Crimson Pro</option><option value="Roboto Slab" style="font-family:'Roboto Slab',serif">Roboto Slab</option><option value="DM Serif Display" style="font-family:'DM Serif Display',serif">DM Serif Display</option><option value="Times New Roman" style="font-family:'Times New Roman',serif">Times New Roman</option><option value="IM Fell English" style="font-family:'IM Fell English',serif">IM Fell English</option></optgroup><optgroup label="Sans"><option value="Inter" style="font-family:'Inter',serif">Inter</option><option value="Roboto" style="font-family:'Roboto',serif">Roboto</option><option value="Open Sans" style="font-family:'Open Sans',serif">Open Sans</option><option value="Lato" style="font-family:'Lato',serif">Lato</option><option value="Montserrat" style="font-family:'Montserrat',serif">Montserrat</option><option value="Poppins" style="font-family:'Poppins',serif">Poppins</option><option value="Raleway" style="font-family:'Raleway',serif">Raleway</option><option value="Nunito" style="font-family:'Nunito',serif">Nunito</option><option value="Work Sans" style="font-family:'Work Sans',serif">Work Sans</option><option value="DM Sans" style="font-family:'DM Sans',serif">DM Sans</option><option value="Libre Franklin" style="font-family:'Libre Franklin',serif">Libre Franklin</option><option value="Arial" style="font-family:'Arial',serif">Arial</option><option value="Verdana" style="font-family:'Verdana',serif">Verdana</option><option value="Helvetica" style="font-family:'Helvetica',serif">Helvetica</option></optgroup><optgroup label="Script & hand"><option value="Caveat" style="font-family:'Caveat',serif">Caveat</option><option value="Pinyon Script" style="font-family:'Pinyon Script',serif">Pinyon Script</option><option value="Great Vibes" style="font-family:'Great Vibes',serif">Great Vibes</option><option value="Dancing Script" style="font-family:'Dancing Script',serif">Dancing Script</option><option value="Pacifico" style="font-family:'Pacifico',serif">Pacifico</option><option value="Satisfy" style="font-family:'Satisfy',serif">Satisfy</option><option value="Kalam" style="font-family:'Kalam',serif">Kalam</option><option value="Architects Daughter" style="font-family:'Architects Daughter',serif">Architects Daughter</option><option value="Shadows Into Light" style="font-family:'Shadows Into Light',serif">Shadows Into Light</option></optgroup><optgroup label="Display"><option value="Cinzel" style="font-family:'Cinzel',serif">Cinzel</option><option value="Oswald" style="font-family:'Oswald',serif">Oswald</option><option value="Bebas Neue" style="font-family:'Bebas Neue',serif">Bebas Neue</option><option value="Abril Fatface" style="font-family:'Abril Fatface',serif">Abril Fatface</option><option value="Alfa Slab One" style="font-family:'Alfa Slab One',serif">Alfa Slab One</option><option value="Permanent Marker" style="font-family:'Permanent Marker',serif">Permanent Marker</option></optgroup><optgroup label="Typewriter & mono"><option value="Special Elite" style="font-family:'Special Elite',serif">Special Elite</option><option value="Courier New" style="font-family:'Courier New',serif">Courier New</option><option value="IBM Plex Mono" style="font-family:'IBM Plex Mono',serif">IBM Plex Mono</option><option value="JetBrains Mono" style="font-family:'JetBrains Mono',serif">JetBrains Mono</option><option value="Consolas" style="font-family:'Consolas',serif">Consolas</option></optgroup></select>
+<select id="sizeSel" aria-label="Size" title="Text size"><option value="1">10 pt</option><option value="2">13 pt</option><option value="3" selected>16 pt</option><option value="4">18 pt</option><option value="5">24 pt</option><option value="6">32 pt</option><option value="7">48 pt</option></select>
 <button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>U</u></button><button data-cmd="strikeThrough"><s>S</s></button>
 <input type="color" id="colorPick" value="#c9a227" title="Text color"><input type="color" id="hiPick" value="#6b5518" title="Highlight">
 <button data-cmd="justifyLeft">⬅</button><button data-cmd="justifyCenter">↔</button><button data-cmd="justifyRight">➡</button><button data-cmd="justifyFull">☰</button>
@@ -112,14 +133,15 @@ body[data-theme=rosewood] #editor h1,body[data-theme=rosewood] #editor h2{font-f
 <button id="linkBtn">Link</button><button id="imgBtn">Image</button><button id="tableBtn">Table</button><button id="hrBtn">— Rule</button>
 <button data-cmd="removeFormat">Clear</button><button id="findBtn">Find</button><button id="outlineBtn">Outline</button><button id="historyBtn">History</button><button id="commentBtn">Comment</button><button id="dictateBtn">🎙 Dictate</button><button id="styleCheckBtn">Style check</button><button id="focusLineBtn">Focus line</button>
 <select id="themeSel" aria-label="Page theme"><option value="constitution">🇺🇸 Constitution</option><option value="square">LeonLink Square</option><option value="night">Night page</option><option value="parchment">Parchment</option><option value="velvet">Velvet</option><option value="typewriter">Typewriter</option><option value="library">Midnight Library</option><option value="forest">Forest</option><option value="newsprint">Newsprint</option><option value="royal">Royal</option><option value="rosewood">Rosewood</option></select>
+<select id="zoomSel" aria-label="Zoom" title="Zoom"><option value="0.75">75%</option><option value="0.9">90%</option><option value="1" selected>100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select><button id="pageBreakBtn" title="Insert page break">⤓ Page break</button>
 </div>
 <div class="card" id="findCard" hidden><h2>Find &amp; replace</h2><input type="text" id="findText" placeholder="Find"><input type="text" id="replaceText" placeholder="Replace with"><button class="big" id="replaceBtn">Replace all</button><p class="muted" id="findMsg"></p></div>
 <div class="card" id="outlineCard" hidden><h2>Outline</h2><p class="muted">Built from your headings. Tap one to jump there.</p><div id="outlineList"></div><button class="big ghost" id="tocBtn">Insert table of contents at top</button></div>
 <div class="card" id="historyCard" hidden><h2>Version history</h2><p class="muted">Snapshots stay on this device. Inkline keeps one every few minutes while you write, plus any you take yourself. Restoring snapshots the current version first, so nothing is lost.</p><button class="big" id="snapshotBtn">Take snapshot now</button><div id="historyList"></div></div>
 <div class="card" id="commentsCard" hidden><h2>Comments</h2><p class="muted">Select words in the page, tap Comment, leave yourself a note in the margin. Comments travel in .html exports, not in plain text.</p><div id="commentsList"></div></div>
 <div class="card" id="styleCard" hidden><h2>Style check</h2><p class="muted">Plain counting, no AI: filler words, repeated words, and sentences that run long. You decide what to cut.</p><div id="styleList"></div></div>
-<div id="pageWrap"><div id="editor" contenteditable="true" spellcheck="true"><h1 class="we-the-people">We the People</h1><p class="dropcap">Begin somewhere true. Write the first line like you mean it. Inkline saves on this device as you go — no account, no ads, nobody reading over your shoulder but Mushroom.</p></div></div>
-<div class="stats"><span><b id="words">0</b> words</span><span><b id="chars">0</b> characters</span><span><b id="readTime">0</b> min read</span><span id="saved" aria-live="polite">Autosave on — saved on this device</span><span id="selWords"></span><span><b id="goalNow">0</b>/<button class="pill" id="goalBtn" style="min-height:32px;padding:2px 10px">500 word goal</button></span><span class="goalbar"><i id="goalFill"></i></span></div>
+<div id="ruler" aria-hidden="true"></div><div id="pageScroll"><div id="pageWrap"><div id="editor" contenteditable="true" spellcheck="true"><h1 class="we-the-people">We the People</h1><p class="dropcap">Begin somewhere true. Write the first line like you mean it. Inkline saves on this device as you go — no account, no ads, nobody reading over your shoulder but Mushroom.</p></div></div></div>
+<div class="stats"><span><b id="words">0</b> words</span><span><b id="chars">0</b> characters</span><span><b id="readTime">0</b> min read</span><span>Page <b id="pageCount">1</b></span><span id="saved" aria-live="polite">Autosave on — saved on this device</span><span id="selWords"></span><span><b id="goalNow">0</b>/<button class="pill" id="goalBtn" style="min-height:32px;padding:2px 10px">500 word goal</button></span><span class="goalbar"><i id="goalFill"></i></span></div>
 <div class="grid">
 <button class="choice" id="saveBtn2"><b>Save</b><small>Save now, on this device</small></button>
 <button class="choice" id="saveFileBtn"><b>Save to device file</b><small>Pick a file to keep (.html)</small></button>
@@ -153,7 +175,7 @@ body[data-theme=rosewood] #editor h1,body[data-theme=rosewood] #editor h2{font-f
 <p class="muted">The backup file stays encrypted with your passphrase. A plain-text backup would hand your tokens to whoever finds the file, so Inkline does not make one.</p></div>
 </div></section>
 
-<section class="panel" id="panel-app"><div class="card"><h2>Inkline</h2><p>Version <b id="ver">1.2.0</b></p><p class="muted">Free forever — no ads, no energy timers, no paywall, no account. Documents and vault stay on this device.</p>
+<section class="panel" id="panel-app"><div class="card"><h2>Inkline</h2><p>Version <b id="ver">1.3.0</b></p><p class="muted">Free forever — no ads, no energy timers, no paywall, no account. Documents and vault stay on this device.</p>
 <h2>Page theme</h2><p class="muted">Pick a page. It applies right away and Inkline remembers it on this device.</p>
 <div class="themeGrid" id="themeGrid">
 <button class="themeCard" data-theme-pick="constitution" aria-pressed="false"><span class="sw sw-constitution">We the People</span><b>🇺🇸 Constitution</b><small>Aged parchment, script, double rule</small></button>
@@ -171,7 +193,10 @@ body[data-theme=rosewood] #editor h1,body[data-theme=rosewood] #editor h2{font-f
 <h2>Reading comfort</h2>
 <label class="muted">Text size <b id="fsVal"></b></label><input type="range" id="fsRange" min="16" max="26" step="1">
 <label class="muted">Line spacing</label><input type="range" id="lhRange" min="140" max="220" step="5">
-<label class="muted">Page width</label><select id="widthSel" style="width:100%;min-height:48px;border-radius:12px;background:#0b0e14;color:#fff;border:1px solid #57451a;padding:10px"><option value="760">Narrow — like a book</option><option value="980">Regular</option><option value="1240">Wide — desk spread</option></select>
+<label class="muted">Page — fills the screen like Docs / Word</label><select id="widthSel" style="width:100%;min-height:48px;border-radius:12px;background:#0b0e14;color:#fff;border:1px solid #57451a;padding:10px"><option value="fill">Fill screen — full width page</option><option value="letter">Letter — 8.5 × 11 in</option><option value="a4">A4</option><option value="legal">Legal — 8.5 × 14 in</option><option value="760">Narrow — like a book</option><option value="1240">Wide — desk spread</option></select>
+<label class="muted">Margins</label><select id="marginSel" style="width:100%;min-height:48px;border-radius:12px;background:#0b0e14;color:#fff;border:1px solid #57451a;padding:10px"><option value="normal">Normal — 1 inch</option><option value="narrow">Narrow — more words per page</option><option value="wide">Wide — roomy</option></select>
+<label class="muted">Zoom</label><select id="zoomSelApp" style="width:100%;min-height:48px;border-radius:12px;background:#0b0e14;color:#fff;border:1px solid #57451a;padding:10px"><option value="0.75">75%</option><option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select>
+<p class="muted">Fonts: pick from the toolbar — serif, sans, script, display and typewriter faces, each shown in its own style. With words selected the font changes just those words; with nothing selected it becomes the page font.</p>
 <h2>Working with other people</h2>
 <p class="muted">Honest limit: Inkline has no live co-editing. That needs a server and accounts, and Inkline is built to need neither. What you can do: Share / copy, export .html or .md, and leave margin comments in the file you send. Their copy is theirs — nothing of yours sits on a company server.</p>
 <h2>Save &amp; screen</h2>
@@ -192,7 +217,7 @@ body[data-theme=rosewood] #editor h1,body[data-theme=rosewood] #editor h2{font-f
 <nav id="tabs"><button data-p="write" class="on">Write</button><button data-p="library">Library</button><button data-p="templates">Templates</button><button data-p="vault">Vault</button><button data-p="app">App</button></nav>
 <div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id), editor=$("editor"), VERSION="1.2.0"; $("ver").textContent=VERSION;
+const $=id=>document.getElementById(id), editor=$("editor"), VERSION="1.3.0"; $("ver").textContent=VERSION;
 setTimeout(()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),650)},5000);
 $("intro").addEventListener("pointerdown",()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),300)});
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -207,12 +232,14 @@ function snapshot(manual){const d=current();if(!d)return;d.history=d.history||[]
 function persist(){let d=current();if(!d)d=newDoc($("title").value,editor.innerHTML);snapshot(false);d.title=$("title").value||"Untitled";d.html=editor.innerHTML;d.updated=Date.now();saveDocs();const st="Autosaved "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+" · on this device";$("saved").textContent=st;const sa=$("saveStatusApp");if(sa)sa.textContent=st;stats()}
 let saveT;function queueSave(){$("saved").textContent="Saving…";clearTimeout(saveT);saveT=setTimeout(persist,500)}
 let goal=+localStorage.getItem("inkline-goal")||500;
-function stats(){const t=editor.innerText.trim();const w=t?t.split(/\s+/).length:0;$("words").textContent=w;$("chars").textContent=t.length;$("readTime").textContent=Math.max(0,Math.ceil(w/200));const g=$("goalNow");if(g){g.textContent=w;$("goalBtn").textContent=goal+" word goal";$("goalFill").style.width=Math.min(100,goal?w/goal*100:0)+"%"}}
+function stats(){if(typeof pageCount==="function")pageCount();const t=editor.innerText.trim();const w=t?t.split(/\s+/).length:0;$("words").textContent=w;$("chars").textContent=t.length;$("readTime").textContent=Math.max(0,Math.ceil(w/200));const g=$("goalNow");if(g){g.textContent=w;$("goalBtn").textContent=goal+" word goal";$("goalFill").style.width=Math.min(100,goal?w/goal*100:0)+"%"}}
 editor.addEventListener("input",queueSave);$("title").addEventListener("input",queueSave);
 if(!docs.length)newDoc("Untitled",editor.innerHTML);else if(!current()){curId=docs[0].id;loadDoc()}else loadDoc();
 document.querySelectorAll("[data-cmd]").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();document.execCommand(b.dataset.cmd,false,null);queueSave()}));
 $("styleSel").onchange=e=>{document.execCommand("formatBlock",false,e.target.value);queueSave()};
-$("fontSel").onchange=e=>{document.execCommand("fontName",false,e.target.value);queueSave()};
+$("fontSel").onchange=e=>{const f=e.target.value,sel=getSelection();
+if(sel&&!sel.isCollapsed&&editor.contains(sel.anchorNode)){document.execCommand("fontName",false,f);queueSave()}
+else{editor.style.fontFamily="'"+f+"',Georgia,serif";localStorage.setItem("inkline-font",f);toast(f+" is the page font — select words to change just those")}};
 $("sizeSel").onchange=e=>{document.execCommand("fontSize",false,e.target.value);queueSave()};
 $("colorPick").oninput=e=>{document.execCommand("foreColor",false,e.target.value);queueSave()};
 $("hiPick").oninput=e=>{document.execCommand("hiliteColor",false,e.target.value);queueSave()};
@@ -239,7 +266,7 @@ function download(name,content,type){const a=document.createElement("a");a.href=
 const safe=()=>($("title").value||"inkline").replace(/[^\w\- ]+/g,"").trim()||"inkline";
 function explicitSave(){persist();toast("Saved on this device · "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"}))}
 ["saveBtn","saveBtn2","saveBtn3"].forEach(id=>{const b=$(id);if(b)b.onclick=explicitSave});
-function docFileHtml(){const t=safe().replace(/</g,"&lt;");return "<!doctype html><meta charset=utf-8><title>"+t+"</title><style>body{font-family:Georgia,serif;max-width:760px;margin:40px auto;line-height:1.7;padding:0 20px}.we-the-people{font-family:cursive;font-size:44px;text-align:center}</style><h1>"+t+"</h1>"+editor.innerHTML}
+function docFileHtml(){const t=safe().replace(/</g,"&lt;");return "<!doctype html><meta charset=utf-8><title>"+t+"</title><link href=\"https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@400;700&family=Lora:ital,wght@0,400;1,400&family=Inter:wght@400;700&family=Montserrat:wght@400;700&family=Caveat:wght@600&family=Pinyon+Script&family=Great+Vibes&family=Dancing+Script:wght@500;700&family=Cinzel:wght@600;800&family=Special+Elite&family=IBM+Plex+Mono&display=swap\" rel=\"stylesheet\"><style>body{font-family:Georgia,serif;max-width:816px;margin:40px auto;line-height:1.7;padding:0 48px}.we-the-people{font-family:cursive;font-size:44px;text-align:center}</style><h1>"+t+"</h1>"+editor.innerHTML}
 async function saveToDeviceFile(){persist();const name=safe()+".html",html=docFileHtml();
 if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:"HTML document",accept:{"text/html":[".html"]}}]});
 const w=await h.createWritable();await w.write(html);await w.close();toast("Saved to "+(h.name||name));return}
@@ -264,7 +291,7 @@ download("inkline.html",html,"text/html");toast("Inkline downloaded — document
 
 $("newBtn").onclick=()=>{persist();newDoc("Untitled","<h1>New page.</h1><p></p>");toast("Fresh page")};
 $("exportTxt").onclick=()=>download(safe()+".txt",editor.innerText,"text/plain");
-$("exportHtml").onclick=()=>download(safe()+".html","<!doctype html><meta charset=utf-8><title>"+safe()+"</title><style>body{font-family:Georgia;max-width:760px;margin:40px auto;line-height:1.7;padding:0 20px}</style>"+editor.innerHTML,"text/html");
+$("exportHtml").onclick=()=>download(safe()+".html","<!doctype html><meta charset=utf-8><title>"+safe()+"</title><link href=\"https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@400;700&family=Lora:ital,wght@0,400;1,400&family=Inter:wght@400;700&family=Montserrat:wght@400;700&family=Caveat:wght@600&family=Pinyon+Script&family=Great+Vibes&family=Dancing+Script:wght@500;700&family=Cinzel:wght@600;800&family=Special+Elite&family=IBM+Plex+Mono&display=swap\" rel=\"stylesheet\"><style>body{font-family:Georgia;max-width:816px;margin:40px auto;line-height:1.7;padding:0 48px}</style>"+editor.innerHTML,"text/html");
 $("exportDoc").onclick=()=>download(safe()+".doc","<html xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset=utf-8></head><body>"+editor.innerHTML+"</body></html>","application/msword");
 $("printBtn").onclick=()=>window.print();
 $("importBtn").onclick=()=>$("importFile").click();
@@ -389,12 +416,31 @@ await navigator.clipboard.writeText(editor.innerText);toast("Copied — paste it
 $("signBtn").onclick=()=>{const name=prompt("Sign as");if(name===null)return;
 editor.focus();document.execCommand("insertHTML",false,'<p></p><p class="signature">'+esc(name||"")+'</p><p><span class="seal">LL</span></p><p></p>');queueSave();toast("Signed and sealed")};
 /* comfort */
-function applyComfort(){const fs=localStorage.getItem("inkline-fs")||"19",lh=localStorage.getItem("inkline-lh")||"175",w=localStorage.getItem("inkline-w")||"980";
-document.documentElement.style.setProperty("--ink-fs",fs+"px");document.documentElement.style.setProperty("--ink-lh",lh/100);
-document.documentElement.style.setProperty("--ink-w",w+"px");$("fsRange").value=fs;$("lhRange").value=lh;$("widthSel").value=w;$("fsVal").textContent=fs+"px"}
+function applyComfort(){const fs=localStorage.getItem("inkline-fs")||"19",lh=localStorage.getItem("inkline-lh")||"175";
+let w=localStorage.getItem("inkline-w")||"fill";
+if(!localStorage.getItem("inkline-fill-v13")){localStorage.setItem("inkline-fill-v13","1");if(w==="980"){w="fill";localStorage.setItem("inkline-w",w)}}
+const PAGES={fill:["100%","calc(100dvh - 210px)"],letter:["816px","1056px"],a4:["794px","1123px"],legal:["816px","1344px"],"760":["760px","calc(100dvh - 210px)"],"1240":["1240px","calc(100dvh - 210px)"]};
+const pg=PAGES[w]||PAGES.fill,root=document.documentElement.style;
+root.setProperty("--ink-fs",fs+"px");root.setProperty("--ink-lh",lh/100);
+root.setProperty("--ink-page-w",pg[0]);root.setProperty("--ink-page-h",pg[1]);root.setProperty("--ink-w",pg[0]);
+const mg=localStorage.getItem("inkline-margins")||"normal";
+const M={normal:["56px","clamp(22px,7vw,96px)"],narrow:["28px","clamp(14px,3vw,40px)"],wide:["84px","clamp(34px,10vw,140px)"]}[mg]||["56px","clamp(22px,7vw,96px)"];
+root.setProperty("--ink-my",M[0]);root.setProperty("--ink-mx",M[1]);
+const zm=localStorage.getItem("inkline-zoom")||"1";root.setProperty("--ink-zoom",zm);
+$("fsRange").value=fs;$("lhRange").value=lh;$("widthSel").value=w;$("fsVal").textContent=fs+"px";
+if($("marginSel"))$("marginSel").value=mg;if($("zoomSel"))$("zoomSel").value=zm;if($("zoomSelApp"))$("zoomSelApp").value=zm;
+const pf=localStorage.getItem("inkline-font");if(pf){editor.style.fontFamily="'"+pf+"',Georgia,serif";$("fontSel").value=pf}
+buildRuler();pageCount()}
+function buildRuler(){const r=$("ruler");if(!r)return;const w=r.clientWidth||innerWidth,n=Math.max(2,Math.floor(w/96));let h="";for(let i=0;i<=n;i++)h+='<span style="left:'+(i*96)+'px">'+i+'</span>';r.innerHTML=h}
+function pageCount(){const el=$("pageCount");if(!el)return;const ph=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ink-page-h"))||1056;el.textContent=Math.max(1,Math.ceil(editor.scrollHeight/Math.max(600,ph)))}
 $("fsRange").oninput=e=>{localStorage.setItem("inkline-fs",e.target.value);applyComfort()};
 $("lhRange").oninput=e=>{localStorage.setItem("inkline-lh",e.target.value);applyComfort()};
-$("widthSel").onchange=e=>{localStorage.setItem("inkline-w",e.target.value);applyComfort()};
+$("widthSel").onchange=e=>{localStorage.setItem("inkline-w",e.target.value);applyComfort();toast("Page: "+e.target.selectedOptions[0].textContent)};
+$("marginSel").onchange=e=>{localStorage.setItem("inkline-margins",e.target.value);applyComfort()};
+function setZoom(v){localStorage.setItem("inkline-zoom",v);applyComfort();toast("Zoom "+Math.round(v*100)+"%")}
+$("zoomSel").onchange=e=>setZoom(e.target.value);$("zoomSelApp").onchange=e=>setZoom(e.target.value);
+$("pageBreakBtn").addEventListener("pointerdown",e=>{e.preventDefault();editor.focus();document.execCommand("insertHTML",false,'<hr class="pagebreak"><p></p>');queueSave();toast("Page break in")});
+addEventListener("resize",()=>{buildRuler();pageCount()});
 applyComfort();
 window.addEventListener("beforeunload",()=>persist());
 document.addEventListener("visibilitychange",()=>{if(document.hidden)persist()});
