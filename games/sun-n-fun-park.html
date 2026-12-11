@@ -1,999 +1,125 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<script src="/js/leonlink-splash.js" data-game="Sun N Fun Park: Life on the Lot" data-theme="sun" data-spin="sun" data-icon=""></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#070605">
-<title>Sun N Fun Park: Life on the Lot | LeonLink</title>
-<meta name="description" content="Walk the Sun N Fun trailer park in 3D. Hang out, gamble, fish, play games and buy trailers with Glow. 21+.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sun N Fun Park — Run the Park | LeonLink</title>
+<meta name="description" content="Run Sun N Fun Park for seven days. Fix trailers, fish the pond, help the neighbors, keep Mushroom fed, and throw the park party. Free, no ads.">
+<link rel="canonical" href="https://www.leonlink.net/games/sun-n-fun-park.html">
+<meta property="og:title" content="Sun N Fun Park — Run the Park"><meta property="og:description" content="Seven days. One park. One dog. Throw the party."><meta property="og:image" content="https://www.leonlink.net/img/cards/sun-n-fun-park.svg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="sun-n-fun-park.webmanifest"><meta name="theme-color" content="#12060a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=EB+Garamond:ital@0;1&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--amber:#ffb648;--cream:#f6efe0;--dim:#a49a86;--red:#ff4b36;--panel:#15120f;--line:#3a3128}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#070605;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none;user-select:none}
-canvas{display:block}
-#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;pointer-events:none;z-index:5}
-.chip{background:rgba(21,18,15,.85);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-weight:700;font-size:14px;pointer-events:auto;height:max-content}
-.chip b{color:var(--amber)}
-#clock{color:var(--dim);font-size:12px}
-#menuBtn{cursor:pointer}
-#prompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 150px);transform:translateX(-50%);background:rgba(21,18,15,.9);border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;display:none;z-index:5;white-space:nowrap}
-#joy{position:fixed;left:24px;bottom:calc(env(safe-area-inset-bottom) + 28px);width:120px;height:120px;border-radius:50%;background:rgba(255,182,72,.08);border:2px solid rgba(255,182,72,.35);z-index:5}
-#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,182,72,.55)}
-#act{position:fixed;right:24px;bottom:calc(env(safe-area-inset-bottom) + 40px);width:84px;height:84px;border-radius:50%;background:var(--amber);color:#1a140e;border:none;font-weight:900;font-size:16px;z-index:5;box-shadow:0 4px 0 #b96f16}
-#act.off{opacity:.35}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
-#modal.on{display:flex}
-#sheet{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);touch-action:pan-y}
-#sheet h2{margin:0 0 4px;color:var(--amber);font-size:22px}
-#sheet h3{margin:14px 0 6px;font-size:15px}
-.dim{color:var(--dim);font-size:13px;line-height:1.45}
-.btn{display:block;width:100%;background:var(--amber);color:#1a140e;border:none;border-radius:10px;padding:13px;font-weight:800;font-size:15px;margin:8px 0;cursor:pointer}
-.btn.alt{background:#2a241e;color:var(--amber);border:1px solid var(--line)}
-.btn:disabled{opacity:.4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#0d0508;color:#f3e6cf;font-family:"EB Garamond",Georgia,serif;font-size:19px}
+#intro{position:fixed;inset:0;z-index:50;background:#0d0508 url(/img/cards/sun-n-fun-park.svg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .6s}
+#intro:before{content:"";position:absolute;inset:0;background:rgba(10,3,6,.55)}#intro>*{position:relative}
+.eyebrow{letter-spacing:.35em;font-size:13px;color:#e8c476}.marker{font-family:Cinzel,serif;font-weight:800;font-size:clamp(38px,11vw,72px);color:#fff;text-shadow:0 3px 18px #000}
+.bar{width:180px;height:4px;background:#3a1420;margin:16px}.bar i{display:block;height:100%;background:#e8c476;animation:fill 5s linear forwards}@keyframes fill{from{width:0}to{width:100%}}
+.wrap{max-width:760px;margin:0 auto;padding:10px 12px 90px}
+header{display:flex;align-items:center;gap:8px;padding:6px 2px}header a{color:#e8c476;text-decoration:none}
+h1{font-family:Cinzel,serif;font-size:26px;margin:0;flex:1;text-align:center}
+.hud{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.pill{background:#1d0a10;border:1px solid #6b2436;border-radius:999px;padding:5px 12px;font-size:16px;white-space:nowrap}.pill b{color:#e8c476}
+#stage{position:relative;border:2px solid #6b2436;border-radius:16px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.6);touch-action:none}
+#stage img.bg{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.spot{position:absolute;transform:translate(-50%,-100%);background:rgba(18,6,10,.88);border:1px solid #e8c476;color:#ffe9b8;border-radius:999px;padding:7px 11px;font:600 15px "EB Garamond",serif;min-height:38px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.55)}
+.spot:active{transform:translate(-50%,-100%) scale(.94)}.spot .dot{color:#ff5a4e}
+#leon,#mush{position:absolute;transform:translate(-50%,-100%);font-size:30px;filter:drop-shadow(0 3px 3px #000);transition:left .65s ease,top .65s ease;pointer-events:none;z-index:3}
+#mush{font-size:24px;transition:left .8s ease .12s,top .8s ease .12s}
+.panel{background:linear-gradient(#241016,#170a0e);border:1px solid #6b2436;border-radius:16px;padding:14px;margin-top:12px}
+.panel h2{font-family:Cinzel,serif;margin:0 0 6px;font-size:21px;color:#ffe9b8}
+.hand{font-family:Caveat,cursive;font-size:22px;color:#e8c476}
+.btn{display:block;width:100%;min-height:56px;margin-top:10px;border-radius:14px;border:1px solid #e8c476;background:linear-gradient(#5a1626,#3a0e1a);color:#ffe9b8;font:700 19px "EB Garamond",serif;cursor:pointer;touch-action:manipulation}
+.btn:active{transform:scale(.98);filter:brightness(1.25)}.btn:disabled{opacity:.45}
 .row{display:flex;gap:8px}.row .btn{flex:1}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e0c0a;color:var(--cream);font-size:16px;margin:5px 0}
-.reels{display:flex;gap:8px;justify-content:center;margin:12px 0}
-.reel{width:76px;height:84px;background:#0e0c0a;border:2px solid var(--amber);border-radius:10px;font-size:44px;display:flex;align-items:center;justify-content:center}
-.cards{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.card{width:46px;height:64px;background:var(--cream);color:#1a140e;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
-.card.r{color:#c0281a}.card.back{background:repeating-linear-gradient(45deg,#7d1409,#7d1409 6px,#b96f16 6px,#b96f16 12px)}
-.meter{position:relative;height:30px;background:#0e0c0a;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0}
-.meter .zone{position:absolute;top:0;bottom:0;background:rgba(159,224,106,.45)}
-.meter .zone.p{background:rgba(255,182,72,.85)}
-.meter .needle{position:absolute;top:0;bottom:0;width:4px;background:var(--red)}
-.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:8px 0}
-.grid5 div{background:#0e0c0a;border:1px solid var(--line);border-radius:6px;text-align:center;padding:9px 0;font-weight:800}
-.grid5 div.hit{background:var(--amber);color:#1a140e}
-.tgt{position:relative;height:260px;background:#0e0c0a;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.can{position:absolute;font-size:34px;cursor:pointer}
-.big{font-size:22px;font-weight:900;text-align:center;margin:8px 0}
-#toast{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:50%;transform:translateX(-50%);background:var(--amber);color:#1a140e;font-weight:800;padding:9px 16px;border-radius:999px;display:none;z-index:30;max-width:90vw;text-align:center}
-#talk{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 170px);max-width:500px;margin:0 auto;background:rgba(21,18,15,.94);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:none;z-index:6;font-size:14px;line-height:1.4}
-#talk b{color:var(--amber)}
-#mini{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 56px);width:110px;height:110px;border-radius:12px;border:1px solid var(--line);z-index:5}
-#intro{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#2a1a0a,#070605 70%);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-#intro h1{color:var(--amber);font-size:34px;margin:0;text-shadow:0 0 18px rgba(255,182,72,.5)}
-#intro p{color:var(--dim);max-width:380px}
-#intro .btn{max-width:300px}
-@media (min-width:900px){#joy{display:none}}
-</style><link rel="canonical" href="https://www.leonlink.net/games/sun-n-fun-park.html"><meta property="og:type" content="website"><meta property="og:site_name" content="LeonLink"><meta property="og:url" content="https://www.leonlink.net/games/sun-n-fun-park.html"><meta property="og:title" content="Sun N Fun Park: Life on the Lot | LeonLink"><meta property="og:description" content="Walk the Sun N Fun trailer park in 3D. Hang out, gamble, fish, play games and buy trailers with Glow. 21+."><meta property="og:image" content="https://www.leonlink.net/og.png"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Sun N Fun Park: Life on the Lot", "description": "Walk the Sun N Fun trailer park in 3D. Hang out, gamble, fish, play games and buy trailers with Glow. 21+.", "url": "https://www.leonlink.net/games/sun-n-fun-park.html", "gamePlatform": "Web browser", "isAccessibleForFree": true}</script></head>
-<body><!--llpill--><nav class="llpill" aria-label="Site"><a href="/">&larr; LeonLink</a><a href="/lobby/">Games</a></nav><style>.llpill{position:fixed;top:10px;left:10px;z-index:99999;display:flex;gap:4px;font:600 12px system-ui,sans-serif}.llpill a{background:#0a0d0cdd;color:#39ff9f;border:1px solid #39ff9f66;padding:6px 10px;border-radius:999px;text-decoration:none}.llpill a:hover{background:#39ff9f;color:#0a0d0c}</style><!--/llpill-->
-<div id="intro">
-  <div style="font-size:13px;letter-spacing:3px;color:#b96f16;font-weight:800">SUN N FUN · AFTER THE WAR</div>
-  <h1>Life on the Lot</h1>
-  <p>The Ponderosa crew is gone and Bunny Man's back on his cot. Walk the park, hang out by the fire, hit the casino trailer, fish the pond and buy your own single-wide. Chips trade 1:1 with Glow. 21+ only.</p>
-  <button class="btn" id="startBtn">Roll in</button>
-  <p style="font-size:12px">Phone: drag the left pad to walk, tap the gold button to use things.<br>Desktop: WASD or arrows to walk, E to use, drag to turn.</p>
+#needleWrap{height:34px;background:#12060a;border:1px solid #6b2436;border-radius:10px;position:relative;margin:12px 0;overflow:hidden}
+#gold{position:absolute;top:0;bottom:0;background:rgba(232,196,118,.75)}#needle{position:absolute;top:0;bottom:0;width:5px;background:#fff;box-shadow:0 0 10px #fff}
+#log{font-size:17px;line-height:1.45;max-height:150px;overflow:auto}
+#log div{border-bottom:1px dashed #4a1c28;padding:5px 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:rgba(13,5,8,.96);border-top:1px solid #6b2436;display:flex;z-index:20}
+.tabs button{flex:1;background:none;border:0;color:#cdb894;font:700 15px "EB Garamond",serif;min-height:56px;cursor:pointer}.tabs button.on{color:#ffe9b8;text-decoration:underline}
+#banner{display:none;background:#3a0e1a;border:1px solid #e8c476;border-radius:12px;padding:10px;margin:8px 0;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="intro"><div class="eyebrow">LEONLINK PRESENTS</div><div class="marker">SUN N FUN PARK</div><div class="hand">seven days to save the square</div><div class="bar"><i></i></div><div style="font-size:14px;letter-spacing:.2em">TAP TO SKIP</div></div>
+<div class="wrap">
+<header><a href="/games.html">← Games</a><h1>Sun N Fun Park</h1><span id="ver" style="font-size:13px;color:#a98">v1.0.0</span></header>
+<div id="banner">New version ready. <button id="updBtn">Update</button></div>
+<div class="hud" id="hud"></div>
+<div id="stage"><img class="bg" src="/img/cards/sun-n-fun-park.svg" alt="Painted Sun N Fun Park at dusk, Leon and Mushroom walking the gravel loop">
+<div id="leon">🧔</div><div id="mush">🐕</div></div>
+<p style="text-align:center;margin:8px 0 0">Tap a place. Leon walks there, Mushroom follows. <span class="hand">Rineyville, Kentucky.</span></p>
+<section class="panel" id="main"></section>
+<section class="panel"><h2>Park log</h2><div id="log"></div></section>
+<p style="text-align:center;font-size:16px;color:#cdb894">Free forever — no ads, no energy timers, no paywall. Signed in, good days pay Glow.</p>
 </div>
-<div id="hud">
-  <div class="chip"><span>🪙 <b id="chips">0</b> chips</span><div id="clock"></div></div>
-  <div style="display:flex;gap:8px"><div class="chip" id="musBtn" onclick="toggleMusic()" style="cursor:pointer">🎵</div><div class="chip" id="muteBtn" onclick="toggleMute()" style="cursor:pointer">🔊</div><a class="chip" href="sun-n-fun-home.html" style="text-decoration:none;color:inherit">🏠 Home</a><div class="chip" id="menuBtn">☰ My Lot</div></div>
-</div>
-<canvas id="mini" width="220" height="220"></canvas>
-<div id="prompt"></div>
-<div id="talk"></div>
-<div id="joy"><div id="knob"></div></div>
-<button id="act" class="off">USE</button>
-<div id="modal"><div id="sheet"></div></div>
-<div id="toast"></div>
-<script src="three.min.js"></script>
+<nav class="tabs"><button data-t="park" class="on">Park</button><button data-t="up">Upgrades</button><button data-t="rec">Records</button><button data-t="app">App</button></nav>
+<script src="/js/glow-account.js"></script>
 <script>
-'use strict';
-const $=id=>document.getElementById(id);
-const R=(a,b)=>a+Math.random()*(b-a), RI=(a,b)=>Math.floor(R(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let paused=true, game=null;
-
-/* ---------- save ---------- */
-const KEY='snf_park_v1';
-const DEF={chips:0,practice:500,guest:true,owned:{},upg:{},day:1,lastDay:'',stats:{won:0,lost:0,fish:0,bingo:0,hang:0,cans:0,shoes:0}};
-let S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'));
-S.stats=Object.assign({},DEF.stats,S.stats||{});S.owned=S.owned||{};S.upg=S.upg||{};
+"use strict";
+const VERSION="1.0.0";const $=id=>document.getElementById(id);
+setTimeout(()=>{const i=$("intro");if(i){i.style.opacity=0;setTimeout(()=>i.remove(),650)}},5000);
+$("intro").addEventListener("pointerdown",()=>{const i=$("intro");if(i)i.remove()});
+function press(el,fn){el.addEventListener("pointerdown",e=>{e.preventDefault();if(navigator.vibrate)navigator.vibrate(12);fn()})}
+const SPOTS=[
+{id:"pond",n:"🎣 Pond",x:74,y:68,act:"Fish the pond",who:"Bubba the fish is down there somewhere.",pay:[14,30],happy:1},
+{id:"clyde",n:"🔧 Clyde's",x:24,y:44,act:"Fix Clyde's steps",who:"Clyde: \"Steps gave out again. I ain't falling for nobody.\"",pay:[18,34],happy:2},
+{id:"fire",n:"🔥 Campfire",x:20,y:86,act:"Cook for the park",who:"April brings plates. Marcus brings appetite.",pay:[10,22],happy:3},
+{id:"truck",n:"🛻 Truck",x:37,y:38,act:"Haul a load",who:"Courtney needs lumber moved before dark.",pay:[22,42],happy:1},
+{id:"porch",n:"🏠 Porch",x:82,y:42,act:"Help Ali move in",who:"Ali: \"One couch. That's all. Probably.\"",pay:[12,26],happy:2},
+{id:"garden",n:"🌱 Garden",x:56,y:30,act:"Work the garden",who:"Tomatoes don't care about your feelings. They grow anyway.",pay:[12,24],happy:1}];
+const UPS=[
+{id:"lights",n:"String lights everywhere",c:90,happy:6,rate:1,d:"The park glows. People linger."},
+{id:"dock",n:"Pond dock",c:110,happy:4,rate:1,d:"Fishing pays +8 from here on."},
+{id:"grill",n:"Big grill",c:100,happy:6,rate:1,d:"Campfire happy +4 from here on."},
+{id:"fence",n:"Fix the fence",c:130,happy:4,rate:2,d:"Bunny Man has to use the gate like everybody."},
+{id:"sign",n:"Painted park sign",c:70,happy:3,rate:1,d:"No words needed. You can see it from the road."}];
+let S;const KEY="sunnfun-park-v1";
+function fresh(){return{day:1,energy:4,cash:40,happy:50,rating:1,ups:[],done:0,log:["Day 1. The park is yours for a week, Leon. Party on Day 7 if the place is alive."],over:false,req:null,best:+(localStorage.getItem(KEY+"-best")||0),games:+(localStorage.getItem(KEY+"-games")||0),wins:+(localStorage.getItem(KEY+"-wins")||0),glowDay:""}}
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+if(!S.req)newReq();
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
-function bal(){return S.guest?S.practice:S.chips}
-function addChips(n){if(S.guest)S.practice=Math.max(0,S.practice+n);else S.chips=Math.max(0,S.chips+n);save();hud()}
-function hud(){$('chips').textContent=bal().toLocaleString()+(S.guest?' practice':'');$('clock').textContent='Day '+S.day+' · '+(S.guest?'practice mode':'Glow chips')}
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2400)}
-/* ---------- sound (Web Audio, no files) ---------- */
-let AC=null,muted=localStorage.getItem('snf_park_mute')==='1',amb=null;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
-function tone(f,d,type,vol,slide,delay){if(muted)return;const a=ac();if(!a)return;const t0=a.currentTime+(delay||0);const o=a.createOscillator(),g=a.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);g.gain.setValueAtTime(vol||.08,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.02)}
-function noise(d,vol,hp){if(muted)return;const a=ac();if(!a)return;const b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const n=a.createBufferSource();n.buffer=b;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=hp||800;const g=a.createGain();g.gain.value=vol||.1;n.connect(f).connect(g).connect(a.destination);n.start()}
-const sfx={chip:()=>{tone(1800,.05,'triangle',.06);tone(2400,.05,'triangle',.05,0,.04)},tick:()=>tone(900,.03,'square',.03),
- win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',.06,0,i*.09)),big:()=>[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.22,'square',.07,0,i*.08)),
- lose:()=>tone(300,.35,'sawtooth',.05,110),pop:()=>{noise(.08,.15,1500);tone(700,.06,'square',.04,300)},splash:()=>noise(.4,.12,400),card:()=>noise(.05,.08,3000),click:()=>tone(600,.04,'triangle',.04)};
-function startAmb(){if(muted||amb)return;if(!ac())return;amb=setInterval(()=>{if(muted)return;if(Math.random()<.6){for(let k=0;k<3;k++)tone(4200+Math.random()*300,.04,'sine',.012,0,k*.07)}if(Math.random()<.35)noise(.03,.05,2000)},900)}
-
-let musOn=localStorage.getItem('snf_park_music')!=='0',musT=null,musStep=0;
-const MUS_CH=[[196,247,294],[196,247,294],[262,330,392],[262,330,392],[294,370,440],[294,370,440],[196,247,294],[294,370,440]];
-const MUS_MEL=[392,440,494,587,494,440,392,330, 523,494,440,392,440,494,523,587, 587,659,587,494,440,392,370,440, 392,494,587,494,440,370,392,0];
-function musTick(){if(muted||!musOn)return;const bar=Math.floor(musStep/4)%8,beat=musStep%4,ch=MUS_CH[bar];
- tone(beat%2?ch[2]/2:ch[0]/2,.22,'triangle',.05);
- if(beat%2)ch.forEach((n,i)=>tone(n,.09,'square',.012,0,i*.01));else noise(.04,.03,3000);
- const m=MUS_MEL[musStep%32];if(m&&musStep%64>=32)tone(m,.18,'sawtooth',.018);
- musStep++}
-function startMusic(){if(musT||muted||!musOn)return;if(!ac())return;musT=setInterval(musTick,300)}
-function stopMusic(){clearInterval(musT);musT=null}
-function toggleMusic(){musOn=!musOn;localStorage.setItem('snf_park_music',musOn?'1':'0');$('musBtn').style.opacity=musOn?1:.4;musOn?startMusic():stopMusic()}
-function toggleMute(){muted=!muted;localStorage.setItem('snf_park_mute',muted?'1':'0');$('muteBtn').textContent=muted?'\ud83d\udd07':'\ud83d\udd0a';if(!muted){startAmb();startMusic();sfx.click()}else stopMusic()}
-function modal(h){$('sheet').innerHTML=h;$('modal').classList.add('on');paused=true}
-function closeM(){if(game==='meter'&&MT)cancelAnimationFrame(MT.raf);$('modal').classList.remove('on');paused=false;game=null}
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
-function take(n){if(bal()<n){toast('Not enough chips');sfx.lose();return false}addChips(-n);sfx.chip();return true}
-function pay(n,staked){if(n>staked*5&&n>=250)sfx.big();else if(n>staked)sfx.win();else if(n<staked)sfx.lose();if(n>0)addChips(n);if(n>staked)S.stats.won+=n-staked;else S.stats.lost+=staked-n;save()}
-function betRow(fn){return `<div class="row">${[10,50,100,250].map(b=>`<button class="btn alt" ${bal()<b?'disabled':''} onclick="${fn}(${b})">${b}</button>`).join('')}</div>`}
-const close=`<button class="btn alt" onclick="closeM()">Walk away</button>`;
-
-/* ---------- new day: rent from owned trailers ---------- */
-function dayTick(){const d=new Date().toDateString();if(S.lastDay===d)return;
- if(S.lastDay){S.day++;let rent=0;for(const id in S.owned){const L=LOTS.find(l=>l.id===id);if(L)rent+=Math.round(L.price*0.01*(1+0.25*(S.upg[id]||[]).length))}
-  if(rent>0){addChips(rent);setTimeout(()=>toast('Rent day: +'+rent+' chips from your trailers'),1500)}}
- S.lastDay=d;save()}
-
-/* ---------- Glow bank (shared Glow Link account, same as Trailer House Rules) ---------- */
-const PROJECT_URL='https://cjtutkvhyzjsgclqvylg.supabase.co';
-const PUB_KEY='sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz';
-const CASHOUT_RATE=0.9; // 10% house cut on cash-out
-let sb=null,glowUser=null;
-async function getSB(){if(sb)return sb;const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(PROJECT_URL,PUB_KEY);const {data}=await sb.auth.getSession();glowUser=data&&data.session?data.session.user:null;return sb}
-async function glowBal(){const {data,error}=await sb.from('arc_profiles').select('tokens').eq('id',glowUser.id).single();if(error)throw error;return Math.floor(data.tokens||0)}
-async function openBank(){
- modal('<h2>🏦 Leon\'s Garage · Glow Bank</h2><p class="dim">Opening the safe...</p>');
- try{await getSB()}catch(e){modal(`<h2>🏦 Glow Bank</h2><p class="dim">Can't reach Glow Link right now (you need internet for this one). Practice chips still work offline.</p>${practiceHTML()}${close}`);return}
- if(!glowUser){modal(`<h2>🏦 Glow Bank</h2><p class="dim">Sign in with your Afterglow / Arcadeline account to swap Glow for chips. <b>1 Glow = 1 chip.</b> Cash out at ${Math.round(CASHOUT_RATE*100)}%.</p>
-  <input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password">
-  <button class="btn" onclick="glowLogin()">Sign in</button><p class="dim" id="lerr"></p>${practiceHTML()}${close}`);return}
- let g='?';try{g=await glowBal()}catch(e){}
- const buys=[100,500,1000,5000];
- modal(`<h2>🏦 Glow Bank</h2><p>You have <b>${g} Glow</b> and <b>${S.chips} chips</b>.</p>
-  <h3>Buy chips</h3><div class="row">${buys.slice(0,2).map(n=>`<button class="btn" ${g!=='?'&&g<n?'disabled':''} onclick="buyChips(${n})">${n}</button>`).join('')}</div>
-  <div class="row">${buys.slice(2).map(n=>`<button class="btn" ${g!=='?'&&g<n?'disabled':''} onclick="buyChips(${n})">${n}</button>`).join('')}</div>
-  <h3>Cash out</h3><p class="dim">Chips back to Glow at ${Math.round(CASHOUT_RATE*100)}%. Up to ${CASHOUT_DAILY} chips a day.</p>
-  <div class="row">${[100,500].map(n=>`<button class="btn alt" ${S.chips<n?'disabled':''} onclick="cashOut(${n})">${n}</button>`).join('')}<button class="btn alt" ${S.chips<1?'disabled':''} onclick="cashOut(${S.chips})">All</button></div>
-  <button class="btn alt" onclick="useMode(${S.guest?'false':'true'})">${S.guest?'Play with Glow chips':'Switch to practice chips'}</button>
-  <button class="btn alt" onclick="glowOut()">Sign out</button>${close}`)}
-function practiceHTML(){return `<h3>Practice chips</h3><p class="dim">Free chips that never touch Glow. You have ${S.practice}.</p>${S.practice<100?'<button class="btn alt" onclick="refill()">Bunny Man spots you 500</button>':''}${!S.guest?'<button class="btn alt" onclick="useMode(true)">Use practice chips</button>':''}`}
-function refill(){S.practice+=500;save();hud();toast('Bunny Man slid you 500. "Don\'t tell nobody."');closeM()}
-function useMode(g){S.guest=g;save();hud();toast(g?'Practice chips on':'Glow chips on');closeM()}
-async function glowLogin(){const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error){$('lerr').textContent=error.message;return}glowUser=data.user;S.guest=false;save();hud();openBank()}
-async function glowOut(){await sb.auth.signOut();glowUser=null;S.guest=true;save();hud();closeM()}
-async function buyChips(n){try{const g=await glowBal();if(g<n){toast('Not enough Glow');return}
- const {error}=await sb.rpc('arc_glow_delta',{p_delta:-n,p_reason:'sun-n-fun-park chips x'+n});if(error){toast('Trade failed: '+(error.message||'error'));return}
- S.chips+=n;S.guest=false;save();hud();toast('+'+n+' chips');openBank()}catch(e){toast('Trade failed')}}
-const CASHOUT_DAILY=2000;
-async function cashOut(n){n=Math.floor(n);if(!(n>0)||S.chips<n){toast('Not enough chips');return}const td=new Date().toDateString();if(S.coDay!==td){S.coDay=td;S.coAmt=0}if(S.coAmt+n>CASHOUT_DAILY){toast('Garage safe limit: '+(CASHOUT_DAILY-S.coAmt)+' more chips today');return}S.coAmt+=n;const g=Math.floor(n*CASHOUT_RATE);
- S.chips-=n;save();hud();
- try{const {error}=await sb.rpc('arc_glow_delta',{p_delta:g,p_reason:'sun-n-fun-park cashout x'+n});if(error){S.chips+=n;S.coAmt-=n;save();hud();toast('Cash out failed');return}
-  toast('+'+g+' Glow added');openBank()}catch(e){S.chips+=n;S.coAmt-=n;save();hud();toast('Cash out failed')}}
-</script>
-<script>
-/* ---------- Lucky Lot Casino trailer ---------- */
-function openCasino(){modal(`<h2>🎰 Lucky Lot Casino</h2><p class="dim">A double-wide with the walls knocked out. Christmas lights, a window unit and a sign that says NO CREDIT. Uncle Rudy runs the floor.</p>
- <button class="btn" onclick="slots()">Busch Bandit slots</button>
- <button class="btn" onclick="bjStart()">Beerjack (Bunny Man deals)</button>
- <button class="btn" onclick="dice()">Porch Dice: over / under 7</button>
- <button class="btn" onclick="scratch()">Gas-station scratchers (25)</button>${close}`)}
-
-/* Slots */
-const SYM=['🍺','🐰','🎣','🔥','🚚','💵'],PAYS={'💵':100,'🐰':30,'🚚':20,'🔥':15,'🎣':10,'🍺':6};
-function slots(r){r=r||['🍺','🐰','💵'];modal(`<h2>Busch Bandit</h2><p class="dim">Three of a kind pays: 💵 x100, 🐰 x30, 🚚 x20, 🔥 x15, 🎣 x10, 🍺 x6. Any two 🍺 pays x2.</p>
- <div class="reels">${r.map((s,i)=>`<div class="reel" id="rl${i}">${s}</div>`).join('')}</div><div class="big" id="sres">Pick a bet</div>${betRow('spin')}<button class="btn alt" onclick="openCasino()">Back</button>`)}
-const W=[30,14,18,16,12,5];
-function wpick(){let t=W.reduce((a,b)=>a+b),x=Math.random()*t;for(let i=0;i<W.length;i++){x-=W[i];if(x<0)return SYM[i]}return SYM[0]}
-async function spin(b){if(game)return;if(!take(b))return;game='slots';const out=[wpick(),wpick(),wpick()];
- for(let k=0;k<12;k++){for(let i=0;i<3;i++)if(k<4+i*3)$('rl'+i).textContent=pick(SYM);else $('rl'+i).textContent=out[i];sfx.tick();await sleep(70)}
- let p=0;if(out[0]===out[1]&&out[1]===out[2])p=b*PAYS[out[0]];else if(out.filter(s=>s==='🍺').length===2)p=b*2;
- pay(p,b);$('sres').textContent=p?'Pays '+p+'!':'Nothing. Rudy grins.';game=null;
- document.querySelectorAll('#sheet .row .btn').forEach((e,i)=>e.disabled=bal()<[10,50,100,250][i])}
-
-/* Beerjack */
-let BJ=null;const SU=['♠','♥','♦','♣'];
-function draw(){const r=RI(1,13),s=RI(0,3);return{r,s}}
-function cv(c){return c.r===1?11:Math.min(10,c.r)}
-function tot(h){let t=0,a=0;h.forEach(c=>{t+=cv(c);if(c.r===1)a++});while(t>21&&a){t-=10;a--}return t}
-function cardH(c,hide){if(hide)return'<div class="card back"></div>';const n={1:'A',11:'J',12:'Q',13:'K'}[c.r]||c.r;return`<div class="card ${c.s%3?'r':''}">${n}${SU[c.s]}</div>`}
-function bjStart(){BJ=null;modal(`<h2>Beerjack</h2><p class="dim">Bunny Man deals. Blackjack pays 3:2, dealer stands on 17. He's had a few, so he pays a push on 22.</p>${betRow('bjDeal')}<button class="btn alt" onclick="openCasino()">Back</button>`)}
-function bjDeal(b){if(!take(b))return;BJ={b,p:[draw(),draw()],d:[draw(),draw()],done:false};if(tot(BJ.p)===21)return bjEnd();bjDraw()}
-function bjDraw(msg){const h=BJ;modal(`<h2>Beerjack · bet ${h.b}</h2><h3>Bunny Man ${h.done?tot(h.d):''}</h3><div class="cards">${h.d.map((c,i)=>cardH(c,i===1&&!h.done)).join('')}</div>
- <h3>You ${tot(h.p)}</h3><div class="cards">${h.p.map(c=>cardH(c)).join('')}</div><div class="big">${msg||''}</div>
- ${h.done?`<button class="btn" onclick="bjStart()">Deal again</button><button class="btn alt" onclick="openCasino()">Back</button>`:
- `<div class="row"><button class="btn" onclick="bjHit()">Hit</button><button class="btn" onclick="bjEnd()">Stand</button></div>${h.p.length===2&&bal()>=h.b?'<button class="btn alt" onclick="bjDouble()">Double down</button>':''}`}`)}
-function bjHit(){sfx.card();BJ.p.push(draw());if(tot(BJ.p)>21){BJ.done=true;pay(0,BJ.b);bjDraw('Bust. Bunny Man burps.')}else bjDraw()}
-function bjDouble(){if(bal()<BJ.b){toast('Not enough chips to double');return}addChips(-BJ.b);sfx.chip();BJ.b*=2;BJ.p.push(draw());if(tot(BJ.p)>21){BJ.done=true;pay(0,BJ.b);bjDraw('Bust on the double.')}else bjEnd()}
-function bjEnd(){const h=BJ;h.done=true;const pt=tot(h.p);
- if(pt===21&&h.p.length===2){pay(Math.floor(h.b*2.5),h.b);return bjDraw('Beerjack! Pays 3:2')}
- while(tot(h.d)<17)h.d.push(draw());const dt=tot(h.d);let m,p=0;
- if(dt===22){p=h.b;m='Dealer 22. Push, he\'s drunk.'}else if(dt>21||pt>dt){p=h.b*2;m='You win '+h.b*2}else if(pt===dt){p=h.b;m='Push'}else m='House wins';
- pay(p,h.b);bjDraw(m)}
-
-/* Porch dice */
-function dice(res){modal(`<h2>Porch Dice</h2><p class="dim">Two dice on an upside-down cooler. Over 7 or under 7 pays 2x. Exactly 7 pays 5x.</p><div class="big" id="dres">${res||'🎲 🎲'}</div>
- <div class="row">${['under','seven','over'].map(k=>`<button class="btn ${DS.k===k?'':'alt'}" onclick="DS.k='${k}';dice($('dres').textContent)">${{under:'Under 7',seven:'7',over:'Over 7'}[k]}</button>`).join('')}</div>${betRow('roll')}<button class="btn alt" onclick="openCasino()">Back</button>`)}
-const DS={k:'over'};
-function roll(b){if(!take(b))return;const a=RI(1,6),c=RI(1,6),t=a+c;const w=(DS.k==='over'&&t>7)||(DS.k==='under'&&t<7)||(DS.k==='seven'&&t===7);
- const p=w?b*(DS.k==='seven'?5:2):0;pay(p,b);dice(`${'⚀⚁⚂⚃⚄⚅'[a-1]} ${'⚀⚁⚂⚃⚄⚅'[c-1]} = ${t} · ${w?'+'+p:'lost'}`)}
-
-/* Scratchers */
-function scratch(){if(!take(25))return;const prizes=[0,0,0,0,0,10,10,25,50,100,250];const cells=Array.from({length:9},()=>pick(prizes));
- let open=0;modal(`<h2>Lucky Lot Scratcher</h2><p class="dim">Scratch all 9. Match three of the same amount to win it.</p><div class="grid5" style="grid-template-columns:repeat(3,1fr)">${cells.map((v,i)=>`<div id="sc${i}" onclick="scr(${i})">?</div>`).join('')}</div><div class="big" id="scr"></div><button class="btn alt" onclick="openCasino()">Back</button>`);
- window.scr=i=>{const e=$('sc'+i);if(e.dataset.o)return;e.dataset.o=1;e.textContent=cells[i]||'—';sfx.card();e.classList.add('hit');if(++open===9){const c={};cells.forEach(v=>{if(v)c[v]=(c[v]||0)+1});const w=Math.max(0,...Object.keys(c).filter(k=>c[k]>=3).map(Number));pay(w,25);$('scr').innerHTML=w?'Winner: '+w+'!':'Nope.'+(bal()>=25?' <button class="btn" onclick="scratch()">Another (25)</button>':'')}}}
-</script>
-<script>
-/* ---------- timing meter shared by fishing & horseshoes ---------- */
-let MT=null;
-function meterHTML(z,p){return `<div class="meter"><div class="zone" style="left:${z[0]}%;width:${z[1]}%"></div><div class="zone p" style="left:${p[0]}%;width:${p[1]}%"></div><div class="needle" id="ndl"></div></div>`}
-function runMeter(speed,cb){game='meter';let x=0,d=1;MT={stop:()=>{game=null;cancelAnimationFrame(MT.raf);cb(x)}};
- const f=()=>{x+=d*speed;if(x>=99||x<=0)d*=-1;const n=$('ndl');if(n)n.style.left=x+'%';MT.raf=requestAnimationFrame(f)};f()}
-
-/* Fishing */
-const FISH=[['Bluegill',8],['Bass',15],['Catfish',25],['Snapping turtle (let it go)',0],['Old boot',1],['Carl\'s lost cooler',60]];
-function fish(msg){const zs=R(10,75),ps=zs+R(3,8);modal(`<h2>🎣 Cold Water Pond</h2><p class="dim">Where the war started. Tap REEL when the needle's in the green. Gold is a trophy fish. Costs 10 for bait.</p>${meterHTML([zs,13],[ps,4])}<div class="big" id="fres">${msg||''}</div>
- <button class="btn" id="fbtn" onclick="cast(${zs},${ps})">Cast (10)</button>${close}`)}
-function cast(zs,ps){if(game==='meter'){MT.stop();return}if(!take(10))return;sfx.splash();$('fbtn').textContent='REEL';
- runMeter(R(1.9,2.9),x=>{let m;if(x>=ps&&x<=ps+4){const f=pick(FISH.slice(1,3).concat([FISH[5]]));const v=f[1]*2;pay(v,10);m='Trophy '+f[0]+'! +'+v}
-  else if(x>=zs&&x<=zs+13){const f=pick(FISH.slice(0,5));pay(f[1],10);m=f[0]+(f[1]?' +'+f[1]:'')}else{pay(0,10);m='It got away.'}
-  S.stats.fish++;save();fish(m)})}
-
-/* Horseshoes */
-let HS=null;
-function shoes(){HS={t:0,pts:0,b:0};modal(`<h2>🐴 Horseshoe Pit</h2><p class="dim">Big Daryl bets you can't beat 6 points in 5 throws. Ringer (gold) = 3, leaner (green) = 1. Beat him and double your bet.</p>${betRow('shoeBet')}${close}`)}
-function shoeBet(b){if(!take(b))return;HS.b=b;shoeDraw('')}
-function shoeDraw(m){const zs=R(15,68),ps=zs+R(4,10);modal(`<h2>Horseshoes · ${HS.pts} pts · throw ${HS.t+1}/5</h2>${meterHTML([zs,16],[ps,5])}<div class="big">${m}</div><button class="btn" id="hbtn" onclick="shoeGo(${zs},${ps})">Wind up</button>`)}
-function shoeGo(zs,ps){if(game==='meter'){MT.stop();return}$('hbtn').textContent='THROW';runMeter(1.9+HS.t*0.4,x=>{let m;sfx.pop();if(x>=ps&&x<=ps+5){HS.pts+=3;m='RINGER!'}else if(x>=zs&&x<=zs+16){HS.pts+=1;m='Leaner'}else m='In the dirt';
- HS.t++;if(HS.t<5)return shoeDraw(m);const w=HS.pts>6;pay(w?HS.b*2:0,HS.b);S.stats.shoes++;save();
- modal(`<h2>Horseshoes</h2><div class="big">${HS.pts} points. ${w?'You beat Daryl! +'+HS.b*2:'Daryl takes it.'}</div><button class="btn" onclick="shoes()">Again</button>${close}`)})}
-
-/* Can shoot */
-function cans(){modal(`<h2>🥫 Can Shoot</h2><p class="dim">BB gun, fence post, 20 seconds. Entry 25. Every can is 1 chip. Hit a flamingo and you lose 5 cans.</p><button class="btn" onclick="canGo()">Load up (25)</button>${close}`)}
-function canGo(){if(!take(25))return;let hits=0,left=20,miss=0;modal(`<h2>Can Shoot · <span id="ct">20</span>s</h2><div class="tgt" id="tg"></div><div class="big" id="ch">0 cans</div>`);game='cans';
- const tg=$('tg');const spawn=()=>{if(game!=='cans')return;const e=document.createElement('div');e.className='can';const fl=Math.random()<.22;e.textContent=fl?'🦩':'🥫';
-  e.style.left=R(4,82)+'%';e.style.top=R(4,78)+'%';e.onpointerdown=ev=>{ev.stopPropagation();e.remove();if(fl){miss++;hits=Math.max(0,hits-5);sfx.lose()}else{hits++;sfx.pop()}$('ch').textContent=hits+' cans'};
-  tg.appendChild(e);setTimeout(()=>e.remove(),Math.max(380,850-hits*15));setTimeout(spawn,R(300,560))};spawn();
- const iv=setInterval(()=>{left--;const c=$('ct');if(c)c.textContent=left;if(left<=0){clearInterval(iv);game=null;const p=hits;pay(p,25);S.stats.cans=Math.max(S.stats.cans,hits);save();
-  modal(`<h2>Can Shoot</h2><div class="big">${hits} cans · +${p}</div><p class="dim">Best: ${S.stats.cans}</p><button class="btn" onclick="canGo()">Again (25)</button>${close}`)}},1000)}
-
-/* Bingo */
-function bingo(){modal(`<h2>🎱 Bingo Night</h2><p class="dim">The grannies put the BB guns down for this. Card costs 30. 31 balls get called. Line pays 120, two lines pay 400, blackout pays 3000.</p><button class="btn" onclick="bingoGo()">Buy a card (30)</button>${close}`)}
-async function bingoGo(){if(!take(30))return;game='bingo';const card=[];for(let c=0;c<5;c++){const col=[];while(col.length<5){const n=c*15+RI(1,15);if(!col.includes(n))col.push(n)}card.push(col)}
- const g=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)g.push(r===2&&c===2?0:card[c][r]);
- const hit=new Set([12]);modal(`<h2>Bingo</h2><div class="big" id="ball">Eyes down...</div><div class="grid5">${'BINGO'.split('').map(l=>`<div style="background:none;border:none;color:#ffb648">${l}</div>`).join('')}${g.map((n,i)=>`<div id="bg${i}" class="${i===12?'hit':''}">${n||'★'}</div>`).join('')}</div><div class="dim" id="bl"></div>`);
- const balls=[];while(balls.length<31){const n=RI(1,75);if(!balls.includes(n))balls.push(n)}
- for(const b of balls){if(game!=='bingo')return;$('ball').textContent='BINGO'[Math.floor((b-1)/15)]+'-'+b;const i=g.indexOf(b);if(i>=0){hit.add(i);$('bg'+i).classList.add('hit')}sfx.tick();await sleep(450)}
- let lines=0;for(let r=0;r<5;r++){if([0,1,2,3,4].every(c=>hit.has(r*5+c)))lines++}for(let c=0;c<5;c++){if([0,1,2,3,4].every(r=>hit.has(r*5+c)))lines++}
- if([0,6,12,18,24].every(i=>hit.has(i)))lines++;if([4,8,12,16,20].every(i=>hit.has(i)))lines++;
- const p=hit.size===25?3000:lines>=2?400:lines===1?120:0;pay(p,30);if(p)S.stats.bingo++;save();game=null;
- $('bl').innerHTML=`<div class="big">${p?'BINGO! +'+p:'No line. Granny Jo won.'}</div><button class="btn" onclick="bingoGo()">Another card (30)</button>${close}`}
-
-/* Fire pit hangout */
-const STORIES=["Bunny Man swears he saw a gator in the pond in '09. Nobody believes him. Everybody checks the water anyway.","Big Daryl's building a hot tub out of a stock tank. It's going about how you'd think.","Catfish Carl's out on parole. He brought a cooler of Busch to say sorry.","Deputy Boone drove by twice. Waved both times. Weird.","Somebody set off an M-80 in the bingo hall. The grannies have suspects.","Leon's talking about paving the road again. Third year in a row.","April's selling plates out of her trailer Fridays. The ribs are no joke."];
-function hang(){const t=new Date().toDateString();const paid=S.hangDay===t;modal(`<h2>🔥 Fire Pit</h2><p class="dim">Lawn chairs, a burn barrel and whatever's on the radio.</p><p>"${pick(STORIES)}"</p>
- ${paid?'<p class="dim">You already got your porch pay today.</p>':'<p class="dim">Sit a while and the crew tips you in (+25, once a day).</p>'}<button class="btn" onclick="hang()">Another story</button>${paid?'':'<button class="btn alt" onclick="sit()">Pull up a chair</button>'}${close}`)}
-async function sit(){modal('<h2>🔥 Fire Pit</h2><div class="big" id="sitt">Sitting... 5</div>');for(let i=5;i>0;i--){$('sitt').textContent='Sitting... '+i;await sleep(1000)}
- S.hangDay=new Date().toDateString();S.stats.hang++;addChips(25);modal(`<h2>🔥 Fire Pit</h2><div class="big">+25 porch pay</div><p class="dim">"${pick(STORIES)}"</p>${close}`)}
-</script>
-<script>
-/* ---------- property ---------- */
-const LOTS=[
- {id:'l1',name:'Lot 3 · Rusty Single-Wide',price:800,x:-30,z:-22,c:0xb9a47a},
- {id:'l2',name:'Lot 7 · Pond-View Camper',price:1500,x:-34,z:20,c:0x7fa3a0},
- {id:'l3',name:'Lot 11 · Turquoise Single',price:2500,x:30,z:-30,c:0x4fb3a8},
- {id:'l4',name:'Lot 14 · Double-Wide',price:5000,x:34,z:22,c:0xd9c9a0},
- {id:'l5',name:'Lot 19 · Corner Double w/ Carport',price:9000,x:6,z:38,c:0xc96f4a},
- {id:'l6',name:'Lot 1 · The Trailer King Estate',price:20000,x:-6,z:-40,c:0xf2d38a}];
-const UPG=[['porch','Wood porch',300],['flamingo','Pink flamingos',120],['tub','Stock-tank hot tub',900],['dish','Satellite dish',400],['lights','String lights',200]];
-function lotMenu(L){const own=S.owned[L.id];const u=S.upg[L.id]||[];const rent=Math.round(L.price*0.01*(1+0.25*u.length));
- if(!own)return modal(`<h2>🏠 ${L.name}</h2><p class="dim">For sale by owner (the owner is Leon). Owners collect about <b>${rent} chips</b> rent every new day, and more with upgrades.</p><div class="big">${L.price.toLocaleString()} chips</div>
-  <button class="btn" ${bal()<L.price?'disabled':''} onclick="buyLot('${L.id}')">Buy it</button>${S.guest?'<p class="dim">You\'re on practice chips, so this is a practice deed. Swap to Glow chips at Leon\'s Garage to own it for real.</p>':''}${close}`);
- modal(`<h2>🏠 ${L.name}</h2><p class="dim">Yours. Rent: ${rent} chips a day.</p><h3>Fix it up</h3>${UPG.map(([k,n,p])=>u.includes(k)?`<button class="btn alt" disabled>${n} ✓</button>`:`<button class="btn alt" ${bal()<p?'disabled':''} onclick="buyUpg('${L.id}','${k}',${p})">${n} · ${p}</button>`).join('')}
-  <button class="btn" onclick="nap()">Take a nap (new day)</button><button class="btn alt" onclick="sellLot('${L.id}')">Sell back for ${Math.floor(L.price*0.7)}</button>${close}`)}
-function buyLot(id){const L=LOTS.find(l=>l.id===id);if(!take(L.price))return;S.owned[id]=S.guest?'practice':'glow';save();buildLot(L);toast('You own '+L.name.split('·')[1].trim()+'!');lotMenu(L)}
-function sellLot(id){const L=LOTS.find(l=>l.id===id);if(!confirm('Sell '+L.name+'?'))return;delete S.owned[id];delete S.upg[id];addChips(Math.floor(L.price*0.7));save();buildLot(L);closeM()}
-function buyUpg(id,k,p){if(!take(p))return;(S.upg[id]=S.upg[id]||[]).push(k);save();buildLot(LOTS.find(l=>l.id===id));lotMenu(LOTS.find(l=>l.id===id))}
-function nap(){S.lastDay='nap'+Date.now();dayTick();S.lastDay=new Date().toDateString();save();hud();closeM();toast('You slept like a rock. Day '+S.day)}
-/* Nap is limited to once per real day to keep rent fair */
-const _nap=nap;nap=function(){const t=new Date().toDateString();if(S.napDay===t){toast('You already napped today');return}S.napDay=t;_nap()};
-
-/* ---------- my lot menu ---------- */
-$('menuBtn').onclick=()=>{const o=Object.keys(S.owned);const st=S.stats;modal(`<h2>☰ My Lot</h2>
- <p>🪙 <b>${bal().toLocaleString()}</b> ${S.guest?'practice chips':'Glow chips'} · Day ${S.day}</p>
- <h3>Property (${o.length}/${LOTS.length})</h3><p class="dim">${o.length?o.map(id=>LOTS.find(l=>l.id===id).name).join('<br>'):'Nothing yet. Look for the FOR SALE signs.'}</p>
- <h3>Record</h3><p class="dim">Won ${st.won} · Lost ${st.lost} · Fish ${st.fish} · Bingos ${st.bingo} · Best cans ${st.cans} · Fire pit visits ${st.hang}</p>
- <h3>Where things are</h3><p class="dim">🏦 Leon's Garage (Glow bank) · 🎰 Lucky Lot Casino · 🔥 Fire pit · 🎣 Pond · 🎱 Bingo hall · 🐴 Horseshoe pit · 🥫 Can shoot fence</p>
- <button class="btn alt" onclick="location.href='../index.html'">LeonLink home</button>${close}`)};
-
-/* ---------- people ---------- */
-const NPCS=[
- {n:'Bunny Man',c:0xe8e0d0,lines:["Bunny Man adjusts his ears. \"They ain't costume ears. Don't ask.\"","\"Garage fridge is open. Beer's on Leon.\"","\"We won the war. Now we gotta live here.\"","\"Casino's rigged. I'm the one who rigged it. Still go.\""]},
- {n:'Big Daryl',c:0x6b4a2e,lines:["\"Horseshoes. You and me. Bring money.\"","\"My junkyard's open if you need parts. Or a couch.\"","\"Lot 19's got a carport. Real estate, baby.\""]},
- {n:'Catfish Carl',c:0x5d7a4a,lines:["\"No hard feelings about the crossbow thing.\"","\"Gold needle on the reel. That's where the big ones bite.\"","\"I lost a cooler in that pond. Finders keepers.\""]},
- {n:'Granny Jo',c:0xc8a2c8,lines:["\"Bingo's at the hall. Leave the BB gun at the door. I won't.\"","\"Blackout pays three thousand. I've done it twice.\""]},
- {n:'Deputy Boone',c:0x3a5070,lines:["\"Just doing a wellness check.\" He's eating your chips.","\"I don't see any gambling. I see... a social club.\""]},
- {n:'April',c:0xd96c6c,lines:["\"Ribs Friday. Bring your own plate.\"","\"String lights make a trailer a home. Trust me.\""]}];
-let talkT=0;function talk(p){const e=$('talk');e.innerHTML=(p.pic?`<img alt="${p.pic}" src="../img/sun-n-fun/${p.pic}.jpg" onerror="this.remove()" style="float:left;width:54px;height:54px;object-fit:cover;border-radius:8px;border:2px solid #ffb648;margin-right:10px">`:'')+`<b>${p.n}</b><br>${pick(p.lines)}`;e.style.display='block';clearTimeout(talkT);talkT=setTimeout(()=>e.style.display='none',4200)}
-</script>
-<script>
-/* War Over Bunny Man render kit */
-window.WK=(function(){var CANOPIES=[];var FIRES=[],TEX={},MAX_ANISO=4,_RBOX_CACHE={},_SURF_TEX=null;
-function surfTex() {
-  if (_SURF_TEX) return _SURF_TEX;
-  var N = 256, c = document.createElement("canvas"); c.width = c.height = N;
-  var g = c.getContext("2d"), img = g.createImageData(N, N), d = img.data;
-  for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) {
-    var v = 128 + (Math.random() - 0.5) * 70
-      + Math.sin(x * 0.8) * 10 + Math.sin(y * 0.8) * 10
-      + Math.sin((x + y) * 0.07) * 18;
-    var i = (y * N + x) * 4; d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v)); d[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  for (var k = 0; k < 140; k++) { g.fillStyle = "rgba(0,0,0," + (Math.random() * 0.25) + ")"; g.beginPath(); g.arc(Math.random() * N, Math.random() * N, Math.random() * 3 + 0.5, 0, 6.3); g.fill(); }
-  _SURF_TEX = new THREE.CanvasTexture(c);
-  _SURF_TEX.wrapS = _SURF_TEX.wrapT = THREE.RepeatWrapping;
-  _SURF_TEX.repeat.set(3, 3);
-  try { _SURF_TEX.anisotropy = (typeof MAX_ANISO !== "undefined" ? MAX_ANISO : 4); } catch (e) {}
-  return _SURF_TEX;
-}
-function mat(color, rough, metal) {
-  var r = rough == null ? 0.9 : rough, m = metal == null ? 0.02 : metal;
-  var t = surfTex();
-  return new THREE.MeshStandardMaterial({
-    color: color,
-    roughness: r,
-    metalness: m,
-    roughnessMap: t,
-    bumpMap: t,
-    bumpScale: m > 0.4 ? 0.004 : (r > 0.8 ? 0.018 : 0.009),
-    envMapIntensity: m > 0.4 ? 0.55 : 0.28
-  });
-}
-function box(w, h, d, color, x, y, z, parent) {
-  var m = new THREE.Mesh(RBoxGeo(w, h, d), (color && color.isMaterial) ? color : mat(color));
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  if (parent) parent.add(m);
-  return m;
-}
-function makeCanvas(w, h) {
-  var c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  return c;
-}
-function canvasTex(c, srgb) {
-  var t = new THREE.CanvasTexture(c);
-  t.anisotropy = MAX_ANISO;
-  if (srgb) t.encoding = THREE.sRGBEncoding;
-  return t;
-}
-function roundRect(c, x, y, w, h, r) {
-  c.beginPath();
-  c.moveTo(x + r, y);
-  c.lineTo(x + w - r, y);
-  c.quadraticCurveTo(x + w, y, x + w, y + r);
-  c.lineTo(x + w, y + h - r);
-  c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  c.lineTo(x + r, y + h);
-  c.quadraticCurveTo(x, y + h, x, y + h - r);
-  c.lineTo(x, y + r);
-  c.quadraticCurveTo(x, y, x + r, y);
-  c.closePath();
-}
-function normalFromHeight(c, strength) {
-  var w = c.width, h = c.height;
-  var src = c.getContext("2d").getImageData(0, 0, w, h).data;
-  var out = new Uint8Array(w * h * 4);
-  function H(x, y) {
-    x = x < 0 ? 0 : x >= w ? w - 1 : x;
-    y = y < 0 ? 0 : y >= h ? h - 1 : y;
-    return src[(y * w + x) * 4] / 255;
-  }
-  for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-    var dx = (H(x + 1, y) - H(x - 1, y)) * strength;
-    var dy = (H(x, y + 1) - H(x, y - 1)) * strength;
-    var nx = -dx, ny = -dy, nz = 1;
-    var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
-    var i = (y * w + x) * 4;
-    out[i] = ((nx / l) * 0.5 + 0.5) * 255;
-    out[i + 1] = ((ny / l) * 0.5 + 0.5) * 255;
-    out[i + 2] = ((nz / l) * 0.5 + 0.5) * 255;
-    out[i + 3] = 255;
-  }
-  var t = new THREE.DataTexture(out, w, h, THREE.RGBAFormat);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = MAX_ANISO;
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.needsUpdate = true;
-  return t;
-}
-function rngSeed(seed) {
-  var s = seed >>> 0;
-  return function () {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-function softShadowTex() {
-  var S2 = 128, c = makeCanvas(S2, S2), g = c.getContext("2d");
-  var rg = g.createRadialGradient(S2 / 2, S2 / 2, 3, S2 / 2, S2 / 2, S2 / 2 - 2);
-  rg.addColorStop(0, "rgba(0,0,0,0.72)");
-  rg.addColorStop(0.5, "rgba(0,0,0,0.33)");
-  rg.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = rg;
-  g.fillRect(0, 0, S2, S2);
-  return canvasTex(c, false);
-}
-function glowTex() {
-  var S2 = 128, c = makeCanvas(S2, S2), g = c.getContext("2d");
-  var rg = g.createRadialGradient(S2 / 2, S2 / 2, 0, S2 / 2, S2 / 2, S2 / 2);
-  rg.addColorStop(0, "rgba(255,255,255,1)");
-  rg.addColorStop(0.25, "rgba(255,226,158,0.82)");
-  rg.addColorStop(1, "rgba(255,170,80,0)");
-  g.fillStyle = rg;
-  g.fillRect(0, 0, S2, S2);
-  return canvasTex(c, false);
-}
-function makeWood() {
-  var S2 = 256, c = makeCanvas(S2, S2), g = c.getContext("2d");
-  g.fillStyle = "#7d5c36";
-  g.fillRect(0, 0, S2, S2);
-  for (var i = 0; i < 220; i++) {
-    g.strokeStyle = Math.random() < 0.5 ? "rgba(56,38,20,0.35)" : "rgba(168,132,84,0.28)";
-    g.lineWidth = 0.6 + Math.random() * 1.6;
-    var y = Math.random() * S2;
-    g.beginPath();
-    g.moveTo(0, y);
-    for (var x = 0; x <= S2; x += 24) g.lineTo(x, y + (Math.random() - 0.5) * 3.4);
-    g.stroke();
-  }
-  var wear = g.createLinearGradient(0, 0, 0, S2);
-  wear.addColorStop(0, "rgba(30,24,16,0.22)");
-  wear.addColorStop(0.5, "rgba(255,240,210,0.05)");
-  wear.addColorStop(1, "rgba(30,24,16,0.3)");
-  g.fillStyle = wear;
-  g.fillRect(0, 0, S2, S2);
-  return canvasTex(c, true);
-}
-function makeBark() {
-  var S2 = 128, c = makeCanvas(S2, S2 * 2), g = c.getContext("2d");
-  g.fillStyle = "#4b3521";
-  g.fillRect(0, 0, S2, S2 * 2);
-  for (var i = 0; i < 260; i++) {
-    g.strokeStyle = Math.random() < 0.5 ? "rgba(28,18,10,0.55)" : "rgba(122,94,62,0.35)";
-    g.lineWidth = 0.8 + Math.random() * 2;
-    var x = Math.random() * S2;
-    g.beginPath();
-    g.moveTo(x, 0);
-    for (var y = 0; y <= S2 * 2; y += 22) g.lineTo(x + (Math.random() - 0.5) * 4, y);
-    g.stroke();
-  }
-  var t = canvasTex(c, true);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
-}
-function makeSiding() {
-  var S2 = 512, alb = makeCanvas(S2, S2), g = alb.getContext("2d");
-  var hgt = makeCanvas(S2, S2), h = hgt.getContext("2d");
-  g.fillStyle = "#8b7c5e"; g.fillRect(0, 0, S2, S2);
-  h.fillStyle = "#808080"; h.fillRect(0, 0, S2, S2);
-  for (var x = 0; x < S2; x += 16) {
-    var lg = g.createLinearGradient(x, 0, x + 16, 0);
-    lg.addColorStop(0, "#6b5c3e");
-    lg.addColorStop(0.26, "#a99a78");
-    lg.addColorStop(0.6, "#948665");
-    lg.addColorStop(1, "#665536");
-    g.fillStyle = lg;
-    g.fillRect(x, 0, 16, S2);
-    var lh = h.createLinearGradient(x, 0, x + 16, 0);
-    lh.addColorStop(0, "#3c3c3c");
-    lh.addColorStop(0.3, "#e6e6e6");
-    lh.addColorStop(1, "#2e2e2e");
-    h.fillStyle = lh;
-    h.fillRect(x, 0, 16, S2);
-  }
-  g.fillStyle = "rgba(58,46,30,0.4)"; g.fillRect(0, S2 * 0.5, S2, 3);
-  h.fillStyle = "#404040"; h.fillRect(0, S2 * 0.5, S2, 3);
-  for (var ry = 16; ry < S2; ry += 34) for (var rx = 8; rx < S2; rx += 32) {
-    g.fillStyle = "rgba(96,82,58,0.55)";
-    g.beginPath();
-    g.arc(rx, ry, 1.4, 0, 7);
-    g.fill();
-  }
-  var grime = g.createLinearGradient(0, S2 * 0.6, 0, S2);
-  grime.addColorStop(0, "rgba(44,36,24,0)");
-  grime.addColorStop(1, "rgba(44,36,24,0.5)");
-  g.fillStyle = grime;
-  g.fillRect(0, S2 * 0.6, S2, S2 * 0.4);
-  for (var i = 0; i < 26; i++) {
-    var sxx = Math.random() * S2, syy = S2 * (0.55 + Math.random() * 0.4);
-    var sh = 20 + Math.random() * 90;
-    var rg = g.createLinearGradient(0, syy, 0, syy + sh);
-    rg.addColorStop(0, "rgba(122,68,34,0.4)");
-    rg.addColorStop(1, "rgba(122,68,34,0)");
-    g.fillStyle = rg;
-    g.fillRect(sxx, syy, 1 + Math.random() * 5, sh);
-  }
-  return { map: canvasTex(alb, true), normalMap: normalFromHeight(hgt, 0.9) };
-}
-function makeGrassTop() {
-  var S2 = 256, c = makeCanvas(S2, S2), g = c.getContext("2d");
-  g.fillStyle = "#39481f"; g.fillRect(0, 0, S2, S2);
-  var cols = ["#2a3714", "#34441a", "#435622", "#4d6128", "#26310f", "#556b32"];
-  for (var i = 0; i < 2600; i++) {
-    g.strokeStyle = cols[(Math.random() * cols.length) | 0];
-    g.globalAlpha = 0.35 + Math.random() * 0.5;
-    g.lineWidth = 0.7 + Math.random() * 1.6;
-    var x = Math.random() * S2, y = Math.random() * S2, len = 2 + Math.random() * 7;
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(x + (Math.random() - 0.5) * 4, y - len);
-    g.stroke();
-  }
-  g.globalAlpha = 1;
-  for (var j = 0; j < 300; j++) {
-    g.fillStyle = Math.random() < 0.6 ? "rgba(20,28,10,0.22)" : "rgba(120,140,70,0.16)";
-    g.beginPath();
-    g.ellipse(Math.random() * S2, Math.random() * S2, 2 + Math.random() * 8, 1 + Math.random() * 4, Math.random() * 3, 0, 7);
-    g.fill();
-  }
-  var t = canvasTex(c, true);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
-}
-function makeDirtSide() {
-  var S2 = 256, c = makeCanvas(S2, S2), g = c.getContext("2d");
-  g.fillStyle = "#5a4a34"; g.fillRect(0, 0, S2, S2);
-  for (var i = 0; i < 260; i++) {
-    g.fillStyle = Math.random() < 0.5 ? "rgba(36,28,18,0.28)" : "rgba(128,108,78,0.2)";
-    g.beginPath();
-    g.ellipse(Math.random() * S2, Math.random() * S2, 8 + Math.random() * 38, 4 + Math.random() * 16, Math.random() * 3, 0, 7);
-    g.fill();
-  }
-  for (var y = 0; y < S2; y += 6) {
-    if (Math.random() < 0.45) continue;
-    g.fillStyle = Math.random() < 0.5 ? "rgba(34,26,17,0.22)" : "rgba(126,104,74,0.16)";
-    g.fillRect(0, y + Math.random() * 4, S2, 1 + Math.random() * 3);
-  }
-  for (var k = 0; k < 46; k++) {
-    var sx = Math.random() * S2, sy = Math.random() * S2;
-    g.strokeStyle = Math.random() < 0.5 ? "rgba(28,22,14,0.4)" : "rgba(140,120,90,0.3)";
-    g.lineWidth = 1 + Math.random() * 2;
-    g.beginPath();
-    g.moveTo(sx, sy);
-    for (var s = 0; s < 4; s++) {
-      sx += (Math.random() - 0.5) * 14;
-      sy += 6 + Math.random() * 16;
-      g.lineTo(sx, sy);
-    }
-    g.stroke();
-  }
-  for (var p = 0; p < 420; p++) {
-    var r = 1 + Math.random() * 4.4;
-    g.fillStyle = Math.random() < 0.55 ? "rgba(30,24,16,0.55)" : "rgba(146,128,98,0.4)";
-    g.beginPath();
-    g.ellipse(Math.random() * S2, Math.random() * S2, r, r * 0.68, Math.random() * 3, 0, 7);
-    g.fill();
-  }
-  var t = canvasTex(c, true);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
-}
-function RBoxGeo(w, h, d) {
-  w = w || 1; h = h || 1; d = d || 1;
-  var key = w.toFixed(4) + "_" + h.toFixed(4) + "_" + d.toFixed(4);
-  if (_RBOX_CACHE[key]) return _RBOX_CACHE[key];
-  var mn = Math.min(w, h, d);
-  var r = Math.min(mn * 0.22, 0.035);
-  var g = new THREE.BoxGeometry(w, h, d, 4, 4, 4);
-  if (r > 0.002) {
-    var p = g.attributes.position, v = new THREE.Vector3(), c = new THREE.Vector3();
-    var hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
-    for (var i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i);
-      c.set(Math.max(-hx, Math.min(hx, v.x)), Math.max(-hy, Math.min(hy, v.y)), Math.max(-hz, Math.min(hz, v.z)));
-      var off = v.clone().sub(c);
-      if (off.lengthSq() > 1e-10) { off.normalize().multiplyScalar(r); v.copy(c).add(off); }
-      p.setXYZ(i, v.x, v.y, v.z);
-    }
-    g.computeVertexNormals();
-  }
-  _RBOX_CACHE[key] = g;
-  return g;
-}
-function makeTrailer() {
-  var g = new THREE.Group();
-  var siding = new THREE.MeshStandardMaterial({
-    map: TEX.siding.map, normalMap: TEX.siding.normalMap,
-    roughness: 0.6, metalness: 0.18, envMapIntensity: 0.28
-  });
-  var body = new THREE.Mesh(RBoxGeo(0.96, 0.44, 0.52), siding);
-  body.position.y = 0.32;
-  body.castShadow = true;
-  body.receiveShadow = true;
-  g.add(body);
-  var roofMat = new THREE.MeshStandardMaterial({ color: 0x4d493f, roughness: 0.76, metalness: 0.2, envMapIntensity: 0.22 });
-  var roof = new THREE.Mesh(RBoxGeo(1.02, 0.05, 0.58), roofMat);
-  roof.position.y = 0.565;
-  roof.castShadow = true;
-  g.add(roof);
-  for (var sx = -0.4; sx <= 0.4; sx += 0.16) {
-    var seam = new THREE.Mesh(RBoxGeo(0.02, 0.012, 0.575), mat(0x6f6a5e, 0.7, 0.3));
-    seam.position.set(sx, 0.592, 0);
-    g.add(seam);
-  }
-  box(0.17, 0.1, 0.15, 0x9aa0a0, 0.22, 0.64, 0.02, g);
-  box(0.05, 0.05, 0.05, 0x6a6f70, 0.22, 0.715, 0.02, g);
-  function win(x, y, z, w, hh, rotY) {
-    var frame = box(w + 0.03, hh + 0.03, 0.016, 0xd8d2c4, x, y, z, g);
-    frame.rotation.y = rotY || 0;
-    var glass = new THREE.Mesh(RBoxGeo(w, hh, 0.012),
-      new THREE.MeshStandardMaterial({ color: 0x2a1c12, emissive: 0xffb45c, emissiveIntensity: 0.85, roughness: 0.15, metalness: 0.4 }));
-    glass.position.set(x, y, z + 0.012);
-    glass.rotation.y = rotY || 0;
-    g.add(glass);
-  }
-  win(-0.28, 0.37, 0.265, 0.17, 0.13);
-  win(0.04, 0.37, 0.265, 0.13, 0.13);
-  win(0.5, 0.35, 0.0, 0.2, 0.12, Math.PI / 2);
-  win(-0.5, 0.35, 0.0, 0.2, 0.12, Math.PI / 2);
-  box(0.16, 0.32, 0.02, 0x6a4f30, 0.3, 0.25, 0.268, g);
-  box(0.19, 0.35, 0.012, 0xcfc7b4, 0.3, 0.25, 0.256, g);
-  var knob = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), mat(0xd8c88a, 0.4, 0.8));
-  knob.position.set(0.355, 0.25, 0.285);
-  g.add(knob);
-  var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe0b0 }));
-  bulb.position.set(0.3, 0.45, 0.285);
-  g.add(bulb);
-  var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffc478, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glow.scale.setScalar(0.3);
-  glow.position.set(0.3, 0.46, 0.3);
-  g.add(glow);
-  box(0.16, 0.02, 0.05, 0x8a8477, 0.3, 0.08, 0.3, g);
-  box(0.16, 0.02, 0.05, 0x8a8477, 0.3, 0.04, 0.32, g);
-  box(0.9, 0.1, 0.48, 0x4f4a3c, 0, 0.06, 0, g);
-  var tireMat = mat(0x171717, 0.98, 0);
-  var hubMat = mat(0x9a958a, 0.5, 0.7);
-  [[-0.36, 0.235], [0.36, 0.235], [-0.36, -0.235], [0.36, -0.235]].forEach(function (p) {
-    var tire = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 16), tireMat);
-    tire.rotation.z = Math.PI / 2;
-    tire.position.set(p[0], 0.075, p[1]);
-    g.add(tire);
-    var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.045, 12), hubMat);
-    hub.rotation.z = Math.PI / 2;
-    hub.position.set(p[0] * 1.03, 0.075, p[1]);
-    g.add(hub);
-  });
-  box(0.055, 0.03, 0.26, 0x4c4a44, 0, 0.16, -0.36, g);
-  box(0.02, 0.2, 0.02, 0x8a8478, 0, 0.09, -0.32, g);
-  var tank = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.2, 14), mat(0xd9d5c8, 0.5, 0.25));
-  tank.position.set(-0.46, 0.11, 0.22);
-  g.add(tank);
-  return g;
-}
-function makeTree() {
-  var g = new THREE.Group();
-  var bark = new THREE.MeshStandardMaterial({ map: TEX.bark, roughness: 0.95, metalness: 0, envMapIntensity: 0.16 });
-  var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.095, 0.6, 10), bark);
-  trunk.position.y = 0.3;
-  trunk.castShadow = true;
-  g.add(trunk);
-  for (var i = 0; i < 3; i++) {
-    var br = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.034, 0.28, 6), bark);
-    br.position.set(Math.cos(i * 2.2) * 0.1, 0.5 + i * 0.02, Math.sin(i * 2.2) * 0.1);
-    br.rotation.z = Math.cos(i * 2.2) * 0.6;
-    br.rotation.x = Math.sin(i * 2.2) * 0.5;
-    g.add(br);
-  }
-  var canopy = new THREE.Group();
-  function blob(radius, color, x, y, z) {
-    var geo = new THREE.IcosahedronGeometry(radius, 1);
-    var pos = geo.attributes.position, cols = [];
-    var base = new THREE.Color(color);
-    for (var k = 0; k < pos.count; k++) {
-      var n = 1 + (Math.random() - 0.5) * 0.36;
-      pos.setXYZ(k, pos.getX(k) * n, pos.getY(k) * n, pos.getZ(k) * n);
-      var c2 = base.clone().offsetHSL((Math.random() - 0.5) * 0.05, 0.04, (Math.random() - 0.5) * 0.11);
-      cols.push(c2.r, c2.g, c2.b);
-    }
-    geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-    geo.computeVertexNormals();
-    var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0, flatShading: true, envMapIntensity: 0.16 }));
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    canopy.add(m);
-  }
-  blob(0.3, 0x2e4722, 0, 0.72, 0);
-  blob(0.19, 0x3b5a2a, 0.17, 0.85, 0.06);
-  blob(0.16, 0x28401d, -0.16, 0.8, -0.06);
-  g.add(canopy);
-  CANOPIES.push({ g: canopy, phase: Math.random() * 6.28 });
-  g.scale.setScalar(1.18);
-  return g;
-}
-function makeRock() {
-  var geo = new THREE.IcosahedronGeometry(0.32, 1);
-  var pos = geo.attributes.position, cols = [];
-  var base = new THREE.Color(0x38352e);
-  for (var i = 0; i < pos.count; i++) {
-    var n = 0.88 + Math.random() * 0.26;
-    var y = Math.max(pos.getY(i) * n, -0.14);
-    pos.setXYZ(i, pos.getX(i) * n, y, pos.getZ(i) * n);
-    var c2 = base.clone().offsetHSL(0, 0, (Math.random() - 0.5) * 0.16);
-    cols.push(c2.r, c2.g, c2.b);
-  }
-  geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
-  geo.computeVertexNormals();
-  var rock = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, flatShading: true, envMapIntensity: 0.08 }));
-  rock.position.y = 0.2;
-  rock.castShadow = true;
-  rock.receiveShadow = true;
-  var g = new THREE.Group();
-  g.add(rock);
-  for (var s = 0; s < 3; s++) {
-    var peb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.045 + Math.random() * 0.04, 0), mat(0x4e4a42, 1, 0));
-    peb.position.set((Math.random() - 0.5) * 0.5, 0.03, (Math.random() - 0.5) * 0.5);
-    peb.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
-    peb.castShadow = true;
-    g.add(peb);
-  }
-  return g;
-}
-function makeCar() {
-  var g = new THREE.Group();
-  var paint = new THREE.MeshStandardMaterial({ color: 0x4a3428, roughness: 0.74, metalness: 0.28, envMapIntensity: 0.26 });
-  var body = new THREE.Mesh(RBoxGeo(0.92, 0.2, 0.46), paint);
-  body.position.y = 0.22;
-  body.castShadow = true;
-  body.receiveShadow = true;
-  g.add(body);
-  var cabin = new THREE.Mesh(RBoxGeo(0.5, 0.18, 0.4), paint);
-  cabin.position.set(-0.04, 0.39, 0);
-  cabin.castShadow = true;
-  g.add(cabin);
-  var glass = new THREE.MeshStandardMaterial({ color: 0x151a1c, roughness: 0.18, metalness: 0.5, envMapIntensity: 0.7 });
-  [[-0.17, 0.41, 0.205, 0.18, 0.12, 0], [0.12, 0.41, 0.205, 0.16, 0.12, 0], [-0.17, 0.41, -0.205, 0.18, 0.12, Math.PI], [0.12, 0.41, -0.205, 0.16, 0.12, Math.PI]].forEach(function (w) {
-    var win = new THREE.Mesh(RBoxGeo(w[3], w[4], 0.01), glass);
-    win.position.set(w[0], w[1], w[2]);
-    win.rotation.y = w[5];
-    g.add(win);
-  });
-  for (var i = 0; i < 8; i++) {
-    var rust = new THREE.Mesh(new THREE.CircleGeometry(0.02 + Math.random() * 0.05, 8),
-      new THREE.MeshStandardMaterial({ color: 0x7b3f22, roughness: 1, metalness: 0, side: THREE.DoubleSide }));
-    rust.rotation.set(Math.random() * 3, Math.random() * 3, 0);
-    rust.position.set((Math.random() - 0.5) * 0.9, 0.14 + Math.random() * 0.3, (Math.random() < 0.5 ? 1 : -1) * 0.235);
-    g.add(rust);
-  }
-  var tireMat = mat(0x161616, 0.98, 0);
-  [[-0.3, 0.19], [0.3, 0.19], [-0.3, -0.19], [0.3, -0.19]].forEach(function (p, idx) {
-    var tire = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 16), tireMat);
-    tire.rotation.x = Math.PI / 2;
-    tire.position.set(p[0], idx < 2 ? 0.1 : 0.065, p[1]);
-    if (idx >= 2) tire.scale.y = 0.55;
-    tire.castShadow = true;
-    g.add(tire);
-  });
-  return g;
-}
-function makeBarrel() {
-  var g = new THREE.Group();
-  var colors = [0x8f2a22, 0x2f4a6a, 0x7a6a24];
-  var col = colors[(Math.random() * colors.length) | 0];
-  var bmat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.55, metalness: 0.55, envMapIntensity: 0.4 });
-  var drum = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.5, 18), bmat);
-  drum.position.y = 0.25;
-  drum.castShadow = true;
-  drum.receiveShadow = true;
-  g.add(drum);
-  [0.08, 0.25, 0.42].forEach(function (y) {
-    var rim = new THREE.Mesh(new THREE.TorusGeometry(0.162, 0.012, 6, 20), mat(0x2a2520, 0.5, 0.6));
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = y;
-    g.add(rim);
-  });
-  var cap = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.02, 18), mat(0x5a5a52, 0.5, 0.6));
-  cap.position.y = 0.505;
-  g.add(cap);
-  return g;
-}
-function makeFireRing() {
-  var g = new THREE.Group();
-  var stone = new THREE.MeshStandardMaterial({ color: 0x4b4740, roughness: 1, metalness: 0, envMapIntensity: 0.08 });
-  for (var i = 0; i < 9; i++) {
-    var a = (i / 9) * Math.PI * 2;
-    var st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.045, 0), stone);
-    st.position.set(Math.cos(a) * 0.15, 0.035, Math.sin(a) * 0.15);
-    st.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
-    st.castShadow = true;
-    g.add(st);
-  }
-  var ember = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff8a3a }));
-  ember.position.y = 0.05;
-  ember.scale.y = 0.5;
-  g.add(ember);
-  var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffa04a, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
-  glow.scale.setScalar(0.5);
-  glow.position.y = 0.1;
-  g.add(glow);
-  var light = new THREE.PointLight(0xff8a3a, 1.1, 2.6, 2);
-  light.position.y = 0.22;
-  g.add(light);
-  FIRES.push({ light: light, glow: glow, ember: ember, phase: Math.random() * 6.28 });
-  return g;
-}
-function addContactShadow(g, size, aspect) {
-  var m = new THREE.Mesh(new THREE.PlaneGeometry(size, size * (aspect || 0.62)),
-    new THREE.MeshBasicMaterial({ map: TEX.softShadow, transparent: true, opacity: 0.72, depthWrite: false, color: 0x000000 }));
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = 0.016;
-  m.renderOrder = 2;
-  g.add(m);
-  return m;
-}
-function M(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.8:r,metalness:m||0});}
-function bunnyMan(){var g=new THREE.Group(),body=new THREE.Group();g.add(body);
- var cloth=M(0x2b2a28,.95),mask=M(0xece8de,.6),blk=M(0x050505,.4),blood=M(0x6a0808,.45);
- function cap(r,l,mt,x,y,z,rz){var m=new THREE.Mesh(new THREE.CapsuleGeometry(r,l,5,10),mt);m.position.set(x,y,z);if(rz)m.rotation.z=rz;m.castShadow=true;body.add(m);return m;}
- cap(.07,.36,cloth,-.07,.25,0);cap(.07,.36,cloth,.07,.25,0);cap(.17,.32,cloth,0,.72,0);cap(.055,.36,cloth,-.24,.74,0,.25);cap(.055,.36,cloth,.24,.74,0,-.25);
- var head=new THREE.Mesh(new THREE.SphereGeometry(.15,18,14),mask);head.scale.set(1,1.12,1.05);head.position.set(0,1.13,0);head.castShadow=true;body.add(head);
- [-1,1].forEach(function(s){var e=new THREE.Mesh(new THREE.CapsuleGeometry(.04,.3,4,8),mask);e.position.set(s*.07,1.42,0);e.rotation.z=-s*.16;e.castShadow=true;body.add(e);
-  var eye=new THREE.Mesh(new THREE.SphereGeometry(.028,8,6),blk);eye.position.set(s*.055,1.15,.14);body.add(eye);});
- var b1=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),blood);b1.scale.set(1,1.3,.3);b1.position.set(-.05,.7,.16);body.add(b1);
- var b2=b1.clone();b2.scale.set(.6,.8,.3);b2.position.set(.08,.55,.15);body.add(b2);
- g.scale.setScalar(1.6);g.userData.body=body;return g;}
-function initTex(r){try{MAX_ANISO=Math.min(8,r.capabilities.getMaxAnisotropy())}catch(e){}
-TEX.softShadow=softShadowTex();TEX.glow=glowTex();TEX.wood=makeWood();TEX.bark=makeBark();TEX.siding=makeSiding();TEX.grassTop=makeGrassTop();TEX.dirtSide=makeDirtSide();
-TEX.asphalt=(function(){var c=makeCanvas(512,512),g=c.getContext('2d');g.fillStyle='#4b4842';g.fillRect(0,0,512,512);for(var i=0;i<5200;i++){g.fillStyle=Math.random()<.5?'rgba(20,19,17,0.45)':'rgba(150,146,136,0.3)';g.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*2.4,1+Math.random()*2.4)}return canvasTex(c,true)})();}
-function rep(t,rx,ry){t=t&&t.isTexture?t:(t&&t.map?t.map:null);if(!t)return null;var c=t.clone();c.needsUpdate=true;c.wrapS=c.wrapT=THREE.RepeatWrapping;c.repeat.set(rx,ry==null?rx:ry);return c}
-return{TEX:TEX,initTex:initTex,rep:rep,mat:mat,makeTrailer:makeTrailer,makeTree:makeTree,makeRock:makeRock,makeCar:makeCar,makeBarrel:makeBarrel,makeFireRing:makeFireRing,addContactShadow:addContactShadow,bunnyMan:bunnyMan};})();
-</script>
-<script>
-/* ---------- 3D world: War Over Bunny Man look on the Sun N Fun street map ---------- */
-const scene=new THREE.Scene();
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<=900?1.75:2));renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.body.prepend(renderer.domElement);WK.initTex(renderer);
-const camera=new THREE.PerspectiveCamera(innerWidth<=900?58:50,innerWidth/innerHeight,0.1,400);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-(function(){const c=document.createElement('canvas');c.width=16;c.height=512;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#2c3f6e');gr.addColorStop(.45,'#c9805a');gr.addColorStop(.7,'#f2a95e');gr.addColorStop(1,'#f6c98a');g.fillStyle=gr;g.fillRect(0,0,16,512);scene.background=new THREE.CanvasTexture(c)})();
-scene.fog=new THREE.Fog(0xd9955f,55,170);
-const hemi=new THREE.HemisphereLight(0x8fb0e0,0x3d2e1e,0.92);scene.add(hemi);const FOG_DAY=new THREE.Color(0xd9955f),FOG_NIGHT=new THREE.Color(0x1a2238);
-const sun=new THREE.DirectionalLight(0xffb070,1.95);sun.position.set(-60,55,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0006;
-Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:220});scene.add(sun);scene.add(sun.target);
-[[0x6b90cc,.66,50,30,-40],[0xffdcb4,.58,10,20,60],[0xff7c38,.95,40,12,-60]].forEach(([c,i,x,y,z])=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)});
-const M=c=>WK.mat(c,0.85,0.04);
-function box(w,h,d,c,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||scene).add(m);return m}
-function cyl(rt,rb,h,c,x,y,z,p,s){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,s||12),M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||scene).add(m);return m}
-const solids=[];function solid(x,z,w,d){solids.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2})}
-function sign(text,x,y,z,ry,col,p){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#15120f';g.fillRect(0,0,512,128);
- g.strokeStyle=col||'#ffb648';g.lineWidth=8;g.strokeRect(4,4,504,120);g.fillStyle=col||'#ffb648';g.font='bold 50px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66);
- const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry||0;(p||scene).add(m);return m}
-function streetSign(a,b,x,z){cyl(.06,.06,3.2,0x6a6f70,x,1.6,z,null,6);[[a,0,3.1],[b,Math.PI/2,2.6]].forEach(([t,r,y])=>{if(!t)return;const cv=document.createElement('canvas');cv.width=512;cv.height=96;const g=cv.getContext('2d');g.fillStyle='#1f6b3a';g.fillRect(0,0,512,96);g.strokeStyle='#e8f0e0';g.lineWidth=5;g.strokeRect(6,6,500,84);g.fillStyle='#f4f8ee';g.font='bold 50px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,256,50);
- const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.y=r;scene.add(m)})}
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),new THREE.MeshStandardMaterial({color:0xa9b48a,map:WK.rep(WK.TEX.grassTop,40),roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const amat=(rx,ry)=>new THREE.MeshStandardMaterial({color:0xb8b2a6,map:WK.rep(WK.TEX.asphalt,rx,ry),roughness:.95});
-function road(x0,z0,x1,z1){const w=x1-x0,d=z1-z0;const r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),amat(w/8,d/8));r.rotation.x=-Math.PI/2;r.position.set((x0+x1)/2,0.03,(z0+z1)/2);r.receiveShadow=true;scene.add(r)}
-/* roads traced from the Sun N Fun map: Mustang Ln (bottom), Boone Rd (left), Wampum Rd (middle), Tomahawk Trail (east loop), Cochise Ct (north loop) */
-const ROADS=[[-62,50,62,50],[-55,-52,-55,50],[-55,5,43,5],[40,-20,40,50],[40,-20,63,-20],[60,-20,60,30],[40,30,63,30],[-10,-26,-10,5]];
-ROADS.forEach(([x0,z0,x1,z1])=>{if(x0===x1)road(x0-3,Math.min(z0,z1),x0+3,Math.max(z0,z1));else road(x0,z0-3,x1,z1+3)});
-const ring=new THREE.Mesh(new THREE.RingGeometry(11,17,64),amat(4,4));ring.rotation.x=-Math.PI/2;ring.position.set(-10,0.03,-40);ring.receiveShadow=true;scene.add(ring);
-const RD=[[-55,50,'Mustang Ln','Boone Rd'],[-55,5,'Wampum Rd','Boone Rd'],[40,5,'Wampum Rd','Tomahawk Trl'],[40,50,'Mustang Ln','Tomahawk Trl'],[-10,5,'Wampum Rd','Cochise Ct'],[-10,-24,'','Cochise Ct']];
-RD.forEach(([x,z,a,b])=>streetSign(a,b,x+3.8,z+3.8));
-/* ponds: small one inside Cochise Ct, Cold Water in the top right */
-function pond(x,z,r){const w=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshStandardMaterial({color:0x2f5a66,roughness:.08,metalness:.55,transparent:true,opacity:.94}));w.rotation.x=-Math.PI/2;w.position.set(x,0.06,z);scene.add(w);
- const bank=new THREE.Mesh(new THREE.RingGeometry(r,r+1.2,40),new THREE.MeshStandardMaterial({color:0x6b5a3e,roughness:1}));bank.rotation.x=-Math.PI/2;bank.position.set(x,0.05,z);bank.receiveShadow=true;scene.add(bank);
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2+Math.random()*.4,k=WK.makeRock();k.scale.setScalar(2+Math.random()*2);k.position.set(x+Math.cos(a)*(r+.6),0,z+Math.sin(a)*(r+.6));scene.add(k)}solid(x,z,r*1.6,r*1.6);return w}
-const pondS=pond(-10,-40,6),pondC=pond(52,-44,9);
-box(1.4,.3,5,0x8a6a42,52,.35,-33);
-function trailer(x,z,len,col,ry,dbl,p){const w=dbl?7:3.6;const o=new THREE.Group();o.position.set(x,0,z);o.rotation.y=ry||0;(p||scene).add(o);
- const g=WK.makeTrailer();g.scale.set(len/0.96,6,w/0.52);const b=g.children[0];b.material=b.material.clone();b.material.color.setHex(col);o.add(g);
- g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return o}
-function trailerSolid(x,z,len,ry,dbl){const w=dbl?7:3.6;const s=Math.abs(Math.sin(ry||0))>.5;solid(x,z,s?w:len,s?len:w)}
-function onRoad(x,z,pad){pad=pad||0;for(const [x0,z0,x1,z1] of ROADS){const ax=Math.min(x0,x1)-3-pad,bx=Math.max(x0,x1)+3+pad,az=Math.min(z0,z1)-3-pad,bz=Math.max(z0,z1)+3+pad;if(x>ax&&x<bx&&z>az&&z<bz)return true}const r=Math.hypot(x+10,z+40);return r>10-pad&&r<18+pad}
-function inSolid(x,z,pad){for(const s of solids)if(x>s.x0-pad&&x<s.x1+pad&&z>s.z0-pad&&z<s.z1+pad)return true;return false}
-[[12,-7,0xd8cfb6,0],[-20,-7,0xa8c0a0,0],[28,17,0xe0b080,0],[-46,17,0xb0b8c8,0],[0,41,0xc8b090,0],[52,17,0xd0a8a8,0],[52,41,0xa0b8b0,0],[-46,-28,0xc0c0a0,Math.PI/2],[-46,-46,0xb8a090,Math.PI/2],[-30,-40,0xd9c9a0,Math.PI/2],[30,-30,0xc8b8a8,0]].forEach(([x,z,c,ry])=>{trailer(x,z,10,c,ry);trailerSolid(x,z,10,ry);
- if(!ry){const car=WK.makeCar();car.scale.setScalar(6);car.position.set(x+7,0,z+1);car.rotation.y=Math.PI/2;scene.add(car);solid(x+7,z+1,2.6,5)}});
-for(let a=-68;a<=68;a+=4){[[a,-62],[a,62],[-70,a*.9],[70,a*.9]].forEach(([x,z])=>cyl(.1,.1,1.6,0x777068,x,.8,z,null,6))}
-const SPOTS=[];function spot(name,x,z,r,fn,label){SPOTS.push({name,x,z,r,fn,label})}
-/* landmarks at the intersections */
-box(12,5,9,0x7a3a2a,-44,2.5,-10);box(13,.4,10,0x5a5650,-44,5.2,-10);box(4,3.6,.1,0x2a2622,-44,1.8,-5.45);solid(-44,-10,12,9);sign("LEON'S GARAGE",-44,6.2,-5.3,0);spot("Leon's Garage \u00b7 Glow Bank",-44,-3.5,4,openBank,'Open the Glow bank');
-[0,1,2].forEach(i=>{const b=WK.makeBarrel();b.scale.setScalar(6);b.position.set(-51+i*1.3,0,-4.8);scene.add(b)});
-trailer(28,-8,14,0x2a1a3a,0,true);solid(28,-8,14,7);sign('LUCKY LOT CASINO',28,4.6,-4.3,0,'#ff4b36');
-const bulbs=[];for(let i=-6;i<=6;i+=1.5){const b=new THREE.Mesh(new THREE.SphereGeometry(.18,6,6),new THREE.MeshBasicMaterial({color:0xffd060}));b.position.set(28+i,3.6,-4.3);scene.add(b);bulbs.push(b)}
-const casLight=new THREE.PointLight(0xff5a3a,1.4,14,2);casLight.position.set(28,3,-2);scene.add(casLight);
-spot('Lucky Lot Casino',28,-2.5,4,openCasino,'Step inside');
-box(14,4,8,0xe8dcc0,-42,2,40);solid(-42,40,14,8);sign('BINGO TONIGHT',-42,4.8,44.1,0,'#6ad9ff');spot('Bingo Hall',-42,46,4,bingo,'Grab a card');
-const FX=-2,FZ=16;const fr=WK.makeFireRing();fr.scale.setScalar(4);fr.position.set(FX,0,FZ);scene.add(fr);
-const fire=new THREE.PointLight(0xff7a2a,1.6,16,2);fire.position.set(FX,1.5,FZ);scene.add(fire);
-const flame=new THREE.Mesh(new THREE.ConeGeometry(.6,1.5,8),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.85}));flame.position.set(FX,1.1,FZ);scene.add(flame);solid(FX,FZ,2.6,2.6);
-for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const ch=new THREE.Group();ch.position.set(FX+Math.cos(a)*3.6,0,FZ+Math.sin(a)*3.6);ch.rotation.y=-a-Math.PI/2;scene.add(ch);const c=[0x3a7ad0,0x30a050,0xd04040][i%3];box(.9,.12,.8,c,0,.55,0,ch);box(.9,.9,.1,c,0,1,-.4,ch);[-.4,.4].forEach(x=>box(.06,.55,.7,0x9a9a9a,x,.27,0,ch))}
-spot('Fire Pit',FX,FZ,5.5,hang,'Hang out');
-box(1.2,.1,6,0xb08a5a,14,.05,22);cyl(.06,.06,.6,0x777777,14,.3,19.5);cyl(.06,.06,.6,0x777777,14,.3,24.5);spot('Horseshoe Pit',14,22,3.5,shoes,'Throw shoes');
-box(8,1.2,.15,0x8a6a42,14,.6,30);for(let i=-3;i<=3;i+=1.5)cyl(.15,.15,.4,0xc0c0c0,14+i,1.4,30);solid(14,30,8,.4);spot('Can Shoot',14,32,3,cans,'Grab the BB gun');
-spot('Cold Water Pond',52,-31,3.5,fish,'Go fishing');
-sign('SUN N FUN',0,3,57,Math.PI);cyl(.15,.15,3,0x555555,-2,1.5,57.2);cyl(.15,.15,3,0x555555,2,1.5,57.2);
-const LPOS={l1:[-30,-6],l2:[-30,17],l3:[51,-6],l4:[22,40],l5:[-14,40],l6:[16,-40]};LOTS.forEach(L=>{if(LPOS[L.id]){L.x=LPOS[L.id][0];L.z=LPOS[L.id][1]}});
-/* lots */
-const lotObj={};
-function buildLot(L){if(lotObj[L.id])scene.remove(lotObj[L.id]);const g=new THREE.Group();g.position.set(L.x,0,L.z);scene.add(g);lotObj[L.id]=g;
- const own=S.owned[L.id],u=S.upg[L.id]||[],big=L.price>=5000,len=big?13:9,w=big?7:3.6;
- box(len+4,.06,w+5,own?0x6f8a3a:0x8a7a5a,0,.03,0,g);
- trailer(0,0,len,own?L.c:0x777068,0,big,g);
- if(!own){const s=sign('FOR SALE '+L.price,0,1.6,w/2+2.2,0,'#9fe06a',g);cyl(.08,.08,1.2,0x555555,0,.6,w/2+2.25,g)}
- else{cyl(.06,.06,4,0xdddddd,-len/2-1,2,w/2+1,g);box(1.2,.7,.05,0x2a78d6,-len/2-.4,3.6,w/2+1,g)}
- if(u.includes('porch'))box(3,.5,2,0x9a7040,len/2-1.2,.25,w/2+1,g);
- if(u.includes('flamingo'))for(let i=0;i<3;i++){cyl(.03,.03,.8,0x222222,-2+i*1.2,.4,w/2+2.2,g);box(.35,.3,.18,0xff6fae,-2+i*1.2,.9,w/2+2.2,g)}
- if(u.includes('tub')){cyl(1,1,.8,0xa0a8b0,-len/2+1.5,.4,-w/2-1.6,g,16);const wt=cyl(.95,.95,.05,0x4fc0e0,-len/2+1.5,.82,-w/2-1.6,g,16)}
- if(u.includes('dish')){const d=new THREE.Mesh(new THREE.SphereGeometry(.7,10,6,0,Math.PI*2,0,1.1),M(0xdddddd));d.position.set(len/2-1,3.6,0);d.rotation.x=-1;g.add(d)}
- if(u.includes('lights'))for(let i=-len/2;i<=len/2;i+=.8){const b=new THREE.Mesh(new THREE.SphereGeometry(.09,5,5),new THREE.MeshBasicMaterial({color:[0xff5050,0xffd060,0x60c0ff,0x80ff80][Math.abs(Math.round(i*1.25))%4]}));b.position.set(i,2.95,w/2+.12);g.add(b)}}
-LOTS.forEach(L=>{buildLot(L);const big=L.price>=5000;solid(L.x,L.z,big?13:9,big?7:3.6);spot(L.name,L.x,L.z+(big?7:3.6)/2+2.4,2.6,()=>lotMenu(L),S.owned[L.id]?'Go home':'Check the price')});
-
-/* trees, kept off the roads and buildings */
-for(let i=0,n=0;i<600&&n<110;i++){const x=Math.random()*150-75,z=Math.random()*140-70;if(onRoad(x,z,2)||inSolid(x,z,3))continue;if(Math.hypot(x-52,z+44)<12||Math.hypot(x+10,z+40)<9||Math.hypot(x-FX,z-FZ)<7)continue;
- if(Math.abs(x)<66&&Math.abs(z)<58&&Math.random()<.55)continue;const t=WK.makeTree();t.scale.setScalar(7+Math.random()*4);t.rotation.y=Math.random()*6;t.position.set(x,0,z);t.traverse(m=>{if(m.isMesh)m.castShadow=true});scene.add(t);solid(x,z,1.2,1.2);n++}
-/* people, drawn like War Over Bunny Man */
-const SPR={leon:['sprite-leon.png',.508],april:['sprite-april.png',.639],courtney:['sprite-courtney.png',.648],marcus:['sprite-marcus.png',.586],ali:['sprite-ali.png',.43],clyde:['sprite-clyde.png',.594]};
-const sprTex={};Object.keys(SPR).forEach(k=>{const t=new THREE.TextureLoader().load('../img/sun-n-fun/'+SPR[k][0]);sprTex[k]=t});
-const NPC_SPR={'Big Daryl':'marcus','Catfish Carl':'clyde','Granny Jo':'courtney','Deputy Boone':'ali','April':'april'};
-const NPC_PIC={'Bunny Man':null,'Big Daryl':'marcus','Catfish Carl':'clyde','Granny Jo':'courtney','Deputy Boone':'ali','April':'april'};
-function person(key){const g=new THREE.Group();const H=2.4;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sprTex[key],transparent:true,alphaTest:.05}));sp.scale.set(H*SPR[key][1],H,1);sp.position.y=H/2;g.add(sp);
- try{WK.addContactShadow(g,1.3,.62)}catch(e){}return g}
-const player=person('leon');scene.add(player);player.position.set(-2,0,24);
-const homes=[[-44,-1],[12,24],[50,-30],[-44,47],[-2,10],[-26,22]];
-const npcObjs=NPCS.map((p,i)=>{let o;if(p.n==='Bunny Man'){o=new THREE.Group();const b=WK.bunnyMan();o.add(b);try{WK.addContactShadow(o,1.3,.62)}catch(e){}}else o=person(NPC_SPR[p.n]||'april');
- p.pic=NPC_PIC[p.n];o.position.set(homes[i][0],0,homes[i][1]);o.userData={p,home:homes[i],tx:homes[i][0],tz:homes[i][1],wait:0};scene.add(o);return o});
-</script>
-<script>
-/* ---------- controls ---------- */
-const keys={};let yaw=0,joyV={x:0,y:0},near=null;
-addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if((e.key==='e'||e.key===' ')&&!paused)useNear();if(e.key==='Escape'&&$('modal').classList.contains('on'))closeM()});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const joy=$('joy'),knob=$('knob');let jid=null;
-joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jm(e)});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
-const jend=e=>{if(e.pointerId!==jid)return;jid=null;joyV={x:0,y:0};knob.style.left='35px';knob.style.top='35px'};
-joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
-function jm(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-60,y=e.clientY-r.top-60;const d=Math.hypot(x,y),m=45;if(d>m){x*=m/d;y*=m/d}knob.style.left=35+x+'px';knob.style.top=35+y+'px';joyV={x:x/m,y:y/m}}
-let drag=null;renderer.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,id:e.pointerId}});
-addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*0.006;drag.x=e.clientX}});
-addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)drag=null});
-$('act').onclick=()=>{if(!paused)useNear()};
-function useNear(){if(!near)return;if(near.npc)talk(near.npc);else sfx.click();near.fn()}
-
-function blocked(x,z){if(Math.abs(x)>67||Math.abs(z)>59)return true;for(const s of solids)if(x>s.x0-.4&&x<s.x1+.4&&z>s.z0-.4&&z<s.z1+.4)return true;return false}
-
-/* ---------- minimap ---------- */
-const mm=$('mini').getContext('2d');
-function mini(){mm.fillStyle='rgba(21,18,15,.92)';mm.fillRect(0,0,220,220);const k=1.5,c=110;
- mm.fillStyle='#5d554a';ROADS.forEach(([x0,z0,x1,z1])=>{mm.fillRect(c+(Math.min(x0,x1)-3)*k,c+(Math.min(z0,z1)-3)*k,(Math.abs(x1-x0)+6)*k,(Math.abs(z1-z0)+6)*k)});mm.strokeStyle='#5d554a';mm.lineWidth=6*k;mm.beginPath();mm.arc(c-10*k,c-40*k,14*k,0,7);mm.stroke();mm.fillStyle='#3f6f7a';[[-10,-40,6],[52,-44,9]].forEach(([x,z,r])=>{mm.beginPath();mm.arc(c+x*k,c+z*k,r*k,0,7);mm.fill()});
- SPOTS.forEach(s=>{mm.fillStyle=s.label==='Go home'?'#2a78d6':s.label==='Check the price'?'#9fe06a':'#ffb648';mm.fillRect(c+s.x*k-3,c+s.z*k-3,6,6)});
- npcObjs.forEach(o=>{mm.fillStyle='#f6efe0';mm.fillRect(c+o.position.x*k-2,c+o.position.z*k-2,4,4)});
- mm.save();mm.translate(c+player.position.x*k,c+player.position.z*k);mm.rotate(-yaw);mm.fillStyle='#ff4b36';mm.beginPath();mm.moveTo(0,-7);mm.lineTo(5,5);mm.lineTo(-5,5);mm.fill();mm.restore()}
-
-/* ---------- loop ---------- */
-const clock=new THREE.Clock();let t=0,mmT=0;
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);t+=dt;
- if(!paused){let f=0,s=0;if(keys.w||keys.arrowup)f+=1;if(keys.s||keys.arrowdown)f-=1;if(keys.a)s-=1;if(keys.d)s+=1;if(keys.arrowleft)yaw+=dt*2.2;if(keys.arrowright)yaw-=dt*2.2;
-  f-=joyV.y;s+=joyV.x;const mag=Math.min(1,Math.hypot(f,s));
-  if(mag>.08){const spd=(keys.shift?11:7)*mag*dt;const a=Math.atan2(s,f);const dx=-Math.sin(yaw-a)*spd,dz=-Math.cos(yaw-a)*spd;
-   const p=player.position;if(!blocked(p.x+dx,p.z))p.x+=dx;if(!blocked(p.x,p.z+dz))p.z+=dz;player.rotation.y=yaw-a+Math.PI;player.position.y=Math.abs(Math.sin(t*10))*.12;
-   if(joyV.x&&Math.abs(joyV.y)<.3)yaw-=joyV.x*dt*1.2}else player.position.y=0;
-  npcObjs.forEach(o=>{const u=o.userData;if(u.wait>0){u.wait-=dt;return}const dx=u.tx-o.position.x,dz=u.tz-o.position.z,d=Math.hypot(dx,dz);
-   if(d<.3){u.wait=R(2,6);u.tx=u.home[0]+R(-5,5);u.tz=u.home[1]+R(-5,5);if(blocked(u.tx,u.tz)){u.tx=u.home[0];u.tz=u.home[1]}return}
-   const nx=o.position.x+dx/d*dt*1.6,nz=o.position.z+dz/d*dt*1.6;if(blocked(nx,nz)){u.tx=u.home[0];u.tz=u.home[1];o.position.x+=dx/d*dt*1.6;o.position.z+=dz/d*dt*1.6}else{o.position.x=nx;o.position.z=nz}o.rotation.y=Math.atan2(dx,dz)});
-  near=null;let best=99;const p=player.position;
-  npcObjs.forEach(o=>{const d=Math.hypot(o.position.x-p.x,o.position.z-p.z);if(d<2.6&&d<best){best=d;near={npc:o.userData.p,label:'Talk to '+o.userData.p.n}}});
-  SPOTS.forEach(s=>{const d=Math.hypot(s.x-p.x,s.z-p.z);if(d<s.r&&d<best){best=d;near=s}});
-  const pr=$('prompt');if(near){pr.textContent=(near.npc?'💬 ':'')+(near.npc?near.label:near.name+' · '+near.label);pr.style.display='block';$('act').classList.remove('off')}else{pr.style.display='none';$('act').classList.add('off')}}
- flame.scale.y=1+Math.sin(t*12)*.15;fire.intensity=1.4+Math.sin(t*17)*.3;bulbs.forEach((b,i)=>b.visible=Math.floor(t*3+i)%2===0);
- const p=player.position,cd=9;camera.position.set(p.x+Math.sin(yaw)*cd,6.5,p.z+Math.cos(yaw)*cd);camera.lookAt(p.x,1.6,p.z);
- {const ph=(Math.sin(t*2*Math.PI/480)+1)/2;sun.intensity=.35+1.6*ph;hemi.intensity=.35+.57*ph;scene.fog.color.copy(FOG_NIGHT).lerp(FOG_DAY,ph);bulbs.forEach(b=>{if(ph<.35)b.visible=true});}
- sun.position.set(p.x-60,55,p.z+30);sun.target.position.set(p.x,0,p.z);renderer.render(scene,camera);mmT+=dt;if(mmT>.1){mmT=0;mini()}}
-
-$('startBtn').onclick=()=>{$('intro').style.display='none';paused=false;ac();startAmb();startMusic();$('musBtn').style.opacity=musOn?1:.4;$('muteBtn').textContent=muted?'🔇':'🔊';dayTick();hud();setTimeout(()=>talk(NPCS[0]),600)};
-hud();loop();
-</script>
-</body></html>
+function newReq(){const who=["Clyde","April","Marcus","Courtney","Ali"][Math.floor(Math.random()*5)];const spot=SPOTS[Math.floor(Math.random()*SPOTS.length)];S.req={who,spot:spot.id,done:false}}
+function log(m){S.log.unshift(m);S.log=S.log.slice(0,30)}
+function glow(n,why){if(window.LLGlow&&LLGlow.user&&LLGlow.user())LLGlow.delta(n,why)}
+let tab="park",cur=null,needleTimer=null;
+function hud(){$("hud").innerHTML=`<span class="pill">Day <b>${Math.min(S.day,7)}/7</b></span><span class="pill">⚡ <b>${S.energy}</b></span><span class="pill">💵 <b>$${S.cash}</b></span><span class="pill">❤️ <b>${S.happy}</b></span><span class="pill">★ <b>${S.rating}</b></span>`}
+function place(x,y){$("leon").style.left=x+"%";$("leon").style.top=y+"%";$("mush").style.left=(x-4)+"%";$("mush").style.top=(y+2)+"%";}
+function spots(){document.querySelectorAll(".spot").forEach(e=>e.remove());SPOTS.forEach(s=>{const b=document.createElement("button");b.className="spot";b.style.left=s.x+"%";b.style.top=s.y+"%";b.innerHTML=s.n+(S.req&&!S.req.done&&S.req.spot===s.id?' <span class="dot">●</span>':"");press(b,()=>go(s));$("stage").appendChild(b)})}
+function go(s){cur=s;place(s.x,s.y+6);tab="park";syncTabs();render()}
+function render(){hud();spots();$("log").innerHTML=S.log.map(x=>`<div>${x}</div>`).join("");const m=$("main");
+if(S.over){const win=S.happy>=82&&S.rating>=5;const score=S.cash+S.happy*2+S.rating*25;m.innerHTML=`<h2>${win?"🎉 The Park Party":"🌧️ Quiet Week"}</h2><p>${win?"String lights, full plates, Mushroom asleep under the table. The square showed up.":"The park's still standing. It just never quite caught fire this week."}</p><p>Score <b>${score}</b> · Best <b>${S.best}</b> · Parties thrown <b>${S.wins}/${S.games}</b></p><button class="btn" id="again">Run it again</button>`;press($("again"),()=>{const b=S.best,g=S.games,w=S.wins;S=fresh();S.best=b;S.games=g;S.wins=w;newReq();save();place(46,88);render()});return}
+if(tab==="up"){m.innerHTML=`<h2>Upgrades</h2><p>Cash $${S.cash}. Upgrades raise happy and park rating — you need ❤️82 and ★5 by Day 7.</p>`+UPS.map(u=>{const owned=S.ups.includes(u.id);return`<button class="btn" data-up="${u.id}" ${owned||S.cash<u.c?"disabled":""}>${owned?"✓ ": ""}${u.n} — $${u.c}<br><small>${u.d}</small></button>`}).join("");
+m.querySelectorAll("[data-up]").forEach(b=>press(b,()=>{const u=UPS.find(x=>x.id===b.dataset.up);if(S.cash<u.c||S.ups.includes(u.id))return;S.cash-=u.c;S.ups.push(u.id);S.happy=Math.min(100,S.happy+u.happy);S.rating+=u.rate;log(`Built: ${u.n}. ${u.d}`);save();render()}));return}
+if(tab==="rec"){m.innerHTML=`<h2>Records</h2><p>Weeks run: <b>${S.games}</b><br>Parties thrown: <b>${S.wins}</b><br>Best score: <b>${S.best}</b><br>Jobs done this week: <b>${S.done}</b></p><p class="hand">Mushroom supervises. Always.</p>`;return}
+if(tab==="app"){m.innerHTML=`<h2>App</h2><p>Version ${VERSION}. Saves on this device. Install from your browser menu if you want it on your home screen.</p><button class="btn" id="chk">Check for update</button><button class="btn" id="rst">Start a new week</button>`;
+press($("chk"),checkUpdate);press($("rst"),()=>{const b=S.best,g=S.games,w=S.wins;S=fresh();S.best=b;S.games=g;S.wins=w;newReq();save();render()});return}
+const reqSpot=SPOTS.find(s=>s.id===S.req.spot);
+let h=`<h2>${cur?cur.act:"Run the park"}</h2>`;
+h+=`<p>📌 <b>${S.req.who}</b> needs help at <b>${reqSpot.n}</b> today.${S.req.done?" Done. ✓":""}</p>`;
+if(!cur)h+=`<p>Seven days, four jobs a day. Earn cash, buy upgrades, keep ❤️ at 82+ and ★ at 5+ for the Day 7 party. Tap a place on the map.</p>`;
+else h+=`<p>${cur.who}</p><p>Pays $${cur.pay[0]}–$${cur.pay[1]} · ❤️ +${cur.happy}. Stop the needle in the gold for the good money.</p><div id="needleWrap"><div id="gold"></div><div id="needle"></div></div><button class="btn" id="do" ${S.energy<1?"disabled":""}>${S.energy<1?"Out of energy — end the day":"▶ Start — tap again to stop it"}</button>`;
+h+=`<div class="row"><button class="btn" id="feed">🦴 Feed Mushroom ($5, ❤️+3)</button><button class="btn" id="end">🌙 End Day ${S.day}</button></div>`;
+m.innerHTML=h;
+if(cur&&S.energy>0){let running=false,pos=0,dir=1;const goldL=38+Math.random()*24;$("gold").style.left=goldL+"%";$("gold").style.width="18%";
+press($("do"),()=>{if(!running){running=true;$("do").textContent="⏹ STOP";const step=()=>{pos+=dir*2.4;if(pos>98||pos<0)dir*=-1;$("needle").style.left=pos+"%";needleTimer=requestAnimationFrame(step)};step();return}
+cancelAnimationFrame(needleTimer);const hit=pos>=goldL&&pos<=goldL+18;const near=Math.abs(pos-(goldL+9))<22;
+let pay=hit?cur.pay[1]:near?Math.round((cur.pay[0]+cur.pay[1])/2):cur.pay[0];
+if(cur.id==="pond"&&S.ups.includes("dock"))pay+=8;
+let happy=cur.happy+(cur.id==="fire"&&S.ups.includes("grill")?2:0)+(hit?1:0);
+S.energy--;S.cash+=pay;S.happy=Math.min(100,S.happy+happy);S.done++;
+let extra="";if(S.req&&!S.req.done&&S.req.spot===cur.id){S.req.done=true;S.happy=Math.min(100,S.happy+3);S.cash+=10;extra=` ${S.req.who} is taken care of. +$10, ❤️+3.`}
+log(`${hit?"Nailed it":near?"Got it done":"Rough, but done"}: ${cur.act}. +$${pay}, ❤️+${happy}.${extra}`);save();render()})}
+press($("feed"),()=>{if(S.cash<5)return;S.cash-=5;S.happy=Math.min(100,S.happy+3);log("Mushroom eats like he pays rent. ❤️+3.");save();render()});
+press($("end"),endDay)}
+function endDay(){if(S.req&&!S.req.done){S.happy=Math.max(0,S.happy-6);log(`${S.req.who} waited all day. ❤️-6.`)}
+S.happy=Math.max(0,S.happy-11);log('Upkeep, leaks, and life. ❤️-11.');const events=[["Rain on the tin roofs. Everybody slept good.",3,0],["Bunny Man left a cooler on the porch. Nobody asks.",5,10],["A neighbor's cousin paid rent early.",0,20],["Pond fog rolled in thick. Quiet night.",2,0],["Somebody's radio played till midnight.",-3,0]];
+const ev=events[Math.floor(Math.random()*events.length)];S.happy=Math.max(0,Math.min(100,S.happy+ev[1]));S.cash+=ev[2];log(ev[0]);
+glow(5,"Sun N Fun Park day");S.day++;S.energy=4;newReq();
+if(S.day>7){S.over=true;S.games++;const win=S.happy>=82&&S.rating>=5;if(win){S.wins++;glow(25,"Sun N Fun Park party")}const score=S.cash+S.happy*2+S.rating*25;if(score>S.best)S.best=score;localStorage.setItem(KEY+"-best",S.best);localStorage.setItem(KEY+"-games",S.games);localStorage.setItem(KEY+"-wins",S.wins);log(win?"Day 7: party night. The square showed up.":"Day 7 came and went quiet.")}
+else log(`Day ${S.day}. Coffee first. Then work.`);
+save();render()}
+function syncTabs(){document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab))}
+document.querySelectorAll(".tabs button").forEach(b=>press(b,()=>{tab=b.dataset.t;syncTabs();render()}));
+place(46,88);render();save();
+async function checkUpdate(){try{const r=await fetch(location.pathname+"?u="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/const VERSION="([^"]+)"/);if(m&&m[1]!==VERSION)$("banner").style.display="block";else alert("You're current — v"+VERSION)}catch(e){}}
+$("updBtn").addEventListener("click",()=>location.reload());
+setInterval(checkUpdate,300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sun-n-fun-park-sw.js").catch(()=>{});
+</script></body></html>
