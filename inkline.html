@@ -231,6 +231,45 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 @media(max-width:899px){.stats{font-size:12px}}
 
 </style>
+
+<style id="inkAppShell">
+/* Inkline 4.0 — app shell, not a website */
+html,body{overscroll-behavior-y:none}
+header{top:0!important;z-index:60!important;height:52px;padding:4px 10px!important;flex-wrap:nowrap!important;gap:8px!important}
+header a.home,header p{display:none!important}
+header img{width:34px!important;height:34px!important;border-radius:9px}
+header h1{font-size:17px!important;margin:0!important;white-space:nowrap}
+header .sp{display:none}
+header .pill{min-height:38px;padding:6px 12px;flex:0 0 auto}
+#title{flex:1 1 auto;min-width:60px;background:transparent!important;border:0!important;border-bottom:1px solid #57451a!important;border-radius:0!important;color:#f3e9d2!important;font:600 16px Georgia,serif!important;padding:7px 4px!important;margin:0!important;width:auto!important}
+#title:focus{outline:none;border-bottom-color:#c9a227!important}
+.hero{display:none!important}
+#menubar{top:52px!important;z-index:55!important;height:46px;padding:2px 6px!important}
+#modebar{position:sticky;top:98px;z-index:54;display:flex;align-items:center;gap:8px;background:rgba(10,8,4,.98);border-bottom:1px solid #57451a;padding:6px 8px}
+#modeSeg{margin:0!important;flex:1 1 auto;display:flex!important}
+#modeSeg button{flex:1;padding:9px 4px!important;font-size:13px!important}
+#spellBtn{flex:0 0 auto}
+#exitPreview{display:none;flex:0 0 auto;background:linear-gradient(180deg,#e8c96a,#b98a1e);color:#171207;border:0;border-radius:999px;padding:10px 14px;min-height:42px;font:700 13px Georgia,serif;cursor:pointer;touch-action:manipulation}
+body[data-mode="preview"] #exitPreview{display:block}
+#sidenav{position:fixed!important;left:0;right:0;top:auto!important;bottom:0;z-index:58;width:auto!important;height:calc(58px + env(safe-area-inset-bottom));padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;flex-direction:row!important;overflow:visible!important;background:rgba(10,8,4,.98)!important;border-top:1px solid #57451a;border-right:0!important}
+#sidenav button{flex:1;border-radius:12px!important;padding:8px 2px!important;font-size:13px!important;min-height:44px}
+#sidenav button[data-nav="preview"],#sidenav button[data-nav="templates"],#sidenav button[data-nav="tools"],#sidenav button[data-nav="app"]{display:none!important}
+main{margin-left:0!important;padding-top:8px!important;padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
+.toolbar{top:150px!important}
+body:not([data-mode="rich"]) .toolbar{display:none!important}
+body:not([data-mode="rich"]) #quickbar{display:none!important}
+body[data-mode="code"] .stats,body[data-mode="preview"] .stats{display:none!important}
+#quickbar{bottom:calc(66px + env(safe-area-inset-bottom))!important;z-index:57!important}
+#previewPane{padding:14px!important;min-height:calc(100dvh - 250px)!important}
+#codeFrame{height:calc(100dvh - 280px)!important;min-height:360px!important}
+#textEditor{min-height:calc(100dvh - 260px)!important}
+#codeWrap{height:calc(100dvh - 330px)!important;min-height:340px!important}
+#exitFocus{display:none;position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:90;background:linear-gradient(180deg,#e8c96a,#b98a1e);color:#171207;border:0;border-radius:999px;padding:11px 16px;min-height:44px;font:700 14px Georgia,serif;cursor:pointer}
+body.focus #exitFocus{display:block}
+body.focus #modebar{display:none!important}
+@media(max-width:640px){#openBtn,#fsBtn,#focusBtn{display:none!important}header h1{display:none}#spellBtn{padding:9px 10px}}
+@media print{#modebar,#exitPreview,#exitFocus{display:none!important}}
+</style>
 </head><body data-theme="constitution">
 <div id="intro"><img src="/img/cards/inkline.svg" alt="Painted writer desk with gold fountain pen and Mushroom sleeping beside it"><div class="eyebrow">LEONLINK PRESENTS</div><div class="mark">Inkline</div><div class="bar"><i></i></div><small>TAP TO SKIP</small></div><script>(function(){var i=document.getElementById("intro");if(!i)return;function bye(){if(i.parentNode){i.style.opacity=0;setTimeout(function(){i.remove()},350)}}i.addEventListener("pointerdown",bye);setTimeout(bye,5500);if("serviceWorker" in navigator){navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}})();</script>
 <header><a class="home" href="/" aria-label="LeonLink home">LEONLINK</a><img src="/inkline-icon.svg" alt=""><div><h1>Inkline</h1><p>Write beautifully. Mushroom supervises.</p></div><div class="sp"></div><button class="pill" id="installBtn" hidden>Install</button><button class="pill" id="openBtn" title="Open a document — from this device or your Library (Ctrl+O)">📂 Open</button><button class="pill" id="saveBtn">Save</button><button class="pill fsBtn" id="fsBtn">Fullscreen</button><button class="pill" id="focusBtn">Focus</button></header>
@@ -559,7 +598,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 <nav id="tabs"><button data-p="write" class="on">Write</button><button data-p="library">Library</button><button data-p="templates">Templates</button><button data-p="tools">Tools</button><button data-p="vault">Vault</button><button data-p="app">App</button></nav>
 <div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id), editor=$("editor"), VERSION="3.1.2"; $("ver").textContent=VERSION;
+const $=id=>document.getElementById(id), editor=$("editor"), VERSION="4.0.0"; $("ver").textContent=VERSION;
 setTimeout(()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),650)},5000);
 $("intro").addEventListener("pointerdown",()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),300)});
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -1120,7 +1159,7 @@ function setMode(next){
 }
 document.body.dataset.mode="rich";
 $("textEditor").addEventListener("input",()=>{clearTimeout(window._inkTextT);window._inkTextT=setTimeout(syncFromText,600)});
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("pointerdown",e=>{
+document.querySelectorAll("button[data-mode]").forEach(b=>b.addEventListener("pointerdown",e=>{
  e.preventDefault();closeMenus();show("write");setMode(b.dataset.mode);
 }));
 
@@ -1337,7 +1376,7 @@ function runPreview(){
 $("codeRun").addEventListener("pointerdown",e=>{e.preventDefault();
  document.querySelector('#modeSeg button[data-mode="preview"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))});
 /* mode integration: runs after Inkline's own mode handler */
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("pointerdown",()=>{
+document.querySelectorAll("button[data-mode]").forEach(b=>b.addEventListener("pointerdown",()=>{
  const m=b.dataset.mode;
  if(m==="code"){codeActive=true;highlight();setTimeout(()=>ed.focus(),60)}
  else if(m==="preview"&&codeActive){runPreview()}
@@ -1366,4 +1405,76 @@ $("codeFile").addEventListener("change",e=>{
 applyWrap();highlight();
 })();
 </script>
-<script>(function(){var q=document.getElementById("quickbar");if(!q)return;var b=document.createElement("button");b.id="qMin";b.textContent="▾";b.title="Collapse quick bar";q.appendChild(b);b.addEventListener("pointerdown",function(e){e.preventDefault();q.classList.toggle("min");b.textContent=q.classList.contains("min")?"▴":"▾";try{localStorage.setItem("inkline-qmin",q.classList.contains("min")?"1":"")}catch(x){}});try{if(localStorage.getItem("inkline-qmin")){q.classList.add("min");b.textContent="▴"}}catch(x){}})();</script></body></html>
+<script>(function(){var q=document.getElementById("quickbar");if(!q)return;var b=document.createElement("button");b.id="qMin";b.textContent="▾";b.title="Collapse quick bar";q.appendChild(b);b.addEventListener("pointerdown",function(e){e.preventDefault();q.classList.toggle("min");b.textContent=q.classList.contains("min")?"▴":"▾";try{localStorage.setItem("inkline-qmin",q.classList.contains("min")?"1":"")}catch(x){}});try{if(localStorage.getItem("inkline-qmin")){q.classList.add("min");b.textContent="▴"}}catch(x){}})();</script>
+<script>
+/* Inkline 4.0 app shell wiring */
+(function(){
+var $=function(id){return document.getElementById(id)};
+/* document title lives in the app bar, like Docs */
+var header=document.querySelector("header"),title=$("title");
+if(header&&title)header.insertBefore(title,header.querySelector(".sp"));
+/* mode switch gets its own always-visible sticky bar (it used to scroll off the menubar) */
+var bar=document.createElement("div");bar.id="modebar";bar.setAttribute("aria-label","Editor mode");
+var exit=document.createElement("button");exit.id="exitPreview";exit.type="button";exit.textContent="✕ Back";
+bar.appendChild(exit);
+var seg=$("modeSeg"),spell=$("spellBtn");
+if(seg)bar.appendChild(seg);
+if(spell)bar.appendChild(spell);
+var menubar=$("menubar");
+if(menubar&&menubar.parentNode)menubar.parentNode.insertBefore(bar,menubar.nextSibling);
+/* bottom app tabs: Documents / Editor / Code / Vault */
+var nav=$("sidenav");
+if(nav&&!nav.querySelector('[data-nav="code"]')){
+  var code=document.createElement("button");code.type="button";code.dataset.nav="code";code.textContent="Code";
+  var vault=nav.querySelector('[data-nav="vault"]');
+  nav.insertBefore(code,vault||null);
+  var lib=nav.querySelector('[data-nav="library"]');if(lib)lib.textContent="Documents";
+  var write=nav.querySelector('[data-nav="write"]');if(write)write.textContent="Editor";
+}
+function goMode(m){
+  var b=document.querySelector('#modeSeg button[data-mode="'+m+'"]');
+  if(b)b.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true}));
+}
+var lastMode="rich";
+function syncTabs(){
+  var mode=document.body.dataset.mode||"rich";
+  if(mode!=="preview")lastMode=mode;
+  var panel=document.querySelector(".panel.on");
+  var pid=panel?panel.id.replace("panel-",""):"write";
+  if(nav)nav.querySelectorAll("button").forEach(function(b){
+    var on=false;
+    if(pid==="library")on=b.dataset.nav==="library";
+    else if(pid==="vault")on=b.dataset.nav==="vault";
+    else if(pid==="write")on=(mode==="code")?b.dataset.nav==="code":b.dataset.nav==="write";
+    b.classList.toggle("on",on);
+  });
+  exit.textContent="✕ Back to "+(lastMode==="code"?"code":lastMode==="text"?"text":"editor");
+}
+document.addEventListener("pointerdown",function(e){
+  var b=e.target.closest&&e.target.closest("button[data-mode]");
+  if(b&&b.dataset.mode!=="preview")lastMode=b.dataset.mode;
+  if(e.target.id==="codeRun")lastMode="code";
+  setTimeout(syncTabs,0);
+},true);
+exit.addEventListener("pointerdown",function(e){e.preventDefault();goMode(lastMode);});
+if(nav){
+  var codeBtn=nav.querySelector('[data-nav="code"]');
+  if(codeBtn)codeBtn.addEventListener("pointerdown",function(e){e.preventDefault();goMode("code");});
+  nav.addEventListener("pointerdown",function(){setTimeout(syncTabs,30)});
+}
+new MutationObserver(syncTabs).observe(document.body,{attributes:true,attributeFilter:["data-mode","class"]});
+document.addEventListener("pointerdown",function(){setTimeout(syncTabs,40)},true);
+/* focus mode escape hatch */
+var xf=document.createElement("button");xf.id="exitFocus";xf.type="button";xf.textContent="✕ Exit focus";
+xf.addEventListener("pointerdown",function(e){e.preventDefault();document.body.classList.remove("focus");});
+document.body.appendChild(xf);
+/* Esc always gets you out */
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape")return;
+  if(document.body.classList.contains("focus"))document.body.classList.remove("focus");
+  else if(document.body.dataset.mode==="preview")goMode(lastMode);
+});
+syncTabs();
+})();
+</script>
+</body></html>
