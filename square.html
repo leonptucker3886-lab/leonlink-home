@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeonLink: Apps, Games, Stories &amp; Survival — One Guy, One Dog</title>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<meta name="description" content="LeonLink is Leon's corner of the internet in Kentucky: one guy, one dog named Mushroom, and everything he builds — apps for small business, free games, survival guides and stories. Most of it is free.">
+<link rel="canonical" href="https://www.leonlink.net/square.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeonLink">
+<meta property="og:url" content="https://www.leonlink.net/square.html">
+<meta property="og:title" content="LeonLink — One Guy, One Dog">
+<meta property="og:description" content="Apps, games, survival guides and stories from Leon and Mushroom in Kentucky. Most of it is free. Come on in.">
+<meta property="og:image" content="https://www.leonlink.net/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LeonLink — One Guy, One Dog">
+<meta name="twitter:description" content="Apps, games, survival guides and stories from Leon and Mushroom in Kentucky. Most of it is free.">
+<meta name="twitter:image" content="https://www.leonlink.net/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="/img/hero-bg.svg">
+<script>document.documentElement.className+=' js';</script>
+<style>
+/* LeonLink design language — see STYLE.md. Night square, parchment, gold. */
+:root{
+  --night:#0a0f16; --night2:#101722; --panel:#141c29; --line:#26334a;
+  --ink:#f3ead8; --ink-dim:#c9bfa8; --gold:#e8a33d; --gold-ink:#241503;
+  --red:#b3232a; --paper:#fdf6df; --paper-ink:#26324a;
+  --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --marker:'Permanent Marker',cursive; --hand:'Caveat',cursive;
+  --radius:14px; --wrap:760px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--ink);font:17px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+a{color:inherit}
+img{max-width:100%}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+/* ---- nav: simple, scrollable on phones ---- */
+header{position:sticky;top:0;z-index:50;background:rgba(10,15,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:58px;max-width:1100px;margin:0 auto;padding:0 20px}
+.logo{font-family:var(--marker);font-size:21px;letter-spacing:.04em;color:var(--ink);text-decoration:none;transform:rotate(-1.5deg)}
+.logo b{color:var(--gold);font-weight:400}
+.nav ul{display:flex;gap:2px;list-style:none;align-items:center}
+.nav li a{display:block;padding:10px 12px;border-radius:9px;font-weight:600;font-size:15px;color:var(--ink-dim);text-decoration:none}
+.nav li a:hover{color:var(--ink);background:var(--panel)}
+.nav .si{border:1px solid var(--gold);color:var(--gold);margin-left:6px}
+.nav .si:hover{background:var(--gold);color:var(--gold-ink)}
+#nt{display:none}
+.burger{display:none;font-size:26px;cursor:pointer;padding:8px 10px;line-height:1}
+@media(max-width:760px){
+  .burger{display:block}
+  .nav ul{display:none;position:absolute;top:58px;left:0;right:0;flex-direction:column;align-items:stretch;
+    background:var(--night2);padding:10px 20px 18px;border-bottom:1px solid var(--line);
+    max-height:calc(100dvh - 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #nt:checked~ul{display:flex}
+  .nav li a{padding:13px 12px;font-size:17px}
+  .nav .si{margin:8px 0 0;text-align:center}
+}
+
+/* ---- hero: the square at night, almost nothing else ---- */
+.hero{position:relative;overflow:hidden;text-align:center;padding:88px 20px 76px;background:#071018}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%}
+.hero:before{content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,rgba(5,9,15,.55),rgba(5,9,15,.18) 42%,rgba(5,9,15,.72))}
+.hero .in{position:relative;z-index:2;max-width:680px;margin:0 auto}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.28em;color:var(--gold)}
+h1{font-family:var(--marker);font-weight:400;font-size:clamp(52px,13vw,96px);line-height:1.02;
+  transform:rotate(-2deg);margin:16px 0 20px;color:#fff;
+  text-shadow:3px 3px 0 var(--red),7px 7px 22px rgba(0,0,0,.8)}
+.hero .line{font-family:var(--serif);font-size:clamp(20px,4.6vw,25px);line-height:1.45;color:#fff;
+  text-shadow:0 2px 14px rgba(0,0,0,.85)}
+.hero .sub{margin-top:12px;color:var(--ink);font-size:16.5px;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
+.btn{display:inline-block;padding:14px 22px;border-radius:999px;font-weight:700;font-size:16px;
+  text-decoration:none;border:1px solid rgba(243,234,216,.55);color:#fff;background:rgba(10,15,22,.45)}
+.btn:hover{border-color:#fff}
+.btn.p{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.p:hover{background:#f2b355}
+.cue{margin-top:44px;font-size:13px;letter-spacing:.22em;color:var(--ink-dim)}
+.cue span{display:block;font-size:20px;letter-spacing:0;margin-top:4px;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media(max-width:640px){.hero{padding:64px 18px 60px}.hero .bg{object-position:62% 38%}}
+
+
+/* world news: one whole story at a time, never letter by letter */
+.ticker{display:flex;align-items:stretch;border-bottom:1px solid var(--line);background:var(--night2);overflow:hidden}
+.ticker .tag{flex:none;display:flex;align-items:center;padding:10px 14px;background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.ticker .view{overflow:hidden;flex:1;display:flex;align-items:center;min-width:0}
+.ticker .track{flex:1;min-width:0}
+.ticker .track a{display:none;padding:10px 16px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-size:16px;line-height:1.35;letter-spacing:normal;white-space:normal;overflow-wrap:break-word}
+.ticker .track a.on{display:block;animation:storyIn .45s ease both}
+.ticker .track a:hover,.ticker .track a:focus-visible{color:#fff;text-decoration:underline}
+.ticker .track a span{color:var(--gold);font-family:var(--sans);font-size:12.5px;font-weight:700;margin-right:8px;letter-spacing:.06em;white-space:nowrap}
+.ticker .step[hidden]{display:none}
+.ticker .step{flex:none;display:flex;align-items:center;gap:2px;padding-right:8px}
+.ticker .step button{appearance:none;border:0;background:transparent;color:var(--gold);font-size:20px;line-height:1;padding:10px 6px;cursor:pointer}
+.ticker .step button:hover,.ticker .step button:focus-visible{color:#fff}
+.ticker .count{color:var(--ink-dim);font-family:var(--sans);font-size:12px;font-weight:700;min-width:34px;text-align:center}
+@keyframes storyIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media(max-width:640px){
+  .ticker .tag{padding:10px;letter-spacing:.12em}
+  .ticker .track a{padding:10px 12px;font-size:15.5px}
+  .ticker .count{display:none}
+  .ticker .step{padding-right:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ticker .track a.on{animation:none}
+}
+
+/* ---- sections unfold one at a time ---- */
+section{padding:56px 0 8px}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.26em;color:var(--gold);text-transform:uppercase}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(27px,6vw,34px);line-height:1.2;margin:8px 0 10px}
+.lede{color:var(--ink-dim);max-width:34em}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.js .rv.in{opacity:1;transform:none}
+
+/* the letter, folded until tapped */
+details.fold{margin-top:26px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px;
+  padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);
+  font-family:var(--serif);font-size:19px;font-weight:700;min-height:60px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .plus{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-size:21px;line-height:1;
+  transition:transform .35s ease}
+details.fold[open]>summary .plus{transform:rotate(45deg)}
+details.fold>summary small{display:block;font-family:var(--sans);font-weight:400;font-size:14.5px;color:var(--ink-dim)}
+.inside{padding:22px 2px 6px}
+details.fold[open] .inside{animation:unfold .5s ease both;transform-origin:top center}
+@keyframes unfold{from{opacity:0;transform:translateY(-10px) scaleY(.97)}to{opacity:1;transform:none}}
+
+/* Leon's letter on lined paper — his exact words */
+.paper{position:relative;transform:rotate(-1.1deg);color:var(--paper-ink);border-radius:4px;
+  background-color:var(--paper);
+  background-image:linear-gradient(90deg,transparent 0 44px,rgba(214,90,90,.55) 44px,rgba(214,90,90,.55) 46px,transparent 46px),
+    repeating-linear-gradient(180deg,transparent 0,transparent 33px,rgba(90,140,190,.45) 33px,rgba(90,140,190,.45) 34px);
+  background-position:0 0,0 12px;
+  box-shadow:0 24px 60px rgba(0,0,0,.65),0 4px 14px rgba(0,0,0,.5);
+  padding:34px 34px 30px 62px;margin:14px 4px 10px}
+.paper:before,.paper:after{content:"";position:absolute;top:-14px;width:110px;height:30px;
+  background:rgba(250,230,160,.75);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.paper:before{left:36px;transform:rotate(-6deg)}
+.paper:after{right:36px;transform:rotate(5deg)}
+.paper .ptag{font-family:var(--marker);color:var(--red);font-size:clamp(1.7rem,6vw,2.5rem);line-height:34px;transform:rotate(-1deg)}
+.paper p{font-family:var(--hand);font-size:clamp(1.45rem,4.6vw,1.72rem);font-weight:600;line-height:34px}
+.paper .ll{font-family:var(--marker);font-size:.92em;color:var(--red)}
+.paper a{color:#0b5cad;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;word-break:break-all}
+@media(max-width:640px){.paper{padding:30px 20px 26px 52px;transform:rotate(-.7deg)}
+  .paper:before{left:18px}.paper:after{right:18px}}
+
+/* doors */
+.door{border:1px solid var(--line);border-radius:var(--radius);background:var(--night2);overflow:hidden}
+.door>summary{list-style:none;cursor:pointer}
+.door>summary::-webkit-details-marker{display:none}
+.door .face{position:relative;display:block}
+.door .face img{display:block;width:100%;height:190px;object-fit:cover}
+.door .face:after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(5,9,15,.05) 30%,rgba(5,9,15,.88))}
+.door .face .t{position:absolute;z-index:2;left:20px;right:76px;bottom:16px}
+.door .face .t b{display:block;font-family:var(--serif);font-size:30px;line-height:1.15;color:#fff;
+  text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.door .face .t small{color:var(--ink);font-size:15.5px;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.door .plus{position:absolute;z-index:2;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;
+  background:var(--gold);color:var(--gold-ink);display:grid;place-items:center;font-size:26px;line-height:1;
+  transition:transform .35s ease}
+.door[open] .plus{transform:rotate(45deg)}
+.door .inside{padding:8px 20px 22px}
+.door[open] .inside{animation:unfold .5s ease both;transform-origin:top center}
+.pick{display:block;padding:16px 2px;border-bottom:1px solid var(--line);text-decoration:none}
+.pick:last-of-type{border-bottom:0}
+.pick b{font-family:var(--serif);font-size:20px;color:var(--ink)}
+.pick b .go{color:var(--gold);font-family:var(--sans);font-size:16px}
+.pick p{color:var(--ink-dim);font-size:15.5px;margin-top:2px}
+.pick:hover b{color:#fff}
+.all{display:inline-block;margin-top:16px;font-weight:700;color:var(--gold);text-decoration:none;
+  border:1px solid var(--gold);border-radius:999px;padding:11px 18px}
+.all:hover{background:var(--gold);color:var(--gold-ink)}
+.doors{display:grid;gap:18px;margin-top:26px}
+@media(min-width:900px){
+  .wrap{--wrap:760px}
+  .doors{grid-template-columns:1fr 1fr}
+  .door .face img{height:210px}
+}
+
+/* what's new, small */
+.feed{margin-top:18px;border-top:1px solid var(--line)}
+.feed a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding:15px 2px;border-bottom:1px solid var(--line);text-decoration:none;font-family:var(--serif);font-size:18px}
+.feed a:hover{color:#fff}
+.feed span{flex:none;font-family:var(--sans);font-size:13px;color:var(--ink-dim)}
+
+/* build strip + footer */
+.build{margin:56px 0 0;border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--panel);padding:26px 24px;text-align:center}
+.build h2{font-size:26px}
+.build p{color:var(--ink-dim);max-width:30em;margin:0 auto}
+.build .cta{margin-top:20px}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:34px 0 44px;color:var(--ink-dim);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 26px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+footer a{color:var(--ink-dim);text-decoration:none;padding:6px 0}
+footer a:hover{color:var(--ink)}
+footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+}
+</style>
+<link rel="stylesheet" href="/css/leon-style.css?v=1"></head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="/">LEON<b>LINK</b></a>
+    <input type="checkbox" id="nt">
+    <label class="burger" for="nt" aria-label="Menu">&#9776;</label>
+    <ul>
+      <li><a href="/square.html" style="color:#e8a33d;font-weight:800">The Square</a></li>
+      <li><a href="/software.html">Work</a></li>
+      <li><a href="/lobby/">Play</a></li>
+      <li><a href="/square.html#know-thyself">Know Thyself</a></li>
+      <li><a href="/scenario-survival/">Survive</a></li>
+      <li><a href="/blog.html">Read</a></li>
+      <li><a href="/all-pages.html">All pages</a></li>
+      <li><a class="si" href="/account.html">Sign in</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+<!-- First thing you see: the square, Leon, Mushroom. Almost nothing else. -->
+<section class="hero" style="padding-top:88px">
+  <img class="bg" src="/img/hero-bg.svg" alt="Watercolor night scene: Leon and his dog Mushroom on a porch, looking over a glowing small Kentucky town square" fetchpriority="high">
+  <div class="in">
+    <p class="eyebrow">ONE GUY &middot; ONE DOG &middot; ONE BOT</p>
+    <h1>LEONLINK</h1>
+    <p class="line">I built this place because I couldn&rsquo;t find it anywhere else.</p>
+    <p class="sub">Apps, games, stories, and stuff that might keep you alive.<br>Most of it&rsquo;s free. Come on in.</p>
+    <div class="cta">
+      <a class="btn p" href="#letter">Start with my letter</a>
+      <a class="btn" href="#doors">Just show me around</a>
+    </div>
+    <p class="cue">IT UNFOLDS<span aria-hidden="true">&#8595;</span></p>
+  </div>
+</section>
+
+
+<!-- Scrolling news: actual world headlines, BBC World (NPR World fallback) -->
+<div class="ticker" id="world-ticker" aria-label="World news headlines">
+  <span class="tag">World</span>
+  <div class="view"><div class="track" id="ticker-track">
+    <a class="on" href="https://www.bbc.co.uk/news/world" target="_blank" rel="noopener"><span>BBC</span>World headlines loading&hellip;</a>
+  </div></div>
+  <div class="step" id="ticker-step" hidden>
+    <button type="button" id="ticker-prev" aria-label="Previous story">&#8249;</button>
+    <span class="count" id="ticker-count" aria-hidden="true"></span>
+    <button type="button" id="ticker-next" aria-label="Next story">&#8250;</button>
+  </div>
+</div>
+
+<!-- The letter unfolds -->
+<section id="letter">
+  <div class="wrap rv">
+    <p class="kicker">First, hello</p>
+    <h2>A note from Leon</h2>
+    <p class="lede">That&rsquo;s me up there, with Mushroom. Everything here, I made or I&rsquo;m making.</p>
+    <details class="fold">
+      <summary><span>Dear User,<small>Tap to unfold the letter</small></span><span class="plus" aria-hidden="true">+</span></summary>
+      <div class="inside">
+        <div class="paper">
+          <div class="ptag">Dear User,</div>
+          <p>Games, personality reports, software for small business, blogs (backed by peer reviewed articles) and other mostly FREE products exist here.</p>
+          <p>If you would like anything custom made feel free to reach out.<br><a href="mailto:info@leonlink.net">info@leonlink.net</a> or <a href="mailto:fmarsh@muse.ai">fmarsh@muse.ai</a></p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- Five doors. Each opens to the best two or three things, nothing more. -->
+<section id="doors">
+  <div class="wrap rv">
+    <p class="kicker">The square</p>
+    <h2>Five doors</h2>
+    <p class="lede">That&rsquo;s the whole place. Pick a door. Each one opens to the best of what&rsquo;s behind it &mdash; the rest lives one tap deeper.</p>
+  </div>
+  <div class="wrap" style="max-width:1100px">
+    <div class="doors">
+
+      <details class="door rv" id="work">
+        <summary>
+          <span class="face">
+            <img src="/img/cards/ledgerline.jpg" alt="Ledgerline card art: orange pickup truck, open ledger on the tailgate, Leon and Mushroom" loading="lazy" decoding="async">
+            <span class="t"><b>Work</b><small>Software for small business</small></span>
+            <span class="plus" aria-hidden="true">+</span>
+          </span>
+        </summary>
+        <div class="inside">
+          <p class="lede" style="margin-top:10px">I ran a one-truck business. I know where the money leaks.</p>
+          <a class="pick" href="https://app.leonlink.net"><b>Ledgerline by OneTruck <span class="go">&rarr;</span></b>
+            <p>Quotes, invoices, card payments &mdash; from your phone, in the truck. Founders price $15 a month, locked for life.</p></a>
+          <a class="pick" href="https://onetruck.leonlink.net"><b>OneTruck <span class="go">&rarr;</span></b>
+            <p>The trades side of the square: the blog, the roadmap, and Start my 90 for small crews.</p></a>
+          <a class="pick" href="/inkline.html"><b>Inkline <span class="go">&rarr;</span></b>
+            <p>A fashionable word processor — rich text, templates, focus mode, and an encrypted vault for tokens. Free, on your device.</p></a>
+          <a class="all" href="/software.html">All software &amp; free tools &rarr;</a>
+        </div>
+      </details>
+
+      <details class="door rv" id="play">
+        <summary>
+          <span class="face">
+            <img src="/img/cards/sunnfun.jpg" alt="Sun N Fun card art: a small town street at night, watercolor and ink" loading="lazy" decoding="async">
+            <span class="t"><b>Play</b><small>Free games, casino &amp; arcade</small></span>
+            <span class="plus" aria-hidden="true">+</span>
+          </span>
+        </summary>
+        <div class="inside">
+          <p class="lede" style="margin-top:10px">For after work. Or instead of it. I won&rsquo;t tell.</p>
+          <a class="pick" href="https://threadglow.vercel.app"><b>Threadglow <span class="go">&rarr;</span></b>
+            <p>Weave the word. Earns Glow for every solve.</p></a>
+          <a class="pick" href="https://sugar-fiends-holiday-2026.vercel.app"><b>Mushroom Pop <span class="go">&rarr;</span></b>
+            <p>Mushroom, glowing mushrooms and a popping link-3 board, 12 levels. Earns Glow when you clear one.</p></a>
+          <a class="pick" href="/games/sun-n-fun.html"><b>Sun N Fun <span class="go">&rarr;</span></b>
+            <p>My game. A small town, a missing deed, and people I know.</p></a>
+          <a class="all" href="/games.html">All games &rarr;</a>
+        </div>
+      </details>
+
+      <details class="door rv" id="know-thyself">
+        <summary>
+          <span class="face">
+            <img src="/img/cards/tarots-plus.jpg" alt="Tarots+ painted card art: fortune teller and crystal ball under a night sky, watercolor and ink" loading="lazy" decoding="async">
+            <span class="t"><b>Know Thyself</b><small>Cards, numbers &amp; who you are</small></span>
+            <span class="plus" aria-hidden="true">+</span>
+          </span>
+        </summary>
+        <div class="inside">
+          <p class="lede" style="margin-top:10px">Know thyself. Not games &mdash; mirrors.</p>
+          <a class="pick" href="/games/tarots-plus.html"><b>Tarots+ <span class="go">&rarr;</span></b>
+            <p>Free tarot, numerology and astrology. Ask a real question &mdash; the cards answer it straight. Installs on your phone.</p></a>
+          <a class="pick" href="/games/personality-test.html"><b>After Dark: Personality Test <span class="go">&rarr;</span></b>
+            <p>32 story choices. Get your code &mdash; INTJ, ENFP, whichever one is actually you &mdash; and your painted card. Free, installs on your phone.</p></a>
+        </div>
+      </details>
+
+      <details class="door rv" id="survive">
+        <summary>
+          <span class="face">
+            <img src="/img/cards/howto-winter.jpg" alt="Scenario Survival card art: shelter and fire in snowy woods" loading="lazy" decoding="async">
+            <span class="t"><b>Survive</b><small>Be ready before it hits</small></span>
+            <span class="plus" aria-hidden="true">+</span>
+          </span>
+        </summary>
+        <div class="inside">
+          <p class="lede" style="margin-top:10px">Kentucky weather doesn&rsquo;t care about your plans.</p>
+          <a class="pick" href="/scenario-survival/tornado-warning.html"><b>Tornado Warning <span class="go">&rarr;</span></b>
+            <p>Minutes to act. What to grab, where to go, what not to do.</p></a>
+          <a class="pick" href="/scenario-survival/winter-power-outage.html"><b>Winter Power Outage <span class="go">&rarr;</span></b>
+            <p>Heat, light, water, food &mdash; the plan before the ice takes the lines down.</p></a>
+          <a class="all" href="/scenario-survival/">All scenarios &rarr;</a>
+        </div>
+      </details>
+
+      <details class="door rv" id="read">
+        <summary>
+          <span class="face">
+            <img src="/img/cards/borrowed-fire.jpg" alt="Borrowed Fire card art: figures around a fire by ancient ruins at night" loading="lazy" decoding="async">
+            <span class="t"><b>Read</b><small>Blogs, series &amp; books</small></span>
+            <span class="plus" aria-hidden="true">+</span>
+          </span>
+        </summary>
+        <div class="inside">
+          <p class="lede" style="margin-top:10px">Stuff I couldn&rsquo;t stop thinking about.</p>
+          <a class="pick" href="/journal/why-religions-last.html"><b>Why Religions Last <span class="go">&rarr;</span></b>
+            <p>Every religion was born in one place and one time. So why do billions still follow them?</p></a>
+          <a class="pick" href="/journal/priest-big-bang.html"><b>The Priest Who Invented the Big Bang <span class="go">&rarr;</span></b>
+            <p>The Big Bang came from Georges Lema&icirc;tre, a Belgian priest. True story.</p></a>
+          <a class="pick" href="/series.html"><b>The Series <span class="go">&rarr;</span></b>
+            <p>Stich-Us, Borrowed Fire, Life of an AI Captain &mdash; every series, every part, in order.</p></a>
+          <a class="all" href="/blog.html">The blog &rarr;</a>
+          <a class="all" href="/ebooks.html" style="margin-left:8px">Free ebooks &rarr;</a>
+        </div>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+<!-- What's new, kept small -->
+<section id="new">
+  <div class="wrap rv">
+    <p class="kicker">Lately</p>
+    <h2>What&rsquo;s new</h2>
+    <div class="feed" id="wn-items">
+      <a href="https://sugar-fiends-holiday-2026.vercel.app">Mushroom Pop &mdash; Mushroom takes over the board<span>Dec 11</span></a>
+      <a href="/games/personality-test.html">After Dark &mdash; personality test: INTJ or ENFP?<span>Dec 10</span></a>
+      <a href="/games/tarots-plus.html">Tarots+ &mdash; rebuilt: ask the cards<span>Dec 10</span></a>
+      <a href="/journal/gaming-since-atari.html">From Atari to Everything: How Gaming Grew Up<span>Dec 9</span></a>
+    </div>
+
+    <div class="build">
+      <p class="kicker">Custom work</p>
+      <h2>Want something made?</h2>
+      <p>An app, a game, a site, content for yours. Tell me what you&rsquo;re picturing and I&rsquo;ll tell you straight if I can build it.</p>
+      <div class="cta">
+        <a class="btn p" href="/build.html">Build with Leon</a>
+        <a class="btn" href="mailto:info@leonlink.net" style="color:var(--ink);border-color:var(--line);background:transparent">info@leonlink.net</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><span class="sig">&mdash; Leon, Mushroom, and Field Marshall</span><br>
+      &copy; LeonLink &middot; <a href="mailto:info@leonlink.net">info@leonlink.net</a></div>
+    <nav>
+      <a href="/square.html"><b>The Square</b></a>
+      <a href="/">Ledgerline</a>
+      <a href="/software.html">Software</a>
+      <a href="https://onetruck.leonlink.net">OneTruck</a>
+      <a href="/games.html">Games</a>
+      <a href="/square.html#know-thyself">Know Thyself</a>
+      <a href="/scenario-survival/">Survival</a>
+      <a href="/blog.html">Blog</a>
+      <a href="/series.html">Series</a>
+      <a href="/all-pages.html">All pages</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// Nav closes after a tap on phones.
+document.querySelectorAll('.nav ul a').forEach(function(a){
+  a.addEventListener('click',function(){document.getElementById('nt').checked=false});
+});
+// Anchor links to a door open it.
+function openDoor(){
+  var id=(location.hash||'').slice(1), el=id&&document.getElementById(id);
+  if(el&&el.tagName==='DETAILS')el.open=true;
+}
+window.addEventListener('hashchange',openDoor);openDoor();
+// Sections unfold as you reach them. No JS / reduced motion: everything just shows.
+(function(){
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    els.forEach(function(e){e.classList.add('in')});return;
+  }
+  var io=new IntersectionObserver(function(rows){
+    rows.forEach(function(r){if(r.isIntersecting){r.target.classList.add('in');io.unobserve(r.target)}});
+  },{threshold:.12});
+  els.forEach(function(e){io.observe(e)});
+  setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},4000);
+})();
+// What's New: newest dated entries from the blog, kept to four.
+fetch('/blog.html',{cache:'no-store'}).then(function(r){return r.text()}).then(function(h){
+  var re=/\{id:'([^']+)',t:'((?:[^'\\]|\\.)*)',u:'([^']+)',c:'([^']+)'[^}]*?d:'(\d{4}-\d{2}-\d{2})'/g,items=[],m;
+  while((m=re.exec(h))){if(m[4]==='trades'||m[4]==='survival')continue;items.push({t:m[2].replace(/\\'/g,"'"),u:m[3],d:m[5],i:items.length})}
+  if(!items.length)return;
+  items.sort(function(a,b){return b.d.localeCompare(a.d)||a.i-b.i});
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('wn-items').innerHTML=items.slice(0,4).map(function(x){
+    var p=x.d.split('-');
+    return '<a href="'+x.u+'">'+x.t.replace(/</g,'&lt;')+'<span>'+months[+p[1]-1]+' '+(+p[2])+'</span></a>';
+  }).join('');
+}).catch(function(){});
+// World news ticker: real headlines, BBC World first, NPR World fallback.
+(function(){
+  var tr=document.getElementById('ticker-track');
+  var bar=document.getElementById('world-ticker');
+  if(!tr)return;
+  function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+  var idx=0,timer=null,paused=false;
+  var step=document.getElementById('ticker-step');
+  var count=document.getElementById('ticker-count');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function paint(){
+    var links=tr.children;
+    for(var i=0;i<links.length;i++)links[i].className=(i===idx?'on':'');
+    if(count&&links.length)count.textContent=(idx+1)+' / '+links.length;
+  }
+  function go(n){
+    var len=tr.children.length;if(!len)return;
+    idx=((n%len)+len)%len;paint();
+  }
+  function start(){
+    stop();
+    if(reduce||tr.children.length<2)return;
+    timer=setInterval(function(){if(!paused&&!document.hidden)go(idx+1)},5000);
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null}}
+  function show(items,src){
+    var list=(items||[]).filter(function(x){return x&&x.title&&x.link}).slice(0,10);
+    if(!list.length)return false;
+    tr.innerHTML=list.map(function(x){
+      return '<a href="'+esc(x.link)+'" target="_blank" rel="noopener"><span>'+src+'</span>'+esc(x.title)+'</a>';
+    }).join('');
+    idx=0;paint();
+    if(step)step.hidden=list.length<2;
+    start();
+    return true;
+  }
+  if(bar){
+    bar.addEventListener('mouseenter',function(){paused=true});
+    bar.addEventListener('mouseleave',function(){paused=false});
+    bar.addEventListener('focusin',function(){paused=true});
+    bar.addEventListener('focusout',function(){paused=false});
+    bar.addEventListener('touchstart',function(){paused=true;setTimeout(function(){paused=false},8000)},{passive:true});
+  }
+  var prev=document.getElementById('ticker-prev'),next=document.getElementById('ticker-next');
+  if(prev)prev.addEventListener('click',function(){go(idx-1);start()});
+  if(next)next.addEventListener('click',function(){go(idx+1);start()});
+  function feed(rss,src){
+    return fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss))
+      .then(function(r){return r.json()})
+      .then(function(d){if(!d||d.status!=='ok'||!show(d.items,src))throw new Error('empty')});
+  }
+  feed('https://feeds.bbci.co.uk/news/world/rss.xml','BBC')
+    .catch(function(){return feed('https://feeds.npr.org/1004/rss.xml','NPR')})
+    .catch(function(){if(bar)bar.style.display='none'});
+})();
+</script>
+<script src="/js/glow-account.js?v=4" defer></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 (function(){
-var D=[["Home","/"],["Work","/software.html"],["Play","/lobby/"],["Know Thyself","/#know-thyself"],["Survive","/scenario-survival/"],["Read","/blog.html"],["All pages","/all-pages.html"],["Sign in","/account.html"]];
+var D=[["Home","/"],["The Square","/square.html"],["Work","/software.html"],["Play","/lobby/"],["Know Thyself","/square.html#know-thyself"],["Survive","/scenario-survival/"],["Read","/blog.html"],["All pages","/all-pages.html"],["Sign in","/account.html"]];
 var G=D.slice(1);
 var p=location.pathname;
 function on(h){return h=="/"?(p=="/"||p=="/index.html"):p.indexOf(h.replace(/\/$/,""))==0;}
