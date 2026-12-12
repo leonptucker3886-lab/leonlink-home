@@ -109,6 +109,8 @@ export const ACH = {
   hilo:    ['Hyperdrive', 'Chain 8 correct calls in one Hi-Lo round', 3000],
   zeus:    ['Sky father', 'Land a 50× or bigger tumble on Storm of Olympus', 3000],
   buffalo: ['Stampede', 'Trigger free spins on Thunder Herd', 2000],
+  mushroom:['Good boy', 'Trigger Moonlit Spins on Mushroom & Friends', 2000],
+  mushglow:['Full glow', 'Fill the glow meter on Mushroom & Friends', 1500],
   joker:   ['Last laugh', 'Fill a reel with jokers on Neon Joker', 2000],
   diamonds:['Ice cold', 'Hit a 25× or bigger line on Diamond Fever', 2000],
   hogwild: ['Bring home the bacon', 'Break the piggy bank on Hog Wild', 3000],
