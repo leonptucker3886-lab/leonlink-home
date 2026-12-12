@@ -218,7 +218,7 @@ body[data-mode="code"] .toolbar{opacity:.45}
 #codeFrame{width:100%;height:calc(100dvh - 300px);min-height:420px;border:0;border-radius:8px;background:#fff}
 @media(max-width:899px){#codeWrap{height:calc(100dvh - 390px)}#modeSeg button{padding:9px 10px}}
 @media print{#codePane{display:none!important}}
-/* bottom bar fix 3.1.1 */
+/* bottom bar fix */
 .stats{position:static!important;flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;scrollbar-width:none;align-items:center}
 .stats::-webkit-scrollbar{display:none}
 .stats .goalbar{display:none!important}
@@ -228,11 +228,11 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 #quickbar button{flex:0 0 auto!important;max-width:none!important;padding:0 16px}
 #quickbar.min button:not(#qMin){display:none!important}
 #quickbar.min{justify-content:flex-end}
-@media(max-width:899px){.stats{font-size:12px}.stats #saved{overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:899px){.stats{font-size:12px}}
 
 </style>
 </head><body data-theme="constitution">
-<div id="intro"><img src="/img/cards/inkline.svg" alt="Painted writer desk with gold fountain pen and Mushroom sleeping beside it"><div class="eyebrow">LEONLINK PRESENTS</div><div class="mark">Inkline</div><div class="bar"><i></i></div><small>TAP TO SKIP</small></div>
+<div id="intro"><img src="/img/cards/inkline.svg" alt="Painted writer desk with gold fountain pen and Mushroom sleeping beside it"><div class="eyebrow">LEONLINK PRESENTS</div><div class="mark">Inkline</div><div class="bar"><i></i></div><small>TAP TO SKIP</small></div><script>(function(){var i=document.getElementById("intro");if(!i)return;function bye(){if(i.parentNode){i.style.opacity=0;setTimeout(function(){i.remove()},350)}}i.addEventListener("pointerdown",bye);setTimeout(bye,5500);if("serviceWorker" in navigator){navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){})}})();</script>
 <header><a class="home" href="/" aria-label="LeonLink home">LEONLINK</a><img src="/inkline-icon.svg" alt=""><div><h1>Inkline</h1><p>Write beautifully. Mushroom supervises.</p></div><div class="sp"></div><button class="pill" id="installBtn" hidden>Install</button><button class="pill" id="openBtn" title="Open a document — from this device or your Library (Ctrl+O)">📂 Open</button><button class="pill" id="saveBtn">Save</button><button class="pill fsBtn" id="fsBtn">Fullscreen</button><button class="pill" id="focusBtn">Focus</button></header>
 <div id="menubar" role="menubar" aria-label="Inkline menus">
 <div class="menu"><button data-menu>File</button><div class="drop">
@@ -559,7 +559,7 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 <nav id="tabs"><button data-p="write" class="on">Write</button><button data-p="library">Library</button><button data-p="templates">Templates</button><button data-p="tools">Tools</button><button data-p="vault">Vault</button><button data-p="app">App</button></nav>
 <div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id), editor=$("editor"), VERSION="3.1.1"; $("ver").textContent=VERSION;
+const $=id=>document.getElementById(id), editor=$("editor"), VERSION="3.1.2"; $("ver").textContent=VERSION;
 setTimeout(()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),650)},5000);
 $("intro").addEventListener("pointerdown",()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),300)});
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -634,196 +634,7 @@ download("inkline.html",html,"text/html");toast("Inkline downloaded — document
 $("newBtn").onclick=()=>{persist();newDoc("Untitled","<h1>New page.</h1><p></p>");toast("Fresh page")};
 $("exportTxt").onclick=()=>download(safe()+".txt",editor.innerText,"text/plain");
 $("exportHtml").onclick=()=>download(safe()+".html","<!doctype html><meta charset=utf-8><title>"+safe()+"</title><link href=\"https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@400;700&family=Lora:ital,wght@0,400;1,400&family=Inter:wght@400;700&family=Montserrat:wght@400;700&family=Caveat:wght@600&family=Pinyon+Script&family=Great+Vibes&family=Dancing+Script:wght@500;700&family=Cinzel:wght@600;800&family=Special+Elite&family=IBM+Plex+Mono&display=swap\" rel=\"stylesheet\"><style>body{font-family:Georgia;max-width:816px;margin:40px auto;line-height:1.7;padding:0 48px}</style>"+editor.innerHTML,"text/html");
-$("exportDoc").onclick=()=>download(safe()+".doc","<html xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset=utf-8></head><body>"+editor.innerHTML+"
-<script>
-(function(){
-"use strict";
-const $=id=>document.getElementById(id);
-const ed=$("codeEd"),hi=$("codeHi"),gut=$("codeGutter"),nameEl=$("codeName"),langEl=$("codeLang"),status=$("codeStatus");
-const SAMPLE='<!doctype html>\n<html>\n<head><meta charset="utf-8"><title>My page</title>\n<style>body{font-family:Georgia;background:#10131c;color:#f3e9d2;text-align:center;padding:40px}button{padding:12px 20px;border-radius:999px}</style></head>\n<body>\n<h1>Hello from Inkline</h1>\n<p>Edit the code, then tap Run.</p>\n<button onclick="this.textContent=\'It works\'">Tap me</button>\n</body>\n</html>';
-let saved={};try{saved=JSON.parse(localStorage.getItem("inkline-code")||"{}")}catch(e){}
-ed.value=saved.text||SAMPLE; nameEl.value=saved.name||"untitled.html"; langEl.value=saved.lang||"auto";
-let wrap=!!saved.wrap, codeActive=false;
-const extLang={html:"html",htm:"html",css:"css",js:"javascript",mjs:"javascript",json:"json",py:"python",md:"markdown",markdown:"markdown",txt:"text"};
-function lang(){
- if(langEl.value!=="auto")return langEl.value;
- const ext=(nameEl.value.split(".").pop()||"").toLowerCase();
- if(extLang[ext])return extLang[ext];
- const t=ed.value.trim();
- if(/^<!doctype|^<html|^</i.test(t))return"html";
- if(/^[\[{]/.test(t))return"json";
- if(/^(def |import |from |print\()/m.test(t))return"python";
- if(/^[.#@][\w-]+\s*\{/m.test(t))return"css";
- return"javascript";
-}
-function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
-const KW={
- javascript:"const let var function return if else for while do switch case break continue new class extends import from export default async await try catch finally throw typeof instanceof in of null undefined true false this",
- python:"def return if elif else for while import from as class try except finally with lambda pass break continue None True False and or not in is print len range",
- css:"important media keyframes",
- json:"true false null",html:"",markdown:"",text:""};
-function highlight(){
- const L=lang(),src=ed.value;let out="",i=0;
- const kw=new Set((KW[L]||"").split(" ").filter(Boolean));
- while(i<src.length){
-  const rest=src.slice(i);let m;
-  if(L==="html"&&(m=rest.match(/^<!--[\s\S]*?-->/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
-  if((L==="javascript"||L==="css")&&(m=rest.match(/^\/\*[\s\S]*?\*\//))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
-  if(L==="javascript"&&(m=rest.match(/^\/\/[^\n]*/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
-  if((L==="python"||L==="markdown")&&(m=rest.match(/^#[^\n]*/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
-  if(m=rest.match(/^"(?:\\.|[^"\\])*"|^'(?:\\.|[^'\\])*'|^`(?:\\.|[^`\\])*`/)){out+='<span class="tok-s">'+esc(m[0])+"</span>";i+=m[0].length;continue}
-  if(L==="html"&&(m=rest.match(/^<\/?[a-zA-Z][\w-]*/))){out+='<span class="tok-t">'+esc(m[0])+"</span>";i+=m[0].length;continue}
-  if(L==="html"&&(m=rest.match(/^[a-zA-Z-]+(?==)/))){out+='<span class="tok-a">'+esc(m[0])+"</span>";i+=m[0].length;continue}
-  if(m=rest.match(/^\b\d+(?:\.\d+)?\b/)){out+='<span class="tok-n">'+esc(m[0])+"</span>";i+=m[0].length;continue}
-  if(m=rest.match(/^[A-Za-z_$][\w$]*/)){
-    const w=m[0],after=src.slice(i+w.length);
-    if(kw.has(w))out+='<span class="tok-k">'+esc(w)+"</span>";
-    else if(/^\s*\(/.test(after))out+='<span class="tok-f">'+esc(w)+"</span>";
-    else if(L==="css"&&/^\s*:/.test(after))out+='<span class="tok-a">'+esc(w)+"</span>";
-    else out+=esc(w);
-    i+=w.length;continue}
-  out+=esc(src[i]);i++;
- }
- hi.innerHTML=out+"\n";
- const lines=src.split("\n").length;let g="";for(let n=1;n<=lines;n++)g+=n+"\n";gut.textContent=g;
- syncScroll();updateStatus();
-}
-function syncScroll(){hi.scrollTop=ed.scrollTop;hi.scrollLeft=ed.scrollLeft;gut.scrollTop=ed.scrollTop}
-function persist(){try{localStorage.setItem("inkline-code",JSON.stringify({text:ed.value,name:nameEl.value,lang:langEl.value,wrap}))}catch(e){}}
-let saveT;function queue(){clearTimeout(saveT);saveT=setTimeout(persist,400)}
-function updateStatus(extra){
- const upto=ed.value.slice(0,ed.selectionStart),ln=upto.split("\n").length,col=upto.length-upto.lastIndexOf("\n");
- status.textContent=lang()+" · line "+ln+", col "+col+" · "+ed.value.split("\n").length+" lines · saved on this device"+(extra?" · "+extra:"");
-}
-function bracketInfo(){
- const pos=ed.selectionStart,t=ed.value,pairs={"(":")","[":"]","{":"}"},rev={")":"(","]":"[","}":"{"};
- let idx=-1,ch="";
- if(pairs[t[pos]]){idx=pos;ch=t[pos]}else if(rev[t[pos-1]]){idx=pos-1;ch=t[pos-1]}
- if(idx<0){updateStatus();return}
- const open=pairs[ch]?ch:rev[ch],close=pairs[open];let depth=0;
- if(pairs[ch]){for(let i=idx;i<t.length;i++){if(t[i]===open)depth++;if(t[i]===close&&--depth===0){updateStatus("bracket match line "+t.slice(0,i).split("\n").length);return}}}
- else{for(let i=idx;i>=0;i--){if(t[i]===close)depth++;if(t[i]===open&&--depth===0){updateStatus("bracket match line "+t.slice(0,i).split("\n").length);return}}}
- updateStatus("unmatched bracket");
-}
-ed.addEventListener("input",()=>{highlight();queue()});
-ed.addEventListener("scroll",syncScroll);
-ed.addEventListener("keyup",bracketInfo);ed.addEventListener("click",bracketInfo);
-nameEl.addEventListener("input",()=>{highlight();queue()});
-langEl.addEventListener("change",()=>{highlight();queue()});
-function insertText(txt,back){
- const a=ed.selectionStart,b=ed.selectionEnd;
- ed.setRangeText(txt,a,b,"end");if(back)ed.selectionStart=ed.selectionEnd=ed.selectionEnd-back;
- highlight();queue();
-}
-ed.addEventListener("keydown",e=>{
- const pairs={"(":")","[":"]","{":"}",'"':'"',"'":"'","`":"`"};
- if(e.key==="Tab"){
-  e.preventDefault();
-  const a=ed.selectionStart,b=ed.selectionEnd,sel=ed.value.slice(a,b);
-  if(sel.includes("\n")){
-   const start=ed.value.lastIndexOf("\n",a-1)+1,block=ed.value.slice(start,b);
-   const changed=e.shiftKey?block.replace(/^ {1,2}/gm,""):block.replace(/^/gm,"  ");
-   ed.setRangeText(changed,start,b,"select");
-  }else if(e.shiftKey){
-   const start=ed.value.lastIndexOf("\n",a-1)+1,lead=ed.value.slice(start,a).match(/^ {1,2}/);
-   if(lead){ed.setRangeText("",start,start+lead[0].length,"end");ed.selectionStart=ed.selectionEnd=a-lead[0].length}
-  }else insertText("  ");
-  highlight();queue();return;
- }
- if(e.key==="Enter"){
-  const a=ed.selectionStart,line=ed.value.slice(ed.value.lastIndexOf("\n",a-1)+1,a);
-  const indent=(line.match(/^\s*/)||[""])[0],extra=/[{(\[:]\s*$/.test(line)?"  ":"";
-  if(indent||extra){e.preventDefault();
-   if(extra&&pairs[line.trim().slice(-1)]===ed.value[a]){insertText("\n"+indent+extra+"\n"+indent,indent.length+1)}
-   else insertText("\n"+indent+extra);
-   return}
- }
- if(pairs[e.key]&&ed.selectionStart===ed.selectionEnd){
-  if((e.key==='"'||e.key==="'"||e.key==="`")&&/[\w]/.test(ed.value[ed.selectionStart-1]||""))return;
-  e.preventDefault();insertText(e.key+pairs[e.key],1);return;
- }
- if([")","]","}",'"',"'","`"].includes(e.key)&&ed.value[ed.selectionStart]===e.key&&ed.selectionStart===ed.selectionEnd){
-  e.preventDefault();ed.selectionStart=ed.selectionEnd=ed.selectionStart+1;bracketInfo();return;
- }
- if(e.key==="Backspace"&&ed.selectionStart===ed.selectionEnd){
-  const a=ed.selectionStart;
-  if(pairs[ed.value[a-1]]===ed.value[a]){e.preventDefault();ed.setRangeText("",a-1,a+1,"end");highlight();queue()}
- }
-});
-function applyWrap(){$("codeWrap").classList.toggle("wrap",wrap);$("codeWrapBtn").classList.toggle("on",wrap);$("codeWrapBtn").setAttribute("aria-pressed",wrap)}
-$("codeWrapBtn").addEventListener("pointerdown",e=>{e.preventDefault();wrap=!wrap;applyWrap();queue();ed.focus()});
-$("codeFindBtn").addEventListener("pointerdown",e=>{e.preventDefault();$("codeFind").classList.toggle("open");$("codeFindText").focus()});
-function findNext(){
- const q=$("codeFindText").value;if(!q)return;
- let idx=ed.value.indexOf(q,ed.selectionEnd);if(idx<0)idx=ed.value.indexOf(q);
- if(idx<0){$("codeFindMsg").textContent="not found";return}
- $("codeFindMsg").textContent="";ed.focus();ed.setSelectionRange(idx,idx+q.length);bracketInfo();
-}
-$("codeFindNext").addEventListener("pointerdown",e=>{e.preventDefault();findNext()});
-$("codeReplOne").addEventListener("pointerdown",e=>{e.preventDefault();
- const q=$("codeFindText").value;if(!q)return;
- if(ed.value.slice(ed.selectionStart,ed.selectionEnd)===q){ed.setRangeText($("codeReplText").value,ed.selectionStart,ed.selectionEnd,"end");highlight();queue()}
- findNext()});
-$("codeReplAll").addEventListener("pointerdown",e=>{e.preventDefault();
- const q=$("codeFindText").value;if(!q)return;
- const parts=ed.value.split(q);ed.value=parts.join($("codeReplText").value);
- $("codeFindMsg").textContent=(parts.length-1)+" replaced";highlight();queue()});
-function downloadCode(){
- persist();
- const types={html:"text/html",css:"text/css",javascript:"text/javascript",json:"application/json",python:"text/x-python",markdown:"text/markdown",text:"text/plain"};
- const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ed.value],{type:types[lang()]||"text/plain"}));
- a.download=nameEl.value.trim()||"untitled.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-}
-function copyCode(){
- if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ed.value).then(()=>updateStatus("copied"));
- else{ed.select();document.execCommand("copy");updateStatus("copied")}
-}
-$("codeSave").addEventListener("pointerdown",e=>{e.preventDefault();downloadCode()});
-$("codeCopy").addEventListener("pointerdown",e=>{e.preventDefault();copyCode()});
-function runPreview(){
- codeActive=true;persist();
- const L=lang(),pane=$("previewPane");let doc="";
- if(L==="html")doc=ed.value;
- else if(L==="css")doc="<!doctype html><style>"+ed.value+"</style><body><h1>CSS preview</h1><p>Sample text with a <a href='#'>link</a>.</p><button>Button</button><div class='box'>.box</div></body>";
- else if(L==="javascript")doc="<!doctype html><body style='font-family:monospace;padding:20px'><h3>Console</h3><pre id=o></pre><script>const o=document.getElementById('o');console.log=(...a)=>o.textContent+=a.join(' ')+'\\n';window.onerror=e=>o.textContent+='Error: '+e+'\\n';try{"+ed.value.replace(/<\/script/gi,"<\\/script")+"}catch(e){o.textContent+='Error: '+e}<\/script></body>";
- else if(L==="json"){let pretty;try{pretty=JSON.stringify(JSON.parse(ed.value),null,2)}catch(e){pretty="JSON error: "+e.message}doc="<!doctype html><pre style='font-family:monospace;padding:20px;white-space:pre-wrap'>"+esc(pretty)+"</pre>"}
- else doc="<!doctype html><pre style='font-family:monospace;padding:20px;white-space:pre-wrap'>"+esc(ed.value)+"</pre>"+(L==="python"?"<p style='font-family:Georgia;padding:0 20px'>Python is shown, not run — browsers can't run it natively.</p>":"");
- pane.innerHTML="";const f=document.createElement("iframe");
- f.id="codeFrame";f.title="Code preview (sandboxed)";f.setAttribute("sandbox","allow-scripts");f.srcdoc=doc;pane.appendChild(f);
-}
-$("codeRun").addEventListener("pointerdown",e=>{e.preventDefault();
- document.querySelector('#modeSeg button[data-mode="preview"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))});
-/* mode integration: runs after Inkline's own mode handler */
-document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("pointerdown",()=>{
- const m=b.dataset.mode;
- if(m==="code"){codeActive=true;highlight();setTimeout(()=>ed.focus(),60)}
- else if(m==="preview"&&codeActive){runPreview()}
- else if(m==="rich"||m==="text"){codeActive=false}
-}));
-document.querySelectorAll('[data-nav="preview"]').forEach(b=>b.addEventListener("pointerdown",()=>{
- if(codeActive)setTimeout(runPreview,0);
-}));
-document.querySelectorAll("[data-code-act]").forEach(b=>b.addEventListener("pointerdown",e=>{
- e.preventDefault();document.querySelectorAll(".menu.open").forEach(m=>m.classList.remove("open"));
- const act=b.dataset.codeAct;
- if(act==="open"){$("codeFile").value="";$("codeFile").click()}
- else if(act==="new"){codeActive=true;ed.value="";nameEl.value="untitled.html";langEl.value="auto";
-   document.querySelector('#modeSeg button[data-mode="code"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));highlight();queue()}
- else if(act==="save")downloadCode();
- else if(act==="copy")copyCode();
- else if(act==="run"){codeActive=true;
-   document.querySelector('#modeSeg button[data-mode="preview"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))}
-}));
-$("codeFile").addEventListener("change",e=>{
- const f=e.target.files[0];if(!f)return;
- f.text().then(t=>{codeActive=true;ed.value=t;nameEl.value=f.name;langEl.value="auto";highlight();queue();
-  document.querySelector('#modeSeg button[data-mode="code"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));
- }).catch(()=>updateStatus("could not open file"));
-});
-applyWrap();highlight();
-})();
-</script>
-<script>(function(){var q=document.getElementById("quickbar");if(!q)return;var b=document.createElement("button");b.id="qMin";b.textContent="▾";b.title="Collapse quick bar";b.setAttribute("aria-label","Collapse quick bar");q.appendChild(b);b.addEventListener("pointerdown",function(e){e.preventDefault();q.classList.toggle("min");b.textContent=q.classList.contains("min")?"▴":"▾";try{localStorage.setItem("inkline-qmin",q.classList.contains("min")?"1":"")}catch(x){}});try{if(localStorage.getItem("inkline-qmin")){q.classList.add("min");b.textContent="▴"}}catch(x){}})();</script></body></html>","application/msword");
+$("exportDoc").onclick=()=>download(safe()+".doc","<html xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset=utf-8></head><body>"+editor.innerHTML+"</body></html>","application/msword");
 $("printBtn").onclick=()=>window.print();
 function openMenu(showIt){$("openMenu").hidden=!showIt}
 function openFromDevice(){$("importFile").value="";$("importFile").click()}
@@ -1366,4 +1177,193 @@ let spellT;editor.addEventListener("input",()=>{clearTimeout(spellT);spellT=setT
 },1500)});
 })();
 </script>
-</body></html>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const ed=$("codeEd"),hi=$("codeHi"),gut=$("codeGutter"),nameEl=$("codeName"),langEl=$("codeLang"),status=$("codeStatus");
+const SAMPLE='<!doctype html>\n<html>\n<head><meta charset="utf-8"><title>My page</title>\n<style>body{font-family:Georgia;background:#10131c;color:#f3e9d2;text-align:center;padding:40px}button{padding:12px 20px;border-radius:999px}</style></head>\n<body>\n<h1>Hello from Inkline</h1>\n<p>Edit the code, then tap Run.</p>\n<button onclick="this.textContent=\'It works\'">Tap me</button>\n</body>\n</html>';
+let saved={};try{saved=JSON.parse(localStorage.getItem("inkline-code")||"{}")}catch(e){}
+ed.value=saved.text||SAMPLE; nameEl.value=saved.name||"untitled.html"; langEl.value=saved.lang||"auto";
+let wrap=!!saved.wrap, codeActive=false;
+const extLang={html:"html",htm:"html",css:"css",js:"javascript",mjs:"javascript",json:"json",py:"python",md:"markdown",markdown:"markdown",txt:"text"};
+function lang(){
+ if(langEl.value!=="auto")return langEl.value;
+ const ext=(nameEl.value.split(".").pop()||"").toLowerCase();
+ if(extLang[ext])return extLang[ext];
+ const t=ed.value.trim();
+ if(/^<!doctype|^<html|^</i.test(t))return"html";
+ if(/^[\[{]/.test(t))return"json";
+ if(/^(def |import |from |print\()/m.test(t))return"python";
+ if(/^[.#@][\w-]+\s*\{/m.test(t))return"css";
+ return"javascript";
+}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+const KW={
+ javascript:"const let var function return if else for while do switch case break continue new class extends import from export default async await try catch finally throw typeof instanceof in of null undefined true false this",
+ python:"def return if elif else for while import from as class try except finally with lambda pass break continue None True False and or not in is print len range",
+ css:"important media keyframes",
+ json:"true false null",html:"",markdown:"",text:""};
+function highlight(){
+ const L=lang(),src=ed.value;let out="",i=0;
+ const kw=new Set((KW[L]||"").split(" ").filter(Boolean));
+ while(i<src.length){
+  const rest=src.slice(i);let m;
+  if(L==="html"&&(m=rest.match(/^<!--[\s\S]*?-->/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if((L==="javascript"||L==="css")&&(m=rest.match(/^\/\*[\s\S]*?\*\//))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(L==="javascript"&&(m=rest.match(/^\/\/[^\n]*/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if((L==="python"||L==="markdown")&&(m=rest.match(/^#[^\n]*/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(m=rest.match(/^"(?:\\.|[^"\\])*"|^'(?:\\.|[^'\\])*'|^`(?:\\.|[^`\\])*`/)){out+='<span class="tok-s">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(L==="html"&&(m=rest.match(/^<\/?[a-zA-Z][\w-]*/))){out+='<span class="tok-t">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(L==="html"&&(m=rest.match(/^[a-zA-Z-]+(?==)/))){out+='<span class="tok-a">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(m=rest.match(/^\b\d+(?:\.\d+)?\b/)){out+='<span class="tok-n">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(m=rest.match(/^[A-Za-z_$][\w$]*/)){
+    const w=m[0],after=src.slice(i+w.length);
+    if(kw.has(w))out+='<span class="tok-k">'+esc(w)+"</span>";
+    else if(/^\s*\(/.test(after))out+='<span class="tok-f">'+esc(w)+"</span>";
+    else if(L==="css"&&/^\s*:/.test(after))out+='<span class="tok-a">'+esc(w)+"</span>";
+    else out+=esc(w);
+    i+=w.length;continue}
+  out+=esc(src[i]);i++;
+ }
+ hi.innerHTML=out+"\n";
+ const lines=src.split("\n").length;let g="";for(let n=1;n<=lines;n++)g+=n+"\n";gut.textContent=g;
+ syncScroll();updateStatus();
+}
+function syncScroll(){hi.scrollTop=ed.scrollTop;hi.scrollLeft=ed.scrollLeft;gut.scrollTop=ed.scrollTop}
+function persist(){try{localStorage.setItem("inkline-code",JSON.stringify({text:ed.value,name:nameEl.value,lang:langEl.value,wrap}))}catch(e){}}
+let saveT;function queue(){clearTimeout(saveT);saveT=setTimeout(persist,400)}
+function updateStatus(extra){
+ const upto=ed.value.slice(0,ed.selectionStart),ln=upto.split("\n").length,col=upto.length-upto.lastIndexOf("\n");
+ status.textContent=lang()+" · line "+ln+", col "+col+" · "+ed.value.split("\n").length+" lines · saved on this device"+(extra?" · "+extra:"");
+}
+function bracketInfo(){
+ const pos=ed.selectionStart,t=ed.value,pairs={"(":")","[":"]","{":"}"},rev={")":"(","]":"[","}":"{"};
+ let idx=-1,ch="";
+ if(pairs[t[pos]]){idx=pos;ch=t[pos]}else if(rev[t[pos-1]]){idx=pos-1;ch=t[pos-1]}
+ if(idx<0){updateStatus();return}
+ const open=pairs[ch]?ch:rev[ch],close=pairs[open];let depth=0;
+ if(pairs[ch]){for(let i=idx;i<t.length;i++){if(t[i]===open)depth++;if(t[i]===close&&--depth===0){updateStatus("bracket match line "+t.slice(0,i).split("\n").length);return}}}
+ else{for(let i=idx;i>=0;i--){if(t[i]===close)depth++;if(t[i]===open&&--depth===0){updateStatus("bracket match line "+t.slice(0,i).split("\n").length);return}}}
+ updateStatus("unmatched bracket");
+}
+ed.addEventListener("input",()=>{highlight();queue()});
+ed.addEventListener("scroll",syncScroll);
+ed.addEventListener("keyup",bracketInfo);ed.addEventListener("click",bracketInfo);
+nameEl.addEventListener("input",()=>{highlight();queue()});
+langEl.addEventListener("change",()=>{highlight();queue()});
+function insertText(txt,back){
+ const a=ed.selectionStart,b=ed.selectionEnd;
+ ed.setRangeText(txt,a,b,"end");if(back)ed.selectionStart=ed.selectionEnd=ed.selectionEnd-back;
+ highlight();queue();
+}
+ed.addEventListener("keydown",e=>{
+ const pairs={"(":")","[":"]","{":"}",'"':'"',"'":"'","`":"`"};
+ if(e.key==="Tab"){
+  e.preventDefault();
+  const a=ed.selectionStart,b=ed.selectionEnd,sel=ed.value.slice(a,b);
+  if(sel.includes("\n")){
+   const start=ed.value.lastIndexOf("\n",a-1)+1,block=ed.value.slice(start,b);
+   const changed=e.shiftKey?block.replace(/^ {1,2}/gm,""):block.replace(/^/gm,"  ");
+   ed.setRangeText(changed,start,b,"select");
+  }else if(e.shiftKey){
+   const start=ed.value.lastIndexOf("\n",a-1)+1,lead=ed.value.slice(start,a).match(/^ {1,2}/);
+   if(lead){ed.setRangeText("",start,start+lead[0].length,"end");ed.selectionStart=ed.selectionEnd=a-lead[0].length}
+  }else insertText("  ");
+  highlight();queue();return;
+ }
+ if(e.key==="Enter"){
+  const a=ed.selectionStart,line=ed.value.slice(ed.value.lastIndexOf("\n",a-1)+1,a);
+  const indent=(line.match(/^\s*/)||[""])[0],extra=/[{(\[:]\s*$/.test(line)?"  ":"";
+  if(indent||extra){e.preventDefault();
+   if(extra&&pairs[line.trim().slice(-1)]===ed.value[a]){insertText("\n"+indent+extra+"\n"+indent,indent.length+1)}
+   else insertText("\n"+indent+extra);
+   return}
+ }
+ if(pairs[e.key]&&ed.selectionStart===ed.selectionEnd){
+  if((e.key==='"'||e.key==="'"||e.key==="`")&&/[\w]/.test(ed.value[ed.selectionStart-1]||""))return;
+  e.preventDefault();insertText(e.key+pairs[e.key],1);return;
+ }
+ if([")","]","}",'"',"'","`"].includes(e.key)&&ed.value[ed.selectionStart]===e.key&&ed.selectionStart===ed.selectionEnd){
+  e.preventDefault();ed.selectionStart=ed.selectionEnd=ed.selectionStart+1;bracketInfo();return;
+ }
+ if(e.key==="Backspace"&&ed.selectionStart===ed.selectionEnd){
+  const a=ed.selectionStart;
+  if(pairs[ed.value[a-1]]===ed.value[a]){e.preventDefault();ed.setRangeText("",a-1,a+1,"end");highlight();queue()}
+ }
+});
+function applyWrap(){$("codeWrap").classList.toggle("wrap",wrap);$("codeWrapBtn").classList.toggle("on",wrap);$("codeWrapBtn").setAttribute("aria-pressed",wrap)}
+$("codeWrapBtn").addEventListener("pointerdown",e=>{e.preventDefault();wrap=!wrap;applyWrap();queue();ed.focus()});
+$("codeFindBtn").addEventListener("pointerdown",e=>{e.preventDefault();$("codeFind").classList.toggle("open");$("codeFindText").focus()});
+function findNext(){
+ const q=$("codeFindText").value;if(!q)return;
+ let idx=ed.value.indexOf(q,ed.selectionEnd);if(idx<0)idx=ed.value.indexOf(q);
+ if(idx<0){$("codeFindMsg").textContent="not found";return}
+ $("codeFindMsg").textContent="";ed.focus();ed.setSelectionRange(idx,idx+q.length);bracketInfo();
+}
+$("codeFindNext").addEventListener("pointerdown",e=>{e.preventDefault();findNext()});
+$("codeReplOne").addEventListener("pointerdown",e=>{e.preventDefault();
+ const q=$("codeFindText").value;if(!q)return;
+ if(ed.value.slice(ed.selectionStart,ed.selectionEnd)===q){ed.setRangeText($("codeReplText").value,ed.selectionStart,ed.selectionEnd,"end");highlight();queue()}
+ findNext()});
+$("codeReplAll").addEventListener("pointerdown",e=>{e.preventDefault();
+ const q=$("codeFindText").value;if(!q)return;
+ const parts=ed.value.split(q);ed.value=parts.join($("codeReplText").value);
+ $("codeFindMsg").textContent=(parts.length-1)+" replaced";highlight();queue()});
+function downloadCode(){
+ persist();
+ const types={html:"text/html",css:"text/css",javascript:"text/javascript",json:"application/json",python:"text/x-python",markdown:"text/markdown",text:"text/plain"};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ed.value],{type:types[lang()]||"text/plain"}));
+ a.download=nameEl.value.trim()||"untitled.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function copyCode(){
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ed.value).then(()=>updateStatus("copied"));
+ else{ed.select();document.execCommand("copy");updateStatus("copied")}
+}
+$("codeSave").addEventListener("pointerdown",e=>{e.preventDefault();downloadCode()});
+$("codeCopy").addEventListener("pointerdown",e=>{e.preventDefault();copyCode()});
+function runPreview(){
+ codeActive=true;persist();
+ const L=lang(),pane=$("previewPane");let doc="";
+ if(L==="html")doc=ed.value;
+ else if(L==="css")doc="<!doctype html><style>"+ed.value+"</style><body><h1>CSS preview</h1><p>Sample text with a <a href='#'>link</a>.</p><button>Button</button><div class='box'>.box</div></body>";
+ else if(L==="javascript")doc="<!doctype html><body style='font-family:monospace;padding:20px'><h3>Console</h3><pre id=o></pre><script>const o=document.getElementById('o');console.log=(...a)=>o.textContent+=a.join(' ')+'\\n';window.onerror=e=>o.textContent+='Error: '+e+'\\n';try{"+ed.value.replace(/<\/script/gi,"<\\/script")+"}catch(e){o.textContent+='Error: '+e}<\/script></body>";
+ else if(L==="json"){let pretty;try{pretty=JSON.stringify(JSON.parse(ed.value),null,2)}catch(e){pretty="JSON error: "+e.message}doc="<!doctype html><pre style='font-family:monospace;padding:20px;white-space:pre-wrap'>"+esc(pretty)+"</pre>"}
+ else doc="<!doctype html><pre style='font-family:monospace;padding:20px;white-space:pre-wrap'>"+esc(ed.value)+"</pre>"+(L==="python"?"<p style='font-family:Georgia;padding:0 20px'>Python is shown, not run — browsers can't run it natively.</p>":"");
+ pane.innerHTML="";const f=document.createElement("iframe");
+ f.id="codeFrame";f.title="Code preview (sandboxed)";f.setAttribute("sandbox","allow-scripts");f.srcdoc=doc;pane.appendChild(f);
+}
+$("codeRun").addEventListener("pointerdown",e=>{e.preventDefault();
+ document.querySelector('#modeSeg button[data-mode="preview"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))});
+/* mode integration: runs after Inkline's own mode handler */
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("pointerdown",()=>{
+ const m=b.dataset.mode;
+ if(m==="code"){codeActive=true;highlight();setTimeout(()=>ed.focus(),60)}
+ else if(m==="preview"&&codeActive){runPreview()}
+ else if(m==="rich"||m==="text"){codeActive=false}
+}));
+document.querySelectorAll('[data-nav="preview"]').forEach(b=>b.addEventListener("pointerdown",()=>{
+ if(codeActive)setTimeout(runPreview,0);
+}));
+document.querySelectorAll("[data-code-act]").forEach(b=>b.addEventListener("pointerdown",e=>{
+ e.preventDefault();document.querySelectorAll(".menu.open").forEach(m=>m.classList.remove("open"));
+ const act=b.dataset.codeAct;
+ if(act==="open"){$("codeFile").value="";$("codeFile").click()}
+ else if(act==="new"){codeActive=true;ed.value="";nameEl.value="untitled.html";langEl.value="auto";
+   document.querySelector('#modeSeg button[data-mode="code"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));highlight();queue()}
+ else if(act==="save")downloadCode();
+ else if(act==="copy")copyCode();
+ else if(act==="run"){codeActive=true;
+   document.querySelector('#modeSeg button[data-mode="preview"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))}
+}));
+$("codeFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{codeActive=true;ed.value=t;nameEl.value=f.name;langEl.value="auto";highlight();queue();
+  document.querySelector('#modeSeg button[data-mode="code"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));
+ }).catch(()=>updateStatus("could not open file"));
+});
+applyWrap();highlight();
+})();
+</script>
+<script>(function(){var q=document.getElementById("quickbar");if(!q)return;var b=document.createElement("button");b.id="qMin";b.textContent="▾";b.title="Collapse quick bar";q.appendChild(b);b.addEventListener("pointerdown",function(e){e.preventDefault();q.classList.toggle("min");b.textContent=q.classList.contains("min")?"▴":"▾";try{localStorage.setItem("inkline-qmin",q.classList.contains("min")?"1":"")}catch(x){}});try{if(localStorage.getItem("inkline-qmin")){q.classList.add("min");b.textContent="▴"}}catch(x){}})();</script></body></html>
