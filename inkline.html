@@ -218,6 +218,18 @@ body[data-mode="code"] .toolbar{opacity:.45}
 #codeFrame{width:100%;height:calc(100dvh - 300px);min-height:420px;border:0;border-radius:8px;background:#fff}
 @media(max-width:899px){#codeWrap{height:calc(100dvh - 390px)}#modeSeg button{padding:9px 10px}}
 @media print{#codePane{display:none!important}}
+/* bottom bar fix 3.1.1 */
+.stats{position:static!important;flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;scrollbar-width:none;align-items:center}
+.stats::-webkit-scrollbar{display:none}
+.stats .goalbar{display:none!important}
+main{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+#quickbar{bottom:calc(10px + env(safe-area-inset-bottom))!important;overflow-x:auto;justify-content:flex-start;padding:2px;scrollbar-width:none}
+#quickbar::-webkit-scrollbar{display:none}
+#quickbar button{flex:0 0 auto!important;max-width:none!important;padding:0 16px}
+#quickbar.min button:not(#qMin){display:none!important}
+#quickbar.min{justify-content:flex-end}
+@media(max-width:899px){.stats{font-size:12px}.stats #saved{overflow:hidden;text-overflow:ellipsis}}
+
 </style>
 </head><body data-theme="constitution">
 <div id="intro"><img src="/img/cards/inkline.svg" alt="Painted writer desk with gold fountain pen and Mushroom sleeping beside it"><div class="eyebrow">LEONLINK PRESENTS</div><div class="mark">Inkline</div><div class="bar"><i></i></div><small>TAP TO SKIP</small></div>
@@ -547,7 +559,7 @@ body[data-mode="code"] .toolbar{opacity:.45}
 <nav id="tabs"><button data-p="write" class="on">Write</button><button data-p="library">Library</button><button data-p="templates">Templates</button><button data-p="tools">Tools</button><button data-p="vault">Vault</button><button data-p="app">App</button></nav>
 <div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id), editor=$("editor"), VERSION="3.1.0"; $("ver").textContent=VERSION;
+const $=id=>document.getElementById(id), editor=$("editor"), VERSION="3.1.1"; $("ver").textContent=VERSION;
 setTimeout(()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),650)},5000);
 $("intro").addEventListener("pointerdown",()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),300)});
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -811,7 +823,7 @@ $("codeFile").addEventListener("change",e=>{
 applyWrap();highlight();
 })();
 </script>
-</body></html>","application/msword");
+<script>(function(){var q=document.getElementById("quickbar");if(!q)return;var b=document.createElement("button");b.id="qMin";b.textContent="▾";b.title="Collapse quick bar";b.setAttribute("aria-label","Collapse quick bar");q.appendChild(b);b.addEventListener("pointerdown",function(e){e.preventDefault();q.classList.toggle("min");b.textContent=q.classList.contains("min")?"▴":"▾";try{localStorage.setItem("inkline-qmin",q.classList.contains("min")?"1":"")}catch(x){}});try{if(localStorage.getItem("inkline-qmin")){q.classList.add("min");b.textContent="▴"}}catch(x){}})();</script></body></html>","application/msword");
 $("printBtn").onclick=()=>window.print();
 function openMenu(showIt){$("openMenu").hidden=!showIt}
 function openFromDevice(){$("importFile").value="";$("importFile").click()}
