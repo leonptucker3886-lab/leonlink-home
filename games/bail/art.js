@@ -99,14 +99,19 @@
     }
 
     // torso
-    var torso = '<path d="M45 66 q14 -7 29 0 l5 34 q1 10 -4 14 h-32 q-6 -4 -4 -14z" fill="' + (cfg.shirt || '#2f7f96') + '"/>';
+    var torso = cfg.wide
+      ? '<path d="M38 66 q22 -9 44 0 l7 36 q1 10 -5 14 h-48 q-6 -4 -5 -14z" fill="' + (cfg.shirt || '#2f7f96') + '"/>'
+      : '<path d="M45 66 q14 -7 29 0 l5 34 q1 10 -4 14 h-32 q-6 -4 -4 -14z" fill="' + (cfg.shirt || '#2f7f96') + '"/>';
     if (cfg.shirt2) {
-      torso += '<path d="M60 66 q7 0 8 1 l3 47 h-15 l2 -47z" fill="' + cfg.shirt2 + '" opacity=".85"/>';
+      torso += (cfg.wide
+        ? '<path d="M60 66 q10 0 11 1 l3 49 h-20 l2 -49z" fill="' + cfg.shirt2 + '" opacity=".85"/>'
+        : '<path d="M60 66 q7 0 8 1 l3 47 h-15 l2 -47z" fill="' + cfg.shirt2 + '" opacity=".85"/>');
     }
+    if (cfg.wide) torso += '<path d="M45 88 q15 9 30 0" stroke="#fff" stroke-width="1.3" fill="none" opacity=".16"/>';
     if (cfg.chain) torso += '<path d="M53 66 q7 8 14 0" stroke="#e8c466" stroke-width="2.4" fill="none"/>';
     if (cfg.cuffs) torso += '<path d="M45 96 h34" stroke="#c6c2b4" stroke-width="5"/><circle cx="47" cy="96" r="5" fill="#8f8c80"/><circle cx="77" cy="96" r="5" fill="#8f8c80"/>';
     if (cfg.fanny) {
-      torso += '<rect x="41" y="108" width="41" height="15" rx="5" fill="' + cfg.fanny + '"/>' +
+      torso += '<rect x="' + (cfg.wide ? 38 : 41) + '" y="108" width="' + (cfg.wide ? 46 : 41) + '" height="15" rx="5" fill="' + cfg.fanny + '"/>' +
         '<rect x="52" y="111" width="18" height="4" rx="2" fill="#f0dfae" opacity=".8"/>' +
         '<circle cx="76" cy="115" r="2.5" fill="#e8c466"/>';
     }
@@ -139,7 +144,11 @@
       prop = '<g transform="translate(88 98)"><path d="M-12 0 h24 l4 24 h-32z" fill="#e9e2cf"/><path d="M-8 0 q2 -9 8 -9 q6 0 8 9" stroke="#cfc6ae" stroke-width="2" fill="none"/><rect x="-6" y="5" width="7" height="12" fill="#c96a4e"/><rect x="2" y="5" width="7" height="12" fill="#7fae63"/></g>';
     }
 
-    var shorts = cfg.shorts ? '<path d="M43 104 h34 l4 34 h-16 l-4 -19 -4 19 h-14z" fill="' + (cfg.pants || '#3d4d66') + '"/><path d="M43 104 h34" stroke="' + shade(cfg.pants || '#3d4d66', 18) + '" stroke-width="2"/>' : '';
+    var shorts = cfg.shorts
+      ? (cfg.wide
+        ? '<path d="M40 104 h40 l5 34 h-17 l-5 -19 -5 19 h-17z" fill="' + (cfg.pants || '#3d4d66') + '"/><path d="M40 104 h40" stroke="' + shade(cfg.pants || '#3d4d66', 18) + '" stroke-width="2"/>'
+        : '<path d="M43 104 h34 l4 34 h-16 l-4 -19 -4 19 h-14z" fill="' + (cfg.pants || '#3d4d66') + '"/><path d="M43 104 h34" stroke="' + shade(cfg.pants || '#3d4d66', 18) + '" stroke-width="2"/>')
+      : '';
     var inner =
       '<ellipse cx="60" cy="192" rx="26" ry="5" fill="#000" opacity=".18"/>' +
       '<g transform="translate(0 ' + (bob + lift) + ')">' +
@@ -158,9 +167,9 @@
   }
 
   var APRIL = {
-    skin: SKIN, shirt: '#2f7f96', shirt2: '#3f93aa', pants: '#3d4d66',
-    shoes: '#7a3b30', hair: '#d8ae5c', hairStyle: 'bun', fanny: '#caa06a',
-    lip: '#a4504a', shades: true, hoops: true, prop: 'bags', shorts: true
+    skin: SKIN, shirt: '#d97a4e', shirt2: '#e89a6c', pants: '#3d4d66',
+    shoes: '#7a3b30', hair: '#4a2418', hairStyle: 'long', fanny: '#caa06a',
+    lip: '#a4504a', hoops: true, prop: 'bags', shorts: true, wide: true
   };
 
   ART.people = {
@@ -174,7 +183,10 @@
       return s;
     },
     leon: function (f) {
-      return figure({ skin: '#c4906c', shirt: '#e8842a', pants: '#e8842a', shoes: '#4a3a2e', hair: '#4a3527', hairStyle: 'cap', hatC: '#b8522a', beard: true, cuffs: true, lip: '#8a4a3c' }, f);
+      var s = figure({ skin: '#c4906c', shirt: '#e8842a', pants: '#e8842a', shoes: '#4a3a2e', hair: '#4a3527', hairStyle: 'cap', hatC: '#241f1b', beard: true, cuffs: true, lip: '#8a4a3c' }, f);
+      // red paisley bandana under the backwards cap
+      s = s.replace('</svg>', '<g><path d="M43 31 q17 -5 34 0 l-1 8 q-16 -4 -32 0z" fill="#a8322a"/><circle cx="50" cy="34" r="2" fill="#d8b46a" opacity=".7"/><circle cx="61" cy="33" r="2" fill="#d8b46a" opacity=".7"/><circle cx="71" cy="35" r="2" fill="#d8b46a" opacity=".7"/></g></svg>');
+      return s;
     },
     courtney: function (f) {
       return figure({ skin: '#d7a377', shirt: '#f2e6d2', pants: '#6b7f8f', shoes: '#8a6a4a', hair: '#3a2a24', hairStyle: 'long', fanny: '#d9c07a', prop: 'clipboard', lip: '#a4504a' }, f);
@@ -303,13 +315,13 @@
 
   /* ---------- portrait images ---------- */
   ART.portrait = {
-    april: '/games/snf-art/april.webp',
-    leon: '/games/snf-art/leon.webp',
-    courtney: '/games/snf-art/courtney.webp',
-    ali: '/games/snf-art/ali.webp',
-    marcus: '/games/snf-art/marcus.webp',
-    clyde: '/games/snf-art/clyde.webp',
-    bunny: '/games/snf-art/bunny.webp',
+    april: '/img/sun-n-fun/april.jpg',
+    leon: '/img/sun-n-fun/leon.jpg',
+    courtney: '/img/sun-n-fun/courtney.jpg',
+    ali: '/img/sun-n-fun/ali.jpg',
+    marcus: '/img/sun-n-fun/marcus.jpg',
+    clyde: '/img/sun-n-fun/clyde.jpg',
+    bunny: '/img/sun-n-fun/bunny-man.jpg',
     officer: '/img/bail/officer.jpg',
     mush: '/img/bail/mush.jpg',
     cust1: null, cust2: null, cust3: null, cust4: null, cust5: null

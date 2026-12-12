@@ -632,6 +632,9 @@
     enterZone('shoulder', 380);
     resize();
     await fade(false);
+    try {
+      if (matchMedia('(hover:none)').matches) toast('Hold the arrows to walk. Tap the street to walk there. USE to talk.');
+    } catch (e) { }
     busy = true;
     try { await D.intro(API); } catch (e) { console.error(e); }
     busy = false;
@@ -852,7 +855,7 @@
           msg('Courtney', 'Yard sale. I have a fanny pack and a taser. Do not ask about the taser.', flag('metCourtney')) +
           msg('Ali', 'Rule one: it is a unit of wellness. Rule two: the price is a feeling.', flag('metAli')) +
           msg('UNKNOWN', 'Rent is due. I know where you park. — B.', flag('bunnyTax')) + '</div>' +
-          '<button class="pbtn" id="callLeon">Call Leon</button>';
+          '<button class="pbig" id="callLeon">Call Leon</button>';
         var cl = $('callLeon');
         if (cl) cl.onclick = function () { closePhone(); setTimeout(function () { run(function () { return D.scripts.leonCall(API); }); }, 80); };
       } else {
@@ -1080,6 +1083,8 @@
 
   function battle(id, opts) {
     opts = opts || {};
+    $('dlg').classList.remove('on');
+    $('card').classList.remove('on');
     return new Promise(function (finish) {
       var def = D.enemies[id];
       var E = {
@@ -1513,13 +1518,25 @@
   };
 
   /* ------------------------------------------------------------- bindings */
+  function buzz(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) { }
+  }
+
   function bindStatic() {
     $('dlg').onclick = advanceDialog;
-    $('btnL').onpointerdown = function (e) { e.preventDefault(); press('l', 1); };
+    $('btnL').onpointerdown = function (e) {
+      e.preventDefault();
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { }
+      buzz(6); press('l', 1);
+    };
     $('btnL').onpointerup = $('btnL').onpointerleave = $('btnL').onpointercancel = function () { press('l', 0); };
-    $('btnR').onpointerdown = function (e) { e.preventDefault(); press('r', 1); };
+    $('btnR').onpointerdown = function (e) {
+      e.preventDefault();
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { }
+      buzz(6); press('r', 1);
+    };
     $('btnR').onpointerup = $('btnR').onpointerleave = $('btnR').onpointercancel = function () { press('r', 0); };
-    $('btnE').onclick = function () { interact(); };
+    $('btnE').onclick = function () { buzz(10); interact(); };
     $('btnBag').onclick = function () { openBag(); };
     $('btnPhone').onclick = function () { openPhone(); };
     $('walletbtn').onclick = function () { openPhone(); };
