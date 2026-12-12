@@ -76,6 +76,10 @@
           '<path d="M50 22 l6 3" stroke="#7fd6d2" stroke-width="1" opacity=".55"/>' +
           '</g>';
       }
+    } else if (style === 'crop') {
+      hair += '<path d="M42 35 a18 17 0 0 1 35 -3 q3 7 -4 8 q-7 -6 -15 -4 q-9 2 -10 9 q-6 1 -6 -10z" fill="' + hc + '"/>' +
+        '<path d="M43 41 q-3 7 0 11" stroke="' + shade(hc, -22) + '" stroke-width="1.5" fill="none"/>' +
+        '<path d="M46 30 q8 -4 16 -1" stroke="' + shade(hc, 24) + '" stroke-width="1.4" fill="none"/>';
     } else if (style === 'long') {
       hair += '<path d="M44 36 a19 19 0 0 1 36 -3 q4 8 -2 9 q-6 -7 -15 -5 q-10 2 -11 13 l-2 26 q-8 4 -11 -2 q4 -17 5 -38z" fill="' + hc + '"/>' +
         '<path d="M46 56 l-3 30 q5 6 10 2 l1 -30z" fill="' + shade(hc, -10) + '" transform="rotate(' + hairSway + ' 46 56)"/>';
@@ -189,20 +193,25 @@
       return s;
     },
     courtney: function (f) {
-      return figure({ skin: '#d7a377', shirt: '#f2e6d2', pants: '#6b7f8f', shoes: '#8a6a4a', hair: '#3a2a24', hairStyle: 'long', fanny: '#d9c07a', prop: 'clipboard', lip: '#a4504a' }, f);
+      var s = figure({ skin: '#d7a377', shirt: '#221f1d', pants: '#4a4a52', shoes: '#8a6a4a', hair: '#2b2320', hairStyle: 'crop', prop: 'clipboard', lip: '#a4504a' }, f);
+      s = s.replace('</svg>', '<path d="M66 42 l3 5 M69 42 l-3 5" stroke="#3a2a24" stroke-width="1.2" opacity=".8"/></svg>');
+      return s;
     },
     ali: function (f) {
-      return figure({ skin: '#c98f63', shirt: '#2f8f86', shirt2: '#c98f63', pants: '#3a4a58', shoes: '#d8c7a4', hair: '#2b211d', hairStyle: 'curly', chain: true, prop: 'bottle', lip: '#8a4a3c' }, f);
+      return figure({ skin: '#c98f63', shirt: '#1c1c1e', shirt2: '#2a2a2e', pants: '#3a4a58', shoes: '#d8c7a4', hair: '#141414', hairStyle: 'long', glasses: true, prop: 'bottle', lip: '#8a4a3c' }, f);
     },
     marcus: function (f) {
-      return figure({ skin: '#c28a5e', shirt: '#6f7d4e', shirt2: '#59663c', pants: '#3b4a5a', shoes: '#4a3a2e', hair: '#5c6b45', hairStyle: 'cap', hatC: '#4f5c3a', beard: true, beardC: '#3a3027', prop: 'cooler' }, f);
+      var s = figure({ skin: '#c28a5e', shirt: '#c28a5e', shirt2: '#c28a5e', pants: '#3b4a5a', shoes: '#4a3a2e', hair: '#3a3027', hairStyle: 'bald', beard: true, beardC: '#3a3027', prop: 'cooler' }, f);
+      // scorpion chest tattoo
+      s = s.replace('</svg>', '<g opacity=".85"><path d="M58 78 q4 -4 8 0" stroke="#2a1f18" stroke-width="2" fill="none"/><path d="M62 78 v8 M58 82 l-4 4 M66 82 l4 4 M58 88 l-3 3 M66 88 l3 3" stroke="#2a1f18" stroke-width="1.6" fill="none"/></g></svg>');
+      return s;
     },
     clyde: function (f) {
-      return figure({ skin: '#c98f63', shirt: '#4a6a8a', shirt2: '#3d5a76', pants: '#3a4450', shoes: '#2e2a26', hair: '#3a2f2a', hairStyle: 'bald', beard: true, beardC: '#6b635c', prop: 'wrench' }, f);
+      return figure({ skin: '#c98f63', shirt: '#4a5a3a', shirt2: '#3d4a30', pants: '#3a4450', shoes: '#2e2a26', hair: '#3a2f2a', hairStyle: 'cap', hatC: '#1e1e1e', beard: true, beardC: '#8a8a82', prop: 'wrench' }, f);
     },
     bunny: function (f) {
       var s = figure({ skin: '#e6e2d6', shirt: '#7d5b4a', shirt2: '#6a4c3e', pants: '#3b3630', shoes: '#2e2a26', hair: '#e6e2d6', hairStyle: 'bald', prop: 'lantern', lip: '#b06a5c' }, f);
-      s = s.replace('</svg>', '<g><ellipse cx="50" cy="20" rx="5" ry="15" fill="#e6e2d6" transform="rotate(-12 50 30)"/><ellipse cx="50" cy="16" rx="2.4" ry="9" fill="#d9a3a0" transform="rotate(-12 50 30)"/><ellipse cx="70" cy="20" rx="5" ry="15" fill="#e6e2d6" transform="rotate(12 70 30)"/><ellipse cx="70" cy="16" rx="2.4" ry="9" fill="#d9a3a0" transform="rotate(12 70 30)"/><circle cx="66" cy="36" r="3.4" fill="#2a1f18"/><circle cx="74" cy="37" r="2" fill="#2a1f18"/><path d="M74 44 l7 3 l-7 3" fill="#c9a3a0"/></g></svg>');
+      s = s.replace('</svg>', '<g><ellipse cx="50" cy="20" rx="5" ry="15" fill="#e6e2d6" transform="rotate(-12 50 30)"/><ellipse cx="50" cy="16" rx="2.4" ry="9" fill="#d9a3a0" transform="rotate(-12 50 30)"/><ellipse cx="70" cy="20" rx="5" ry="15" fill="#e6e2d6" transform="rotate(12 70 30)"/><ellipse cx="70" cy="16" rx="2.4" ry="9" fill="#d9a3a0" transform="rotate(12 70 30)"/><circle cx="66" cy="36" r="3.4" fill="#2a1f18"/><circle cx="74" cy="37" r="2" fill="#2a1f18"/><path d="M74 44 l7 3 l-7 3" fill="#c9a3a0"/><path d="M58 26 l4 6 l-3 5 M68 24 l-3 7 l4 4" stroke="#b9b3a4" stroke-width="1.2" fill="none"/><path d="M46 68 l6 8 M74 68 l-6 8" stroke="#3d4a30" stroke-width="4"/></g></svg>');
       return s;
     },
     officer: function (f) {
@@ -355,7 +364,7 @@
         ART.images[job[0]] = im;
       });
     })).then(function () {
-      var names = ['card', 'shoulder', 'walmart', 'strip', 'gas', 'jail', 'field',
+      var names = ['card', 'shoulder', 'walmart', 'walmartin', 'strip', 'gas', 'jail', 'field',
         'gator', 'cart', 'gnome', 'flamingo', 'iguana', 'hoa'];
       return Promise.all(names.map(function (n) {
         var src = '/img/bail/' + n + '.jpg';

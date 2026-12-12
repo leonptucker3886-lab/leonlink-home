@@ -150,6 +150,7 @@
       ],
       exits: [
         { x: 60, to: 'shoulder', tx: 2140, label: 'Back to the highway' },
+        { x: 1700, to: 'walmartin', tx: 120, label: 'Go inside' },
         { x: 2560, to: 'strip', tx: 140, label: 'The strip', cond: function (g) { return g.f('phone'); } }
       ],
       npcs: [
@@ -161,13 +162,28 @@
         { id: 'cart2', x: 520, label: 'Stray cart', show: function (g) { return g.f('cartJob') && !g.f('cart2'); }, run: 'cart' },
         { id: 'cart3', x: 1320, label: 'Stray cart', show: function (g) { return g.f('cartJob') && !g.f('cart3'); }, run: 'cart' },
         { id: 'cart4', x: 1950, label: 'Stray cart', show: function (g) { return g.f('cartJob') && !g.f('cart4'); }, run: 'cart' },
-        { id: 'cart5', x: 2180, label: 'Stray cart', show: function (g) { return g.f('cartJob') && !g.f('cart5'); }, run: 'cart' },
-        { id: 'electronics', x: 1760, label: 'Electronics counter', run: 'minutes' }
+        { id: 'cart5', x: 2180, label: 'Stray cart', show: function (g) { return g.f('cartJob') && !g.f('cart5'); }, run: 'cart' }
       ],
       spawns: [
         { id: 'cart', x: 1050, cond: function (g) { return g.f('ch1'); } },
         { id: 'gnome', x: 2050, cond: function (g) { return g.f('phone'); } }
       ]
+    },
+
+    walmartin: {
+      name: 'Walmart — inside', sub: 'Fluorescent light, cold air, the smell of new tires.',
+      bg: 'walmartin', len: 1500, start: 120,
+      props: [
+        { t: 'crate', x: 320, s: 66 }, { t: 'cart', x: 520, s: 78 },
+        { t: 'crate', x: 760, s: 70 }, { t: 'cart', x: 1080, s: 78 },
+        { t: 'crate', x: 1380, s: 64 }
+      ],
+      exits: [{ x: 40, to: 'walmart', tx: 1700, label: 'Back to the parking lot' }],
+      npcs: [],
+      hotspots: [
+        { id: 'electronics', x: 1240, label: 'Electronics counter', run: 'minutes' }
+      ],
+      spawns: []
     },
 
     strip: {
@@ -373,7 +389,7 @@
         g.flag('metBarb', 1);
         await g.say('barb', 'Welcome to Walmart.');
         await g.say('april', 'My phone is dead. I need minutes.');
-        await g.say('barb', 'Electronics. Back wall. Ten dollars.');
+        await g.say('barb', 'Electronics. Inside, back wall. Ten dollars.');
         await g.say('april', 'I have four.');
         await g.say('barb', 'Then you need six more dollars. I have a job. It is carts.');
         await g.say('april', 'How many carts?');
@@ -386,7 +402,7 @@
         g.cash(15);
         g.give('corndog', 1);
         await g.say('barb', 'Fifteen dollars and a corn dog. Do not eat the corn dog before the corn dog eats you.');
-        g.obj('Buy a minutes card at the electronics counter.');
+        g.obj('Go inside. Buy a minutes card at the electronics counter.');
       } else if (g.f('phone')) {
         await g.say('barb', 'Welcome to Walmart.');
         await g.say('april', 'You said that already.');
@@ -800,6 +816,14 @@
         g.flag('walmartHello', 1);
         await g.say('april', 'Walmart. The last cathedral.');
         await g.say('april', 'If I stand here long enough, do I become a greeter?');
+      }
+      if (!g.f('phone')) g.obj('Go inside. Electronics is in the back.');
+    },
+    walmartin: async function (g) {
+      if (!g.f('wmInHello')) {
+        g.flag('wmInHello', 1);
+        await g.say('april', 'Air conditioning. Fluorescent light. This is the closest thing to church in this county.');
+        await g.say('april', 'Electronics is in the back. It is always in the back.');
       }
     },
     strip: async function (g) {

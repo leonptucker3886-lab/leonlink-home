@@ -239,7 +239,7 @@
       var by = ch - bh + 4;
       ctx.drawImage(bgImg, bx, by, bw, bh);
       // colour grade toward the scene's hour
-      var tints = { shoulder: 'rgba(255,150,80,.10)', walmart: 'rgba(255,170,110,.08)', strip: 'rgba(90,80,180,.16)', gas: 'rgba(20,80,110,.22)', jail: 'rgba(20,50,130,.26)', field: 'rgba(120,70,160,.18)' };
+      var tints = { shoulder: 'rgba(255,150,80,.10)', walmart: 'rgba(255,170,110,.08)', walmartin: 'rgba(120,190,220,.10)', strip: 'rgba(90,80,180,.16)', gas: 'rgba(20,80,110,.22)', jail: 'rgba(20,50,130,.26)', field: 'rgba(120,70,160,.18)' };
       ctx.fillStyle = tints[zone.bg] || 'rgba(0,0,0,0)';
       ctx.fillRect(0, 0, cw, ch);
       if (zone.bg === 'jail' || zone.bg === 'gas' || zone.bg === 'field') {
@@ -531,6 +531,8 @@
               if (/^cart[1-5]$/.test(h.id)) flag(h.id, 1);
               return D.cart(API);
             }
+            var sc = D.scripts[h.run];
+            if (sc) return sc(API);
             return;
           }
           return h.run(API);
