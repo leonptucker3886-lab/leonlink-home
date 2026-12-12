@@ -4,8 +4,40 @@ window.LLArt = (function () {
   'use strict';
   var cv, ctx, W = 0, H = 0, dpr = 1;
   var bg = null, grain = null, grainFull = null, moteSprite = null, dockLayer = null, vigLayer = null;
-  var motes = [], farJumps = [], stars = [], shoot = null;
+  var motes = [], farJumps = [], stars = [], shoot = null, snowflakes = [];
   var nextJump = 5, nextShoot = 12, moonX = 0, moonY = 0, moonR = 0;
+  var P = null;
+
+  var PAL = {
+    lantern: { sky: ['#04070e', '#0a1624', '#182c3c', '#2c4555'], glow: ['rgba(248,235,204,.30)', 'rgba(226,199,150,.13)', 'rgba(120,150,175,.05)'],
+      moon: '#fbf2d6', sea: 'rgba(206,196,168,.5)', ridges: ['#0d1926', '#0a1420', '#070f19'], rim: 'rgba(190,205,215,.10)',
+      haze: ['rgba(116,146,168,0)', 'rgba(140,166,184,.20)', 'rgba(170,190,200,.30)'], tree: '#050b12',
+      water: ['#1d303c', '#0d1e29', '#07131c', '#02080d'],
+      wash: ['rgba(54,92,110,.16)', 'rgba(30,66,84,.20)', 'rgba(48,86,104,.13)', 'rgba(90,120,134,.08)', 'rgba(6,18,26,.28)'],
+      path: 'rgba(247,233,196,', glint: '252,240,208', warm: '232,218,188', cool: '170,198,216', fish: '#12313f',
+      mist: 0.10, motes: 14, aurora: 0, snow: 0, cabin: 1, lilies: 16, mp: [0.76, 0.155, 0.045] },
+    marsh: { sky: ['#060f0c', '#0c1f18', '#20463a', '#5a6a3c'], glow: ['rgba(226,240,176,.22)', 'rgba(180,210,140,.12)', 'rgba(100,140,110,.05)'],
+      moon: '#eef0c8', sea: 'rgba(190,196,150,.4)', ridges: ['#0c1a16', '#0a1612', '#07100d'], rim: 'rgba(190,220,180,.12)',
+      haze: ['rgba(140,170,140,0)', 'rgba(160,190,150,.24)', 'rgba(190,205,160,.32)'], tree: '#05100b',
+      water: ['#16261d', '#0b1a13', '#06110c', '#020806'],
+      wash: ['rgba(70,110,80,.18)', 'rgba(40,80,60,.22)', 'rgba(60,100,70,.14)', 'rgba(110,140,100,.08)', 'rgba(4,14,9,.3)'],
+      path: 'rgba(238,240,200,', glint: '232,242,190', warm: '226,232,180', cool: '168,206,176', fish: '#1c3a28',
+      mist: 0.22, motes: 28, aurora: 0, snow: 0, cabin: 0, lilies: 26, mp: [0.70, 0.16, 0.05] },
+    cove: { sky: ['#12060a', '#2a0e14', '#5c2020', '#a5502a'], glow: ['rgba(255,196,130,.32)', 'rgba(255,150,80,.16)', 'rgba(180,80,60,.06)'],
+      moon: '#ffe0a8', sea: 'rgba(220,170,130,.5)', ridges: ['#1a0c10', '#160a0d', '#0f0608'], rim: 'rgba(255,190,140,.16)',
+      haze: ['rgba(200,140,110,0)', 'rgba(210,150,110,.22)', 'rgba(230,170,120,.30)'], tree: '#0a0406',
+      water: ['#4a231a', '#26120f', '#170a09', '#080405'],
+      wash: ['rgba(160,80,50,.16)', 'rgba(120,50,40,.2)', 'rgba(200,120,70,.14)', 'rgba(220,160,110,.1)', 'rgba(20,6,6,.26)'],
+      path: 'rgba(255,210,150,', glint: '255,220,170', warm: '244,196,140', cool: '196,150,140', fish: '#3c1a16',
+      mist: 0.08, motes: 8, aurora: 0, snow: 0, cabin: 0, lilies: 6, mp: [0.62, 0.2, 0.055] },
+    sound: { sky: ['#02060c', '#061422', '#123044', '#2f5d63'], glow: ['rgba(190,240,235,.22)', 'rgba(120,200,200,.12)', 'rgba(80,140,160,.06)'],
+      moon: '#f2fbfa', sea: 'rgba(190,220,220,.45)', ridges: ['#0b1a24', '#09161f', '#061019'], rim: 'rgba(180,230,235,.16)',
+      haze: ['rgba(140,190,200,0)', 'rgba(150,200,210,.2)', 'rgba(180,220,225,.28)'], tree: '#040c12',
+      water: ['#16303a', '#0a1c26', '#06121a', '#02080c'],
+      wash: ['rgba(60,120,130,.16)', 'rgba(40,90,110,.2)', 'rgba(80,150,150,.13)', 'rgba(140,200,200,.08)', 'rgba(4,14,20,.28)'],
+      path: 'rgba(225,245,245,', glint: '225,248,248', warm: '220,240,240', cool: '170,210,220', fish: '#173642',
+      mist: 0.16, motes: 6, aurora: 1, snow: 0.9, cabin: 0, lilies: 0, mp: [0.70, 0.13, 0.04] }
+  };
   var RM = false;
   var T = 0;
 
@@ -26,7 +58,8 @@ window.LLArt = (function () {
     W = view.w; H = view.h;
     dpr = Math.min(2, window.devicePixelRatio || 1);
     RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    moonX = W * 0.76; moonY = H * 0.155; moonR = clamp(H * 0.045, 24, 52);
+    P = PAL[(S.save && S.save.spot) || 'lantern'] || PAL.lantern;
+    moonX = W * P.mp[0]; moonY = H * P.mp[1]; moonR = clamp(H * P.mp[2], 24, 52);
     bg = document.createElement('canvas');
     bg.width = Math.round(W * dpr); bg.height = Math.round(H * dpr);
     var bctx = bg.getContext('2d');
@@ -46,7 +79,7 @@ window.LLArt = (function () {
       stars.push({ x: r() * W, y: r() * (view.horizon * 0.92), s: 0.5 + r() * 1.3, a: 0.18 + r() * 0.7, f: 0.4 + r() * 2.2, p: r() * 6.28 });
     }
     motes = [];
-    for (i = 0; i < 14; i++) {
+    for (i = 0; i < P.motes; i++) {
       motes.push({ x: rnd(W * 0.02, W * 0.62), y: rnd(H * 0.58, H * 0.95), s: rnd(0.8, 2.1), a: rnd(0.25, 0.8), ph: rnd(0, 6.3), sp: rnd(0.12, 0.5) });
     }
     farJumps = []; 
@@ -56,17 +89,17 @@ window.LLArt = (function () {
     var hor = view.horizon, moon;
     // sky wash
     var sky = c.createLinearGradient(0, 0, 0, hor + 4);
-    sky.addColorStop(0, '#04070e');
-    sky.addColorStop(0.42, '#0a1624');
-    sky.addColorStop(0.78, '#182c3c');
-    sky.addColorStop(1, '#2c4555');
+    sky.addColorStop(0, P.sky[0]);
+    sky.addColorStop(0.42, P.sky[1]);
+    sky.addColorStop(0.78, P.sky[2]);
+    sky.addColorStop(1, P.sky[3]);
     c.fillStyle = sky; c.fillRect(0, 0, W, hor + 6);
 
-    // warm bloom around the moon, low on the horizon
+    // bloom around the moon, low on the horizon
     var glow = c.createRadialGradient(moonX, moonY, moonR * 0.3, moonX, moonY, H * 0.62);
-    glow.addColorStop(0, 'rgba(248,235,204,.30)');
-    glow.addColorStop(0.22, 'rgba(226,199,150,.13)');
-    glow.addColorStop(0.6, 'rgba(120,150,175,.05)');
+    glow.addColorStop(0, P.glow[0]);
+    glow.addColorStop(0.22, P.glow[1]);
+    glow.addColorStop(0.6, P.glow[2]);
     glow.addColorStop(1, 'rgba(0,0,0,0)');
     c.fillStyle = glow; c.fillRect(0, 0, W, hor + 40);
 
@@ -98,33 +131,33 @@ window.LLArt = (function () {
     mg.addColorStop(1, 'rgba(220,206,176,0)');
     c.fillStyle = mg;
     c.beginPath(); c.arc(moonX, moonY, moonR * 1.55, 0, 6.284); c.fill();
-    c.fillStyle = '#fbf2d6';
+    c.fillStyle = P.moon;
     c.beginPath(); c.arc(moonX, moonY, moonR, 0, 6.284); c.fill();
     // moon sea
-    c.fillStyle = 'rgba(206,196,168,.5)';
+    c.fillStyle = P.sea;
     c.beginPath(); c.arc(moonX - moonR * 0.28, moonY - moonR * 0.18, moonR * 0.22, 0, 6.284); c.fill();
     c.beginPath(); c.arc(moonX + moonR * 0.3, moonY + moonR * 0.24, moonR * 0.14, 0, 6.284); c.fill();
     c.beginPath(); c.arc(moonX + moonR * 0.1, moonY - moonR * 0.42, moonR * 0.09, 0, 6.284); c.fill();
 
     // mountain ridges
-    ridge(c, hor + 2, H * 0.135, '#0d1926', 7, 0.0016, 0.0062, 0.35);
-    ridge(c, hor + 4, H * 0.095, '#0a1420', 19, 0.0022, 0.0092, 0.5);
-    ridge(c, hor + 6, H * 0.058, '#070f19', 43, 0.0031, 0.0135, 0.65);
+    ridge(c, hor + 2, H * 0.135, P.ridges[0], 7, 0.0016, 0.0062, 0.35);
+    ridge(c, hor + 4, H * 0.095, P.ridges[1], 19, 0.0022, 0.0092, 0.5);
+    ridge(c, hor + 6, H * 0.058, P.ridges[2], 43, 0.0031, 0.0135, 0.65);
 
     // moonlit rim on the nearest ridge
-    c.strokeStyle = 'rgba(190,205,215,.10)'; c.lineWidth = 1.2;
+    c.strokeStyle = P.rim; c.lineWidth = 1.2;
     ridgePath(c, hor + 6, H * 0.058, 43, 0.0031, 0.0135, 0.65); c.stroke();
 
     // horizon haze
     var haze = c.createLinearGradient(0, hor - H * 0.07, 0, hor + 10);
-    haze.addColorStop(0, 'rgba(116,146,168,0)');
-    haze.addColorStop(0.7, 'rgba(140,166,184,.20)');
-    haze.addColorStop(1, 'rgba(170,190,200,.30)');
+    haze.addColorStop(0, P.haze[0]);
+    haze.addColorStop(0.7, P.haze[1]);
+    haze.addColorStop(1, P.haze[2]);
     c.fillStyle = haze; c.fillRect(0, hor - H * 0.07, W, H * 0.07 + 12);
 
     // treeline
     var r = rng(99117);
-    c.fillStyle = '#050b12';
+    c.fillStyle = P.tree;
     for (var x = -6; x < W + 8; x += 7) {
       var th = 7 + r() * 26 + Math.sin(x * 0.012) * 5;
       var tw = 4 + r() * 5;
@@ -138,31 +171,33 @@ window.LLArt = (function () {
     c.fillRect(0, hor + 2, W, 3);
 
     // a far cabin, one warm window on the west shore
-    var cabX = W * 0.085, cabY = hor - 1;
-    var cg2 = c.createRadialGradient(cabX, cabY - 5, 1, cabX, cabY - 5, 26);
-    cg2.addColorStop(0, 'rgba(255,205,120,.5)');
-    cg2.addColorStop(1, 'rgba(255,205,120,0)');
-    c.fillStyle = cg2; c.beginPath(); c.arc(cabX, cabY - 5, 26, 0, 6.284); c.fill();
-    c.fillStyle = '#03070c';
-    c.beginPath(); c.moveTo(cabX - 13, cabY - 5); c.lineTo(cabX, cabY - 15); c.lineTo(cabX + 13, cabY - 5); c.closePath(); c.fill();
-    c.fillRect(cabX - 10, cabY - 5, 20, 5);
-    c.fillStyle = '#f6cd83'; c.fillRect(cabX - 3, cabY - 5, 4, 3);
+    if (P.cabin) {
+      var cabX = W * 0.085, cabY = hor - 1;
+      var cg2 = c.createRadialGradient(cabX, cabY - 5, 1, cabX, cabY - 5, 26);
+      cg2.addColorStop(0, 'rgba(255,205,120,.5)');
+      cg2.addColorStop(1, 'rgba(255,205,120,0)');
+      c.fillStyle = cg2; c.beginPath(); c.arc(cabX, cabY - 5, 26, 0, 6.284); c.fill();
+      c.fillStyle = '#03070c';
+      c.beginPath(); c.moveTo(cabX - 13, cabY - 5); c.lineTo(cabX, cabY - 15); c.lineTo(cabX + 13, cabY - 5); c.closePath(); c.fill();
+      c.fillRect(cabX - 10, cabY - 5, 20, 5);
+      c.fillStyle = '#f6cd83'; c.fillRect(cabX - 3, cabY - 5, 4, 3);
+    }
 
     // water base
     var wg = c.createLinearGradient(0, hor, 0, H);
-    wg.addColorStop(0, '#1d303c');
-    wg.addColorStop(0.14, '#0d1e29');
-    wg.addColorStop(0.5, '#07131c');
-    wg.addColorStop(1, '#02080d');
+    wg.addColorStop(0, P.water[0]);
+    wg.addColorStop(0.14, P.water[1]);
+    wg.addColorStop(0.5, P.water[2]);
+    wg.addColorStop(1, P.water[3]);
     c.fillStyle = wg; c.fillRect(0, hor, W, H - hor);
 
     // broad watercolor washes, so the water is not one flat slab
     var washes = [
-      [0.63, 0.66, 0.6, 0.2, 'rgba(54,92,110,.16)'],
-      [0.3, 0.86, 0.55, 0.22, 'rgba(30,66,84,.20)'],
-      [0.86, 0.52, 0.34, 0.16, 'rgba(48,86,104,.13)'],
-      [0.45, 0.5, 0.5, 0.14, 'rgba(90,120,134,.08)'],
-      [0.12, 0.62, 0.3, 0.3, 'rgba(6,18,26,.28)']
+      [0.63, 0.66, 0.6, 0.2, P.wash[0]],
+      [0.3, 0.86, 0.55, 0.22, P.wash[1]],
+      [0.86, 0.52, 0.34, 0.16, P.wash[2]],
+      [0.45, 0.5, 0.5, 0.14, P.wash[3]],
+      [0.12, 0.62, 0.3, 0.3, P.wash[4]]
     ];
     for (var wi = 0; wi < washes.length; wi++) {
       var wa = washes[wi];
@@ -180,9 +215,9 @@ window.LLArt = (function () {
     c.save();
     if ('filter' in c) c.filter = 'blur(26px)';
     var pathG = c.createLinearGradient(0, hor, 0, H);
-    pathG.addColorStop(0, 'rgba(247,233,196,.16)');
-    pathG.addColorStop(0.5, 'rgba(247,233,196,.06)');
-    pathG.addColorStop(1, 'rgba(247,233,196,0)');
+    pathG.addColorStop(0, P.path + '.16)');
+    pathG.addColorStop(0.5, P.path + '.06)');
+    pathG.addColorStop(1, P.path + '0)');
     c.fillStyle = pathG;
     c.beginPath();
     c.moveTo(moonX - W * 0.006, hor);
@@ -196,13 +231,13 @@ window.LLArt = (function () {
     // mirrored ridge and glow, held low in the water
     c.save();
     c.translate(0, hor * 2 + 10); c.scale(1, -1);
-    ridge(c, hor + 2, H * 0.05, 'rgba(8,17,24,.45)', 19, 0.0022, 0.0092, 0.5);
+    ridge(c, hor + 2, H * 0.05, P.ridges[1], 19, 0.0022, 0.0092, 0.5);
     c.restore();
     c.save();
     c.translate(moonX, hor + 10); c.scale(1, 0.3);
     var hg = c.createRadialGradient(0, 0, 2, 0, 0, W * 0.2);
-    hg.addColorStop(0, 'rgba(247,233,196,.16)');
-    hg.addColorStop(1, 'rgba(247,233,196,0)');
+    hg.addColorStop(0, P.path + '.16)');
+    hg.addColorStop(1, P.path + '0)');
     c.fillStyle = hg; c.beginPath(); c.arc(0, 0, W * 0.2, 0, 6.284); c.fill();
     c.restore();
 
@@ -219,7 +254,7 @@ window.LLArt = (function () {
       c.closePath(); c.fill();
     }
     var hz2 = c.createLinearGradient(0, hor, 0, hor + (H - hor) * 0.1);
-    hz2.addColorStop(0, 'rgba(168,190,200,.09)');
+    hz2.addColorStop(0, P.path + '.10)');
     hz2.addColorStop(1, 'rgba(168,190,200,0)');
     c.fillStyle = hz2; c.fillRect(0, hor, W, (H - hor) * 0.1);
 
@@ -242,7 +277,7 @@ window.LLArt = (function () {
 
     // lily pads, mostly right of the dock
     var pr = rng(3319);
-    for (var li = 0; li < 16; li++) {
+    for (var li = 0; li < P.lilies; li++) {
       var lx = W * (0.35 + pr() * 0.52), ly = hor + (0.55 + pr() * 0.4) * (H - hor);
       var lr = 4 + pr() * 9;
       c.save(); c.translate(lx, ly); c.scale(1, 0.36 + pr() * 0.12);
@@ -253,7 +288,7 @@ window.LLArt = (function () {
       c.restore();
     }
     // floating leaves
-    for (var fi = 0; fi < 9; fi++) {
+    for (var fi = 0; fi < Math.round(P.lilies * 0.55); fi++) {
       var fx2 = W * (0.4 + pr() * 0.5), fy2 = hor + (0.5 + pr() * 0.45) * (H - hor);
       c.save(); c.translate(fx2, fy2); c.rotate(pr() * 6.28); c.scale(1, 0.4);
       c.fillStyle = 'rgba(86,72,44,.6)';
@@ -387,6 +422,7 @@ window.LLArt = (function () {
 
     drawClouds();
     drawShoot();
+    if (P.aurora) drawAurora();
 
     drawWater();
 
@@ -408,6 +444,7 @@ window.LLArt = (function () {
     drawAim();
     drawParticles();
     drawFireflies();
+    drawSnow();
     drawReeds();
     if (vigLayer) ctx.drawImage(vigLayer, 0, 0, W, H);
 
@@ -485,9 +522,9 @@ window.LLArt = (function () {
 
     // sky colour held in the top of the water
     var band = ctx.createLinearGradient(0, hor, 0, hor + wh * 0.26);
-    band.addColorStop(0, 'rgba(150,180,196,0)');
-    band.addColorStop(0.16, 'rgba(150,180,196,.10)');
-    band.addColorStop(1, 'rgba(150,180,196,0)');
+    band.addColorStop(0, 'rgba(' + P.cool + ',0)');
+    band.addColorStop(0.16, 'rgba(' + P.cool + ',.10)');
+    band.addColorStop(1, 'rgba(' + P.cool + ',0)');
     ctx.fillStyle = band; ctx.fillRect(0, hor, W, wh * 0.26);
 
     // broken glints down the moon path
@@ -500,7 +537,7 @@ window.LLArt = (function () {
       var w = W * (0.012 + d * 0.05) * (0.7 + 0.5 * Math.sin(i * 2.3));
       var a = (0.22 - d * 0.18) * (0.55 + 0.45 * Math.sin(T * 1.6 + i * 0.9));
       if (a <= 0.004) continue;
-      ctx.fillStyle = 'rgba(252,240,208,' + a.toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(' + P.glint + ',' + a.toFixed(3) + ')';
       ctx.beginPath();
       ctx.ellipse(moonX + wob, y, w, 0.9 + d * 2.6, 0, 0, 6.284);
       ctx.fill();
@@ -532,8 +569,8 @@ window.LLArt = (function () {
         var x = ((bx + T * 0.005 * spd * (0.6 + depth)) % 1.4 - 0.2) * W;
         var lw = W * len * (0.45 + depth * 1.7);
         var warm = Math.max(0, 1 - Math.abs((x + lw * 0.5) - moonX) / (W * 0.34));
-        var cr = warm > 0 ? 232 : 170, cg = warm > 0 ? 218 : 198, cb = warm > 0 ? 188 : 216;
-        ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + (alpha + warm * 0.05).toFixed(3) + ')';
+        var cc = warm > 0 ? P.warm : P.cool;
+        ctx.strokeStyle = 'rgba(' + cc + ',' + (alpha + warm * 0.05).toFixed(3) + ')';
         ctx.lineWidth = 0.6 + depth * 1.5;
         ctx.beginPath();
         ctx.moveTo(x, yy + Math.sin(T * 0.6 + k) * (1 + depth * 2));
@@ -543,7 +580,7 @@ window.LLArt = (function () {
     }
 
     // mist hanging just above the water
-    var mistA = 0.1 + Math.sin(T * 0.23) * 0.035;
+    var mistA = P.mist * (1 + Math.sin(T * 0.23) * 0.35);
     var mg2 = ctx.createLinearGradient(0, hor - 4, 0, hor + wh * 0.2);
     mg2.addColorStop(0, 'rgba(180,200,210,' + mistA.toFixed(3) + ')');
     mg2.addColorStop(1, 'rgba(180,200,210,0)');
@@ -567,7 +604,7 @@ window.LLArt = (function () {
       var depth = (f.y - hor) / wh;
       ctx.save();
       ctx.beginPath(); ctx.rect(0, hor, W, wh); ctx.clip();
-      fishSil(f.x, f.y + Math.sin(T * 0.8 + f.ph) * 3, f.len * (0.55 + depth), f.d, T * 2.4 + f.ph, 0.2 + depth * 0.16, '#12313f');
+      fishSil(f.x, f.y + Math.sin(T * 0.8 + f.ph) * 3, f.len * (0.55 + depth), f.d, T * 2.4 + f.ph, 0.2 + depth * 0.16, P.fish);
       ctx.restore();
     }
   }
@@ -975,6 +1012,53 @@ window.LLArt = (function () {
       var sz = m.s * 13;
       ctx.globalAlpha = a;
       if (moteSprite) ctx.drawImage(moteSprite, x - sz * 0.5, y - sz * 0.5, sz, sz);
+    }
+    ctx.restore();
+  }
+
+  function drawAurora() {
+    var hor = view.horizon;
+    var cols = ['rgba(110,255,190,', 'rgba(150,145,255,', 'rgba(120,220,255,'];
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < 3; i++) {
+      var y = hor * (0.10 + i * 0.085), amp = 22 + i * 9, h = 90 + i * 34;
+      var g = ctx.createLinearGradient(0, y - 30, 0, y + h);
+      g.addColorStop(0, cols[i] + '0)');
+      g.addColorStop(0.38, cols[i] + (0.34 + i * 0.05).toFixed(3) + ')');
+      g.addColorStop(0.7, cols[i] + (0.15 + i * 0.03).toFixed(3) + ')');
+      g.addColorStop(1, cols[i] + '0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      var x;
+      for (x = -40; x <= W + 40; x += 22) {
+        var ty = y + Math.sin(x * 0.0042 + T * 0.22 + i) * amp + Math.sin(x * 0.011 - T * 0.35 + i * 2) * amp * 0.45;
+        if (x === -40) ctx.moveTo(x, ty); else ctx.lineTo(x, ty);
+      }
+      for (x = W + 40; x >= -40; x -= 22) {
+        var by = y + h + Math.sin(x * 0.0035 - T * 0.18 + i) * amp * 1.4;
+        ctx.lineTo(x, by);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSnow() {
+    if (!P.snow) return;
+    if (!snowflakes.length) {
+      for (var i = 0; i < 80; i++) snowflakes.push({ x: Math.random() * W, y: Math.random() * H, s: rnd(0.7, 2.2), v: rnd(12, 40), ph: rnd(0, 6.3) });
+    }
+    ctx.save();
+    ctx.fillStyle = 'rgba(240,250,252,.7)';
+    var dt = RM ? 0 : 1 / 60;
+    for (var j = 0; j < snowflakes.length; j++) {
+      var f = snowflakes[j];
+      f.y += f.v * dt;
+      f.x += Math.sin(T * 0.7 + f.ph) * 10 * dt;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      ctx.globalAlpha = 0.35 + (f.s / 2.2) * 0.45;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, 6.284); ctx.fill();
     }
     ctx.restore();
   }

@@ -12,7 +12,16 @@ window.LL = (function () {
   function fmtPct(v) { return Math.round(clamp(v, 0, 1) * 100) + '%'; }
 
   var SAVE_KEY = 'lanternLake.v1';
-  var DEF = { coins: 0, catches: 0, caught: {}, upg: { line: 0, reel: 0, lure: 0, lantern: 0 }, best: 0, muted: false, tips: 0 };
+  var GAME_VERSION = '1.1.0';
+  function baseSave() {
+    return {
+      v: 2, coins: 0, catches: 0, caught: {}, upg: { line: 0, reel: 0, lure: 0, lantern: 0 },
+      best: 0, muted: false, tips: 0, spot: 'lantern', spots: {}, items: {},
+      stats: { casts: 0, snaps: 0, escapes: 0, relics: 0, events: 0, tournaments: 0, wins: 0, boots: 0, deep: 0 },
+      ach: {}, cups: { gold: 0, silver: 0, bronze: 0 }, tourBest: 0, records: []
+    };
+  }
+  var DEF = baseSave();
 
   var FISH = [
     { id: 'bluegill', name: 'Bluegill', rarity: 'Common', art: 'bluegill', value: 5, str: 0.55, wt: [0.25, 1.1], zones: ['shallow', 'mid'],
@@ -32,7 +41,19 @@ window.LL = (function () {
     { id: 'eel', name: 'Moonfang Eel', rarity: 'Legendary', art: 'eel', value: 95, str: 1.85, wt: [5, 18], zones: ['deep'],
       hint: 'The deep, on a clear night. A bright lantern helps.', note: 'Nobody has landed two. Nobody has tried twice.' },
     { id: 'boot', name: 'Old Boot', rarity: 'Junk', art: 'boot', value: 2, str: 0.4, wt: [0.8, 2.2], zones: ['shallow', 'mid', 'deep'],
-      hint: 'Anywhere. It finds you.', note: 'Size eleven. Still wet. Still not a fish.' }
+      hint: 'Anywhere. It finds you.', note: 'Size eleven. Still wet. Still not a fish.' },
+    { id: 'bream', name: 'Bronze Bream', rarity: 'Common', art: 'bream', value: 9, str: 0.75, wt: [0.5, 2.6], zones: ['shallow', 'mid'],
+      hint: 'Reed Marsh, in the shallows.', note: 'A broad, patient fish the colour of old brass.' },
+    { id: 'marshlight', name: 'Marshlight', rarity: 'Legendary', art: 'marshlight', value: 120, str: 1.7, wt: [3, 10], zones: ['mid', 'deep'],
+      hint: 'Reed Marsh, after dark. Follow the glow.', note: 'It carries its own lantern. The marsh keeps it close.' },
+    { id: 'redfish', name: 'Ember Redfish', rarity: 'Common', art: 'redfish', value: 12, str: 1.0, wt: [1.5, 5], zones: ['shallow', 'mid'],
+      hint: 'Ember Cove, over the warm shallows.', note: 'Copper scales that hold the last light of the sun.' },
+    { id: 'sturgeon', name: 'Sunfall Sturgeon', rarity: 'Legendary', art: 'sturgeon', value: 135, str: 1.9, wt: [15, 42], zones: ['deep'],
+      hint: 'Ember Cove, far out. Bring a strong line.', note: 'Older than the cove. It has seen every sunset.' },
+    { id: 'whitefish', name: 'Frost Whitefish', rarity: 'Common', art: 'whitefish', value: 10, str: 0.85, wt: [0.7, 3], zones: ['shallow', 'mid', 'deep'],
+      hint: 'Frozen Sound, under the ice.', note: 'Silver as the aurora and twice as cold.' },
+    { id: 'aurora', name: 'Aurora Pike', rarity: 'Legendary', art: 'aurora', value: 140, str: 1.85, wt: [6, 22], zones: ['deep'],
+      hint: 'Frozen Sound, deep water on a bright night.', note: 'Its flank runs green and violet when the sky does.' }
   ];
   var BY_ID = {};
   FISH.forEach(function (f) { BY_ID[f.id] = f; });
@@ -51,15 +72,110 @@ window.LL = (function () {
   ];
   var MAXLVL = 3;
 
+  /* ---------- spots ---------- */
+  var SPOTS = [
+    { id: 'lantern', name: 'Lantern Lake', tag: 'Night · calm water', em: 'CLEAR NIGHT',
+      blurb: 'The old dock and one warm lantern. The home water.', unlock: null,
+      pal: ['#04070e', '#182c3c', '#2c4555'], moon: '#fbf2d6', glow: 'rgba(248,235,204,.35)', water: '#07131c', hill: '#0b1621',
+      bonus: 'All-round fish. Good for the first night.',
+      fish: { shallow: { bluegill: 44, perch: 30, bass: 10, carp: 5, boot: 11 },
+              mid: { bass: 32, perch: 18, catfish: 14, trout: 16, pike: 6, carp: 6, boot: 8 },
+              deep: { catfish: 28, pike: 22, trout: 18, bass: 10, carp: 5, eel: 4, boot: 13 } } },
+    { id: 'marsh', name: 'Reed Marsh', tag: 'Dusk · warm mist', em: 'RISING MIST',
+      blurb: 'Shallow channels, tall reeds, and a glow that is not the moon.', unlock: { type: 'catches', n: 5 },
+      pal: ['#0a1512', '#20463a', '#5a6a3c'], moon: '#e9ecc0', glow: 'rgba(210,226,150,.3)', water: '#0a1a13', hill: '#0b1c17',
+      bonus: 'Bream and the Marshlight. Fireflies all night.',
+      fish: { shallow: { bream: 30, bluegill: 26, perch: 18, carp: 10, boot: 9, marshlight: 1 },
+              mid: { bream: 26, bass: 16, perch: 14, catfish: 10, carp: 10, marshlight: 4, boot: 8 },
+              deep: { catfish: 28, pike: 16, carp: 12, marshlight: 8, bass: 8, boot: 12 } } },
+    { id: 'cove', name: 'Ember Cove', tag: 'Sunset · black rock', em: 'LAST LIGHT',
+      blurb: 'Black cliffs hold the last heat. The water glows red.', unlock: { type: 'catches', n: 12 },
+      pal: ['#1a0b10', '#4a1a18', '#a5502a'], moon: '#ffd9a0', glow: 'rgba(255,150,80,.35)', water: '#1a0c0c', hill: '#1a0e0e',
+      bonus: 'Redfish in the shallows. The Sunfall Sturgeon far out.',
+      fish: { shallow: { redfish: 38, bass: 16, bluegill: 10, carp: 8, boot: 15, sturgeon: 1 },
+              mid: { redfish: 30, bass: 14, trout: 12, pike: 12, sturgeon: 4, boot: 10 },
+              deep: { sturgeon: 16, pike: 22, catfish: 18, trout: 12, eel: 6, boot: 10 } } },
+    { id: 'sound', name: 'Frozen Sound', tag: 'Polar night · aurora', em: 'AURORA',
+      blurb: 'Ice to the horizon. The sky moves. The water is still.', unlock: { type: 'wins', n: 1 },
+      pal: ['#040a12', '#123044', '#2f5d63'], moon: '#eaf6f7', glow: 'rgba(150,220,210,.35)', water: '#071820', hill: '#0a1a22',
+      bonus: 'Whitefish under the ice. Prize: the Aurora Pike.',
+      fish: { shallow: { whitefish: 40, perch: 16, bluegill: 8, carp: 6, boot: 16, aurora: 1 },
+              mid: { whitefish: 30, trout: 18, perch: 12, pike: 10, aurora: 4, boot: 10 },
+              deep: { aurora: 14, pike: 20, trout: 20, catfish: 16, eel: 6, boot: 10 } } }
+  ];
+  var SPOT_BY = {}; SPOTS.forEach(function (s) { SPOT_BY[s.id] = s; });
+
+  /* ---------- relics ---------- */
+  var ITEMS = [
+    { id: 'cup', name: 'Tin Cup', rarity: 'Common', value: 6, note: 'Dented, but it still holds water.' },
+    { id: 'spoon', name: 'Rusted Spoon', rarity: 'Common', value: 8, note: 'Someone fished this lake before you.' },
+    { id: 'float', name: 'Glass Float', rarity: 'Common', value: 10, note: 'Green glass, worn smooth by the water.' },
+    { id: 'key', name: 'Brass Key', rarity: 'Uncommon', value: 18, note: 'No door on this lake has a lock like it.' },
+    { id: 'compass', name: 'Drowned Compass', rarity: 'Uncommon', value: 24, note: 'The needle points at the water, not north.', fx: 'items' },
+    { id: 'chart', name: 'Old Chart', rarity: 'Uncommon', value: 28, note: 'Four shores, inked by a steady hand.' },
+    { id: 'lure', name: 'Silver Lure', rarity: 'Rare', value: 40, note: 'Still sharp. Still bright. Rare fish like it.', fx: 'rare' },
+    { id: 'moonstone', name: 'Moonstone', rarity: 'Rare', value: 55, note: 'Cold to the touch, even in a warm pocket.', fx: 'coins' },
+    { id: 'bell', name: 'Drowned Bell', rarity: 'Rare', value: 60, note: 'No clapper. It rings anyway, some nights.' },
+    { id: 'scale', name: 'Golden Scale', rarity: 'Legendary', value: 130, note: 'Too large for any fish you have seen.', fx: 'luck' },
+    { id: 'lantern', name: 'The First Lantern', rarity: 'Legendary', value: 150, note: 'The lake gave it up. The light still burns.', fx: 'events' }
+  ];
+  var ITEM_BY = {}; ITEMS.forEach(function (i) { ITEM_BY[i.id] = i; });
+
+  /* ---------- lake events ---------- */
+  var EVENTS = [
+    { id: 'fireflies', name: 'Firefly Bloom', kind: 'normal', dur: 55, blurb: 'The reeds fill with light. Rare fish come closer.', fx: { rare: 1.35 } },
+    { id: 'mist', name: 'Rising Mist', kind: 'normal', dur: 50, blurb: 'The water hides old things. More relics tonight.', fx: { item: 1.7 } },
+    { id: 'still', name: 'Still Water', kind: 'normal', dur: 45, blurb: 'No wind. The line is easy to hold.', fx: { band: 0.05 } },
+    { id: 'shoal', name: 'Bait Shoal', kind: 'normal', dur: 50, blurb: 'Something is feeding. Bites come fast.', fx: { bite: 0.7 } },
+    { id: 'meteor', name: 'Meteor Shower', kind: 'normal', dur: 50, blurb: 'Falling stars. Every fish pays a little more.', fx: { coin: 1.3 } },
+    { id: 'halo', name: 'Moon Halo', kind: 'rare', dur: 40, blurb: 'The moon wears a ring. Rare fish rise for it.', fx: { rare: 2.4 } },
+    { id: 'moonfang', name: 'The Moonfang Rises', kind: 'rare', dur: 35, blurb: 'One legendary fish is coming. The next bite is it.', fx: { legend: 1 } },
+    { id: 'ghost', name: 'Ghost Boat', kind: 'rare', dur: 35, blurb: 'A lantern drifts past with no one in it. Relics and coins.', fx: { item: 2.2, coin: 1.25 } }
+  ];
+  var EVENT_BY = {}; EVENTS.forEach(function (e) { EVENT_BY[e.id] = e; });
+
+  /* ---------- achievements ---------- */
+  var ACHS = [
+    { id: 'first', name: 'First Light', desc: 'Land your first fish.', goal: 1, val: function () { return S.save.catches; }, reward: 25 },
+    { id: 'ten', name: 'A Regular', desc: 'Land 10 fish.', goal: 10, val: function () { return S.save.catches; }, reward: 60 },
+    { id: 'thirty', name: 'Old Hand', desc: 'Land 30 fish.', goal: 30, val: function () { return S.save.catches; }, reward: 120 },
+    { id: 'boots', name: 'Cobbler', desc: 'Land 3 old boots.', goal: 3, val: function () { return S.save.stats.boots; }, reward: 30 },
+    { id: 'deep', name: 'Deep Water', desc: 'Land a fish from the deep.', goal: 1, val: function () { return S.save.stats.deep; }, reward: 40 },
+    { id: 'big', name: 'Big One', desc: 'Land a fish over 10 lb.', goal: 1, val: function () { return S.save.best >= 10 ? 1 : 0; }, reward: 80 },
+    { id: 'legend', name: 'Legend of the Lake', desc: 'Land a legendary fish.', goal: 1, val: function () { return legendaryCount(); }, reward: 150 },
+    { id: 'allfish', name: 'Complete Field Guide', desc: 'Catch all 15 species.', goal: 15, val: foundCount, reward: 300 },
+    { id: 'relic5', name: 'Beachcomber', desc: 'Find 5 relics.', goal: 5, val: function () { return S.save.stats.relics; }, reward: 60 },
+    { id: 'relicall', name: 'Curator', desc: 'Find all 11 relics.', goal: 11, val: relicKinds, reward: 250 },
+    { id: 'spotall', name: 'Grand Tour', desc: 'Fish all four spots.', goal: 4, val: spotsVisited, reward: 120 },
+    { id: 'tour', name: 'Tournament Angler', desc: 'Finish a tournament.', goal: 1, val: function () { return S.save.stats.tournaments; }, reward: 40 },
+    { id: 'cup', name: 'Silverware', desc: 'Win a tournament.', goal: 1, val: function () { return S.save.cups.gold; }, reward: 150 },
+    { id: 'events', name: 'Storm Chaser', desc: 'Fish through 5 lake events.', goal: 5, val: function () { return S.save.stats.events; }, reward: 70 }
+  ];
+
+  var TOUR_DUR = 120;
+  var TOUR_NAMES = ['Maggie Finch', 'Old Silas'];
+
   function load() {
-    var d = JSON.parse(JSON.stringify(DEF));
+    var d = baseSave();
     try {
       var raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (raw && typeof raw === 'object') {
-        d = Object.assign(d, raw);
-        d.upg = Object.assign({}, DEF.upg, raw.upg || {});
-        d.caught = raw.caught || {};
+        var i, keys = ['coins', 'catches', 'best', 'muted', 'tips', 'spot', 'tourBest'];
+        for (i = 0; i < keys.length; i++) if (raw[keys[i]] !== undefined) d[keys[i]] = raw[keys[i]];
         d.coins = Number(d.coins) || 0;
+        d.catches = Number(d.catches) || 0;
+        d.best = Number(d.best) || 0;
+        d.tourBest = Number(d.tourBest) || 0;
+        d.upg = Object.assign(baseSave().upg, raw.upg || {});
+        d.caught = raw.caught || {};
+        d.items = raw.items || {};
+        d.spots = raw.spots || {};
+        d.stats = Object.assign(baseSave().stats, raw.stats || {});
+        d.cups = Object.assign(baseSave().cups, raw.cups || {});
+        d.ach = raw.ach || {};
+        d.records = Array.isArray(raw.records) ? raw.records.slice(0, 8) : [];
+        for (i = 0; i < SPOTS.length; i++) if (!d.spots[SPOTS[i].id]) d.spots[SPOTS[i].id] = { visits: 0, best: 0 };
+        if (!SPOT_BY[d.spot]) d.spot = 'lantern';
       }
     } catch (e) {}
     return d;
@@ -69,7 +185,8 @@ window.LL = (function () {
   }
 
   var S = {
-    mode: 'title', t: 0, dt: 0, paused: false,
+    mode: 'title', t: 0, dt: 0, paused: false, spot: 'lantern',
+    event: null, tour: null, haul: null,
     save: load(),
     aim: { active: false, x: 0, y: 0, power: 0 },
     bob: { x: 0, y: 0, visible: false, dip: 0, hang: true, cast: 0 },
@@ -237,16 +354,54 @@ window.LL = (function () {
   function zoneName(z) { return z === 'shallow' ? 'Shallows' : z === 'mid' ? 'Drop-off' : 'The deep'; }
   function lvl(id) { return clamp(S.save.upg[id] | 0, 0, MAXLVL); }
 
+  function spotData() { return SPOT_BY[S.save.spot] || SPOTS[0]; }
+  function spotUnlocked(sp) {
+    if (!sp.unlock) return true;
+    if (sp.unlock.type === 'catches') return S.save.catches >= sp.unlock.n;
+    if (sp.unlock.type === 'wins') return (S.save.cups.gold || 0) >= sp.unlock.n;
+    return false;
+  }
+  function unlockText(sp) {
+    if (!sp.unlock) return 'Open water';
+    if (sp.unlock.type === 'catches') return 'Unlocks at ' + sp.unlock.n + ' fish landed';
+    if (sp.unlock.type === 'wins') return 'Unlocks with 1 tournament win';
+    return 'Locked';
+  }
+  function spotVisits(id) { return (S.save.spots[id] || {}).visits || 0; }
+  function spotsVisited() { return SPOTS.filter(function (s) { return s.id === 'lantern' || spotVisits(s.id) > 0; }).length; }
+  function legendaryCount() {
+    return FISH.filter(function (f) { return f.rarity === 'Legendary' && (S.save.caught[f.id] || {}).n > 0; }).length;
+  }
+  function relicKinds() { return ITEMS.filter(function (it) { return S.save.items[it.id] > 0; }).length; }
+  function itemBonus(kind) {
+    var n = 0;
+    ITEMS.forEach(function (it) { if (it.fx === kind && S.save.items[it.id]) n++; });
+    return n;
+  }
+  function evFx() { return S.event ? (EVENT_BY[S.event.id] || {}).fx || {} : {}; }
+  function legendForZone(zone) {
+    var sd = spotData(), table = sd.fish[zone] || sd.fish.mid, k;
+    for (k in table) if (BY_ID[k] && BY_ID[k].rarity === 'Legendary') return BY_ID[k];
+    for (k in sd.fish.deep) if (BY_ID[k] && BY_ID[k].rarity === 'Legendary') return BY_ID[k];
+    return BY_ID.eel;
+  }
+
   function pickFish(zone) {
     if (S.save.catches === 0) return BY_ID.bluegill;
-    var base = ZONE_W[zone] || ZONE_W.mid, w = {}, total = 0, L = lvl('lantern'), k, f;
+    var sd = spotData();
+    var base = sd.fish[zone] || sd.fish.mid, w = {}, total = 0, L = lvl('lantern'), k, f, sp, sp2;
     for (k in base) { w[k] = base[k]; }
     if (L) {
-      w.eel = (w.eel || 0) + 2 * L;
-      w.pike = (w.pike || 0) + 2 * L;
-      w.carp = (w.carp || 0) + 2 * L;
+      for (k in w) { sp = BY_ID[k]; if (sp && (sp.rarity === 'Rare' || sp.rarity === 'Legendary')) w[k] *= 1 + 0.18 * L; }
       w.boot = Math.max(2, (w.boot || 0) - 2 * L);
     }
+    var fx = evFx(), rareMul = 1;
+    if (fx.rare) rareMul *= 1 + (fx.rare - 1) * 0.8;
+    rareMul *= 1 + 0.05 * itemBonus('rare') + 0.03 * itemBonus('luck');
+    if (rareMul !== 1) {
+      for (k in w) { sp2 = BY_ID[k]; if (sp2 && (sp2.rarity === 'Rare' || sp2.rarity === 'Legendary')) w[k] *= rareMul; }
+    }
+    if (fx.legend) return legendForZone(zone);
     for (k in w) total += w[k];
     var r = Math.random() * total;
     for (k in w) { r -= w[k]; if (r <= 0) { f = BY_ID[k]; break; } }
@@ -270,6 +425,9 @@ window.LL = (function () {
     if (el.coins) el.coins.textContent = String(S.save.coins);
     if (el.tFound) el.tFound.textContent = foundCount() + ' of ' + FISH.length + ' found';
     if (el.tBest) el.tBest.textContent = S.save.best > 0 ? 'Best: ' + S.save.best.toFixed(2) + ' lb' : 'Best: none yet';
+    if (el.tSpots) el.tSpots.textContent = spotsVisited() + ' of ' + SPOTS.length + ' spots';
+    if (el.spotBtn) el.spotBtn.textContent = spotData().name;
+    syncEventChip();
     if (el.soundBtn) {
       el.soundBtn.textContent = 'Sound';
       el.soundBtn.setAttribute('aria-pressed', S.save.muted ? 'false' : 'true');
@@ -298,14 +456,15 @@ window.LL = (function () {
     }
   }
   function tensionBand() {
-    var L = lvl('line');
-    return { lo: clamp(0.3 - 0.02 * L, 0.2, 0.34), hi: clamp(0.78 + 0.03 * L, 0.78, 0.9) };
+    var L = lvl('line'), pad = evFx().band || 0;
+    return { lo: clamp(0.3 - 0.02 * L - pad, 0.16, 0.34), hi: clamp(0.78 + 0.03 * L + pad, 0.78, 0.94) };
   }
 
   // ---------- flow ----------
   function startGame() {
     AU.init(); AU.mute(S.save.muted);
     if (el.title) el.title.classList.add('hidden');
+    enterSpot(S.save.spot, true);
     setMode('idle');
     setHint('Drag on the water to aim.', 'Release to cast. Far out is deep water.');
     S.bob.visible = false; S.bob.hang = true;
@@ -314,11 +473,31 @@ window.LL = (function () {
   }
   function backToTitle() {
     closeSheet();
+    if (S.tour) { S.tour = null; document.body.classList.remove('tour'); }
+    S.event = null; S.bob.visible = false; S.bob.hang = true;
+    syncEventChip();
     setMode('title');
     if (el.title) el.title.classList.remove('hidden');
     S.bob.visible = false; S.bob.hang = true;
     S.fight = null; S.pending = null; S.result = null;
     syncHud();
+  }
+
+  function enterSpot(id, quiet) {
+    var sp = SPOT_BY[id];
+    if (!sp || !spotUnlocked(sp)) sp = SPOT_BY.lantern;
+    var changed = S.save.spot !== sp.id || S.spot !== sp.id;
+    S.save.spot = sp.id; S.spot = sp.id;
+    var rec = S.save.spots[sp.id] || { visits: 0, best: 0 };
+    rec.visits = (rec.visits || 0) + 1;
+    S.save.spots[sp.id] = rec;
+    persist();
+    if (changed && window.LLArt) window.LLArt.build();
+    syncHud();
+    if (!quiet) {
+      toast('Fishing spot', sp.name + ' · ' + sp.tag);
+      checkAch();
+    }
   }
 
   function beginAim(e) {
@@ -353,6 +532,7 @@ window.LL = (function () {
 
   function castTo(x, y) {
     var gear = rodGeom();
+    if (S.tour && S.tour.t <= 0) return;
     var from = { x: gear.tip.x, y: gear.tip.y };
     var dist = Math.hypot(x - from.x, y - from.y);
     S.cast = { from: from, to: { x: x, y: y }, t: 0, dur: clamp(0.42 + dist / 1600, 0.5, 0.95), power: S.aim.power };
@@ -373,10 +553,13 @@ window.LL = (function () {
     splashAt(S.bob.x, S.bob.y, 18, 0.9);
     AU.splash(0.9);
     S.wait.t = 0;
-    S.wait.biteAt = Math.max(0.9, rnd(1.5, 3.0) - 0.17 * lvl('lure'));
+    S.save.stats.casts++;
+    var biteMul = evFx().bite || 1;
+    S.wait.biteAt = Math.max(0.9, (rnd(1.5, 3.0) - 0.17 * lvl('lure')) * biteMul);
     S.wait.nibble1 = false; S.wait.nibble2 = false;
     setHint('Watch the float.', 'Two small twitches come first. Do not strike a twitch.');
     if (p.zone === 'deep') setHint('Deep water.', 'Something big moves down there. Wait for the float to go under.');
+    maybeEvent();
   }
 
   function nibble() {
@@ -395,8 +578,44 @@ window.LL = (function () {
     setHint('One tap.', 'Too slow and it spits the lure.');
   }
 
+  function relicChance() {
+    var c = 0.075 + 0.02 * itemBonus('items'), fx = evFx();
+    if (fx.item) c *= fx.item;
+    if (S.tour) c *= 0.6;
+    return clamp(c, 0, 0.55);
+  }
+
+  function findRelic() {
+    var pool = ITEMS.filter(function (it) {
+      if (it.rarity === 'Legendary') return Math.random() < 0.25;
+      return true;
+    });
+    var rar = { Common: 46, Uncommon: 30, Rare: 18, Legendary: 6 };
+    var total = 0, i, w = [];
+    for (i = 0; i < pool.length; i++) { w[i] = rar[pool[i].rarity] || 10; total += w[i]; }
+    var r = Math.random() * total, pick = pool[0];
+    for (i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) { pick = pool[i]; break; } }
+    var prev = S.save.items[pick.id] || 0;
+    var fx = evFx();
+    var coins = Math.max(4, Math.round(pick.value * (1 + 0.08 * itemBonus('coins')) * (fx.coin || 1)));
+    S.save.items[pick.id] = prev + 1;
+    S.save.stats.relics++;
+    S.save.coins += coins;
+    S.result = { kind: 'item', item: pick, coins: coins, first: prev === 0 };
+    S.bite = null; S.fight = null; hideStrike(); endFightHud();
+    persist(); syncHud();
+    S.shake = 8; flash(0.3);
+    splashAt(S.bob.x, S.bob.y, 26, 1.3);
+    AU.catch();
+    setHint('Something old.', pick.name + ' · ' + coins + ' coins');
+    setMode('land'); S.landT = 0; S.landAnim = null;
+    if (S.tour) { S.tour.score += 14; S.tour.catches++; }
+    checkAch();
+  }
+
   function strike() {
     if (S.mode !== 'bite' || !S.bite) return;
+    if (Math.random() < relicChance()) { findRelic(); return; }
     var sp = pickFish(S.pending.zone);
     var power = S.pending.power;
     var t = Math.pow(Math.random(), 0.8);
@@ -405,7 +624,7 @@ window.LL = (function () {
     S.fight = {
       species: sp, power: power, weight: wt,
       stamina: 1, tension: 0.22, distance: 0.34, strain: 0,
-      hold: false, inBand: false, state: 'calm', stateT: 1.8, warn: 0,
+      hold: false, inBand: false, state: 'calm', stateT: 1.8, warn: 0, zone: S.pending.zone,
       str: strength, drain: 0.085 + 0.035 * (2 - strength),
       elapsed: 0, tickT: 0, jump: 0, fx: S.bob.x, fy: S.bob.y + 20, dir: Math.random() < 0.5 ? -1 : 1,
       maxTension: 0
@@ -543,13 +762,25 @@ window.LL = (function () {
     var weight = f.weight;
     var prev = S.save.caught[sp.id] || { n: 0, best: 0 };
     var record = prev.n > 0 && weight > prev.best;
-    var coins = Math.max(2, Math.round(sp.value * (0.6 + f.power * 0.6) * (0.85 + weight / Math.max(1, sp.wt[1]))));
+    var fx = evFx();
+    var coins = Math.max(2, Math.round(sp.value * (0.6 + f.power * 0.6) * (0.85 + weight / Math.max(1, sp.wt[1])) * (1 + 0.08 * itemBonus('coins')) * (fx.coin || 1) * (1 + 0.03 * itemBonus('luck'))));
     S.save.caught[sp.id] = { n: prev.n + 1, best: Math.max(prev.best, weight) };
     S.save.catches++;
     S.save.coins += coins;
     S.save.best = Math.max(S.save.best, weight);
+    if (f.zone === 'deep') S.save.stats.deep++;
+    if (sp.id === 'boot') S.save.stats.boots++;
+    var rec = S.save.spots[S.save.spot] || { visits: 0, best: 0 };
+    rec.best = Math.max(rec.best || 0, weight);
+    S.save.spots[S.save.spot] = rec;
+    if (sp.id !== 'boot') {
+      S.save.records = (S.save.records || []).concat([{ id: sp.id, w: weight, spot: S.save.spot, t: Date.now() }])
+        .sort(function (a, b) { return b.w - a.w; }).slice(0, 8);
+    }
+    var pts = Math.round(weight * 9 + (sp.rarity === 'Legendary' ? 60 : sp.rarity === 'Rare' ? 30 : sp.rarity === 'Uncommon' ? 14 : 6));
+    if (S.tour) { S.tour.score += pts; S.tour.catches++; }
     persist();
-    S.result = { species: sp, weight: weight, coins: coins, record: record, first: prev.n === 0 };
+    S.result = { kind: 'fish', species: sp, weight: weight, coins: coins, record: record, first: prev.n === 0, pts: pts };
     S.landAnim = { x: f.fx, y: S.bob.y, weight: weight, t: 0, dir: f.dir };
     endFightHud();
     setMode('land'); S.landT = 0;
@@ -557,19 +788,43 @@ window.LL = (function () {
     splashAt(f.fx, S.bob.y, 40, 1.7);
     AU.catch();
     if (navigator.vibrate) navigator.vibrate([30, 40, 60]);
-    setHint('Landed.', sp.name + ' · ' + weight.toFixed(2) + ' lb');
+    setHint('Landed.', sp.name + ' · ' + weight.toFixed(2) + ' lb' + (S.tour ? ' · +' + pts : ''));
     S.fight = null;
+    checkAch();
+  }
+
+  function artURL(art) {
+    if (window.LL_IMG && window.LL_IMG[art]) return window.LL_IMG[art];
+    return '/img/cards/lantern-lake-' + art + '.jpg';
+  }
+
+  function itemResultHTML(r) {
+    var it = r.item;
+    return '<div class="resHead"><span class="kick">' + (r.first ? 'First relic' : 'Relic found') + '</span><h2>' + it.name + '</h2></div>' +
+      '<div class="resArt" style="width:118px"><div style="aspect-ratio:1/1;display:grid;place-items:center;border-radius:10px;background:#f2e5c6;border:1px solid #ddcda6"><svg viewBox="0 0 24 24" style="width:62%;height:62%;stroke:#8a5a18;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round" aria-hidden="true">' + (ICONS[it.id] || ICONS.cup) + '</svg></div></div>' +
+      '<p class="resNote">' + it.note + '</p>' +
+      '<div class="resStats"><div><b>' + it.rarity + '</b><small>rarity</small></div>' +
+      '<div><b>' + r.coins + '</b><small>coins</small></div>' +
+      '<div><b>' + (S.save.items[it.id] || 1) + '</b><small>owned</small></div></div>' +
+      '<div class="resBtns"><button class="btn gold" data-act="again">Cast again</button>' +
+      '<button class="btn out" data-act="trophy">Trophy room</button></div>';
   }
 
   function showResult() {
     var r = S.result;
     if (!r) return;
+    if (S.tour) { tourAfterCatch(); return; }
     setMode('result');
+    if (r.kind === 'item') {
+      openSheet(itemResultHTML(r), 'result');
+      syncHud();
+      return;
+    }
     var sp = r.species;
     var html = '' +
       '<div class="resHead"><span class="kick">' + (r.first ? 'First of its kind' : r.record ? 'New lake record' : sp.rarity) + '</span>' +
       '<h2>' + sp.name + '</h2></div>' +
-      '<div class="resArt"><img src="/img/cards/lantern-lake-' + sp.art + '.jpg" alt="Watercolor field-guide painting of a ' + sp.name + '" width="420" height="420"></div>' +
+      '<div class="resArt"><img src="' + artURL(sp.art) + '" alt="Watercolor field-guide painting of a ' + sp.name + '" width="420" height="420"></div>' +
       '<p class="resNote">' + sp.note + '</p>' +
       '<div class="resStats"><div><b>' + r.weight.toFixed(2) + ' lb</b><small>weight</small></div>' +
       '<div><b>' + r.coins + '</b><small>coins</small></div>' +
@@ -618,6 +873,11 @@ window.LL = (function () {
     S.dt = dt;
     if (S.paused) { rodGeom(); return; }
     updateEffects(dt);
+    if (S.event) {
+      S.event.t += dt;
+      if (S.event.t >= S.event.dur) endEvent(); else syncEventChip();
+    }
+    if (S.tour) tourUpdate(dt);
 
     // rod easing
     var target = -0.56;
@@ -661,7 +921,7 @@ window.LL = (function () {
     } else if (S.mode === 'land') {
       S.landT += dt;
       if (S.landAnim) S.landAnim.t += dt;
-      if (S.landT > 1.05) showResult();
+      if (S.landT > 1.05) { if (S.tour) tourAfterCatch(); else showResult(); }
     } else if (S.mode === 'retry') {
       S.retryT -= dt;
       if (S.retryT <= 0) {
@@ -696,18 +956,18 @@ window.LL = (function () {
       var c = S.save.caught[f.id] || { n: 0, best: 0 };
       var got = c.n > 0;
       return '<article class="jcard ' + (got ? '' : 'locked') + '">' +
-        '<img src="/img/cards/lantern-lake-' + f.art + '.jpg" alt="' + (got ? 'Watercolor painting of a ' + f.name : 'Uncaught species, hidden') + '" loading="lazy" decoding="async" width="420" height="420">' +
+        '<img src="' + artURL(f.art) + '" alt="' + (got ? 'Watercolor painting of a ' + f.name : 'Uncaught species, hidden') + '" loading="lazy" decoding="async" width="420" height="420">' +
         '<div class="jmeta"><span class="jtag">' + f.rarity + '</span>' +
         '<h3>' + (got ? f.name : 'Not yet caught') + '</h3>' +
         '<p>' + (got ? c.n + ' caught · best ' + c.best.toFixed(2) + ' lb' : f.hint) + '</p>' +
         (got ? '<small>' + f.note + '</small>' : '') +
         '</div></article>';
     }).join('');
-    return '<div class="sheetHead"><div><span class="kick">Field journal</span><h2>What lives in Lantern Lake</h2></div>' +
+    return '<div class="sheetHead"><div><span class="kick">Field journal</span><h2>What lives in the four waters</h2></div>' +
       '<button class="x" data-act="close" aria-label="Close journal">Close</button></div>' +
       '<p class="lede">' + foundCount() + ' of ' + FISH.length + ' found · ' + (S.save.catches ? S.save.catches + ' landed · biggest ' + S.save.best.toFixed(2) + ' lb' : 'no fish landed yet') + '.</p>' +
       '<div class="jgrid">' + cards + '</div>' +
-      '<div class="jfoot"><button class="btn out" data-act="tackle">Tackle box</button><button class="btn out quiet" data-act="reset">Start the journal over</button></div>';
+      '<div class="jfoot"><button class="btn out" data-act="tackle">Tackle box</button><button class="btn out" data-act="spots">Fishing spots</button><button class="btn out quiet" data-act="reset">Start the journal over</button></div>';
   }
 
   function tackleHTML() {
@@ -735,7 +995,8 @@ window.LL = (function () {
       '<li><b>Strike.</b> When the float goes under, tap once. Too slow and it lets go.</li>' +
       '<li><b>Fight.</b> Hold to reel. Let go to give slack. Keep the needle in the gold band. Too tight and the line snaps. In the gold, the fish tires.</li>' +
       '</ol>' +
-      '<p class="lede">Nine things live in this lake. The journal remembers every one, and the tackle box turns coins into a better night.</p>' +
+      '<p class="lede">Four shores, fifteen fish, and a shelf of things the water gave back. The journal remembers every one. The tackle box turns coins into a better night.</p>' +
+      '<p class="lede">Watch for lake events: fireflies, mist, a moon halo. Rare events bring rare fish and relics. Tournaments run for two minutes against two other anglers.</p>' +
       '<div class="jfoot"><button class="btn gold" data-act="close">Back to the dock</button></div>';
   }
 
@@ -750,6 +1011,343 @@ window.LL = (function () {
     S.save.upg[id] = L + 1;
     persist(); syncHud(); AU.level();
     el.sheet.innerHTML = tackleHTML();
+  }
+
+  // ---------- events ----------
+  function maybeEvent() {
+    if (S.event || S.tour) return;
+    var normal = 0.10 + 0.02 * itemBonus('events'), rare = 0.022 + 0.01 * itemBonus('luck');
+    var roll = Math.random();
+    if (roll > normal + rare) return;
+    var pool = EVENTS.filter(function (e) { return (roll < rare) === (e.kind === 'rare'); });
+    if (!pool.length) return;
+    startEvent(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  function startEvent(ev) {
+    if (!ev) return;
+    S.event = { id: ev.id, t: 0, dur: ev.dur };
+    S.save.stats.events++;
+    persist();
+    toast(ev.kind === 'rare' ? 'Rare lake event' : 'Lake event', ev.name + ' — ' + ev.blurb, ev.kind === 'rare');
+    AU.level(); flash(0.16);
+    syncEventChip(); checkAch();
+  }
+  function endEvent() {
+    var ev = S.event ? EVENT_BY[S.event.id] : null;
+    S.event = null;
+    if (ev) toast('The lake settles', ev.name + ' has passed.');
+    syncEventChip();
+  }
+  var chipText = '';
+  function syncEventChip() {
+    if (!el.eventChip) return;
+    if (!S.event) { el.eventChip.classList.remove('on'); chipText = ''; return; }
+    var ev = EVENT_BY[S.event.id], left = Math.max(0, Math.ceil(S.event.dur - S.event.t));
+    var txt = ev.name + ' · ' + left + 's';
+    if (txt === chipText) return;
+    chipText = txt;
+    el.eventChip.textContent = txt;
+    el.eventChip.classList.add('on');
+    el.eventChip.classList.toggle('rare', ev.kind === 'rare');
+  }
+
+  // ---------- tournament ----------
+  function startTournament() {
+    closeSheet();
+    S.event = null; S.bob.visible = false; S.bob.hang = true;
+    S.fight = null; S.result = null; S.tour = null;
+    S.tour = {
+      t: TOUR_DUR, dur: TOUR_DUR, score: 0, catches: 0,
+      rivals: [
+        { name: TOUR_NAMES[0], pts: 0, pace: 3.4 },
+        { name: TOUR_NAMES[1], pts: 0, pace: 4.6 }
+      ]
+    };
+    document.body.classList.add('tour');
+    if (el.title) el.title.classList.add('hidden');
+    enterSpot(S.save.spot, true);
+    resetToIdle();
+    AU.init(); AU.level();
+    toast('Tournament', 'Two minutes. Every fish scores. Beat Maggie and Silas.');
+    syncTourHud();
+  }
+  function tourUpdate(dt) {
+    var t = S.tour;
+    t.t -= dt;
+    if (t.t <= 0) { endTournament(); return; }
+    for (var i = 0; i < t.rivals.length; i++) {
+      var r = t.rivals[i];
+      r.pts += r.pace * dt * (0.7 + Math.random() * 0.6) * (1 + (t.dur - t.t) / t.dur * 0.3);
+    }
+    syncTourHud();
+  }
+  function syncTourHud() {
+    if (!S.tour) return;
+    var t = S.tour, secs = Math.max(0, Math.ceil(t.t));
+    if (el.tourTime) el.tourTime.textContent = Math.floor(secs / 60) + ':' + ('0' + (secs % 60)).slice(-2);
+    if (el.tourScore) el.tourScore.textContent = String(Math.round(t.score));
+    if (el.tourRivals) el.tourRivals.textContent = t.rivals.map(function (r) { return r.name.split(' ')[0] + ' ' + Math.round(r.pts); }).join(' · ');
+  }
+  function tourAfterCatch() {
+    S.result = null; S.landAnim = null;
+    setMode('idle');
+    S.bob.visible = false; S.bob.hang = true;
+    if (S.tour) setHint('Tournament: ' + Math.round(S.tour.score) + ' points.', 'Cast again. ' + Math.ceil(S.tour.t) + ' seconds left.');
+    syncTourHud();
+  }
+  function endTournament() {
+    var t = S.tour;
+    if (!t) return;
+    var score = Math.round(t.score);
+    var rivals = t.rivals.map(function (r) { return { name: r.name, pts: Math.round(r.pts) }; });
+    var rank = 1 + rivals.filter(function (r) { return r.pts > score; }).length;
+    var cupName = rank === 1 ? 'gold' : rank === 2 ? 'silver' : 'bronze';
+    var prize = rank === 1 ? 90 : rank === 2 ? 50 : 25;
+    S.save.coins += prize;
+    S.save.cups[cupName] = (S.save.cups[cupName] || 0) + 1;
+    S.save.stats.tournaments++;
+    if (rank === 1) S.save.stats.wins++;
+    S.save.tourBest = Math.max(S.save.tourBest || 0, score);
+    S.tour = null;
+    document.body.classList.remove('tour');
+    S.fight = null; showFightHud(false); hideStrike();
+    setMode('idle');
+    S.bob.visible = false; S.bob.hang = true;
+    S.result = null; S.landAnim = null;
+    persist(); syncHud(); checkAch();
+    AU.catch(); flash(0.3);
+    openSheet(tourResultHTML(score, rivals, rank, prize), 'wide');
+  }
+
+  // ---------- achievements ----------
+  function achValue(a) { try { return a.val() || 0; } catch (e) { return 0; } }
+  function checkAch() {
+    var got = false;
+    ACHS.forEach(function (a) {
+      if (S.save.ach[a.id]) return;
+      if (achValue(a) >= a.goal) {
+        S.save.ach[a.id] = Date.now();
+        S.save.coins += a.reward;
+        got = true;
+        toast('Achievement', a.name + ' · +' + a.reward + ' coins');
+        AU.level();
+      }
+    });
+    if (got) { persist(); syncHud(); }
+  }
+  function achCount() { return ACHS.filter(function (a) { return !!S.save.ach[a.id]; }).length; }
+
+  // ---------- toast ----------
+  function toast(label, text, rare) {
+    if (!el.toasts) return;
+    var d = document.createElement('div');
+    d.className = 'toast' + (rare ? ' rare' : '');
+    var b = document.createElement('b'); b.textContent = label;
+    d.appendChild(b);
+    d.appendChild(document.createTextNode(text));
+    el.toasts.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, rare ? 5200 : 3600);
+    while (el.toasts.children.length > 2) el.toasts.removeChild(el.toasts.firstChild);
+  }
+
+  // ---------- icons + sheets ----------
+  var ICONS = {
+    cup: '<path d="M6 4h12v3a6 6 0 0 1-12 0z"/><path d="M6 5H3v2a4 4 0 0 0 4 4"/><path d="M18 5h3v2a4 4 0 0 1-4 4"/><path d="M9 13h6l1 8H8z"/>',
+    spoon: '<path d="M12 3s4 3.4 4 6.4a4 4 0 0 1-8 0C8 6.4 12 3 12 3z"/><path d="M12 13v8"/>',
+    float: '<circle cx="12" cy="10" r="5"/><path d="M12 3v2M12 15v6M7 10h10"/>',
+    key: '<circle cx="8" cy="9" r="4"/><path d="M11 12l9 9M17 18l2-2M14 15l2-2"/>',
+    compass: '<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 5-4 2 2-5z"/>',
+    chart: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/>',
+    lure: '<path d="M12 3v6"/><path d="M9 9h6l-2 6h-2z"/><path d="M12 15v3"/><circle cx="12" cy="20" r="1.6"/>',
+    moonstone: '<circle cx="12" cy="12" r="7"/><path d="M9 10a4 3 0 0 1 3-2"/>',
+    bell: '<path d="M6 17h12c-1.5-2-2-4-2-7a4 4 0 0 0-8 0c0 3-.5 5-2 7z"/><path d="M10 20h4"/>',
+    scale: '<path d="M12 3c4 3 7 6 7 10a7 7 0 0 1-14 0c0-4 3-7 7-10z"/><path d="M12 7v9M9 11h6"/>',
+    lantern: '<path d="M9 3h6v2H9z"/><path d="M8 5h8l1 14H7z"/><path d="M9.5 8h5v8h-5z"/><path d="M12 16v4"/>'
+  };
+  function itemIcon(id) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[id] || ICONS.cup) + '</svg>'; }
+
+  function menuHTML() {
+    return '<div class="sheetHead"><div><span class="kick">The dock house</span><h2>Where to go</h2></div>' +
+      '<button class="x" data-act="close" aria-label="Close menu">Close</button></div>' +
+      '<div class="upList">' +
+      '<div class="upRow"><div class="upTxt"><h3>Fishing spots</h3><p>' + spotsVisited() + ' of ' + SPOTS.length + ' visited · ' + spotData().name + '</p></div><button class="btn gold sm" data-act="spots">Spots</button></div>' +
+      '<div class="upRow"><div class="upTxt"><h3>Tournament</h3><p>Two minutes against Maggie and Silas. Cups go in the trophy room.</p></div><button class="btn out sm" data-act="tour">Enter</button></div>' +
+      '<div class="upRow"><div class="upTxt"><h3>Trophy room</h3><p>' + S.save.cups.gold + (S.save.cups.gold === 1 ? ' gold cup' : ' gold cups') + ' · ' + relicKinds() + ' of ' + ITEMS.length + ' relics</p></div><button class="btn out sm" data-act="trophy">Visit</button></div>' +
+      '<div class="upRow"><div class="upTxt"><h3>Achievements</h3><p>' + achCount() + ' of ' + ACHS.length + ' earned</p></div><button class="btn out sm" data-act="ach">Open</button></div>' +
+      '<div class="upRow"><div class="upTxt"><h3>Field journal</h3><p>' + foundCount() + ' of ' + FISH.length + ' species found</p></div><button class="btn out sm" data-act="journal">Open</button></div>' +
+      '<div class="upRow"><div class="upTxt"><h3>Tackle box</h3><p>' + S.save.coins + ' coins to spend</p></div><button class="btn out sm" data-act="tackle">Open</button></div>' +
+      '<div class="upRow"><div class="upTxt"><h3>How to fish</h3><p>Four moves: aim, wait, strike, fight.</p></div><button class="btn out sm" data-act="how">Read</button></div>' +
+      '<div class="upRow"><div class="upTxt"><h3>Updates and offline copy</h3><p>Version ' + GAME_VERSION + ' · download the whole game as one file</p></div><button class="btn out sm" data-act="updates">Open</button></div>' +
+      '</div>' +
+      '<div class="jfoot"><button class="btn out" data-act="title">Back to the title screen</button></div>';
+  }
+
+  function spotsHTML() {
+    var cards = SPOTS.map(function (sp) {
+      var un = spotUnlocked(sp), cur = S.save.spot === sp.id;
+      var st = '--s0:' + sp.pal[0] + ';--s1:' + sp.pal[1] + ';--s2:' + sp.pal[2] + ';--moon:' + sp.moon + ';--glow:' + sp.glow + ';--water:' + sp.water + ';--hill:' + sp.hill;
+      var rec = S.save.spots[sp.id] || { visits: 0, best: 0 };
+      var sub = !un ? unlockText(sp) : (rec.best > 0 ? 'Best here ' + rec.best.toFixed(2) + ' lb' : sp.bonus);
+      return '<button class="spotCard' + (cur ? ' cur' : '') + (un ? '' : ' lock') + '" data-act="pickSpot" data-id="' + sp.id + '"' + (un ? '' : ' disabled') + '>' +
+        '<span class="sc" style="' + st + '"><em>' + sp.em + '</em><s></s><i></i><u></u></span>' +
+        '<span class="spotBody"><h3>' + sp.name + (cur ? ' <em>HERE</em>' : '') + '</h3><p>' + sp.blurb + '</p><small>' + sub + '</small></span></button>';
+    }).join('');
+    return '<div class="sheetHead"><div><span class="kick">Fishing spots</span><h2>Four shores, one night</h2></div>' +
+      '<button class="x" data-act="close" aria-label="Close spots">Close</button></div>' +
+      '<p class="lede">Each shore has its own water, its own fish, and its own sky. Landed fish unlock the next one.</p>' +
+      '<div class="spotGrid">' + cards + '</div>' +
+      '<div class="jfoot"><button class="btn out" data-act="journal">Field journal</button><button class="btn out" data-act="trophy">Trophy room</button></div>';
+  }
+
+  function trophyHTML() {
+    var cups = S.save.cups || {}, recs = (S.save.records || []).filter(function (r) { return r && BY_ID[r.id] && r.id !== 'boot'; }).slice(0, 3);
+    var mounts = recs.length ? '<div class="mounts">' + recs.map(function (r) {
+      var f = BY_ID[r.id];
+      return '<div class="mount"><img src="' + artURL(f.art) + '" alt="Painting of a ' + f.name + '" loading="lazy" width="420" height="420"><b>' + f.name + '</b><small>' + r.w.toFixed(2) + ' lb</small></div>';
+    }).join('') + '</div>' : '<p style="color:#8fa1b3;font-size:12.5px;margin:0 0 12px;line-height:1.45">No record fish yet. Land one and the wall fills.</p>';
+    var relics = ITEMS.map(function (it) {
+      var n = S.save.items[it.id] || 0;
+      return '<div class="relic' + (n ? '' : ' lock') + '">' + itemIcon(it.id) + '<b>' + (n ? it.name : '???') + '</b><small>' + (n ? '×' + n : it.rarity) + '</small></div>';
+    }).join('');
+    var spots = SPOTS.map(function (sp) {
+      var rec = S.save.spots[sp.id] || { visits: 0, best: 0 };
+      return '<div class="recRow"><b>' + sp.name + '</b><span>' + (rec.best > 0 ? rec.best.toFixed(2) + ' lb' : 'no record') + ' · ' + (rec.visits || 0) + ' visits</span></div>';
+    }).join('');
+    return '<div class="sheetHead"><div><span class="kick">Trophy room</span><h2>The wall above the tackle bench</h2></div>' +
+      '<button class="x" data-act="close" aria-label="Close trophy room">Close</button></div>' +
+      '<p class="lede">' + (cups.gold + cups.silver + cups.bronze) + ' cups · ' + relicKinds() + ' of ' + ITEMS.length + ' relics · best tournament ' + (S.save.tourBest || 0) + ' points</p>' +
+      '<div class="room">' +
+      '<div class="shelf">' +
+      '<span class="cup"><i></i>' + (cups.gold || 0) + ' gold</span>' +
+      '<span class="cup s"><i></i>' + (cups.silver || 0) + ' silver</span>' +
+      '<span class="cup b"><i></i>' + (cups.bronze || 0) + ' bronze</span>' +
+      '</div>' +
+      '<div class="roomHd"><span>Record wall</span><small>your three heaviest fish</small></div>' +
+      mounts +
+      '<h4>Relic cabinet</h4><div class="relics">' + relics + '</div>' +
+      '<h4 style="margin-top:12px">Spot records</h4><div class="recList">' + spots + '</div>' +
+      '</div>' +
+      '<div class="jfoot"><button class="btn out" data-act="spots">Fishing spots</button><button class="btn gold" data-act="close">Back to the dock</button></div>';
+  }
+
+  function achHTML() {
+    var rows = ACHS.map(function (a) {
+      var got = !!S.save.ach[a.id], v = Math.min(a.goal, achValue(a)), p = Math.round(v / a.goal * 100);
+      return '<div class="achRow' + (got ? ' got' : '') + '"><span class="achSeal">' + (got ? '✓' : Math.floor(p) + '%') + '</span>' +
+        '<div class="achTxt"><h3>' + a.name + '</h3><p>' + a.desc + '</p><div class="abar"><i style="width:' + p + '%"></i></div></div>' +
+        '<small>' + (got ? 'EARNED<br>+' + a.reward : v + '/' + a.goal) + '</small></div>';
+    }).join('');
+    return '<div class="sheetHead"><div><span class="kick">Achievements</span><h2>Things done on the water</h2></div>' +
+      '<button class="x" data-act="close" aria-label="Close achievements">Close</button></div>' +
+      '<p class="lede">' + achCount() + ' of ' + ACHS.length + ' earned. Each one pays coins when it lands.</p>' +
+      '<div class="achList">' + rows + '</div>';
+  }
+
+  function tourIntroHTML() {
+    return '<div class="sheetHead"><div><span class="kick">Night tournament</span><h2>Two minutes on the water</h2></div>' +
+      '<button class="x" data-act="close" aria-label="Close tournament">Close</button></div>' +
+      '<div class="tourBox"><h3>Rules</h3><p>Every fish scores by its weight and rarity. Relics score 14. Land the most points before the clock runs out.</p>' +
+      '<div class="tourBoard"><div class="trow you"><span>You</span><span>0</span></div><div class="trow"><span>Maggie Finch</span><span>0</span></div><div class="trow"><span>Old Silas</span><span>0</span></div></div></div>' +
+      '<p class="lede">Entry is free. First place pays 90 coins and a gold cup. Second pays 50, third 25.</p>' +
+      '<p class="updNote">Your tackle and line carry over. The fish are the same fish; the clock is the only new thing.</p>' +
+      '<div class="jfoot"><button class="btn gold" data-act="startTour">Start the tournament</button><button class="btn out" data-act="close">Not yet</button></div>';
+  }
+
+  function tourResultHTML(score, rivals, rank, prize) {
+    var all = [{ name: 'You', pts: score, you: true }].concat(rivals).sort(function (a, b) { return b.pts - a.pts; });
+    var rows = all.map(function (r, i) {
+      return '<div class="trow' + (r.you ? ' you' : '') + '"><span>' + (i + 1) + '. ' + r.name + '</span><span>' + r.pts + '</span></div>';
+    }).join('');
+    var head = rank === 1 ? 'Gold cup' : rank === 2 ? 'Silver cup' : 'Bronze cup';
+    return '<div class="sheetHead"><div><span class="kick">' + head + '</span><h2>' + (rank === 1 ? 'You took the lake' : rank === 2 ? 'Second on the water' : 'Third, and paid') + '</h2></div>' +
+      '<button class="x" data-act="close" aria-label="Close results">Close</button></div>' +
+      '<div class="resStats"><div><b>' + score + '</b><small>points</small></div><div><b>' + prize + '</b><small>coins</small></div><div><b>' + rank + '</b><small>place</small></div></div>' +
+      '<div class="tourBoard">' + rows + '</div>' +
+      '<p class="updNote">The cup goes on the shelf in the trophy room. Your best score is ' + (S.save.tourBest || 0) + '.</p>' +
+      '<div class="jfoot"><button class="btn gold" data-act="startTour">Race again</button><button class="btn out" data-act="trophy">Trophy room</button><button class="btn out" data-act="close">Back to the dock</button></div>';
+  }
+
+  function updatesHTML() {
+    var off = location.protocol === 'file:';
+    var latest = window.LL_VERSION || null;
+    var newer = latest && latest.v !== GAME_VERSION;
+    return '<div class="sheetHead"><div><span class="kick">Updates</span><h2>Take the lake with you</h2></div>' +
+      '<button class="x" data-act="close" aria-label="Close updates">Close</button></div>' +
+      '<div class="updRow"><span>Game version<br><b>' + GAME_VERSION + '</b><small style="color:#8a7a5c"> · ' + (off ? 'downloaded copy' : 'in your browser') + '</small></span>' +
+      '<span style="font-size:11px;color:#8a7a5c">' + (latest ? 'site: ' + latest.v : '') + '</span></div>' +
+      '<button class="btn gold" data-act="download">Download the offline copy</button>' +
+      '<button class="btn out" data-act="check">Check for updates</button>' +
+      '<div id="updState">' + (newer ? 'Version ' + latest.v + ' is on the site. Download it again.' : 'You are on version ' + GAME_VERSION + '.') + '</div>' +
+      '<p class="updNote">The download is one HTML file. The game, the paintings and the sound are inside it. It opens with no internet and keeps its own save.</p>' +
+      '<p class="updNote">The update check needs the internet. If a newer version is on the site, it says so here. The game itself never needs a connection.</p>' +
+      '<p class="updNote">' + (latest && latest.notes ? 'What is new: ' + latest.notes : 'What is new: four fishing spots, tournaments, relics, lake events, achievements and a trophy room.') + '</p>';
+  }
+
+  function checkUpdates() {
+    var out = document.getElementById('updState');
+    if (out) out.textContent = 'Checking the site…';
+    var s = document.createElement('script');
+    s.src = 'https://www.leonlink.net/games/lantern-lake-version.js?t=' + Date.now();
+    s.onload = function () {
+      var v = window.LL_VERSION;
+      if (!out) return;
+      if (v && v.v && v.v !== GAME_VERSION) {
+        out.innerHTML = 'Version <b>' + v.v + '</b> is out (you have ' + GAME_VERSION + '). Download the new copy.';
+      } else {
+        out.textContent = 'You are up to date on version ' + GAME_VERSION + '.';
+      }
+    };
+    s.onerror = function () { if (out) out.textContent = 'No connection. Your copy still plays.'; };
+    document.head.appendChild(s);
+  }
+
+  function blobDataURL(blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(fr.result); };
+      fr.onerror = rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+  function downloadOffline() {
+    var out = document.getElementById('updState');
+    if (out) out.textContent = 'Packing art and sound…';
+    var arts = [];
+    FISH.forEach(function (f) { if (arts.indexOf(f.art) < 0) arts.push(f.art); });
+    var urls = ['/img/cards/lantern-lake.jpg'].concat(arts.map(function (a) { return '/img/cards/lantern-lake-' + a + '.jpg'; }));
+    var imgMap = {};
+    var jobs = urls.map(function (u) {
+      return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r.blob(); })
+        .then(blobDataURL).then(function (d) { imgMap[u] = d; });
+    });
+    Promise.all(jobs).then(function () {
+      var page = fetch('/games/lantern-lake.html', { cache: 'no-cache' }).then(function (r) { return r.text(); });
+      var js = fetch('/games/lantern-lake.js', { cache: 'no-cache' }).then(function (r) { return r.text(); });
+      var art = fetch('/games/lantern-lake-art.js', { cache: 'no-cache' }).then(function (r) { return r.text(); });
+      var css = fetch('/css/leon-style.css?v=1', { cache: 'no-cache' }).then(function (r) { return r.text(); }).catch(function () { return ''; });
+      return Promise.all([page, js, art, css]);
+    }).then(function (parts) {
+      var html = parts[0], js = parts[1], art = parts[2], css = parts[3];
+      var artMap = {};
+      arts.forEach(function (a) { artMap[a] = imgMap['/img/cards/lantern-lake-' + a + '.jpg']; });
+      html = html.replace('<link rel="stylesheet" href="/css/leon-style.css?v=1">', css ? '<style>' + css + '</style>' : '');
+      html = html.replace('<script src="/games/lantern-lake-version.js" defer></script>', '');
+      var safe = function (s) { return s.replace(/<\/script/gi, '<\\/script'); };
+      js = safe(js); art = safe(art);
+      var bootJs = '<script>window.LL_IMG=' + JSON.stringify(artMap) + ';window.LL_OFFLINE=true;window.LL_VERSION={v:' + JSON.stringify(GAME_VERSION) + ',date:"downloaded",notes:"Offline copy"};</script>\n<script>' + js + '</script>';
+      html = html.replace('<script src="/games/lantern-lake.js" defer></script>', function () { return bootJs; });
+      html = html.replace('<script src="/games/lantern-lake-art.js" defer></script>', function () { return '<script>' + art + '</script>'; });
+      Object.keys(imgMap).forEach(function (u) { html = html.split(u).join(imgMap[u]); });
+      var blob = new Blob([html], { type: 'text/html' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lantern-lake-' + GAME_VERSION + '.html';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 4000);
+      if (out) out.textContent = 'Saved lantern-lake-' + GAME_VERSION + '.html. Open it in any browser.';
+    }).catch(function (e) {
+      if (out) out.textContent = 'Could not build the download. Try again on the live page.';
+    });
   }
 
   // ---------- init ----------
@@ -804,10 +1402,13 @@ window.LL = (function () {
   function bindUi() {
     $('startBtn') && $('startBtn').addEventListener('click', startGame);
     $('journalBtn') && $('journalBtn').addEventListener('click', function () { if (S.mode !== 'fight') openSheet(journalHTML(), 'wide'); });
-    $('journalBtn2') && $('journalBtn2').addEventListener('click', function () { openSheet(journalHTML(), 'wide'); });
     $('tackleBtn') && $('tackleBtn').addEventListener('click', function () { if (S.mode !== 'fight') openSheet(tackleHTML(), 'wide'); });
-    $('howBtn') && $('howBtn').addEventListener('click', function () { openSheet(howHTML(), 'wide'); });
-    $('menuBtn') && $('menuBtn').addEventListener('click', backToTitle);
+    $('menuBtn') && $('menuBtn').addEventListener('click', function () { openSheet(menuHTML(), 'wide'); });
+    $('spotBtn') && $('spotBtn').addEventListener('click', function () { if (S.mode !== 'fight') openSheet(spotsHTML(), 'wide'); });
+    $('spotsBtn2') && $('spotsBtn2').addEventListener('click', function () { openSheet(spotsHTML(), 'wide'); });
+    $('tourBtn2') && $('tourBtn2').addEventListener('click', function () { openSheet(tourIntroHTML(), 'wide'); });
+    $('moreBtn') && $('moreBtn').addEventListener('click', function () { openSheet(menuHTML(), 'wide'); });
+    $('tUpdates') && $('tUpdates').addEventListener('click', function () { openSheet(updatesHTML(), 'wide'); });
     $('soundBtn') && $('soundBtn').addEventListener('click', toggleSound);
     $('tSound') && $('tSound').addEventListener('click', toggleSound);
     if (el.modal) {
@@ -820,11 +1421,26 @@ window.LL = (function () {
         else if (act === 'again') { closeSheet(); resetToIdle(); }
         else if (act === 'journal') { el.sheet.innerHTML = journalHTML(); }
         else if (act === 'tackle') { el.sheet.innerHTML = tackleHTML(); }
+        else if (act === 'menu') { el.sheet.innerHTML = menuHTML(); }
+        else if (act === 'how') { el.sheet.innerHTML = howHTML(); }
+        else if (act === 'spots') { el.sheet.innerHTML = spotsHTML(); }
+        else if (act === 'trophy') { el.sheet.innerHTML = trophyHTML(); }
+        else if (act === 'ach') { el.sheet.innerHTML = achHTML(); }
+        else if (act === 'updates') { el.sheet.innerHTML = updatesHTML(); }
+        else if (act === 'tour') { el.sheet.innerHTML = tourIntroHTML(); }
+        else if (act === 'startTour') { startTournament(); }
+        else if (act === 'download') { downloadOffline(); }
+        else if (act === 'check') { checkUpdates(); }
+        else if (act === 'title') { backToTitle(); }
+        else if (act === 'pickSpot') { enterSpot(b.getAttribute('data-id')); closeSheet(); resetToIdle(); }
         else if (act === 'buy') { buy(b.getAttribute('data-id')); }
         else if (act === 'reset') {
-          if (window.confirm('Clear every fish, coin and upgrade?')) {
-            S.save = JSON.parse(JSON.stringify(DEF));
-            persist(); syncHud(); el.sheet.innerHTML = journalHTML();
+          if (window.confirm('Clear every fish, coin and upgrade? Spots stay open.')) {
+            var keepCups = S.save.cups, keepSpots = S.save.spots;
+            S.save = baseSave(); S.save.cups = keepCups; S.save.spots = keepSpots;
+            S.save.spot = 'lantern'; S.spot = 'lantern';
+            persist(); syncHud(); if (window.LLArt) window.LLArt.build();
+            el.sheet.innerHTML = journalHTML();
           }
         }
       });
@@ -849,7 +1465,10 @@ window.LL = (function () {
     el.fightHud = $('fightHud'); el.modal = $('modal'); el.sheet = $('sheet');
     el.title = $('title'); el.soundBtn = $('soundBtn'); el.tSound = $('tSound');
     el.strike = $('strike'); el.aimZone = $('aimZone'); el.aimDepth = $('aimDepth');
-    el.tFound = $('tFound'); el.tBest = $('tBest');
+    el.tFound = $('tFound'); el.tBest = $('tBest'); el.tSpots = $('tSpots');
+    el.spotBtn = $('spotBtn'); el.eventChip = $('eventChip'); el.toasts = $('toasts');
+    el.tourTime = $('tourTime'); el.tourScore = $('tourScore'); el.tourRivals = $('tourRivals');
+    S.spot = S.save.spot;
     AU.muted = !!S.save.muted;
     layout();
     bindInput(); bindUi();
@@ -878,15 +1497,33 @@ window.LL = (function () {
   else boot();
 
   return {
-    S: S, view: view, FISH: FISH, UPGRADES: UPGRADES, AU: AU,
+    S: S, view: view, FISH: FISH, UPGRADES: UPGRADES, SPOTS: SPOTS, ITEMS: ITEMS, EVENTS: EVENTS, ACHS: ACHS,
+    AU: AU, GAME_VERSION: GAME_VERSION,
     tensionBand: tensionBand, foundCount: foundCount, syncHud: syncHud, zoneOf: zoneOf,
-    startGame: startGame, strike: strike,
+    startGame: startGame, strike: strike, enterSpot: enterSpot, startTournament: startTournament,
     api: {
       aimAt: function (x, y) { S.aim.active = true; setMode('aim'); S.aim.x = x; S.aim.y = y; S.aim.power = clamp((view.dockY - y) / Math.max(1, view.dockY - view.minY), 0, 1); },
       cast: function () { if (S.aim.active) { S.aim.active = false; castTo(S.aim.x, S.aim.y); } },
       hold: function (v) { if (S.fight) S.fight.hold = !!v; },
       skip: function () { S.retryT = 0; },
-      reset: function () { S.save = JSON.parse(JSON.stringify(DEF)); persist(); syncHud(); }
+      reset: function () {
+        S.save = baseSave(); S.spot = 'lantern'; persist(); syncHud();
+        if (window.LLArt) window.LLArt.build();
+      },
+      coins: function (n) { S.save.coins = n | 0; persist(); syncHud(); },
+      catches: function (n) { S.save.catches = n | 0; persist(); syncHud(); checkAch(); },
+      spot: function (id) { enterSpot(id); closeSheet(); resetToIdle(); },
+      event: function (id) { startEvent(EVENT_BY[id]); },
+      endEvent: function () { endEvent(); },
+      relic: function (id) { S.save.items[id] = (S.save.items[id] || 0) + 1; S.save.stats.relics++; persist(); syncHud(); checkAch(); },
+      findRelic: function () { findRelic(); },
+      tournament: function () { startTournament(); },
+      endTournament: function () { if (S.tour) { S.tour.t = 0.01; } },
+      sheet: function (name) {
+        var map = { menu: menuHTML, spots: spotsHTML, trophy: trophyHTML, ach: achHTML, tour: tourIntroHTML, updates: updatesHTML, journal: journalHTML };
+        if (map[name]) openSheet(map[name](), 'wide');
+      },
+      state: function () { return { mode: S.mode, spot: S.save.spot, event: S.event && S.event.id, tour: S.tour && { t: S.tour.t, score: S.tour.score }, coins: S.save.coins }; }
     }
   };
 })();
