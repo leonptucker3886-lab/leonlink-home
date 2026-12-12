@@ -190,6 +190,35 @@ body[data-mode="text"] .toolbar,body[data-mode="preview"] .toolbar{opacity:.45}
 body.focus #menubar,body.focus #sidenav{display:none!important}
 @media print{#menubar,#sidenav,#textEditor,#previewPane,#spellCard{display:none!important}}
 </style>
+
+<style id="inkCodeCss">
+#codePane{display:none;background:#0b0e14;border:1px solid #57451a;border-radius:14px;overflow:hidden}
+body[data-mode="code"] #codePane{display:block}
+body[data-mode="code"] #pageScroll,body[data-mode="code"] #ruler,body[data-mode="code"] #textEditor,body[data-mode="code"] #previewPane{display:none!important}
+body[data-mode="code"] .toolbar{opacity:.45}
+#codeBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#14100a;border-bottom:1px solid #3a2f16}
+#codeBar input,#codeBar select{background:#0d1017;color:#f3e9d2;border:1px solid #57451a;border-radius:9px;padding:9px;min-height:42px;font:14px ui-monospace,monospace}
+#codeName{flex:1 1 140px;min-width:120px}
+#codeBar button{background:#241b0a;color:#ffe9a8;border:1px solid #6b5518;border-radius:9px;padding:9px 12px;min-height:42px;cursor:pointer;font:700 13px Georgia,serif;touch-action:manipulation}
+#codeBar button.on{background:linear-gradient(180deg,#e8c96a,#b98a1e);color:#171207}
+#codeFind{display:none;flex-wrap:wrap;gap:6px;padding:8px;background:#100d08;border-bottom:1px solid #3a2f16}
+#codeFind.open{display:flex}
+#codeFind input{flex:1 1 130px;background:#0d1017;color:#f3e9d2;border:1px solid #57451a;border-radius:9px;padding:9px;min-height:42px}
+#codeFind button{background:#241b0a;color:#ffe9a8;border:1px solid #6b5518;border-radius:9px;padding:9px 12px;min-height:42px;cursor:pointer}
+#codeWrap{position:relative;display:flex;height:calc(100dvh - 340px);min-height:380px;background:#0b0e14}
+#codeGutter{flex:0 0 52px;overflow:hidden;text-align:right;padding:14px 8px 14px 0;color:#6f6247;background:#0d1017;border-right:1px solid #2a2113;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;user-select:none}
+#codeScroll{position:relative;flex:1;overflow:hidden}
+#codeHi,#codeEd{position:absolute;inset:0;margin:0;padding:14px 16px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto;box-sizing:border-box}
+#codeHi{pointer-events:none;color:#e8dcc0;overflow:hidden}
+#codeEd{background:transparent;color:transparent;caret-color:#ffe9a8;border:0;outline:none;resize:none;-webkit-text-fill-color:transparent}
+#codeEd::selection{background:rgba(201,162,39,.35)}
+#codeWrap.wrap #codeHi,#codeWrap.wrap #codeEd{white-space:pre-wrap;word-break:break-word}
+.tok-k{color:#e8c96a;font-weight:700}.tok-s{color:#9fd08a}.tok-c{color:#7a7263;font-style:italic}.tok-n{color:#f0a35e}.tok-t{color:#7fc7d9}.tok-a{color:#d9a7e8}.tok-f{color:#ffe9a8}
+#codeStatus{padding:7px 12px;color:#b7a67f;font:12px ui-monospace,monospace;background:#100d08;border-top:1px solid #2a2113}
+#codeFrame{width:100%;height:calc(100dvh - 300px);min-height:420px;border:0;border-radius:8px;background:#fff}
+@media(max-width:899px){#codeWrap{height:calc(100dvh - 390px)}#modeSeg button{padding:9px 10px}}
+@media print{#codePane{display:none!important}}
+</style>
 </head><body data-theme="constitution">
 <div id="intro"><img src="/img/cards/inkline.svg" alt="Painted writer desk with gold fountain pen and Mushroom sleeping beside it"><div class="eyebrow">LEONLINK PRESENTS</div><div class="mark">Inkline</div><div class="bar"><i></i></div><small>TAP TO SKIP</small></div>
 <header><a class="home" href="/" aria-label="LeonLink home">LEONLINK</a><img src="/inkline-icon.svg" alt=""><div><h1>Inkline</h1><p>Write beautifully. Mushroom supervises.</p></div><div class="sp"></div><button class="pill" id="installBtn" hidden>Install</button><button class="pill" id="openBtn" title="Open a document — from this device or your Library (Ctrl+O)">📂 Open</button><button class="pill" id="saveBtn">Save</button><button class="pill fsBtn" id="fsBtn">Fullscreen</button><button class="pill" id="focusBtn">Focus</button></header>
@@ -197,10 +226,15 @@ body.focus #menubar,body.focus #sidenav{display:none!important}
 <div class="menu"><button data-menu>File</button><div class="drop">
 <button data-act="newBtn">New document <small>fresh page</small></button>
 <button data-act="openBtn">Open… <small>Ctrl+O</small></button>
+<button data-code-act="open">Open code file… <small>.html .css .js .json .py .md .txt</small></button>
+<button data-code-act="new">New code file</button>
 <button data-nav="library">Documents <small>your library</small></button>
 <div class="sep"></div>
 <button data-act="saveBtn">Save <small>Ctrl+S</small></button>
 <button data-act="saveFileBtn">Save to device file <small>.html</small></button>
+<button data-code-act="save">Save code file <small>download</small></button>
+<button data-code-act="copy">Copy code</button>
+<button data-code-act="run">Run code preview <small>sandboxed</small></button>
 <div class="sep"></div>
 <button data-act="exportTxt">Export <small>.txt</small></button>
 <button data-act="exportHtml">Export <small>.html</small></button>
@@ -227,6 +261,7 @@ body.focus #menubar,body.focus #sidenav{display:none!important}
 <div class="menu"><button data-menu>View</button><div class="drop">
 <button data-mode="rich">Rich editor <small>page</small></button>
 <button data-mode="text">Text editor <small>markdown</small></button>
+<button data-mode="code">Code editor <small>HTML CSS JS Python…</small></button>
 <button data-mode="preview">Preview <small>rendered</small></button>
 <div class="sep"></div>
 <button data-act="focusBtn">Focus mode</button>
@@ -272,7 +307,7 @@ body.focus #menubar,body.focus #sidenav{display:none!important}
 </div></div>
 <button id="spellBtn" title="Check spelling">✓ Spelling <b id="spellCount"></b></button>
 <div id="modeSeg" role="tablist" aria-label="Editor mode">
-<button data-mode="rich" class="on">Rich</button><button data-mode="text">Text</button><button data-mode="preview">Preview</button>
+<button data-mode="rich" class="on">Rich</button><button data-mode="text">Text</button><button data-mode="code">Code</button><button data-mode="preview">Preview</button>
 </div></div>
 <nav id="sidenav" aria-label="Inkline navigation">
 <button data-nav="library">Documents</button>
@@ -313,7 +348,40 @@ body.focus #menubar,body.focus #sidenav{display:none!important}
 <div id="spellList"></div>
 <button class="big ghost" id="spellClose">Close spelling</button></div>
 <div id="ruler" aria-hidden="true"></div><div id="pageScroll"><div id="pageWrap"><div id="editor" contenteditable="true" spellcheck="true"><h1 class="we-the-people">We the People</h1><p class="dropcap">Begin somewhere true. Write the first line like you mean it. Inkline saves on this device as you go — no account, no ads, nobody reading over your shoulder but Mushroom.</p></div></div></div>
-<textarea id="textEditor" aria-label="Text editor — markdown" spellcheck="true" placeholder="# Title&#10;&#10;Write in markdown. **Bold**, *italic*, ## headings, - lists."></textarea><div id="previewPane" aria-label="Preview"></div><div class="stats"><span><b id="words">0</b> words</span><span><b id="chars">0</b> characters</span><span><b id="readTime">0</b> min read</span><span>Page <b id="pageCount">1</b></span><span id="saved" aria-live="polite">Autosave on — saved on this device</span><span id="selWords"></span><span><b id="goalNow">0</b>/<button class="pill" id="goalBtn" style="min-height:32px;padding:2px 10px">500 word goal</button></span><span class="goalbar"><i id="goalFill"></i></span></div>
+<textarea id="textEditor" aria-label="Text editor — markdown" spellcheck="true" placeholder="# Title&#10;&#10;Write in markdown. **Bold**, *italic*, ## headings, - lists."></textarea><div id="previewPane" aria-label="Preview"></div>
+<div id="codePane" aria-label="Code editor">
+ <div id="codeBar">
+  <input id="codeName" value="untitled.html" aria-label="Code file name" spellcheck="false">
+  <select id="codeLang" aria-label="Language">
+   <option value="auto">Auto</option><option value="html">HTML</option><option value="css">CSS</option>
+   <option value="javascript">JavaScript</option><option value="json">JSON</option><option value="python">Python</option>
+   <option value="markdown">Markdown</option><option value="text">Text</option>
+  </select>
+  <button id="codeRun" type="button">▶ Run</button>
+  <button id="codeFindBtn" type="button">Find</button>
+  <button id="codeWrapBtn" type="button" aria-pressed="false">Wrap</button>
+  <button id="codeCopy" type="button">Copy</button>
+  <button id="codeSave" type="button">Save file</button>
+ </div>
+ <div id="codeFind">
+  <input id="codeFindText" placeholder="Find in code" aria-label="Find in code">
+  <input id="codeReplText" placeholder="Replace with" aria-label="Replace with">
+  <button id="codeFindNext" type="button">Next</button>
+  <button id="codeReplOne" type="button">Replace</button>
+  <button id="codeReplAll" type="button">Replace all</button>
+  <span id="codeFindMsg" style="color:#b7a67f;align-self:center"></span>
+ </div>
+ <div id="codeWrap">
+  <div id="codeGutter" aria-hidden="true">1</div>
+  <div id="codeScroll">
+   <pre id="codeHi" aria-hidden="true"></pre>
+   <textarea id="codeEd" aria-label="Code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="Write code here…"></textarea>
+  </div>
+ </div>
+ <div id="codeStatus">Code · saved on this device</div>
+</div>
+<input type="file" id="codeFile" accept=".html,.htm,.css,.js,.mjs,.json,.py,.md,.markdown,.txt,text/*" hidden>
+<div class="stats"><span><b id="words">0</b> words</span><span><b id="chars">0</b> characters</span><span><b id="readTime">0</b> min read</span><span>Page <b id="pageCount">1</b></span><span id="saved" aria-live="polite">Autosave on — saved on this device</span><span id="selWords"></span><span><b id="goalNow">0</b>/<button class="pill" id="goalBtn" style="min-height:32px;padding:2px 10px">500 word goal</button></span><span class="goalbar"><i id="goalFill"></i></span></div>
 <div class="grid">
 <button class="choice" id="saveBtn2"><b>Save</b><small>Save now, on this device</small></button>
 <button class="choice" id="saveFileBtn"><b>Save to device file</b><small>Pick a file to keep (.html)</small></button>
@@ -479,7 +547,7 @@ body.focus #menubar,body.focus #sidenav{display:none!important}
 <nav id="tabs"><button data-p="write" class="on">Write</button><button data-p="library">Library</button><button data-p="templates">Templates</button><button data-p="tools">Tools</button><button data-p="vault">Vault</button><button data-p="app">App</button></nav>
 <div id="toast"></div>
 <script>
-const $=id=>document.getElementById(id), editor=$("editor"), VERSION="3.0.0"; $("ver").textContent=VERSION;
+const $=id=>document.getElementById(id), editor=$("editor"), VERSION="3.1.0"; $("ver").textContent=VERSION;
 setTimeout(()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),650)},5000);
 $("intro").addEventListener("pointerdown",()=>{const i=$("intro");i.style.opacity=0;setTimeout(()=>i.remove(),300)});
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -554,7 +622,196 @@ download("inkline.html",html,"text/html");toast("Inkline downloaded — document
 $("newBtn").onclick=()=>{persist();newDoc("Untitled","<h1>New page.</h1><p></p>");toast("Fresh page")};
 $("exportTxt").onclick=()=>download(safe()+".txt",editor.innerText,"text/plain");
 $("exportHtml").onclick=()=>download(safe()+".html","<!doctype html><meta charset=utf-8><title>"+safe()+"</title><link href=\"https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@400;700&family=Lora:ital,wght@0,400;1,400&family=Inter:wght@400;700&family=Montserrat:wght@400;700&family=Caveat:wght@600&family=Pinyon+Script&family=Great+Vibes&family=Dancing+Script:wght@500;700&family=Cinzel:wght@600;800&family=Special+Elite&family=IBM+Plex+Mono&display=swap\" rel=\"stylesheet\"><style>body{font-family:Georgia;max-width:816px;margin:40px auto;line-height:1.7;padding:0 48px}</style>"+editor.innerHTML,"text/html");
-$("exportDoc").onclick=()=>download(safe()+".doc","<html xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset=utf-8></head><body>"+editor.innerHTML+"</body></html>","application/msword");
+$("exportDoc").onclick=()=>download(safe()+".doc","<html xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset=utf-8></head><body>"+editor.innerHTML+"
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const ed=$("codeEd"),hi=$("codeHi"),gut=$("codeGutter"),nameEl=$("codeName"),langEl=$("codeLang"),status=$("codeStatus");
+const SAMPLE='<!doctype html>\n<html>\n<head><meta charset="utf-8"><title>My page</title>\n<style>body{font-family:Georgia;background:#10131c;color:#f3e9d2;text-align:center;padding:40px}button{padding:12px 20px;border-radius:999px}</style></head>\n<body>\n<h1>Hello from Inkline</h1>\n<p>Edit the code, then tap Run.</p>\n<button onclick="this.textContent=\'It works\'">Tap me</button>\n</body>\n</html>';
+let saved={};try{saved=JSON.parse(localStorage.getItem("inkline-code")||"{}")}catch(e){}
+ed.value=saved.text||SAMPLE; nameEl.value=saved.name||"untitled.html"; langEl.value=saved.lang||"auto";
+let wrap=!!saved.wrap, codeActive=false;
+const extLang={html:"html",htm:"html",css:"css",js:"javascript",mjs:"javascript",json:"json",py:"python",md:"markdown",markdown:"markdown",txt:"text"};
+function lang(){
+ if(langEl.value!=="auto")return langEl.value;
+ const ext=(nameEl.value.split(".").pop()||"").toLowerCase();
+ if(extLang[ext])return extLang[ext];
+ const t=ed.value.trim();
+ if(/^<!doctype|^<html|^</i.test(t))return"html";
+ if(/^[\[{]/.test(t))return"json";
+ if(/^(def |import |from |print\()/m.test(t))return"python";
+ if(/^[.#@][\w-]+\s*\{/m.test(t))return"css";
+ return"javascript";
+}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+const KW={
+ javascript:"const let var function return if else for while do switch case break continue new class extends import from export default async await try catch finally throw typeof instanceof in of null undefined true false this",
+ python:"def return if elif else for while import from as class try except finally with lambda pass break continue None True False and or not in is print len range",
+ css:"important media keyframes",
+ json:"true false null",html:"",markdown:"",text:""};
+function highlight(){
+ const L=lang(),src=ed.value;let out="",i=0;
+ const kw=new Set((KW[L]||"").split(" ").filter(Boolean));
+ while(i<src.length){
+  const rest=src.slice(i);let m;
+  if(L==="html"&&(m=rest.match(/^<!--[\s\S]*?-->/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if((L==="javascript"||L==="css")&&(m=rest.match(/^\/\*[\s\S]*?\*\//))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(L==="javascript"&&(m=rest.match(/^\/\/[^\n]*/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if((L==="python"||L==="markdown")&&(m=rest.match(/^#[^\n]*/))){out+='<span class="tok-c">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(m=rest.match(/^"(?:\\.|[^"\\])*"|^'(?:\\.|[^'\\])*'|^`(?:\\.|[^`\\])*`/)){out+='<span class="tok-s">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(L==="html"&&(m=rest.match(/^<\/?[a-zA-Z][\w-]*/))){out+='<span class="tok-t">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(L==="html"&&(m=rest.match(/^[a-zA-Z-]+(?==)/))){out+='<span class="tok-a">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(m=rest.match(/^\b\d+(?:\.\d+)?\b/)){out+='<span class="tok-n">'+esc(m[0])+"</span>";i+=m[0].length;continue}
+  if(m=rest.match(/^[A-Za-z_$][\w$]*/)){
+    const w=m[0],after=src.slice(i+w.length);
+    if(kw.has(w))out+='<span class="tok-k">'+esc(w)+"</span>";
+    else if(/^\s*\(/.test(after))out+='<span class="tok-f">'+esc(w)+"</span>";
+    else if(L==="css"&&/^\s*:/.test(after))out+='<span class="tok-a">'+esc(w)+"</span>";
+    else out+=esc(w);
+    i+=w.length;continue}
+  out+=esc(src[i]);i++;
+ }
+ hi.innerHTML=out+"\n";
+ const lines=src.split("\n").length;let g="";for(let n=1;n<=lines;n++)g+=n+"\n";gut.textContent=g;
+ syncScroll();updateStatus();
+}
+function syncScroll(){hi.scrollTop=ed.scrollTop;hi.scrollLeft=ed.scrollLeft;gut.scrollTop=ed.scrollTop}
+function persist(){try{localStorage.setItem("inkline-code",JSON.stringify({text:ed.value,name:nameEl.value,lang:langEl.value,wrap}))}catch(e){}}
+let saveT;function queue(){clearTimeout(saveT);saveT=setTimeout(persist,400)}
+function updateStatus(extra){
+ const upto=ed.value.slice(0,ed.selectionStart),ln=upto.split("\n").length,col=upto.length-upto.lastIndexOf("\n");
+ status.textContent=lang()+" · line "+ln+", col "+col+" · "+ed.value.split("\n").length+" lines · saved on this device"+(extra?" · "+extra:"");
+}
+function bracketInfo(){
+ const pos=ed.selectionStart,t=ed.value,pairs={"(":")","[":"]","{":"}"},rev={")":"(","]":"[","}":"{"};
+ let idx=-1,ch="";
+ if(pairs[t[pos]]){idx=pos;ch=t[pos]}else if(rev[t[pos-1]]){idx=pos-1;ch=t[pos-1]}
+ if(idx<0){updateStatus();return}
+ const open=pairs[ch]?ch:rev[ch],close=pairs[open];let depth=0;
+ if(pairs[ch]){for(let i=idx;i<t.length;i++){if(t[i]===open)depth++;if(t[i]===close&&--depth===0){updateStatus("bracket match line "+t.slice(0,i).split("\n").length);return}}}
+ else{for(let i=idx;i>=0;i--){if(t[i]===close)depth++;if(t[i]===open&&--depth===0){updateStatus("bracket match line "+t.slice(0,i).split("\n").length);return}}}
+ updateStatus("unmatched bracket");
+}
+ed.addEventListener("input",()=>{highlight();queue()});
+ed.addEventListener("scroll",syncScroll);
+ed.addEventListener("keyup",bracketInfo);ed.addEventListener("click",bracketInfo);
+nameEl.addEventListener("input",()=>{highlight();queue()});
+langEl.addEventListener("change",()=>{highlight();queue()});
+function insertText(txt,back){
+ const a=ed.selectionStart,b=ed.selectionEnd;
+ ed.setRangeText(txt,a,b,"end");if(back)ed.selectionStart=ed.selectionEnd=ed.selectionEnd-back;
+ highlight();queue();
+}
+ed.addEventListener("keydown",e=>{
+ const pairs={"(":")","[":"]","{":"}",'"':'"',"'":"'","`":"`"};
+ if(e.key==="Tab"){
+  e.preventDefault();
+  const a=ed.selectionStart,b=ed.selectionEnd,sel=ed.value.slice(a,b);
+  if(sel.includes("\n")){
+   const start=ed.value.lastIndexOf("\n",a-1)+1,block=ed.value.slice(start,b);
+   const changed=e.shiftKey?block.replace(/^ {1,2}/gm,""):block.replace(/^/gm,"  ");
+   ed.setRangeText(changed,start,b,"select");
+  }else if(e.shiftKey){
+   const start=ed.value.lastIndexOf("\n",a-1)+1,lead=ed.value.slice(start,a).match(/^ {1,2}/);
+   if(lead){ed.setRangeText("",start,start+lead[0].length,"end");ed.selectionStart=ed.selectionEnd=a-lead[0].length}
+  }else insertText("  ");
+  highlight();queue();return;
+ }
+ if(e.key==="Enter"){
+  const a=ed.selectionStart,line=ed.value.slice(ed.value.lastIndexOf("\n",a-1)+1,a);
+  const indent=(line.match(/^\s*/)||[""])[0],extra=/[{(\[:]\s*$/.test(line)?"  ":"";
+  if(indent||extra){e.preventDefault();
+   if(extra&&pairs[line.trim().slice(-1)]===ed.value[a]){insertText("\n"+indent+extra+"\n"+indent,indent.length+1)}
+   else insertText("\n"+indent+extra);
+   return}
+ }
+ if(pairs[e.key]&&ed.selectionStart===ed.selectionEnd){
+  if((e.key==='"'||e.key==="'"||e.key==="`")&&/[\w]/.test(ed.value[ed.selectionStart-1]||""))return;
+  e.preventDefault();insertText(e.key+pairs[e.key],1);return;
+ }
+ if([")","]","}",'"',"'","`"].includes(e.key)&&ed.value[ed.selectionStart]===e.key&&ed.selectionStart===ed.selectionEnd){
+  e.preventDefault();ed.selectionStart=ed.selectionEnd=ed.selectionStart+1;bracketInfo();return;
+ }
+ if(e.key==="Backspace"&&ed.selectionStart===ed.selectionEnd){
+  const a=ed.selectionStart;
+  if(pairs[ed.value[a-1]]===ed.value[a]){e.preventDefault();ed.setRangeText("",a-1,a+1,"end");highlight();queue()}
+ }
+});
+function applyWrap(){$("codeWrap").classList.toggle("wrap",wrap);$("codeWrapBtn").classList.toggle("on",wrap);$("codeWrapBtn").setAttribute("aria-pressed",wrap)}
+$("codeWrapBtn").addEventListener("pointerdown",e=>{e.preventDefault();wrap=!wrap;applyWrap();queue();ed.focus()});
+$("codeFindBtn").addEventListener("pointerdown",e=>{e.preventDefault();$("codeFind").classList.toggle("open");$("codeFindText").focus()});
+function findNext(){
+ const q=$("codeFindText").value;if(!q)return;
+ let idx=ed.value.indexOf(q,ed.selectionEnd);if(idx<0)idx=ed.value.indexOf(q);
+ if(idx<0){$("codeFindMsg").textContent="not found";return}
+ $("codeFindMsg").textContent="";ed.focus();ed.setSelectionRange(idx,idx+q.length);bracketInfo();
+}
+$("codeFindNext").addEventListener("pointerdown",e=>{e.preventDefault();findNext()});
+$("codeReplOne").addEventListener("pointerdown",e=>{e.preventDefault();
+ const q=$("codeFindText").value;if(!q)return;
+ if(ed.value.slice(ed.selectionStart,ed.selectionEnd)===q){ed.setRangeText($("codeReplText").value,ed.selectionStart,ed.selectionEnd,"end");highlight();queue()}
+ findNext()});
+$("codeReplAll").addEventListener("pointerdown",e=>{e.preventDefault();
+ const q=$("codeFindText").value;if(!q)return;
+ const parts=ed.value.split(q);ed.value=parts.join($("codeReplText").value);
+ $("codeFindMsg").textContent=(parts.length-1)+" replaced";highlight();queue()});
+function downloadCode(){
+ persist();
+ const types={html:"text/html",css:"text/css",javascript:"text/javascript",json:"application/json",python:"text/x-python",markdown:"text/markdown",text:"text/plain"};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ed.value],{type:types[lang()]||"text/plain"}));
+ a.download=nameEl.value.trim()||"untitled.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function copyCode(){
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ed.value).then(()=>updateStatus("copied"));
+ else{ed.select();document.execCommand("copy");updateStatus("copied")}
+}
+$("codeSave").addEventListener("pointerdown",e=>{e.preventDefault();downloadCode()});
+$("codeCopy").addEventListener("pointerdown",e=>{e.preventDefault();copyCode()});
+function runPreview(){
+ codeActive=true;persist();
+ const L=lang(),pane=$("previewPane");let doc="";
+ if(L==="html")doc=ed.value;
+ else if(L==="css")doc="<!doctype html><style>"+ed.value+"</style><body><h1>CSS preview</h1><p>Sample text with a <a href='#'>link</a>.</p><button>Button</button><div class='box'>.box</div></body>";
+ else if(L==="javascript")doc="<!doctype html><body style='font-family:monospace;padding:20px'><h3>Console</h3><pre id=o></pre><script>const o=document.getElementById('o');console.log=(...a)=>o.textContent+=a.join(' ')+'\\n';window.onerror=e=>o.textContent+='Error: '+e+'\\n';try{"+ed.value.replace(/<\/script/gi,"<\\/script")+"}catch(e){o.textContent+='Error: '+e}<\/script></body>";
+ else if(L==="json"){let pretty;try{pretty=JSON.stringify(JSON.parse(ed.value),null,2)}catch(e){pretty="JSON error: "+e.message}doc="<!doctype html><pre style='font-family:monospace;padding:20px;white-space:pre-wrap'>"+esc(pretty)+"</pre>"}
+ else doc="<!doctype html><pre style='font-family:monospace;padding:20px;white-space:pre-wrap'>"+esc(ed.value)+"</pre>"+(L==="python"?"<p style='font-family:Georgia;padding:0 20px'>Python is shown, not run — browsers can't run it natively.</p>":"");
+ pane.innerHTML="";const f=document.createElement("iframe");
+ f.id="codeFrame";f.title="Code preview (sandboxed)";f.setAttribute("sandbox","allow-scripts");f.srcdoc=doc;pane.appendChild(f);
+}
+$("codeRun").addEventListener("pointerdown",e=>{e.preventDefault();
+ document.querySelector('#modeSeg button[data-mode="preview"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))});
+/* mode integration: runs after Inkline's own mode handler */
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("pointerdown",()=>{
+ const m=b.dataset.mode;
+ if(m==="code"){codeActive=true;highlight();setTimeout(()=>ed.focus(),60)}
+ else if(m==="preview"&&codeActive){runPreview()}
+ else if(m==="rich"||m==="text"){codeActive=false}
+}));
+document.querySelectorAll('[data-nav="preview"]').forEach(b=>b.addEventListener("pointerdown",()=>{
+ if(codeActive)setTimeout(runPreview,0);
+}));
+document.querySelectorAll("[data-code-act]").forEach(b=>b.addEventListener("pointerdown",e=>{
+ e.preventDefault();document.querySelectorAll(".menu.open").forEach(m=>m.classList.remove("open"));
+ const act=b.dataset.codeAct;
+ if(act==="open"){$("codeFile").value="";$("codeFile").click()}
+ else if(act==="new"){codeActive=true;ed.value="";nameEl.value="untitled.html";langEl.value="auto";
+   document.querySelector('#modeSeg button[data-mode="code"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));highlight();queue()}
+ else if(act==="save")downloadCode();
+ else if(act==="copy")copyCode();
+ else if(act==="run"){codeActive=true;
+   document.querySelector('#modeSeg button[data-mode="preview"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}))}
+}));
+$("codeFile").addEventListener("change",e=>{
+ const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{codeActive=true;ed.value=t;nameEl.value=f.name;langEl.value="auto";highlight();queue();
+  document.querySelector('#modeSeg button[data-mode="code"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));
+ }).catch(()=>updateStatus("could not open file"));
+});
+applyWrap();highlight();
+})();
+</script>
+</body></html>","application/msword");
 $("printBtn").onclick=()=>window.print();
 function openMenu(showIt){$("openMenu").hidden=!showIt}
 function openFromDevice(){$("importFile").value="";$("importFile").click()}
