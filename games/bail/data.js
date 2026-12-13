@@ -145,12 +145,12 @@
       props: [
         { t: 'lamp', x: 180, s: 300 }, { t: 'cart', x: 380, s: 80 }, { t: 'cart', x: 520, s: 78 },
         { t: 'lamp', x: 900, s: 300 }, { t: 'cart', x: 1320, s: 80 },
-        { t: 'dumpster', x: 1720, s: 120 }, { t: 'cart', x: 1950, s: 80 },
-        { t: 'cone', x: 2470, s: 70 }, { t: 'cart', x: 2520, s: 78 }
+        { t: 'cart', x: 1950, s: 80 }, { t: 'cart', x: 2180, s: 78 },
+        { t: 'cone', x: 2380, s: 70 }, { t: 'cart', x: 2470, s: 78 }, { t: 'dumpster', x: 2520, s: 120 }
       ],
       exits: [
         { x: 60, to: 'shoulder', tx: 2140, label: 'Back to the highway' },
-        { x: 1700, to: 'walmartin', tx: 120, label: 'Go inside' },
+        { x: 1700, to: 'walmartin', tx: 120, label: 'the automatic doors' },
         { x: 2560, to: 'strip', tx: 140, label: 'The strip', cond: function (g) { return g.f('phone'); } }
       ],
       npcs: [
@@ -295,7 +295,7 @@
     await g.say('leon', 'That rabbit started it. I have a whole diorama.');
     await g.say('april', 'He does. It is in the shed. It is very fair to the rabbit.');
     await g.say('officer', 'Sir. Step out of the vehicle.');
-    await g.say('leon', 'Baby. Do not do anything stupid. Do something smart, then stupid. Smart first.');
+    await g.say('leon', 'April. Do not do anything stupid. Do something smart, then stupid. Smart first.');
     await g.narrate('The deputy puts Leon in the back of the cruiser. The plastic seat makes a sound like a sad duck.');
     await g.say('officer', 'Ma am. Are you all right?');
     await g.say('april', 'Oh no. The heat. The humidity. The. Um. The paperwork.');
@@ -389,20 +389,24 @@
         g.flag('metBarb', 1);
         await g.say('barb', 'Welcome to Walmart.');
         await g.say('april', 'My phone is dead. I need minutes.');
-        await g.say('barb', 'Electronics. Inside, back wall. Ten dollars.');
-        await g.say('april', 'I have four.');
-        await g.say('barb', 'Then you need six more dollars. I have a job. It is carts.');
+        await g.say('barb', 'Electronics. Inside, back wall. Thirty-five dollars.');
+        await g.say('april', 'Thirty-five? I have ' + g.S.money + '.');
+        await g.say('barb', 'Then you are ' + Math.max(0, 35 - g.S.money) + ' short. I have a job. It is carts.');
         await g.say('april', 'How many carts?');
         await g.say('barb', 'Five. The wind takes them. Or Kevin takes them. We do not talk about Kevin.');
         g.flag('cartJob', 1);
-        g.obj('Round up carts: 0 / 5');
+        g.obj('Round up carts in the lot: 0 / 5');
       } else if (g.f('cartsDone') && !g.f('cartPaid')) {
         g.flag('cartPaid', 1);
         await g.say('barb', 'Five carts. You did not ask questions. I respect that.');
         g.cash(15);
         g.give('corndog', 1);
         await g.say('barb', 'Fifteen dollars and a corn dog. Do not eat the corn dog before the corn dog eats you.');
-        g.obj('Go inside. Buy a minutes card at the electronics counter.');
+        g.obj('Walk to the automatic doors. Electronics is in the back.');
+      } else if (g.f('cartJob') && !g.f('phone') && g.S.money < 35) {
+        await g.say('barb', 'Short again? The wind never stops. Five more carts, fifteen more dollars.');
+        ['cart1', 'cart2', 'cart3', 'cart4', 'cart5', 'cartsDone', 'cartPaid'].forEach(function (k) { g.flag(k, 0); });
+        g.obj('Round up carts in the lot: 0 / 5');
       } else if (g.f('phone')) {
         await g.say('barb', 'Welcome to Walmart.');
         await g.say('april', 'You said that already.');
@@ -418,20 +422,21 @@
         await g.say('april', 'The counter is empty. A sign says BACK IN FIVE MINUTES. It is laminated. It has been there since 2019.');
         return;
       }
-      await g.say('clerk', 'Minutes? Ten dollars. Cash. No returns. No refunds. No exceptions.');
-      if (g.S.money < 10) {
+      await g.say('clerk', 'Minutes? Thirty-five dollars. Card, activation, and a bag. Mostly the bag.');
+      if (g.S.money < 35) {
         await g.say('april', 'I have ' + g.S.money + ' dollars.');
         await g.say('clerk', 'Then you have a problem and I have a line.');
         await g.say('clerk', 'Do the cart job. Barb is always hiring. Barb is the only one hiring.');
         return;
       }
-      var c = await g.ask('clerk', 'Ten dollars for the minutes card?', ['Buy it', 'Not yet']);
+      var c = await g.ask('clerk', 'Thirty-five dollars for the minutes card?', ['Buy it', 'Not yet']);
       if (c !== 0) return;
-      g.charge(10);
+      g.charge(35);
       g.flag('phone', 1);
       await g.say('clerk', 'Do not lose it. People lose it.');
-      await g.say(null, 'The phone wakes up. 47 notifications. Three of them are from Leon.');
-      g.obj('Call the jail. Leon is waiting.');
+      await g.say(null, 'The phone wakes up. 47 notifications. Two are about the rabbit.');
+      await g.say(null, 'Then it rings. The screen says COUNTY JAIL — COLLECT CALL.');
+      await D.scripts.leonCall(g);
       await g.toast('PHONE UNLOCKED — tap the phone button');
       g.save();
     },
@@ -439,9 +444,11 @@
     leonCall: async function (g) {
       if (!g.f('leonCall1')) {
         g.flag('leonCall1', 1);
-        await g.say('leon', 'April? Baby? Are you in jail too?');
-        await g.say('april', 'No. I am at Walmart.');
-        await g.say('leon', 'That is worse.');
+        await g.say('april', 'Hello?');
+        await g.say('leon', 'April. It is Leon. Do not hang up. This call costs you four dollars a minute.');
+        await g.say('april', 'Then talk fast. I am in electronics.');
+        await g.say('leon', 'I got my one call. I called the car first. It did not pick up.');
+        await g.say('april', 'The car is fine. They left it.');
         await g.say('april', 'How much is bail?');
         await g.say('leon', 'Five hundred dollars.');
         await g.say('april', 'Five hundred?');
@@ -451,7 +458,7 @@
         await g.say('april', 'Define illegal.');
         await g.say('leon', '...Do not get caught.');
         await g.say('leon', 'Listen. Courtney is selling stuff on the strip. Ali knows everybody. Clyde has the garage and a truck.');
-        await g.say('leon', 'And baby. The green. Sell the green. Not to me. I am in jail.');
+        await g.say('leon', 'And April. The green. Sell the green. Not to me. I am in jail.');
         g.obj('Raise $500. Sell green and warm Coca-Cola on the strip.');
         g.flag('ch2', 1);
         await g.toast('NEW OBJECTIVE: $500 bail');
@@ -471,7 +478,7 @@
     ali: async function (g) {
       if (!g.f('metAli')) {
         g.flag('metAli', 1);
-        await g.say('ali', 'April. Sweetheart. You look like a woman who just found out what bail costs.');
+        await g.say('ali', 'April. You look like a woman who just found out what bail costs.');
         await g.say('april', 'Five hundred dollars.');
         await g.say('ali', 'Five hundred? For Leon? That is a bargain. I would have charged six.');
         await g.say('ali', 'Sit. Breathe. Look at the water. There is no water. Look at the flamingo.');
@@ -488,7 +495,7 @@
         await g.toast('Fanny pack upgraded — carry 10 goods. Tap SELL near a customer.');
         await g.say('ali', 'One more thing. The Bunny Man runs this strip. If he asks for a fee, smile, nod, and count your exits.');
       } else {
-        var c = await g.ask('ali', 'What do you need, honey?', ['How do I sell better?', 'About the Bunny Man', 'Just saying hi']);
+        var c = await g.ask('ali', 'What do you need, April?', ['How do I sell better?', 'About the Bunny Man', 'Just saying hi']);
         if (c === 0) {
           await g.say('ali', 'Stop the needle in the green. Perfect is worth half again. Miss and you might as well give it away.');
           await g.say('ali', 'And sell what they want. Green people want green. Cola people want cola. It is not complicated. It is only difficult.');
@@ -605,32 +612,35 @@
     },
 
     payphone: async function (g) {
-      await g.say('april', 'A payphone. It works. It still costs fifty cents.');
       if (!g.f('leonCall2')) {
         g.flag('leonCall2', 1);
-        await g.say('leon', 'Hello? April? Where are you?');
+        await g.say(null, 'The payphone is ringing. Nobody calls a payphone in 2026.');
+        await g.say('april', '...Hello?');
+        await g.say('leon', 'April. It is Leon. I got my one call. It goes to a gas station.');
+        await g.say('april', 'You called a payphone?');
+        await g.say('leon', 'I called every payphone in the county. One of them had to be you.');
         await g.say('april', 'Gas station. The Bunny Man took half my money.');
         await g.say('leon', 'Of course he did. He took my lawnmower in 2019 and called it a lien.');
         await g.say('april', 'How do I beat him?');
         await g.say('leon', 'You do not beat him with a fist. You beat him with a receipt. He cannot stand to be documented.');
         await g.say('april', 'That is the dumbest weakness I have ever heard.');
-        await g.say('leon', 'You are in Florida, baby. Aim low.');
+        await g.say('leon', 'You are in Florida. Aim low.');
       } else {
-        await g.say('april', 'The payphone ate my quarter. The phone company is the real criminal.');
+        await g.say('april', 'The payphone rings once and stops. The jail has a budget.');
       }
     },
 
     clyde: async function (g) {
       if (!g.f('metClyde')) {
         if (!g.f('ch4')) {
-          await g.say('clyde', 'You are Leon\'s girl. The rabbit is looking for you.');
+          await g.say('clyde', 'You are Leon\'s friend. The rabbit is looking for you.');
           await g.say('april', 'Let him look.');
           await g.say('clyde', 'No. Let him find you. Man like that only respects a receipt and a witness.');
           await g.say('clyde', 'Go talk to him on the strip. Then come back and I will take you to his field.');
           return;
         }
         g.flag('metClyde', 1);
-        await g.say('clyde', 'You are Leon\'s girl.');
+        await g.say('clyde', 'You are Leon\'s friend.');
         await g.say('april', 'I am April.');
         await g.say('clyde', 'That is what I said.');
         await g.say('april', 'I need to get to the Bunny Man\'s field.');
@@ -677,7 +687,7 @@
       if (!g.f('sawLeon')) {
         g.flag('sawLeon', 1);
         await g.say(null, 'Leon is behind the fence in an orange jumpsuit. He looks weirdly good in it.');
-        await g.say('leon', 'Baby! You came! Do not stand in the light!');
+        await g.say('leon', 'April! You came! Do not stand in the light!');
         await g.say('april', 'I am standing in a parking lot.');
         await g.say('leon', 'It is Florida. The light has a shift.');
         await g.say('leon', 'They set it at five hundred. Do you have five hundred?');
@@ -687,7 +697,7 @@
         await g.say('april', 'I saw him.');
         await g.say('leon', 'He is a good boy. Do not leave him.');
       } else {
-        await g.say('leon', 'Still ' + g.S.money + '? Keep going, baby. The bunny is a landlord. Landlords are weak to paperwork.');
+        await g.say('leon', 'Still ' + g.S.money + '? Keep going. The bunny is a landlord. Landlords are weak to paperwork.');
         if (g.S.money >= 500) await g.say('leon', 'Wait. Is that five hundred? April. APRIL.');
         if (g.S.money >= 500) await g.payBail();
       }
@@ -784,7 +794,7 @@
     await g.say('april', 'I have exact. I have been carrying exact for two days.');
     await g.narrate('The deputy counts it twice. She counts it a third time because April is watching.');
     await g.say('officer', '...Sign here. And here. And initial here. This last one is for me.');
-    await g.say('leon', 'BABY.');
+    await g.say('leon', 'APRIL.');
     await g.say('april', 'You are wearing the jumpsuit.');
     await g.say('leon', 'I am keeping the jumpsuit.');
     await g.say('mush', '(Mushroom loses his entire mind.)');
@@ -799,7 +809,7 @@
     await g.say('april', 'Do not get used to it. We are not doing this again.');
     await g.narrate('A cruiser pulls up behind them. The window rolls down. It is Officer Darlene.');
     await g.say('officer', 'License and registration.');
-    await g.say('leon', '...Baby?');
+    await g.say('leon', '...April?');
     await g.say('april', 'I am going to fake a faint.');
     await g.say('leon', 'Smart first. Then stupid.');
     await g.endingScreen();
@@ -822,9 +832,11 @@
     walmartin: async function (g) {
       if (!g.f('wmInHello')) {
         g.flag('wmInHello', 1);
-        await g.say('april', 'Air conditioning. Fluorescent light. This is the closest thing to church in this county.');
+        await g.say(null, 'The automatic doors open before April touches them. Cold air, fluorescent light, the smell of new tires.');
+        await g.say('april', 'Air conditioning. This is the closest thing to church in this county.');
         await g.say('april', 'Electronics is in the back. It is always in the back.');
       }
+      if (!g.f('phone')) g.obj('Walk to the electronics counter on the back wall.');
     },
     strip: async function (g) {
       if (!g.f('stripHello')) {

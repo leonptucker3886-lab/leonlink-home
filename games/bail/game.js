@@ -817,13 +817,6 @@
           };
           box.appendChild(row);
         });
-        if (flag('phone') && id === 'walmart') {
-          var extra = document.createElement('button');
-          extra.className = 'srow special';
-          extra.innerHTML = '<div class="snam"><b>Call the county jail</b><small>Collect call. They charge you to worry.</small></div><div class="sright"><span class="sprice">FREE</span></div>';
-          extra.onclick = function () { $('shop').classList.remove('on'); res(); setTimeout(function () { run(function () { return D.scripts.leonCall(API); }); }, 60); };
-          box.appendChild(extra);
-        }
       }
       render();
     });
@@ -852,14 +845,12 @@
           '<li>You cannot lose the trip. You can only lose a little money.</li></ul></div>';
       } else if (tab === 'people') {
         box.innerHTML = '<div class="pcard"><span class="pk">MESSAGES</span>' +
-          msg('Leon', 'Baby. Bail is $500. Do not do anything illegal. Okay do something a little illegal.', flag('phone')) +
-          msg('Leon', 'They gave me a jumpsuit. It fits. That is the scary part.', flag('leonCall1')) +
+          msg('Leon', 'April. Bail is $500. Do not do anything illegal. Okay do something a little illegal.', flag('phone')) +
+          msg('Leon', 'Collect call. I am fine. The food is not food.', flag('leonCall1')) +
           msg('Courtney', 'Yard sale. I have a fanny pack and a taser. Do not ask about the taser.', flag('metCourtney')) +
           msg('Ali', 'Rule one: it is a unit of wellness. Rule two: the price is a feeling.', flag('metAli')) +
           msg('UNKNOWN', 'Rent is due. I know where you park. — B.', flag('bunnyTax')) + '</div>' +
-          '<button class="pbig" id="callLeon">Call Leon</button>';
-        var cl = $('callLeon');
-        if (cl) cl.onclick = function () { closePhone(); setTimeout(function () { run(function () { return D.scripts.leonCall(API); }); }, 80); };
+          '<div class="pcard"><span class="pk">RULES</span><p class="ptext">The county jail does not take calls. Leon can only call out, and it is collect. Answer when it rings.</p></div>';
       } else {
         var mins = Math.floor((S.secs || 0) / 60);
         box.innerHTML = '<div class="pcard"><span class="pk">STATS</span><div class="pstats">' +
