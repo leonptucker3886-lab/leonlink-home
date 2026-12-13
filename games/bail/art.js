@@ -365,10 +365,10 @@
       });
     })).then(function () {
       var names = ['card', 'shoulder', 'walmart', 'walmartin', 'strip', 'gas', 'jail', 'field',
-        'gator', 'cart', 'gnome', 'flamingo', 'iguana', 'hoa'];
+        'hector', 'breakguy', 'cart', 'gnome', 'flamingo', 'iguana', 'hoa'];
       return Promise.all(names.map(function (n) {
         var src = '/img/bail/' + n + '.jpg';
-        if (/^(gator|cart|gnome|flamingo|iguana|hoa)$/.test(n)) src = '/img/bail/' + n + '.jpg';
+        if (/^(hector|breakguy|cart|gnome|flamingo|iguana|hoa)$/.test(n)) src = '/img/bail/' + n + '.jpg';
         return new Promise(function (res) {
           var im = new Image();
           im.onload = im.onerror = function () { ART.images['img:' + n] = im; res(); };

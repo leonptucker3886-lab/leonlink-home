@@ -21,10 +21,15 @@
 
   /* -------------------------------------------------------------- enemies */
   D.enemies = {
-    gator: {
-      name: 'Sunburnt Gator', img: 'gator', lv: 2, hp: 40, atk: 9, def: 1, spd: 4, xp: 14, cash: 9,
-      intro: 'A gator in sunglasses unfolds itself from the ditch.',
+    hector: {
+      name: 'Hector Hater', tag: 'Hector', img: 'hector', lv: 2, hp: 40, atk: 9, def: 1, spd: 4, xp: 14, cash: 9,
+      intro: 'A guy in a gator suit climbs out of the ditch. The suit is for work. The anger is his own.',
       moves: [{ n: 'Tail Whip', p: 1.0 }, { n: 'Sunburn Glare', p: 0.6, k: 'weaken' }, { n: 'Big Chomp', p: 1.35, k: 'heavy', t: 2 }]
+    },
+    breakguy: {
+      name: 'Walmart Guy on Break', tag: 'On Break', img: 'breakguy', lv: 3, hp: 46, atk: 10, def: 2, spd: 6, xp: 17, cash: 11,
+      intro: 'A blue vest over a gator suit. He is on break. He has been on break for two hours.',
+      moves: [{ n: 'Break Room Bite', p: 1.1 }, { n: 'Vest Flap', p: 0.8, k: 'weaken' }, { n: 'Time Clock', p: 1.4, k: 'heavy', t: 2 }]
     },
     cart: {
       name: 'Cart Wraith', img: 'cart', lv: 2, hp: 34, atk: 8, def: 0, spd: 10, xp: 12, cash: 7,
@@ -130,7 +135,7 @@
       ],
       exits: [{ x: 2240, to: 'walmart', tx: 160, label: 'Walmart — 1 mile', cond: function (g) { return g.f('ch1'); } }],
       npcs: [],
-      spawns: [{ id: 'gator', x: 1750, cond: function (g) { return !g.f('firstFight'); } }],
+      spawns: [{ id: 'hector', x: 1750, cond: function (g) { return !g.f('firstFight'); } }],
       hotspots: [
         { id: 'sign', x: 1450, label: 'Sun N Fun sign', once: 'sign', run: async function (g) {
           await g.say(null, 'The sign is blank. The sun does all the work.');
@@ -166,6 +171,7 @@
       ],
       spawns: [
         { id: 'cart', x: 1050, cond: function (g) { return g.f('ch1'); } },
+        { id: 'breakguy', x: 2250, cond: function (g) { return g.f('ch1'); } },
         { id: 'gnome', x: 2050, cond: function (g) { return g.f('phone'); } }
       ]
     },
@@ -211,7 +217,7 @@
         { id: 'flamingo', x: 2760, cond: function (g) { return g.f('ch3'); } },
         { id: 'flamingo', x: 900, cond: function (g) { return g.f('ch3'); } },
         { id: 'flamingo', x: 3020, cond: function (g) { return g.f('ch3'); } },
-        { id: 'gator', x: 2950, cond: function (g) { return g.f('ch4'); } }
+        { id: 'hector', x: 2950, cond: function (g) { return g.f('ch4'); } }
       ],
       hotspots: [
         { id: 'dumpster', x: 2140, label: 'Dumpster', show: function (g) { return g.f('heat'); }, run: 'dumpster' }
@@ -233,8 +239,8 @@
       npcs: [{ id: 'clyde', x: 1380, label: 'Clyde', script: 'clyde' }],
       spawns: [
         { id: 'hoa', x: 900, cond: function (g) { return g.f('ch4'); } },
-        { id: 'gator', x: 1820, cond: function (g) { return g.f('ch4'); } },
-        { id: 'gator', x: 700, cond: function (g) { return g.f('gatorQuest'); } }
+        { id: 'hector', x: 1820, cond: function (g) { return g.f('ch4'); } },
+        { id: 'breakguy', x: 700, cond: function (g) { return g.f('gatorQuest'); } }
       ],
       hotspots: [
         { id: 'payphone', x: 620, label: 'Payphone', run: 'payphone' }
@@ -308,7 +314,7 @@
     g.cash(4);
     g.save();
     await g.say(null, 'WALK: A / D or the arrows. TALK: E or USE. BATTLE: pick SLAP and keep breathing.');
-    await g.toast('A gator has been watching the whole thing');
+    await g.toast('A man in a gator suit has been watching the whole thing');
   };
 
   D.cart = async function (g) {
@@ -325,18 +331,20 @@
   };
 
   D.scripts = {
-    /* ---------------- chapter 1: the gator ---------------- */
+    /* ---------------- chapter 1: the gator suit ---------------- */
     firstFight: async function (g) {
       g.flag('firstFight', 1);
       await g.say(null, 'Something in the ditch clears its throat.');
-      await g.say('gator', 'Y\'all gonna pay for that curb I scratched?');
+      await g.say('hector', 'Y\'all gonna pay for that curb I scratched?');
       await g.say('april', 'The car did that.');
-      await g.say('gator', 'The car ain\'t here.');
-      var r = await g.battle('gator', { tutorial: true });
+      await g.say('hector', 'The car ain\'t here.');
+      await g.say('april', 'Are you a gator?');
+      await g.say('hector', 'I am a guy in a gator suit. The suit is for work. The anger is mine.');
+      var r = await g.battle('hector', { tutorial: true });
       if (r === 'win') {
         await g.say('april', 'Okay. New plan. Walk faster.');
         g.cash(6);
-        await g.toast('+$6 from the gator. Do not ask.');
+        await g.toast('+$6 from Hector Hater. Do not ask.');
       }
       g.save();
     },
@@ -354,12 +362,12 @@
         g.cash(20);
         await g.say('april', 'I would never. Not twice.');
         await g.say('marcus', 'Courtney has a yard sale on the strip. Ali is at the motel. Clyde has the garage. That is your map.');
-        await g.say('marcus', 'And April. If a gator talks to you, do not answer. It only encourages them.');
+        await g.say('marcus', 'And April. If a guy in a gator suit talks to you, do not answer. It only encourages them.');
       } else if (g.f('gatorQuest') && g.f('gatorsDone') && !g.f('gatorPaid')) {
         g.flag('gatorPaid', 1);
         g.cash(60);
         g.give('tase', 1);
-        await g.say('marcus', 'Three gators. My pond is a pond again.');
+        await g.say('marcus', 'Three guys in gator suits. My pond is a pond again.');
         await g.say('marcus', 'Sixty dollars and the pink taser. Do not tase a person unless they deserve it. You will know.');
       } else {
         await g.say('marcus', 'You look like a woman with a business plan and no capital.');
@@ -370,15 +378,17 @@
           await g.say('marcus', 'Price the green high. They will argue. That is the dance. Enjoy the dance.');
         } else if (!g.f('gatorQuest')) {
           g.flag('gatorQuest', 1);
-          await g.say('marcus', 'Three gators got into my pond. My pond is a kiddie pool. It is not even my kiddie pool.');
+          await g.say('marcus', 'Three guys in gator suits got into my pond. One of them says his name is Hector Hater.');
+          await g.say('april', 'Hector Hater?');
+          await g.say('marcus', 'He hates the park. He hates the pond. He wears the suit so nobody knows. Everybody knows.');
           await g.say('marcus', 'Clear them out and I will pay you sixty dollars and give you the pink taser.');
           await g.say('april', 'Why is it pink?');
           await g.say('marcus', 'Because it was on sale.');
-          g.obj('Clear three gators for Marcus. Then get back to the bail.');
+          g.obj('Clear three gator-suit guys out of Marcus\'s pond.');
         } else if (g.f('gatorsDone')) {
           await g.say('marcus', 'You cleared them. Come back when I find my wallet.');
         } else {
-          await g.say('marcus', 'Gators. Three. They are in the pond and the pond is in the yard and the yard is mine.');
+          await g.say('marcus', 'Suit guys. Three. They are in the pond and the pond is in the yard and the yard is mine.');
         }
       }
       g.save();
@@ -716,7 +726,7 @@
         await g.say('april', 'Come on, Mushroom. We are getting him out.');
         await g.narrate('Mushroom joins the trip. He fits perfectly in the passenger side, like he has always been there.');
         g.give('corndog', 1);
-        await g.say('april', 'That is the last corn dog. Do not tell the gator.');
+        await g.say('april', 'That is the last corn dog. Do not tell the guys in the suits.');
         await g.toast('MUSHROOM joined. He helps in battles. Good boy.');
         g.obj('Raise $500. The field is off the county road.');
       } else {

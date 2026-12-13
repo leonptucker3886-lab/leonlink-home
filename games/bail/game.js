@@ -358,7 +358,7 @@
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.strokeStyle = 'rgba(255,180,110,.55)'; ctx.lineWidth = 2 * scene.k; ctx.stroke();
     ctx.font = '800 ' + Math.max(8, 8.5 * scene.k) + 'px Arial Narrow, sans-serif';
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffd9a8';
-    ctx.fillText(D.enemies[m.id].name.toUpperCase(), x, y + r + 14 * scene.k);
+    ctx.fillText((D.enemies[m.id].tag || D.enemies[m.id].name).toUpperCase(), x, y + r + 14 * scene.k);
   }
 
   /* ----------------------------------------------------------- simulation */
@@ -411,7 +411,7 @@
     busy = true;
     m.live = false;
     var id = m.id;
-    if (S.zone === 'shoulder' && id === 'gator' && !flag('firstFight')) {
+    if (S.zone === 'shoulder' && id === 'hector' && !flag('firstFight')) {
       (async function () {
         try { await D.scripts.firstFight(API); } catch (e) { console.error(e); }
         monsters = monsters.filter(function (x) { return x !== m; });
@@ -432,10 +432,10 @@
             toast('Three flamingos handled. Tell Courtney.');
           } else toast('Flamingo down (' + flag('flamingoC') + '/3). Courtney will want to hear about it.');
         }
-        if (id === 'gator' && flag('gatorQuest') && !flag('gatorsDone')) {
+        if ((id === 'hector' || id === 'breakguy') && flag('gatorQuest') && !flag('gatorsDone')) {
           flag('gatorC', (flag('gatorC') || 0) + 1);
-          if (flag('gatorC') >= 3) { flag('gatorsDone', 1); toast('Three gators handled. Marcus owes you.'); }
-          else toast('Gator down (' + flag('gatorC') + '/3).');
+          if (flag('gatorC') >= 3) { flag('gatorsDone', 1); toast('Three suit guys handled. Marcus owes you.'); }
+          else toast('Suit guy down (' + flag('gatorC') + '/3).');
         }
       }
       m.cool = 0;
@@ -659,7 +659,7 @@
   var NAMES = {
     april: 'APRIL', leon: 'LEON', officer: 'DEPUTY DARLENE', bunny: 'BUNNY MAN',
     courtney: 'COURTNEY', ali: 'ALI', marcus: 'MARCUS', clyde: 'CLYDE', mush: 'MUSHROOM',
-    barb: 'BARB', clerk: 'ELECTRONICS', gator: 'GATOR'
+    barb: 'BARB', clerk: 'ELECTRONICS', hector: 'HECTOR HATER', breakguy: 'GUY ON BREAK'
   };
   var dlgRes = null, typing = null, dlgFull = '', dlgAdvance = null;
 
