@@ -4,16 +4,16 @@
 'use strict';
 (function () {
   const $ = (s) => document.querySelector(s);
-  /* Crew, roles and portraits come straight from Sun N Fun: War Over Bunny Man
-     (ORIG_DEFS in /games/sun-n-fun.html and the painted faces in /img/sun-n-fun). */
+  /* Portraits come from Sun N Fun: War Over Bunny Man (/img/sun-n-fun).
+     Names only here: the game night does not use their war roles. */
   const CAST = {
-    leon: { name: 'Leon', img: '/img/sun-n-fun/leon.jpg', tag: 'Stonewall' },
-    april: { name: 'April', img: '/img/sun-n-fun/april.jpg', tag: 'Field Medic' },
-    courtney: { name: 'Courtney', img: '/img/sun-n-fun/courtney.jpg', tag: 'Marksman' },
-    marcus: { name: 'Marcus', img: '/img/sun-n-fun/marcus.jpg', tag: 'Heavy' },
-    ali: { name: 'Ali', img: '/img/sun-n-fun/ali.jpg', tag: 'Engineer' },
-    clyde: { name: 'Clyde', img: '/img/sun-n-fun/clyde.jpg', tag: 'Shit Kicker' },
-    bunny: { name: 'Bunny Man', img: '/img/sun-n-fun/bunny-man.jpg', tag: 'the landlord' }
+    leon: { name: 'Leon', img: '/img/sun-n-fun/leon.jpg' },
+    april: { name: 'April', img: '/img/sun-n-fun/april.jpg' },
+    courtney: { name: 'Courtney', img: '/img/sun-n-fun/courtney.jpg' },
+    marcus: { name: 'Marcus', img: '/img/sun-n-fun/marcus.jpg' },
+    ali: { name: 'Ali', img: '/img/sun-n-fun/ali.jpg' },
+    clyde: { name: 'Clyde', img: '/img/sun-n-fun/clyde.jpg' },
+    bunny: { name: 'Bunny Man', img: '/img/sun-n-fun/bunny-man.jpg' }
   };
   const ALL_CAST = ['leon', 'april', 'courtney', 'marcus', 'ali', 'clyde', 'bunny'];
   const HUMANS = ['leon', 'april', 'courtney', 'marcus', 'ali', 'clyde'];
@@ -47,7 +47,7 @@
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function loadSetup() {
-    const base = { game: 'lots', humans: 2, len: 'classic', bots: true, cast: ['leon', 'april', 'courtney', 'marcus'] };
+    const base = { game: 'lots', humans: 2, len: 'classic', bots: true, cast: ['leon', 'april', 'courtney', 'marcus'], you: ['', '', '', ''] };
     try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); return s && s.cast ? Object.assign(base, s) : base; } catch (e) { return base; }
   }
   function saveSetup() { try { localStorage.setItem(SKEY, JSON.stringify(setup)); } catch (e) {} }
@@ -58,6 +58,26 @@
   }
   function tokenHTML(q) {
     return '<span class="tok" style="--c:' + q.color.h + '"><img src="' + q.img + '" alt="' + q.name + '"></span>';
+  }
+
+  /* ---------------- seats ---------------- */
+  /* A seat is a crew member, or your own character: a typed name and a plain
+     initial token, so nobody has to play as somebody else. */
+  function cleanName(v) { return String(v == null ? '' : v).replace(/[^A-Za-z0-9 .'-]/g, '').slice(0, 14); }
+  function customName(i) { return cleanName(setup.you && setup.you[i]).trim() || 'Player ' + (i + 1); }
+  function avatarFor(name, i) {
+    const clean = cleanName(name).trim();
+    const ini = clean ? clean.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() : '?';
+    const col = COLORS[i % 4].h;
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#101926"/>' +
+      '<circle cx="60" cy="60" r="52" fill="' + col + '" opacity=".28"/>' +
+      '<text x="60" y="76" font-family="Georgia,serif" font-weight="700" font-size="46" fill="' + col + '" text-anchor="middle">' + ini + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function seatPerson(i) {
+    const id = setup.cast[i];
+    if (id === 'you' || !CAST[id]) { const nm = customName(i); return { id: 'you', name: nm, img: avatarFor(nm, i) }; }
+    return { id: id, name: CAST[id].name, img: CAST[id].img };
   }
 
   /* ---------------- sound ---------------- */
@@ -173,12 +193,13 @@
     N.over = true;
     $('#pass').classList.remove('show');
     const cup = loadCup();
-    cup[p.id] = (cup[p.id] || 0) + 1;
+    const cupKey = p.id === 'you' ? 'you:' + p.name.toLowerCase() : p.id;
+    cup[cupKey] = (cup[cupKey] || 0) + 1;
     saveCup(cup);
     $('#wimg').src = p.img; $('#wimg').alt = p.name;
     $('#wname').textContent = p.name + ' wins';
     $('#wreason').textContent = GAME_META[N.game].name + ' — ' + reason + '.';
-    $('#wstats').textContent = LEN[setup.len].label + ' · ' + N.players.length + ' players · round ' + N.rounds + ' · cup wins ' + cup[p.id];
+    $('#wstats').textContent = LEN[setup.len].label + ' · ' + N.players.length + ' players · round ' + N.rounds + ' · cup wins ' + cup[cupKey];
     $('#win').classList.add('show');
     confetti();
     snd.win();
@@ -955,17 +976,22 @@
 
     let seats = '';
     for (let i = 0; i < setup.humans; i++) {
-      const id = setup.cast[i] || HUMANS[i];
+      const p = seatPerson(i);
       seats += '<div class="seat">' +
-        '<button class="port" data-h="cycle" data-i="' + i + '" aria-label="Change player ' + (i + 1) + '"><img src="' + CAST[id].img + '" alt=""></button>' +
-        '<div class="who"><b>' + CAST[id].name + '</b><small>' + CAST[id].tag + ' · tap the face to change</small></div>' +
+        '<button class="port" data-h="cycle" data-i="' + i + '" aria-label="Change player ' + (i + 1) + ' face"><img src="' + p.img + '" alt=""></button>' +
+        '<div class="who"><input class="nmIn" data-in="name" data-i="' + i + '" value="' + p.name.replace(/"/g, '&quot;') + '" maxlength="14" autocomplete="off" aria-label="Player ' + (i + 1) + ' name"></div>' +
         '<span class="tag">PLAYER ' + (i + 1) + '</span></div>';
     }
 
     const cup = loadCup();
-    const cupIds = Object.keys(cup).filter((id) => CAST[id] && cup[id] > 0).sort((a, b) => cup[b] - cup[a]).slice(0, 6);
-    const cupHTML = cupIds.length
-      ? cupIds.map((id) => '<span class="cupP"><img src="' + CAST[id].img + '" alt="">' + CAST[id].name + ' <b>' + cup[id] + '</b></span>').join('')
+    const cupKeys = Object.keys(cup).filter((k) => (CAST[k] || k.indexOf('you:') === 0) && cup[k] > 0).sort((a, b) => cup[b] - cup[a]).slice(0, 6);
+    const cupHTML = cupKeys.length
+      ? cupKeys.map((k) => {
+          const mine = k.indexOf('you:') === 0;
+          const nm = mine ? k.slice(4).replace(/^./, (c) => c.toUpperCase()) : CAST[k].name;
+          const im = mine ? avatarFor(nm, 0) : CAST[k].img;
+          return '<span class="cupP"><img src="' + im + '" alt="">' + nm + ' <b>' + cup[k] + '</b></span>';
+        }).join('')
       : '<p class="cupEmpty">No cups yet. Somebody has to win first.</p>';
 
     const botsLine = bots.length
@@ -982,6 +1008,7 @@
       '<section class="pick"><div class="sh">Pick a board</div><div class="games">' + gameCards + '</div></section>' +
       '<section class="setup cardPanel">' +
       '<div class="sh">Who is playing?</div>' +
+      '<p class="blurb" style="margin:-2px 2px 8px">Type your own name to play as yourself, or tap a face to take one of the crew.</p>' +
       '<div class="seg" role="group" aria-label="Number of people">' +
       [1, 2, 3, 4].map((n) => '<button data-h="humans" data-n="' + n + '" class="' + (setup.humans === n ? 'on' : '') + '">' + n + (n === 1 ? ' player' : ' players') + '</button>').join('') +
       '</div>' +
@@ -995,7 +1022,7 @@
       '<button class="btn gold wide big" data-h="start" style="margin-top:14px">Deal me in</button>' +
       '</section>' +
       '<section class="cup cardPanel"><div class="sh">The Game Night cup</div><div class="cupRow">' + cupHTML + '</div>' +
-      (cupIds.length ? '<button class="btn sm out" data-h="resetcup" style="margin-top:10px">New night</button>' : '') +
+      (cupKeys.length ? '<button class="btn sm out" data-h="resetcup" style="margin-top:10px">New night</button>' : '') +
       '</section>' +
       '<p class="foot">Free to play. No ads. Built at Sun N Fun.<br><a href="/games.html">All the games</a></p>';
   }
@@ -1019,23 +1046,23 @@
   function startNight() {
     if (setup.humans < 2) setup.bots = true;
     if (setup.humans >= 4) setup.bots = false;
-    const ids = setup.cast.slice(0, setup.humans);
+    const seats = [];
+    for (let i = 0; i < setup.humans; i++) seats.push(seatPerson(i));
     if (setup.bots) {
-      const used = ids.slice();
-      const pool = ALL_CAST.filter((x) => used.indexOf(x) < 0);
+      const pool = ALL_CAST.filter((x) => seats.every((s) => s.id !== x));
       shuffle(pool);
-      pool.slice(0, Math.max(0, 4 - setup.humans)).forEach((id) => ids.push(id));
+      pool.slice(0, Math.max(0, 4 - setup.humans)).forEach((id) => seats.push({ id: id, name: CAST[id].name, img: CAST[id].img }));
     }
-    if (ids.length < 2) {
-      const extra = ALL_CAST.filter((x) => ids.indexOf(x) < 0)[0];
-      if (extra) ids.push(extra);
+    if (seats.length < 2) {
+      const extra = ALL_CAST.filter((x) => seats.every((s) => s.id !== x))[0];
+      if (extra) seats.push({ id: extra, name: CAST[extra].name, img: CAST[extra].img });
     }
     N = {
       game: setup.game, len: setup.len, players: [], turn: 0, rounds: 1, over: false, log: []
     };
-    ids.forEach((id, i) => {
+    seats.forEach((s, i) => {
       N.players.push({
-        i: i, id: id, name: CAST[id].name, img: CAST[id].img,
+        i: i, id: s.id, name: s.name, img: s.img,
         bot: i >= setup.humans, color: COLORS[i % 4], alive: true
       });
     });
@@ -1076,13 +1103,16 @@
     }
     if (d.h === 'cycle') {
       const i = +d.i;
-      const used = setup.cast.slice(0, setup.humans).filter((x, j) => j !== i);
-      let idx = HUMANS.indexOf(setup.cast[i]);
-      for (let k = 0; k < HUMANS.length; k++) {
-        idx = (idx + 1) % HUMANS.length;
-        if (used.indexOf(HUMANS[idx]) < 0) break;
+      const order = HUMANS.concat(['you']);
+      const used = setup.cast.filter((x, j) => j !== i && j < setup.humans);
+      let idx = order.indexOf(setup.cast[i]);
+      if (idx < 0) idx = order.length - 1;
+      for (let k = 0; k < order.length; k++) {
+        idx = (idx + 1) % order.length;
+        const cand = order[idx];
+        if (cand === 'you' || used.indexOf(cand) < 0) break;
       }
-      setup.cast[i] = HUMANS[idx];
+      setup.cast[i] = order[idx];
       saveSetup(); snd.click(); renderHome();
     }
     if (d.h === 'start') { snd.click(); startNight(); }
@@ -1092,6 +1122,23 @@
         renderHome();
       }
     }
+  });
+
+  /* typing a name makes that seat your own character; a crew name brings the face back */
+  $('#home').addEventListener('input', function (e) {
+    const inp = e.target.closest('[data-in="name"]');
+    if (!inp) return;
+    const i = +inp.dataset.i;
+    const clean = cleanName(inp.value);
+    if (inp.value !== clean) inp.value = clean;
+    setup.you[i] = clean;
+    const match = HUMANS.filter((h) => CAST[h].name.toLowerCase() === clean.trim().toLowerCase())[0];
+    setup.cast[i] = match || 'you';
+    saveSetup();
+    const seat = inp.closest('.seat');
+    const face = seat && seat.querySelector('.port img');
+    const p = seatPerson(i);
+    if (face && face.getAttribute('src') !== p.img) face.src = p.img;
   });
 
   $('#game').addEventListener('click', function (e) {
