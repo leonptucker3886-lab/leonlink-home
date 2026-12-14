@@ -4,14 +4,16 @@
 'use strict';
 (function () {
   const $ = (s) => document.querySelector(s);
+  /* Crew, roles and portraits come straight from Sun N Fun: War Over Bunny Man
+     (ORIG_DEFS in /games/sun-n-fun.html and the painted faces in /img/sun-n-fun). */
   const CAST = {
-    leon: { name: 'Leon', img: '/games/snf-art/leon.webp', tag: 'the boss' },
-    april: { name: 'April', img: '/games/snf-art/april.webp', tag: 'the queen' },
-    courtney: { name: 'Courtney', img: '/games/snf-art/courtney.webp', tag: 'the hustler' },
-    marcus: { name: 'Marcus', img: '/games/snf-art/marcus.webp', tag: 'the hunter' },
-    ali: { name: 'Ali', img: '/games/snf-art/ali.webp', tag: 'the charmer' },
-    clyde: { name: 'Clyde', img: '/games/snf-art/clyde.webp', tag: 'the wall' },
-    bunny: { name: 'Bunny Man', img: '/games/snf-art/bunny.webp', tag: 'the wild card' }
+    leon: { name: 'Leon', img: '/img/sun-n-fun/leon.jpg', tag: 'Stonewall' },
+    april: { name: 'April', img: '/img/sun-n-fun/april.jpg', tag: 'Field Medic' },
+    courtney: { name: 'Courtney', img: '/img/sun-n-fun/courtney.jpg', tag: 'Marksman' },
+    marcus: { name: 'Marcus', img: '/img/sun-n-fun/marcus.jpg', tag: 'Heavy' },
+    ali: { name: 'Ali', img: '/img/sun-n-fun/ali.jpg', tag: 'Engineer' },
+    clyde: { name: 'Clyde', img: '/img/sun-n-fun/clyde.jpg', tag: 'Shit Kicker' },
+    bunny: { name: 'Bunny Man', img: '/img/sun-n-fun/bunny-man.jpg', tag: 'the landlord' }
   };
   const ALL_CAST = ['leon', 'april', 'courtney', 'marcus', 'ali', 'clyde', 'bunny'];
   const HUMANS = ['leon', 'april', 'courtney', 'marcus', 'ali', 'clyde'];

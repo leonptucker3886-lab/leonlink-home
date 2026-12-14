@@ -1,6 +1,6 @@
 /* Sun N Fun Trip: Bail Money — hand-built vector cast and roadside props.
    Every figure is drawn from primitives so the walk cycle, moods and props
-   can change without a sprite sheet. Painted portraits live in /games/snf-art. */
+   can change without a sprite sheet. Painted portraits live in /img/sun-n-fun. */
 (function () {
   var ART = (window.BAIL_ART = {});
 
