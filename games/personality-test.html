@@ -184,6 +184,43 @@ ISTP:["The Virtuoso","Ti Se Ni Fe","Hands on, head cool. You understand things b
 ISFP:["The Adventurer","Fi Se Ni Te","Quiet on the outside, a whole wild garden inside. You live by feel and beauty and your own unspoken code."],
 ESTP:["The Entrepreneur","Se Ti Fe Ni","You read the room, take the shot, learn by impact. Life is happening now and you're not watching it through glass."],
 ESFP:["The Entertainer","Se Fi Te Ni","You turn ordinary nights into stories. Generous, alive, allergic to dull — and deeper than the act suggests."]};
+const DEEP={
+lantern:{stress:"You go silent and keep working. Everyone thinks you're fine because you look fine.",crack:"Snapping at the one person who didn't deserve it, then hating yourself for a week.",help:"One person you don't have to hold the lantern for. Say the hard thing out loud once.",trigger:"Being taken for granted by the people you carried.",growth:"Let someone carry the light for a mile."},
+watchdog:{stress:"Hypervigilance. You check locks, re-read texts, and replay every look.",crack:"Accusing before asking. The bark comes out before the facts do.",help:"Proof, not promises. Routine, sleep, and a person who stays consistent.",trigger:"Secrets. Anything said behind your back.",growth:"Trust one thing you can't verify."},
+campfire:{stress:"You get louder and busier. More plans, more people, less sleep.",crack:"A sudden crash: phone off, curtains shut, nobody gets in.",help:"Being cared for without having to host it. Someone who brings the wood for once.",trigger:"Being left out, or a cold room that won't warm up.",growth:"Sit by somebody else's fire and let it be enough."},
+storm:{stress:"Reckless moves. Quitting, driving fast, picking the fight on purpose.",crack:"Burning the whole thing down just to feel the heat end.",help:"Movement with a target. A hard workout, a real deadline, a friend who rides along.",trigger:"Being boxed in, slowed down, or told to wait.",growth:"Stay one more day in the calm and see what grows."},
+porch:{stress:"Overthinking loops. Researching the problem instead of facing it.",crack:"Cold, cutting words that are accurate and cruel at the same time.",help:"Getting up off the porch. One small action beats ten clever theories.",trigger:"Being forced to decide before you've thought it through.",growth:"Act at seventy percent sure."},
+fixer:{stress:"Fixing everything in sight except the actual problem, which is you.",crack:"Taking over, steamrolling, and doing it yourself angry.",help:"A broken thing you're allowed to fix, then a night where nothing needs fixing.",trigger:"Helplessness. Watching something fail that you can't touch.",growth:"Listen without a toolbox in your hand."},
+moonwatcher:{stress:"You sink. The mood takes the wheel and the world goes grey.",crack:"Vanishing. Nobody hears from you, and you call it protecting them.",help:"Making something with the feeling: write it, paint it, play it loud.",trigger:"Being called too sensitive, or being misread on purpose.",growth:"Say what you feel in plain words, to one person."},
+trailblazer:{stress:"Restlessness turns into an escape plan. New city, new job, new anything.",crack:"Leaving without saying goodbye.",help:"A real challenge close to home, and a reason to stay that's yours.",trigger:"Routine with no exit. Being told this is it.",growth:"Finish one thing all the way."},
+hearthkeeper:{stress:"Over-giving. More cooking, more favors, more yes, and a quiet hurt.",crack:"The resentment spills all at once, with a list of everything you ever did.",help:"Asking for what you need before you're empty, and someone who notices first.",trigger:"Ingratitude. Effort that nobody sees.",growth:"Say no and let the house survive it."},
+ridge:{stress:"Withdrawal. Fewer words, longer walks, colder replies.",crack:"Cutting someone off for good over one wrong move.",help:"Space without being abandoned. One person who checks in and doesn't push.",trigger:"Being controlled, managed, or told what to think.",growth:"Ask for help once, and take it."}};
+const LETTER={E:"outward",I:"inward",S:"grounded",N:"far-seeing",T:"head-first",F:"heart-first",J:"planned",P:"open"};
+function compat(c1,a1,c2,a2){let sc=50,notes=[];
+if(c1[1]===c2[1]){sc+=15;notes.push("You see the world the same way ("+LETTER[c1[1]]+"), so you rarely have to explain yourselves.");}else{sc-=8;notes.push("One of you is "+LETTER[c1[1]]+", the other "+LETTER[c2[1]]+". Expect 'how did you miss that?' fights both ways.");}
+if(c1[0]!==c2[0]){sc+=8;notes.push("Outward and inward balance each other: one opens doors, one keeps the house quiet.");}else{sc+=4;notes.push("Same energy level ("+LETTER[c1[0]]+"), so nobody feels dragged out or left home.");}
+if(c1[2]!==c2[2]){sc+=6;notes.push("Head and heart together cover each other's blind spots, if you respect the other way of deciding.");}else{sc+=5;notes.push("You decide the same way ("+LETTER[c1[2]]+"), so arguments resolve quickly.");}
+if(c1[3]!==c2[3]){sc-=4;notes.push("Planner meets open-ender. Agree early on who sets the schedule.");}else{sc+=6;notes.push("Same pace ("+LETTER[c1[3]]+"). Daily life runs smooth.");}
+if(ARCH[a1].click.includes(a2)||ARCH[a2].click.includes(a1)){sc+=14;notes.push(ARCH[a1].name+" and "+ARCH[a2].name+" click. The cards like this pairing.");}
+if(ARCH[a1].rub.includes(a2)||ARCH[a2].rub.includes(a1)){sc-=10;notes.push(ARCH[a1].name+" and "+ARCH[a2].name+" rub. That friction can teach both of you, if neither runs.");}
+if(a1===a2){sc+=5;notes.push("Same card: you understand each other instantly, and you share the same blind spot.");}
+sc=Math.max(18,Math.min(98,sc));
+const v=sc>=85?"Kindred spirits":sc>=70?"Strong match":sc>=55?"Worth the work":sc>=40?"Sparks and friction":"Opposite shores";
+return{sc,v,notes,watch:"Under stress, "+ARCH[a1].name+" tends toward: "+DEEP[a1].stress.toLowerCase()+" "+ARCH[a2].name+" tends toward: "+DEEP[a2].stress.toLowerCase()};}
+function compareHTML(r){const codes=Object.keys(T16),pf=window.__friend||{};
+return `<div class="card" id="cmpCard"><h3>Compare with a friend</h3>
+<p class="small">Pick their code and card, or send them your link. When they open it, the test will compare you automatically.</p>
+<div class="row"><select id="cmpCode" style="flex:1;padding:10px;font-size:18px">${codes.map(c=>`<option ${pf.c===c?"selected":""}>${c}</option>`).join('')}</select>
+<select id="cmpArch" style="flex:2;padding:10px;font-size:18px">${Object.entries(ARCH).map(([k,a])=>`<option value="${k}" ${pf.a===k?"selected":""}>${a.name}</option>`).join('')}</select></div>
+<button class="bigbtn" id="cmpBtn">Read the match</button><div id="cmpOut"></div>
+<button class="ghostbtn" id="cmpLink" style="width:100%">Copy my compare link</button></div>`;}
+function runCompare(r,c2,a2){const m=compat(r.code,r.archKey,c2,a2);
+$('cmpOut').innerHTML=`<div class="code" style="font-size:44px">${m.sc}%</div><p class="center"><b style="font-family:Cinzel,serif">${m.v}</b></p>
+<p class="center small">${r.code} ${ARCH[r.archKey].name} + ${c2} ${ARCH[a2].name}</p>${m.notes.map(n=>`<p>${n}</p>`).join('')}<p><b>Watch for.</b> ${m.watch}</p>`;}
+function wireCompare(r){const b=$('cmpBtn');if(!b)return;b.onclick=()=>runCompare(r,$('cmpCode').value,$('cmpArch').value);
+$('cmpLink').onclick=async()=>{const u=`https://www.leonlink.net/games/personality-test.html?c=${r.code}&a=${r.archKey}`;try{await navigator.clipboard.writeText(u);$('cmpLink').textContent="Link copied";}catch(e){$('cmpLink').textContent=u;}};
+const pf=window.__friend;if(pf&&T16[pf.c]&&ARCH[pf.a])runCompare(r,pf.c,pf.a);}
+try{const p=new URLSearchParams(location.search);if(p.get('c'))window.__friend={c:p.get('c').toUpperCase(),a:p.get('a')};}catch(e){}
 const FUNC={Ni:"Introverted Intuition — sees the pattern and where it's heading, all at once.",Ne:"Extraverted Intuition — sparks possibilities, connects far-apart things.",Si:"Introverted Sensing — memory, detail, what worked before.",Se:"Extraverted Sensing — right here, right now, senses wide open.",Ti:"Introverted Thinking — builds the model until it's airtight.",Te:"Extraverted Thinking — organizes the outside world to get it done.",Fi:"Introverted Feeling — inner compass, values that don't bend.",Fe:"Extraverted Feeling — reads the room, keeps people in harmony."};
 const Q=[
 ["EI","Friday night, long week behind you. The porch lights are on down the road — folks gathered, music going. You…",[["Head down there. Being around people puts charge back in me.","E",2,"campfire"],["Go, but I know I'll slip home early to recharge.","E",1,"hearthkeeper"],["Stay home. Quiet is how I come back to life.","I",2,"moonwatcher"],["One good person, my porch, that's plenty.","I",1,"lantern"]]],
@@ -275,10 +312,15 @@ ${archCard(r.archKey)}
 <p><b>How people see you.</b> ${a.seen}</p><p><b>Work.</b> ${a.work}</p>
 <p><b>Love.</b> ${a.love}</p><p><b>Friendship.</b> ${a.friend}</p>
 <p class="hand">Next move: ${a.next}</p></div>
+<div class="card"><h3>Under pressure</h3>
+<p><b>Stress looks like.</b> ${DEEP[r.archKey].stress}</p><p><b>When you crack.</b> ${DEEP[r.archKey].crack}</p>
+<p><b>What brings you back.</b> ${DEEP[r.archKey].help}</p><p><b>Shadow trigger.</b> ${DEEP[r.archKey].trigger}</p>
+<p class="hand">Growth edge: ${DEEP[r.archKey].growth}</p></div>
 <div class="card"><h3>Who you click with — and who rubs</h3>
 <p><b>Clicks:</b> ${a.click.map(k=>ARCH[k].name).join(" · ")}</p>
 <p><b>Rubs:</b> ${a.rub.map(k=>ARCH[k].name).join(" · ")}</p>
 <p class="small">Rub isn't enemy. Rub is friction that teaches — if both of you can stand the heat.</p></div>
+${compareHTML(r)}
 <button class="bigbtn" id="shareBtn">Share my result</button>
 <div class="row"><button class="ghostbtn" id="retakeBtn">Retake the test</button><button class="ghostbtn" data-go2="types">See all ten cards</button></div>
 <p class="small center">Same four-letter system as INTJ / ENFP. Not the official MBTI test — no test on a phone is. This one just refuses to bore you.</p>`;}
@@ -295,7 +337,7 @@ else{await navigator.clipboard.writeText(text);s.textContent="Copied — paste i
 catch(e){if(e&&e.name==='AbortError')return;
 try{await navigator.clipboard.writeText(text);s.textContent="Copied — paste it anywhere";}
 catch(e2){s.textContent="Couldn't share — screenshot your card";}}};
-const rt=$('retakeBtn');if(rt)rt.onclick=()=>{go('test');start();};
+wireCompare(lastResult);const rt=$('retakeBtn');if(rt)rt.onclick=()=>{go('test');start();};
 document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));}
 $('resultBox').innerHTML=`<div class="card" style="margin-top:22px"><h3>No result yet</h3><p>The mirror's waiting. 32 questions, four minutes, one honest code.</p><button class="bigbtn" onclick="go('test');start()">Start the test</button></div>`;
 $('typeGrid').innerHTML=Object.entries(ARCH).map(([k,a])=>`<button class="typecell" data-arch="${k}"><img loading="lazy" src="/img/personality/${a.img}.svg" alt="Painted card: ${a.name}"><div><b>${a.name}</b><span>${a.line}</span></div></button>`).join('');
