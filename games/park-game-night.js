@@ -17,6 +17,9 @@
   };
   const ALL_CAST = ['leon', 'april', 'courtney', 'marcus', 'ali', 'clyde', 'bunny'];
   const HUMANS = ['leon', 'april', 'courtney', 'marcus', 'ali', 'clyde'];
+  /* Extra painted faces from the saga, for a player who makes their own character. */
+  const YOU_FACES = ['abel', 'dwayne', 'earl', 'lacy', 'marlene', 'preacher', 'razor', 'tanya', 'mushroom', 'bunny']
+    .map((n) => ({ id: n, img: '/img/sun-n-fun/faces/' + n + '.jpg' }));
   const COLORS = [
     { n: 'gold', h: '#e8a33d' }, { n: 'sea', h: '#5ec8b0' },
     { n: 'rust', h: '#e0685a' }, { n: 'plum', h: '#b08bf0' }
@@ -47,12 +50,13 @@
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function loadSetup() {
-    const base = { game: 'lots', humans: 2, len: 'classic', bots: true, cast: ['leon', 'april', 'courtney', 'marcus'], you: ['', '', '', ''] };
+    const base = { game: 'lots', humans: 2, len: 'classic', bots: true, cast: ['leon', 'april', 'courtney', 'marcus'], you: ['', '', '', ''], youFace: ['', '', '', ''] };
     try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); return s && s.cast ? Object.assign(base, s) : base; } catch (e) { return base; }
   }
   function saveSetup() { try { localStorage.setItem(SKEY, JSON.stringify(setup)); } catch (e) {} }
   function loadCup() { try { return JSON.parse(localStorage.getItem(CUP) || '{}'); } catch (e) { return {}; } }
   function saveCup(c) { try { localStorage.setItem(CUP, JSON.stringify(c)); } catch (e) {} }
+  function cupWins(v) { return typeof v === 'number' ? v : (v && v.w) || 0; }
   function btn(label, act, cls, extra) {
     return '<button class="btn ' + (cls || 'gold') + '" data-act="' + act + '"' + (extra || '') + '>' + label + '</button>';
   }
@@ -76,8 +80,28 @@
   }
   function seatPerson(i) {
     const id = setup.cast[i];
-    if (id === 'you' || !CAST[id]) { const nm = customName(i); return { id: 'you', name: nm, img: avatarFor(nm, i) }; }
+    if (id === 'you' || !CAST[id]) {
+      const nm = customName(i);
+      return { id: 'you', name: nm, img: chosenFace(i) || avatarFor(nm, i) };
+    }
     return { id: id, name: CAST[id].name, img: CAST[id].img };
+  }
+  function chosenFace(i) {
+    const f = setup.youFace && setup.youFace[i];
+    return YOU_FACES.some((x) => x.img === f) ? f : '';
+  }
+  /* Face strip for a player who types their own name. */
+  function facePicker(i) {
+    const cur = chosenFace(i);
+    let h = '<div class="faceRow" role="group" aria-label="Player ' + (i + 1) + ' portrait">' +
+      '<button class="fp' + (cur ? '' : ' on') + '" data-h="face" data-i="' + i + '" data-f="" aria-label="Initials token">' +
+      '<img src="' + avatarFor(customName(i), i) + '" alt=""></button>';
+    YOU_FACES.forEach((f) => {
+      h += '<button class="fp' + (cur === f.img ? ' on' : '') + '" data-h="face" data-i="' + i + '" data-f="' + f.img + '" aria-label="Portrait ' + f.id + '">' +
+        '<img src="' + f.img + '" alt="" loading="lazy"></button>';
+    });
+    h += '<button class="fp rnd" data-h="rndface" data-i="' + i + '" aria-label="Random portrait">&#8635;</button></div>';
+    return h;
   }
 
   /* ---------------- sound ---------------- */
@@ -194,12 +218,13 @@
     $('#pass').classList.remove('show');
     const cup = loadCup();
     const cupKey = p.id === 'you' ? 'you:' + p.name.toLowerCase() : p.id;
-    cup[cupKey] = (cup[cupKey] || 0) + 1;
+    const wins = cupWins(cup[cupKey]) + 1;
+    cup[cupKey] = p.id === 'you' ? { w: wins, img: p.img } : wins;
     saveCup(cup);
     $('#wimg').src = p.img; $('#wimg').alt = p.name;
     $('#wname').textContent = p.name + ' wins';
     $('#wreason').textContent = GAME_META[N.game].name + ' — ' + reason + '.';
-    $('#wstats').textContent = LEN[setup.len].label + ' · ' + N.players.length + ' players · round ' + N.rounds + ' · cup wins ' + cup[cupKey];
+    $('#wstats').textContent = LEN[setup.len].label + ' · ' + N.players.length + ' players · round ' + N.rounds + ' · cup wins ' + wins;
     $('#win').classList.add('show');
     confetti();
     snd.win();
@@ -981,16 +1006,18 @@
         '<button class="port" data-h="cycle" data-i="' + i + '" aria-label="Change player ' + (i + 1) + ' face"><img src="' + p.img + '" alt=""></button>' +
         '<div class="who"><input class="nmIn" data-in="name" data-i="' + i + '" value="' + p.name.replace(/"/g, '&quot;') + '" maxlength="14" autocomplete="off" aria-label="Player ' + (i + 1) + ' name"></div>' +
         '<span class="tag">PLAYER ' + (i + 1) + '</span></div>';
+      if (p.id === 'you') seats += facePicker(i);
     }
 
     const cup = loadCup();
-    const cupKeys = Object.keys(cup).filter((k) => (CAST[k] || k.indexOf('you:') === 0) && cup[k] > 0).sort((a, b) => cup[b] - cup[a]).slice(0, 6);
+    const cupKeys = Object.keys(cup).filter((k) => (CAST[k] || k.indexOf('you:') === 0) && cupWins(cup[k]) > 0).sort((a, b) => cupWins(cup[b]) - cupWins(cup[a])).slice(0, 6);
     const cupHTML = cupKeys.length
       ? cupKeys.map((k) => {
           const mine = k.indexOf('you:') === 0;
           const nm = mine ? k.slice(4).replace(/^./, (c) => c.toUpperCase()) : CAST[k].name;
-          const im = mine ? avatarFor(nm, 0) : CAST[k].img;
-          return '<span class="cupP"><img src="' + im + '" alt="">' + nm + ' <b>' + cup[k] + '</b></span>';
+          const v = cup[k];
+          const im = mine ? ((v && v.img) || avatarFor(nm, 0)) : CAST[k].img;
+          return '<span class="cupP"><img src="' + im + '" alt="">' + nm + ' <b>' + cupWins(v) + '</b></span>';
         }).join('')
       : '<p class="cupEmpty">No cups yet. Somebody has to win first.</p>';
 
@@ -1113,6 +1140,17 @@
         if (cand === 'you' || used.indexOf(cand) < 0) break;
       }
       setup.cast[i] = order[idx];
+      saveSetup(); snd.click(); renderHome();
+    }
+    if (d.h === 'face') {
+      setup.youFace[+d.i] = d.f || '';
+      saveSetup(); snd.click(); renderHome();
+    }
+    if (d.h === 'rndface') {
+      const i = +d.i;
+      let f = YOU_FACES[rand(YOU_FACES.length)].img;
+      for (let k = 0; k < 8 && f === setup.youFace[i]; k++) f = YOU_FACES[rand(YOU_FACES.length)].img;
+      setup.youFace[i] = f;
       saveSetup(); snd.click(); renderHome();
     }
     if (d.h === 'start') { snd.click(); startNight(); }
