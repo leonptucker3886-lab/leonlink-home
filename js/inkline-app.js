@@ -6,10 +6,10 @@ const $=id=>document.getElementById(id);
 const qsa=(s,r=document)=>[...r.querySelectorAll(s)];
 const pagesEl=$('pages');
 const IO=window.InklineIO;
-const VERSION='6.0.3';
+const VERSION='6.1.0';
 const MOBILE_MAX=820;
 const CODE_LANGS=[{id:'plain',name:'Plain text'},{id:'js',name:'JavaScript'},{id:'html',name:'HTML'},{id:'css',name:'CSS'},{id:'json',name:'JSON'},{id:'python',name:'Python'},{id:'md',name:'Markdown'},{id:'sql',name:'SQL'},{id:'bash',name:'Shell / Bash'}];
-const THEME_SWATCH={parchment:'#fbf4e4',white:'#ffffff',night:'#111827',typewriter:'#f4f1e8',constitution:'linear-gradient(160deg,#f3e3bc,#e6cf9c)'};
+const THEME_SWATCH={parchment:'#fbf4e4',white:'#ffffff',night:'#111827',typewriter:'#f4f1e8',constitution:'linear-gradient(160deg,#f3e3bc,#e6cf9c)',executive:'linear-gradient(160deg,#fcfcfa,#eef2f7)',legalpad:'#fff8d6',notebook:'#fdfdfb',blueprint:'linear-gradient(160deg,#e8f2fb,#cfe3f5)',sage:'linear-gradient(160deg,#eef3ea,#dfe9da)'};
 const isMobile=()=>window.innerWidth<=MOBILE_MAX;
 const PAGEBREAK_HTML='<div class="page-break" contenteditable="false"><span>Page break</span></div>';
 const PAGE_SIZES={letter:{w:816,h:1056,name:'Letter'},a4:{w:794,h:1123,name:'A4'},legal:{w:816,h:1344,name:'Legal'}};
@@ -19,11 +19,16 @@ const SANS_FONTS=new Set(['Inter','Roboto','Open Sans','Lato','Montserrat','Popp
 const MONO_FONTS=new Set(['IBM Plex Mono','Courier New','Consolas']);
 const FONT_SIZES=[8,9,10,11,12,14,16,18,20,24,28,32,36,48,72];
 const THEMES=[
-  {id:'parchment',name:'Parchment',desc:'Warm paper, dark ink'},
-  {id:'white',name:'White',desc:'Clean white, black ink'},
-  {id:'night',name:'Night',desc:'Dark page, soft light'},
-  {id:'typewriter',name:'Typewriter',desc:'Courier on off-white'},
-  {id:'constitution',name:'Constitution',desc:'Aged parchment, classic type'}
+  {id:'parchment',name:'Parchment',cat:'Classic',desc:'Warm paper, dark ink for letters and drafts'},
+  {id:'white',name:'White',cat:'Work',desc:'Clean white page for reports and review'},
+  {id:'executive',name:'Executive',cat:'Work',desc:'Ivory page, navy sans headings for business'},
+  {id:'legalpad',name:'Legal pad',cat:'Work',desc:'Yellow ruled paper for notes and legal work'},
+  {id:'blueprint',name:'Blueprint',cat:'Study',desc:'Pale blue graph paper for plans and diagrams'},
+  {id:'notebook',name:'Notebook',cat:'Study',desc:'Ruled notebook page for class and study notes'},
+  {id:'night',name:'Night',cat:'Personal',desc:'Dark page, soft light for writing at night'},
+  {id:'typewriter',name:'Typewriter',cat:'Personal',desc:'Courier on off-white for scripts and drafts'},
+  {id:'sage',name:'Sage journal',cat:'Personal',desc:'Soft green dot grid for journals and lists'},
+  {id:'constitution',name:'Constitution',cat:'Classic',desc:'Aged parchment, classic type for formal texts'}
 ];
 const THEME_ALIASES={square:'night',velvet:'night',library:'night',forest:'parchment',newsprint:'white',royal:'night',rosewood:'night'};
 const SPLITTABLES=new Set(['P','H1','H2','H3','H4','H5','H6','BLOCKQUOTE','PRE']);
@@ -2011,47 +2016,71 @@ function tplSkeleton(t){
   const addBar=cls=>{ const l=document.createElement('div'); l.className='ts-line'+(cls?' '+cls:''); s.appendChild(l); };
   let n=0;
   [...d.children].forEach(el=>{
-    if(n>=8) return; n++;
+    if(n>=9) return; n++;
     const tag=el.tagName;
-    if(tag==='H1'){ const h=document.createElement('div'); h.className='ts-h1'; h.textContent=(textOf(el)||t.name).slice(0,34); s.appendChild(h); }
-    else if(/^H[2-4]$/.test(tag)){ const h=document.createElement('div'); h.className='ts-h2'; h.textContent=textOf(el).slice(0,30)||'Heading'; s.appendChild(h); }
+    if(tag==='H1'){ const h=document.createElement('div'); h.className='ts-h1'; h.textContent=(textOf(el)||t.name).slice(0,38); s.appendChild(h); }
+    else if(/^H[2-6]$/.test(tag)){ const h=document.createElement('div'); h.className='ts-h2'; h.textContent=textOf(el).slice(0,32)||'Heading'; s.appendChild(h); }
     else if(tag==='TABLE'){ const tb=document.createElement('div'); tb.className='ts-table'; const c=Math.min(9,[...el.querySelectorAll('th,td')].length||6); for(let i=0;i<c;i++) tb.appendChild(document.createElement('i')); s.appendChild(tb); }
     else if(tag==='BLOCKQUOTE'){ const q=document.createElement('div'); q.className='ts-quote'; addBar(); const b=document.createElement('div'); b.className='ts-line short'; q.appendChild(b); s.appendChild(q); }
     else if(tag==='UL'||tag==='OL'){ for(let i=0;i<Math.min(3,el.children.length||1);i++) addBar(i===1?'short':i===2?'tiny':''); }
+    else if(tag==='HR'){ const hr=document.createElement('div'); hr.className='ts-hr'; s.appendChild(hr); }
+    else if(tag==='FIGURE'){ const fig=document.createElement('div'); fig.className='ts-img'; s.appendChild(fig); }
     else if(tag==='P'||tag==='DIV'){
-      if(el.classList&&el.classList.contains('doc-subtitle')){ addBar('short'); }
+      if(el.classList&&el.classList.contains('doc-subtitle')){ const sub=document.createElement('div'); sub.className='ts-sub'; s.appendChild(sub); }
       else if(textOf(el).trim()){ addBar(); addBar('short'); }
     }
   });
   if(s.children.length<2){ addBar(); addBar('short'); addBar('tiny'); }
   return s;
 }
+const TPL_CATS=['All','Work','Study','Personal'];
+const TPL_DATE=new Date().toLocaleDateString();
 const TEMPLATES=[
-  {name:'Blank',desc:'An empty page',html:'<p><br></p>'},
-  {name:'Letter',desc:'Formal letter with date and sign-off',html:'<p>'+new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'})+'</p><p><br></p><p>Dear ____,</p><p>I have been meaning to say this plainly:</p><p><br></p><p>Yours,</p><p><br></p>'},
-  {name:'Essay',desc:'Title, header, page numbers, headings',html:'<p class="doc-subtitle">Your Name</p><p class="doc-subtitle">Course · Teacher</p><p class="doc-subtitle">'+new Date().toLocaleDateString()+'</p><p><br></p><h1>Essay title</h1><p>Open with a line that makes the reader want the next one.</p><h2>First point</h2><p></p><h2>Second point</h2><p></p><h2>Conclusion</h2><p></p>',page:{footer:'{page}',header:'Your Name',margin:'normal'}},
-  {name:'Report',desc:'Title, summary, headings, table',html:'<h1>Report title</h1><p class="doc-subtitle">Prepared for · Date</p><h2>Summary</h2><p>One short paragraph that says what happened and what to do about it.</p><h2>Findings</h2><table><tr><th>Item</th><th>Detail</th><th>Note</th></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Next steps</h2><ul><li><br></li><li><br></li></ul>',page:{header:'{title}',footer:'Page {page} of {pages}'}},
-  {name:'Resume',desc:'Name, contact, experience, skills',html:'<h1>Your Name</h1><p>City, State · email@example.com · (555) 555-5555</p><h2>Experience</h2><p><b>Job title — Company</b><br>Month Year – Present</p><ul><li>What you did and what changed because of it.</li></ul><h2>Education</h2><p><b>School</b> · Year</p><h2>Skills</h2><p></p>'},
-  {name:'Meeting notes',desc:'Date, notes, decisions, action list',html:'<h1>Meeting notes</h1><p><b>Date:</b> '+new Date().toLocaleDateString()+' · <b>Present:</b> </p><h2>Notes</h2><ul><li><br></li></ul><h2>Decided</h2><ul><li><br></li></ul><h2>Next steps</h2><table><tr><th>Action</th><th>Owner</th><th>Due</th></tr><tr><td><br></td><td><br></td><td><br></td></tr></table>'},
-  {name:'Invoice',desc:'Bill-to, item table, total',html:'<h1>Invoice</h1><p><b>From:</b> Your name or business<br><b>Bill to:</b> Client name</p><p><b>Invoice #:</b> 001 · <b>Date:</b> '+new Date().toLocaleDateString()+'</p><table><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr><tr><td>Work</td><td>1</td><td><br></td><td><br></td></tr></table><p><b>Total due:</b> </p>'},
-  {name:'Story',desc:'Chapter opening',html:'<h1>Chapter One</h1><p>The night it started, nobody in the square believed it could happen here.</p><p></p>'},
-  {name:'Newsletter',desc:'Masthead, sections, two-page flow',html:'<h1>Newsletter title</h1><p class="doc-subtitle">Issue 1 · '+new Date().toLocaleDateString()+'</p><h2>In this issue</h2><p>One line that tells the reader what is worth their time.</p><h2>Story one</h2><p></p><blockquote>The line someone will remember.</blockquote><h2>Story two</h2><p></p>',page:{footer:'{title} · Page {page} of {pages}',margin:'narrow'}}
+  {cat:'Work',name:'Blank',desc:'An empty page ready for your first line',html:'<p><br></p>'},
+  {cat:'Work',name:'Business letter',desc:'Formal letter with date and sign-off',html:'<p>'+TPL_DATE+'</p><p><br></p><p>Dear ____,</p><p>I am writing to ____.</p><p><br></p><p>Yours sincerely,</p><p><br></p>'},
+  {cat:'Work',name:'Cover letter',desc:'Job cover letter with role, fit, and closing',html:'<p>Your Name<br>City, State · email@example.com · (555) 555-5555</p><p><br></p><p>'+TPL_DATE+'</p><p><br></p><p>Hiring Manager<br>Company Name</p><p><br></p><p>Dear Hiring Manager,</p><p>I am applying for the ____ role at ____. In my current work I ____.</p><p>My experience with ____ fits your team because ____.</p><p>Thank you for your time. I would be glad to speak about the role.</p><p><br></p><p>Sincerely,<br>Your Name</p>'},
+  {cat:'Work',name:'Memo',desc:'To, from, date, and subject block with a clear action',html:'<h1>Memo</h1><table><tr><th>To</th><td>Team</td></tr><tr><th>From</th><td>Your Name</td></tr><tr><th>Date</th><td>'+TPL_DATE+'</td></tr><tr><th>Re</th><td>Subject</td></tr></table><h2>Purpose</h2><p>One sentence that says why this memo exists.</p><h2>Details</h2><p></p><h2>Action</h2><ul><li>What happens next, and who does it.</li></ul>'},
+  {cat:'Work',name:'Resume',desc:'Name, contact, experience, education, and skills',html:'<h1>Your Name</h1><p>City, State · email@example.com · (555) 555-5555</p><h2>Experience</h2><p><b>Job title — Company</b><br>Month Year – Present</p><ul><li>What you did and what changed because of it.</li></ul><h2>Education</h2><p><b>School</b> · Year</p><h2>Skills</h2><p></p>'},
+  {cat:'Work',name:'Invoice',desc:'Bill-to, item table, and total due',html:'<h1>Invoice</h1><p><b>From:</b> Your name or business<br><b>Bill to:</b> Client name</p><p><b>Invoice #:</b> 001 · <b>Date:</b> '+TPL_DATE+'</p><table><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr><tr><td>Work</td><td>1</td><td><br></td><td><br></td></tr></table><p><b>Total due:</b> </p>'},
+  {cat:'Work',name:'Meeting notes',desc:'Date, notes, decisions, and action table',html:'<h1>Meeting notes</h1><p><b>Date:</b> '+TPL_DATE+' · <b>Present:</b> </p><h2>Notes</h2><ul><li><br></li></ul><h2>Decided</h2><ul><li><br></li></ul><h2>Next steps</h2><table><tr><th>Action</th><th>Owner</th><th>Due</th></tr><tr><td><br></td><td><br></td><td><br></td></tr></table>'},
+  {cat:'Work',name:'Project plan',desc:'Goal, scope, milestones, and risks',html:'<h1>Project plan</h1><p class="doc-subtitle">Project name · Owner · Start date</p><h2>Goal</h2><p>What success looks like in one or two lines.</p><h2>Scope</h2><ul><li>In scope: </li><li>Out of scope: </li></ul><h2>Milestones</h2><table><tr><th>Milestone</th><th>Owner</th><th>Due</th><th>Status</th></tr><tr><td><br></td><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td><td><br></td></tr></table><h2>Risks</h2><table><tr><th>Risk</th><th>Plan</th></tr><tr><td><br></td><td><br></td></tr></table>',page:{header:'{title}',footer:'{title} · Page {page} of {pages}'}},
+  {cat:'Work',name:'Client proposal',desc:'Problem, approach, timeline, and investment',html:'<h1>Proposal</h1><p class="doc-subtitle">Prepared for Client · Prepared by Your Name · '+TPL_DATE+'</p><h2>What you need</h2><p>The problem in the client’s own words.</p><h2>What I propose</h2><p>A short summary of the work.</p><h2>Deliverables</h2><ul><li><br></li><li><br></li></ul><h2>Timeline and investment</h2><table><tr><th>Stage</th><th>When</th><th>Cost</th></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Next step</h2><p>Reply to approve this proposal or book a short call.</p>',page:{header:'{title}',footer:'Page {page} of {pages}'}},
+  {cat:'Work',name:'Report',desc:'Title, summary, findings table, and next steps',html:'<h1>Report title</h1><p class="doc-subtitle">Prepared for · Date</p><h2>Summary</h2><p>One short paragraph that says what happened and what to do about it.</p><h2>Findings</h2><table><tr><th>Item</th><th>Detail</th><th>Note</th></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Next steps</h2><ul><li><br></li><li><br></li></ul>',page:{header:'{title}',footer:'Page {page} of {pages}'}},
+  {cat:'Work',name:'Newsletter',desc:'Masthead, sections, and a quote block',html:'<h1>Newsletter title</h1><p class="doc-subtitle">Issue 1 · '+TPL_DATE+'</p><h2>In this issue</h2><p>One line that tells the reader what is worth their time.</p><h2>Story one</h2><p></p><blockquote>The line someone will remember.</blockquote><h2>Story two</h2><p></p>',page:{footer:'{title} · Page {page} of {pages}',margin:'narrow'}},
+  {cat:'Study',name:'Essay',desc:'Header, title, thesis, headings, and conclusion',html:'<p class="doc-subtitle">Your Name</p><p class="doc-subtitle">Course · Teacher</p><p class="doc-subtitle">'+TPL_DATE+'</p><h1>Essay title</h1><p>Open with a line that makes the reader want the next one.</p><h2>First point</h2><p></p><h2>Second point</h2><p></p><h2>Conclusion</h2><p></p>',page:{footer:'{page}',header:'Your Name',margin:'normal'}},
+  {cat:'Study',name:'Research paper',desc:'Abstract, sections, and references list',html:'<p class="doc-subtitle">Your Name</p><p class="doc-subtitle">Course · Instructor</p><p class="doc-subtitle">'+TPL_DATE+'</p><h1>Research paper title</h1><h2>Abstract</h2><p>One short paragraph that states the question, method, and finding.</p><h2>Introduction</h2><p></p><h2>Literature review</h2><p></p><h2>Method</h2><p></p><h2>Results</h2><p></p><h2>Discussion</h2><p></p><h2>References</h2><p></p>',page:{header:'Your Name',footer:'{page}',margin:'normal'}},
+  {cat:'Study',name:'Lecture notes',desc:'Cornell layout with cues, notes, and summary',html:'<h1>Lecture notes</h1><p><b>Course:</b> · <b>Date:</b> '+TPL_DATE+' · <b>Topic:</b></p><table><tr><th>Cues and questions</th><th>Notes</th></tr><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr></table><h2>Summary</h2><p>Write three lines from memory after class.</p>'},
+  {cat:'Study',name:'Lab report',desc:'Objective, method, results table, and conclusion',html:'<h1>Lab report</h1><p class="doc-subtitle">Your Name · Course · '+TPL_DATE+'</p><h2>Objective</h2><p>What question does this experiment answer?</p><h2>Materials</h2><ul><li><br></li></ul><h2>Method</h2><ol><li><br></li><li><br></li></ol><h2>Results</h2><table><tr><th>Trial</th><th>Measure</th><th>Unit</th></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Conclusion</h2><p>What the results show, and one source of error.</p>',page:{header:'Lab report · Your Name',footer:'{page}'}},
+  {cat:'Study',name:'Book report',desc:'Citation, summary, themes, and review',html:'<h1>Book report</h1><p class="doc-subtitle">Student Name · Class · '+TPL_DATE+'</p><h2>Book</h2><p><b>Title:</b> · <b>Author:</b> · <b>Year:</b></p><h2>Summary</h2><p></p><h2>Main themes</h2><ul><li><br></li><li><br></li></ul><h2>What I think</h2><p>Who should read this book, and why?</p>'},
+  {cat:'Study',name:'Study plan',desc:'Exam date, topic table, and weekly schedule',html:'<h1>Study plan</h1><p class="doc-subtitle">Subject · Exam date: ____</p><h2>Topics</h2><table><tr><th>Topic</th><th>Date</th><th>Status</th></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Weekly schedule</h2><table><tr><th>Day</th><th>Focus</th><th>Time</th></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Reminders</h2><ul><li><br></li></ul>'},
+  {cat:'Personal',name:'Story',desc:'Chapter opening for a novel or short story',html:'<h1>Chapter One</h1><p>The night it started, nobody in the square believed it could happen here.</p><p></p>'},
+  {cat:'Personal',name:'Journal entry',desc:'Mood, today, three good things, and tomorrow',html:'<h1>'+TPL_DATE+'</h1><p><b>Mood:</b> · <b>Weather:</b> · <b>Place:</b></p><h2>Today</h2><p>What happened, and how did it feel?</p><h2>Three good things</h2><ol><li><br></li><li><br></li><li><br></li></ol><h2>Tomorrow</h2><p>One small thing I want to do.</p>'},
+  {cat:'Personal',name:'Recipe',desc:'Ingredients table, method, and cook notes',html:'<h1>Recipe name</h1><p class="doc-subtitle">Serves 4 · Prep 15 min · Cook 30 min</p><h2>Ingredients</h2><table><tr><th>Amount</th><th>Ingredient</th></tr><tr><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td></tr></table><h2>Method</h2><ol><li><br></li><li><br></li><li><br></li></ol><h2>Notes</h2><p>Swaps, storage, and what to serve with it.</p>'},
+  {cat:'Personal',name:'Travel plan',desc:'Day-by-day table, budget, and packing list',html:'<h1>Trip name</h1><p class="doc-subtitle">Dates · City or country · People</p><h2>Itinerary</h2><table><tr><th>Day</th><th>Plan</th><th>Booked</th></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Budget</h2><table><tr><th>Item</th><th>Cost</th></tr><tr><td><br></td><td><br></td></tr></table><h2>Packing list</h2><ul><li><br></li><li><br></li></ul>'},
+  {cat:'Personal',name:'Weekly planner',desc:'Top priorities, to-do list, and day table',html:'<h1>Week of ____</h1><h2>Top three priorities</h2><ol><li><br></li><li><br></li><li><br></li></ol><h2>To do</h2><ul><li><br></li><li><br></li></ul><h2>Plan</h2><table><tr><th>Day</th><th>Plan</th><th>Done</th></tr><tr><td><br></td><td><br></td><td><br></td></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Notes</h2><p></p>'},
+  {cat:'Personal',name:'Blog post draft',desc:'Headline, hook, main point, and takeaway',html:'<h1>Post headline</h1><p class="doc-subtitle">By Your Name · '+TPL_DATE+' · 5 min read</p><p><i>One line that makes the reader stay.</i></p><h2>Why this matters</h2><p></p><h2>Main point</h2><p></p><h2>Takeaway</h2><ul><li><br></li><li><br></li></ul>'},
+  {cat:'Personal',name:'Speech or toast',desc:'Opening, story, message, and closing line',html:'<h1>Speech title</h1><p class="doc-subtitle">For ____ · By ____</p><h2>Opening</h2><p>Start with a line they will remember.</p><h2>Story</h2><p></p><h2>Message</h2><p></p><h2>Closing</h2><p>Thank you.</p>'},
+  {cat:'Personal',name:'Campaign notes',desc:'Setting, people table, quests, and session log',html:'<h1>Campaign notes</h1><p class="doc-subtitle">Game · Session number · Date</p><h2>Setting</h2><p></p><h2>People</h2><table><tr><th>Name</th><th>Role</th><th>Note</th></tr><tr><td><br></td><td><br></td><td><br></td></tr></table><h2>Quests</h2><ul><li><br></li></ul><h2>Session log</h2><ol><li><br></li></ol>'}
 ];
 function openTemplates(){
-  const cards=TEMPLATES.map((t,i)=>{
-    const holder=document.createElement('div'); holder.appendChild(tplSkeleton(t));
-    return '<button class="tpl-card" type="button" data-tpl="'+i+'"><span class="tpl-prev">'+holder.innerHTML+'</span><span class="tpl-meta"><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></span></button>';
-  }).join('');
-  openModal({title:'New from template', sub:'Pick a shape. Every template becomes a normal document you can edit, restyle, and export.', wide:true, focus:'.modal-x',
-    body:'<div class="grid2 tpl-grid">'+cards+'</div>',
+  const cardHtml=i=>{ const t=TEMPLATES[i]; const holder=document.createElement('div'); holder.appendChild(tplSkeleton(t)); return '<button class="tpl-card" type="button" data-tpl="'+i+'" data-cat="'+escAttr(t.cat)+'"><span class="tpl-prev">'+holder.innerHTML+'</span><span class="tpl-meta"><em class="tpl-cat">'+esc(t.cat)+'</em><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></span></button>'; };
+  const gridHtml=c=>TEMPLATES.map((t,i)=>(c==='All'||t.cat===c)?cardHtml(i):'').join('');
+  openModal({title:'New from template', sub:TEMPLATES.length+' templates for work, study, and personal writing. Every template becomes a normal document you can edit, restyle, and export.', wide:true, focus:'.modal-x',
+    body:'<div class="tpl-filter" role="tablist" aria-label="Template group">'+TPL_CATS.map(c=>'<button type="button" class="chip'+(c==='All'?' on':'')+'" data-tpl-cat="'+c+'" role="tab" aria-selected="'+(c==='All'?'true':'false')+'">'+c+'</button>').join('')+'</div><div class="grid2 tpl-grid" id="tplGrid">'+gridHtml('All')+'</div>',
     mount(root){
+      const grid=root.querySelector('#tplGrid');
       root.addEventListener('click',e=>{
+        const chip=e.target.closest('[data-tpl-cat]');
+        if(chip){
+          const c=chip.dataset.tplCat;
+          root.querySelectorAll('[data-tpl-cat]').forEach(b=>{ const on=b===chip; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+          grid.innerHTML=gridHtml(c); return;
+        }
         const b=e.target.closest('[data-tpl]'); if(!b) return;
         const t=TEMPLATES[+b.dataset.tpl]; if(!t) return;
         closeModal();
         if(doc){ flushEdit(false); persist(); }
         const d=makeDoc(t.name,t.html,t.page||{});
-        if(t.page&&t.page.margin) d.page.margin=t.page.margin;
         docs.unshift(d); curId=d.id; loadDoc(d.id); saveDocs();
         toast(t.name+' template ready');
         const first=blocksAll()[0]; if(first&&isEmptyBlock(first)) setCaret(first,0);
@@ -2067,8 +2096,8 @@ function setTheme(id){
   try{ localStorage.setItem('inkline-theme',id); }catch(e){}
 }
 function openThemes(){
-  openModal({title:'Page theme', sub:'Changes the paper and ink of the page. Your text stays the same.', focus:'.modal-x',
-    body:'<div class="grid2">'+THEMES.map(t=>'<button class="pick'+(t.id===themePref?' on':'')+'" type="button" data-theme-pick="'+t.id+'"><span class="theme-sw sw-'+t.id+'">Aa</span><b>'+esc(t.name)+'</b><small>'+esc(t.desc)+'</small></button>').join('')+'</div>',
+  openModal({title:'Page theme', sub:'Changes the paper and ink of the page. Themes cover work, study, and personal writing. Your text stays the same.', focus:'.modal-x',
+    body:'<div class="grid2">'+THEMES.map(t=>'<button class="pick'+(t.id===themePref?' on':'')+'" type="button" data-theme-pick="'+t.id+'"><span class="theme-sw sw-'+t.id+'">Aa</span><b>'+esc(t.name)+'</b><em class="theme-tag">'+esc(t.cat)+'</em><small>'+esc(t.desc)+'</small></button>').join('')+'</div>',
     mount(root){
       root.addEventListener('click',e=>{
         const b=e.target.closest('[data-theme-pick]'); if(!b) return;
