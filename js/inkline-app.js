@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const qsa=(s,r=document)=>[...r.querySelectorAll(s)];
 const pagesEl=$('pages');
 const IO=window.InklineIO;
-const VERSION='6.0.0';
+const VERSION='6.0.1';
 const MOBILE_MAX=820;
 const CODE_LANGS=[{id:'plain',name:'Plain text'},{id:'js',name:'JavaScript'},{id:'html',name:'HTML'},{id:'css',name:'CSS'},{id:'json',name:'JSON'},{id:'python',name:'Python'},{id:'md',name:'Markdown'},{id:'sql',name:'SQL'},{id:'bash',name:'Shell / Bash'}];
 const THEME_SWATCH={parchment:'#fbf4e4',white:'#ffffff',night:'#111827',typewriter:'#f4f1e8',constitution:'linear-gradient(160deg,#f3e3bc,#e6cf9c)'};
@@ -2209,7 +2209,7 @@ function openMoreSheet(){
     ['themes','Page themes','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.4-.9 2.4-2 0-.6-.2-1.1-.5-1.5-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2.1-2H17a4 4 0 0 0 4-4c0-4-4-7.2-9-7.2z"/></svg>'],
     ['focus','Focus mode','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'],
     ['backup','Back up documents','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19h14"/></svg>'],
-    ['install','Add to Home Screen','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>'],
+    ['install','Install app','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19h14"/></svg>'],
     ['shortcuts','Keyboard shortcuts','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7 14h10"/></svg>'],
     ['about','About Inkline','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>']
   ];
@@ -2307,7 +2307,7 @@ function paletteCommands(){
   add('View','Phone: Pages view','',()=>{ mobilePages=true; saveMobilePages(); applyLayout(); refreshMenuChecks(); });
   add('View','Focus mode','Esc exits',()=>actions.focus());
   add('View','Full screen','',()=>actions.fullscreen());
-  add('Help','Add to Home Screen','',()=>actions.install());
+  add('Help','Install app','',()=>actions.install());
   add('Help','Keyboard shortcuts','',()=>actions.shortcuts());
   add('Help','About Inkline','',()=>actions.about());
   return c;
@@ -2339,11 +2339,23 @@ function openPalette(){
 }
 
 /* ---------- install help & mobile helpers ---------- */
-function showInstallHelp(){
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; });
+window.addEventListener('appinstalled',()=>{ installEvt=null; toast('Inkline is installed'); });
+async function showInstallHelp(){
   const standalone=window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;
   if(standalone){ toast('Inkline is already installed on this device'); return; }
-  openModal({title:'Add Inkline to your home screen',narrow:true,focus:'.modal-x',
-    body:'<p class="sub">Inkline works offline once it is open. Add it to your home screen for a full-screen app icon.</p><div class="keys"><kbd>iPhone · iPad</kbd><span>Open this page in Safari. Tap Share, then “Add to Home Screen”.</span><kbd>Android</kbd><span>Open this page in Chrome. Tap the three-dot menu, then “Add to Home screen” or “Install app”.</span><kbd>Computer</kbd><span>Open in Chrome or Edge. Click the install icon in the address bar.</span></div><p class="note">Your documents stay on this device. Export or back them up from File.</p>'});
+  if(installEvt){
+    const evt=installEvt; installEvt=null;
+    try{
+      evt.prompt();
+      const choice=await evt.userChoice;
+      if(choice&&choice.outcome==='accepted') return;
+      if(choice&&choice.outcome==='dismissed'){ toast('Install cancelled'); return; }
+    }catch(e){}
+  }
+  openModal({title:'Install Inkline app',narrow:true,focus:'.modal-x',
+    body:'<p class="sub">Inkline works offline once it is open. Install it as an app for a full-screen window and a home screen icon.</p><div class="keys"><kbd>iPhone · iPad</kbd><span>Open this page in Safari. Tap Share, then “Add to Home Screen”.</span><kbd>Android</kbd><span>Open this page in Chrome. Tap the three-dot menu, then “Install app” or “Add to Home screen”.</span><kbd>Computer</kbd><span>Open in Chrome or Edge. Click the install icon in the address bar, or choose “Install app” from the browser menu.</span></div><p class="note">Your documents stay on this device. Export or back them up from File.</p>'});
 }
 function syncViewport(){
   const vv=window.visualViewport;
