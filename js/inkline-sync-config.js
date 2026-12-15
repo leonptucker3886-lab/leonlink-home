@@ -1,4 +1,7 @@
 /* Inkline sync settings.
-   Paste your Supabase Project URL and anon public key here to turn on device sync for everyone.
-   Leave both empty to let each device enter its own server in the Sync dialog. */
-window.INKLINE_SYNC_CONFIG={url:'',anonKey:''};
+   Uses the same Supabase project as the LeonLink account.
+   The anon / publishable key is public and safe to ship in a static site. */
+window.INKLINE_SYNC_CONFIG={
+  url:'https://cjtutkvhyzjsgclqvylg.supabase.co',
+  anonKey:'sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz'
+};

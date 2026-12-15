@@ -1,7 +1,13 @@
 # Inkline Sync setup (Supabase)
 
-Inkline 6.2 adds optional sync between devices. It uses your own Supabase
-project. Without a server URL and key, Inkline stays local-only like before.
+Inkline 6.2 adds optional sync between devices. It uses the same Supabase
+project as the LeonLink account:
+`https://cjtutkvhyzjsgclqvylg.supabase.co` with the public publishable key.
+The key is already set in `js/inkline-sync-config.js`. Users sign in with the
+email of their LeonLink account and get a one-time magic link.
+
+The steps below are kept for reference and for new projects. On the existing
+project, only the SQL script and the Redirect URL entry are needed.
 
 ## 1. Create the project
 
