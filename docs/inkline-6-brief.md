@@ -61,7 +61,7 @@ Common complaints across products:
   network state, keyboard and visual viewport tracking, code block highlighting
   and editor, outline, format sheet tabs, More sheet, palette actions, templates.
 - `js/inkline-io.js`: code block and token CSS in exported HTML.
-- `inkline-sw.js`: cache version `inkline-v6.0.2`.
+- `inkline-sw.js`: cache version `inkline-v6.0.3`; checks for a new version at startup and when the app returns to the screen, and reloads after saving when a new version takes over.
 - `inkline.webmanifest`: colours match the new chrome.
 - `software.html`: Inkline card lists the new features.
 
