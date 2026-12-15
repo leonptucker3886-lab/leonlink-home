@@ -2447,6 +2447,8 @@ function reloadDocFromSync(){
 }
 function applyRemoteSync(items){
   if(!Array.isArray(items)) return false;
+  // A fresh device starts with only the welcome document. Drop it when the account already has other documents.
+  if(docs.length===1 && docs[0].title==='Welcome to Inkline' && docs[0].html===WELCOME_HTML && items.some(it=>it&&it.doc&&!it.deleted&&it.id!==docs[0].id)) docs.length=0;
   let changed=false, curChanged=false, removedCur=false;
   items.forEach(it=>{
     if(!it||!it.id) return;
