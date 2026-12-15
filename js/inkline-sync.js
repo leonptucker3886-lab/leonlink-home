@@ -23,7 +23,7 @@ const SETUP_SQL='create table if not exists public.inkline_docs (\n'+
 'notify pgrst, \'reload schema\';';
 
 let cfg=null, session=null, passphrase='', app=null;
-let started=false, syncing=false, applying=false, syncTimer=null;
+let started=false, syncing=false, applying=false, syncTimer=null, syncPromise=null;
 let status='off', statusMsg='', lastSync=0, lastError='';
 let cryptoKey=null, cryptoFor='';
 let pendingDeletes=[];
@@ -223,9 +223,8 @@ function snapshotDoc(d){
 }
 function noteOffline(){ if(typeof navigator!=='undefined'&&navigator.onLine===false) return true; return false; }
 
-async function syncNow(opts){
+async function runSync(opts){
   if(!cfg||!session||!app||!started) return false;
-  if(syncing){ return false; }
   if(noteOffline()){ setStatus('offline','Offline. Changes save on this device and sync when online.'); return false; }
   syncing=true; setStatus('syncing','Checking for changes');
   let ok=false, sent=0, got=0, locked=0, changed=false;
@@ -303,6 +302,12 @@ async function syncNow(opts){
   updateChip();
   if(app&&app.onSynced){ try{ app.onSynced(ok,{changed,status,msg:statusMsg}); }catch(e){} }
   return ok;
+}
+function syncNow(opts){
+  if(!cfg||!session||!app||!started) return Promise.resolve(false);
+  if(syncing) return syncPromise.then(()=>syncNow(opts));
+  syncPromise=runSync(opts);
+  return syncPromise.then(v=>{ syncPromise=null; return v; }, e=>{ syncPromise=null; throw e; });
 }
 function scheduleSync(delay){
   if(!cfg||!session||!started||applying) return;
