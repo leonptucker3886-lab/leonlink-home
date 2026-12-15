@@ -6,7 +6,7 @@ const $=id=>document.getElementById(id);
 const qsa=(s,r=document)=>[...r.querySelectorAll(s)];
 const pagesEl=$('pages');
 const IO=window.InklineIO;
-const VERSION='6.1.0';
+const VERSION='6.2.0';
 const MOBILE_MAX=820;
 const CODE_LANGS=[{id:'plain',name:'Plain text'},{id:'js',name:'JavaScript'},{id:'html',name:'HTML'},{id:'css',name:'CSS'},{id:'json',name:'JSON'},{id:'python',name:'Python'},{id:'md',name:'Markdown'},{id:'sql',name:'SQL'},{id:'bash',name:'Shell / Bash'}];
 const THEME_SWATCH={parchment:'#fbf4e4',white:'#ffffff',night:'#111827',typewriter:'#f4f1e8',constitution:'linear-gradient(160deg,#f3e3bc,#e6cf9c)',executive:'linear-gradient(160deg,#fcfcfa,#eef2f7)',legalpad:'#fff8d6',notebook:'#fdfdfb',blueprint:'linear-gradient(160deg,#e8f2fb,#cfe3f5)',sage:'linear-gradient(160deg,#eef3ea,#dfe9da)'};
@@ -127,6 +127,7 @@ function persistMirror(){
 async function saveDocs(){
   persistMirror();
   await Store.set('docs',docs); await Store.set('cur',curId);
+  if(window.InklineSync){ try{ window.InklineSync.scheduleSync(1200); }catch(e){} }
 }
 
 /* ---------- page layout ---------- */
@@ -775,8 +776,10 @@ async function persist(){
   try{
     const ok=await Store.set('docs',docs); await Store.set('cur',curId);
     let lsOk=true; try{ localStorage.setItem('inkline-docs',JSON.stringify(docs)); localStorage.setItem('inkline-cur',curId||''); }catch(e){ lsOk=false; }
-    if(ok||lsOk) lastSavedAt=Date.now();
-    setSaveState((ok||lsOk)?'saved':'error');
+    if(ok||lsOk){
+      lastSavedAt=Date.now(); setSaveState('saved');
+      if(window.InklineSync){ try{ window.InklineSync.noteLocalSave(); }catch(e){} }
+    } else setSaveState('error');
   }catch(e){ setSaveState('error'); }
 }
 
@@ -2002,6 +2005,7 @@ function openLibrary(){
           if(!confirm('Delete “'+(d.title||'Untitled')+'”? This cannot be undone.')) return;
           const wasCur=d.id===curId;
           docs=docs.filter(x=>x.id!==d.id);
+          if(window.InklineSync){ try{ window.InklineSync.markDeleted(d.id); }catch(e){} }
           if(wasCur){ if(!docs.length) docs.push(makeDoc('Untitled','<p><br></p>')); curId=docs[0].id; loadDoc(curId); }
           saveDocs(); refresh(); if(wasCur) closeModal();
         }
@@ -2112,7 +2116,7 @@ function openShortcuts(){
   openModal({title:'Keyboard shortcuts', narrow:true, focus:'.modal-x', body:'<div class="keys">'+rows.map(r=>'<kbd>'+esc(r[0])+'</kbd><span>'+esc(r[1])+'</span>').join('')+'</div>'});
 }
 function openAbout(){
-  openModal({title:'About Inkline', narrow:true, focus:'.modal-x', body:'<p class="sub">Version <b>'+VERSION+'</b>. A free word processor made by LeonLink.</p><p class="note">Real pages, styles, tables, images, code blocks, headers and footers, find and replace, Word .docx import and export, version history, an outline, a command palette, and automatic saving on your device. On phones, Flow view lets words run edge to edge with a bottom dock and a keyboard bar.</p><p class="note">No account, no ads, nothing sent to a server. LeonLink · info@leonlink.net</p>'});
+  openModal({title:'About Inkline', narrow:true, focus:'.modal-x', body:'<p class="sub">Version <b>'+VERSION+'</b>. A free word processor made by LeonLink.</p><p class="note">Real pages, styles, tables, images, code blocks, headers and footers, find and replace, Word .docx import and export, version history, an outline, a command palette, and automatic saving on your device. On phones, Flow view lets words run edge to edge with a bottom dock and a keyboard bar.</p><p class="note">No account is needed, no ads, and nothing is sent to a server unless you turn on Sync. LeonLink · info@leonlink.net</p>'});
 }
 
 /* ---------- outline (navigator) ---------- */
@@ -2229,6 +2233,7 @@ function openMoreSheet(){
     ['templates','Templates','<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>'],
     ['open','Open from device','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z"/></svg>'],
     ['library','Documents','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5"/></svg>'],
+    ['sync','Sync documents','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6M20 12a8 8 0 0 1-13.7 5.6M18 3v4h-4M6 21v-4h4"/></svg>'],
     ['save','Save now','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4M8 16h8"/></svg>'],
     ['exportDocx','Export Word .docx','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19h14"/></svg>'],
     ['print','Print or save PDF','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z"/></svg>'],
@@ -2271,6 +2276,8 @@ function paletteCommands(){
   add('File','New from template…','',()=>actions.templates());
   add('File','Open from device…','Ctrl+O',()=>actions.open());
   add('File','Browse documents…','',()=>actions.library());
+  add('File','Sync documents…','',()=>actions.sync());
+  add('File','Sync now','',()=>actions.syncNow());
   add('File','Save now','Ctrl+S',()=>actions.save());
   add('File','Save a copy (.html)','',()=>actions.saveCopy());
   add('File','Back up all documents','',()=>actions.backup());
@@ -2430,6 +2437,48 @@ function newDocument(){
   const first=blocksAll()[0]; if(first) setCaret(first,0,{noScroll:true});
   toast('New document');
 }
+function reloadDocFromSync(){
+  doc=docs.find(d=>d.id===curId)||docs[0]; if(!doc) return;
+  curId=doc.id; normalizeDoc(doc);
+  $('title').value=doc.title; lastSnapAt=Date.now(); selectedImg=null; savedRange=null;
+  setFlow(normalizeLegacyHtml(doc.html)); Hist.reset(collectFlow());
+  updateToolbarState(); updateStatus(); syncBars(); refreshMenuChecks();
+  $('stage').scrollTop=0;
+}
+function applyRemoteSync(items){
+  if(!Array.isArray(items)) return false;
+  let changed=false, curChanged=false, removedCur=false;
+  items.forEach(it=>{
+    if(!it||!it.id) return;
+    if(it.deleted){
+      const i=docs.findIndex(d=>d.id===it.id);
+      if(i>=0 && (docs[i].updated||0)<=it.updated){
+        if(docs[i].id===curId) removedCur=true;
+        docs.splice(i,1); changed=true;
+      }
+      return;
+    }
+    const r=it.doc; if(!r) return;
+    const i=docs.findIndex(d=>d.id===it.id);
+    if(i<0){
+      docs.push(normalizeDoc(Object.assign({},r,{id:it.id,history:[]}))); changed=true;
+    } else if(it.updated>(docs[i].updated||0)){
+      const old=docs[i];
+      docs[i]=normalizeDoc(Object.assign({},old,r,{id:it.id,history:old.history||[]}));
+      changed=true; if(it.id===curId) curChanged=true;
+    }
+  });
+  if(changed){
+    if(removedCur || !docs.some(d=>d.id===curId)){
+      if(!docs.length) docs.push(makeDoc('Untitled','<p><br></p>'));
+      curId=docs[0].id; reloadDocFromSync();
+    } else if(curChanged) reloadDocFromSync();
+    saveDocs();
+  }
+  return changed;
+}
+function openSyncDialog(){ if(window.InklineSync) window.InklineSync.openDialog(); else toast('Sync is not available in this build'); }
+function syncNowAction(){ if(!window.InklineSync) return; window.InklineSync.syncNow({manual:true}).then(ok=>toast(ok?'Sync finished':'Sync did not finish')); }
 function safeName(){ return (($('title').value||'Untitled').replace(/[^\w\- ]+/g,'').trim()||'Untitled').slice(0,80); }
 async function explicitSave(){
   if(!doc) return;
@@ -2561,7 +2610,7 @@ const actions={
   themes:openThemes, wordCount:openWordCount, spell:toggleSpell, pageView:toggleMobilePages, install:showInstallHelp,
   zoomIn:()=>zoomBy(1), zoomOut:()=>zoomBy(-1), zoomFit:()=>setZoomPref('fit'), zoom100:()=>setZoomPref('1'),
   focus:()=>setFocus(!document.body.classList.contains('focus')), fullscreen:toggleFullscreen,
-  shortcuts:openShortcuts, about:openAbout
+  shortcuts:openShortcuts, about:openAbout, sync:openSyncDialog, syncNow:syncNowAction
 };
 /* ---------- events ---------- */
 function bindEvents(){
@@ -2863,6 +2912,11 @@ async function boot(){
   saveDocs();
   try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
   if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(()=>{ if(ready&&doc) reflow(); }).catch(()=>{}); }
+  if(window.InklineSync) window.InklineSync.start({
+    getDocs:()=>docs, applyRemote:applyRemoteSync,
+    flush:()=>{ if(ready&&doc) flushEdit(false); },
+    saveLocal:saveDocs, openModal, closeModal, toast
+  });
   setupAutoUpdates();
 }
 function setupAutoUpdates(){

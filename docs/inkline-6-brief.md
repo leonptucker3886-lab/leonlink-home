@@ -61,7 +61,7 @@ Common complaints across products:
   network state, keyboard and visual viewport tracking, code block highlighting
   and editor, outline, format sheet tabs, More sheet, palette actions, templates.
 - `js/inkline-io.js`: code block and token CSS in exported HTML.
-- `inkline-sw.js`: cache version `inkline-v6.1.0`; checks for a new version at startup and when the app returns to the screen, and reloads after saving when a new version takes over.
+- `inkline-sw.js`: cache version `inkline-v6.2.0`; checks for a new version at startup and when the app returns to the screen, and reloads after saving when a new version takes over.
 - `inkline.webmanifest`: colours match the new chrome.
 - `software.html`: Inkline card lists the new features.
 
@@ -96,3 +96,15 @@ opening an exported `.docx`, printing to paper, and the public production URL.
 6. More code languages and a searchable language list.
 7. Better mobile print preview and an explicit PDF export.
 8. Undo history view and document snapshots people can restore by name.
+
+## 7. Improvement stages
+
+1. **6.1.0 - Themes and templates.** Ten page themes for work, study,
+   classic, and personal writing (adds Executive, Legal pad, Notebook,
+   Blueprint, Sage journal). Twenty-five templates grouped as Work (11),
+   Study (6), and Personal (8) with filter chips and richer previews.
+2. **6.2.0 - Device sync (Supabase).** Optional email-link sign-in, per-user
+   row level security, last-write-wins merge per document, tombstones for
+   deletes, sync at startup, on save, on focus, and on reconnect. Optional
+   passphrase lock (PBKDF2 + AES-GCM) before upload. See
+   `docs/inkline-sync-setup.md`.
