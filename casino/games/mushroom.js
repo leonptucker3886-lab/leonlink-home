@@ -21,13 +21,17 @@ const ROWS = E.ROWS, REELS = E.REELS;
 const reduced = () => state.settings.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- rules ---------- */
-const RULES = `<p><b>${E.REELS} reels × ${E.ROWS} rows, ${E.LINES.length} fixed lines.</b> A win starts on reel 1 and runs left to right. Mushroom (the wild) stands in for every symbol except the Spore Lantern.</p>
-  <p><b>Glow meter.</b> Every firefly adds 1 glow and every lantern adds 2. At <b>${E.GLOW_NEED}</b> the meter is full: Mushroom does a stunt and your next paid spin gets <b>${E.GLOW_WILDS} glowing wilds</b>.</p>
-  <p><b>Moonlit Spins.</b> 3, 4 or 5 Spore Lanterns anywhere award <b>${E.FS_TABLE[3]}, ${E.FS_TABLE[4]} or ${E.FS_TABLE[5]}</b> free spins. Every win during them pays <b>×${E.FS_MULT}</b>. Three or more lanterns during the feature add <b>+${E.FS_RETRIGGER}</b> more spins.</p>
+const RULES = `<p><b>${E.REELS} reels × ${E.ROWS} rows, ${E.LINES.length} fixed lines.</b> A win starts on reel 1 and runs left to right. Mushroom (the wild) stands in for every symbol except the Spore Lantern, and a line always pays the better of its wild-only run and its substituted run — three wilds in a row pay as three wilds, never as a lesser symbol. Wilds land naturally on reels 2–4 only, so a wild-only line needs a glow spin (below), and five wilds on a line cannot happen.</p>
+  <p><b>Glow meter.</b> Every firefly adds 1 glow and every lantern adds 2. At <b>${E.GLOW_NEED}</b> the meter is full: Mushroom does a stunt and your next paid spin gets <b>${E.GLOW_WILDS} glowing wilds</b>. The meter is saved on this device, so reloading never loses your glow.</p>
+  <p><b>Moonlit Spins.</b> 3, 4 or 5+ Spore Lanterns anywhere award <b>${E.FS_TABLE[3]}, ${E.FS_TABLE[4]} or ${E.FS_TABLE[5]}</b> free spins (6 or more lanterns pay and award as 5). Every win during them pays <b>×${E.FS_MULT}</b>. Three or more lanterns during the feature add <b>+${E.FS_RETRIGGER}</b> more spins.</p>
   <p><b>Max win ${E.MAX_WIN}× the bet</b> per paid round.</p>
-  <p>Theoretical RTP <b>96.1%</b> from 1,000,000 simulated paid rounds of this engine, bonus included. Medium volatility. Hit frequency about 30%; Moonlit Spins about 1 in 97 paid spins; Glow meter full about 1 in 16.</p>
+  <p>Wins are figured exactly and settled in whole Glow: any fraction of a coin carries into your next spin instead of rounding away, so the return is the same at the smallest bet as at the largest. Theoretical RTP <b>about ${E.META.rtp}%</b> from simulated paid rounds of this engine, bonus included. Medium volatility. Hit frequency about 31.6%; Moonlit Spins about 1 in 98 paid spins; Glow meter full about 1 in 16. Every spin — paid and free — draws from the round's fair-play seed stream.</p>
   <p>Glow Coins are play money with no cash value. 18+.</p>`;
 gameHeader($('#panel'), { title: E.META.name, rules: RULES });
+/* The game header (with its How-to-play button) is hidden under 900px, so
+ * phones get their own rules button in the spin row; it opens the same modal. */
+const rulesBtn = $('#rulesBtn');
+if (rulesBtn) rulesBtn.onclick = () => { sfx('tap'); const info = $('.ms-panel .ghead .info'); if (info) info.click(); };
 
 /* ---------- controls ---------- */
 const bet = BetControl($('#betslot'), { game: 'mushroom', min: 10 });
@@ -50,14 +54,28 @@ function paintSocial() {
 }
 paintSocial();
 
-/* ---------- glow ---------- */
+/* ---------- glow (persisted: meter, ready wilds, fractional carry) ---------- */
+const DEMO = new URLSearchParams(location.search).has('demo');
+const GKEY = 'afterglow:mushroom:glow';
 let glow = 0, goodboy = false;
+try {
+  const saved = JSON.parse(localStorage.getItem(GKEY) || '{}');
+  glow = Math.max(0, Math.min(E.GLOW_NEED, Math.floor(saved.glow) || 0));
+  goodboy = !!saved.goodboy;
+  if (goodboy) glow = E.GLOW_NEED;
+  game.setCarry(saved.carry);
+} catch (e) {}
+function saveGlow() {
+  if (DEMO) return; // demo hooks must not overwrite a real player's meter
+  try { localStorage.setItem(GKEY, JSON.stringify({ glow, goodboy, carry: game.getCarry() })); } catch (e) {}
+}
 const glowbar = $('#glowbar'), glowfill = $('#glowfill'), glowtxt = $('#glowtxt');
 function paintGlow() {
   const pct = goodboy ? 100 : Math.min(100, glow / E.GLOW_NEED * 100);
   glowfill.style.width = pct + '%';
   glowtxt.textContent = goodboy ? 'FULL' : glow + ' / ' + E.GLOW_NEED;
   glowbar.classList.toggle('ready', goodboy);
+  saveGlow();
 }
 paintGlow();
 
@@ -270,11 +288,11 @@ function paytableHTML(stake) {
     const p = E.PAYS[id];
     return `<div class="row">${icon(id)}<div class="v">${[5, 4, 3].map(n => `<i>${n}×</i>${v(p[n])}`).join('<br>')}</div></div>`;
   }).join('');
-  const sc = [5, 4, 3].map(n => `<i>${n}×</i>${stake ? fmtFull(Math.floor(stake * E.SCATTER_PAY[n] * E.SCALE)) + ' <i>Glow</i>' : fmtX(E.SCATTER_PAY[n] * E.SCALE) + ' bet'}`).join('<br>');
-  return `<p class="faint" style="font-size:12px;margin:0 0 8px">Line pays are in Glow for your ${stake ? fmtFull(stake) : 'current'} bet. Wilds substitute for everything except the lantern.</p>
+  const sc = [5, 4, 3].map(n => `<i>${n === 5 ? '5+' : n}×</i>${stake ? fmtFull(Math.floor(stake * E.SCATTER_PAY[n] * E.SCALE)) + ' <i>Glow</i>' : fmtX(E.SCATTER_PAY[n] * E.SCALE) + ' bet'}`).join('<br>');
+  return `<p class="faint" style="font-size:12px;margin:0 0 8px">Line pays are in Glow for your ${stake ? fmtFull(stake) : 'current'} bet, rounded down for display — fractions of a coin carry into your next spin, so nothing rounds away. Wilds substitute for everything except the lantern, and a line pays the better of its wild-only and substituted runs.</p>
     <div class="ms-pt">${rows}
-      <div class="row wide">${icon('W')}<div class="v"><b>MUSHROOM WILD</b><br>Stands in for every symbol except the lantern.<br>${[5, 4, 3].map(n => `<i>${n}×</i>${v(E.PAYS.W[n])}`).join('<br>')}</div></div>
-      <div class="row wide">${icon('lantern')}<div class="v"><b>SPORE LANTERN</b><br>Pays anywhere. 3 / 4 / 5 trigger ${E.FS_TABLE[3]} / ${E.FS_TABLE[4]} / ${E.FS_TABLE[5]} Moonlit Spins at ×${E.FS_MULT}.<br>${sc}</div></div>
+      <div class="row wide">${icon('W')}<div class="v"><b>MUSHROOM WILD</b><br>Stands in for every symbol except the lantern. Lands naturally on reels 2–4; a wild-only line needs a glow spin, and five wilds cannot land on one line.<br>${[4, 3].map(n => `<i>${n}×</i>${v(E.PAYS.W[n])}`).join('<br>')}</div></div>
+      <div class="row wide">${icon('lantern')}<div class="v"><b>SPORE LANTERN</b><br>Pays anywhere. 3 / 4 / 5+ trigger ${E.FS_TABLE[3]} / ${E.FS_TABLE[4]} / ${E.FS_TABLE[5]} Moonlit Spins at ×${E.FS_MULT} (6 or more pay and award as 5).<br>${sc}</div></div>
     </div>
     <p class="faint" style="font-size:12px">Glow meter: firefly +1, lantern +2. At ${E.GLOW_NEED}, your next paid spin gets ${E.GLOW_WILDS} wilds. Max win ${E.MAX_WIN}×.</p>`;
 }
@@ -303,8 +321,24 @@ function winSound(mult) {
   else if (mult > 0) { sfx('gem'); buzz(10); }
 }
 
+/* ---------- fair-play stream ----------
+ * Every spin draws from the round's seeded float stream (the same stream
+ * the Fair play page describes), paid and free alike. Each spin takes a
+ * fixed 32-float block and consumes it in order — 5 reel stops plus up to
+ * 15 wild-placement draws, so 32 is always enough and the outcome is fully
+ * determined by the round's seeds/nonce. No round (demo hook) = local rng. */
+async function fairRng(round) {
+  if (!round) return undefined;
+  const floats = await round.floats(32);
+  let i = 0;
+  return () => {
+    if (i >= floats.length) throw new Error('fair stream exhausted');
+    return floats[i++];
+  };
+}
+
 /* ---------- free spins ---------- */
-async function runFree(stake, count, startTotal) {
+async function runFree(stake, count, startTotal, round, onTotal) {
   let left = count, won = 0, played = 0, total = startTotal;
   const cap = Math.floor(stake * E.MAX_WIN);
   stage.classList.add('fsmode');
@@ -316,11 +350,15 @@ async function runFree(stake, count, startTotal) {
   while (left > 0 && total < cap) {
     left--; played++;
     $('#fsleft').textContent = left;
-    const f = game.spin(stake, { free: true });
-    await animateSpin(f);
+    const f = game.spin(stake, { free: true, rng: await fairRng(round) });
+    saveGlow(); // fractional carry moved; keep it persisted
     const add = f.totalWin;
     if (add) {
       won += add; total = Math.min(cap, total + add);
+      if (onTotal) onTotal(total); // so an error mid-feature still pays what's won
+    }
+    await animateSpin(f);
+    if (add) {
       showWins(f, stake, add);
       countWin(total, 520);
       winSound(add / stake);
@@ -358,7 +396,7 @@ async function play() {
   if (!round) return;
   busy = true; paintControls();
   const fast = () => speed === 'fast';
-  let total = 0, fsPlayed = 0, maxMult = 0, ended = false;
+  let total = 0, fsPlayed = 0, maxMult = 0, ended = false, wilds = 0, baseSpun = false;
   try {
     winShown = 0;
     $('#winamt').textContent = '0';
@@ -366,7 +404,6 @@ async function play() {
     $('#winmsg').textContent = 'Good luck, good boy.';
     wow(false);
 
-    let wilds = 0;
     if (goodboy) {
       wilds = E.GLOW_WILDS;
       goodboy = false; glow = 0; paintGlow();
@@ -376,9 +413,11 @@ async function play() {
     }
 
     sfx('bet'); buzz(8);
-    const res = game.spin(stake, { wilds });
+    const res = game.spin(stake, { wilds, rng: await fairRng(round) });
+    baseSpun = true;
+    total = res.totalWin; // recorded before animation, so an error still pays it
+    saveGlow(); // fractional carry moved; keep it persisted
     await animateSpin(res);
-    total = res.totalWin;
     const items = showWins(res, stake, total);
     if (total > 0) {
       countWin(total, 600);
@@ -408,7 +447,7 @@ async function play() {
       stunt('howl', 'Moon\u2019s up! Let\u2019s glow.');
       react('fs');
       await banner('The clearing goes quiet', 'MOONLIT SPINS', `${fsPlayed} free spins · every win ×${E.FS_MULT} · +${E.FS_RETRIGGER} retrigger`, 2600);
-      const fs = await runFree(stake, fsPlayed, total);
+      const fs = await runFree(stake, fsPlayed, total, round, t => { total = t; });
       total = fs.total;
       fsPlayed = fs.played;
       countWin(total, 800);
@@ -433,10 +472,20 @@ async function play() {
     ended = true;
   } catch (err) {
     console.error('[mushroom]', err);
-    toast('Something went wrong — the round is safe.', 'r');
-    if (!ended) { try { round.settle(0, { detail: 'mushroom · error' }); } catch (e) {} }
+    if (!ended) {
+      // The stake was already debited: refund it in full, or pay whatever
+      // was already won if that's more. Never settle an error at zero.
+      if (wilds && !baseSpun) { goodboy = true; glow = E.GLOW_NEED; paintGlow(); }
+      const refund = Math.max(stake, Math.floor(total));
+      try { round.settle(refund, { detail: 'mushroom · error · stake refunded' }); } catch (e) {}
+      toast(total > stake
+        ? 'Something went wrong — your win so far is safe.'
+        : 'Something went wrong — your stake was refunded.', 'r');
+    } else {
+      toast('Something went wrong — the round is safe.', 'r');
+    }
   } finally {
-    busy = false; paintControls();
+    busy = false; paintControls(); saveGlow();
   }
 }
 paintControls();
@@ -489,7 +538,7 @@ window.MUSH = {
   play,
   pet: () => $('#petBtn').click(),
 };
-if (new URLSearchParams(location.search).has('demo')) {
+if (DEMO) {
   window.MUSH_DEMO = {
     glow() { glow = E.GLOW_NEED; goodboy = true; paintGlow(); },
     reset() { glow = 0; goodboy = false; paintGlow(); },

@@ -12,11 +12,11 @@ window.LL = (function () {
   function fmtPct(v) { return Math.round(clamp(v, 0, 1) * 100) + '%'; }
 
   var SAVE_KEY = 'lanternLake.v1';
-  var GAME_VERSION = '1.1.0';
+  var GAME_VERSION = '1.1.1';
   function baseSave() {
     return {
-      v: 2, coins: 0, catches: 0, caught: {}, upg: { line: 0, reel: 0, lure: 0, lantern: 0 },
-      best: 0, muted: false, tips: 0, spot: 'lantern', spots: {}, items: {},
+      v: 2, coins: 0, catches: 0, landedFish: 0, caught: {}, upg: { line: 0, reel: 0, lure: 0, lantern: 0 },
+      best: 0, muted: false, tips: 0, spot: 'lantern', spots: {}, unlockedSpots: { lantern: true }, items: {},
       stats: { casts: 0, snaps: 0, escapes: 0, relics: 0, events: 0, tournaments: 0, wins: 0, boots: 0, deep: 0 },
       ach: {}, cups: { gold: 0, silver: 0, bronze: 0 }, tourBest: 0, records: []
     };
@@ -28,14 +28,14 @@ window.LL = (function () {
       hint: 'Shallows, near the reeds. It bites almost anything.', note: 'Small, stubborn, and always hungry.' },
     { id: 'perch', name: 'Yellow Perch', rarity: 'Common', art: 'perch', value: 7, str: 0.7, wt: [0.4, 1.8], zones: ['shallow', 'mid'],
       hint: 'Shallows and the drop-off edge.', note: 'A gold-barred school fish. The float twitches before it pulls.' },
-    { id: 'bass', name: 'Largemouth Bass', rarity: 'Common', art: 'bass', value: 11, str: 0.95, wt: [1, 4.5], zones: ['mid', 'deep'],
-      hint: 'The drop-off. Cast past the middle.', note: 'Hits hard and jumps hard. Give it slack in the air.' },
-    { id: 'catfish', name: 'Channel Catfish', rarity: 'Uncommon', art: 'catfish', value: 15, str: 1.15, wt: [2, 9], zones: ['deep'],
-      hint: 'Deep water, near the bottom. Fish slow.', note: 'Whiskers in the dark. Heavy, patient, strong.' },
+    { id: 'bass', name: 'Largemouth Bass', rarity: 'Common', art: 'bass', value: 11, str: 0.95, wt: [1, 4.5], zones: ['shallow', 'mid', 'deep'],
+      hint: 'Around the drop-off; they cruise the shallows too.', note: 'Hits hard and jumps hard. Give it slack in the air.' },
+    { id: 'catfish', name: 'Channel Catfish', rarity: 'Uncommon', art: 'catfish', value: 15, str: 1.15, wt: [2, 9], zones: ['mid', 'deep'],
+      hint: 'The drop-off and deep water, near the bottom. Fish slow.', note: 'Whiskers in the dark. Heavy, patient, strong.' },
     { id: 'trout', name: 'Rainbow Trout', rarity: 'Uncommon', art: 'trout', value: 17, str: 1.2, wt: [1.2, 6], zones: ['mid', 'deep'],
       hint: 'Cool water at the drop-off.', note: 'Quick and clean. It darts, then rests.' },
-    { id: 'pike', name: 'Northern Pike', rarity: 'Rare', art: 'pike', value: 28, str: 1.5, wt: [3, 14], zones: ['deep'],
-      hint: 'The deep, after midnight.', note: 'All teeth and long runs. Keep the tension steady.' },
+    { id: 'pike', name: 'Northern Pike', rarity: 'Rare', art: 'pike', value: 28, str: 1.5, wt: [3, 14], zones: ['mid', 'deep'],
+      hint: 'The drop-off and the deep, after midnight.', note: 'All teeth and long runs. Keep the tension steady.' },
     { id: 'carp', name: 'Golden Carp', rarity: 'Rare', art: 'carp', value: 38, str: 1.35, wt: [4, 12], zones: ['shallow', 'mid'],
       hint: 'Shallows, where the lantern light falls.', note: 'An old lake legend. It glows just under the surface.' },
     { id: 'eel', name: 'Moonfang Eel', rarity: 'Legendary', art: 'eel', value: 95, str: 1.85, wt: [5, 18], zones: ['deep'],
@@ -48,21 +48,15 @@ window.LL = (function () {
       hint: 'Reed Marsh, after dark. Follow the glow.', note: 'It carries its own lantern. The marsh keeps it close.' },
     { id: 'redfish', name: 'Ember Redfish', rarity: 'Common', art: 'redfish', value: 12, str: 1.0, wt: [1.5, 5], zones: ['shallow', 'mid'],
       hint: 'Ember Cove, over the warm shallows.', note: 'Copper scales that hold the last light of the sun.' },
-    { id: 'sturgeon', name: 'Sunfall Sturgeon', rarity: 'Legendary', art: 'sturgeon', value: 135, str: 1.9, wt: [15, 42], zones: ['deep'],
-      hint: 'Ember Cove, far out. Bring a strong line.', note: 'Older than the cove. It has seen every sunset.' },
+    { id: 'sturgeon', name: 'Sunfall Sturgeon', rarity: 'Legendary', art: 'sturgeon', value: 135, str: 1.9, wt: [15, 42], zones: ['mid', 'deep'],
+      hint: 'Ember Cove, past the drop-off. Bring a strong line.', note: 'Older than the cove. It has seen every sunset.' },
     { id: 'whitefish', name: 'Frost Whitefish', rarity: 'Common', art: 'whitefish', value: 10, str: 0.85, wt: [0.7, 3], zones: ['shallow', 'mid', 'deep'],
       hint: 'Frozen Sound, under the ice.', note: 'Silver as the aurora and twice as cold.' },
-    { id: 'aurora', name: 'Aurora Pike', rarity: 'Legendary', art: 'aurora', value: 140, str: 1.85, wt: [6, 22], zones: ['deep'],
-      hint: 'Frozen Sound, deep water on a bright night.', note: 'Its flank runs green and violet when the sky does.' }
+    { id: 'aurora', name: 'Aurora Pike', rarity: 'Legendary', art: 'aurora', value: 140, str: 1.85, wt: [6, 22], zones: ['mid', 'deep'],
+      hint: 'Frozen Sound, past the drop-off on a bright night.', note: 'Its flank runs green and violet when the sky does.' }
   ];
   var BY_ID = {};
   FISH.forEach(function (f) { BY_ID[f.id] = f; });
-
-  var ZONE_W = {
-    shallow: { bluegill: 44, perch: 30, bass: 10, carp: 5, boot: 11 },
-    mid: { bass: 32, perch: 18, catfish: 14, trout: 16, pike: 6, carp: 6, boot: 8 },
-    deep: { catfish: 28, pike: 22, trout: 18, bass: 10, carp: 5, eel: 4, boot: 13 }
-  };
 
   var UPGRADES = [
     { id: 'line', name: 'Line', desc: 'A wider safe zone and a slower climb to a snap.', costs: [45, 120, 260] },
@@ -80,26 +74,26 @@ window.LL = (function () {
       bonus: 'All-round fish. Good for the first night.',
       fish: { shallow: { bluegill: 44, perch: 30, bass: 10, carp: 5, boot: 11 },
               mid: { bass: 32, perch: 18, catfish: 14, trout: 16, pike: 6, carp: 6, boot: 8 },
-              deep: { catfish: 28, pike: 22, trout: 18, bass: 10, carp: 5, eel: 4, boot: 13 } } },
+              deep: { catfish: 28, pike: 22, trout: 18, bass: 10, eel: 4, boot: 13 } } },
     { id: 'marsh', name: 'Reed Marsh', tag: 'Dusk · warm mist', em: 'RISING MIST',
       blurb: 'Shallow channels, tall reeds, and a glow that is not the moon.', unlock: { type: 'catches', n: 5 },
       pal: ['#0a1512', '#20463a', '#5a6a3c'], moon: '#e9ecc0', glow: 'rgba(210,226,150,.3)', water: '#0a1a13', hill: '#0b1c17',
       bonus: 'Bream and the Marshlight. Fireflies all night.',
-      fish: { shallow: { bream: 30, bluegill: 26, perch: 18, carp: 10, boot: 9, marshlight: 1 },
+      fish: { shallow: { bream: 30, bluegill: 26, perch: 18, carp: 10, boot: 9 },
               mid: { bream: 26, bass: 16, perch: 14, catfish: 10, carp: 10, marshlight: 4, boot: 8 },
-              deep: { catfish: 28, pike: 16, carp: 12, marshlight: 8, bass: 8, boot: 12 } } },
+              deep: { catfish: 28, pike: 16, marshlight: 8, bass: 8, boot: 12 } } },
     { id: 'cove', name: 'Ember Cove', tag: 'Sunset · black rock', em: 'LAST LIGHT',
       blurb: 'Black cliffs hold the last heat. The water glows red.', unlock: { type: 'catches', n: 12 },
       pal: ['#1a0b10', '#4a1a18', '#a5502a'], moon: '#ffd9a0', glow: 'rgba(255,150,80,.35)', water: '#1a0c0c', hill: '#1a0e0e',
       bonus: 'Redfish in the shallows. The Sunfall Sturgeon far out.',
-      fish: { shallow: { redfish: 38, bass: 16, bluegill: 10, carp: 8, boot: 15, sturgeon: 1 },
+      fish: { shallow: { redfish: 38, bass: 16, bluegill: 10, carp: 8, boot: 15 },
               mid: { redfish: 30, bass: 14, trout: 12, pike: 12, sturgeon: 4, boot: 10 },
               deep: { sturgeon: 16, pike: 22, catfish: 18, trout: 12, eel: 6, boot: 10 } } },
     { id: 'sound', name: 'Frozen Sound', tag: 'Polar night · aurora', em: 'AURORA',
       blurb: 'Ice to the horizon. The sky moves. The water is still.', unlock: { type: 'wins', n: 1 },
       pal: ['#040a12', '#123044', '#2f5d63'], moon: '#eaf6f7', glow: 'rgba(150,220,210,.35)', water: '#071820', hill: '#0a1a22',
       bonus: 'Whitefish under the ice. Prize: the Aurora Pike.',
-      fish: { shallow: { whitefish: 40, perch: 16, bluegill: 8, carp: 6, boot: 16, aurora: 1 },
+      fish: { shallow: { whitefish: 40, perch: 16, bluegill: 8, carp: 6, boot: 16 },
               mid: { whitefish: 30, trout: 18, perch: 12, pike: 10, aurora: 4, boot: 10 },
               deep: { aurora: 14, pike: 20, trout: 20, catfish: 16, eel: 6, boot: 10 } } }
   ];
@@ -136,14 +130,14 @@ window.LL = (function () {
 
   /* ---------- achievements ---------- */
   var ACHS = [
-    { id: 'first', name: 'First Light', desc: 'Land your first fish.', goal: 1, val: function () { return S.save.catches; }, reward: 25 },
-    { id: 'ten', name: 'A Regular', desc: 'Land 10 fish.', goal: 10, val: function () { return S.save.catches; }, reward: 60 },
-    { id: 'thirty', name: 'Old Hand', desc: 'Land 30 fish.', goal: 30, val: function () { return S.save.catches; }, reward: 120 },
+    { id: 'first', name: 'First Light', desc: 'Land your first fish.', goal: 1, val: function () { return landedFish(); }, reward: 25 },
+    { id: 'ten', name: 'A Regular', desc: 'Land 10 fish.', goal: 10, val: function () { return landedFish(); }, reward: 60 },
+    { id: 'thirty', name: 'Old Hand', desc: 'Land 30 fish.', goal: 30, val: function () { return landedFish(); }, reward: 120 },
     { id: 'boots', name: 'Cobbler', desc: 'Land 3 old boots.', goal: 3, val: function () { return S.save.stats.boots; }, reward: 30 },
     { id: 'deep', name: 'Deep Water', desc: 'Land a fish from the deep.', goal: 1, val: function () { return S.save.stats.deep; }, reward: 40 },
     { id: 'big', name: 'Big One', desc: 'Land a fish over 10 lb.', goal: 1, val: function () { return S.save.best >= 10 ? 1 : 0; }, reward: 80 },
     { id: 'legend', name: 'Legend of the Lake', desc: 'Land a legendary fish.', goal: 1, val: function () { return legendaryCount(); }, reward: 150 },
-    { id: 'allfish', name: 'Complete Field Guide', desc: 'Catch all 15 species.', goal: 15, val: foundCount, reward: 300 },
+    { id: 'allfish', name: 'Complete Field Guide', desc: 'Catch all 14 fish species. The boot does not count.', goal: 14, val: foundCount, reward: 300 },
     { id: 'relic5', name: 'Beachcomber', desc: 'Find 5 relics.', goal: 5, val: function () { return S.save.stats.relics; }, reward: 60 },
     { id: 'relicall', name: 'Curator', desc: 'Find all 11 relics.', goal: 11, val: relicKinds, reward: 250 },
     { id: 'spotall', name: 'Grand Tour', desc: 'Fish all four spots.', goal: 4, val: spotsVisited, reward: 120 },
@@ -170,12 +164,28 @@ window.LL = (function () {
         d.caught = raw.caught || {};
         d.items = raw.items || {};
         d.spots = raw.spots || {};
+        d.unlockedSpots = (raw.unlockedSpots && typeof raw.unlockedSpots === 'object') ? raw.unlockedSpots : {};
         d.stats = Object.assign(baseSave().stats, raw.stats || {});
         d.cups = Object.assign(baseSave().cups, raw.cups || {});
         d.ach = raw.ach || {};
         d.records = Array.isArray(raw.records) ? raw.records.slice(0, 8) : [];
         for (i = 0; i < SPOTS.length; i++) if (!d.spots[SPOTS[i].id]) d.spots[SPOTS[i].id] = { visits: 0, best: 0 };
         if (!SPOT_BY[d.spot]) d.spot = 'lantern';
+        // Migration: landedFish excludes boots. Old saves only tracked the
+        // combined total, so derive it once from total minus boots landed.
+        if (raw.landedFish === undefined) d.landedFish = Math.max(0, d.catches - ((d.stats && d.stats.boots) || 0));
+        else d.landedFish = Math.max(0, Number(raw.landedFish) || 0);
+        // Migration: preserve every spot an old save had already opened
+        // (by the old boot-inclusive catch count, cups, or having visited),
+        // so excluding boots / resetting the journal never re-locks a shore.
+        d.unlockedSpots.lantern = true;
+        for (i = 0; i < SPOTS.length; i++) {
+          var sp0 = SPOTS[i];
+          if (!sp0.unlock) d.unlockedSpots[sp0.id] = true;
+          else if (sp0.unlock.type === 'catches' && d.catches >= sp0.unlock.n) d.unlockedSpots[sp0.id] = true;
+          else if (sp0.unlock.type === 'wins' && (d.cups.gold || 0) >= sp0.unlock.n) d.unlockedSpots[sp0.id] = true;
+          else if ((d.spots[sp0.id] || {}).visits > 0) d.unlockedSpots[sp0.id] = true;
+        }
       }
     } catch (e) {}
     return d;
@@ -185,7 +195,7 @@ window.LL = (function () {
   }
 
   var S = {
-    mode: 'title', t: 0, dt: 0, paused: false, spot: 'lantern',
+    mode: 'title', t: 0, dt: 0, paused: false, spot: 'lantern', enteredSpot: null,
     event: null, tour: null, haul: null,
     save: load(),
     aim: { active: false, x: 0, y: 0, power: 0 },
@@ -355,12 +365,41 @@ window.LL = (function () {
   function lvl(id) { return clamp(S.save.upg[id] | 0, 0, MAXLVL); }
 
   function spotData() { return SPOT_BY[S.save.spot] || SPOTS[0]; }
+  function landedFish() {
+    // Fish only; the Old Boot is junk, not a landed fish. Falls back to the
+    // combined total minus boots for any save that predates landedFish.
+    if (typeof S.save.landedFish === 'number') return S.save.landedFish;
+    return Math.max(0, (S.save.catches || 0) - ((S.save.stats && S.save.stats.boots) || 0));
+  }
+  function speciesTotal() { return FISH.filter(function (f) { return f.id !== 'boot'; }).length; }
+  function refreshUnlocks() {
+    if (!S.save.unlockedSpots) S.save.unlockedSpots = {};
+    SPOTS.forEach(function (sp) {
+      if (!sp.unlock) S.save.unlockedSpots[sp.id] = true;
+      else if (sp.unlock.type === 'catches' && landedFish() >= sp.unlock.n) S.save.unlockedSpots[sp.id] = true;
+      else if (sp.unlock.type === 'wins' && (S.save.cups.gold || 0) >= sp.unlock.n) S.save.unlockedSpots[sp.id] = true;
+    });
+    return S.save.unlockedSpots;
+  }
   function spotUnlocked(sp) {
     if (!sp.unlock) return true;
-    if (sp.unlock.type === 'catches') return S.save.catches >= sp.unlock.n;
+    if (S.save.unlockedSpots && S.save.unlockedSpots[sp.id]) return true;
+    if (sp.unlock.type === 'catches') return landedFish() >= sp.unlock.n;
     if (sp.unlock.type === 'wins') return (S.save.cups.gold || 0) >= sp.unlock.n;
     return false;
   }
+  function parseVersion(v) {
+    var parts = String(v == null ? '' : v).trim().replace(/^v/i, '').split('.');
+    var out = [0, 0, 0];
+    for (var i = 0; i < 3; i++) { var n = parseInt(parts[i], 10); out[i] = isNaN(n) ? 0 : n; }
+    return out;
+  }
+  function compareVersions(a, b) {
+    var pa = parseVersion(a), pb = parseVersion(b);
+    for (var i = 0; i < 3; i++) { if (pa[i] !== pb[i]) return pa[i] < pb[i] ? -1 : 1; }
+    return 0;
+  }
+  function isNewerVersion(candidate, current) { return compareVersions(candidate, current) > 0; }
   function unlockText(sp) {
     if (!sp.unlock) return 'Open water';
     if (sp.unlock.type === 'catches') return 'Unlocks at ' + sp.unlock.n + ' fish landed';
@@ -387,10 +426,24 @@ window.LL = (function () {
   }
 
   function pickFish(zone) {
-    if (S.save.catches === 0) return BY_ID.bluegill;
+    var fx0 = evFx();
+    // First-ever fish is a guaranteed Bluegill. It must not waste the
+    // Moonfang: the guaranteed legendary stays armed for the next bite.
+    if (landedFish() === 0) return BY_ID.bluegill;
+    // The Moonfang promises ONE legendary: the next bite is it, then the
+    // effect is consumed even though the event timer keeps running.
+    if (fx0.legend && S.event && !S.event.legendUsed) {
+      S.event.legendUsed = true;
+      return legendForZone(zone);
+    }
     var sd = spotData();
     var base = sd.fish[zone] || sd.fish.mid, w = {}, total = 0, L = lvl('lantern'), k, f, sp, sp2;
-    for (k in base) { w[k] = base[k]; }
+    for (k in base) {
+      // Species zones are authoritative: a table entry outside its zones
+      // never enters the pool, so tables and journal hints cannot drift.
+      if (BY_ID[k] && BY_ID[k].zones && BY_ID[k].zones.indexOf(zone) < 0) continue;
+      w[k] = base[k];
+    }
     if (L) {
       for (k in w) { sp = BY_ID[k]; if (sp && (sp.rarity === 'Rare' || sp.rarity === 'Legendary')) w[k] *= 1 + 0.18 * L; }
       w.boot = Math.max(2, (w.boot || 0) - 2 * L);
@@ -401,7 +454,6 @@ window.LL = (function () {
     if (rareMul !== 1) {
       for (k in w) { sp2 = BY_ID[k]; if (sp2 && (sp2.rarity === 'Rare' || sp2.rarity === 'Legendary')) w[k] *= rareMul; }
     }
-    if (fx.legend) return legendForZone(zone);
     for (k in w) total += w[k];
     var r = Math.random() * total;
     for (k in w) { r -= w[k]; if (r <= 0) { f = BY_ID[k]; break; } }
@@ -423,7 +475,7 @@ window.LL = (function () {
 
   function syncHud() {
     if (el.coins) el.coins.textContent = String(S.save.coins);
-    if (el.tFound) el.tFound.textContent = foundCount() + ' of ' + FISH.length + ' found';
+    if (el.tFound) el.tFound.textContent = foundCount() + ' of ' + speciesTotal() + ' found';
     if (el.tBest) el.tBest.textContent = S.save.best > 0 ? 'Best: ' + S.save.best.toFixed(2) + ' lb' : 'Best: none yet';
     if (el.tSpots) el.tSpots.textContent = spotsVisited() + ' of ' + SPOTS.length + ' spots';
     if (el.spotBtn) el.spotBtn.textContent = spotData().name;
@@ -435,7 +487,7 @@ window.LL = (function () {
     }
     if (el.tSound) el.tSound.textContent = S.save.muted ? 'Sound is off' : 'Sound is on';
   }
-  function foundCount() { return FISH.filter(function (f) { return (S.save.caught[f.id] || {}).n > 0; }).length; }
+  function foundCount() { return FISH.filter(function (f) { return f.id !== 'boot' && (S.save.caught[f.id] || {}).n > 0; }).length; }
 
   function flash(v) { S.flash = Math.max(S.flash, v || 0.5); }
 
@@ -473,6 +525,7 @@ window.LL = (function () {
   }
   function backToTitle() {
     closeSheet();
+    S.enteredSpot = null;
     if (S.tour) { S.tour = null; document.body.classList.remove('tour'); }
     S.event = null; S.bob.visible = false; S.bob.hang = true;
     syncEventChip();
@@ -489,8 +542,11 @@ window.LL = (function () {
     var changed = S.save.spot !== sp.id || S.spot !== sp.id;
     S.save.spot = sp.id; S.spot = sp.id;
     var rec = S.save.spots[sp.id] || { visits: 0, best: 0 };
-    rec.visits = (rec.visits || 0) + 1;
+    // One visit per entry: re-entering the shore you are already on (game
+    // start, tournament start, picking the same spot) does not inflate it.
+    if (S.enteredSpot !== sp.id) { rec.visits = (rec.visits || 0) + 1; S.enteredSpot = sp.id; }
     S.save.spots[sp.id] = rec;
+    refreshUnlocks();
     persist();
     if (changed && window.LLArt) window.LLArt.build();
     syncHud();
@@ -613,13 +669,30 @@ window.LL = (function () {
     checkAch();
   }
 
+  function earlyStrike() {
+    // Striking a twitch (or spam-tapping through the wait) scares the fish
+    // off and ends the cast. Only the real bite window can be struck.
+    if (S.mode !== 'wait') return false;
+    splashAt(S.bob.x, S.bob.y, 22, 1.0);
+    AU.splash(0.9); AU.fail();
+    if (navigator.vibrate) navigator.vibrate(40);
+    setHint('Too soon.', 'You struck a twitch and scared it off. Wait for the float to go under.');
+    S.bob.visible = false;
+    hideStrike();
+    setMode('retry'); S.retryT = 1.4;
+    return true;
+  }
+
   function strike() {
+    if (S.mode === 'wait') { earlyStrike(); return; }
     if (S.mode !== 'bite' || !S.bite) return;
     if (Math.random() < relicChance()) { findRelic(); return; }
     var sp = pickFish(S.pending.zone);
     var power = S.pending.power;
     var t = Math.pow(Math.random(), 0.8);
-    var wt = +(lerp(sp.wt[0], sp.wt[1], t) * (0.85 + 0.35 * power)).toFixed(2);
+    // Cast power shifts the fish within its species range; it can never
+    // push the weight past the species maximum (or below the minimum).
+    var wt = +clamp(lerp(sp.wt[0], sp.wt[1], clamp(t * (0.85 + 0.35 * power), 0, 1)), sp.wt[0], sp.wt[1]).toFixed(2);
     var strength = sp.str * rnd(0.92, 1.08);
     S.fight = {
       species: sp, power: power, weight: wt,
@@ -737,6 +810,8 @@ window.LL = (function () {
   function endFightHud() { showFightHud(false); }
 
   function snapLine() {
+    S.save.stats.snaps = (S.save.stats.snaps || 0) + 1;
+    persist();
     endFightHud();
     S.shake = 16; flash(0.5);
     splashAt(S.bob.x, S.bob.y, 20, 1.1);
@@ -747,6 +822,8 @@ window.LL = (function () {
     S.fight = null;
   }
   function escapeFish() {
+    S.save.stats.escapes = (S.save.stats.escapes || 0) + 1;
+    persist();
     endFightHud();
     S.shake = 8;
     AU.fail();
@@ -767,12 +844,20 @@ window.LL = (function () {
     S.save.caught[sp.id] = { n: prev.n + 1, best: Math.max(prev.best, weight) };
     S.save.catches++;
     S.save.coins += coins;
-    S.save.best = Math.max(S.save.best, weight);
-    if (f.zone === 'deep') S.save.stats.deep++;
-    if (sp.id === 'boot') S.save.stats.boots++;
-    var rec = S.save.spots[S.save.spot] || { visits: 0, best: 0 };
-    rec.best = Math.max(rec.best || 0, weight);
-    S.save.spots[S.save.spot] = rec;
+    if (sp.id === 'boot') {
+      // Junk: pays its coins and counts for Cobbler, but it is not a fish
+      // species, does not count toward landed-fish unlocks/achievements,
+      // and does not set weight records.
+      S.save.stats.boots++;
+    } else {
+      S.save.landedFish = landedFish() + 1;
+      S.save.best = Math.max(S.save.best, weight);
+      if (f.zone === 'deep') S.save.stats.deep++;
+      var rec = S.save.spots[S.save.spot] || { visits: 0, best: 0 };
+      rec.best = Math.max(rec.best || 0, weight);
+      S.save.spots[S.save.spot] = rec;
+    }
+    refreshUnlocks();
     if (sp.id !== 'boot') {
       S.save.records = (S.save.records || []).concat([{ id: sp.id, w: weight, spot: S.save.spot, t: Date.now() }])
         .sort(function (a, b) { return b.w - a.w; }).slice(0, 8);
@@ -871,7 +956,13 @@ window.LL = (function () {
   function update(dt) {
     S.t += dt;
     S.dt = dt;
-    if (S.paused) { rodGeom(); return; }
+    if (S.paused) {
+      // A sheet pauses casual play (bite window, event, fight), but the
+      // tournament clock and rivals keep running: opening a sheet is
+      // never a way to stop the clock.
+      if (S.tour) tourUpdate(dt);
+      rodGeom(); return;
+    }
     updateEffects(dt);
     if (S.event) {
       S.event.t += dt;
@@ -965,7 +1056,7 @@ window.LL = (function () {
     }).join('');
     return '<div class="sheetHead"><div><span class="kick">Field journal</span><h2>What lives in the four waters</h2></div>' +
       '<button class="x" data-act="close" aria-label="Close journal">Close</button></div>' +
-      '<p class="lede">' + foundCount() + ' of ' + FISH.length + ' found · ' + (S.save.catches ? S.save.catches + ' landed · biggest ' + S.save.best.toFixed(2) + ' lb' : 'no fish landed yet') + '.</p>' +
+      '<p class="lede">' + foundCount() + ' of ' + speciesTotal() + ' fish species found' + (((S.save.caught.boot || {}).n > 0) ? ' · plus the old boot' : '') + ' · ' + (landedFish() ? landedFish() + ' fish landed · biggest ' + S.save.best.toFixed(2) + ' lb' : 'no fish landed yet') + '.</p>' +
       '<div class="jgrid">' + cards + '</div>' +
       '<div class="jfoot"><button class="btn out" data-act="tackle">Tackle box</button><button class="btn out" data-act="spots">Fishing spots</button><button class="btn out quiet" data-act="reset">Start the journal over</button></div>';
   }
@@ -995,7 +1086,7 @@ window.LL = (function () {
       '<li><b>Strike.</b> When the float goes under, tap once. Too slow and it lets go.</li>' +
       '<li><b>Fight.</b> Hold to reel. Let go to give slack. Keep the needle in the gold band. Too tight and the line snaps. In the gold, the fish tires.</li>' +
       '</ol>' +
-      '<p class="lede">Four shores, fifteen fish, and a shelf of things the water gave back. The journal remembers every one. The tackle box turns coins into a better night.</p>' +
+      '<p class="lede">Four shores, fourteen fish, one old boot, and a shelf of things the water gave back. The journal remembers every one. The tackle box turns coins into a better night.</p>' +
       '<p class="lede">Watch for lake events: fireflies, mist, a moon halo. Rare events bring rare fish and relics. Tournaments run for two minutes against two other anglers.</p>' +
       '<div class="jfoot"><button class="btn gold" data-act="close">Back to the dock</button></div>';
   }
@@ -1025,7 +1116,7 @@ window.LL = (function () {
   }
   function startEvent(ev) {
     if (!ev) return;
-    S.event = { id: ev.id, t: 0, dur: ev.dur };
+    S.event = { id: ev.id, t: 0, dur: ev.dur, legendUsed: false };
     S.save.stats.events++;
     persist();
     toast(ev.kind === 'rare' ? 'Rare lake event' : 'Lake event', ev.name + ' — ' + ev.blurb, ev.kind === 'rare');
@@ -1108,6 +1199,7 @@ window.LL = (function () {
     S.save.stats.tournaments++;
     if (rank === 1) S.save.stats.wins++;
     S.save.tourBest = Math.max(S.save.tourBest || 0, score);
+    refreshUnlocks();
     S.tour = null;
     document.body.classList.remove('tour');
     S.fight = null; showFightHud(false); hideStrike();
@@ -1174,7 +1266,7 @@ window.LL = (function () {
       '<div class="upRow"><div class="upTxt"><h3>Tournament</h3><p>Two minutes against Maggie and Silas. Cups go in the trophy room.</p></div><button class="btn out sm" data-act="tour">Enter</button></div>' +
       '<div class="upRow"><div class="upTxt"><h3>Trophy room</h3><p>' + S.save.cups.gold + (S.save.cups.gold === 1 ? ' gold cup' : ' gold cups') + ' · ' + relicKinds() + ' of ' + ITEMS.length + ' relics</p></div><button class="btn out sm" data-act="trophy">Visit</button></div>' +
       '<div class="upRow"><div class="upTxt"><h3>Achievements</h3><p>' + achCount() + ' of ' + ACHS.length + ' earned</p></div><button class="btn out sm" data-act="ach">Open</button></div>' +
-      '<div class="upRow"><div class="upTxt"><h3>Field journal</h3><p>' + foundCount() + ' of ' + FISH.length + ' species found</p></div><button class="btn out sm" data-act="journal">Open</button></div>' +
+      '<div class="upRow"><div class="upTxt"><h3>Field journal</h3><p>' + foundCount() + ' of ' + speciesTotal() + ' fish species found</p></div><button class="btn out sm" data-act="journal">Open</button></div>' +
       '<div class="upRow"><div class="upTxt"><h3>Tackle box</h3><p>' + S.save.coins + ' coins to spend</p></div><button class="btn out sm" data-act="tackle">Open</button></div>' +
       '<div class="upRow"><div class="upTxt"><h3>How to fish</h3><p>Four moves: aim, wait, strike, fight.</p></div><button class="btn out sm" data-act="how">Read</button></div>' +
       '<div class="upRow"><div class="upTxt"><h3>Updates and offline copy</h3><p>Version ' + GAME_VERSION + ' · download the whole game as one file</p></div><button class="btn out sm" data-act="updates">Open</button></div>' +
@@ -1270,7 +1362,7 @@ window.LL = (function () {
   function updatesHTML() {
     var off = location.protocol === 'file:';
     var latest = window.LL_VERSION || null;
-    var newer = latest && latest.v !== GAME_VERSION;
+    var newer = latest && isNewerVersion(latest.v, GAME_VERSION);
     return '<div class="sheetHead"><div><span class="kick">Updates</span><h2>Take the lake with you</h2></div>' +
       '<button class="x" data-act="close" aria-label="Close updates">Close</button></div>' +
       '<div class="updRow"><span>Game version<br><b>' + GAME_VERSION + '</b><small style="color:#8a7a5c"> · ' + (off ? 'downloaded copy' : 'in your browser') + '</small></span>' +
@@ -1291,7 +1383,7 @@ window.LL = (function () {
     s.onload = function () {
       var v = window.LL_VERSION;
       if (!out) return;
-      if (v && v.v && v.v !== GAME_VERSION) {
+      if (v && v.v && isNewerVersion(v.v, GAME_VERSION)) {
         out.innerHTML = 'Version <b>' + v.v + '</b> is out (you have ' + GAME_VERSION + '). Download the new copy.';
       } else {
         out.textContent = 'You are up to date on version ' + GAME_VERSION + '.';
@@ -1331,6 +1423,13 @@ window.LL = (function () {
       var artMap = {};
       arts.forEach(function (a) { artMap[a] = imgMap['/img/cards/lantern-lake-' + a + '.jpg']; });
       html = html.replace('<link rel="stylesheet" href="/css/leon-style.css?v=1">', css ? '<style>' + css + '</style>' : '');
+      // Truly offline: no Google Fonts request and no canonical/OG URLs
+      // pointing back at the live site. System/serif fallbacks take over.
+      html = html.replace(/<link[^>]+fonts\.googleapis\.com[^>]*>/gi, '');
+      html = html.replace(/<link[^>]+rel=["']canonical["'][^>]*>/gi, '');
+      html = html.replace(/<meta[^>]+property=["']og:(url|image)["'][^>]*>/gi, '');
+      html = html.replace(/<link[^>]+rel=["']icon["'][^>]*>/gi, '');
+      html = html.replace(/<script type=["']application\/ld\+json["'][\s\S]*?<\/script>/gi, '');
       html = html.replace('<script src="/games/lantern-lake-version.js" defer></script>', '');
       var safe = function (s) { return s.replace(/<\/script/gi, '<\\/script'); };
       js = safe(js); art = safe(art);
@@ -1360,6 +1459,7 @@ window.LL = (function () {
       cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
       if (S.mode === 'idle') beginAim(e);
       else if (S.mode === 'aim') aimMove(e);
+      else if (S.mode === 'wait') earlyStrike();
       else if (S.mode === 'bite') strike();
       else if (S.mode === 'fight') { S.fight.hold = true; }
     }, { passive: false });
@@ -1382,6 +1482,7 @@ window.LL = (function () {
         if (S.paused) return;
         e.preventDefault();
         if (S.mode === 'title') startGame();
+        else if (S.mode === 'wait') earlyStrike();
         else if (S.mode === 'bite') strike();
         else if (S.mode === 'fight') S.fight.hold = true;
         else if (S.mode === 'idle') {
@@ -1437,8 +1538,10 @@ window.LL = (function () {
         else if (act === 'reset') {
           if (window.confirm('Clear every fish, coin and upgrade? Spots stay open.')) {
             var keepCups = S.save.cups, keepSpots = S.save.spots;
+            var keepUnlocked = refreshUnlocks();
             S.save = baseSave(); S.save.cups = keepCups; S.save.spots = keepSpots;
-            S.save.spot = 'lantern'; S.spot = 'lantern';
+            S.save.unlockedSpots = keepUnlocked;
+            S.save.spot = 'lantern'; S.spot = 'lantern'; S.enteredSpot = null;
             persist(); syncHud(); if (window.LLArt) window.LLArt.build();
             el.sheet.innerHTML = journalHTML();
           }
@@ -1500,7 +1603,8 @@ window.LL = (function () {
     S: S, view: view, FISH: FISH, UPGRADES: UPGRADES, SPOTS: SPOTS, ITEMS: ITEMS, EVENTS: EVENTS, ACHS: ACHS,
     AU: AU, GAME_VERSION: GAME_VERSION,
     tensionBand: tensionBand, foundCount: foundCount, syncHud: syncHud, zoneOf: zoneOf,
-    startGame: startGame, strike: strike, enterSpot: enterSpot, startTournament: startTournament,
+    startGame: startGame, strike: strike, earlyStrike: earlyStrike, pickFish: pickFish, enterSpot: enterSpot, startTournament: startTournament,
+    update: update, landedFish: landedFish, speciesTotal: speciesTotal, spotUnlocked: spotUnlocked, compareVersions: compareVersions, isNewerVersion: isNewerVersion,
     api: {
       aimAt: function (x, y) { S.aim.active = true; setMode('aim'); S.aim.x = x; S.aim.y = y; S.aim.power = clamp((view.dockY - y) / Math.max(1, view.dockY - view.minY), 0, 1); },
       cast: function () { if (S.aim.active) { S.aim.active = false; castTo(S.aim.x, S.aim.y); } },
@@ -1511,7 +1615,7 @@ window.LL = (function () {
         if (window.LLArt) window.LLArt.build();
       },
       coins: function (n) { S.save.coins = n | 0; persist(); syncHud(); },
-      catches: function (n) { S.save.catches = n | 0; persist(); syncHud(); checkAch(); },
+      catches: function (n) { S.save.catches = n | 0; S.save.landedFish = n | 0; refreshUnlocks(); persist(); syncHud(); checkAch(); },
       spot: function (id) { enterSpot(id); closeSheet(); resetToIdle(); },
       event: function (id) { startEvent(EVENT_BY[id]); },
       endEvent: function () { endEvent(); },

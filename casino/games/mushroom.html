@@ -122,7 +122,7 @@
 .ms-friend .say{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%) translateY(4px);width:max-content;max-width:160px;padding:5px 8px;border-radius:9px;background:#fffaf0;color:#3a2a12;font:700 10px/1.25 var(--sans);box-shadow:0 8px 18px #0009,0 0 0 1px #c9a87a;opacity:0;transition:.2s;pointer-events:none;text-align:center;z-index:8}
 .ms-friend .say:after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:8px;height:8px;background:#fffaf0;clip-path:polygon(0 0,100% 0,50% 100%)}
 .ms-friend.talk .say{opacity:1;transform:translateX(-50%) translateY(0)}
-.ms-pet{display:flex;align-items:center;gap:6px;border:1px solid #4a3a18;background:linear-gradient(180deg,rgba(255,209,102,.18),rgba(255,209,102,.06));color:#ffe9a8;font:800 9.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:7px 11px;cursor:pointer;min-height:34px;box-shadow:0 0 14px rgba(255,209,102,.12)}
+.ms-pet{display:flex;align-items:center;gap:6px;border:1px solid #4a3a18;background:linear-gradient(180deg,rgba(255,209,102,.18),rgba(255,209,102,.06));color:#ffe9a8;font:800 9.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:7px 11px;cursor:pointer;min-height:44px;box-shadow:0 0 14px rgba(255,209,102,.12)}
 .ms-pet:hover{border-color:#ffd166;color:#fff8e6}
 .ms-pet svg{width:13px;height:13px}
 .ms-pet.bump{animation:msbump .35s}
@@ -157,7 +157,7 @@
 .ms-social .hd b{font:900 9px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:#8ff2d6}
 .ms-social .hd span{font:800 10px var(--mono);color:#ffd166}
 .ms-social p{font:600 11.5px/1.45 var(--sans);color:#b9d8cc;margin:0 0 9px;min-height:32px}
-.ms-social .brag{width:100%;min-height:38px;font-size:12px;letter-spacing:.06em;background:rgba(67,226,184,.1);border-color:#2f5a4a;color:#b9ffe6}
+.ms-social .brag{width:100%;min-height:44px;font-size:12px;letter-spacing:.06em;background:rgba(67,226,184,.1);border-color:#2f5a4a;color:#b9ffe6}
 .ms-social .brag:hover{border-color:#43e2b8;color:#fff}
 .ms-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
 .ms-stats div{background:#091712;border:1px solid #1e3a30;border-radius:10px;padding:7px 5px;text-align:center}
@@ -177,6 +177,16 @@
 .ms-pt .v i{font-style:normal;color:#7fa898;display:inline-block;width:18px}
 .ms-pt .v b{color:#ffd166}
 .ms-pt .txt{font:500 12px/1.45 var(--sans);color:#b9d8cc}
+/* tap targets >=44px (scoped overrides of shared ag.css sizes) */
+.ms-panel .chips button{min-height:44px}
+.ms-panel .seg button{min-height:44px}
+.ms-panel .ghead .info{width:44px;height:44px}
+.ms-panel .ghead .back{width:44px;height:44px}
+/* How-to-play for phones: the game header is hidden under 900px, so the
+   spin row carries its own rules button there (hidden on desktop). */
+.ms-spinrow .rules{display:none;flex:none;min-width:52px;padding:0 12px;border-color:#2f5a4a;background:rgba(67,226,184,.08);color:#8ff2d6}
+.ms-spinrow .rules svg{width:22px;height:22px}
+@media(max-width:899px){.ms-spinrow .rules{display:inline-flex}}
 :root{--bn:64px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Mushroom & Friends · AFTERGLOW social casino", "description": "A free-to-play medium-volatility 5x3, 30-line slot starring Mushroom the good boy. Glow wilds, Moonlit Spins and dog stunts. Play money only.", "url": "https://www.leonlink.net/casino/games/mushroom.html", "gamePlatform": "Web browser", "isAccessibleForFree": true}</script><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Permanent+Marker&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/leon-style.css?v=1"></head>
@@ -185,6 +195,7 @@
   <section class="panel ms-panel" id="panel">
     <div class="ms-spinrow">
       <button class="btn big" id="spin" aria-label="Spin (space bar)">SPIN</button>
+      <button class="btn rules" id="rulesBtn" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".5" fill="currentColor"/></svg></button>
       <button class="btn pt" id="ptbtn" aria-label="Paytable"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
     </div>
     <div id="betslot"></div>
@@ -222,7 +233,7 @@
             <svg class="mush" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="58" rx="34" ry="14" fill="#0a3a2e"/><path d="M50 46c-2-14 0-24 4-30 4 8 4 18 2 30z" fill="#e8d3ae"/><ellipse cx="50" cy="34" rx="40" ry="22" fill="url(#ms-red)"/><ellipse cx="36" cy="30" rx="6" ry="3.4" fill="#fff6e6"/></svg>
           </div>
           <div class="ms-reels" id="reels"></div>
-          <div class="ms-cabfoot"><span>30 lines</span><span>medium volatility &middot; <b>96.1% RTP</b></span><span>good boy</span></div>
+          <div class="ms-cabfoot"><span>30 lines</span><span>medium volatility &middot; <b>96.6% RTP</b></span><span>good boy</span></div>
           <div class="ms-mush" id="mush"><div class="ms-bub" id="bubble"><small>Mushroom says</small><span id="bubbleText">Cause he&rsquo;s a fungi!</span></div><div id="dogmount"></div></div>
         </div>
       </div>

@@ -182,7 +182,7 @@
       }
     });
     if (flag('ch3')) spawnPunters(true);
-    var shopByZone = { walmart: 'walmart', strip: 'courtney', gas: 'clyde' };
+    var shopByZone = { walmart: 'walmart', walmartin: 'walmart', strip: 'courtney', gas: 'clyde' };
     if (shopByZone[id]) {
       S.shops = S.shops || {};
       S.shops[shopByZone[id]] = null;
@@ -424,7 +424,6 @@
       var r = await battle(id, {});
       if (r !== 'win') m.live = true;
       else {
-        S.wins++;
         if (id === 'flamingo' && flag('flamingoQuest') && !flag('flamingosDone')) {
           flag('flamingoC', (flag('flamingoC') || 0) + 1);
           if (flag('flamingoC') >= 3) {
@@ -809,6 +808,7 @@
           var btn = row.querySelector('.buy');
           if (!owned) btn.onclick = function () {
             if (S.money < price || (stock[s.id] || 0) < 1) return;
+            if (it.kind === 'good' && capLeft() < 1) { toast('Fanny pack is full — sell something first'); return; }
             charge(price);
             stock[s.id]--;
             give(s.id, 1);
@@ -979,12 +979,14 @@
           bar.classList.add('on');
           $('sellResult').textContent = '';
           var marker = $('sellMarker');
-          var x = 0, dir = 1, dead = false;
-          function frame() {
+          var x = 0, dir = 1, dead = false, lastTs = null;
+          function frame(ts) {
             if (dead) return;
-            x += dir * 1.45;
-            if (x > 100) { x = 100; dir = -1; }
-            if (x < 0) { x = 0; dir = 1; }
+            var dt = lastTs == null ? 0 : Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+            lastTs = ts;
+            x += dir * 87 * dt; /* 1.45%/frame at 60fps, now frame-rate independent */
+            if (x > 100) { x = 200 - x; dir = -1; }
+            if (x < 0) { x = -x; dir = 1; }
             marker.style.left = x + '%';
             requestAnimationFrame(frame);
           }
@@ -1000,7 +1002,7 @@
             take(item, 1);
             cash(total);
             S.sold = (S.sold || 0) + 1; S.soldValue = (S.soldValue || 0) + total;
-            if (S.sold >= 3) { flag('sold3', 1); obj('A man with a lantern is waiting up the strip.'); }
+            if (S.sold >= 3) { flag('sold3', 1); if (!flag('bunnyTax') && !flag('bossDown')) obj('A man with a lantern is waiting up the strip.'); }
             $('sellResult').innerHTML = '<b class="' + (m === 1.5 ? 'perf' : m === 1.2 ? 'good' : 'bad') + '">' + label + '</b> +' + money(total);
             paint();
             setTimeout(function () { res2(m); }, 420);
@@ -1021,7 +1023,7 @@
         var total = sellPrice(item, 1);
         take(item, 1); cash(total);
         S.sold = (S.sold || 0) + 1; S.soldValue = (S.soldValue || 0) + total;
-        if (S.sold >= 3) flag('sold3', 1);
+        if (S.sold >= 3) { flag('sold3', 1); if (!flag('bunnyTax') && !flag('bossDown')) obj('A man with a lantern is waiting up the strip.'); }
         $('sellResult').innerHTML = '<b class="good">SOLD</b> +' + money(total);
         paint();
         finishOpts();
@@ -1034,7 +1036,7 @@
         $('sellSafe').style.display = 'none';
         $('sellNext').style.display = 'block';
         $('sellDone').style.display = 'block';
-        if (S.sold >= 3 && !flag('bunnyTaunt')) {
+        if (S.sold >= 3 && !flag('bunnyTaunt') && !flag('bunnyTax') && !flag('bossDown')) {
           flag('bunnyTaunt', 1);
           $('sellLine').textContent = '"You are good at this." A voice behind you. A lantern clicks on.';
         }
@@ -1076,6 +1078,7 @@
 
   function battle(id, opts) {
     opts = opts || {};
+    if (S.hp < 1) S.hp = Math.max(1, Math.round(S.maxhp * .25));
     $('dlg').classList.remove('on');
     $('card').classList.remove('on');
     return new Promise(function (finish) {
@@ -1173,10 +1176,10 @@
     var E = B.E, box = $('bCmd');
     var cmds = [
       { id: 'slap', n: 'SLAP', s: 'free · 1× atk', cost: 0 },
-      { id: 'spray', n: 'SPRAY', s: '2 vibe · 1.4× + stun', cost: 2 },
+      { id: 'spray', n: 'VIBE SPRAY', s: '2 vibe · 1.4× + stun · no item used', cost: 2 },
       { id: 'talk', n: 'SWEET TALK', s: '1 vibe · charm them out', cost: 1 },
       { id: 'guard', n: 'GUARD', s: 'half damage · +2 vibe', cost: 0 },
-      { id: 'item', n: 'ITEM', s: 'bags, spray, snacks', cost: 0 },
+      { id: 'item', n: 'ITEM', s: 'bags, Pepper Spray, snacks', cost: 0 },
       { id: 'run', n: 'RUN', s: E.boss ? 'not from this' : 'maybe', cost: 0, dis: E.boss }
     ];
     if (flag('gear_tase')) cmds.splice(2, 0, { id: 'tase', n: 'TASE', s: '3 vibe · 1.9×, ignores guard', cost: 3 });
@@ -1246,7 +1249,7 @@
       setTimeout(function () { $('bapril').classList.remove('act'); }, 300);
       hitFX('enemy');
       bfloat('-' + d, crit ? 'crit' : 'dmg');
-      blog((id === 'slap' ? 'April slaps.' : id === 'spray' ? 'Pepper spray. Right in the feelings.' : 'The taser makes a sound like a bug zapper.') + (crit ? ' <b>CRITICAL.</b>' : '') + ' <b>' + d + '</b>', 'good');
+      blog((id === 'slap' ? 'April slaps.' : id === 'spray' ? 'Vibe spray. Right in the feelings.' : 'The taser makes a sound like a bug zapper.') + (crit ? ' <b>CRITICAL.</b>' : '') + ' <b>' + d + '</b>', 'good');
       if (id === 'spray' && Math.random() < .4 && E.hp > 0) { E.stun = 1; blog('They are blinking a lot. Stunned.', ''); }
       bUp();
       if (E.hp <= 0) return setTimeout(win, 500);
@@ -1262,7 +1265,7 @@
     if (count('bandage')) list.push({ id: 'bandage', n: 'Band-Aid', s: 'heal 22' });
     if (count('corndog')) list.push({ id: 'corndog', n: 'Corndog', s: 'heal 34' });
     if (count('energy')) list.push({ id: 'energy', n: 'Energy Drink', s: '+4 vibe' });
-    if (count('spray')) list.push({ id: 'spray', n: 'Pepper Spray', s: '18 damage + stun' });
+    if (count('spray')) list.push({ id: 'spray', n: 'Pepper Spray (item)', s: 'uses 1 · 18-23 damage + sure stun' });
     if (count('green')) list.push({ id: 'green', n: 'Throw Green', s: '14 damage · uses a bag' });
     if (count('cola')) list.push({ id: 'cola', n: 'Shake a Cola', s: 'heal 10 · uses a cola' });
     if (!list.length) { blog('The fanny pack is empty. Embarrassing.', 'bad'); return renderCmds(); }
@@ -1324,7 +1327,7 @@
       return afterEnemy();
     }
     if (move.k === 'weaken') {
-      B.weak = 3; blog(esc(E.name) + ' uses ' + esc(move.n) + '. April feels 10% worse.', 'bad');
+      B.weak = 3; blog(esc(E.name) + ' uses ' + esc(move.n) + '. April feels 25% worse. Her attack is down.', 'bad');
       bfloat('-ATK', 'bad');
       return afterEnemy();
     }
@@ -1446,9 +1449,11 @@
 
   function endBattle(result, charmed) {
     if (!B) return;
-    var res = B.res, wasTutorial = B.opts.tutorial;
+    var res = B.res, wasTutorial = B.opts.tutorial, wasDuel = B.opts.duel || B.opts.noGameOver;
     B = null;
+    if (result === 'win') S.wins = (S.wins || 0) + 1; /* tutorial, open-world, Clyde and boss alike */
     if (wasTutorial && result === 'win') { S.hp = S.maxhp; S.vibe = S.maxvibe; }
+    if (wasDuel && result === 'lose') S.hp = Math.max(S.hp, Math.max(1, Math.round(S.maxhp * .25)));
     $('battle').classList.remove('on');
     $('bEnemy').classList.remove('dead');
     document.body.classList.remove('inbattle');

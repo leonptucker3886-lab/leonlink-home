@@ -43,7 +43,9 @@
 
   let setup = loadSetup();
   let N = null;
-  let soundOn = localStorage.getItem(SOUNDKEY) !== '0';
+  let gameSeq = 0;
+  let soundOn = true;
+  try { soundOn = localStorage.getItem(SOUNDKEY) !== '0'; } catch (e) { soundOn = true; }
 
   /* ---------------- helpers ---------------- */
   function rand(n) { return Math.floor(Math.random() * n); }
@@ -142,6 +144,13 @@
       '<span class="ps">' + (N ? GAMES[N.game].stat(q) : '') + '</span></div>';
   }
   function capFor(game) { return LEN[setup.len].cap[game] || 99; }
+  /* Every in-game timer goes through here: it captures the current game id,
+     so a timer left over from a game you walked away from can never act on
+     the next game (or on no game). */
+  function later(fn, ms) {
+    const id = N && N.id;
+    return setTimeout(() => { if (N && N.id === id && !N.over) fn(); }, ms);
+  }
 
   function renderGame() {
     if (!N) return;
@@ -161,12 +170,10 @@
     if (!p.alive) { nextTurn(); return; }
     const g = GAMES[N.game];
     g.beginTurn(p);
-    if (N.over) return;
+    if (N.over || cur() !== p) return;
     renderGame();
     if (p.bot) {
-      setTimeout(() => {
-        if (N && !N.over && cur() === p && p.alive) g.botTurn(p);
-      }, 850);
+      later(() => { if (cur() === p && p.alive) g.botTurn(p); }, 850);
     } else {
       const humans = N.players.filter((q) => !q.bot && q.alive);
       if (humans.length > 1) showPass(p);
@@ -212,19 +219,31 @@
     }
   }
 
-  function finish(p, reason) {
-    if (!N || N.over) return;
+  function finish(p, reason) { finishMany([p], reason); }
+  /* One winner, or several tied at the cap: a shared win, cup credit for
+     each of them, never a silent earliest-seat win. */
+  function finishMany(list, reason) {
+    if (!N || N.over || !list.length) return;
     N.over = true;
     $('#pass').classList.remove('show');
     const cup = loadCup();
-    const cupKey = p.id === 'you' ? 'you:' + p.name.toLowerCase() : p.id;
-    const wins = cupWins(cup[cupKey]) + 1;
-    cup[cupKey] = p.id === 'you' ? { w: wins, img: p.img } : wins;
+    const wins = list.map((p) => {
+      const cupKey = p.id === 'you' ? 'you:' + p.name.toLowerCase() : p.id;
+      const w = cupWins(cup[cupKey]) + 1;
+      cup[cupKey] = p.id === 'you' ? { w: w, img: p.img } : w;
+      return w;
+    });
     saveCup(cup);
-    $('#wimg').src = p.img; $('#wimg').alt = p.name;
-    $('#wname').textContent = p.name + ' wins';
+    const names = list.map((p) => p.name).join(' and ');
+    $('#wimg').src = list[0].img; $('#wimg').alt = names;
+    const wk = document.querySelector('#win .wk');
+    if (wk) wk.textContent = list.length > 1 ? 'SHARED WIN' : 'WINNER';
+    $('#wname').textContent = list.length > 1 ? names + ' tie' : names + ' wins';
     $('#wreason').textContent = GAME_META[N.game].name + ' — ' + reason + '.';
-    $('#wstats').textContent = LEN[setup.len].label + ' · ' + N.players.length + ' players · round ' + N.rounds + ' · cup wins ' + wins;
+    const cap = LEN[setup.len].cap[N.game];
+    const roundShown = cap ? Math.min(N.rounds, cap) : N.rounds;
+    $('#wstats').textContent = LEN[setup.len].label + ' · ' + N.players.length + ' players · round ' + roundShown +
+      ' · cup wins ' + list.map((p, i) => (list.length > 1 ? p.name + ' ' : '') + wins[i]).join(', ');
     $('#win').classList.add('show');
     confetti();
     snd.win();
@@ -257,7 +276,7 @@
     GAMES.lots = {
       init() {
         N.g = { owner: new Array(16).fill(-1), dice: [0, 0], phase: 'roll', msg: '' };
-        N.players.forEach((p) => { p.pos = 0; p.cash = 900; p.lots = []; p.skip = false; });
+        N.players.forEach((p) => { p.pos = 0; p.cash = 600; p.lots = []; p.skip = false; });
       },
       stat(p) { return '$' + p.cash; },
       beginTurn(p) {
@@ -266,7 +285,7 @@
         if (p.skip) {
           p.skip = false; g.phase = 'wait'; g.msg = p.name + ' is in time out. One turn gone.';
           renderGame();
-          setTimeout(() => { if (N && !N.over) nextTurn(); }, 1100);
+          later(() => nextTurn(), 1100);
           return;
         }
         g.phase = 'roll'; g.dice = [0, 0]; g.msg = p.name + ', roll the dice.';
@@ -286,7 +305,9 @@
         const d1 = 1 + rand(6), d2 = 1 + rand(6);
         snd.dice(); buzz(10);
         let t = 0;
+        const gid = N.id;
         const spin = setInterval(() => {
+          if (!N || N.id !== gid || N.over) { clearInterval(spin); return; }
           g.dice = [1 + rand(6), 1 + rand(6)];
           renderGame();
           if (++t > 6) {
@@ -304,15 +325,15 @@
           if (!N || N.over) return;
           p.pos++;
           if (p.pos >= 16) {
-            p.pos = 0; p.cash += 150;
-            g.msg = p.name + ' passes the gate. +$150.';
+            p.pos = 0; p.cash += 75;
+            g.msg = p.name + ' passes the gate. +$75.';
             snd.cash();
           }
           renderGame();
           snd.step();
           steps++;
-          if (steps < n) setTimeout(tick, 140);
-          else setTimeout(() => { if (N && !N.over) this.land(p); }, 180);
+          if (steps < n) later(tick, 140);
+          else later(() => this.land(p), 180);
         };
         tick();
       },
@@ -326,14 +347,16 @@
               else { g.msg = p.name + ' passes on ' + L.n + '.'; this.after(p); }
             } else {
               g.phase = 'buy';
-              g.msg = L.n + ' is open. Buy it for $' + L.price + '?';
+              g.msg = p.cash >= L.price
+                ? L.n + ' is open. Buy it for $' + L.price + '?'
+                : L.n + ' is open for $' + L.price + ', but ' + p.name + ' only holds $' + p.cash + '.';
               renderGame();
             }
           } else if (own === p.i) {
             g.msg = p.name + ' is home at ' + L.n + '.';
             this.after(p);
           } else {
-            const o = N.players[own], rent = Math.round(L.price * 0.22);
+            const o = N.players[own], rent = Math.round(L.price * 0.6);
             p.cash -= rent; o.cash += rent;
             g.msg = p.name + ' pays ' + o.name + ' $' + rent + ' at ' + L.n + '.';
             nlog('<b>' + p.name + '</b> pays <b>' + o.name + '</b> $' + rent + '.');
@@ -347,7 +370,7 @@
           p.skip = true; g.msg = 'Time out! ' + p.name + ' sits one turn.';
           this.after(p);
         } else if (L.t === 'cook') {
-          p.cash += 50; g.msg = 'Cookout at the pavilion. ' + p.name + ' +$50.';
+          p.cash += 25; g.msg = 'Cookout at the pavilion. ' + p.name + ' +$25.';
           snd.cash(); this.after(p);
         } else {
           g.msg = p.name + ' is at the Park Gate.';
@@ -357,14 +380,14 @@
       card(p) {
         const game = this, g = N.g;
         const cards = [
-          { m: 'A tourist leaves a tip. +$80.', f() { p.cash += 80; } },
-          { m: 'Porch repairs. -$60.', f() { p.cash -= 60; } },
-          { m: 'Bingo jackpot. +$120.', f() { p.cash += 120; } },
-          { m: 'Every other player tosses $30 in the hat.', f() { N.players.forEach((q) => { if (q !== p && q.alive) { q.cash -= 30; p.cash += 30; } }); } },
-          { m: 'You fixed the fence. +$40.', f() { p.cash += 40; } },
-          { m: 'Back to the gate, and take $100.', f() { p.pos = 0; p.cash += 100; } },
-          { m: 'Pit bull ate your shoes. -$45.', f() { p.cash -= 45; } },
-          { m: 'Hush money from Bunny Man. +$90.', f() { p.cash += 90; } }
+          { m: 'A tourist leaves a tip. +$40.', f() { p.cash += 40; } },
+          { m: 'Porch repairs. -$30.', f() { p.cash -= 30; } },
+          { m: 'Bingo jackpot. +$60.', f() { p.cash += 60; } },
+          { m: 'Every other player tosses $15 in the hat.', f() { N.players.forEach((q) => { if (q !== p && q.alive) { q.cash -= 15; p.cash += 15; } }); } },
+          { m: 'You fixed the fence. +$20.', f() { p.cash += 20; } },
+          { m: 'Back to the gate, and take $50.', f() { p.pos = 0; p.cash += 50; } },
+          { m: 'Pit bull ate your shoes. -$25.', f() { p.cash -= 25; } },
+          { m: 'Hush money from Bunny Man. +$45.', f() { p.cash += 45; } }
         ];
         const c = cards[rand(cards.length)];
         c.f();
@@ -377,6 +400,10 @@
       },
       doBuy(p) {
         const g = N.g, i = p.pos, L = LOTS[i];
+        if (L.t === 'prop' && g.owner[i] < 0 && p.cash < L.price && !p.bot) {
+          g.msg = 'Not enough cash: ' + L.n + ' is $' + L.price + ' and ' + p.name + ' holds $' + p.cash + '. Leave it, or it stays open.';
+          snd.bad(); renderGame(); return;
+        }
         if (L.t !== 'prop' || g.owner[i] >= 0 || p.cash < L.price) { this.after(p); return; }
         p.cash -= L.price; g.owner[i] = p.i; p.lots.push(i);
         g.msg = p.name + ' buys ' + L.n + ' for $' + L.price + '.';
@@ -398,13 +425,16 @@
         renderGame();
         if (N.over) return;
         const alive = N.players.filter((q) => q.alive);
-        if (alive.length === 1) { setTimeout(() => finish(alive[0], 'the last one holding deeds'), 600); return; }
-        setTimeout(() => { if (N && !N.over) nextTurn(); }, 1200);
+        if (alive.length === 1) { later(() => finish(alive[0], 'the last one holding deeds'), 600); return; }
+        later(() => nextTurn(), 1200);
       },
       endGame() {
         const score = (p) => p.cash + p.lots.reduce((s, i) => s + LOTS[i].price, 0);
         const alive = N.players.filter((p) => p.alive).sort((a, b) => score(b) - score(a));
-        finish(alive[0], 'the biggest name in the park ($' + score(alive[0]) + ')');
+        N.rounds = Math.min(N.rounds, capFor('lots'));
+        const tied = alive.filter((p) => score(p) === score(alive[0]));
+        if (tied.length > 1) finishMany(tied, 'a dead tie at $' + score(alive[0]) + ' — a shared win');
+        else finish(alive[0], 'the biggest name in the park ($' + score(alive[0]) + ')');
       },
       render() {
         const g = N.g, p = cur();
@@ -429,7 +459,8 @@
           if (g.phase === 'roll') a += btn('Roll the dice', 'roll', 'gold');
           if (g.phase === 'buy') {
             const L = LOTS[p.pos];
-            a += btn('Buy ' + L.n + ' — $' + L.price, 'buy', 'gold');
+            if (p.cash >= L.price) a += btn('Buy ' + L.n + ' — $' + L.price, 'buy', 'gold');
+            else a += btn('Buy ' + L.n + ' — $' + L.price + ' (need $' + (L.price - p.cash) + ' more)', 'buy', 'gold', ' disabled');
             a += btn('Leave it', 'nobuy', 'out');
           }
         } else if (g.phase === 'roll' || g.phase === 'buy') {
@@ -472,87 +503,135 @@
         p.fleet = placeFleet(c.size, c.ships);
         p.shots = {};
         N.players.forEach((q, j) => { if (j !== i) p.shots[j] = new Set(); });
-        p.hits = 0; p.deployed = false; p.ai = []; p.aiTarget = null; p.target = null;
+        p.hits = 0; p.deployed = false; p.aiBy = {}; p.target = null;
       });
     },
-    stat(p) { return shipsLeft(p) + ' afloat'; },
+    /* Exact ships-afloat is hidden: afloat or out is all the table gets.
+       Your own count still shows on your own mini-grid. */
+    stat(p) { return p.alive ? 'afloat' : 'out'; },
+    allDeployed() { return N.players.every((q) => !q.alive || q.deployed); },
+    knownHit(target, cell) {
+      const ship = findShip(target, cell);
+      return !!(ship && ship.hit.has(cell));
+    },
     beginTurn(p) {
       const g = N.g;
-      if (p.target === null || !N.players[p.target] || !N.players[p.target].alive || p.target === p.i) {
-        const foes = N.players.filter((q) => q.alive && q !== p);
-        p.target = foes.length ? foes[0].i : null;
+      const foes = N.players.filter((q) => q.alive && q !== p);
+      if (!this.allDeployed()) {
+        g.phase = 'deploy';
+        g.msg = p.name + ', hide your fleet.';
+        if (p.deployed) later(() => this.advanceDeploy(), 50);
+        return;
       }
-      if (!p.deployed) { g.phase = 'deploy'; g.msg = p.name + ', hide your fleet.'; }
-      else { g.phase = 'fire'; g.msg = p.name + ' takes aim.'; }
+      g.phase = 'fire';
+      /* Bots pick a fresh random target every turn. The old code defaulted
+         to foes[0] and stuck there, so every bot ganged up on seat 1
+         (seat 1 won 0.0% of 4p sims). A hit chain keeps the same target;
+         the next turn re-rolls. Humans keep their chosen target. */
+      if (p.bot || p.target === null || !N.players[p.target] || !N.players[p.target].alive || p.target === p.i) {
+        p.target = foes.length ? foes[rand(foes.length)].i : null;
+      }
+      g.msg = p.name + ' takes aim.';
+    },
+    /* Deployment is its own round: everybody shuffles and readies before
+       anybody fires. Then firing starts back at seat 1, round 1. */
+    advanceDeploy() {
+      if (!N || N.over) return;
+      $('#pass').classList.remove('show');
+      const n = N.players.length;
+      for (let k = 1; k <= n; k++) {
+        const q = N.players[(N.turn + k) % n];
+        if (q.alive && !q.deployed) { N.turn = q.i; beginTurn(); return; }
+      }
+      N.turn = N.players.findIndex((q) => q.alive);
+      N.rounds = 1;
+      beginTurn();
     },
     click(d) {
       const g = N.g, p = cur();
       if (p.bot || N.over) return;
-      if (d.act === 'shuffle' && g.phase === 'deploy') {
+      if (d.act === 'shuffle' && g.phase === 'deploy' && !p.deployed) {
         p.fleet = placeFleet(g.size, LEN[setup.len].bs.ships);
         snd.dice(); renderGame();
       }
-      if (d.act === 'ready' && g.phase === 'deploy') {
-        p.deployed = true; g.phase = 'fire'; g.msg = p.name + ' is ready.';
-        snd.click(); renderGame();
+      if (d.act === 'ready' && g.phase === 'deploy' && !p.deployed) {
+        p.deployed = true;
+        snd.click();
+        this.advanceDeploy();
       }
-      if (d.act === 'target') {
-        p.target = +d.i; p.ai = []; p.aiTarget = p.target;
-        snd.click(); renderGame();
+      if (d.act === 'target' && g.phase === 'fire') {
+        const t = N.players[+d.i];
+        if (t && t.alive && t !== p) { p.target = t.i; snd.click(); renderGame(); }
       }
-      if (d.act === 'cell' && g.phase === 'fire') this.fire(p, p.target, +d.i);
+      if (d.act === 'cell' && g.phase === 'fire' && this.allDeployed()) this.fire(p, p.target, +d.i);
     },
     botTurn(p) {
+      if (cur() !== p) return;
       const g = N.g;
-      if (g.phase === 'deploy') {
-        p.deployed = true; g.phase = 'fire';
+      if (g.phase === 'deploy' || !p.deployed) {
+        p.deployed = true;
+        g.msg = p.name + ' has hidden the fleet.';
         renderGame();
-        setTimeout(() => this.botFire(p), 350);
+        later(() => { if (cur() === p) this.advanceDeploy(); }, 350);
         return;
       }
       this.botFire(p);
     },
     botFire(p) {
-      if (!N || N.over || !p.bot || !p.alive || N.g.phase !== 'fire') return;
+      if (!N || N.over || !p.bot || !p.alive || cur() !== p || N.g.phase !== 'fire' || !this.allDeployed()) return;
       const foes = N.players.filter((q) => q.alive && q !== p);
       if (!foes.length) return;
       let t = p.target !== null ? N.players[p.target] : null;
       if (!t || !t.alive || t === p) {
-        t = foes.slice().sort((a, b) => shipsLeft(a) - shipsLeft(b))[0];
-        p.target = t.i; p.ai = []; p.aiTarget = t.i;
+        t = foes[rand(foes.length)];
+        p.target = t.i;
       }
-      if (p.aiTarget !== t.i) { p.ai = []; p.aiTarget = t.i; }
-      p.ai = p.ai.filter((x) => !p.shots[t.i].has(x));
+      /* Per-target follow-up stack, pruned of duplicates, cells this bot
+         already shot, and cells already known hit (by anybody) — sunk
+         ships' cells are known hits, so they prune out too. */
+      const seen = new Set();
+      p.aiBy[t.i] = (p.aiBy[t.i] || []).filter((x) => {
+        if (seen.has(x) || p.shots[t.i].has(x) || this.knownHit(t, x)) return false;
+        seen.add(x); return true;
+      });
       let cell = null;
-      if (p.ai.length) cell = p.ai.pop();
+      if (p.aiBy[t.i].length) cell = p.aiBy[t.i].pop();
       else {
         const unknown = [];
-        for (let i = 0; i < N.g.size * N.g.size; i++) if (!p.shots[t.i].has(i)) unknown.push(i);
-        if (!unknown.length) return;
+        for (let i = 0; i < N.g.size * N.g.size; i++) {
+          if (!p.shots[t.i].has(i) && !this.knownHit(t, i)) unknown.push(i);
+        }
+        if (!unknown.length) { later(() => nextTurn(), 600); return; }
         cell = unknown[rand(unknown.length)];
       }
       this.fire(p, t.i, cell);
     },
     fire(p, ti, cell) {
-      if (!N || N.over || ti === null) return;
+      if (!N || N.over || ti === null || N.g.phase !== 'fire' || !this.allDeployed()) return;
       const g = N.g, target = N.players[ti], st = p.shots[ti];
-      if (!target || !target.alive || st.has(cell)) return;
+      if (!target || !target.alive || target === p || st.has(cell)) return;
       st.add(cell);
       const ship = findShip(target, cell);
-      const hit = !!ship;
+      /* Re-shooting a cell somebody already hit is a wasted shot, not a
+         fresh hit: no extra shot, turn passes like a miss. */
+      const duplicate = !!(ship && ship.hit.has(cell));
+      const hit = !!ship && !duplicate;
       let sunk = false;
-      if (ship) { ship.hit.add(cell); p.hits++; sunk = isSunk(target, ship); }
+      if (hit) { ship.hit.add(cell); p.hits++; sunk = isSunk(target, ship); }
       let msg;
-      if (hit) {
+      if (duplicate) {
+        snd.miss(); buzz(14);
+        msg = p.name + ' shoots water already burning at ' + target.name + "'s fleet. Wasted shot.";
+      } else if (hit) {
         snd.hit(); buzz(28);
         msg = p.name + ' hits ' + target.name + (sunk ? ' and sinks the ' + ship.name : '') + '.';
-        if (p.bot) {
+        if (p.bot && !sunk) {
           const size = g.size, r = Math.floor(cell / size), c = cell % size;
+          const stack = p.aiBy[ti] || (p.aiBy[ti] = []);
           [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach((rc) => {
-            if (rc[0] >= 0 && rc[0] < size && rc[1] >= 0 && rc[1] < size) {
-              const x = rc[0] * size + rc[1];
-              if (!p.shots[ti].has(x)) p.ai.push(x);
-            }
+            if (rc[0] < 0 || rc[0] >= size || rc[1] < 0 || rc[1] >= size) return;
+            const x = rc[0] * size + rc[1];
+            if (!p.shots[ti].has(x) && !this.knownHit(target, x) && stack.indexOf(x) < 0) stack.push(x);
           });
         }
       } else {
@@ -560,7 +639,7 @@
         msg = p.name + ' misses at ' + target.name + "'s water.";
       }
       nlog(msg);
-      const gone = target.fleet.every((s) => isSunk(target, s));
+      const gone = hit && target.fleet.every((s) => isSunk(target, s));
       if (gone) {
         target.alive = false;
         nlog('<b>' + target.name + '</b> is out of the pond.');
@@ -569,23 +648,29 @@
       if (N.g) N.g.msg = msg;
       renderGame();
       const alive = N.players.filter((q) => q.alive);
-      if (alive.length === 1) { setTimeout(() => finish(alive[0], 'the last fleet afloat'), 700); return; }
-      if (gone) { setTimeout(() => { if (N && !N.over) nextTurn(); }, 1100); return; }
+      if (alive.length === 1) { later(() => finish(alive[0], 'the last fleet afloat'), 700); return; }
+      if (gone) { later(() => nextTurn(), 1100); return; }
       if (hit) {
-        if (p.bot && !N.over && p.alive) {
-          setTimeout(() => { if (N && !N.over && cur() === p && g.phase === 'fire') this.botFire(p); }, 750);
+        if (p.bot && p.alive) {
+          later(() => { if (cur() === p && g.phase === 'fire') this.botFire(p); }, 750);
         }
       } else {
-        setTimeout(() => { if (N && !N.over) nextTurn(); }, 850);
+        later(() => nextTurn(), 850);
       }
     },
     render() {
       const g = N.g, p = cur();
       if (g.phase === 'deploy') {
-        $('#board').innerHTML = '<div class="fhead">Your water. Shuffle the fleet, then say ready.</div>' +
+        if (p.bot) {
+          $('#board').innerHTML = '<div class="fhead">' + p.name + ' is hiding the fleet…</div>';
+          $('#status').innerHTML = '<b style="color:' + p.color.h + '">' + p.name + '</b> is deploying. No peeking.';
+          $('#actions').innerHTML = '<span class="hand">' + p.name + ' is thinking…</span>';
+          return;
+        }
+        $('#board').innerHTML = '<div class="fhead">Your water. Shuffle the fleet, then say ready. Everybody deploys before anybody fires.</div>' +
           '<div class="fleetgrid" style="grid-template-columns:repeat(' + g.size + ',1fr)">' + this.ownGrid(p) + '</div>';
         $('#status').innerHTML = '<b style="color:' + p.color.h + '">' + p.name + '</b> — ' + shipsLeft(p) + ' boats hidden. Keep them off the rocks.';
-        $('#actions').innerHTML = btn('Shuffle fleet', 'shuffle', 'out') + btn('Ready to fire', 'ready', 'gold');
+        $('#actions').innerHTML = btn('Shuffle fleet', 'shuffle', 'out') + btn('Ready', 'ready', 'gold');
         return;
       }
       const t = p.target !== null ? N.players[p.target] : null;
@@ -594,7 +679,7 @@
       N.players.forEach((q) => {
         if (q === p || !q.alive) return;
         chips += '<button class="tchip ' + (p.target === q.i ? 'on' : '') + '" data-act="target" data-i="' + q.i + '" style="--c:' + q.color.h + '">' +
-          '<img src="' + q.img + '" alt=""><span>' + q.name + '</span><i>' + shipsLeft(q) + '</i></button>';
+          '<img src="' + q.img + '" alt=""><span>' + q.name + '</span></button>';
       });
       let cells = '';
       for (let c = 0; c < g.size * g.size; c++) {
@@ -612,7 +697,11 @@
     ownGrid(p) {
       const size = N.g.size;
       let h = '';
-      for (let c = 0; c < size * size; c++) h += '<div class="fcell ' + (findShip(p, c) ? 'ship' : '') + '"></div>';
+      for (let c = 0; c < size * size; c++) {
+        const ship = findShip(p, c);
+        const cls = ship ? 'ship' + (ship.hit.has(c) ? (isSunk(p, ship) ? ' sunk' : ' hit') : '') : '';
+        h += '<div class="fcell ' + cls + '"></div>';
+      }
       return h;
     }
   };
@@ -664,7 +753,6 @@
     click(d) {
       const g = N.g, p = cur();
       if (p.bot || N.over) return;
-      if (d.act === 'place') { this.place(p, +d.i); return; }
       if (d.act === 'placeAll') {
         while (g.pool > 0) {
           const mine = g.t.map((t, i) => t.owner === p.i ? i : -1).filter((i) => i >= 0);
@@ -736,7 +824,7 @@
         }
       });
       const alive = N.players.filter((q) => q.alive);
-      if (alive.length === 1) { setTimeout(() => finish(alive[0], 'took the whole park'), 650); return true; }
+      if (alive.length === 1) { later(() => finish(alive[0], 'took the whole park'), 650); return true; }
       return false;
     },
     botTurn(p) {
@@ -753,13 +841,13 @@
         }
         g.pool = 0; g.phase = 'attack'; g.sel = null;
         renderGame();
-        setTimeout(() => this.botAttack(p), 650);
+        later(() => { if (cur() === p) this.botAttack(p); }, 650);
         return;
       }
       this.botAttack(p);
     },
     botAttack(p) {
-      if (!N || N.over || !p.alive) return;
+      if (!N || N.over || !p.alive || cur() !== p) return;
       const g = N.g;
       p.botShots = (p.botShots || 0) + 1;
       let best = null;
@@ -774,14 +862,14 @@
         });
       }
       if (!best || p.botShots > 8) {
-        setTimeout(() => { if (N && !N.over) nextTurn(); }, 700);
+        later(() => nextTurn(), 700);
         return;
       }
       g.phase = 'attack';
       this.battle(best[0], best[1]);
       if (N.over) return;
       if (N.players.filter((q) => q.alive).length < 2) return;
-      setTimeout(() => this.botAttack(p), 800);
+      later(() => { if (cur() === p) this.botAttack(p); }, 800);
     },
     endGame() {
       const score = (p) => {
@@ -789,7 +877,10 @@
         return mine.length * 100 + mine.reduce((s, t) => s + t.armies, 0);
       };
       const alive = N.players.filter((p) => p.alive).sort((a, b) => score(b) - score(a));
-      finish(alive[0], 'the most turf (' + N.g.t.filter((t) => t.owner === alive[0].i).length + ' lots)');
+      N.rounds = Math.min(N.rounds, capFor('war'));
+      const tied = alive.filter((p) => score(p) === score(alive[0]));
+      if (tied.length > 1) finishMany(tied, 'a dead tie on turf — a shared win');
+      else finish(alive[0], 'the most turf (' + N.g.t.filter((t) => t.owner === alive[0].i).length + ' lots)');
     },
     render() {
       const g = N.g, p = cur();
@@ -900,9 +991,10 @@
           g.msg = 'Card 11: ' + p.name + ' swaps with ' + ahead.name + '.';
           nlog('<b>' + p.name + '</b> swaps places with <b>' + ahead.name + '</b>.');
           snd.cash();
-          if (p.pos >= g.home) { renderGame(); setTimeout(() => finish(p, 'reached home first'), 650); return; }
-          g.phase = 'wait'; renderGame();
-          setTimeout(() => { if (N && !N.over) nextTurn(); }, 1250);
+          g.phase = 'wait';
+          if (p.pos >= g.home) { renderGame(); later(() => finish(p, 'reached home first'), 650); return; }
+          renderGame();
+          later(() => nextTurn(), 1250);
           return;
         }
         this.move(p, 1, 'Card 11: nobody ahead. Move 1.');
@@ -926,17 +1018,17 @@
       }
       g.msg = msg + extra;
       if (extra) nlog('<b>' + p.name + '</b> bumps ' + bumped.join(' and ') + ' back to the gate.');
+      if (p.pos >= g.home) { g.phase = 'wait'; renderGame(); later(() => finish(p, 'reached home first'), 650); return; }
       renderGame();
-      if (p.pos >= g.home) { setTimeout(() => finish(p, 'reached home first'), 650); return; }
       if (again) {
         g.phase = 'draw';
         g.msg = msg + ' Draw again.';
         renderGame();
-        if (p.bot) setTimeout(() => { if (N && !N.over) this.draw(p); }, 900);
+        if (p.bot) later(() => { if (cur() === p && g.phase === 'draw') this.draw(p); }, 900);
         return;
       }
       g.phase = 'wait';
-      setTimeout(() => { if (N && !N.over) nextTurn(); }, 1250);
+      later(() => nextTurn(), 1250);
     },
     dang(target, p) {
       const g = N.g;
@@ -946,7 +1038,7 @@
       nlog('<b>' + p.name + '</b> plays Dang It on <b>' + target.name + '</b>.');
       snd.bad(); buzz(30);
       renderGame();
-      setTimeout(() => { if (N && !N.over) nextTurn(); }, 1250);
+      later(() => nextTurn(), 1250);
     },
     render() {
       const g = N.g, p = cur(), n = g.home + 1, cols = 6;
@@ -980,12 +1072,17 @@
   };
 
   /* ---------------- home ---------------- */
+  let previewCache = { key: '', bots: [] };
   function botPreview() {
-    if (!setup.bots) return [];
+    if (!setup.bots || setup.humans >= 4) return [];
     const used = setup.cast.slice(0, setup.humans);
-    const pool = ALL_CAST.filter((x) => used.indexOf(x) < 0);
-    shuffle(pool);
-    return pool.slice(0, Math.max(0, 4 - setup.humans));
+    const key = setup.humans + '|' + used.join(',');
+    if (previewCache.key !== key) {
+      const pool = ALL_CAST.filter((x) => used.indexOf(x) < 0);
+      shuffle(pool);
+      previewCache = { key: key, bots: pool.slice(0, Math.max(0, 4 - setup.humans)) };
+    }
+    return previewCache.bots.slice();
   }
 
   function renderHome() {
@@ -1056,6 +1153,7 @@
 
   function showHome() {
     N = null;
+    previewCache = { key: '', bots: [] };
     $('#pass').classList.remove('show');
     $('#win').classList.remove('show');
     $('#game').classList.add('hide');
@@ -1071,20 +1169,27 @@
   }
 
   function startNight() {
+    const seenCast = new Set();
+    for (let i = 0; i < setup.humans; i++) {
+      const c = setup.cast[i];
+      if (c && c !== 'you' && CAST[c]) {
+        if (seenCast.has(c)) setup.cast[i] = 'you';
+        else seenCast.add(c);
+      }
+    }
     if (setup.humans < 2) setup.bots = true;
     if (setup.humans >= 4) setup.bots = false;
     const seats = [];
     for (let i = 0; i < setup.humans; i++) seats.push(seatPerson(i));
     if (setup.bots) {
-      const pool = ALL_CAST.filter((x) => seats.every((s) => s.id !== x));
-      shuffle(pool);
-      pool.slice(0, Math.max(0, 4 - setup.humans)).forEach((id) => seats.push({ id: id, name: CAST[id].name, img: CAST[id].img }));
+      botPreview().forEach((id) => seats.push({ id: id, name: CAST[id].name, img: CAST[id].img }));
     }
     if (seats.length < 2) {
       const extra = ALL_CAST.filter((x) => seats.every((s) => s.id !== x))[0];
       if (extra) seats.push({ id: extra, name: CAST[extra].name, img: CAST[extra].img });
     }
     N = {
+      id: ++gameSeq,
       game: setup.game, len: setup.len, players: [], turn: 0, rounds: 1, over: false, log: []
     };
     seats.forEach((s, i) => {
@@ -1171,7 +1276,8 @@
     if (inp.value !== clean) inp.value = clean;
     setup.you[i] = clean;
     const match = HUMANS.filter((h) => CAST[h].name.toLowerCase() === clean.trim().toLowerCase())[0];
-    setup.cast[i] = match || 'you';
+    const taken = match && setup.cast.some((x, j) => j !== i && j < setup.humans && x === match);
+    setup.cast[i] = (match && !taken) ? match : 'you';
     saveSetup();
     const seat = inp.closest('.seat');
     const face = seat && seat.querySelector('.port img');

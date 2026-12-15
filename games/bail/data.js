@@ -9,7 +9,7 @@
   D.items = {
     green: { name: 'Bag of Green', short: 'Green', kind: 'good', price: 22, buy: 6, desc: 'Locally sourced. Leafy. Mysterious. People want it.', art: 'green' },
     cola: { name: 'Warm Coca-Cola', short: 'Cola', kind: 'good', price: 9, buy: 3, desc: 'Room temperature. That is the point. Do not argue.', art: 'cola' },
-    spray: { name: 'Pepper Spray', kind: 'use', price: 12, desc: 'Battle item. 18 damage and a bad attitude.', battle: 'damage', pow: 18 },
+    spray: { name: 'Pepper Spray', kind: 'use', price: 12, desc: 'Battle item — use from ITEM in a fight. 18-23 damage, sure stun. Not the VIBE SPRAY move.', battle: 'damage', pow: 18 },
     bandage: { name: 'Band-Aid', kind: 'use', price: 8, desc: 'Heals 22. Possibly used. Definitely pink.', battle: 'heal', pow: 22 },
     energy: { name: 'Energy Drink', kind: 'use', price: 10, desc: 'Restores 4 Vibe. Tastes like a swimming pool.', battle: 'vibe', pow: 4 },
     corndog: { name: 'Gas Station Corndog', kind: 'use', price: 6, desc: 'Heals 34 and hurts somewhere else.', battle: 'heal', pow: 34 },
@@ -187,6 +187,7 @@
       exits: [{ x: 40, to: 'walmart', tx: 1700, label: 'Back to the parking lot' }],
       npcs: [],
       hotspots: [
+        { id: 'aisles', x: 880, label: 'Walmart aisles (shop)', run: 'walmartShop' },
         { id: 'electronics', x: 1240, label: 'Electronics counter', run: 'minutes' }
       ],
       spawns: []
@@ -429,7 +430,7 @@
 
     minutes: async function (g) {
       if (g.f('phone')) {
-        await g.say('april', 'The counter is empty. A sign says BACK IN FIVE MINUTES. It is laminated. It has been there since 2019.');
+        await g.say('april', 'The counter is empty. A sign says BACK IN FIVE MINUTES. It is laminated. It has been there since 2019. The aisles are still open, though — green and warm cola, everyday low prices.');
         return;
       }
       await g.say('clerk', 'Minutes? Thirty-five dollars. Card, activation, and a bag. Mostly the bag.');
@@ -448,6 +449,12 @@
       await g.say(null, 'Then it rings. The screen says COUNTY JAIL — COLLECT CALL.');
       await D.scripts.leonCall(g);
       await g.toast('PHONE UNLOCKED — tap the phone button');
+      g.save();
+    },
+
+    walmartShop: async function (g) {
+      await g.say('april', 'Green, warm cola, Band-Aids. Everyday low prices, every day low light.');
+      await g.shop('walmart');
       g.save();
     },
 
@@ -507,7 +514,7 @@
       } else {
         var c = await g.ask('ali', 'What do you need, April?', ['How do I sell better?', 'About the Bunny Man', 'Just saying hi']);
         if (c === 0) {
-          await g.say('ali', 'Stop the needle in the green. Perfect is worth half again. Miss and you might as well give it away.');
+          await g.say('ali', 'Stop the needle in the green. Perfect is worth half again. Miss and you still get three-quarters of the price — just not the good price.');
           await g.say('ali', 'And sell what they want. Green people want green. Cola people want cola. It is not complicated. It is only difficult.');
         } else if (c === 1) {
           await g.say('ali', 'He was a mascot at the park. Then the park closed. Then he became a landlord. That is the whole story.');

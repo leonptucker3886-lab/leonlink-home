@@ -469,17 +469,20 @@ window.LLNArt = (function () {
   function drawAim() {
     if (S.mode !== 'aim' && S.mode !== 'power') return;
     var hook = S.aim.hook / 3;
-    var bonus = 0;
-    if (S.save.items && S.save.items.glove) bonus = 8;
-    var dots = 22 + bonus;
+    // Doorman Glove assist: the guide line runs closer to the pins and
+    // stays brighter, so the line genuinely shows more.
+    var assist = (window.LLN && window.LLN.assistLevel) ? window.LLN.assistLevel()
+      : (S.save.items && S.save.items.glove ? 1 : 0);
+    var dots = 22 + 8 * assist;
+    var yEnd = 16.6 + 1.15 * assist;
     var y0 = aimBallY();
     ctx.save();
     for (var i = 0; i < dots; i++) {
       var t = i / (dots - 1);
-      var y = y0 + t * (16.6 - y0);
+      var y = y0 + t * (yEnd - y0);
       var curve = hook * 0.95 * Math.pow(t, 1.9);
       var p = proj(clamp(S.aim.x + curve, -1.25, 1.25), y);
-      var al = 0.55 * (1 - t * 0.65);
+      var al = (0.55 + 0.2 * assist) * (1 - t * (0.65 - 0.2 * assist));
       ctx.fillStyle = 'rgba(255,214,140,' + al + ')';
       var rad = Math.max(1.1, p.s * 0.012);
       ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 7); ctx.fill();

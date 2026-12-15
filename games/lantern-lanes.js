@@ -121,7 +121,7 @@ window.LLN = (function () {
     mode: 'title', save: null, view: { w: 0, h: 0 }, frame: 0, ballNo: 1,
     pinsLeft: new Array(10).fill(true), pins: [], ball: null,
     aim: { x: 0, hook: 0 }, power: { val: 0, dir: 1 },
-    event: null, league: null, resultT: 0, pending: false, gameCoins: 0,
+    event: null, league: null, leagueCard: false, resultT: 0, pending: false, gameCoins: 0,
     streak: 0, frameStrikes: 0, frameSpares: 0, bannerT: 0, drag: null
   };
 
@@ -243,7 +243,9 @@ window.LLN = (function () {
       if (val === null) { complete = false; totals.push(null); }
       else { running += val; totals.push(running); }
     }
-    return { totals: totals, total: totals[9] === null || totals[9] === undefined ? running : totals[9], complete: complete };
+    // total is the final score only when complete; mid-game it is the
+    // running total of resolved frames, so callers must label it as such.
+    return { totals: totals, running: running, total: totals[9] === null || totals[9] === undefined ? running : totals[9], complete: complete };
   }
 
   function frameMarks(f, i) {
@@ -270,6 +272,23 @@ window.LLN = (function () {
 
   function frameHTML() {
     if (!S.frames) return '';
+    if (S.leagueCard) {
+      // League night is three frames, most pins wins (no strike/spare
+      // bonus), so the strip shows league frames and a pin total rather
+      // than an empty ten-frame game.
+      var L = S.league || { frame: 0, total: 0 };
+      var lh = '<span id="frameLine">League frame <b>' + Math.min(3, L.frame + 1) + '</b> of 3 · ball <b>' + S.ballNo + '</b> · <b>' + L.total + '</b> pins</span>';
+      var cum = 0;
+      for (var li = 0; li < 3; li++) {
+        var lm = frameMarks(S.frames[li] || { rolls: [] }, li);
+        var lr = (S.frames[li] && S.frames[li].rolls) || [];
+        cum += lr.reduce(function (a, v) { return a + v; }, 0);
+        lh += '<span class="fc' + (li === L.frame && !L.over ? ' cur' : '') + '"><b>' + (li + 1) + '</b>' +
+          '<span class="m">' + (lm[0] || '·') + ' ' + (lm[1] || '') + '</span>' +
+          '<span class="s">' + (lr.length ? cum : '') + '</span></span>';
+      }
+      return lh;
+    }
     var sc = scoreGame(S.frames);
     var html = '<span id="frameLine">Frame <b>' + Math.min(10, S.frame + 1) + '</b> of 10 · ball <b>' + S.ballNo + '</b></span>';
     for (var i = 0; i < 10; i++) {
@@ -282,6 +301,18 @@ window.LLN = (function () {
   }
 
   /* ---------- bonuses ---------- */
+  // Multiplicative relic effects (hook, drift): owned relics multiply
+  // together, e.g. Cork Knob 0.88 x Wax Paper 0.92 = 0.8096 drift.
+  // Summing them (the old bug) made two drift relics give x1.80.
+  function relicMult(kind) {
+    var total = 1;
+    ITEMS.forEach(function (it) {
+      if (!S.save.items[it.id]) return;
+      if (it.fx === kind) total *= it.v;
+    });
+    return total;
+  }
+  // Additive relic effects (pincoin, coinpct, action, relic, assist).
   function relicBonus(kind) {
     var total = 0;
     ITEMS.forEach(function (it) {
@@ -305,6 +336,11 @@ window.LLN = (function () {
   }
 
   /* ---------- game flow ---------- */
+  // One reset policy everywhere: aim and hook both reset at the start of
+  // a game, a league night, and each new frame (game or league). Balls
+  // within a frame keep the player's line so spares can be adjusted.
+  function resetAim() { S.aim.x = 0; S.aim.hook = 0; }
+
   function startGame() {
     AU.init();
     hideTitle();
@@ -312,8 +348,8 @@ window.LLN = (function () {
     for (var i = 0; i < 10; i++) S.frames.push({ rolls: [] });
     S.frame = 0; S.ballNo = 1; S.pinsLeft = new Array(10).fill(true);
     S.pins = []; S.ball = null; S.streak = 0; S.gameCoins = 0;
-    S.event = null; S.league = null; S.pending = false;
-    S.aim.x = 0; S.aim.hook = 0;
+    S.event = null; S.league = null; S.leagueCard = false; S.pending = false;
+    resetAim();
     document.body.classList.remove('tour');
     S.save.alleys[S.save.alley] = 1;
     persist();
@@ -405,12 +441,12 @@ window.LLN = (function () {
 
   function beginRoll(power) {
     var ball = ballNow(), alley = alleyNow();
-    var hookF = (S.aim.hook / 3) * (0.26 + ball.hook * 0.3) * alley.hook * eventFx('hook') * (relicBonus('hook') || 1);
+    var hookF = (S.aim.hook / 3) * (0.26 + ball.hook * 0.3) * alley.hook * eventFx('hook') * relicMult('hook');
     S.ball = {
-      x: S.aim.x, y: 0.35, vx: 0, vy: 0,
+      x: S.aim.x, y: 0.35, vx: 0,
       speed: 6.8 + power * 3.1 + ball.power * 1.2 + alley.speed,
       hook: hookF,
-      drift: (Math.random() - 0.5) * (1 - ball.control) * 0.55 * alley.drift * eventFx('drift') * (relicBonus('drift') || 1),
+      drift: (Math.random() - 0.5) * (1 - ball.control) * 0.55 * alley.drift * eventFx('drift') * relicMult('drift'),
       t: 0, done: false, gutter: false, power: power, bounces: 0
     };
     S.pins = [];
@@ -457,10 +493,14 @@ window.LLN = (function () {
         var dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy);
         if (d < PIN_R + BALL_R * 0.92 && d > 0.0001) {
           var nx = dx / d, ny = dy / d;
-          var vn = b.vx * nx + b.vy * ny;
           var impact = Math.max(2.6, (b.speed * Math.abs(ny)) * 1.1) * (1 + alleyNow().action + eventFx('action') + relicBonus('action'));
+          // A Perfect Line (fx.strike 1.35): a modest extra pin-action
+          // bump, fresh-rack balls only, so it helps strikes without
+          // turning every spare attempt into a clear-out.
+          var strikeFx = eventFx('strike');
+          if (strikeFx > 1 && isFreshRackRoll()) impact *= 1 + (strikeFx - 1) * 0.3;
           p.vx += nx * impact * 0.7 + b.vx * 0.35;
-          p.vy += Math.abs(ny) * impact * 1.25 + b.vy * 0.12;
+          p.vy += Math.abs(ny) * impact * 1.25;
           p.down = true; p.hit++;
           b.vx = b.vx * 0.94 + nx * 0.3;
           b.speed *= 0.965;
@@ -497,6 +537,28 @@ window.LLN = (function () {
     if (b.done && b.t > 3.4) finishRoll();
   }
 
+  // Is this roll the first ball at a fresh rack of ten? Only clearing a
+  // fresh rack is a strike. A gutter followed by ten, a 7-3 spare, and
+  // a 10th-frame X-0-10 are spares; 10th-frame fill balls after X-X or
+  // a spare are fresh racks, so clearing one is a strike.
+  function isFreshRackRoll() {
+    if (S.league && S.league.active) return S.ballNo === 1;
+    if (S.frame < 9) return S.ballNo === 1;
+    var rolls = (S.frames && S.frames[9] && S.frames[9].rolls) || [];
+    if (S.ballNo === 1) return true;
+    if (S.ballNo === 2) return rolls[0] === 10;
+    return (rolls[0] === 10 && rolls[1] === 10) ||
+      (rolls[0] !== 10 && rolls[0] + rolls[1] === 10);
+  }
+  function classifyRoll(fallen, allDown) {
+    var fresh = isFreshRackRoll();
+    return {
+      fresh: fresh,
+      strike: !!(fresh && allDown && fallen === 10),
+      spare: !!(!fresh && allDown)
+    };
+  }
+
   function finishRoll() {
     if (!S.ball || S.ball.finished) return;
     S.ball.finished = true;
@@ -513,12 +575,17 @@ window.LLN = (function () {
     var standing = new Array(10).fill(false);
     S.pins.forEach(function (p) { if (!p.down) standing[p.id] = true; });
     var allDown = standing.every(function (v) { return !v; });
-    payRoll(fallen, allDown);
-    showBanner(fallen, allDown);
-    if (allDown) { S.streak++; S.save.stats.strikes++; if (S.streak === 2) S.save.stats.doubles++; if (S.streak === 3) S.save.stats.turkeys++; }
+    var kind = classifyRoll(fallen, allDown);
+    payRoll(fallen, allDown, kind);
+    showBanner(fallen, allDown, kind);
+    // Only a true fresh-rack strike counts toward strike stats, the
+    // streak (doubles/turkeys) and the 5/12-strike alley unlocks.
+    // A spare conversion counts as a spare and ends any strike streak.
+    if (kind.strike) { S.streak++; S.save.stats.strikes++; if (S.streak === 2) S.save.stats.doubles++; if (S.streak === 3) S.save.stats.turkeys++; }
     else S.streak = 0;
+    if (kind.spare) S.save.stats.spares++;
     S.pinsLeft = standing;
-    S.after = { fallen: fallen, allDown: allDown };
+    S.after = { fallen: fallen, allDown: allDown, strike: kind.strike, spare: kind.spare };
     if (S.league && S.league.active) leagueAfterRoll(fallen, allDown);
     else applyFrameRoll(fallen, allDown);
     checkAch();
@@ -528,26 +595,29 @@ window.LLN = (function () {
     setMode('result');
   }
 
-  function payRoll(fallen, allDown) {
+  function payRoll(fallen, allDown, kind) {
     var alley = alleyNow();
     var mult = alley.coin * (eventFx('coin') || 1) * (1 + relicBonus('coinpct'));
     var coins = fallen * (1 + relicBonus('pincoin')) * mult;
-    if (allDown) coins += (S.ballNo === 1 ? 10 : 5) * mult;
+    // Strike bonus +10 (including 10th-frame fresh-rack strikes),
+    // spare bonus +5.
+    if (kind.strike) coins += 10 * mult;
+    else if (kind.spare) coins += 5 * mult;
     coins = Math.round(coins);
     pay(coins, true);
     S.gameCoins += coins;
-    if (allDown) {
+    if (kind.strike) {
       setTimeout(function () { AU.strike(); }, 420);
       maybeRelic(0.13);
-    } else if (fallen > 0 && S.ballNo > 1 && (S.frames && S.frames[S.frame] && S.frames[S.frame].rolls[0] + fallen === 10)) {
+    } else if (kind.spare) {
       maybeRelic(0.06);
     }
   }
 
-  function showBanner(fallen, allDown) {
+  function showBanner(fallen, allDown, kind) {
     var main = '', sub = '';
-    if (allDown && S.ballNo === 1) { main = 'STRIKE'; sub = 'All ten down'; }
-    else if (allDown) { main = 'SPARE'; sub = 'Clean frame'; }
+    if (kind.strike) { main = 'STRIKE'; sub = 'All ten down'; }
+    else if (kind.spare) { main = 'SPARE'; sub = 'Clean frame'; }
     else if (fallen === 0) { main = 'GUTTER'; sub = 'No pins'; }
     else { main = fallen + (fallen === 1 ? ' PIN' : ' PINS'); sub = S.ballNo === 1 ? 'Second ball coming' : 'Frame closed'; }
     var el = $('banner');
@@ -558,7 +628,7 @@ window.LLN = (function () {
     void el.offsetWidth;
     el.classList.add('on');
     S.bannerT = 1.9;
-    if (allDown) { if (S.ballNo === 1) AU.strike(); else AU.spare(); }
+    if (kind.strike) AU.strike(); else if (kind.spare) AU.spare();
   }
 
   function applyFrameRoll(fallen, allDown) {
@@ -586,7 +656,7 @@ window.LLN = (function () {
     tickEvent();
     maybeEvent();
     S.pins = [];
-    S.aim.x = 0;
+    resetAim();
     setMode('aim');
     syncHud();
   }
@@ -636,9 +706,11 @@ window.LLN = (function () {
     AU.init();
     hideTitle();
     S.league = { active: true, over: false, frame: 0, total: 0, rivalTotals: [0, 0], result: null };
+    S.leagueCard = true;
     S.frames = [];
     for (var i = 0; i < 10; i++) S.frames.push({ rolls: [] });
     S.frame = 0; S.ballNo = 1; S.event = null; S.pins = []; S.ball = null; S.streak = 0;
+    resetAim();
     newRack();
     document.body.classList.add('tour');
     setMode('aim');
@@ -660,14 +732,19 @@ window.LLN = (function () {
   function leagueAfterRoll(fallen, allDown) {
     var L = S.league;
     L.total += fallen;
+    // Record the roll so the strip/scorecard show the league frames.
+    if (S.frames[L.frame]) S.frames[L.frame].rolls.push(fallen);
+    S.frame = L.frame;
     if (S.ballNo === 1 && !allDown) { S.ballNo = 2; return; }
     for (var i = 0; i < 2; i++) {
       var rf = rivalFrame();
       L.rivalTotals[i] += rf.total;
     }
     L.frame++;
+    S.frame = Math.min(2, L.frame);
     if (L.frame >= 3) { finishLeague(); return; }
     S.ballNo = 1; newRack(); S.pins = [];
+    resetAim();
     setMode('aim');
     syncHud();
     toast('Frame ' + L.frame + ' done', 'You ' + L.total + ' · ' + TOUR_NAMES[0] + ' ' + L.rivalTotals[0] + ' · ' + TOUR_NAMES[1] + ' ' + L.rivalTotals[1], false);
@@ -705,10 +782,22 @@ window.LLN = (function () {
   function maybeRelic(chance) {
     chance = chance * (1 + relicBonus('relic') + eventFx('relic'));
     if (Math.random() > chance) return;
+    // Drops always reroll to an unowned relic while any are missing.
+    // Once the cabinet is full a duplicate has no effect, so the house
+    // buys it back for coins instead of stacking a dead copy.
     var missing = ITEMS.filter(function (i) { return !S.save.items[i.id]; });
-    var pool = missing.length ? missing : ITEMS;
-    var it = pick(pool);
-    S.save.items[it.id] = (S.save.items[it.id] || 0) + 1;
+    if (!missing.length) {
+      var dup = pick(ITEMS);
+      var value = { Common: 25, Uncommon: 40, Rare: 70, Legendary: 150 }[dup.rarity] || 25;
+      S.save.stats.relics++;
+      pay(value, true);
+      persist(); checkAch(); syncHud();
+      AU.relic();
+      toast('Relic duplicate', 'Another ' + dup.name + ' — the house buys it back for ' + value + ' coins.', true);
+      return;
+    }
+    var it = pick(missing);
+    S.save.items[it.id] = 1;
     S.save.stats.relics++;
     persist(); checkAch(); syncHud();
     AU.relic();
@@ -785,6 +874,16 @@ window.LLN = (function () {
 
   function menuHTML() {
     var league = S.league && S.league.active;
+    var cardSub;
+    if (S.leagueCard) {
+      var L = S.league || { frame: 3, total: (S.frames || []).slice(0, 3).reduce(function (a, f) { return a + (f.rolls || []).reduce(function (x, v) { return x + v; }, 0); }, 0) };
+      cardSub = 'League night · frame ' + Math.min(3, L.frame + 1) + ' of 3 · ' + L.total + ' pins';
+    } else {
+      var msc = scoreGame(S.frames || []);
+      var anyRolls = (S.frames || []).some(function (f) { return f.rolls && f.rolls.length; });
+      cardSub = 'Frame ' + Math.min(10, S.frame + 1) + ' · ' +
+        (!anyRolls ? 'no game yet' : msc.complete ? 'score ' + msc.total : 'running total ' + msc.running);
+    }
     return '<div class="sheetHead"><div><span class="kick">The front desk</span><h2>Where to go</h2></div><button class="x" data-act="close" aria-label="Close menu">Close</button></div>' +
       '<div class="upList">' +
       row('Alleys', 'Four lanes · ' + Object.keys(S.save.alleys).length + ' of 4 open · ' + alleyNow().name, 'alleys', 'Open') +
@@ -792,7 +891,7 @@ window.LLN = (function () {
       row('Trophy room', S.save.cups.gold + ' gold · ' + Object.keys(S.save.items).length + ' of ' + ITEMS.length + ' relics', 'trophy', 'Visit') +
       row('Achievements', achCount() + ' of ' + ACHS.length + ' earned', 'ach', 'Open') +
       row('Pro shop', S.save.coins + ' coins · ' + BALL_BY[S.save.ball].name, 'shop', 'Browse') +
-      row('Scorecard', 'Frame ' + Math.min(10, S.frame + 1) + ' · score ' + (scoreGame(S.frames || []).total || 0), 'card', 'Open') +
+      row('Scorecard', cardSub, 'card', 'Open') +
       row('How to bowl', 'Four moves: aim, hook, power, roll.', 'how', 'Read') +
       row('Updates and offline copy', 'Version ' + GAME_VERSION + ' · download the whole game as one file', 'updates', 'Open') +
       '</div>' +
@@ -805,6 +904,28 @@ window.LLN = (function () {
   function achCount() { return Object.keys(S.save.ach || {}).length; }
 
   function scorecardHTML() {
+    if (S.leagueCard) {
+      // League card: three frames, cumulative pins, no tenpin bonus.
+      var L = S.league;
+      var lhead = '<tr><th>Frame</th><th>1</th><th>2</th><th>3</th></tr>';
+      var lm1 = '<tr class="r"><td>Ball 1</td>', lm2 = '<tr class="r"><td>Ball 2</td>', ltot = '<tr class="s"><td>Pins</td>';
+      var cum = 0;
+      for (var lf = 0; lf < 3; lf++) {
+        var lm = frameMarks((S.frames && S.frames[lf]) || { rolls: [] }, lf);
+        var lr = (S.frames && S.frames[lf] && S.frames[lf].rolls) || [];
+        cum += lr.reduce(function (a, v) { return a + v; }, 0);
+        lm1 += '<td>' + (lm[0] || '') + '</td>';
+        lm2 += '<td>' + (lm[1] || '') + '</td>';
+        ltot += '<td>' + (lr.length ? cum : '') + '</td>';
+      }
+      lm1 += '</tr>'; lm2 += '</tr>'; ltot += '</tr>';
+      var rivals = L ? ' · ' + TOUR_NAMES[0] + ' ' + L.rivalTotals[0] + ' · ' + TOUR_NAMES[1] + ' ' + L.rivalTotals[1] : '';
+      return '<div class="sheetHead"><div><span class="kick">League scorecard</span><h2>' + alleyNow().name + '</h2></div><button class="x" data-act="close">Close</button></div>' +
+        '<p class="lede">League night · frame ' + Math.min(3, (L ? L.frame : 3) + 1) + ' of 3 · most pins wins, no strike bonus' + rivals + '</p>' +
+        '<div class="scWrap"><table class="sc"><thead>' + lhead + '</thead><tbody>' + lm1 + lm2 + ltot + '</tbody></table></div>' +
+        '<div class="resStats"><div><b>' + cum + '</b><small>pins</small></div><div><b>' + achCount() + '</b><small>achievements</small></div><div><b>' + (S.save.tourBest || 0) + '</b><small>best league</small></div></div>' +
+        '<div class="jfoot"><button class="btn gold" data-act="close">Back to the lane</button><button class="btn out" data-act="trophy">Trophy room</button></div>';
+    }
     var sc = scoreGame(S.frames || []);
     var head = '<tr><th>Frame</th>';
     for (var i = 1; i <= 10; i++) head += '<th' + (i === 10 ? ' class="ten"' : '') + '>' + i + '</th>';
@@ -826,7 +947,7 @@ window.LLN = (function () {
     return '<div class="sheetHead"><div><span class="kick">Scorecard</span><h2>' + alleyNow().name + '</h2></div><button class="x" data-act="close">Close</button></div>' +
       '<p class="lede">' + (S.frames && S.frames[0] && S.frames[0].rolls.length ? 'Live game · frame ' + Math.min(10, S.frame + 1) + ' of 10' : 'No game in play yet. Step up when you are ready.') + '</p>' +
       '<div class="scWrap"><table class="sc"><thead>' + head + '</thead><tbody>' + m1 + m2 + tot + '</tbody></table></div>' + tenth +
-      '<div class="resStats"><div><b>' + (sc.total || 0) + '</b><small>total</small></div><div><b>' + achCount() + '</b><small>achievements</small></div><div><b>' + S.save.best + '</b><small>best game</small></div></div>' +
+      '<div class="resStats"><div><b>' + (sc.complete ? sc.total : sc.running) + '</b><small>' + (sc.complete ? 'total' : 'running total') + '</small></div><div><b>' + achCount() + '</b><small>achievements</small></div><div><b>' + S.save.best + '</b><small>best game</small></div></div>' +
       '<div class="jfoot"><button class="btn gold" data-act="close">Back to the lane</button><button class="btn out" data-act="trophy">Trophy room</button></div>';
   }
 
@@ -1275,12 +1396,15 @@ window.LLN = (function () {
   return {
     S: S, view: S.view, BALLS: BALLS, ALLEYS: ALLEYS, ITEMS: ITEMS, EVENTS: EVENTS, ACHS: ACHS,
     GAME_VERSION: GAME_VERSION, scoreGame: scoreGame,
+    // Doorman Glove (fx 'assist'): read by the art guide line.
+    assistLevel: function () { return relicBonus('assist'); },
+    relicMult: relicMult, classifyRoll: classifyRoll,
     startGame: startGame, startLeague: startLeague, AU: AU,
     api: {
       reset: function () {
         S.save = baseSave(); persist(); syncHud(); S.frames = [];
         for (var i = 0; i < 10; i++) S.frames.push({ rolls: [] });
-        S.frame = 0; S.ballNo = 1; S.pinsLeft = new Array(10).fill(true); S.league = null;
+        S.frame = 0; S.ballNo = 1; S.pinsLeft = new Array(10).fill(true); S.league = null; S.leagueCard = false; resetAim();
         if (window.LLNArt) window.LLNArt.build();
       },
       start: startGame,
@@ -1295,7 +1419,8 @@ window.LLN = (function () {
         return {
           mode: S.mode, frame: S.frame, ball: S.ballNo, aim: S.aim, event: S.event && S.event.id,
           pins: S.pins.map(function (p) { return p.down; }),
-          score: S.frames ? scoreGame(S.frames).total : 0,
+          score: S.frames ? scoreGame(S.frames).running : 0,
+          scoreComplete: S.frames ? scoreGame(S.frames).complete : false,
           league: S.league && { frame: S.league.frame, total: S.league.total, rivals: S.league.rivalTotals, over: S.league.over }
         };
       },
