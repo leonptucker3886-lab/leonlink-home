@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0f16">
+<title>Courtney's Big Adventure — A Sun N Fun Story | LeonLink</title>
+<meta name="description" content="The war over Bunny Man is over. The flamingos are not. Play Courtney's Big Adventure, a free top-down story adventure starring Courtney, the marksman of Sun N Fun.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="canonical" href="https://www.leonlink.net/games/courtney-adventure/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Courtney's Big Adventure — A Sun N Fun Story">
+<meta property="og:description" content="The war over Bunny Man is over. The flamingos are not. Run, aim, and rescue nine pink flamingos across the county.">
+<meta property="og:url" content="https://www.leonlink.net/games/courtney-adventure/">
+<meta property="og:image" content="https://www.leonlink.net/img/sun-n-fun/courtney.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Courtney's Big Adventure","description":"A top-down story adventure starring Courtney, the marksman of Sun N Fun. Rescue nine pink flamingos from the Bunny Men.","url":"https://www.leonlink.net/games/courtney-adventure/","gamePlatform":"Web browser","isAccessibleForFree":true,"genre":"Adventure"}</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Courtney's Big Adventure game world">Your browser does not support the canvas element.</canvas>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <div id="hud" class="hide">
+    <div class="hud-left">
+      <div class="avatar"><img src="/img/sun-n-fun/courtney.jpg" alt=""></div>
+      <div class="stat-col">
+        <div class="id-row"><span class="cname">COURTNEY</span><span class="zone-tag" id="zoneTag">SUN N FUN</span></div>
+        <div class="meter hp"><i id="hpFill"></i><span id="hpText">100</span></div>
+        <div class="sub-row">
+          <div id="ammo" class="ammo" aria-label="Rifle rounds"></div>
+          <div class="focus-wrap" id="focusWrap"><i id="focusFill"></i><span id="focusText">FOCUS</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="chip" title="Flamingos found">
+        <svg class="ico-flam" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.2c1.8 0 3 1.3 3 2.9 0 1.2-.6 2-1.5 2.6-.7.5-1 1-1 1.8 0 1.1.9 1.8 2.1 2.1 2 .5 3.4 2 3.4 4.2 0 2.8-2.8 4.6-6.7 4.6-2.5 0-4.3-.7-5.4-1.8l1.2-1.4c.9.9 2.3 1.4 4.1 1.4 2.7 0 4.5-1 4.5-2.8 0-1.4-.9-2.3-2.3-2.7-1.9-.5-3.4-1.8-3.4-3.9 0-1.5.8-2.5 1.9-3.2.6-.4.9-.8.9-1.3 0-.6-.4-1.1-1.1-1.1-.8 0-1.4.5-1.6 1.3l-1.8-.4c.4-1.7 1.8-2.7 3.7-2.7zM9.9 6.9l1.9.7-1.6 2.7 2.6 2.2-2 1.6-2.7-2.3zM8.1 17.3h7.7v2.9H8.1zM9 20.2h1.7v2.4H9zM13.2 20.2h1.7v2.4h-1.7z"/></svg>
+        <b id="flamCount">0/9</b>
+      </div>
+      <div class="chip" title="Bottle caps collected"><i class="cap-ico"></i><b id="capCount">0</b></div>
+      <button id="btnSound" class="hbtn icon-only" aria-label="Toggle sound" title="Toggle sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path id="sndPath" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm-2.5-8.8v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      </button>
+      <button id="btnPause" class="hbtn icon-only" aria-label="Pause menu" title="Pause menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="objective" class="hide"><span id="objText"></span></div>
+
+  <div id="bossbar" class="hide" aria-live="polite">
+    <div class="boss-top"><b>BUNNY MAN</b><span id="bossState">SHIELD UP — POP 3 LANTERNS</span></div>
+    <div class="boss-meter"><i id="bossFill"></i></div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="zoneCard" aria-hidden="true"><small id="zoneKicker"></small><b id="zoneName"></b><span id="zoneSub"></span></div>
+  <div id="prompt" class="hide"><kbd>E</kbd><span id="promptText"></span></div>
+
+  <div id="touch" aria-label="Touch controls">
+    <div id="stick" aria-label="Movement joystick"><div id="knob"></div></div>
+    <div class="tbtns">
+      <button id="btnUse" class="tbtn small use" aria-label="Use or talk">USE</button>
+      <button id="btnDash" class="tbtn small" aria-label="Dash">DASH</button>
+      <button id="btnFocus" class="tbtn focus" aria-label="Squirrel Shot">SQUIRREL</button>
+      <button id="btnFire" class="tbtn fire" aria-label="Fire rifle">FIRE</button>
+    </div>
+  </div>
+
+  <div id="dialogue" role="dialog" aria-modal="true" aria-live="polite">
+    <div class="dlg-box" id="dlgBox">
+      <div class="dlg-portrait" id="dlgPortrait"><img id="dlgImg" alt=""></div>
+      <div class="dlg-body">
+        <div class="dlg-who" id="dlgWho"></div>
+        <p class="dlg-text" id="dlgText"></p>
+        <div class="dlg-foot"><span class="dlg-hint" id="dlgHint">Click or press Space to continue</span><button id="dlgNext" class="btn tiny gold" type="button">CONTINUE</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="fade" aria-hidden="true"></div>
+
+  <!-- TITLE -->
+  <section id="title" class="overlay show" aria-label="Courtney's Big Adventure title screen">
+    <div class="title-bg" aria-hidden="true"></div>
+    <div class="title-wrap">
+      <div class="title-copy">
+        <a class="back-link" href="/games.html">&larr; LEONLINK GAMES</a>
+        <div class="kicker">A SUN N FUN STORY</div>
+        <h1><span>COURTNEY'S</span> BIG ADVENTURE</h1>
+        <p class="tagline">The war over Bunny Man is over. The flamingos are not.</p>
+        <p class="blurb">Courtney is a marksman, a yard-sale legend, and not in the mood. When the Bunny Men run off with her pink flamingos, she picks up Grandpa's .30-06 and follows them across the county.</p>
+        <div class="title-btns">
+          <button id="btnStart" class="btn gold" type="button">START ADVENTURE</button>
+          <button id="btnContinue" class="btn ghost hide" type="button">CONTINUE</button>
+        </div>
+        <div class="title-meta"><span>3 chapters</span><span>9 flamingos</span><span>One very long yard sale</span></div>
+        <p class="controls-line" id="titleControls">WASD or arrows to move. Mouse to aim. Click or Space to shoot. E to talk. Shift to dash. Q for Squirrel Shot.</p>
+      </div>
+      <div class="title-card" aria-label="Courtney, marksman of Sun N Fun">
+        <img src="/img/sun-n-fun/courtney.jpg" alt="Courtney, marksman of Sun N Fun, with short dark hair and a cross mark under her eye">
+        <div class="tc-label"><b>COURTNEY</b><span>Marksman &middot; Sun N Fun</span></div>
+        <div class="stamp" aria-hidden="true">NO REFUNDS</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAUSE -->
+  <section id="pauseOv" class="overlay dim" aria-label="Paused">
+    <div class="panel">
+      <div class="kicker">HOLD YOUR FIRE</div>
+      <h2>Paused</h2>
+      <p class="panel-sub" id="pauseSub">Sun N Fun can wait. The flamingos cannot.</p>
+      <div class="controls-grid">
+        <div><b>Move</b><span>WASD / arrow keys, or the left stick</span></div>
+        <div><b>Aim &amp; shoot</b><span>Mouse + click, or Space / FIRE. Aim locks on nearby targets.</span></div>
+        <div><b>Talk / use</b><span>E, or the USE button</span></div>
+        <div><b>Dash</b><span>Shift, or DASH. Brief invincibility.</span></div>
+        <div><b>Squirrel Shot</b><span>Q, or SQUIRREL. Fires fast, hits harder, pierces shields.</span></div>
+        <div><b>Reload</b><span>R, or empty the clip. Four rounds.</span></div>
+      </div>
+      <p class="panel-tip">Brass padlocks open gates. Pink flamingos are yours. The Bunny Men are between you and both.</p>
+      <div class="panel-btns">
+        <button id="btnResume" class="btn gold" type="button">RESUME</button>
+        <button id="btnRestartZone" class="btn ghost" type="button">RESTART CHAPTER</button>
+        <button id="btnQuit" class="btn ghost" type="button">QUIT TO TITLE</button>
+      </div>
+      <a class="panel-link" href="/games.html">&larr; All LeonLink games</a>
+    </div>
+  </section>
+
+  <!-- DEAD -->
+  <section id="deadOv" class="overlay dim red" aria-label="Out of grit">
+    <div class="panel narrow">
+      <div class="kicker">OUT OF GRIT</div>
+      <h2>Courtney needs a second.</h2>
+      <p class="panel-sub">She dusts herself off. The flamingos are still out there. So is the Bunny Man.</p>
+      <div class="panel-btns">
+        <button id="btnRevive" class="btn gold" type="button">GET BACK UP</button>
+        <button id="btnDeadQuit" class="btn ghost" type="button">BACK TO TITLE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENDING -->
+  <section id="endOv" class="overlay end" aria-label="Adventure complete">
+    <div class="end-card">
+      <div class="kicker">THE END &middot; FOR NOW</div>
+      <h2 id="endTitle">Home Before Dark</h2>
+      <p class="end-story" id="endStory"></p>
+      <div class="end-stats" id="endStats"></div>
+      <div class="end-rank"><span>RANK</span><b id="endRank">A</b><small id="endRankNote"></small></div>
+      <div class="panel-btns">
+        <button id="btnExplore" class="btn dark" type="button">KEEP EXPLORING</button>
+        <button id="btnAgain" class="btn ghost dark-ghost" type="button">PLAY AGAIN</button>
+        <button id="btnEndQuit" class="btn ghost dark-ghost" type="button">TITLE</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
