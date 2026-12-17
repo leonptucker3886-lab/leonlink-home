@@ -55,7 +55,7 @@ const CHAPTERS = [
         '<b>Strike on gold.</b> When the mowers charge, the needle sweeps the timing bar slowly. Hit STRIKE while it is in the gold. The red center is a perfect hit.',
         '<b>Watch the feint.</b> Later in the fight he slides his shield to another lane mid-charge. You can still switch lanes before the hit.'
       ],
-      keys: ['<b>W / S</b> or <b>Up / Down</b> switch lane', '<b>Space</b> strike', 'Touch: lane buttons + STRIKE']
+      keys: ['<b>Tap HIGH / MID / LOW</b> to pick a lane', '<b>Tap STRIKE</b> when the needle is on gold', { kb: '<b>W / S</b> or <b>Up / Down</b> switch lane &middot; <b>Space</b> strike' }]
     },
     pre: [
       { who: 'clyde', kicker: 'Six days after the war', title: 'The Main Drag', text: 'Ponderosa is beat. The beer is back in the fridge. For six whole days, Sun N Fun is quiet. Then Clyde walks out to his riding mower and finds a challenge nailed to the seat: a chalk line down the middle of the park, and Bunny Man already revving a black mower on the other side. <b>"You and me, old man. One pass to see who\'s still got it."</b>' },
@@ -81,7 +81,7 @@ const CHAPTERS = [
         '<b>Grab hot sauce.</b> Each bottle closes the gap a little more.',
         '<b>Catch him.</b> Close the whole gap before you run out of hearts. Three hits and the rabbit gets away.'
       ],
-      keys: ['<b>Space / Up / W</b> jump', '<b>Down / S</b> slide', 'Touch: JUMP + SLIDE buttons, or tap left / right side of the road']
+      keys: ['<b>Tap JUMP</b> or tap the left side of the road', '<b>Tap SLIDE</b> or tap the right side', { kb: '<b>Space / Up / W</b> jump &middot; <b>Down / S</b> slide' }]
     },
     pre: [
       { who: 'ali', kicker: 'Ali', title: 'The Open Gate', text: 'Ali wakes up to six pit bulls loose in the park and a note taped to her porch: <b>RUN.</b> Down the road, Bunny Man shakes a dog whistle on a riding mower. <b>"Nothing personal, Ali! I just need you out of the way for a few hours!"</b> Behind him, a gate swings open and two more dogs pour out.' },
@@ -107,7 +107,7 @@ const CHAPTERS = [
         '<b>Use SONAR</b> (three pings) to scan a 3×3 block. The number tells you how many hull pieces sit in that block. A ping is free: you still fire after it.',
         '<b>Watch for Shallow Water.</b> The first time you hit his Flagship, he bails it out and the hit does not count. Hit it again.'
       ],
-      keys: ['Tap or click a square to fire', '<b>SONAR</b> button, then tap a square', 'Keyboard: Tab + Enter works on every square']
+      keys: ['<b>Tap a square</b> to fire', '<b>Tap SONAR</b>, then tap a square', { kb: '<b>Tab + Enter</b> fires from a keyboard' }]
     },
     pre: [
       { who: 'courtney', kicker: 'Courtney', title: 'The Pond Comes Up', text: 'Courtney wakes to water lapping at her porch steps. Somebody opened the pond levy in the night and set a fleet of homemade boats loose in it. The flagship is a white bathtub with rabbit ears and a lantern at the bow. Bunny Man stands on top in his mask, hollering through a megaphone: <b>"Courtney! You sunk my battleship! ... No, wait. I haven\'t sunk yours yet. Give me a minute!"</b>' },
@@ -133,7 +133,7 @@ const CHAPTERS = [
         '<b>Read his ears and his mouth.</b> If his ears are STILL, his taunt is the truth: throw the move that beats it. If his ears are TWITCHING, he is lying: he will not throw what he just named. Pick the move that beats one of the other two — you can only win or tie. If his ears are HIDDEN, he is not giving anything away.',
         '<b>Call it and throw.</b> First to drop the other to zero wins. Ties are replayed.'
       ],
-      keys: ['<b>1</b> Cockroach', '<b>2</b> Foot', '<b>3</b> Atomic Bomb', 'Touch: tap a card']
+      keys: ['<b>Tap a card</b> to play it', { kb: '<b>1</b> Cockroach &middot; <b>2</b> Foot &middot; <b>3</b> Atomic Bomb' }]
     },
     pre: [
       { who: 'marcus', kicker: 'Marcus', title: 'Somebody\'s Been in the Garage', text: 'Marcus keeps his tools in order. Somebody has been in his garage. The workbench is cleared off, the light is on, and Bunny Man is sitting at the card table like he pays rent. On the table: a giant cockroach in a jar, Marcus\'s old work boot, and a round cartoon bomb with a lit fuse. <b>"Sit down, Marcus. We\'re gonna settle this like gentlemen. Best game of Cockroach, Foot, Atomic Bomb wins."</b>' },
@@ -159,7 +159,7 @@ const CHAPTERS = [
         '<b>Tap the beat.</b> Notes slide toward the gold ring. Tap when a note hits the ring: PERFECT or GOOD scores, a miss scores nothing, and off-beat taps do nothing.',
         '<b>Pick the punchline.</b> After each verse, choose the line that actually answers what he just said. A real punchline hits hard. A weak one barely lands.'
       ],
-      keys: ['<b>Space / Enter</b> tap the beat', 'Tap the beat lane or the TAP button', 'Pick a punchline with mouse, touch, or Tab + Enter']
+      keys: ['<b>Tap TAP</b> or the beat lane on the beat', '<b>Tap a punchline</b> when it is your turn', { kb: '<b>Space / Enter</b> tap the beat &middot; <b>1 / 2 / 3</b> punchline' }]
     },
     pre: [
       { who: 'april', kicker: 'April', title: 'The Show Must Go On', text: 'April\'s welcome-home show is supposed to be for the whole park. Halfway through her first song, the house lights go red and a man in a tilted cap, gold chain, and sunglasses struts onto the flatbed. He is wearing a white rabbit mask. <b>"Who\'s this?"</b> the crowd yells. <b>"EEEEE-RABBIT!"</b> he shouts, and the crowd goes wild. April knows that voice. She has patched that voice up after three separate fights.' },
@@ -185,7 +185,7 @@ const CHAPTERS = [
         '<b>JUMP</b> roots, logs, and the junk he throws back at you. A stumble costs you ground.',
         '<b>Catch him before the timer runs out.</b> He knows these woods. He will duck out of sight twice and make you find him again.'
       ],
-      keys: ['<b>Space / Up / W</b> jump', '<b>Hold Shift / F / L</b> flashlight', 'Touch: JUMP + hold LIGHT buttons, or tap left / right side of the screen']
+      keys: ['<b>Hold LIGHT</b> to close his lead, let go to recharge', '<b>Tap JUMP</b> or tap the left side of the screen', { kb: '<b>Space / Up / W</b> jump &middot; <b>Hold Shift / F / L</b> flashlight' }]
     },
     pre: [
       { who: 'leon', kicker: 'Leon', title: 'Into the Woods', text: 'Leon does not ask anybody to come. He takes his flashlight and walks past the last trailer, where the yard lights end and the pines begin. The mud is soft. The tracks are fresh and close together. Rabbit tracks. A low voice carries out of the dark, sing-song: <b>"Run, rabbit, rabbit, run..."</b>' },
@@ -687,6 +687,7 @@ function createStage(idx) {
     screen.classList.remove('dom-mode');
   };
 
+  S.on(ctrlEl, 'contextmenu', e => e.preventDefault());
   S.on(window, 'resize', () => S.fit());
   S.fit();
   return S;
@@ -701,7 +702,7 @@ function populateBrief(idx) {
   $('#brief-title').textContent = ch.title;
   $('#brief-sub').textContent = ch.brief.sub;
   $('#brief-how').innerHTML = ch.brief.how.map((h, i) => '<div class="how-item"><span class="hn">' + (i + 1) + '</span><span>' + h + '</span></div>').join('');
-  $('#brief-keys').innerHTML = ch.brief.keys.map(k => '<span class="keycap">' + k + '</span>').join('');
+  $('#brief-keys').innerHTML = ch.brief.keys.map(k => typeof k === 'string' ? '<span class="keycap">' + k + '</span>' : '<span class="keycap kb-only">' + k.kb + '</span>').join('');
   $('#brief-start').textContent = 'Start the Round';
   $('#brief-quit').textContent = 'Back to Chapters';
 }
@@ -1133,7 +1134,7 @@ MiniGames.joust = function (S) {
     c.restore();
   }
   function drawTimingBar(W, H, k) {
-    const bw = Math.min(W * .74, 470), bh = 24 * Math.max(.85, k), x0 = W / 2 - bw / 2, y0 = H - 140;
+    const bw = Math.min(W * .74, 470), bh = 24 * Math.max(.85, k), x0 = W / 2 - bw / 2, y0 = Math.min(H - 140, H - (S.ctrl ? S.ctrl.offsetHeight : 0) - 34);
     fillRR(c, x0 - 12, y0 - 25, bw + 24, bh + 46, 10, 'rgba(5,8,12,.8)', 'rgba(255,182,72,.4)', 1.5);
     fillRR(c, x0, y0, bw, bh, 6, 'rgba(17,23,32,.95)', 'rgba(243,232,210,.35)', 1.5);
     fillRR(c, x0 + bw * (.5 - .34), y0 + 2, bw * .68, bh - 4, 4, 'rgba(255,182,72,.62)', null);
@@ -1147,9 +1148,13 @@ MiniGames.joust = function (S) {
   }
 
   function start() {
-    S.setControls('<div class="ctrl-row"><button class="gbtn lane" type="button" data-lane="0">High</button><button class="gbtn lane" type="button" data-lane="1">Mid</button><button class="gbtn lane" type="button" data-lane="2">Low</button><button class="gbtn primary big" type="button" id="j-strike">Strike <span class="kb">Space</span></button></div><div class="ctrl-hint">Up / Down or W / S switch lane &middot; one clean hit at a time</div>');
-    S.ctrl.querySelectorAll('.gbtn.lane').forEach(b => b.addEventListener('click', () => setLane(+b.dataset.lane)));
-    $('#j-strike', S.ctrl).addEventListener('click', strike);
+    S.setControls('<div class="ctrl-row ctrl-joust"><button class="gbtn lane" type="button" data-lane="0">High</button><button class="gbtn lane" type="button" data-lane="1">Mid</button><button class="gbtn lane" type="button" data-lane="2">Low</button><button class="gbtn primary big" type="button" id="j-strike">Strike <span class="kb">Space</span></button></div><div class="ctrl-hint">Pick a lane his shield is not guarding &middot; tap STRIKE on gold</div>');
+    const tapBind = (el, fn) => {
+      el.addEventListener('pointerdown', e => { if (e.button && e.button !== 0) return; e.preventDefault(); fn(); });
+      el.addEventListener('click', e => { if (e.detail === 0) fn(); });
+    };
+    S.ctrl.querySelectorAll('.gbtn.lane').forEach(b => tapBind(b, () => setLane(+b.dataset.lane)));
+    tapBind($('#j-strike', S.ctrl), strike);
     S.key((e, down) => {
       if (!down) return; const k = e.key;
       if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); setLane(lane - 1); }
@@ -1539,7 +1544,7 @@ MiniGames.run = function (S) {
   }
 
   function start() {
-    S.setControls('<div class="ctrl-row"><button class="gbtn primary big" type="button" id="r-jump">Jump <span class="kb">Space</span></button><button class="gbtn big" type="button" id="r-slide">Slide <span class="kb">Down</span></button></div><div class="ctrl-hint">Jump dogs and coolers &middot; slide under clotheslines &middot; grab the hot sauce</div>');
+    S.setControls('<div class="ctrl-row ctrl-pair"><button class="gbtn big" type="button" id="r-slide">Slide <span class="kb">Down</span></button><button class="gbtn primary big" type="button" id="r-jump">Jump <span class="kb">Space</span></button></div><div class="ctrl-hint">Tap JUMP for dogs and coolers &middot; tap SLIDE for clotheslines &middot; grab the hot sauce</div>');
     $('#r-jump', S.ctrl).addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
     $('#r-slide', S.ctrl).addEventListener('pointerdown', e => { e.preventDefault(); slide(); });
     S.on(S.canvas, 'pointerdown', e => { const r = S.canvas.getBoundingClientRect(); if (e.clientX - r.left < r.width / 2) jump(); else slide(); });
@@ -1661,7 +1666,7 @@ MiniGames.navy = function (S) {
     if (!sonarBtn) return;
     sonarBtn.disabled = over || locked || turn !== 'player' || pings <= 0 || sonarMode;
     sonarBtn.classList.toggle('on', sonarMode);
-    sonarBtn.innerHTML = (sonarMode ? 'Cancel Sonar' : 'Sonar') + ' <span class="kb">' + pings + ' left</span>';
+    sonarBtn.innerHTML = (sonarMode ? 'Cancel Sonar' : 'Sonar') + ' <span class="ct">' + pings + ' left</span>';
     hintEl.textContent = over ? '' : sonarMode ? 'Tap an unshot square to scan its 3×3 block' : turn === 'player' ? 'Tap his pond to fire. A hit keeps your turn.' : 'Bunny Man is aiming...';
   }
   function endPlayerTurn() {
@@ -1810,7 +1815,7 @@ MiniGames.navy = function (S) {
   }
 
   function start() {
-    S.setControls('<div class="ctrl-row"><button class="gbtn" type="button" id="nv-sonar">Sonar</button></div><div class="ctrl-hint" id="nv-hint"></div>');
+    S.setControls('<div class="ctrl-row ctrl-single"><button class="gbtn" type="button" id="nv-sonar">Sonar</button></div><div class="ctrl-hint" id="nv-hint"></div>');
     sonarBtn = $('#nv-sonar', S.ctrl); hintEl = $('#nv-hint', S.ctrl);
     S.on(sonarBtn, 'click', toggleSonar);
     S.on(S.dom, 'click', onDomClick);
@@ -2029,7 +2034,7 @@ MiniGames.rap = function (S) {
   function setHint(t) { if (el.hint) el.hint.textContent = t; }
   function rk() { return clamp(Math.min(S.W / 1100, S.H / 760), .62, 1.05); }
   function addFloat(text, col, x, y, size) {
-    const W = S.W, H = S.H, laneY = H - clamp(H * .13, 96, 150);
+    const W = S.W, H = S.H, laneY = H - Math.max(clamp(H * .13, 96, 150), (S.ctrl ? S.ctrl.offsetHeight : 0) + 52);
     floats.push({ text, col, x: x === undefined ? clamp(W * .2, 62, 150) + 8 : x, y: y === undefined ? laneY - clamp(22 + 10 * rk(), 20, 34) - 36 : y, life: .85, max: .85, size: size || 16 });
   }
   function clearFloats() { floats = []; }
@@ -2166,7 +2171,7 @@ MiniGames.rap = function (S) {
     const c = S.ctx, W = S.W, H = S.H, k = rk();
     c.clearRect(0, 0, W, H);
     if (phase !== 'tap' && !floats.length) return;
-    const laneY = H - clamp(H * .13, 96, 150);
+    const laneY = H - Math.max(clamp(H * .13, 96, 150), (S.ctrl ? S.ctrl.offsetHeight : 0) + 52);
     const ringR = clamp(22 + 10 * k, 20, 34);
     const ringX = clamp(W * .2, 62, 150);
     const span = W - ringX + 34;
@@ -2244,7 +2249,7 @@ MiniGames.rap = function (S) {
   }
 
   function start() {
-    S.setControls('<div class="ctrl-row"><button class="gbtn primary big" type="button" id="rap-tap">Tap <span class="kb">Space</span></button></div><div class="ctrl-hint" id="rap-hint"></div>');
+    S.setControls('<div class="ctrl-row ctrl-single"><button class="gbtn primary big" type="button" id="rap-tap">Tap <span class="kb">Space</span></button></div><div class="ctrl-hint" id="rap-hint"></div>');
     S.on(S.ctrl, 'pointerdown', e => { if (e.target.closest && e.target.closest('#rap-tap')) { e.preventDefault(); tapInput(); } });
     S.on(S.dom, 'pointerdown', e => {
       if (phase !== 'tap' || over) return;
@@ -2271,7 +2276,7 @@ MiniGames.woods = function (S) {
   const TIME_TOTAL = 65, BAT_MAX = 100, DRAIN = 26, RECHARGE = 17, CLOSE_RATE = 24, REGAIN = 2.5, HIDE_DUR = 1.1, JUMP_K = 34;
   let phase = 'ready', pt = 0, t = 0, timeLeft = TIME_TOTAL, lead = 100, battery = BAT_MAX, lit = false, lightLock = false;
   let leon = { y: 0, vy: 0, onGround: true };
-  let keyLight = false, ptrLight = false;
+  let keyLight = false, ptrLight = false; const lightPtrs = new Set();
   let hazards = [], particles = [], floats = [], scroll = 0, shake = 0, flash = 0, flashCol = '255,96,70', invuln = 0;
   let nextHazard = 1.45, jukeStage = 0, hiding = 0, jukeCount = 0, stumbles = 0, clears = 0, litTime = 0, lastOnSound = -1, lastExtra = '', finished = false, catchBurst = false, loseToast = false;
   let bg = { w: 0, h: 0 }, lightBtn = null;
@@ -2340,7 +2345,7 @@ MiniGames.woods = function (S) {
 
   function begin() {
     phase = 'ready'; pt = 0; timeLeft = TIME_TOTAL; lead = 100; battery = BAT_MAX; lit = false; lightLock = false;
-    leon = { y: 0, vy: 0, onGround: true }; keyLight = false; ptrLight = false;
+    leon = { y: 0, vy: 0, onGround: true }; keyLight = false; ptrLight = false; lightPtrs.clear(); if (lightBtn) lightBtn.classList.remove('is-down');
     hazards = []; particles = []; floats = []; scroll = 0; shake = 0; flash = 0; invuln = 0;
     nextHazard = 1.45; jukeStage = 0; hiding = 0; jukeCount = 0; stumbles = 0; clears = 0; litTime = 0; lastOnSound = -1; lastExtra = ''; finished = false; catchBurst = false; loseToast = false;
     updateHud();
@@ -2715,14 +2720,15 @@ MiniGames.woods = function (S) {
   }
 
   function start() {
-    S.setControls('<div class="ctrl-row"><button class="gbtn" type="button" id="w-light">Light <span class="kb">Hold</span></button><button class="gbtn primary big" type="button" id="w-jump">Jump <span class="kb">Space</span></button></div><div class="ctrl-hint">Hold LIGHT to close his lead &middot; let go to recharge &middot; JUMP roots and junk</div>');
+    S.setControls('<div class="ctrl-row ctrl-pair"><button class="gbtn big" type="button" id="w-light">Light <span class="kb">Hold</span></button><button class="gbtn primary big" type="button" id="w-jump">Jump <span class="kb">Space</span></button></div><div class="ctrl-hint">Hold LIGHT to close his lead &middot; let go to recharge &middot; tap JUMP for roots and junk</div>');
     lightBtn = $('#w-light', S.ctrl); const jumpBtn = $('#w-jump', S.ctrl);
-    S.on(lightBtn, 'pointerdown', e => { e.preventDefault(); ptrLight = true; lightBtn.classList.add('is-down'); });
+    const setPtrLight = (id, on) => { if (on) lightPtrs.add(id); else lightPtrs.delete(id); ptrLight = lightPtrs.size > 0; if (lightBtn) lightBtn.classList.toggle('is-down', ptrLight); };
+    const releasePtr = e => { if (lightPtrs.has(e.pointerId)) setPtrLight(e.pointerId, false); };
+    S.on(lightBtn, 'pointerdown', e => { e.preventDefault(); try { lightBtn.setPointerCapture(e.pointerId); } catch (err) { } setPtrLight(e.pointerId, true); });
     S.on(jumpBtn, 'pointerdown', e => { e.preventDefault(); jump(); });
-    const release = () => { ptrLight = false; if (lightBtn) lightBtn.classList.remove('is-down'); };
-    S.on(window, 'pointerup', release); S.on(window, 'pointercancel', release);
-    S.on(window, 'blur', () => { release(); keyLight = false; });
-    S.on(S.canvas, 'pointerdown', e => { e.preventDefault(); const r = S.canvas.getBoundingClientRect(); if ((e.clientX - r.left) < r.width * .55) jump(); else ptrLight = true; });
+    S.on(window, 'pointerup', releasePtr); S.on(window, 'pointercancel', releasePtr);
+    S.on(window, 'blur', () => { lightPtrs.clear(); ptrLight = false; if (lightBtn) lightBtn.classList.remove('is-down'); keyLight = false; });
+    S.on(S.canvas, 'pointerdown', e => { e.preventDefault(); const r = S.canvas.getBoundingClientRect(); if ((e.clientX - r.left) < r.width * .55) jump(); else { try { S.canvas.setPointerCapture(e.pointerId); } catch (err) { } setPtrLight(e.pointerId, true); } });
     S.key((e, down) => {
       if (!down) return; const key = e.key;
       if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'W' || key === 'Enter') { e.preventDefault(); jump(); }
