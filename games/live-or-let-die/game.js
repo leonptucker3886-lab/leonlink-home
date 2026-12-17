@@ -834,7 +834,7 @@ MiniGames.joust = function (S) {
   let lane = 1, bLane = 1, feint = false, feintTo = 1, feintShown = false;
   let strikeQ = null, strikeLocked = false, lockedNeedle = 0, needle = 0, sweepDur = 2.2;
   let outcome = null, shake = 0, flash = 0, lunge = 0, finished = false, perfects = 0, cheer = 0, wheelRot = 0, guardY = LANES[1], prevGuardY = LANES[1];
-  let readDur = 1.35, readyDur = .65, resolveDur = 1.15, chargeDur = 4.8;
+  let readDur = 1.35, readyDur = .65, resolveDur = 1.15, chargeDur = 4.4;
   let sparks = [], dust = [], floats = [], bg = { w: 0, h: 0 };
   const clydeImg = CHARS.clyde.img;
 
@@ -875,7 +875,7 @@ MiniGames.joust = function (S) {
     prevGuardY = LANES[bLane]; guardY = LANES[bLane];
   }
   function beginCharge() {
-    phase = 'charge'; pt = 0; sweepDur = Math.max(1.9, 2.2 - (pass - 1) * .06); chargeDur = sweepDur * 2 + .4; lockedNeedle = 0; needle = 0;
+    phase = 'charge'; pt = 0; sweepDur = Math.max(1.9, 2.2 - (pass - 1) * .06); chargeDur = sweepDur * 2; lockedNeedle = 0; needle = 0;
     Sound.play('whoosh');
     if (feint) { feintShown = true; prevGuardY = LANES[bLane]; guardY = LANES[feintTo]; S.toast('FEINT! SHIELD MOVED TO ' + LANE_NAMES[feintTo], 900); Sound.play('lane'); addFloat((layout().W * .73), layout().baseY - 180 * layout().k, 'HA!', '#ffb09a', 26); }
   }
@@ -884,10 +884,10 @@ MiniGames.joust = function (S) {
     const finalLane = feint ? feintTo : bLane; const cx = L.W * .5, cy = L.baseY + LANES[lane] * k;
     let hitB = false, blocked = false, early = false;
     if (strikeQ === 'miss') { early = true; hpP = Math.max(0, hpP - 10); addFloat(L.W * .5, L.baseY - 165 * k, 'HE GOT YOU!', '#ff927f', 24); Sound.play('hurt'); shake = 16 * k; flash = .35; S.setBars(hpP, hpB); }
-    else if (lane === finalLane) { blocked = true; hpP = Math.max(0, hpP - 6); addFloat(cx, L.baseY - 175 * k, 'BLOCKED!', '#ffd27a', 24); Sound.play('block'); shake = 11 * k; burstSparks(cx, L.baseY + guardY * k, 18, '#ffe2a8'); S.setBars(hpP, hpB); }
+    else if (lane === finalLane) { blocked = true; hpP = Math.max(0, hpP - 6); addFloat(cx, L.baseY - 175 * k, 'BLOCKED!', '#ffd27a', 24); Sound.play('block'); shake = 11 * k; burstSparks(L.W * .63 - 52 * k, L.baseY + LANES[finalLane] * k, 20, '#ffe2a8'); S.setBars(hpP, hpB); }
     else {
       hitB = true; const perfect = strikeQ === 'perfect'; const dmg = perfect ? 26 : 20; hpB = Math.max(0, hpB - dmg); if (perfect) perfects++;
-      addFloat(cx, L.baseY - 178 * k, (perfect ? 'PERFECT HIT! ' : 'CLEAN HIT! ') + '-' + dmg, perfect ? '#fff0b8' : '#ffd88a', 26); Sound.play(perfect ? 'perfect' : 'strikeHit'); Sound.play('crowd'); shake = (perfect ? 20 : 14) * k; flash = perfect ? .4 : .22; cheer = 1; burstSparks(cx, cy, perfect ? 34 : 22); addFloat(L.W * .73, L.baseY - 190 * k, perfect ? 'ARGH!' : 'HEY!', '#ffb09a', 23); S.setBars(hpP, hpB);
+      addFloat(cx, L.baseY - 178 * k, (perfect ? 'PERFECT HIT! ' : 'CLEAN HIT! ') + '-' + dmg, perfect ? '#fff0b8' : '#ffd88a', 26); Sound.play(perfect ? 'perfect' : 'strikeHit'); Sound.play('crowd'); shake = (perfect ? 20 : 14) * k; flash = perfect ? .4 : .22; cheer = 1; burstSparks(L.W * .63 - 14 * k, cy, perfect ? 36 : 24); addFloat(L.W * .73, L.baseY - 190 * k, perfect ? 'ARGH!' : 'HEY!', '#ffb09a', 23); S.setBars(hpP, hpB);
     }
     outcome = { hitB, blocked, early, finalLane };
   }
@@ -1074,9 +1074,11 @@ MiniGames.joust = function (S) {
     // Clyde's broomstick lance
     if (phase !== 'lost') {
       const handX = px + 30 * k, handY = baseY - 94 * k;
+      const gLane = feint ? feintTo : bLane;
+      const fullReach = Math.max(64 * k, (W * .63 - (lane === gLane ? 52 : 10) * k) - (W * .37 + 30 * k));
       let len, ex = 0;
-      if (phase === 'charge') { const reach = Math.max(64 * k, (W * .5 - 6 * k) - handX); len = lerp(64 * k, reach, easeInOut(clamp(pt / (chargeDur * .92), 0, 1))); if (strikeLocked && strikeQ !== 'miss') ex = 8 * k * easeOut(clamp((pt - (chargeDur - .36)) / .2, 0, 1)); }
-      else if (phase === 'resolve' || phase === 'won') { len = Math.max(64 * k, (W * .5 - 6 * k) - handX); if (outcome && outcome.hitB) ex = 8 * k * Math.sin(clamp(pt / .3, 0, 1) * Math.PI); }
+      if (phase === 'charge') { len = lerp(64 * k, fullReach, easeInOut(clamp(pt / (chargeDur * .92), 0, 1))); if (strikeLocked && strikeQ !== 'miss') ex = 8 * k * easeOut(clamp((pt - (chargeDur - .36)) / .2, 0, 1)); }
+      else if (phase === 'resolve' || phase === 'won') { len = Math.max(64 * k, (W * .63 - ((outcome && outcome.blocked) ? 52 : 10) * k) - handX); if (outcome && outcome.hitB) ex = 8 * k * Math.sin(clamp(pt / .3, 0, 1) * Math.PI); }
       else len = 64 * k;
       const tipX = handX + len + ex, tipY = baseY + LANES[lane] * k - (strikeLocked && strikeQ !== 'miss' ? 4 * k * Math.sin(clamp(pt / .3, 0, 1) * Math.PI) : 0);
       const ang = Math.atan2(tipY - handY, tipX - handX);
@@ -1092,9 +1094,10 @@ MiniGames.joust = function (S) {
     // Bunny Man's pool-cue lance and shield
     if (phase !== 'won') {
       const handX = bx - 30 * k, handY = baseY - 94 * k;
+      const fullLen = Math.max(64 * k, (W * .63 - 30 * k) - (W * .37 + 30 * k));
       let len, ex = 0;
-      if (phase === 'charge') { const reach = Math.max(64 * k, handX - (W * .5 + 6 * k)); len = lerp(64 * k, reach, easeInOut(clamp(pt / (chargeDur * .92), 0, 1))); if (outcome && outcome.blocked) ex = 6 * k * clamp(pt / .25, 0, 1); }
-      else if (phase === 'resolve' || phase === 'lost') { len = Math.max(64 * k, handX - (W * .5 + 6 * k)); if (outcome && outcome.blocked) ex = 6 * k * Math.sin(clamp(pt / .3, 0, 1) * Math.PI); }
+      if (phase === 'charge') { len = lerp(64 * k, fullLen, easeInOut(clamp(pt / (chargeDur * .92), 0, 1))); }
+      else if (phase === 'resolve' || phase === 'lost') { len = Math.max(64 * k, handX - (W * .37 + 30 * k)); if (outcome && outcome.blocked) ex = 6 * k * Math.sin(clamp(pt / .3, 0, 1) * Math.PI); }
       else len = 64 * k;
       const tipX = handX - len - ex, tipY = baseY + (feint && (phase === 'charge' || phase === 'resolve') ? LANES[feintTo] : LANES[bLane]) * k;
       c.lineCap = 'round'; c.strokeStyle = '#140c08'; c.lineWidth = 10 * k; c.beginPath(); c.moveTo(handX + 8 * k, handY - 4 * k); c.lineTo(tipX, tipY); c.stroke();
