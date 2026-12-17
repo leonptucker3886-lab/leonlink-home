@@ -831,9 +831,9 @@ MiniGames.joust = function (S) {
   const LANES = [-132, -90, -48], LANE_NAMES = ['HIGH', 'MID', 'LOW'];
   let t = 0, phase = 'ready', pt = 0, pass = 1, hpP = 100, hpB = 100;
   let lane = 1, bLane = 1, feint = false, feintTo = 1, feintShown = false;
-  let strikeQ = null, strikeLocked = false, lockedNeedle = 0, needle = 0, needleSpeed = TAU * .62;
+  let strikeQ = null, strikeLocked = false, lockedNeedle = 0, needle = 0, needleSpeed = TAU * .34;
   let outcome = null, shake = 0, flash = 0, lunge = 0, finished = false, perfects = 0, cheer = 0, wheelRot = 0, guardY = LANES[1], prevGuardY = LANES[1];
-  let readDur = 1.55, readyDur = .7, resolveDur = 1.15, chargeDur = 1.92;
+  let readDur = 1.55, readyDur = .7, resolveDur = 1.15, chargeDur = 2.35;
   let sparks = [], dust = [], floats = [], bg = { w: 0, h: 0 };
   const clydeImg = CHARS.clyde.img;
 
@@ -870,11 +870,11 @@ MiniGames.joust = function (S) {
   function beginRead() {
     phase = 'read'; pt = 0; readDur = 1.55; strikeLocked = false; strikeQ = null; outcome = null;
     let nb = ri(0, 2); if (pass > 1 && nb === bLane && Math.random() < .6) nb = (nb + 1 + ri(0, 1)) % 3;
-    bLane = nb; feint = pass >= 2 && Math.random() < .45; feintTo = feint ? (bLane + 1 + ri(0, 1)) % 3 : bLane; feintShown = false;
+    bLane = nb; feint = pass >= 2 && Math.random() < .40; feintTo = feint ? (bLane + 1 + ri(0, 1)) % 3 : bLane; feintShown = false;
     prevGuardY = LANES[bLane]; guardY = LANES[bLane];
   }
   function beginCharge() {
-    phase = 'charge'; pt = 0; chargeDur = Math.max(1.5, 1.92 - (pass - 1) * .06); needleSpeed = TAU * (.62 + Math.min(.14, (pass - 1) * .03)); lockedNeedle = 0; needle = 0;
+    phase = 'charge'; pt = 0; chargeDur = Math.max(2.0, 2.35 - (pass - 1) * .07); needleSpeed = TAU * (.34 + Math.min(.08, (pass - 1) * .016)); lockedNeedle = 0; needle = 0;
     Sound.play('whoosh');
     if (feint) { feintShown = true; prevGuardY = LANES[bLane]; guardY = LANES[feintTo]; S.toast('FEINT! SHIELD MOVED TO ' + LANE_NAMES[feintTo], 900); Sound.play('lane'); addFloat((layout().W * .73), layout().baseY - 180 * layout().k, 'HA!', '#ffb09a', 26); }
   }
