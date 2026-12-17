@@ -104,7 +104,7 @@ const CHAPTERS = [
       sub: 'Bunny Man hid three boats in the pond: a three-cell Flagship, a two-cell Gunboat, and a one-cell Minnow. Sink all three before he sinks your dock.',
       how: [
         '<b>Tap a square to fire</b> at Bunny Man\'s pond. A hit keeps your turn. A miss gives him one shot at your dock.',
-        '<b>Use SONAR</b> (three pings) to scan a 3×3 block. The number tells you how many hull pieces sit in that block. A sonar ping uses your turn.',
+        '<b>Use SONAR</b> (three pings) to scan a 3×3 block. The number tells you how many hull pieces sit in that block. A ping is free: you still fire after it.',
         '<b>Watch for Shallow Water.</b> The first time you hit his Flagship, he bails it out and the hit does not count. Hit it again.'
       ],
       keys: ['Tap or click a square to fire', '<b>SONAR</b> button, then tap a square', 'Keyboard: Tab + Enter works on every square']
@@ -118,7 +118,7 @@ const CHAPTERS = [
       { who: 'courtney', kicker: 'What it means', title: 'Two Weeks Ago', text: 'Courtney reads the receipt twice. <b>"Every bit of this was bought before the war even ended."</b> Bunny Man stops paddling. For one second the goofy voice drops. <b>"You\'re a good shot, Courtney. Always were. But you\'re aiming at the wrong pond."</b> Then he kicks across the water toward the bait shack. Courtney does not smile. She checks the next line on the receipt. It is for a card game.' }
     ],
     clue: { no: 'Exhibit C', title: 'The bait shop receipt', text: 'One receipt, one date two weeks before the war ended: a ride-on mower, dog collars, model-boat glue, a fake atomic bomb prop, and a rented flatbed stage. Every "accident" in Sun N Fun was bought and paid for in advance.', foot: 'Recovered after Chapter III' },
-    winTitle: 'Bunny Man\'s Navy Is on the Bottom', winText: 'The bathtub flagship rolls belly-up in a geyser of pond water. He surfaces on a pool noodle with something waterproof in his hand.', loseHint: 'Use SONAR to narrow down where his boats hide. Remember his Flagship bails out of your first hit on it.'
+    winTitle: 'Bunny Man\'s Navy Is on the Bottom', winText: 'The bathtub flagship rolls belly-up in a geyser of pond water. He surfaces on a pool noodle with something waterproof in his hand.',     loseHint: 'Use SONAR (it is free) to narrow down where his boats hide. Remember his Flagship bails out of your first hit on it.'
   },
   /* ============================== IV ============================== */
   {
@@ -831,9 +831,9 @@ MiniGames.joust = function (S) {
   const LANES = [-132, -90, -48], LANE_NAMES = ['HIGH', 'MID', 'LOW'];
   let t = 0, phase = 'ready', pt = 0, pass = 1, hpP = 100, hpB = 100;
   let lane = 1, bLane = 1, feint = false, feintTo = 1, feintShown = false;
-  let strikeQ = null, strikeLocked = false, lockedNeedle = 0, needle = 0, needleSpeed = TAU * .95;
+  let strikeQ = null, strikeLocked = false, lockedNeedle = 0, needle = 0, needleSpeed = TAU * .62;
   let outcome = null, shake = 0, flash = 0, lunge = 0, finished = false, perfects = 0, cheer = 0, wheelRot = 0, guardY = LANES[1], prevGuardY = LANES[1];
-  let readDur = 1.55, readyDur = .7, resolveDur = 1.15, chargeDur = 1.78;
+  let readDur = 1.55, readyDur = .7, resolveDur = 1.15, chargeDur = 1.92;
   let sparks = [], dust = [], floats = [], bg = { w: 0, h: 0 };
   const clydeImg = CHARS.clyde.img;
 
@@ -853,9 +853,9 @@ MiniGames.joust = function (S) {
     if (phase !== 'charge' || strikeLocked) return;
     const nv = needleAt(pt); lockedNeedle = nv; needle = nv; strikeLocked = true;
     const d = Math.abs(nv - .5), L = layout();
-    if (d <= .075) { strikeQ = 'perfect'; Sound.play('perfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'PERFECT!', '#ffe08a', 26); }
-    else if (d <= .19) { strikeQ = 'good'; Sound.play('tapPerfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'GOOD!', '#ffd27a', 24); }
-    else { strikeQ = 'miss'; Sound.play('miss'); addFloat(L.W * .34, L.baseY - 160 * L.k, 'TOO EARLY', '#ff9b88', 22); pt = Math.max(pt, chargeDur - .2); }
+    if (d <= .14) { strikeQ = 'perfect'; Sound.play('perfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'PERFECT!', '#ffe08a', 26); }
+    else if (d <= .30) { strikeQ = 'good'; Sound.play('tapPerfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'GOOD!', '#ffd27a', 24); }
+    else { strikeQ = 'miss'; Sound.play('miss'); addFloat(L.W * .34, L.baseY - 160 * L.k, 'OFF BEAT', '#ff9b88', 22); pt = Math.max(pt, chargeDur - .2); }
   }
   function addFloat(x, y, text, col, size) { floats.push({ x, y, text, col, size: size || 22, life: 0, max: 1.05 }); }
   function burstSparks(x, y, n, col) {
@@ -870,11 +870,11 @@ MiniGames.joust = function (S) {
   function beginRead() {
     phase = 'read'; pt = 0; readDur = 1.55; strikeLocked = false; strikeQ = null; outcome = null;
     let nb = ri(0, 2); if (pass > 1 && nb === bLane && Math.random() < .6) nb = (nb + 1 + ri(0, 1)) % 3;
-    bLane = nb; feint = pass >= 2 && Math.random() < .48; feintTo = feint ? (bLane + 1 + ri(0, 1)) % 3 : bLane; feintShown = false;
+    bLane = nb; feint = pass >= 2 && Math.random() < .45; feintTo = feint ? (bLane + 1 + ri(0, 1)) % 3 : bLane; feintShown = false;
     prevGuardY = LANES[bLane]; guardY = LANES[bLane];
   }
   function beginCharge() {
-    phase = 'charge'; pt = 0; chargeDur = Math.max(1.28, 1.82 - (pass - 1) * .075); needleSpeed = TAU * (1.0 + Math.min(.32, (pass - 1) * .06)); lockedNeedle = 0; needle = 0;
+    phase = 'charge'; pt = 0; chargeDur = Math.max(1.5, 1.92 - (pass - 1) * .06); needleSpeed = TAU * (.62 + Math.min(.14, (pass - 1) * .03)); lockedNeedle = 0; needle = 0;
     Sound.play('whoosh');
     if (feint) { feintShown = true; prevGuardY = LANES[bLane]; guardY = LANES[feintTo]; S.toast('FEINT! SHIELD MOVED TO ' + LANE_NAMES[feintTo], 900); Sound.play('lane'); addFloat((layout().W * .73), layout().baseY - 180 * layout().k, 'HA!', '#ffb09a', 26); }
   }
@@ -882,8 +882,8 @@ MiniGames.joust = function (S) {
     phase = 'resolve'; pt = 0; const L = layout(), k = L.k;
     const finalLane = feint ? feintTo : bLane; const cx = L.W * .5, cy = L.baseY + LANES[lane] * k;
     let hitB = false, blocked = false, early = false;
-    if (strikeQ === 'miss') { early = true; hpP = Math.max(0, hpP - 14); addFloat(L.W * .5, L.baseY - 165 * k, 'HE GOT YOU!', '#ff927f', 24); Sound.play('hurt'); shake = 16 * k; flash = .35; S.setBars(hpP, hpB); }
-    else if (lane === finalLane) { blocked = true; hpP = Math.max(0, hpP - 8); addFloat(cx, L.baseY - 175 * k, 'BLOCKED!', '#ffd27a', 24); Sound.play('block'); shake = 11 * k; burstSparks(cx, L.baseY + guardY * k, 18, '#ffe2a8'); S.setBars(hpP, hpB); }
+    if (strikeQ === 'miss') { early = true; hpP = Math.max(0, hpP - 10); addFloat(L.W * .5, L.baseY - 165 * k, 'HE GOT YOU!', '#ff927f', 24); Sound.play('hurt'); shake = 16 * k; flash = .35; S.setBars(hpP, hpB); }
+    else if (lane === finalLane) { blocked = true; hpP = Math.max(0, hpP - 6); addFloat(cx, L.baseY - 175 * k, 'BLOCKED!', '#ffd27a', 24); Sound.play('block'); shake = 11 * k; burstSparks(cx, L.baseY + guardY * k, 18, '#ffe2a8'); S.setBars(hpP, hpB); }
     else {
       hitB = true; const perfect = strikeQ === 'perfect'; const dmg = perfect ? 26 : 20; hpB = Math.max(0, hpB - dmg); if (perfect) perfects++;
       addFloat(cx, L.baseY - 178 * k, (perfect ? 'PERFECT HIT! ' : 'CLEAN HIT! ') + '-' + dmg, perfect ? '#fff0b8' : '#ffd88a', 26); Sound.play(perfect ? 'perfect' : 'strikeHit'); Sound.play('crowd'); shake = (perfect ? 20 : 14) * k; flash = perfect ? .4 : .22; cheer = 1; burstSparks(cx, cy, perfect ? 34 : 22); addFloat(L.W * .73, L.baseY - 190 * k, perfect ? 'ARGH!' : 'HEY!', '#ffb09a', 23); S.setBars(hpP, hpB);
@@ -1136,13 +1136,13 @@ MiniGames.joust = function (S) {
     const bw = Math.min(W * .74, 470), bh = 20 * Math.max(.85, k), x0 = W / 2 - bw / 2, y0 = H - 138;
     fillRR(c, x0 - 12, y0 - 25, bw + 24, bh + 46, 10, 'rgba(5,8,12,.8)', 'rgba(255,182,72,.4)', 1.5);
     fillRR(c, x0, y0, bw, bh, 6, 'rgba(17,23,32,.95)', 'rgba(243,232,210,.35)', 1.5);
-    fillRR(c, x0 + bw * (.5 - .19), y0 + 2, bw * .38, bh - 4, 4, 'rgba(255,182,72,.62)', null);
-    fillRR(c, x0 + bw * (.5 - .075), y0 + 2, bw * .15, bh - 4, 4, 'rgba(255,104,72,.92)', '#ffe4b0', 1.5);
+    fillRR(c, x0 + bw * (.5 - .30), y0 + 2, bw * .60, bh - 4, 4, 'rgba(255,182,72,.62)', null);
+    fillRR(c, x0 + bw * (.5 - .14), y0 + 2, bw * .28, bh - 4, 4, 'rgba(255,104,72,.92)', '#ffe4b0', 1.5);
     c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 1; i < 8; i++) c.fillRect(x0 + bw * i / 8 - .5, y0 + 3, 1, bh - 6);
     const nx = x0 + clamp(needle, 0, 1) * bw; c.fillStyle = '#fff6da'; c.strokeStyle = '#140c08'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(nx, y0 - 9); c.lineTo(nx + 7, y0 - 18); c.lineTo(nx - 7, y0 - 18); c.closePath(); c.fill(); c.stroke();
     c.fillRect(nx - 2.2, y0 - 6, 4.4, bh + 12); c.strokeRect(nx - 2.2, y0 - 6, 4.4, bh + 12);
-    const label = strikeLocked ? (strikeQ === 'perfect' ? 'PERFECT!' : strikeQ === 'good' ? 'GOOD!' : 'TOO EARLY') : 'STRIKE ON GOLD';
+    const label = strikeLocked ? (strikeQ === 'perfect' ? 'PERFECT!' : strikeQ === 'good' ? 'GOOD!' : 'OFF BEAT') : 'STRIKE ON GOLD';
     txt(c, label, W / 2, y0 - 30, '800 ' + clamp(W * .019, 12, 17) + 'px Barlow Condensed, sans-serif', strikeLocked ? (strikeQ === 'miss' ? '#ff9b88' : '#ffe3ad') : 'rgba(243,232,210,.82)', 'center', null, 0);
   }
 
@@ -1647,7 +1647,7 @@ MiniGames.navy = function (S) {
   }
   function paintOwnBoat(boat) { boat.cells.forEach(([x, y]) => paintOwn(x, y)); }
   function refreshEnemyCells() {
-    for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) { const el = eCells[y][x]; if (el) { const fired = E.shots[y][x] && E.shots[y][x] !== 'dud'; el.disabled = over || locked || turn !== 'player' || fired; } }
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) { const el = eCells[y][x]; if (el) { const fired = E.shots[y][x] && E.shots[y][x] !== 'dud'; el.disabled = over || locked || turn !== 'player' || fired; } }
   }
   function refreshFleets() {
     const ef = $('#nv-efleet'), of = $('#nv-ofleet'); if (ef) ef.innerHTML = fleetPills(E); if (of) of.innerHTML = fleetPills(P);
@@ -1674,20 +1674,20 @@ MiniGames.navy = function (S) {
   function toggleSonar() {
     if (over || locked || turn !== 'player' || pings <= 0) return;
     sonarMode = !sonarMode; Sound.play('click');
-    setMessage(sonarMode ? 'Sonar ready. Pick an unshot square and I\'ll count the hull in the 3×3 block around it. A ping uses your turn.' : 'Sonar off. Pick a square on his pond to fire.', 'you');
+    setMessage(sonarMode ? 'Sonar ready. Pick an unshot square and I\'ll count the hull in the 3×3 block around it. A ping is free: you still fire after it.' : 'Sonar off. Pick a square on his pond to fire.', 'you');
     if (sonarMode) S.toast('SONAR READY — TAP A SQUARE', 1100);
     updateControls(); refreshEnemyCells();
   }
 
   function pingSonar(x, y) {
     let count = 0;
-    for (let yy = Math.max(0, y - 1); yy <= Math.min(5, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(5, x + 1); xx++) if (E.map[yy][xx] >= 0) count++;
+    for (let yy = Math.max(0, y - 1); yy <= Math.min(4, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(4, x + 1); xx++) if (E.map[yy][xx] >= 0) count++;
     E.sonar[y][x] = count; pings--; sonarMode = false;
     paintEnemy(x, y); Sound.play('sonar');
     const mark = eCells[y][x].querySelector('.mark'); if (mark) mark.classList.add('scan-to');
-    setMessage('Sonar ping on <b>' + cellId(x, y) + '</b>: <b>' + count + '</b> hull piece' + (count === 1 ? '' : 's') + ' in that 3×3 block. That uses your turn.', 'you');
+    setMessage('Sonar ping on <b>' + cellId(x, y) + '</b>: <b>' + count + '</b> hull piece' + (count === 1 ? '' : 's') + ' in that 3×3 block. Now fire at a square.', 'you');
     S.toast('SONAR: ' + count + ' HULL IN THE BLOCK', 1100);
-    endPlayerTurn();
+    updateControls(); refreshEnemyCells(); updateHud();
   }
 
   function winSequence() {
@@ -1736,7 +1736,7 @@ MiniGames.navy = function (S) {
     for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (!P.shots[y][x]) open.push([x, y]);
     if (!open.length) { endBunnyTurn(); return; }
     let target = null;
-    if (Math.random() < .72) {
+    if (Math.random() < .28) {
       const near = [];
       for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
         if (P.shots[y][x] !== 'hit') continue;
@@ -1782,19 +1782,19 @@ MiniGames.navy = function (S) {
   }
 
   function begin() {
-    E = makeSide(6, ENEMY_DEFS); P = makeSide(5, OWN_DEFS);
+    E = makeSide(5, ENEMY_DEFS); P = makeSide(5, OWN_DEFS);
     turn = 'player'; over = false; locked = false; sonarMode = false; pings = 3; shotsFired = 0; hitsLanded = 0; shallowUsed = false; eCells = []; oCells = [];
     S.dom.innerHTML = '<div class="navy-wrap"><div class="navy-inner">' +
       '<div class="navy-msg" id="nv-msg" aria-live="polite"></div>' +
       '<div class="navy-boards">' +
-      '<section class="board-card"><div class="board-head">Bunny Man\'s Pond <small>6 × 6 · tap to fire</small></div><div class="ngrid enemy" id="nv-egrid">' + gridHTML(6, false) + '</div><div class="fleet-status" id="nv-efleet"></div></section>' +
+      '<section class="board-card"><div class="board-head">Bunny Man\'s Pond <small>5 × 5 · tap to fire</small></div><div class="ngrid enemy" id="nv-egrid">' + gridHTML(5, false) + '</div><div class="fleet-status" id="nv-efleet"></div></section>' +
       '<section class="board-card"><div class="board-head">Your Dock <small>5 × 5</small></div><div class="ngrid own" id="nv-ogrid">' + gridHTML(5, true) + '</div><div class="fleet-status" id="nv-ofleet"></div></section>' +
       '</div></div></div>';
     gridEl = $('#nv-egrid', S.dom); msgEl = $('#nv-msg', S.dom);
-    for (let y = 0; y < 6; y++) { eCells[y] = []; for (let x = 0; x < 6; x++) eCells[y][x] = gridEl.querySelector('[data-x="' + x + '"][data-y="' + y + '"]'); }
+    for (let y = 0; y < 5; y++) { eCells[y] = []; for (let x = 0; x < 5; x++) eCells[y][x] = gridEl.querySelector('[data-x="' + x + '"][data-y="' + y + '"]'); }
     const og = $('#nv-ogrid', S.dom);
     for (let y = 0; y < 5; y++) { oCells[y] = []; for (let x = 0; x < 5; x++) oCells[y][x] = og.querySelector('[data-x="' + x + '"][data-y="' + y + '"]'); }
-    for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) paintEnemy(x, y);
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) paintEnemy(x, y);
     for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) paintOwn(x, y);
     refreshFleets(); updateBars(); updateHud(); updateControls();
     setMessage('Fire at his pond. A hit keeps your turn; a miss gives him one shot.', 'you');
@@ -2113,12 +2113,12 @@ MiniGames.rap = function (S) {
     const opt = el.punchOpts[i]; if (!opt) return;
     phase = 'reveal';
     $$('.punch-opt', el.punch).forEach((b, k) => { b.disabled = true; if (k === i) b.classList.add('picked'); });
-    const dmg = opt.type === 'right' ? 14 : opt.type === 'weak' ? 4 : 0;
+    const dmg = opt.type === 'right' ? 15 : opt.type === 'weak' ? 7 : 0;
     if (opt.type === 'right') punchRight++;
     clout = Math.max(0, clout - dmg); updateBars();
     el.punchResult.className = 'rap-punch-result' + (opt.type === 'right' ? '' : ' bad');
-    el.punchResult.innerHTML = '<b>' + (opt.type === 'right' ? 'Punchline landed! -14 clout. ' : opt.type === 'weak' ? 'Weak line. -4 clout. ' : 'No damage. ') + '</b>' + ROUNDS[roundIdx].react[opt.type];
-    S.toast(opt.type === 'right' ? 'PUNCHLINE LANDED  -14 CLOUT' : opt.type === 'weak' ? 'WEAK LINE  -4 CLOUT' : 'THE CROWD SHRUGS', 1500);
+    el.punchResult.innerHTML = '<b>' + (opt.type === 'right' ? 'Punchline landed! -15 clout. ' : opt.type === 'weak' ? 'Weak line. -7 clout. ' : 'No damage. ') + '</b>' + ROUNDS[roundIdx].react[opt.type];
+    S.toast(opt.type === 'right' ? 'PUNCHLINE LANDED  -15 CLOUT' : opt.type === 'weak' ? 'WEAK LINE  -7 CLOUT' : 'THE CROWD SHRUGS', 1500);
     Sound.play(opt.type === 'right' ? 'crowdBig' : opt.type === 'weak' ? 'rpsTie' : 'boo');
     const r = roundIdx;
     S.timeout(() => {
