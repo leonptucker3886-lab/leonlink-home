@@ -7,15 +7,15 @@ if(window.LLCollection)return;
 var KEY='ll_profile_v1';
 var CHAPTERS=[
  {key:'joust',n:'I · Trailer Park Joust',who:'Clyde'},
- {key:'run',n:'II · Running of the Bulls*',who:'Ali'},
+ {key:'run',n:'II · 4-Wheeler Adventure',who:'Marcus'},
  {key:'navy',n:'III · Pond Warfare',who:'Courtney'},
- {key:'rps',n:'IV · Cockroach, Foot, Atomic Bomb',who:'Marcus'},
+ {key:'rps',n:'IV · Cockroach, Foot, Atomic Bomb',who:'Ali'},
  {key:'rap',n:'V · Ain\u2019t Funny Man',who:'April'},
- {key:'woods',n:'VI · Run Rabbit, Rabbit Run',who:'Leon'}];
+ {key:'woods',n:'VI · Leon\u2019s Last Match',who:'Leon'}];
 /* 3 collectables per chapter: clear / event clear / rare drop */
 var ITEMS={
  joust:[['Chalk Line','The line Clyde drew in the dust.'],['Trash-Can Lid','Dented exactly where the lance landed.'],['Golden Pool Cue','Rare. It hums when the needle hits gold.']],
- run:[['Broken Collar','The clasp was bought broken. Planned.'],['Hot Sauce Bottle','Empty. Ali ran on fumes and spite.'],['Mushroom\u2019s Bandana','Rare. He was watching the whole race.']],
+ run:[['Chewed Mud Flap','Proof the red four-wheeler won.'],['Gas Can','Empty. Marcus ran the last mile on fumes.'],['Bunny\u2019s Bent Rim','Rare. The black four-wheeler never ran straight again.']],
  navy:[['Bait Shop Receipt','Two weeks before the war ended.'],['Pool Noodle','Bunny Man\u2019s flagship lifeboat.'],['Bathtub Flagship','Rare. Ears still attached.']],
  rps:[['Rules Card','In Bunny Man\u2019s own handwriting.'],['Roach Jar','The roach survived. It always does.'],['Fake Atomic Bomb','Rare. Fuse sold separately.']],
  rap:[['Eee-rabbit Contract','Cash. No address. One night only.'],['Plastic Gold Chain','It came off in April\u2019s hand.'],['Cardboard Speaker','Rare. The crowd was mostly mannequins.']],
@@ -24,15 +24,15 @@ var EVENTS={
  joust:[['Dust Devil','Wind down the drag: needle sweeps 15% faster, perfect hits pay double Glow.',{sweep:.85,glowMul:2}],
         ['Neighbor\u2019s Porch Light','Somebody left a light on: gold zone 20% wider.',{gold:1.2}],
         ['Mower Trouble','His mower coughs: feints half as often.',{feint:.5}]],
- run:[['Loose Gate','An extra gate swings open: hazards come faster, clears close 20% more gap.',{hazard:1.15,clear:1.2}],
-      ['Tailwind','Wind at Ali\u2019s back: starting gap 4 yards shorter.',{gap:-4}],
-      ['Hot Sauce Rain','Somebody\u2019s cooler tipped: hot sauce spawns twice as often.',{chili:2}]],
+ run:[['Loose Gravel','Gravel everywhere: hazards come faster, gas cans close 20% more gap.',{hazard:1.15,clear:1.2}],
+      ['Tailwind','Wind at Marcus\u2019s back: starting gap 5 yards shorter.',{gap:-5}],
+      ['Gas Can Cache','Somebody stashed extra gas: gas cans spawn twice as often.',{chili:2}]],
  navy:[['Low Water','The pond drops: sonar pings scan true, +1 ping tonight.',{pings:1}],
        ['Fog on the Pond','He fires blind twice: his first two return shots miss.',{fog:2}],
        ['Bail Bucket','His flagship bail-out fails tonight. First hit counts.',{noBail:1}]],
  rps:[['Garage Light Flicker','His ears show more: hidden rounds half as often.',{hidden:.5}],
-      ['Marcus Laughs First','Nerve +20 tonight. He was told to keep Marcus busy.',{nerve:20}],
-      ['Roach Is Restless','Winning rounds hit for 18 instead of 14.',{dmg:18}]],
+      ['Ali Laughs First','Nerve +20 tonight. She was told to keep Ali busy.',{nerve:20}],
+      ['Roach Is Restless','Winning rounds hit for 34 instead of 25.',{dmg:34}]],
  rap:[['Crowd Is Real Tonight','A real crowd: punchlines hit 25% harder.',{punch:1.25}],
       ['Borrowed Speakers','Real speakers: beat windows 15ms wider.',{window:15}],
       ['Chain Reaction','Perfect taps pay double Glow tonight.',{glowMul:2}]],
@@ -41,7 +41,7 @@ var EVENTS={
         ['Owl Watch','An owl calls his position: he ducks out of sight only once.',{hide:1}]]};
 var UPGRADES=[
  {id:'golden-lance',n:'Golden Lance',cost:2500,game:'Chapter I',d:'Gold zone 10% wider in the joust. Cosmetic shine, small mercy.'},
- {id:'running-shoes',n:'Ali\u2019s Running Shoes',cost:2500,game:'Chapter II',d:'Start the run 3 yards closer.'},
+ {id:'running-shoes',n:'Mud Tires',cost:2500,game:'Chapter II',d:'Start the four-wheeler chase 6 yards closer.'},
  {id:'sonar-buoy',n:'Sonar Buoy',cost:3500,game:'Chapter III',d:'One extra sonar ping on the pond.'},
  {id:'poker-face',n:'Poker Face',cost:3500,game:'Chapter IV',d:'Start the card game with +15 nerve.'},
  {id:'gold-chain',n:'Real Gold Chain',cost:4500,game:'Chapter V',d:'Beat windows 10ms wider. April earned it.'},
