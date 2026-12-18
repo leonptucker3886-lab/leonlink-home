@@ -50,7 +50,7 @@
 @keyframes spBar{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;transform:none!important;opacity:1!important}#splash .spBar i{width:100%}}
 </style>
-<link rel="stylesheet" href="/games/redquiver/style.css?v=6">
+<link rel="stylesheet" href="/games/redquiver/style.css?v=7">
 </head>
 <body>
 <!--llpill--><header class="ll-nav ll-nav--slim"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/#know-thyself">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llpill-->
@@ -80,16 +80,16 @@
       <p class="kick">A LeonLink game · Book I of the Redquiver Cycle</p>
       <h2 class="tLogo">RED<span>QUIVER</span><small>THE HOLLOW OATH</small></h2>
       <p class="tTag">The bow does not miss. It only chooses who falls.</p>
-      <p class="tBlurb">A burned fletcher's apprentice. A living bow that eats the names of the dead. Six ribs scattered across a dying world. Shoot, brace, and build the hand that ends the first hunt.</p>
+      <p class="tBlurb">Magic on the court. Every duelist is a volleyball player now — visors, knee pads, team numbers — shooting over a destructible net and cover. Arm a spell, arc it over, or break the barrier down.</p>
       <div class="tBtns">
         <button class="btn gold big" id="btnPlay">Begin the Hunt</button>
         <button class="btn ghost big" id="btnContinue" hidden>Continue the Hunt</button>
         <button class="btn ghost" id="btnTitleLoadout">Armory</button>
         <button class="btn ghost" id="btnTitleArchive">Read the Canon</button>
         <button class="btn ghost" id="btnNewAdventure" hidden>New Adventure</button>
-        <a class="btn ghost" id="btnDownload" href="https://www.leonlink.net/games/redquiver/redquiver-v1.4.2.html" download="redquiver-v1.4.2.html">Download v<span data-rq-version>1.4.2</span> (offline)</a>
+        <a class="btn ghost" id="btnDownload" href="https://www.leonlink.net/games/redquiver/redquiver-v1.5.0.html" download="redquiver-v1.5.0.html">Download v<span data-rq-version>1.5.0</span> (offline)</a>
       </div>
-      <div class="tStats">14 story duels at real range · 9 side quests · 8 bows · 8 arrows · 8 armors · phased mini-bosses · endless Bone Pit · <span data-rq-version>v1.4.2</span></div>
+      <div class="tStats">14 story duels at real range · magic spells · destructible net &amp; cover · volleyball roster · 9 side quests · 8 bows · phased mini-bosses · endless Bone Pit · <span data-rq-version>v1.5.0</span></div>
       <p class="tRate">Dark fantasy. Stylized gore. 13+. Fantasy violence throughout.</p>
       <div class="tRow">
         <button class="linkbtn" id="btnTitleSound">Sound: On</button>
@@ -99,7 +99,7 @@
     <footer class="sitefoot">
       <span class="sig">— Wren, of Marrow's Rest</span>
       <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-      <small>© LeonLink · REDQUIVER <span data-rq-version>v1.4.2</span> · Book I of the Redquiver Cycle.</small>
+      <small>© LeonLink · REDQUIVER <span data-rq-version>v1.5.0</span> · Book I of the Redquiver Cycle.</small>
     </footer>
   </section>
 
@@ -136,7 +136,7 @@
       <footer class="sitefoot">
         <span class="sig">— Wren, of Marrow's Rest</span>
         <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-        <small>© LeonLink · REDQUIVER <span data-rq-version>v1.4.2</span> · Book I of the Redquiver Cycle</small>
+        <small>© LeonLink · REDQUIVER <span data-rq-version>v1.5.0</span> · Book I of the Redquiver Cycle</small>
       </footer>
     </div>
   </section>
@@ -165,6 +165,13 @@
     <div id="finisher" class="finisher" aria-live="assertive"><span>FINISHER</span><b id="finName"></b><small id="finSub"></small></div>
     <div class="bbar" id="bbar">
       <div class="bhint" id="hHint">Drag anywhere to aim. Lead the moving target.</div>
+      <div class="spellRow" id="spellRow" role="group" aria-label="Magic spells">
+        <div class="manaBox"><span id="manaTxt">MANA 40</span><div class="mana"><i id="manaBar"></i></div></div>
+        <button type="button" class="spellBtn ember" data-spell="ember" aria-pressed="false"><b>Ember Arc</b><small>25 · burn · break</small></button>
+        <button type="button" class="spellBtn frost" data-spell="frost" aria-pressed="false"><b>Frostbind</b><small>30 · root</small></button>
+        <button type="button" class="spellBtn storm" data-spell="storm" aria-pressed="false"><b>Stormcall</b><small>40 · +35%</small></button>
+        <button type="button" class="spellBtn aegis" data-spell="aegis" aria-pressed="false"><b>Aegis Bloom</b><small>35 · heal/shield</small></button>
+      </div>
       <div class="brow">
         <div class="bgear"><b id="hBowName">Hollow Yew</b><small id="hAmmo">1 arrow</small><small id="hStreak" class="streakTxt" hidden></small></div>
         <button id="braceBtn" class="braceBtn" type="button" disabled><span>BRACE</span><small id="braceTxt">wait for the draw</small><i></i></button>
@@ -302,6 +309,9 @@
         <li><b>Streak</b>Land hits in a row to build a Streak. Each step adds damage. A miss or a hit on you breaks it.</li>
         <li><b>Wounds</b>Bleed and burn keep working after your arrow lands. Rooted enemies lose their next shot.</li>
         <li><b>Combos</b>Each bow has one perfect arrow partner. Match them for a named combo and a powerful bonus.</li>
+        <li><b>Magic</b>You start with 40 mana. Hits earn +8, misses +3, each new turn +6. Tap a spell to arm it on your next arrow: Ember Arc burns and breaks barriers twice as fast, Frostbind roots, Stormcall hits 35% harder through dodge, Aegis Bloom heals and halves the next enemy volley. Tap again to disarm. Bosses cast back from Phase II.</li>
+        <li><b>Net &amp; cover</b>A volleyball net stands mid-field with destructible cover on both sides. Flat shots smash into them — arc over, aim high, or break them down (Ember Arc is the wrecking ball). Enemy arrows can be blocked by your cover too. The target zoom says BLOCKED when your draw would hit a barrier.</li>
+        <li><b>The roster</b>Every duelist — Wren included — is an adult volleyball player now: team jersey and number, shorts, knee pads, visor, ponytail or braid. The bow stayed. So did the finishers.</li>
         <li><b>Marks</b>Win duels to earn marks. Spend them in the Armory on new bows, arrows, armor and relics.</li>
         <li><b>Death</b>Enemies die badly. The Gore setting can be turned to Mild in the pause menu.</li>
       </ul>
@@ -330,8 +340,8 @@
 
 <script src="/js/leonlink-profile.js"></script>
 <script>try{LLProfile.init("redquiver");}catch(e){}</script>
-<script src="/games/redquiver/data.js?v=6"></script>
-<script src="/games/redquiver/game.js?v=6"></script>
+<script src="/games/redquiver/data.js?v=7"></script>
+<script src="/games/redquiver/game.js?v=7"></script>
 <script>
 (function(){
   var sp=document.getElementById('splash'),done=false;

@@ -4,6 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-magic-volley',d:'2026-12-18',cat:'game',v:'v1.5.0',
+ t:'Redquiver v1.5.0 — Magic, net & cover, and the volleyball roster',
+ s:'Leon asked for magic, environment barriers, and every character turned into a hot volleyball player. Done: four mana spells armed on your next arrow, a destructible net and cover on both sides of the field, and the whole roster redrawn in team kit — visors, knee pads, numbers, ponytails.',
+ details:['Magic: start with 40 mana, earn it by hitting (+8), missing (+3) and surviving turns (+6). Tap a spell to arm it: Ember Arc burns and breaks barriers twice as fast, Frostbind roots, Stormcall hits 35% harder through dodge, Aegis Bloom heals and halves the next enemy volley. Bosses and mini-bosses cast back from Phase II.',
+ 'Barriers: a volleyball net mid-field plus destructible cover in front of each player, all with health bars. Flat shots smash into them — arc over, aim high, or break them down. Your cover blocks enemy arrows too, and a boss raises a magic ward over its cover in Phase II. The target zoom reads BLOCKED when your draw would hit a barrier, so Fair Aim stays fair.',
+ 'The roster: every fighter, Wren included, is now an adult athletic volleyball player — sleeveless team jersey with number, shorts, knee pads, court shoes, visor, and hair by character: ponytails, braids, buns, twin tails for the Pyre Twins, ear headbands for the rat and hound. Camp and Armory previews match.',
+ 'Balance: spells are mana-gated so they season a duel instead of replacing the bow; barriers punish flat lazy shots and reward the arc Fair Aim taught you. Saves carry over, including your last-armed spell preference.',
+ 'Offline single file updated to redquiver-v1.5.0.html; the auto-updater will offer v1.4.2 players a one-tap reload.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'redquiver-fair-aim',d:'2026-12-18',cat:'game',v:'v1.4.2',
  t:'Redquiver v1.4.2 — Fair Aim: see the shot before you loose it',
  s:'True Distance made the field honest and the aiming hard. Now the preview shows most of the flight, a target zoom magnifies the enemy with hit zones and your projected crossing point, and the wind reads in plain arrows.',
