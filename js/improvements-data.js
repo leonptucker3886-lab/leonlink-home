@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'trailer-park-joust-polish',d:'2026-12-18',cat:'game',v:'Polish',
+ t:'Trailer Park Joust — painted dusk, impact juice, sound',
+ s:'The drag got the Live or Let Die treatment: a painted sunset over the trailers, glowing string lights, a crowd that jumps when lances land, dust off the wheels, floating damage, and a proper clang when a lid does its job. Same joust underneath — same ladder, same gold, same Clyde.',
+ details:['Painted scene: layered sunset sky, drifting clouds, treeline, trailers with siding, awnings, lit windows with curtains, porches and antennas, string-light halos, fireflies, textured gravel and a puddle catching the light.',
+ 'Animation and juice: wheel dust and speed lines on the charge, impact bursts, floating damage numbers, perfect-hit flash, crowd jump, victory confetti, lance pennants, nameplates, and a vignette to finish the frame.',
+ 'Sound: synthesized strike, lid clang, thock, perfect chime, bell and victory sounds with a Sound on/off toggle. No audio files, nothing to download.',
+ 'Typography and UI: Rye/Barlow Condensed/Lora type to match Live or Let Die, gold-gradient title, framed arena, animated health bars, pulsing STRIKE, tighter phone layout.',
+ 'Gameplay unchanged: five-rung ladder, 380ms contact beat, feints, gear, Caps and the 150 Glow crown are exactly as before. Simulations re-run to confirm the balance did not move.']},
 {id:'redquiver-long-shot',d:'2026-12-18',cat:'game',v:'v1.4.0',
  t:'Redquiver v1.4.0 — Long Shot: real range, high ground, mini-boss phases',
  s:'No more shooting somebody from five feet away. Every duel now has a real distance — 24 to 72 yards — with smaller far targets, arrow drop and wind drift that grow with range, high-ground ledges, gusting wind you read off a pennant, chargers that close in, kiters that fall back, and bosses/mini-bosses that change phases and drop a loot choice.',
