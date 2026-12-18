@@ -4,6 +4,16 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-balance-expansion',d:'2026-12-18',cat:'game',v:'Balance + expansion',
+ t:'Redquiver — exploit fixes, new quests, armor and combos',
+ s:'Simulations showed the full aim preview made headshots guaranteed. Preview is cut, enemies dodge, brace timing matters — and Book I grows to nine side quests, eight armors and fourteen perfect pairs.',
+ details:['Aim preview now shows only the first 40% of the arc with no zone crosshair; holding a draw adds sway and wind gusts between turns.',
+ 'Headshots 2.2x to 1.7x with a smaller head zone; enemy dodge is finally rolled (halved vs headshots) with EVADED popups.',
+ 'Brace: last-blink tap cuts damage 55%, early tap only 25% — mashing no longer works. Fan arrows deal 60%, second Widow arrow 70%, Stormlash always-crit becomes +25% crit.',
+ 'Late bosses scaled (Orrin 185 to 235 HP); refight rewards cut to 8 marks and late shop prices raised so one run no longer buys nearly everything.',
+ 'New side quests The Drowned Bell, The Heart in the Bell and The Faceless Coat; new Saltglass Scale and Choir Shroud armors, Bellheart relic, six new perfect-pair combos, new gruesome finisher titles.',
+ 'Sims after (n=4,000/duel): geared typical play wins the final boss 66-72%, skilled 89-96%; start loadout can no longer brute-force the late game. Canon Bible expanded to v1.1 with locked outlines for Games 1-4.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'live-or-let-die-sim-fixes',d:'2026-12-18',cat:'game',v:'Balance patch',
  t:'Live or Let Die — simulation exploit fixes',
  s:'Simulations found ways to win without playing. Those are closed: typical play now wins 57–77% across chapters, blind play 19% or less.',
