@@ -253,7 +253,7 @@
   var STORY = [
     {
       id: "c1s1", idx: 0, chapter: 0, name: "Ashlin the Toll-Thief", role: "Fen-road robber", reward: 35,
-      enemy: E("Ashlin the Toll-Thief", "Fen-road robber", { hp: 42, dmg: 8, armor: 0, acc: 0.76, dodge: 0.05, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Quick hands" }),
+      enemy: E("Ashlin the Toll-Thief", "Fen-road robber", { hp: 68, dmg: 8, armor: 0, acc: 0.76, dodge: 0.05, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Quick hands" }),
       introTitle: "The Causeway",
       intro: [
         "Ashlin the Toll-Thief has set up on the only dry road out of the fens. He counts the refugees as they pass and takes what they carry.",
@@ -267,7 +267,7 @@
     },
     {
       id: "c1s2", idx: 1, chapter: 0, name: "Houndmaster Gren", role: "Choir houndmaster", reward: 45,
-      enemy: E("Houndmaster Gren", "Choir houndmaster", { hp: 58, dmg: 9, armor: 1, acc: 0.79, bleed: 2, bowStyle: "longbow", palette: "red", helm: "hood", trait: "Bleeding arrows" }),
+      enemy: E("Houndmaster Gren", "Choir houndmaster", { hp: 78, dmg: 9, armor: 1, acc: 0.79, bleed: 2, bowStyle: "longbow", palette: "red", helm: "hood", trait: "Bleeding arrows" }),
       introTitle: "The Cart",
       intro: [
         "A Choir houndmaster is dragging a cart of chained survivors toward Bellwood. He lets his dogs taste the blood on the wind.",

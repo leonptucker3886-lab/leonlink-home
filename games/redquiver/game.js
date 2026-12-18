@@ -139,7 +139,7 @@
     opts = opts || {};
     var head = zone === "head";
     var crit = head || profile.alwaysCrit || (opts.roll != null ? opts.roll : Math.random()) < (profile.crit || 0);
-    var mult = head ? 2.2 + (profile.headBonus || 0) : zone === "torso" ? (profile.torsoMult || 1) : 0.65;
+    var mult = head ? 1.8 + (profile.headBonus || 0) : zone === "torso" ? (profile.torsoMult || 1) : 0.65;
     if (crit && !head) mult *= 1.5;
     var raw = profile.dmg * mult + (zone === "torso" ? (profile.torsoBonus || 0) : 0);
     if (profile.savageBonus && target.stunned) raw *= 1 + profile.savageBonus;
@@ -151,8 +151,9 @@
     if (opts.firstShot && profile.firstShot) dmg += profile.firstShot;
     return { dmg: dmg, crit: crit, head: head, zone: zone, armorEff: armorEff, raw: raw };
   }
-  function calcIncoming(enemy, player, zone, braced, hit, evaded) {
+  function calcIncoming(enemy, player, zone, braced, hit, evaded, parried) {
     if (!hit || evaded) return { hit: false, evaded: !!evaded, zone: zone || "torso", dmg: 0, braced: !!braced };
+    if (parried) return { hit: true, evaded: false, zone: zone || "torso", dmg: 0, braced: true, parried: true };
     var mult = zone === "head" ? 1.5 : zone === "torso" ? 1 : 0.75;
     var af = zone === "head" ? 0.35 : zone === "torso" ? 1 : 0.5;
     var dmg = Math.max(1, Math.round(enemy.dmg * mult - (player.armor || 0) * af));
@@ -689,14 +690,26 @@
   /* ============================================================
      BATTLE: setup, turns, HUD
      ============================================================ */
+  var PARRY_WINDOW = 0.42;
   function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0x7fffffff; return h; }
   function windFor(s) { return Math.round((((hashStr(s) % 131) - 65) / 100) * 100) / 100; }
   function makeWind() { var w = Math.round((Math.random() * 1.3 - 0.65) * 100) / 100; return Math.abs(w) < 0.08 ? 0 : w; }
+  function enemyX() { return B.enemy && B.enemy.x != null ? B.enemy.x : B.ex; }
+  function makeSway() {
+    var e = B.enemy || {}, ch = B.chapter || 0, W = B.W || 390;
+    var amp = W * (0.036 + ch * 0.011) * (e.boss ? 0.6 : 1) * (e.kind === "rat" || e.kind === "hound" ? 1.25 : 1);
+    amp = Math.min(amp, W * 0.062);
+    var spd = 0.72 + ch * 0.15;
+    if (B.mode === "pit") { spd = 0.74 + Math.min(1.3, (B.pit ? B.pit.wave : 1) * 0.028); amp = Math.min(W * 0.062, amp + 4); }
+    if (e.boss) spd *= 0.8;
+    return { amp: amp, spd: spd, phase: Math.random() * 6.283 };
+  }
 
   function initBattleFields() {
     B.timers = []; B.arrows = []; B.tracers = []; B.gibs = []; B.splats = []; B.popups = []; B.enemyQueue = [];
     B.drag = null; B.braced = false; B.windupT = 0; B.windupMax = 1.3; B.enemyHitsThisTurn = 0; B.shotsThisTurn = 0;
     B.turn = 1; B.finisherInfo = null; B.playerDown = false; B.surrenderResolved = false; B.lastHit = null; B.questChoice = null; B.enemyShotsFired = 0;
+    B.streak = 0; B.parried = false; B.parryReflected = false; B._parryShown = false; B.sway = { amp: 0, spd: 0.7, phase: 0 };
     B.stats = { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 }; B.shake = 0; B.flash = 0; B.time = 0; B.boonsOpen = false;
     B.introShown = true;
   }
@@ -718,7 +731,8 @@
     B.wind = cfg.wind != null ? cfg.wind : makeWind();
     B.bg = null; B.arenaKey = "";
     showScreen("battle");
-    resizeFight(); B.state = "aim"; B.shotsLeft = B.profile.shots;
+    resizeFight(); B.enemy.x = B.ex; B.sway = makeSway();
+    B.state = "aim"; B.shotsLeft = B.profile.shots;
     updateBattleHud();
   }
   function startStoryBattle(node) {
@@ -769,9 +783,9 @@
   function hintText() {
     if (!B.active && B.state !== "finisher" && B.state !== "result" && B.state !== "defeat") return "";
     switch (B.state) {
-      case "aim": return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Drag anywhere to aim." : "Drag anywhere to aim. Longer pull = harder shot.";
+      case "aim": return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : "Drag anywhere to aim. Lead the moving target — the arc shows only the first stretch.";
       case "flying": return "Arrow in the air…";
-      case "windup": return B.braced ? "Braced. Incoming hits are cut by more than half." : "Incoming! Tap BRACE before the timer ends.";
+      case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced. Incoming hits are cut by more than half.") : (B.windupT <= PARRY_WINDOW ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
       case "enemyResolve": return "Hold fast…";
       case "finisher": return "The bow drinks deep.";
       case "wait": return "…";
@@ -802,13 +816,18 @@
     $("hCombo").style.borderColor = B.combo ? "" : "#3e3146";
     $("hBowName").textContent = B.profile ? D.BOWS[S.equip.bow].name + (B.combo ? " · " + B.combo.name : "") : "";
     $("hAmmo").textContent = ammoText();
+    var stEl = $("hStreak");
+    if (stEl) { stEl.textContent = B.streak >= 2 ? "STREAK ×" + B.streak + " · NEXT +" + Math.min(42, B.streak * 6) + "% DMG" : ""; stEl.hidden = B.streak < 2; }
     $("hHint").textContent = hintText();
     var btn = $("braceBtn"), live = B.state === "windup" && !B.braced && B.active && !B.over;
+    var canParry = live && B.windupT <= PARRY_WINDOW;
     btn.disabled = !live;
     btn.classList.toggle("live", live);
+    btn.classList.toggle("now", canParry);
     btn.classList.toggle("braced", B.state === "windup" && B.braced);
-    btn.querySelector("span").textContent = B.state === "windup" && B.braced ? "BRACED" : "BRACE";
-    $("braceTxt").textContent = B.state === "windup" ? (B.braced ? "hits cut by 55%" : "tap now · halve damage") : "wait for the draw";
+    btn.classList.toggle("parried", B.state === "windup" && B.braced && B.parried);
+    btn.querySelector("span").textContent = B.state === "windup" && B.braced ? (B.parried ? "PARRIED" : "BRACED") : canParry ? "PARRY!" : "BRACE";
+    $("braceTxt").textContent = B.state === "windup" ? (B.braced ? (B.parried ? "perfect parry · nothing gets through" : "hits cut by 55%") : (canParry ? "tap now · perfect parry" : "tap near the end to parry")) : "wait for the draw";
     if (B.state !== "windup") btn.querySelector("i").style.transform = "scaleX(0)";
   }
 
@@ -849,6 +868,7 @@
   /* returns true when the player is finally down */
   function hurtPlayer(amount, src) {
     var p = B.player; if (!p || B.over) return true;
+    if (amount > 0 && B.streak > 0) { if (B.streak >= 2) popup(B.px, B.groundY - 1.36 * B.S, "STREAK LOST", "#ffb0b0", 0.85); B.streak = 0; }
     p.hp -= amount; B.shake = Math.max(B.shake, 8); B.flash = Math.max(B.flash, 0.28);
     addSplat(B.px + (Math.random() * 14 - 7), B.groundY + 2, 0.18, "#5e0c15");
     if (p.hp <= 0) {
@@ -865,17 +885,20 @@
     if (tickEnemyDots()) return;
     var e = B.enemy;
     if (e.stun > 0) {
-      e.stun--; popup(B.ex, B.groundY - 1.12 * B.S, "ROOTED — loses the shot", "#b9e6a0", 1.2); updateBattleHud();
+      e.stun--;       popup(enemyX(), B.groundY - 1.12 * B.S, "ROOTED — loses the shot", "#b9e6a0", 1.2); updateBattleHud();
       B.state = "wait"; updateBattleHud();
       after(0.85, function () { B.turn++; beginPlayerTurn(false); });
       return;
     }
-    B.state = "windup"; B.windupMax = Math.max(1.05, 1.32 - Math.min(0.22, (B.turn - 1) * 0.012)); B.windupT = B.windupMax; B.braced = false; B.player.braced = false; B.shotsLeft = 0; B.drag = null;
+    B.state = "windup"; B.windupMax = Math.max(1.05, 1.32 - Math.min(0.22, (B.turn - 1) * 0.012)); B.windupT = B.windupMax; B.braced = false; B.player.braced = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.shotsLeft = 0; B.drag = null;
     updateBattleHud(); SFX.enemyDraw();
   }
   function braceNow() {
     if (B.state !== "windup" || B.braced || !B.active || B.over || B.paused) return;
-    B.braced = true; B.player.braced = true; SFX.brace(); popup(B.px, B.groundY - 1.2 * B.S, "BRACED", "#f5d79c", 0.9);
+    B.braced = true; B.player.braced = true; B.parried = B.windupT <= PARRY_WINDOW;
+    SFX.brace();
+    if (B.parried) { SFX.feat(); B.flash = Math.max(B.flash, 0.45); B.shake = Math.max(B.shake, 5); popup(B.px, B.groundY - 1.22 * B.S, "PERFECT PARRY", "#ffe6a0", 1.2); }
+    else popup(B.px, B.groundY - 1.2 * B.S, "BRACED", "#f5d79c", 0.9);
     updateBattleHud();
   }
   /* returns true if battle state changed by death or surrender */
@@ -884,12 +907,12 @@
     var total = 0, last = null;
     if (e.bleed > 0) {
       var d = e.bleed * 3; e.hp = Math.max(0, e.hp - d); total += d; last = "bleed";
-      popup(B.ex, B.groundY - 1.06 * B.S, "-" + d + " BLEED", "#ff9a9a"); SFX.dot("bleed");
+      popup(enemyX(), B.groundY - 1.06 * B.S, "-" + d + " BLEED", "#ff9a9a"); SFX.dot("bleed");
       e.bleed = Math.max(0, e.bleed - 1);
     }
     if (e.burn && e.burn.turns > 0) {
       var bd = e.burn.dmg; e.hp = Math.max(0, e.hp - bd); total += bd; last = "burn";
-      popup(B.ex, B.groundY - 1.2 * B.S, "-" + bd + " BURN", "#ffb45e", 1.05); SFX.dot("burn");
+      popup(enemyX(), B.groundY - 1.2 * B.S, "-" + bd + " BURN", "#ffb45e", 1.05); SFX.dot("burn");
       e.burn.turns--; if (e.burn.turns <= 0) e.burn = null;
     }
     if (total <= 0) return false;
@@ -907,13 +930,13 @@
       var hit = !evaded && Math.random() < clamp(e.acc + (p.enemyAccMod || 0), 0.15, 0.95);
       var zone = "torso";
       if (hit) { var r = Math.random(); zone = r < 0.2 ? "head" : r < 0.78 ? "torso" : "legs"; }
-      q.push(calcIncoming(e, p, zone, B.braced, hit, evaded));
+      q.push(calcIncoming(e, p, zone, B.braced, hit, evaded, B.parried));
     }
     B.enemyQueue = q; B.state = "enemyResolve"; B.enemyHitsThisTurn = 0; updateBattleHud(); SFX.enemyShoot();
     processEnemyShot();
   }
   function spawnEnemyTracer(res) {
-    var S0 = B.S, x0 = B.ex - 0.3 * S0, y0 = B.groundY - 0.6 * S0, x1 = B.px + 0.05 * S0, y1;
+    var S0 = B.S, x0 = enemyX() - 0.3 * S0, y0 = B.groundY - 0.6 * S0, x1 = B.px + 0.05 * S0, y1;
     if (!res.hit || res.evaded) { x1 = B.px - (res.evaded ? 0.4 : 0.18) * S0 - Math.random() * 18; y1 = B.groundY - (res.evaded ? 0.95 : 0.35) * S0 + Math.random() * 10; }
     else y1 = B.groundY - (res.zone === "head" ? 0.86 : res.zone === "torso" ? 0.52 : 0.16) * S0;
     B.tracers.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: 0.22, miss: !res.hit || res.evaded, col: res.hit ? "#ffd59a" : "#cfc3b6" });
@@ -923,7 +946,18 @@
     if (!B.enemyQueue.length) { finishEnemyTurn(); return; }
     var res = B.enemyQueue.shift(), e = B.enemy, p = B.player, S0 = B.S, SX = B.px, SY = B.groundY;
     spawnEnemyTracer(res); B.enemyShotsFired = (B.enemyShotsFired || 0) + 1;
-    if (res.evaded) {
+    if (res.parried) {
+      popup(SX, SY - 1.08 * S0, "PARRIED", "#ffe6a0", 1.0); SFX.brace();
+      if (!B.parryReflected && e.hp > 0) {
+        B.parryReflected = true;
+        var rf = Math.max(3, Math.round(e.dmg * 0.5));
+        e.hp = Math.max(0, e.hp - rf);
+        popup(enemyX(), SY - 1.05 * S0, "-" + rf + " PARRY", "#ffe6a0", 1.15); SFX.hit("torso", false); updateBattleHud();
+        if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return; }
+        if (e.hp <= 0) { beginFinisher({ zone: "parry", tags: { thorn: true }, bowId: S.equip.bow, arrowId: S.equip.arrow }); return; }
+        checkEnrage();
+      }
+    } else if (res.evaded) {
       popup(SX, SY - 1.08 * S0, "EVADED", "#9fe1ff", 1.0); SFX.evade();
     } else if (!res.hit) {
       popup(SX, SY - 1.02 * S0, "MISS", "#d4c7b8", 0.9); SFX.thud(); addSplat(B.px - 0.2 * S0 - Math.random() * 12, SY + 2, 0.12, "#251c22");
@@ -937,7 +971,7 @@
       if (e.stunChance > 0 && Math.random() < e.stunChance) { p.shaken = true; popup(SX, SY - 1.28 * S0, "SHAKEN — next arrow −25%", "#ffd38a", 1.25); }
       if (p.reflect > 0 && e.hp > 0) {
         e.hp = Math.max(0, e.hp - p.reflect);
-        popup(B.ex, SY - 1.05 * S0, "-" + p.reflect + " THORNS", "#b9e38c", 1.05); SFX.hit("torso", false); updateBattleHud();
+        popup(enemyX(), SY - 1.05 * S0, "-" + p.reflect + " THORNS", "#b9e38c", 1.05); SFX.hit("torso", false); updateBattleHud();
         if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return; }
         if (e.hp <= 0) { beginFinisher({ zone: "reflect", tags: { thorn: true }, bowId: S.equip.bow, arrowId: S.equip.arrow }); return; }
         checkEnrage();
@@ -970,12 +1004,12 @@
     if (!d) return null;
     var dx = Math.max(14, d.x - d.sx), dy = clamp(d.y - d.sy, -155, 105);
     var len = Math.sqrt(dx * dx + dy * dy), power = clamp(len / 135, 0.18, 1);
-    var speed = (500 + 420 * power) * (B.profile.speed || 1);
+    var speed = (400 + 380 * power) * (B.profile.speed || 1);
     return { vx: (dx / len) * speed, vy: (dy / len) * speed, power: power, dx: dx, dy: dy, len: len };
   }
   function traceShot(vx, vy, maxTime) {
     var o = launchOrigin(), x = o.x, y = o.y, dt = 0.006, pts = [], cross = null;
-    var ax = B.wind * 110 * (1 - (B.profile.ignoreWind || 0)), crossX = B.ex - 0.16 * B.S;
+    var ax = B.wind * 230 * (1 - (B.profile.ignoreWind || 0)), crossX = enemyX() - 0.16 * B.S;
     var steps = Math.ceil(maxTime / dt);
     for (var i = 0; i < steps; i++) {
       var px = x, py = y;
@@ -998,7 +1032,7 @@
     var rawx = d.x - d.sx, rawy = d.y - d.sy; if (Math.sqrt(rawx * rawx + rawy * rawy) < 14) return;
     var dx = Math.max(14, rawx), dy = clamp(rawy, -155, 105);
     var len = Math.sqrt(dx * dx + dy * dy), power = clamp(len / 135, 0.18, 1);
-    var speed = (500 + 420 * power) * (B.profile.speed || 1), baseAng = Math.atan2(dy, dx);
+    var speed = (400 + 380 * power) * (B.profile.speed || 1), baseAng = Math.atan2(dy, dx);
     var origin = launchOrigin(), count = B.profile.fan || 1, angs = count === 3 ? [-0.075, 0, 0.075] : [0];
     var shaken = B.player.shaken; B.player.shaken = false;
     for (var i = 0; i < count; i++) {
@@ -1014,6 +1048,7 @@
     else { B.state = "wait"; updateBattleHud(); after(0.3, startEnemyTurn); }
   }
   function handleMiss(a) {
+    if (B.streak > 0) { if (B.streak >= 2) popup(clamp(a.x, 40, B.W - 40), Math.min(a.y, B.groundY - 40) - 12, "STREAK LOST", "#ffb0b0", 0.95); B.streak = 0; updateBattleHud(); }
     var x = clamp(a.x, 26, B.W - 26), y = Math.min(a.y, B.groundY - 6);
     if (a.x > B.W - 12) { x = B.W - 34; y = B.groundY - 34; } else if (a.x < 12) { x = 34; y = B.groundY - 24; }
     if (y >= B.groundY - 4 || a.x > B.W) { y = B.groundY - 4; addSplat(x, B.groundY + 2, 0.09, "#1d161c"); }
@@ -1030,9 +1065,9 @@
         var a = list[i]; if (a.dead) continue;
         if (a.delay > 0) { a.delay -= h; continue; }
         var prevX = a.x, prevY = a.y;
-        a.t += h; a.vx += B.wind * 110 * (1 - (B.profile.ignoreWind || 0)) * h; a.vy += 900 * h; a.x += a.vx * h; a.y += a.vy * h; a.rot = Math.atan2(a.vy, a.vx);
+        a.t += h; a.vx += B.wind * 230 * (1 - (B.profile.ignoreWind || 0)) * h; a.vy += 900 * h; a.x += a.vx * h; a.y += a.vy * h; a.rot = Math.atan2(a.vy, a.vx);
         if (!a.resolved) {
-          var crossX = B.ex - 0.16 * B.S;
+          var crossX = enemyX() - 0.16 * B.S;
           if (prevX < crossX && a.x >= crossX) {
             var frac = (crossX - prevX) / ((a.x - prevX) || 1), yAt = prevY + (a.y - prevY) * frac;
             var zone = zoneAt(B.enemy, yAt, B.S, B.groundY);
@@ -1060,10 +1095,10 @@
   function pushGib(o) { if (B.gibs.length < 340) B.gibs.push(o); }
   function spawnHitBlood(zone, y, dmg, crit) {
     if (!S.gore) {
-      for (var d = 0; d < 4; d++) pushGib({ kind: "dust", x: B.ex - 0.15 * B.S, y: y, vx: (Math.random() - 0.3) * 90, vy: -20 - Math.random() * 40, size: 2 + Math.random() * 2, age: 0, life: 0.45, bounces: 0, g: 120, col: "#c9b9a6" });
+      for (var d = 0; d < 4; d++) pushGib({ kind: "dust", x: enemyX() - 0.15 * B.S, y: y, vx: (Math.random() - 0.3) * 90, vy: -20 - Math.random() * 40, size: 2 + Math.random() * 2, age: 0, life: 0.45, bounces: 0, g: 120, col: "#c9b9a6" });
       return;
     }
-    var hx = B.ex - 0.14 * B.S, hy = y, n = crit ? 15 : 9;
+    var hx = enemyX() - 0.14 * B.S, hy = y, n = crit ? 15 : 9;
     for (var i = 0; i < n; i++) {
       pushGib({ kind: "blood", x: hx + (Math.random() - 0.5) * 8, y: hy + (Math.random() - 0.5) * 12, vx: (Math.random() - 0.25) * 190, vy: -50 - Math.random() * 210, size: 1.6 + Math.random() * 2.6, age: 0, life: 0.7 + Math.random() * 0.7, bounces: 0, g: 900, col: Math.random() < 0.5 ? "#b31622" : "#7c0c18" });
     }
@@ -1074,7 +1109,7 @@
     if (!en || e.enraged || e.hp <= 0 || e.hp > e.maxHp * en.at) return;
     e.enraged = true;
     if (en.dmg) e.dmg += en.dmg; if (en.volley) e.volley = en.volley; if (en.armor) e.armor = Math.max(0, e.armor + en.armor); if (en.acc) e.acc += en.acc;
-    popup(B.ex, B.groundY - 1.32 * B.S, en.text || "ENRAGED", "#ffcb6b", 1.9);
+    popup(enemyX(), B.groundY - 1.32 * B.S, en.text || "ENRAGED", "#ffcb6b", 1.9);
     B.shake = Math.max(B.shake, 11); B.flash = Math.max(B.flash, 0.4); SFX.enrage(); updateBattleHud();
   }
   function resolvePlayerHit(zone, y, arrow) {
@@ -1082,27 +1117,30 @@
     var first = !p.firstShotUsed; p.firstShotUsed = true;
     var target = { armor: e.armor, stunned: e.stun > 0, ailing: e.bleed > 0 || !!(e.burn && e.burn.turns > 0) };
     var res = calcShotDamage(pr, target, zone, { firstShot: first, shaken: !!(arrow && arrow.shaken), roll: Math.random() });
-    var dmg = res.dmg;
+    var streakBonus = Math.min(0.42, Math.max(0, B.streak || 0) * 0.06);
+    var dmg = Math.max(1, Math.round(res.dmg * (1 + streakBonus)));
     if (pr.leech > 0) { var h = healPlayer(Math.max(1, Math.round(dmg * pr.leech))); if (h > 0) popup(B.px, B.groundY - 1.18 * B.S, "+" + h, "#b9e6a0", 0.85); }
     if (zone === "head" && pr.healOnHead > 0) { var h2 = healPlayer(pr.healOnHead); if (h2 > 0) popup(B.px, B.groundY - 1.3 * B.S, "+" + h2 + " KNUCKLEBONE", "#b9e6a0", 0.9); }
     e.hp = Math.max(0, e.hp - dmg);
     B.stats.hits++; if (zone === "head") B.stats.headshots++; B.stats.damage += dmg; B.stats.maxHit = Math.max(B.stats.maxHit, dmg);
+    B.streak = (B.streak || 0) + 1;
+    if (B.streak === 3 || B.streak === 6 || B.streak === 10) { popup(B.px, B.groundY - 1.44 * B.S, B.streak === 3 ? "BLOODRUSH ×3" : B.streak === 6 ? "RED HOUR ×6" : "DEATHWISH ×10", "#ffe6a0", 1.25); SFX.feat(); }
     B.shake = Math.max(B.shake, zone === "head" ? 11 : 7);
     B.lastHit = { zone: zone, tags: tagsFromProfile(pr), bowId: S.equip.bow, arrowId: S.equip.arrow };
     var yLabel = B.groundY - (zone === "head" ? 1.13 : zone === "torso" ? 0.82 : 0.36) * B.S;
     var label = zone === "head" ? "HEADSHOT " : res.crit ? "CRIT " : zone === "legs" ? "GRAZE " : "";
-    popup(B.ex - 4, yLabel, label + "-" + dmg, res.head ? "#ffd27a" : res.crit ? "#ffe6a8" : "#fff0e0", 1.15);
+    popup(enemyX() - 4, yLabel, label + "-" + dmg, res.head ? "#ffd27a" : res.crit ? "#ffe6a8" : "#fff0e0", 1.15);
     spawnHitBlood(zone, y, dmg, res.crit || res.head);
     SFX.hit(zone, res.crit || res.head);
     updateBattleHud();
     if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return; }
     if (e.hp <= 0) { beginFinisher(B.lastHit); return; }
-    if (pr.bleed > 0) { e.bleed += pr.bleed; popup(B.ex - 0.08 * B.S, B.groundY - 1.3 * B.S, "+" + pr.bleed + " BLEED", "#ff9a9a", 0.95); }
-    if (pr.burn) { e.burn = mergeBurn(e.burn, pr.burn); popup(B.ex + 0.06 * B.S, B.groundY - 1.4 * B.S, "+" + pr.burn.dmg + " BURN", "#ffb45e", 1.0); }
+    if (pr.bleed > 0) { e.bleed += pr.bleed; popup(enemyX() - 0.08 * B.S, B.groundY - 1.3 * B.S, "+" + pr.bleed + " BLEED", "#ff9a9a", 0.95); }
+    if (pr.burn) { e.burn = mergeBurn(e.burn, pr.burn); popup(enemyX() + 0.06 * B.S, B.groundY - 1.4 * B.S, "+" + pr.burn.dmg + " BURN", "#ffb45e", 1.0); }
     var stunChance = pr.rootOnHit ? 1 : (pr.stunChance || 0);
     if (stunChance > 0 && Math.random() < stunChance) {
       var turns = pr.rootOnHit || pr.stunTurns || 1; e.stun = Math.max(e.stun, turns);
-      popup(B.ex, B.groundY - 1.1 * B.S, turns > 1 ? "ROOTED " + turns + " TURNS" : "ROOTED", "#b9e6a0", 1.15);
+      popup(enemyX(), B.groundY - 1.1 * B.S, turns > 1 ? "ROOTED " + turns + " TURNS" : "ROOTED", "#b9e6a0", 1.15);
     }
     checkEnrage(); updateBattleHud();
   }
@@ -1856,8 +1894,8 @@
     var cw = Math.round(B.W * B.dpr), ch = Math.round(B.H * B.dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     B.groundY = B.H - clamp(B.H * 0.25, 124, 200);
-    B.S = Math.min(clamp(B.H * 0.18, 84, 138), B.W * 0.28);
-    B.px = B.W * 0.17; B.ex = B.W * 0.83;
+    B.S = Math.min(clamp(B.H * 0.2, 92, 150), B.W * 0.30);
+    B.px = B.W * 0.16; B.ex = B.W * 0.80;
     if (B.enemy) { B.enemy.x = B.ex; B.enemy.feetY = B.groundY; }
     B.bg = null; B.arenaKey = "";
     initMotes();
@@ -2123,22 +2161,19 @@
   function drawAimPreview(ctx) {
     if (!B.drag || B.state !== "aim") return;
     var d = B.drag, aim = aimFromDrag(d); if (!aim) return;
-    var tr = traceShot(aim.vx, aim.vy, 1.9);
+    /* Only the first stretch of the arc is shown. The landing is yours to judge. */
+    var tr = traceShot(aim.vx, aim.vy, 0.27);
     ctx.save();
-    ctx.setLineDash([2, 7]); ctx.lineCap = "round";
-    for (var pass = 0; pass < 2; pass++) {
-      ctx.strokeStyle = pass === 0 ? "rgba(10,6,10,.45)" : "rgba(255,235,205,.62)"; ctx.lineWidth = pass === 0 ? 4 : 2;
-      ctx.beginPath();
-      for (var i = 0; i < tr.points.length; i += 2) { var pt = tr.points[i]; if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); }
-      ctx.stroke();
+    var pts = tr.points, n = pts.length;
+    for (var i = 0; i < n; i++) {
+      var pt = pts[i], k = i / Math.max(1, n - 1);
+      ctx.globalAlpha = 0.78 * (1 - k * 0.85);
+      ctx.fillStyle = "rgba(255,235,205,1)";
+      ctx.strokeStyle = "rgba(10,6,10,.55)"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.6 - k * 1.3, 0, 6.29); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.3 - k * 1.2, 0, 6.29); ctx.fill();
     }
-    ctx.setLineDash([]);
-    if (tr.cross && tr.cross.zone) {
-      var cx = tr.cross.x, cy = tr.cross.y, rad = 8 + Math.sin(B.time * 9) * 1.6;
-      ctx.strokeStyle = tr.cross.zone === "head" ? "#ffcf6b" : "rgba(245,230,210,.9)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 6.29); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx - 15, cy); ctx.lineTo(cx - 7, cy); ctx.moveTo(cx + 7, cy); ctx.lineTo(cx + 15, cy); ctx.moveTo(cx, cy - 15); ctx.lineTo(cx, cy - 7); ctx.moveTo(cx, cy + 7); ctx.lineTo(cx, cy + 15); ctx.stroke();
-    }
+    ctx.globalAlpha = 1;
     // pull indicator near the thumb
     ctx.strokeStyle = "rgba(232,163,61,.55)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(d.sx, d.sy); ctx.lineTo(d.x, d.y); ctx.stroke();
     ctx.fillStyle = "rgba(232,163,61,.7)"; ctx.beginPath(); ctx.arc(d.sx, d.sy, 4.5, 0, 6.29); ctx.fill();
@@ -2159,7 +2194,7 @@
     drawAtmosphere(ctx); drawSplats(ctx);
     if (B.enemy && !B.enemy.dead) {
       var epose = B.state === "windup" ? clamp(1 - B.windupT / B.windupMax, 0, 1) : (B.state === "enemyResolve" ? 0.06 : 0.22);
-      drawArcher(ctx, { x: B.ex + Math.sin(B.time * 1.3) * 1.2, feetY: B.groundY, S: B.S, facing: -1, enemy: true, palette: B.enemy.palette, helm: B.enemy.helm, bowStyle: B.enemy.bowStyle, kind: B.enemy.kind, boss: B.enemy.boss, pose: epose, t: B.time, seed: 2 });
+      drawArcher(ctx, { x: B.enemy.x, feetY: B.groundY, S: B.S, facing: -1, enemy: true, palette: B.enemy.palette, helm: B.enemy.helm, bowStyle: B.enemy.bowStyle, kind: B.enemy.kind, boss: B.enemy.boss, pose: epose, t: B.time, seed: 2 });
     }
     if (B.player) {
       var ppose = 0.14;
@@ -2184,6 +2219,12 @@
     B.time += dt;
     if (B.shake > 0) B.shake = Math.max(0, B.shake - dt * 30);
     if (B.flash > 0) B.flash = Math.max(0, B.flash - dt * 2.4);
+    if (B.enemy && !B.enemy.dead && B.sway && B.sway.amp > 0) {
+      var swayK = (B.state === "windup" || B.state === "enemyResolve") ? 0.22 : 1;
+      var swayOff = B.sway.amp * swayK * (0.68 * Math.sin(B.time * B.sway.spd + B.sway.phase) + 0.32 * Math.sin(B.time * B.sway.spd * 2.27 + B.sway.phase * 1.7));
+      var swayLim = B.W - 0.4 * B.S - 4;
+      B.enemy.x = clamp(B.ex + swayOff, Math.max(0.5 * B.S, B.ex - B.sway.amp), Math.min(swayLim, B.ex + B.sway.amp));
+    }
     var i, m;
     for (i = 0; i < B.motes.length; i++) {
       m = B.motes[i]; m.x += (m.vx + B.wind * 46 * m.f) * dt; m.y += m.vy * dt;
@@ -2216,6 +2257,7 @@
       if (B.active && !B.over && B.state === "windup") {
         B.windupT -= dt;
         var btn = $("braceBtn"); if (btn) { var fill = btn.querySelector("i"); if (fill) fill.style.transform = "scaleX(" + clamp(B.windupT / B.windupMax, 0, 1) + ")"; }
+        if (!B._parryShown && B.windupT <= PARRY_WINDOW && !B.braced) { B._parryShown = true; updateBattleHud(); }
         if (B.windupT <= 0) { updateBattleHud(); fireEnemyVolley(); }
       }
     }
