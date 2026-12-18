@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'sun-n-fun-crossword-input-fix',d:'2026-12-18',cat:'game',v:'Crossword fix',
+ t:'Sun N Fun Crossword — tapping a square opens your keyboard',
+ s:'Fixed: you could tap squares but had no way to write answers on a phone. Tapping a square or clue now opens your phone keyboard, and the on-screen keys stick to the bottom of the screen.',
+ details:['Tap any square or clue and your phone keyboard opens — type the answer straight in, backspace works.','On-screen letter keys now stick to the bottom so they are always in reach.','Clue numbers in the clue bar fixed.'],
+ u:'/games/sun-n-fun-crossword.html',ul:'Play the crossword'},
 {id:'sun-n-fun-crossword',d:'2026-12-18',cat:'game',v:'New game',
  t:'Sun N Fun Crossword — adult clues, whole crew in the grid',
  s:'Three real crossword puzzles in the Game Night spirit: Leon, Mushroom, April, Courtney, Marcus, Ali, Clyde and the Bunny Man, with hangovers, rent and bad decisions in the clues.',

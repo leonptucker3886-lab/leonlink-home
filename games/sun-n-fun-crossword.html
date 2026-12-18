@@ -27,13 +27,15 @@ button:active{transform:scale(.97)}
 .cluebar{background:var(--parch);color:var(--ink);border-radius:14px;padding:12px 14px;font-family:Georgia,serif;font-size:17px;min-height:52px;box-shadow:0 6px 20px #0008}
 .cluebar small{display:block;font-family:system-ui;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7a6234;font-weight:800}
 .board{display:grid;gap:2px;margin:14px auto;width:min(100%,520px)}
-.cell{position:relative;aspect-ratio:1;background:var(--parch);color:var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(13px,4.4vw,22px);text-transform:uppercase;user-select:none}
+.cell{position:relative;aspect-ratio:1;border:0;padding:0;cursor:pointer;touch-action:manipulation;background:var(--parch);color:var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(13px,4.4vw,22px);text-transform:uppercase;user-select:none}
 .cell.block{background:transparent}
 .cell.word{background:#ffe9a8}
 .cell.sel{background:var(--gold);outline:2px solid #fff3}
 .cell.right{color:#2e6b34}.cell.wrong{color:var(--bad)}
 .cell .n{position:absolute;top:1px;left:3px;font-size:9px;font-weight:800;color:#7a6234}
-.keys{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:520px;margin:10px auto}
+.keys{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:520px;margin:10px auto;position:sticky;bottom:6px;z-index:8;background:#12101ee8;padding:6px;border-radius:14px;box-shadow:0 8px 24px #000a}
+#native{position:fixed;left:50%;bottom:0;width:2px;height:2px;opacity:0;border:0;padding:0;font-size:16px;pointer-events:none}
+.cluebar{cursor:pointer;touch-action:manipulation}
 .keys button{padding:11px 0;border-radius:9px;font-size:15px}
 .keys .wide{grid-column:span 2}
 .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
@@ -57,14 +59,15 @@ button:active{transform:scale(.97)}
 <p class="sub">Game Night spirit, grown-up clues. Leon, Mushroom and the whole crew are in the grid. The Bunny Man is too. Mind him.</p>
 <div class="tabs" id="tabs"></div>
 <div class="hud"><span>⏱ <b id="time">0:00</b></span><span>Score <b id="score">0</b></span><span>Filled <b id="prog">0%</b></span><span id="glow">Glow: practice</span></div>
-<div class="cluebar" id="cluebar"><small>Tap a square</small>Pick a clue. Tap again to switch across / down.</div>
+<div class="cluebar" id="cluebar" onclick="focusNative()"><small>Tap a square — keyboard opens</small>Pick a clue. Tap again to switch across / down.</div>
 <div class="board" id="board" aria-label="Crossword grid"></div>
+<input id="native" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="Type your crossword answer">
 <div class="win" id="win"></div>
 <div class="keys" id="keys"></div>
 <div class="actions">
 <button id="checkWord">Check word</button><button id="checkAll">Check puzzle</button>
 <button id="hint">Hint −50</button><button id="reveal">Reveal word −150</button>
-<button id="clear">Clear</button><button id="next">Next puzzle →</button>
+<button id="kbd" type="button">⌨ Keyboard</button><button id="clear">Clear</button><button id="next">Next puzzle →</button>
 </div>
 <div class="clues"><div><h2>Across</h2><div id="across"></div></div><div><h2>Down</h2><div id="down"></div></div></div>
 <p class="note">Adult themed, not explicit: hangovers, rent, exes, bad decisions and one very good dog.<br>
@@ -109,13 +112,15 @@ const PUZZLES=[
 ];
 let pi=0,grid={},sel=null,dir="A",score=0,hints=0,secs=0,timer=null,won=false;
 const $=id=>document.getElementById(id);
-function entries(){return PUZZLES[pi].entries.map(e=>({w:e[0],r:e[1],c:e[2],d:e[3],clue:e[4]}))}
+let entryCache={};
+function entries(){if(entryCache[pi])return entryCache[pi];
+ let list=PUZZLES[pi].entries.map(e=>({w:e[0],r:e[1],c:e[2],d:e[3],clue:e[4]}));
+ let starts={};list.forEach(e=>{let k=e.r+","+e.c;(starts[k]=starts[k]||[]).push(e)});
+ let n=0;Object.keys(starts).sort((a,b)=>{let[x,y]=a.split(",").map(Number),[u,v]=b.split(",").map(Number);return x-u||y-v})
+ .forEach(k=>{n++;starts[k].forEach(e=>e.num=n)});
+ entryCache[pi]=list;return list}
 function cellsOf(e){return [...e.w].map((ch,i)=>({r:e.r+(e.d==="D"?i:0),c:e.c+(e.d==="A"?i:0),ch}))}
-function numberMap(){let m={},n=0;let starts={};
- entries().forEach(e=>{let k=e.r+","+e.c;starts[k]=starts[k]||[];starts[k].push(e)});
- Object.keys(starts).sort((a,b)=>{let[x,y]=a.split(",").map(Number),[u,v]=b.split(",").map(Number);return x-u||y-v})
- .forEach(k=>{m[k]=++n;starts[k].forEach(e=>e.num=n)});
- return m}
+function numberMap(){let m={};entries().forEach(e=>m[e.r+","+e.c]=e.num);return m}
 let nums={};
 function toast(t){let el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
 function save(){try{localStorage.setItem("snf_xword_"+pi,JSON.stringify({grid,score,hints,secs,won}))}catch(e){}}
@@ -136,7 +141,7 @@ function render(){
   if(!sol[k]){html+=`<div class="cell block"></div>`;continue}
   let cls="cell"+(curCells.includes(k)?" word":"")+(sel&&sel.r===r&&sel.c===c?" sel":"");
   if(grid[k]&&grid[k].checked)cls+=grid[k].v===sol[k]?" right":" wrong";
-  html+=`<div class="${cls}" onclick="tap(${r},${c})">${nums[k]?`<span class="n">${nums[k]}</span>`:""}${grid[k]?grid[k].v:""}</div>`;
+  html+=`<button type="button" class="${cls}" aria-label="Square ${r+1} ${c+1}" onclick="tap(${r},${c})">${nums[k]?`<span class="n">${nums[k]}</span>`:""}${grid[k]?grid[k].v:""}</button>`;
  }
  b.innerHTML=html;
  let filled=Object.keys(grid).filter(k=>grid[k].v).length,total=Object.keys(sol).length;
@@ -152,15 +157,16 @@ function render(){
  if(won)$("win").innerHTML=`<h2>Puzzle complete. Mushroom approves.</h2><p>Score ${score} · Time ${$("time").textContent} · Hints ${hints}</p><button onclick="go(${(pi+1)%PUZZLES.length})">Next puzzle →</button>`;
  save();
 }
+function focusNative(){try{$("native").focus({preventScroll:true})}catch(e){try{$("native").focus()}catch(_){}}}
 function tap(r,c){
  if(sel&&sel.r===r&&sel.c===c)dir=dir==="A"?"D":"A";
  else{sel={r,c};let es=entries().filter(e=>cellsOf(e).some(x=>x.r===r&&x.c===c));
    if(es.length&&!es.some(e=>e.d===dir))dir=es[0].d}
- render();
+ render();focusNative();
 }
 function pick(w,d){let e=entries().find(x=>x.w===w&&x.d===d);if(!e)return;dir=d;
  let open=cellsOf(e).find(x=>!grid[x.r+","+x.c]||!grid[x.r+","+x.c].v)||cellsOf(e)[0];
- sel={r:open.r,c:open.c};window.scrollTo({top:0,behavior:"smooth"});render()}
+ sel={r:open.r,c:open.c};render();focusNative();$("cluebar").scrollIntoView({block:"center",behavior:"smooth"})}
 function move(step){let e=curEntry();if(!e)return;let cs=cellsOf(e);
  let i=cs.findIndex(x=>x.r===sel.r&&x.c===sel.c);let j=Math.min(cs.length-1,Math.max(0,i+step));
  sel={r:cs[j].r,c:cs[j].c}}
@@ -195,13 +201,23 @@ async function awardGlow(amount){
 function go(i){pi=i;sel=null;dir="A";load();
  let e=entries()[0];sel={r:e.r,c:e.c};dir=e.d;render();
  $("glow").textContent=localStorage.getItem("snf_xword_glow_"+pi)?"Glow: already banked":"Glow: "+PUZZLES[pi].award+" on finish"}
-$("keys").innerHTML="QWERTYUIOPASDFGHJKLZXCVBNM".split("").map(ch=>`<button onclick="type('${ch}')">${ch}</button>`).join("")
- +`<button class="wide" onclick="back()">⌫</button><button class="wide" onclick="dir=dir==='A'?'D':'A';render()">${"⇄"}</button>`;
+$("keys").innerHTML="QWERTYUIOPASDFGHJKLZXCVBNM".split("").map(ch=>`<button type="button" onpointerdown="event.preventDefault()" onclick="type('${ch}')">${ch}</button>`).join("")
+ +`<button type="button" class="wide" onpointerdown="event.preventDefault()" onclick="back()">⌫</button><button type="button" class="wide" onpointerdown="event.preventDefault()" onclick="dir=dir==='A'?'D':'A';render()">${"⇄"}</button>`;
+$("native").addEventListener("input",e=>{
+ let letters=(e.target.value||"").toUpperCase().replace(/[^A-Z]/g,"");
+ e.target.value="";
+ [...letters].forEach(ch=>type(ch));
+});
+$("native").addEventListener("beforeinput",e=>{
+ if(e.inputType==="deleteContentBackward"){e.preventDefault();back()}
+});
 document.addEventListener("keydown",e=>{
- if(/^[a-zA-Z]$/.test(e.key))type(e.key.toUpperCase());
- else if(e.key==="Backspace"){e.preventDefault();back()}
+ let fromNative=e.target&&e.target.id==="native";
+ if(/^[a-zA-Z]$/.test(e.key)){if(!fromNative)type(e.key.toUpperCase())}
+ else if(e.key==="Backspace"){e.preventDefault();if(!fromNative)back()}
  else if(e.key==="Tab"){e.preventDefault();dir=dir==="A"?"D":"A";render()}
 });
+$("kbd").onclick=()=>focusNative();
 $("checkWord").onclick=()=>{let e=curEntry();e?checkCells(cellsOf(e)):toast("Pick a word first")};
 $("checkAll").onclick=()=>{let all=[];entries().forEach(e=>cellsOf(e).forEach(x=>all.push(x)));checkCells(all)};
 $("hint").onclick=()=>{let e=curEntry();if(!e)return toast("Pick a word first");
