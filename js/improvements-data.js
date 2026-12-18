@@ -4,6 +4,12 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'neon-mini-golf-polish',d:'2026-12-18',cat:'game',v:'polish',
+ t:'Neon Mini Golf — polish and flare',
+ s:'Same 9 holes, same physics, new shine: striped gradient fairway with vignette, pulsing bumpers, waving flag, cup rings, ball trail/shadow/dimples, particles and confetti, synthesized putt/bounce/bumper/sink sounds with a mute button, dotted aim with power meter, and hole-progress pips. Mobile HUD tightened, reduced-motion respected.',
+ details:['Graphics: gradient mowing stripes, rounded gradient walls with top highlight, bumper pulse and inner ring, animated flag, expanding gold cup rings, radial-gradient ball with shadow and dimples, motion trail, impact particles, sink confetti, small screen shake on hard hits.',
+ 'Sound: WebAudio only, no files — putt thock scaled by power, wall knock, bumper chime, three-note sink celebration, UI tap. 48px mute button bottom-right, preference saved on device.',
+ 'Aim/mobile: dotted trajectory preview in power color, power arc and percent around the ball, hole pips under the HUD, tighter phone HUD, 52px overlay button. Physics, holes, pars and best-score save unchanged; reduced-motion turns off particles, shake, pulse and rings.']},
 {id:'redquiver-magic-barricades',d:'2026-12-18',cat:'game',v:'v1.7.0',
  t:'Redquiver v1.7.0 — Magic & Barricades, in the original arena',
  s:'Magic and environment barriers, done right this time: the original roster, dark arena, title and HUD stay exactly as v1.4.2 Fair Aim left them. Four mana spells arm on your next arrow, and destructible stone-and-wood barricades plus a mid-field ruined wall stand in the field — arc over them, aim for the head, or break them down.',
