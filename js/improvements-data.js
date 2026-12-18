@@ -4,6 +4,13 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'avatar-painted-v2',d:'2026-12-18',cat:'site',v:'Avatar v2',
+ t:'Profile avatars repainted — Field Marshall quality',
+ s:'The avatar builder now starts from hand-painted portraits in the mossy stone robot style: pit bull, bandana human, rabbit, mossy robot with gold stars, cat, lantern, mushroom sprite and owl, all under a night-square moon.',
+ details:['All 8 species repainted as detailed watercolor busts with textured fur, feathers, brass and cracked mossy stone.',
+ 'All 12 customization layers still work on top: hats, crowns, halos, general stars, glasses, chains, patterns, outfits, backdrops and frames, with premium Glow parts unchanged.',
+ 'Same saves and prices — your existing look carries over, just painted properly. Mobile sticky preview unchanged, no overlap.'],
+ u:'/games/profile.html',ul:'Paint your avatar'},
 {id:'redquiver-living-duel',d:'2026-12-18',cat:'game',v:'v1.3.0',
  t:'Redquiver v1.3.0 — The Living Duel',
  s:'Duels stop being target practice. Enemies strafe during your turn, the aim arc shows only its first stretch, and timing matters on both sides: tap BRACE in the last moment for a Perfect Parry, and chain hits for a rising damage streak.',
