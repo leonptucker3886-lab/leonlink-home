@@ -4,6 +4,13 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'avatar-preview-free',d:'2026-12-18',cat:'site',v:'Avatar fix',
+ t:'Avatar previews are free — no charge on tap',
+ s:'Tapping a premium avatar part now only previews it. Nothing is charged and nothing saves until you press Buy, then Confirm charge.',
+ details:['Every premium part can be previewed free, as many times as you like.',
+ 'Buy is a two-step explicit confirm showing the exact Glow price; Cancel preview returns to your saved look.',
+ 'Painted portraits cleaned to the page style: parchment and gold frame, softer washes.'],
+ u:'/games/profile.html',ul:'Preview your avatar'},
 {id:'avatar-painted-v2',d:'2026-12-18',cat:'site',v:'Avatar v2',
  t:'Profile avatars repainted — Field Marshall quality',
  s:'The avatar builder now starts from hand-painted portraits in the mossy stone robot style: pit bull, bandana human, rabbit, mossy robot with gold stars, cat, lantern, mushroom sprite and owl, all under a night-square moon.',
