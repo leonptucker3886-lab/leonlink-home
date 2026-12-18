@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'trailer-park-joust',d:'2026-12-18',cat:'game',v:'New game',
+ t:'Trailer Park Joust — Clyde\'s pass, now a whole tournament',
+ s:'Leon rides the chalk line against five neighbours: shopping carts, bikes and lawn-chair chariots, pool-noodle lances, trash-can lids, and Clyde on the red mower at the top of the ladder.',
+ details:['Pick a lane their lid is not guarding, watch for the late slide, and thumb STRIKE on the gold — contact lands a beat after your thumb, so it feels like a real pass.','Five-rung ladder (Marcus, Ali, Courtney, April, Clyde), five passes a match, Caps from the crowd to spend on lance, ride and lid upgrades.','Beat Clyde for 150 Glow once a day: signed in it banks, signed out it is practice Glow. Mushroom referees; Bubba the fish judges from the cooler. Live or Let Die is untouched.'],
+ u:'/games/trailer-park-joust.html',ul:'Ride the chalk line'},
 {id:'sun-n-fun-crossword-input-fix',d:'2026-12-18',cat:'game',v:'Crossword fix',
  t:'Sun N Fun Crossword — tapping a square opens your keyboard',
  s:'Fixed: you could tap squares but had no way to write answers on a phone. Tapping a square or clue now opens your phone keyboard, and the on-screen keys stick to the bottom of the screen.',
