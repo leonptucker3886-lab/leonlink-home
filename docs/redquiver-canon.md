@@ -685,3 +685,29 @@ The Redquiver "wears the shapes" of weapons, arrows, armor and relics whose name
 
 **Document ends.** REDQUIVER CYCLE CANON BIBLE v1.0 — locked 18 December 2026.
 
+
+---
+
+## 18. Canon Expansion v1.1 — 18 December 2026 (Leon directive)
+
+This appendix expands, and does not contradict, the locked Bible above. It records the Book I expansion shipped with the balance patch and locks the playable outline for Games 1–4 (Books I–IV), with Book V remaining the finale.
+
+### 18.1 Book I expansion (shipped in game)
+- **Nine side quests.** Canon history now reads: Wren cleared all nine and spared Hob the Kind. New quests: *The Drowned Bell* (Petra and Joss the Bell-Guard; reward Saltglass Scale armor), *The Heart in the Bell* (Old Tam and Vex the Bell-Surgeon; reward Bellheart relic), *The Faceless Coat* (Sister Aline and the surviving Silent Choir coat learning Wren's shape; reward Choir Shroud armor). The Faceless Coat foreshadows Book III's mask-truths and Book V's stolen faces; it is not a sixth rib-keeper.
+- **Eight armors, seven relics, fourteen named perfect-pair combos.** New combos (Second Hook, Ember Saw, Garden Butcher, Fair Weather, Coffin Opener, Rib Needle) are bow-shapes remembering eaten weapon-names, per §3; none introduces a new rib, god, or oath line.
+- **Gruesome deaths are canon texture, not decoration:** the bow eats the name, the body keeps the receipt. Finisher titles (Eye Socket Harvest, Ribs Opened Like a Book, Hamstrung and Howling, Head Nailed to the Gate) are in-fiction names Wren later hears sung back wrong in taverns — the first sign the world is forgetting the dead and remembering the killing.
+
+### 18.2 Game 1 — Book I *The Hollow Oath* (playable)
+Fourteen story duels across Low Fens, Bellwood, Salt Road, Cradle of Ribs; nine side quests; Bone Pit; New Cycle+. Ends: Orrin dead, Rib of Dusk taken, five lights open across Illmere. Systems locked for carry-over: loadout builds (bow/arrow/armor/relic/cloak), perfect-pair combos, brace timing, wind, gore toggle, feats.
+
+### 18.3 Game 2 — Book II *The Salt Crown* (outline locked)
+Sea game. Wren + Tobin sail with Captain Rale to Cor Vane for the Rib of Tide from Queen Maris the Tidebound. New systems: tidal duels (waterline moves hit zones), wave-timing brace, harpoon/chain-shot bows, companion steady/distract, ship crew upgrades, saltglass armor family. Story locks: Nell lost to the bow's hunger, Maris offers her back for a living name, Wren refuses, Tobin forgets Wren's face, black ship invitation from Qar Vesh. Bosses: Tide-Gallows Warden, the Drowned Choir Nave, Maris in three tide phases. Side quests: ferrymen, drowned villages Maris "saved," Petra's bell heard under water.
+
+### 18.4 Game 3 — Book III *The Glass Legion* (outline locked)
+Desert game. Qar Vesh, Emperor Suleth IX, Rib of Glass mask of a thousand faces. New systems: squad commands/morale (the Cracked), truth-duels (mask reveals weakness/lie), twin-bow stances, mirror-cover arenas, playable rebel allies. Story locks: mask broken, Sevra/Mother Quill truth, Tobin cut by glass, Wren trades memory of Fenn's face, child crowned in the north. Bosses: Mirror Captains, the Cracked's traitor, Suleth's thousand faces. Side quests: covered-mirror villages, glass orphans, the Faceless Coat's maker.
+
+### 18.5 Game 4 — Book IV *The Hollow Crown* (outline locked)
+Winter/court game. Nordheim, Child King Osric, Rib of Crowns, Regent Hulde, Mother Quill and the Rib of Ash beneath the ice chapel. New systems: war-camp skirmishes, winter survival (cold as wind), court trials with duel consequences, playable Tobin chapters, frost-forged bows/armor. Story locks: Osric freed not killed, Hulde executed by her court, seventh oath line spoken, bow splits, First Wound opens, Quill holds the chapel, Tobin carries four ribs. Bosses: Hulde's champions, Mother Quill (ash-and-grief duel), the Crown's will itself.
+
+### 18.6 Book V pointer
+*The Last Mercy* remains the finale per §12: two-bearer system, full arsenal carry-over, three mercies, Wren shoots the Redquiver through its own heart. No expansion in v1.1 changes Book V's ending.

@@ -182,7 +182,7 @@ const CHAPTERS = [
       sub: 'This is the last one. Beat Bunny Man at push-ups, beat him in a three-legged race, catch him in the woods, then beat him inside a virtual reality game: one street fight and one old-school top-down car chase. Beat him there and he quits.',
       how: [
         '<b>Push-ups.</b> Alternate the LEFT ARM and RIGHT ARM buttons. First to 12 wins. Do not tap the same arm twice.',
-        '<b>Three-legged race.</b> You are tied to the rabbit. Alternate LEFT FOOT and RIGHT FOOT to the tree line, then chase him through the woods.',
+        '<b>Three-legged race.</b> You are tied to the rabbit. Alternate LEFT FOOT and RIGHT FOOT to the tree line. Then hold LIGHT to close his lead, let go to recharge, and JUMP roots and junk to catch him in the woods.',
         '<b>Virtual reality.</b> In the street fight, tap BLOCK when he winds up and answer with PUNCH and KICK. In the car game, your car drives itself: steer LEFT and RIGHT, BRAKE to tighten a turn, and ram Bunny Man\'s purple car three times while you dodge the cops.'
       ],
       keys: ['<b>Tap the two buttons</b> shown on screen for push-ups and the race', '<b>Tap BLOCK / PUNCH / KICK</b> in the street fight', '<b>Hold LEFT / RIGHT</b> and use JUMP, LIGHT or BRAKE when the stage shows it']

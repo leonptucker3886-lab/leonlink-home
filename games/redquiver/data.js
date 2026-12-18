@@ -38,19 +38,19 @@
       id: "marrowbore", name: "Marrowbore", epithet: "The Salt Shape", style: "ballista",
       dmg: 24, speed: 0.92, pierce: 0.45, crit: 0.04, shots: 1, torsoMult: 1.25,
       desc: "The Salt Widow's bone ballista, hungry for ribs.",
-      trait: "Bone Deep: pierces 45% of armor. +25% damage to the torso.", price: 220
+      trait: "Bone Deep: pierces 45% of armor. +25% damage to the torso.", price: 260
     },
     stormstitch: {
       id: "stormstitch", name: "Stormstitch", epithet: "The Glass Shape", style: "storm",
       dmg: 17, speed: 1.06, pierce: 0.25, crit: 0.05, shots: 1, ignoreWind: 1, stunChance: 0.15, shock: 5,
       desc: "A storm-forged bow from the Glass Empire.",
-      trait: "Stormstring: ignores wind, pierces 25% armor, +5 shock, 15% stun.", price: 240
+      trait: "Stormstring: ignores wind, pierces 25% armor, +5 shock, 15% stun.", price: 300
     },
     gorewing: {
       id: "gorewing", name: "Gorewing", epithet: "The Fan Shape", style: "scatter",
       dmg: 8, speed: 1.02, pierce: 0, crit: 0.05, shots: 1, fan: 3,
       desc: "A scatterbow that looses three arrows in one breath.",
-      trait: "Scatter: looses three arrows in a fan. Each rolls its own hit.", price: 280
+      trait: "Scatter: looses three arrows in a fan. Each rolls its own hit.", price: 340
     }
   };
 
@@ -133,6 +133,18 @@
       hp: 95, armor: 3, dodge: 0, enemyAccMod: 0, reflect: 0, revive: 1, burnImmune: false, price: 0, quest: "q6",
       desc: "Black iron and ledger-leather from the Cradle's outer watch.",
       trait: "Once per duel, a killing blow leaves you standing at 1 health."
+    },
+    saltglass: {
+      id: "saltglass", name: "Saltglass Scale", epithet: "Armor that remembers the tide",
+      hp: 86, armor: 2, dodge: 0.12, enemyAccMod: -0.04, reflect: 0, revive: 0, burnImmune: false, price: 0, quest: "q7",
+      desc: "Overlapping salt-glass scales cut from a drowned bell. It rings faintly when a shot is coming.",
+      trait: "+86 health, 2 armor, 12% evade. Enemy shots are 4% less accurate."
+    },
+    choirshroud: {
+      id: "choirshroud", name: "Choir Shroud", epithet: "Stolen from the Silent Choir",
+      hp: 92, armor: 2, dodge: 0.08, enemyAccMod: -0.12, reflect: 2, revive: 0, burnImmune: false, price: 0, quest: "q9",
+      desc: "A faceless veil-coat that makes archers aim at where you were, not where you are.",
+      trait: "+92 health, 2 armor, 8% evade, thorns 2. Enemy shots are 12% less accurate."
     }
   };
 
@@ -165,7 +177,12 @@
     knucklebone: {
       id: "knucklebone", name: "Knucklebone Die", epithet: "Rolled for a life",
       desc: "A six-sided bone from a gambler who lost more than money.",
-      trait: "Headshots heal you for 4 health.", price: 120, healOnHead: 4
+      trait: "Headshots heal you for 4 health.", price: 150, healOnHead: 4
+    },
+    bellheart: {
+      id: "bellheart", name: "Bellheart", epithet: "It tolls before the shot",
+      desc: "A thumb-sized bell cast around a still-beating Choir heart. It rings a breath before danger lands.",
+      trait: "+14 health, +6% critical chance, +6% evade.", price: 0, quest: "q8", hp: 14, crit: 0.06, dodge: 0.06
     }
   };
 
@@ -184,8 +201,14 @@
     "cinderhorn|fireglyph": { name: "Wildfire", desc: "Burn deals +2 damage each turn and lasts an extra turn.", burnDmg: 2, burnTurns: 1 },
     "marrowbore|barbed": { name: "Meat Hook", desc: "+4 damage and every hit roots the target for one turn.", dmg: 4, rootOnHit: 1 },
     "thornwake|bluntskull": { name: "Deep Roots", desc: "Stun chance rises to 60% and roots for two turns.", stunSet: 0.60, stunTurns: 2 },
-    "stormstitch|stormglass": { name: "Stormlash", desc: "+2 damage, +15% stun chance, and every hit is a critical.", dmg: 2, stunChance: 0.15, alwaysCrit: true },
-    "gorewing|ribspreader": { name: "Butcher's Fan", desc: "Each arrow deals +4 damage and +1 bleed.", dmg: 4, bleed: 1 }
+    "stormstitch|stormglass": { name: "Stormlash", desc: "+2 damage, +15% stun chance, +25% critical chance.", dmg: 2, stunChance: 0.15, crit: 0.25 },
+    "gorewing|ribspreader": { name: "Butcher's Fan", desc: "Each arrow deals +4 damage and +1 bleed.", dmg: 4, bleed: 1 },
+    "widow|barbed": { name: "Second Hook", desc: "+1 bleed and +10% critical chance. The second arrow still deals 70%.", bleed: 1, crit: 0.10 },
+    "cinderhorn|serrated": { name: "Ember Saw", desc: "+1 bleed; burn deals +1 damage each turn.", bleed: 1, burnDmg: 1 },
+    "thornwake|ribspreader": { name: "Garden Butcher", desc: "+3 damage and +1 bleed.", dmg: 3, bleed: 1 },
+    "hollow|stormglass": { name: "Fair Weather", desc: "+2 damage and +8% critical chance.", dmg: 2, crit: 0.08 },
+    "gravebreaker|ribspreader": { name: "Coffin Opener", desc: "+3 damage and +10% stagger chance.", dmg: 3, stunChance: 0.10 },
+    "marrowbore|bodkin": { name: "Rib Needle", desc: "Pierces nearly all armor.", pierce: 0.95 }
   };
 
   var FEATS = {
@@ -196,9 +219,9 @@
     salt_and_ash: { name: "Salt and Ash", desc: "Defeat Canoness Ysolde on the Salt Road.", reward: 20 },
     unbroken: { name: "The Broken Saint", desc: "Defeat Saint Orrin in the Cradle of Ribs.", reward: 40 },
     side_hand: { name: "Side Hand", desc: "Clear any side quest.", reward: 20 },
-    good_neighbor: { name: "Good Neighbor", desc: "Clear all six side quests.", reward: 40 },
+    good_neighbor: { name: "Good Neighbor", desc: "Clear all nine side quests.", reward: 40 },
     armory: { name: "Full Quiver", desc: "Own all eight bows.", reward: 40 },
-    wardrobe: { name: "Dressed for the Grave", desc: "Own all six armors.", reward: 40 },
+    wardrobe: { name: "Dressed for the Grave", desc: "Own all eight armors.", reward: 40 },
     pit_walker: { name: "Pit Walker", desc: "Clear wave 5 of the Bone Pit.", reward: 25 },
     pit_king: { name: "Pit King", desc: "Clear wave 10 of the Bone Pit.", reward: 40 },
     cycle_two: { name: "New Cycle", desc: "Begin a New Cycle+ after Book I.", reward: 25 },
@@ -253,7 +276,7 @@
   var STORY = [
     {
       id: "c1s1", idx: 0, chapter: 0, name: "Ashlin the Toll-Thief", role: "Fen-road robber", reward: 35,
-      enemy: E("Ashlin the Toll-Thief", "Fen-road robber", { hp: 42, dmg: 8, armor: 0, acc: 0.76, dodge: 0.05, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Quick hands" }),
+      enemy: E("Ashlin the Toll-Thief", "Fen-road robber", { hp: 68, dmg: 8, armor: 0, acc: 0.76, dodge: 0.05, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Quick hands" }),
       introTitle: "The Causeway",
       intro: [
         "Ashlin the Toll-Thief has set up on the only dry road out of the fens. He counts the refugees as they pass and takes what they carry.",
@@ -267,7 +290,7 @@
     },
     {
       id: "c1s2", idx: 1, chapter: 0, name: "Houndmaster Gren", role: "Choir houndmaster", reward: 45,
-      enemy: E("Houndmaster Gren", "Choir houndmaster", { hp: 58, dmg: 9, armor: 1, acc: 0.79, bleed: 2, bowStyle: "longbow", palette: "red", helm: "hood", trait: "Bleeding arrows" }),
+      enemy: E("Houndmaster Gren", "Choir houndmaster", { hp: 78, dmg: 9, armor: 1, acc: 0.79, bleed: 2, bowStyle: "longbow", palette: "red", helm: "hood", trait: "Bleeding arrows" }),
       introTitle: "The Cart",
       intro: [
         "A Choir houndmaster is dragging a cart of chained survivors toward Bellwood. He lets his dogs taste the blood on the wind.",
@@ -393,7 +416,7 @@
     },
     {
       id: "c3s11", idx: 10, chapter: 2, name: "Canoness Ysolde", role: "Keeper of the Cradle Gate", reward: 140,
-      enemy: E("Canoness Ysolde", "Keeper of the Cradle Gate", { hp: 148, dmg: 12, armor: 4, acc: 0.83, volley: 2, dodge: 0.05, burn: { turns: 2, dmg: 4 }, bowStyle: "longbow", palette: "gold", helm: "nun", trait: "Volley ×2 · armor 4 · enrages", boss: true, enrage: { at: 0.50, dmg: 3, armor: -2, text: "Choir of One" } }),
+      enemy: E("Canoness Ysolde", "Keeper of the Cradle Gate", { hp: 160, dmg: 13, armor: 4, acc: 0.83, volley: 2, dodge: 0.05, burn: { turns: 2, dmg: 4 }, bowStyle: "longbow", palette: "gold", helm: "nun", trait: "Volley ×2 · armor 4 · enrages", boss: true, enrage: { at: 0.50, dmg: 3, armor: -2, text: "Choir of One" } }),
       introTitle: "The Woman Who Never Missed",
       intro: [
         "Canoness Ysolde holds the Cradle Gate with a key around her neck and a smile like a drawn blade. She does not raise her bow until you are close enough to see the scars on her knuckles.",
@@ -407,7 +430,7 @@
     },
     {
       id: "c4s12", idx: 11, chapter: 3, name: "Ribwarden Otho", role: "Guardian of the Cradle Gate", reward: 120,
-      enemy: E("Ribwarden Otho", "Guardian of the Cradle Gate", { hp: 135, dmg: 13, armor: 5, acc: 0.80, stunChance: 0.35, bowStyle: "ballista", palette: "bone", helm: "skull", trait: "Armor 5 · crushing shots" }),
+      enemy: E("Ribwarden Otho", "Guardian of the Cradle Gate", { hp: 160, dmg: 14, armor: 5, acc: 0.80, stunChance: 0.35, bowStyle: "ballista", palette: "bone", helm: "skull", trait: "Armor 5 · crushing shots" }),
       introTitle: "Another One",
       intro: [
         "The gate of the Cradle is carved with six ribs and a hart with no heart. Ribwarden Otho guards it, a mountain of bone-plate with a crossbow the size of a small tree.",
@@ -421,7 +444,7 @@
     },
     {
       id: "c4s13", idx: 12, chapter: 3, name: "The Unbroken's Echo", role: "Every bearer the bow ate", reward: 135,
-      enemy: E("The Unbroken's Echo", "Every bearer the bow ate", { hp: 140, dmg: 14, armor: 3, acc: 0.85, volley: 2, dodge: 0.12, bowStyle: "longbow", palette: "ghost", helm: "hood", trait: "Volley ×2 · evades 12%" }),
+      enemy: E("The Unbroken's Echo", "Every bearer the bow ate", { hp: 165, dmg: 15, armor: 3, acc: 0.85, volley: 2, dodge: 0.12, bowStyle: "longbow", palette: "ghost", helm: "hood", trait: "Volley ×2 · evades 12%" }),
       introTitle: "The Nave of Shadows",
       intro: [
         "In the nave of the Cradle, the shadows step forward. They wear faces you almost know: a toll-thief, a houndmaster, a nun with poison on her hands. Their eyes are empty. Their bows are the same bow.",
@@ -435,7 +458,7 @@
     },
     {
       id: "c4s14", idx: 13, chapter: 3, name: "Saint Orrin the Unbroken", role: "The last hand that put it down", reward: 200,
-      enemy: E("Saint Orrin the Unbroken", "The last hand that put it down", { hp: 185, dmg: 14, armor: 4, acc: 0.84, volley: 1, dodge: 0.05, burn: { turns: 2, dmg: 5 }, bowStyle: "heavy", palette: "gold", helm: "antler", trait: "Volley ×2 when broken", boss: true, enrage: { at: 0.50, dmg: 4, volley: 2, armor: -1, text: "The Rib Breaks" } }),
+      enemy: E("Saint Orrin the Unbroken", "The last hand that put it down", { hp: 235, dmg: 16, armor: 4, acc: 0.84, volley: 1, dodge: 0.05, burn: { turns: 2, dmg: 5 }, bowStyle: "heavy", palette: "gold", helm: "antler", trait: "Volley ×2 when broken", boss: true, enrage: { at: 0.50, dmg: 4, volley: 2, armor: -1, text: "The Rib Breaks" } }),
       introTitle: "The Man with the Open Chest",
       intro: [
         "He sits on a throne of vertebrae beneath the ribs of the dead god. His chest is open to the air, and where his heart should be there is a cage of bone around a single rib, dark with age.",
@@ -553,6 +576,48 @@
         "Mallow dies reaching for the altar flame. You pull the register from the fire with bare hands. Most of the pages survive.",
         "Your own name is on the first line, written by Fenn in a careful hand: Wren, of Marrow's Rest. You wear the outer watch's carapace home."
       ]
+    },
+    {
+      id: "q7", name: "The Drowned Bell", kicker: "Side Quest · Bellwood", npc: "Petra, bell-founder's widow",
+      after: "c2s7", arena: 1, reward: { marks: 120, armor: "saltglass" },
+      brief: [
+        "Petra's husband cast Bellwood's smallest bell and hid a scale-coat inside it before the Choir took the foundry. Her son Joss now wears a Choir hood and guards the flooded pit where the bell sank.",
+        "'Bring me the coat, not his body,' Petra says. 'But if he shoots first, Wren, you shoot truer.'"
+      ],
+      enemy: E("Joss the Bell-Guard", "A son in a borrowed hood", { hp: 118, dmg: 12, armor: 2, acc: 0.82, dodge: 0.16, stunChance: 0.18, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Evades 16% · stagger" }),
+      outroTitle: "The Bell Gives It Back",
+      outro: [
+        "Joss folds over the foundry rail with the bell rope in his teeth. The drowned bell rolls, and the salt-glass coat slides out like a shed skin.",
+        "Petra touches one scale and does not ask how he died. Some mercies are only silence, delivered on time."
+      ]
+    },
+    {
+      id: "q8", name: "The Heart in the Bell", kicker: "Side Quest · The Salt Road", npc: "Old Tam, a deaf pilgrim",
+      after: "c3s11", arena: 2, reward: { marks: 140, relic: "bellheart" },
+      brief: [
+        "Old Tam cannot hear bells, which is why he is alive. He followed a heartbeat under the Salt Road to a buried shrine where the Choir's surgeon, Vex, keeps hearts beating inside hand-bells.",
+        "'Mine is in there,' Tam signs. 'It has been ringing without me for nine years. I would like it back before the road takes the rest.'"
+      ],
+      enemy: E("Vex the Bell-Surgeon", "Keeper of borrowed hearts", { hp: 142, dmg: 13, armor: 2, acc: 0.85, dodge: 0.14, bleed: 2, bowStyle: "shortbow", palette: "red", helm: "veil", trait: "Bleeding arrows · evades 14%" }),
+      outroTitle: "A Heart, Returned",
+      outro: [
+        "Vex dies with both hands inside an open ribcage, still trying to finish the stitch. The little bells stop one by one, like a choir losing its nerve.",
+        "Tam holds his heart-bell to his chest and smiles at a sound only he can feel. He presses it into your palm. 'Yours rings earlier,' he signs."
+      ]
+    },
+    {
+      id: "q9", name: "The Faceless Coat", kicker: "Side Quest · The Cradle", npc: "Sister Aline, keeper of the parish register",
+      after: "c4s13", arena: 3, reward: { marks: 180, armor: "choirshroud" },
+      brief: [
+        "One of the Silent Choir survived you. It has no face, no name the register can hold, and it has been wearing the coats of the dead to walk past the Cradle watch.",
+        "Aline inks a blank line in the register. 'Kill it before Orrin,' she says. 'Whatever it is, it is learning your shape.'"
+      ],
+      enemy: E("The Faceless Coat", "It is learning your shape", { hp: 168, dmg: 15, armor: 3, acc: 0.86, dodge: 0.22, volley: 2, bowStyle: "scatter", palette: "ghost", helm: "veil", trait: "Volley ×2 · evades 22%" }),
+      outroTitle: "The Blank Line",
+      outro: [
+        "The coat collapses empty, sleeves still reaching for a bow that is no longer there. Inside the lining, stitched in red thread, is a shape almost like your name.",
+        "Aline burns that lining and gives you the rest. 'Wear it against Orrin,' she says. 'Let him aim at the wrong Wren.'"
+      ]
     }
   ];
 
@@ -581,7 +646,7 @@
           "Wren kills Saint Orrin the Unbroken and takes the Rib of Dusk from the cage in his chest. The bow drinks the Cradle dry. Five other lights open their eyes across Illmere."
         ],
         ending: "Wren leaves the Cradle at dawn with one rib and five names still owed. She does not look back.",
-        trueNotes: "Canon assumes Wren cleared all six side quests and spared Hob the Kind. Killing Hob is a game branch and is not canon."
+        trueNotes: "Canon assumes Wren cleared all nine side quests and spared Hob the Kind. Killing Hob is a game branch and is not canon."
       },
       {
         num: "II", title: "The Salt Crown", status: "Book II · planned",
@@ -659,7 +724,7 @@
         { h: "The Pale Choir", p: "Founded by Corvane after he became Saint Orrin the Unbroken. The Choir hangs bells to drown out the names of the dead, collects ribs, and teaches that the First Death was a mistake. Its soldiers believe the Hart's waking will end all pain. Most of them have never been told what it will also end." },
         { h: "The Fletcher's Guild", p: "Fletchers made arrows for the first hunters and guarded the Redquiver between bearers. After Fenn hid the bow at Marrow's Rest, the guild became a small village craft. The Choir burned the guild to ashes in the first hour of Book I." },
         { h: "The Lands", p: "The Low Fens and Bellwood lie in the Choir's heartland. The Salt Road runs from Bellwood to the Cradle of Ribs. South across the sea lies Cor Vane. East lies the glass desert of Qar Vesh. North lies frozen Nordheim. At the center of everything is the First Wound." },
-        { h: "What Is Locked", p: "The Canon locks people, places, dates, deaths, the nature of the bow, and the endings of Books I to V. The player's loadout, side-quest order and New Cycle choices are not locked. The true history of the side quests is: all six were cleared, and Hob the Kind was spared." }
+        { h: "What Is Locked", p: "The Canon locks people, places, dates, deaths, the nature of the bow, and the endings of Books I to V. The player's loadout, side-quest order and New Cycle choices are not locked. The true history of the side quests is: all nine were cleared, and Hob the Kind was spared." }
       ]
     },
     people: [

@@ -69,7 +69,7 @@ function randomize(){
 /* ---------- builder UI ---------- */
 function mount(el,onChange){
  if(!el)return;
- var cat='species';
+ var cat='species';var preview=null;var confirming=false;
  el.innerHTML='<style>'
  +'.avb{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-areas:"prev controls" "help controls";column-gap:18px;align-items:start}'
  +'.avb .prev{grid-area:prev;position:sticky;top:12px}.avb .prev svg{width:100%;height:auto;border-radius:26px;display:block}'
@@ -84,6 +84,7 @@ function mount(el,onChange){
  +'.avb .sw{display:flex;flex-wrap:wrap;gap:8px}.avb .sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;flex:0 0 auto}.avb .sw button.on{border-color:#ffd88a}'
  +'.avb label{display:block;font:800 13px "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8fa0c4;margin:16px 0 7px}'
  +'.avb input[type=text]{width:100%;min-height:48px;border-radius:12px;border:1px solid #39466e;background:#141a28;color:#f6ecd8;padding:10px 14px;font-size:16px;box-sizing:border-box}'
+ +'.avb .buybar{display:none;margin:12px 0;padding:14px;border:1px solid #e8a33d;border-radius:14px;background:#241c10;color:#f6ecd8}.avb .buybar.show{display:block}.avb .buybar b{color:#ffd88a}.avb .buybar .row{margin-top:10px}'
  +'.avb .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.avb .msg{min-height:24px;color:#ffd88a;font-weight:600;margin-top:10px}'
  +'@media(max-width:720px){'
  +'.avb{grid-template-columns:minmax(0,1fr);grid-template-areas:"prev" "help" "controls";row-gap:10px}'
@@ -97,8 +98,9 @@ function mount(el,onChange){
  +'@media(max-width:380px){.avb .prev{grid-template-columns:64px minmax(0,1fr) auto;gap:9px}.avb .row .btn{max-width:88px;padding:8px 10px}}'
  +'</style><div class="avb"><div class="prev"><div id="avprev"></div><div class="who"><b id="avname"></b><span id="avtitle"></span></div>'
  +'<div class="row"><button class="btn" id="avrand" type="button">Surprise me</button></div></div>'
- +'<p class="sub avhelp">Free basics are yours. Premium parts unlock once with Glow, signed in. Your look saves on this device.</p>'
+ +'<p class="sub avhelp">Free basics are yours. Tap any part to preview it free — previewing never charges Glow. Premium parts unlock only when you press Buy, then Confirm charge. Your saved look stays on this device.</p>'
  +'<div class="controls"><div class="tabs" id="avtabs" aria-label="Avatar categories"></div><div class="opts" id="avopts"></div>'
+ +'<div class="buybar" id="avbuy" role="status"></div>'
  +'<label>Main color</label><div class="sw" data-k="main"></div>'
  +'<label>Accent color</label><div class="sw" data-k="accent"></div>'
  +'<label>Outfit color</label><div class="sw" data-k="cloth"></div>'
@@ -107,7 +109,7 @@ function mount(el,onChange){
  +'<label for="avtitlein">Title</label><input type="text" id="avtitlein" maxlength="32" placeholder="Park Regular">'
  +'<p class="msg" id="avmsg" role="status" aria-live="polite"></p></div></div>';
  function paint(){
-  var c=cfg();
+  var c=cfg();if(preview)c[preview.cat]=preview.id;
   el.querySelector('#avprev').innerHTML=render(c);
   el.querySelector('#avname').textContent=c.name||'Unnamed';
   el.querySelector('#avtitle').textContent=c.title||'';
@@ -115,7 +117,18 @@ function mount(el,onChange){
    return '<button type="button" class="tab'+(k===cat?' on':'')+'" data-cat="'+k+'">'+LABELS[k]+'</button>'}).join('');
   el.querySelector('#avopts').innerHTML=OPTS[cat].map(function(o){
    var own=owned(cat,o[0]);
-   return '<button type="button" class="opt'+(c[cat]===o[0]?' on':'')+(own?'':' locked')+'" data-id="'+o[0]+'">'+esc(o[1])+'<small>'+(own?(o[2]?'Owned':'Free'):'Unlock · '+o[2].toLocaleString('en-US')+' Glow')+'</small></button>'}).join('');
+   return '<button type="button" class="opt'+(c[cat]===o[0]?' on':'')+(own?'':' locked')+'" data-id="'+o[0]+'">'+esc(o[1])+'<small>'+(own?(o[2]?'Owned':'Free'):'Preview free · '+o[2].toLocaleString('en-US')+' Glow to own')+'</small></button>'}).join('');
+  var bb=el.querySelector('#avbuy');
+  if(preview&&!owned(preview.cat,preview.id)){
+   var po=OPTS[preview.cat].filter(function(x){return x[0]===preview.id})[0];
+   bb.className='buybar show';
+   bb.innerHTML='<b>Previewing '+esc(po[1])+'</b> — free preview, nothing charged and not saved yet.<div class="row">'
+    +(confirming?'<button class="btn" id="avconfirm" type="button">Confirm charge '+po[2].toLocaleString('en-US')+' Glow</button>':'<button class="btn" id="avbuybtn" type="button">Buy for '+po[2].toLocaleString('en-US')+' Glow</button>')
+    +'<button class="btn ghost" id="avcancel" type="button">Cancel preview</button></div>';
+   var b1=bb.querySelector('#avbuybtn');if(b1)b1.onclick=function(){confirming=true;paint()};
+   var b2=bb.querySelector('#avconfirm');if(b2)b2.onclick=function(){doBuy()};
+   bb.querySelector('#avcancel').onclick=function(){preview=null;confirming=false;el.querySelector('#avmsg').textContent='Preview cancelled. Nothing charged.';paint()};
+  }else{bb.className='buybar';bb.innerHTML=''}
   el.querySelectorAll('.sw').forEach(function(sw){
    var k=sw.dataset.k;
    sw.innerHTML=COLORS.map(function(col){return '<button type="button" aria-label="'+col+'" class="'+(c[k]===col?'on':'')+'" data-k="'+k+'" data-col="'+col+'" style="background:'+col+'"></button>'}).join('');
@@ -130,12 +143,19 @@ function mount(el,onChange){
  }
  function pick(id){
   var msg=el.querySelector('#avmsg');
-  if(owned(cat,id)){var p={};p[cat]=id;setCfg(p);msg.textContent='';paint();return}
-  if(!window.LLGlow||!LLGlow.user()){msg.textContent='Sign in to unlock premium parts with Glow.';if(window.LLGlow)LLGlow.open();return}
-  msg.textContent='Unlocking…';
-  buyPart(cat,id).then(function(r){
-   if(r.ok){var p={};p[cat]=id;setCfg(p);msg.textContent='Unlocked. Balance: '+Number(r.balance).toLocaleString('en-US')+' Glow.'}
-   else msg.textContent=r.why==='insufficient'?'Need '+r.cost.toLocaleString('en-US')+' Glow — the Daily Glow Wheel pays 1,000 to 25,000.':'That did not go through. Nothing was charged.';
+  if(owned(cat,id)){preview=null;confirming=false;var p={};p[cat]=id;setCfg(p);msg.textContent='';paint();return}
+  preview={cat:cat,id:id};confirming=false;
+  msg.textContent='Free preview — nothing charged. Buy only if you want to own it.';
+  paint();
+ }
+ function doBuy(){
+  if(!preview)return;
+  var msg=el.querySelector('#avmsg'),pc=preview.cat,pid=preview.id;
+  if(!window.LLGlow||!LLGlow.user()){msg.textContent='Sign in first — still nothing charged.';if(window.LLGlow)LLGlow.open();return}
+  msg.textContent='Charging confirmed purchase…';
+  buyPart(pc,pid).then(function(r){
+   if(r.ok){var p={};p[pc]=pid;setCfg(p);preview=null;confirming=false;msg.textContent='Unlocked and saved. Balance: '+Number(r.balance).toLocaleString('en-US')+' Glow.'}
+   else{confirming=false;msg.textContent=r.why==='insufficient'?'Need '+r.cost.toLocaleString('en-US')+' Glow — nothing charged. Preview stays free.':'That did not go through. Nothing was charged.'}
    paint();
   });
  }

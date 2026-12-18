@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>REDQUIVER — The Hollow Oath | A LeonLink Game</title>
-<meta name="description" content="REDQUIVER: a dark fantasy archery duel game. 8 bows, 8 arrow types, 6 armors, perfect-pair combos, 6 side quests, 14 story duels and the endless Bone Pit. Book I of the Redquiver Cycle. Free in your browser.">
+<meta name="description" content="REDQUIVER: a dark fantasy archery duel game. 8 bows, 8 arrow types, 8 armors, 14 perfect-pair combos, 9 side quests, 14 story duels and the endless Bone Pit. Book I of the Redquiver Cycle. Free in your browser.">
 <meta name="theme-color" content="#09070b">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://www.leonlink.net/games/redquiver.html">
@@ -16,9 +16,9 @@
 <meta property="og:image" content="https://www.leonlink.net/img/cards/redquiver.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="REDQUIVER — The Hollow Oath">
-<meta name="twitter:description" content="8 bows. 8 arrow types. 6 armors. 6 side quests. An endless Bone Pit. Book I of the Redquiver Cycle.">
+<meta name="twitter:description" content="8 bows. 8 arrow types. 8 armors. 9 side quests. An endless Bone Pit. Book I of the Redquiver Cycle.">
 <meta name="twitter:image" content="https://www.leonlink.net/img/cards/redquiver.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"REDQUIVER — The Hollow Oath","description":"A dark fantasy, turn-based archery duel game. Build a loadout from eight bows, eight arrow types, six armors and six relics. Clear fourteen story duels, six side quests and the endless Bone Pit. Book I of the five-book Redquiver Cycle.","url":"https://www.leonlink.net/games/redquiver.html","image":"https://www.leonlink.net/img/cards/redquiver.jpg","gamePlatform":"Web browser","genre":["Archery","Role-playing game","Strategy"],"playMode":"SinglePlayer","contentRating":"13+","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"LeonLink","url":"https://www.leonlink.net/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"REDQUIVER — The Hollow Oath","description":"A dark fantasy, turn-based archery duel game. Build a loadout from eight bows, eight arrow types, eight armors and seven relics. Clear fourteen story duels, nine side quests and the endless Bone Pit. Book I of the five-book Redquiver Cycle.","url":"https://www.leonlink.net/games/redquiver.html","image":"https://www.leonlink.net/img/cards/redquiver.jpg","gamePlatform":"Web browser","genre":["Archery","Role-playing game","Strategy"],"playMode":"SinglePlayer","contentRating":"13+","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"LeonLink","url":"https://www.leonlink.net/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
 @keyframes spBar{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;transform:none!important;opacity:1!important}#splash .spBar i{width:100%}}
 </style>
-<link rel="stylesheet" href="/games/redquiver/style.css">
+<link rel="stylesheet" href="/games/redquiver/style.css?v=3">
 </head>
 <body>
 <!--llpill--><header class="ll-nav ll-nav--slim"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/#know-thyself">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llpill-->
@@ -86,8 +86,10 @@
         <button class="btn ghost big" id="btnContinue" hidden>Continue the Hunt</button>
         <button class="btn ghost" id="btnTitleLoadout">Armory</button>
         <button class="btn ghost" id="btnTitleArchive">Read the Canon</button>
+        <button class="btn ghost" id="btnNewAdventure" hidden>New Adventure</button>
+        <a class="btn ghost" id="btnDownload" href="https://www.leonlink.net/games/redquiver/redquiver-v1.3.0.html" download="redquiver-v1.3.0.html">Download v<span data-rq-version>1.3.0</span> (offline)</a>
       </div>
-      <div class="tStats">14 story duels · 6 side quests · 8 bows · 8 arrows · 6 armors · endless Bone Pit</div>
+      <div class="tStats">14 story duels · 9 side quests · 8 bows · 8 arrows · 8 armors · endless Bone Pit · <span data-rq-version>v1.3.0</span></div>
       <p class="tRate">Dark fantasy. Stylized gore. 13+. Fantasy violence throughout.</p>
       <div class="tRow">
         <button class="linkbtn" id="btnTitleSound">Sound: On</button>
@@ -97,7 +99,7 @@
     <footer class="sitefoot">
       <span class="sig">— Wren, of Marrow's Rest</span>
       <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-      <small>© LeonLink · REDQUIVER is an original game and story. Book I of the Redquiver Cycle.</small>
+      <small>© LeonLink · REDQUIVER <span data-rq-version>v1.3.0</span> · Book I of the Redquiver Cycle.</small>
     </footer>
   </section>
 
@@ -126,7 +128,7 @@
       <div class="comboCard" id="comboCard"></div>
       <div class="campTabs" role="tablist" aria-label="Camp sections">
         <button type="button" data-tab="hunt" class="on" role="tab">Hunt</button>
-        <button type="button" data-tab="quests" role="tab">Quests <i id="questCount">0/6</i></button>
+        <button type="button" data-tab="quests" role="tab">Quests <i id="questCount">0/9</i></button>
         <button type="button" data-tab="pit" role="tab">Bone Pit</button>
         <button type="button" data-tab="canon" role="tab">Canon</button>
       </div>
@@ -134,7 +136,7 @@
       <footer class="sitefoot">
         <span class="sig">— Wren, of Marrow's Rest</span>
         <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-        <small>© LeonLink · REDQUIVER · Book I of the Redquiver Cycle</small>
+        <small>© LeonLink · REDQUIVER <span data-rq-version>v1.3.0</span> · Book I of the Redquiver Cycle</small>
       </footer>
     </div>
   </section>
@@ -162,9 +164,9 @@
     </div>
     <div id="finisher" class="finisher" aria-live="assertive"><span>FINISHER</span><b id="finName"></b><small id="finSub"></small></div>
     <div class="bbar" id="bbar">
-      <div class="bhint" id="hHint">Drag anywhere to aim. Longer pull = harder shot.</div>
+      <div class="bhint" id="hHint">Drag anywhere to aim. Lead the moving target.</div>
       <div class="brow">
-        <div class="bgear"><b id="hBowName">Hollow Yew</b><small id="hAmmo">1 arrow</small></div>
+        <div class="bgear"><b id="hBowName">Hollow Yew</b><small id="hAmmo">1 arrow</small><small id="hStreak" class="streakTxt" hidden></small></div>
         <button id="braceBtn" class="braceBtn" type="button" disabled><span>BRACE</span><small id="braceTxt">wait for the draw</small><i></i></button>
       </div>
     </div>
@@ -288,9 +290,11 @@
       <p class="kick">How to Play</p>
       <h2 id="helpTitle">Shoot. Brace. Survive.</h2>
       <ul class="helplist">
-        <li><b>Aim</b>Touch or hold anywhere on the battlefield and drag. Your pull sets angle and power. Let go to shoot.</li>
+        <li><b>Aim</b>Touch or hold anywhere on the battlefield and drag. Your pull sets angle and power. Let go to shoot. The dotted arc shows only the first stretch, so learn the drop and the wind.</li>
+        <li><b>Lead</b>Enemies step side to side during your turn. Time the shot or aim ahead of them to land a hit.</li>
         <li><b>Hit</b>Headshots hit hardest. Torso is steady. Legs are a glancing blow. Every enemy has armor, so bring a bow or arrow that pierces.</li>
-        <li><b>Brace</b>When the enemy draws, tap BRACE before the timer runs out. It cuts every hit that turn by more than half.</li>
+        <li><b>Brace</b>When the enemy draws, tap BRACE. Early it cuts every hit that turn by 25%. Tap in the last moment for a PERFECT PARRY: you take nothing and the arrow is sent back.</li>
+        <li><b>Streak</b>Land hits in a row to build a Streak. Each step adds damage. A miss or a hit on you breaks it.</li>
         <li><b>Wounds</b>Bleed and burn keep working after your arrow lands. Rooted enemies lose their next shot.</li>
         <li><b>Combos</b>Each bow has one perfect arrow partner. Match them for a named combo and a powerful bonus.</li>
         <li><b>Marks</b>Win duels to earn marks. Spend them in the Armory on new bows, arrows, armor and relics.</li>
@@ -300,14 +304,29 @@
     </div>
   </div>
 
+  <div id="ovNewAdventure" class="ov" hidden>
+    <div class="sheet storySheet" role="dialog" aria-modal="true" aria-labelledby="naTitle">
+      <p class="kick">New Adventure</p>
+      <h2 id="naTitle">Start Over?</h2>
+      <div id="naBody" class="storyBody"></div>
+      <div class="choiceBtns">
+        <button id="naFresh" class="btn danger" type="button">Fresh Adventure — wipe everything</button>
+        <button id="naKeep" class="btn gold" type="button">New Adventure+ — keep my collection</button>
+        <button id="naConfirm" class="btn danger" type="button" hidden>Yes, overwrite my save</button>
+        <button id="naCancel" class="btn ghost" type="button">Cancel</button>
+      </div>
+      <p class="choiceNote">Fresh wipes gear, marks, quests and feats. Adventure+ restarts the story and side quests but keeps every bow, arrow, armor, relic, mark and feat. New Cycle+ (harder, after finishing Book I) is separate and untouched.</p>
+    </div>
+  </div>
+  <button id="updateBanner" type="button" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;min-height:52px;border-radius:14px;border:1px solid #e8a33d;background:#1d0f14;color:#fff5df;font-weight:800;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.55)">Update available — tap to reload fresh</button>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 </main>
 
 <script src="/js/leonlink-profile.js"></script>
 <script>try{LLProfile.init("redquiver");}catch(e){}</script>
-<script src="/games/redquiver/data.js"></script>
-<script src="/games/redquiver/game.js"></script>
+<script src="/games/redquiver/data.js?v=3"></script>
+<script src="/games/redquiver/game.js?v=3"></script>
 <script>
 (function(){
   var sp=document.getElementById('splash'),done=false;
