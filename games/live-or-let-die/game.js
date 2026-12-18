@@ -834,6 +834,7 @@ MiniGames.joust = function (S) {
   let lane = 1, bLane = 1, feint = false, feintTo = 1, feintShown = false;
   let strikeQ = null, strikeLocked = false, lockedNeedle = 0, needle = 0, sweepDur = 2.2;
   let outcome = null, shake = 0, flash = 0, lunge = 0, finished = false, perfects = 0, cheer = 0, wheelRot = 0, guardY = LANES[1], prevGuardY = LANES[1];
+  let laneY = LANES[1], chargeStart = 0, earlyFlash = 0;
   let readDur = 1.35, readyDur = .65, resolveDur = 1.15, chargeDur = 4.4;
   let sparks = [], dust = [], floats = [], bg = { w: 0, h: 0 };
   const clydeImg = CHARS.clyde.img;
@@ -850,9 +851,17 @@ MiniGames.joust = function (S) {
     i = clamp(i, 0, 2); if (i === lane) return;
     lane = i; Sound.play('lane'); syncLaneButtons();
   }
-  function strike() {
-    if (phase !== 'charge' || strikeLocked) return;
-    const nv = needleAt(pt); lockedNeedle = nv; needle = nv; strikeLocked = true;
+  function strike(ev) {
+    if (finished || phase === 'won' || phase === 'lost') return;
+    if (phase !== 'charge') { // thumb landed early: answer it, don't feel dead
+      if (earlyFlash <= 0) { const L = layout(); addFloat(L.W * .5, L.baseY - 170 * L.k, 'WAIT FOR THE CHARGE', '#ffd27a', 22); Sound.play('lane'); }
+      earlyFlash = .45; return;
+    }
+    if (strikeLocked) return;
+    // Judge the needle where it was at thumb contact (event time), not where
+    // the last rendered frame left pt -- frame lag must not move the result.
+    const at = (ev && ev.timeStamp && chargeStart) ? clamp((ev.timeStamp - chargeStart) / 1000, 0, chargeDur) : pt;
+    const nv = needleAt(at); lockedNeedle = nv; needle = nv; strikeLocked = true;
     const d = Math.abs(nv - .5), L = layout();
     if (d <= .16) { strikeQ = 'perfect'; Sound.play('perfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'PERFECT!', '#ffe08a', 26); }
     else if (d <= .34) { strikeQ = 'good'; Sound.play('tapPerfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'GOOD!', '#ffd27a', 24); }
@@ -875,7 +884,7 @@ MiniGames.joust = function (S) {
     prevGuardY = LANES[bLane]; guardY = LANES[bLane];
   }
   function beginCharge() {
-    phase = 'charge'; pt = 0; sweepDur = Math.max(1.9, 2.2 - (pass - 1) * .06); chargeDur = sweepDur * 2; lockedNeedle = 0; needle = 0;
+    phase = 'charge'; pt = 0; chargeStart = performance.now(); sweepDur = Math.max(1.9, 2.2 - (pass - 1) * .06); chargeDur = sweepDur * 2; lockedNeedle = 0; needle = 0;
     Sound.play('whoosh');
     if (feint) { feintShown = true; prevGuardY = LANES[bLane]; guardY = LANES[feintTo]; S.toast('FEINT! SHIELD MOVED TO ' + LANE_NAMES[feintTo], 900); Sound.play('lane'); addFloat((layout().W * .73), layout().baseY - 180 * layout().k, 'HA!', '#ffb09a', 26); }
   }
@@ -906,13 +915,14 @@ MiniGames.joust = function (S) {
     if (phase === 'ready') { if (pt >= readyDur) beginRead(); }
     else if (phase === 'read') { if (pt >= readDur) beginCharge(); }
     else if (phase === 'charge') {
-      if (!strikeLocked) needle = needleAt(pt);
+      if (!strikeLocked) needle = needleAt(chargeStart ? clamp((performance.now() - chargeStart) / 1000, 0, chargeDur) : pt);
       if (pt >= chargeDur) { if (!strikeLocked) { strikeLocked = true; strikeQ = strikeQ || 'miss'; lockedNeedle = needleAt(chargeDur); } if (pt >= chargeDur + .08) resolvePass(); }
     }
     else if (phase === 'resolve') { if (pt >= resolveDur) afterResolve(); }
     else if (phase === 'won') { if (pt >= 1.25) finish(true); }
     else if (phase === 'lost') { if (pt >= 1.15) finish(false); }
     if (phase === 'charge' && feint) guardY = lerp(prevGuardY, LANES[feintTo], easeOut(clamp(pt / .3, 0, 1)));
+    laneY += (LANES[lane] - laneY) * Math.min(1, dt * 22); if (Math.abs(LANES[lane] - laneY) < .5) laneY = LANES[lane]; earlyFlash = Math.max(0, earlyFlash - dt);
     shake = Math.max(0, shake - dt * 46 * layout().k); flash = Math.max(0, flash - dt * 1.7); cheer = Math.max(0, cheer - dt * 1.1); lunge = Math.max(0, lunge - dt * 4);
     const L = layout();
     // exhaust + rolling dust
@@ -1080,7 +1090,7 @@ MiniGames.joust = function (S) {
       if (phase === 'charge') { len = lerp(64 * k, fullReach, easeInOut(clamp(pt / (chargeDur * .92), 0, 1))); if (strikeLocked && strikeQ !== 'miss') ex = 8 * k * easeOut(clamp((pt - (chargeDur - .36)) / .2, 0, 1)); }
       else if (phase === 'resolve' || phase === 'won') { len = Math.max(64 * k, (W * .63 - ((outcome && outcome.blocked) ? 52 : 10) * k) - handX); if (outcome && outcome.hitB) ex = 8 * k * Math.sin(clamp(pt / .3, 0, 1) * Math.PI); }
       else len = 64 * k;
-      const tipX = handX + len + ex, tipY = baseY + LANES[lane] * k - (strikeLocked && strikeQ !== 'miss' ? 4 * k * Math.sin(clamp(pt / .3, 0, 1) * Math.PI) : 0);
+      const tipX = handX + len + ex, tipY = baseY + laneY * k - (strikeLocked && strikeQ !== 'miss' ? 4 * k * Math.sin(clamp(pt / .3, 0, 1) * Math.PI) : 0);
       const ang = Math.atan2(tipY - handY, tipX - handX);
       c.lineCap = 'round'; c.strokeStyle = '#140c08'; c.lineWidth = 10 * k; c.beginPath(); c.moveTo(handX - 8 * k, handY - 4 * k); c.lineTo(tipX, tipY); c.stroke();
       c.strokeStyle = '#c99658'; c.lineWidth = 5.5 * k; c.beginPath(); c.moveTo(handX - 8 * k, handY - 4 * k); c.lineTo(tipX, tipY); c.stroke();
@@ -1140,8 +1150,8 @@ MiniGames.joust = function (S) {
     const bw = Math.min(W * .74, 470), bh = 24 * Math.max(.85, k), x0 = W / 2 - bw / 2, y0 = Math.min(H - 140, H - (S.ctrl ? S.ctrl.offsetHeight : 0) - 34);
     fillRR(c, x0 - 12, y0 - 25, bw + 24, bh + 46, 10, 'rgba(5,8,12,.8)', 'rgba(255,182,72,.4)', 1.5);
     fillRR(c, x0, y0, bw, bh, 6, 'rgba(17,23,32,.95)', 'rgba(243,232,210,.35)', 1.5);
-    fillRR(c, x0 + bw * (.5 - .34), y0 + 2, bw * .68, bh - 4, 4, 'rgba(255,182,72,.62)', null);
-    fillRR(c, x0 + bw * (.5 - .16), y0 + 2, bw * .32, bh - 4, 4, 'rgba(255,104,72,.92)', '#ffe4b0', 1.5);
+    fillRR(c, x0 + bw * (.5 - .34), y0 + 2, bw * .68, bh - 4, 4, 'rgba(255,140,60,.45)', null);
+    fillRR(c, x0 + bw * (.5 - .16), y0 + 2, bw * .32, bh - 4, 4, 'rgba(255,196,64,.98)', '#fff3cf', 1.5);
     c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 1; i < 8; i++) c.fillRect(x0 + bw * i / 8 - .5, y0 + 3, 1, bh - 6);
     const nx = x0 + clamp(needle, 0, 1) * bw; c.fillStyle = '#fff6da'; c.strokeStyle = '#140c08'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(nx, y0 - 9); c.lineTo(nx + 7, y0 - 18); c.lineTo(nx - 7, y0 - 18); c.closePath(); c.fill(); c.stroke();
@@ -1151,18 +1161,33 @@ MiniGames.joust = function (S) {
   }
 
   function start() {
-    S.setControls('<div class="ctrl-row ctrl-joust"><button class="gbtn lane" type="button" data-lane="0">High</button><button class="gbtn lane" type="button" data-lane="1">Mid</button><button class="gbtn lane" type="button" data-lane="2">Low</button><button class="gbtn primary big" type="button" id="j-strike">Strike <span class="kb">Space</span></button></div><div class="ctrl-hint">Pick a lane his shield is not guarding &middot; tap STRIKE on gold</div>');
+    S.setControls('<div class="ctrl-row ctrl-joust"><button class="gbtn lane" type="button" data-lane="0">High</button><button class="gbtn lane" type="button" data-lane="1">Mid</button><button class="gbtn lane" type="button" data-lane="2">Low</button><button class="gbtn primary big" type="button" id="j-strike">Strike <span class="kb">Space</span></button></div><div class="ctrl-hint">Pick a lane his shield is not guarding &middot; slide thumb on scene &middot; tap STRIKE on gold</div>');
     const tapBind = (el, fn) => {
-      el.addEventListener('pointerdown', e => { if (e.button && e.button !== 0) return; e.preventDefault(); fn(); });
-      el.addEventListener('click', e => { if (e.detail === 0) fn(); });
+      el.addEventListener('pointerdown', e => { if (e.button && e.button !== 0) return; e.preventDefault(); el.classList.add('is-down'); fn(e); });
+      const up = () => el.classList.remove('is-down');
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+      el.addEventListener('click', e => { if (e.detail === 0) fn(e); });
     };
     S.ctrl.querySelectorAll('.gbtn.lane').forEach(b => tapBind(b, () => setLane(+b.dataset.lane)));
     tapBind($('#j-strike', S.ctrl), strike);
+    // Thumb on the scene itself: lane follows thumb height 1:1, on contact
+    // and while sliding, so the lance is where the thumb says it is.
+    let thumbPtr = null;
+    const laneFromThumb = e => {
+      const r = S.canvas.getBoundingClientRect(), L = layout();
+      const y = (e.clientY - r.top - L.baseY) / L.k;
+      let best = 0; for (let i = 1; i < 3; i++) if (Math.abs(y - LANES[i]) < Math.abs(y - LANES[best])) best = i;
+      setLane(best);
+    };
+    S.on(S.canvas, 'pointerdown', e => { e.preventDefault(); thumbPtr = e.pointerId; try { S.canvas.setPointerCapture(e.pointerId); } catch (err) { } laneFromThumb(e); });
+    S.on(S.canvas, 'pointermove', e => { if (thumbPtr === e.pointerId) laneFromThumb(e); });
+    const thumbUp = e => { if (thumbPtr === e.pointerId) thumbPtr = null; };
+    S.on(window, 'pointerup', thumbUp); S.on(window, 'pointercancel', thumbUp);
     S.key((e, down) => {
       if (!down) return; const k = e.key;
       if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); setLane(lane - 1); }
       else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); setLane(lane + 1); }
-      else if (k === ' ' || k === 'Enter') { e.preventDefault(); strike(); }
+      else if (k === ' ' || k === 'Enter') { e.preventDefault(); strike(e); }
     });
     S.setBars(hpP, hpB); updateExtra(); syncLaneButtons();
     beginReady();
