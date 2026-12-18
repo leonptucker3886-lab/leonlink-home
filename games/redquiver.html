@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>REDQUIVER — The Hollow Oath | A LeonLink Game</title>
+<meta name="description" content="REDQUIVER: a dark fantasy archery duel game. 8 bows, 8 arrow types, 6 armors, perfect-pair combos, 6 side quests, 14 story duels and the endless Bone Pit. Book I of the Redquiver Cycle. Free in your browser.">
+<meta name="theme-color" content="#09070b">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://www.leonlink.net/games/redquiver.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeonLink">
+<meta property="og:url" content="https://www.leonlink.net/games/redquiver.html">
+<meta property="og:title" content="REDQUIVER — The Hollow Oath">
+<meta property="og:description" content="The bow does not miss. It only chooses who falls. A dark fantasy archery duel game with brutal finishers, deep loadouts and a five-book story.">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/redquiver.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="REDQUIVER — The Hollow Oath">
+<meta name="twitter:description" content="8 bows. 8 arrow types. 6 armors. 6 side quests. An endless Bone Pit. Book I of the Redquiver Cycle.">
+<meta name="twitter:image" content="https://www.leonlink.net/img/cards/redquiver.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"REDQUIVER — The Hollow Oath","description":"A dark fantasy, turn-based archery duel game. Build a loadout from eight bows, eight arrow types, six armors and six relics. Clear fourteen story duels, six side quests and the endless Bone Pit. Book I of the five-book Redquiver Cycle.","url":"https://www.leonlink.net/games/redquiver.html","image":"https://www.leonlink.net/img/cards/redquiver.jpg","gamePlatform":"Web browser","genre":["Archery","Role-playing game","Strategy"],"playMode":"SinglePlayer","contentRating":"13+","isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"LeonLink","url":"https://www.leonlink.net/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/leon-style.css?v=1">
+<style>
+/* Splash is inline so it paints before anything else. ~5 seconds, tap to skip. */
+#splash{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,#2a1117 0%,#0d070b 52%,#050406 100%);color:#f3ead8;text-align:center;font-family:Georgia,"Times New Roman",serif;transition:opacity .6s;cursor:pointer;overflow:hidden}
+#splash:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.02) 0 2px,transparent 2px 9px);pointer-events:none}
+#splash .spInner{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px}
+#splash .spBrand{font-family:"Permanent Marker",Georgia,serif;font-size:clamp(26px,7vw,40px);line-height:1;color:#f3ead8;text-shadow:3px 3px 0 #b3232a;transform:rotate(-2deg);opacity:0;animation:spIn .7s .15s forwards}
+#splash .spBrand span{color:#e8a33d}
+#splash .spPresents{font-size:11px;font-weight:800;letter-spacing:.48em;color:#e8a33d;opacity:0;animation:spIn .7s .55s forwards}
+#splash .spSigil{position:relative;width:96px;height:96px;margin:6px 0 2px;opacity:0;animation:spIn .8s .85s forwards}
+#splash .spSigil i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#e8a33d;border-right-color:#b3232a;animation:spSpin 1.5s linear infinite}
+#splash .spSigil i+i{inset:13px;border-top-color:#b3232a;border-right-color:#e8a33d;border-left-color:rgba(232,163,61,.35);animation-duration:2.3s;animation-direction:reverse}
+#splash .spSigil span{position:absolute;left:50%;top:50%;width:3px;height:58px;margin:-29px 0 0 -1.5px;background:linear-gradient(180deg,#f3ead8 0 12%,#e8a33d 12% 100%);border-radius:2px;transform:rotate(35deg)}
+#splash .spSigil span:before,#splash .spSigil span:after{content:"";position:absolute;top:-2px;left:-7px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:17px solid #b3232a}
+#splash .spSigil span:before{transform:rotate(0deg)}
+#splash .spSigil span:after{display:none}
+#splash .spName{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(42px,13vw,76px);line-height:.95;letter-spacing:.01em;color:#fff5df;opacity:0;transform:translateY(16px);text-shadow:0 4px 0 #5a1119,0 0 44px rgba(179,35,42,.45);animation:spName 1s 2.05s cubic-bezier(.2,.7,.2,1) forwards}
+#splash .spName em{font-style:normal;color:#e8a33d}
+#splash .spBook{font-size:12px;font-weight:800;letter-spacing:.32em;color:#c9bfa8;opacity:0;animation:spIn .7s 2.6s forwards}
+#splash .spBar{margin-top:14px;width:min(240px,64vw);height:4px;border-radius:3px;background:#261923;overflow:hidden}
+#splash .spBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7d1724,#e8a33d);animation:spBar 5s linear forwards}
+#splash .spSkip{margin-top:2px;font-family:system-ui,sans-serif;font-size:10px;font-weight:700;letter-spacing:.24em;color:#8b7c85}
+@keyframes spIn{to{opacity:1;transform:none}}
+@keyframes spName{to{opacity:1;transform:none}}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+@keyframes spBar{to{width:100%}}
+@media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;transform:none!important;opacity:1!important}#splash .spBar i{width:100%}}
+</style>
+<link rel="stylesheet" href="/games/redquiver/style.css">
+</head>
+<body>
+<!--llpill--><header class="ll-nav ll-nav--slim"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/#know-thyself">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llpill-->
+
+<h1 class="sronly">REDQUIVER — The Hollow Oath</h1>
+
+<div id="splash" role="status" aria-label="Loading Redquiver">
+  <div class="spInner">
+    <div class="spBrand">LEON<span>LINK</span></div>
+    <div class="spPresents">PRESENTS</div>
+    <div class="spSigil" aria-hidden="true"><i></i><i></i><span></span></div>
+    <div class="spName">RED<em>QUIVER</em></div>
+    <div class="spBook">BOOK I · THE HOLLOW OATH</div>
+    <div class="spBar"><i></i></div>
+    <div class="spSkip">TAP TO SKIP</div>
+  </div>
+</div>
+
+<main id="app" aria-label="Redquiver game">
+<div id="stage">
+
+  <!-- ================= TITLE ================= -->
+  <section id="title" class="screen scroll">
+    <div class="tArt" aria-hidden="true"></div>
+    <div class="tVeil" aria-hidden="true"></div>
+    <div class="tIn">
+      <p class="kick">A LeonLink game · Book I of the Redquiver Cycle</p>
+      <h2 class="tLogo">RED<span>QUIVER</span><small>THE HOLLOW OATH</small></h2>
+      <p class="tTag">The bow does not miss. It only chooses who falls.</p>
+      <p class="tBlurb">A burned fletcher's apprentice. A living bow that eats the names of the dead. Six ribs scattered across a dying world. Shoot, brace, and build the hand that ends the first hunt.</p>
+      <div class="tBtns">
+        <button class="btn gold big" id="btnPlay">Begin the Hunt</button>
+        <button class="btn ghost big" id="btnContinue" hidden>Continue the Hunt</button>
+        <button class="btn ghost" id="btnTitleLoadout">Armory</button>
+        <button class="btn ghost" id="btnTitleArchive">Read the Canon</button>
+      </div>
+      <div class="tStats">14 story duels · 6 side quests · 8 bows · 8 arrows · 6 armors · endless Bone Pit</div>
+      <p class="tRate">Dark fantasy. Stylized gore. 13+. Fantasy violence throughout.</p>
+      <div class="tRow">
+        <button class="linkbtn" id="btnTitleSound">Sound: On</button>
+        <button class="linkbtn" id="btnTitleHelp">How to Play</button>
+      </div>
+    </div>
+    <footer class="sitefoot">
+      <span class="sig">— Wren, of Marrow's Rest</span>
+      <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
+      <small>© LeonLink · REDQUIVER is an original game and story. Book I of the Redquiver Cycle.</small>
+    </footer>
+  </section>
+
+  <!-- ================= CAMP ================= -->
+  <section id="camp" class="screen scroll" hidden>
+    <div class="campWrap">
+      <div class="campHead">
+        <div><p class="kick" id="campKick">War Camp</p><h2 class="campTitle">The Hunt</h2></div>
+        <div class="campTools">
+          <span class="marks" title="Marks">◆ <b id="campMarks">0</b></span>
+          <button class="iconbtn" id="campSound" aria-label="Toggle sound">SOUND</button>
+        </div>
+      </div>
+      <div class="heroCard">
+        <canvas id="heroCv" width="150" height="178" aria-label="Wren wearing the current armor and holding the current bow"></canvas>
+        <div class="heroMeta">
+          <div class="heroName">Wren <small id="campCycle">Cycle I</small></div>
+          <div class="heroStats" id="heroStats"></div>
+          <div class="heroArmor" id="heroArmor"></div>
+          <div class="heroBtns">
+            <button class="btn gold sm" id="btnCampLoadout">Armory</button>
+            <button class="btn ghost sm" id="btnCampTitle">Title</button>
+          </div>
+        </div>
+      </div>
+      <div class="comboCard" id="comboCard"></div>
+      <div class="campTabs" role="tablist" aria-label="Camp sections">
+        <button type="button" data-tab="hunt" class="on" role="tab">Hunt</button>
+        <button type="button" data-tab="quests" role="tab">Quests <i id="questCount">0/6</i></button>
+        <button type="button" data-tab="pit" role="tab">Bone Pit</button>
+        <button type="button" data-tab="canon" role="tab">Canon</button>
+      </div>
+      <div id="campBody" class="campBody"></div>
+      <footer class="sitefoot">
+        <span class="sig">— Wren, of Marrow's Rest</span>
+        <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
+        <small>© LeonLink · REDQUIVER · Book I of the Redquiver Cycle</small>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ================= BATTLE ================= -->
+  <section id="battle" class="screen" hidden aria-label="Duel">
+    <canvas id="fightCv"></canvas>
+    <div class="bhud" id="bhud">
+      <div class="bpanel enemyP">
+        <div class="bnameRow"><b id="hEnemyName">Enemy</b><span id="hEnemyArmor">ARMOR 0</span></div>
+        <div class="hp"><i id="hEnemyHp"></i></div>
+        <div class="bsub"><span id="hEnemyHpTxt">0 / 0</span><span id="hEnemyStatus"></span></div>
+      </div>
+      <div class="bpanel youP">
+        <div class="bnameRow"><b>Wren</b><span id="hYouArmor">ARMOR 1</span></div>
+        <div class="hp"><i id="hYouHp"></i></div>
+        <div class="bsub"><span id="hYouHpTxt">0 / 0</span><span id="hYouStatus"></span></div>
+      </div>
+    </div>
+    <div class="btopline">
+      <span class="pill" id="hTurn">TURN 1</span>
+      <span class="pill wind" id="hWind">WIND · CALM</span>
+      <span class="pill comboPill" id="hCombo">NO PERFECT PAIR</span>
+      <button class="pill menuPill" id="battleMenu" type="button">MENU</button>
+    </div>
+    <div id="finisher" class="finisher" aria-live="assertive"><span>FINISHER</span><b id="finName"></b><small id="finSub"></small></div>
+    <div class="bbar" id="bbar">
+      <div class="bhint" id="hHint">Drag anywhere to aim. Longer pull = harder shot.</div>
+      <div class="brow">
+        <div class="bgear"><b id="hBowName">Hollow Yew</b><small id="hAmmo">1 arrow</small></div>
+        <button id="braceBtn" class="braceBtn" type="button" disabled><span>BRACE</span><small id="braceTxt">wait for the draw</small><i></i></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OVERLAYS ================= -->
+  <div id="ovStory" class="ov" hidden>
+    <div class="sheet storySheet" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+      <p class="kick" id="storyKick"></p>
+      <h2 id="storyTitle"></h2>
+      <div id="storyBody" class="storyBody"></div>
+      <div class="rowBtns"><button id="storyBack" class="btn ghost" type="button">Back</button><button id="storyGo" class="btn gold" type="button">Draw Your Bow</button></div>
+    </div>
+  </div>
+
+  <div id="ovLoadout" class="ov" hidden>
+    <div class="sheet loadSheet" role="dialog" aria-modal="true" aria-labelledby="loadTitle">
+      <button class="xbtn" type="button" data-close="ovLoadout" aria-label="Close armory">×</button>
+      <p class="kick">Armory</p>
+      <h2 id="loadTitle">Dress the Hand</h2>
+      <div class="loadTop">
+        <canvas id="loadCv" width="150" height="178" aria-label="Loadout preview"></canvas>
+        <div class="loadMeta">
+          <div id="loadStats" class="loadStats"></div>
+          <div id="loadCombo" class="loadCombo"></div>
+        </div>
+      </div>
+      <div class="loadTabs" id="loadTabs" role="tablist" aria-label="Armory categories">
+        <button type="button" data-cat="bows" class="on">Bows</button>
+        <button type="button" data-cat="arrows">Arrows</button>
+        <button type="button" data-cat="armors">Armor</button>
+        <button type="button" data-cat="relics">Relics</button>
+        <button type="button" data-cat="cloaks">Cloak</button>
+      </div>
+      <div id="loadList" class="loadList"></div>
+      <div class="loadFoot"><span>Marks in your purse</span><b>◆ <span id="loadMarks">0</span></b></div>
+    </div>
+  </div>
+
+  <div id="ovArchive" class="ov" hidden>
+    <div class="sheet archSheet" role="dialog" aria-modal="true" aria-labelledby="archTitle">
+      <button class="xbtn" type="button" data-close="ovArchive" aria-label="Close canon">×</button>
+      <p class="kick">The Canon Bible</p>
+      <h2 id="archTitle">The Redquiver Cycle</h2>
+      <p class="archIntro">The locked story of all five books. Book I is playable now. Books II–V are the canon for the follow-up games. <b>Spoilers for the whole cycle.</b></p>
+      <div class="archTabs" id="archTabs" role="tablist" aria-label="Canon sections">
+        <button type="button" data-cat="books" class="on">Books</button>
+        <button type="button" data-cat="oath">The Oath</button>
+        <button type="button" data-cat="world">World</button>
+        <button type="button" data-cat="people">People</button>
+      </div>
+      <div id="archBody" class="archBody"></div>
+    </div>
+  </div>
+
+  <div id="ovPause" class="ov" hidden>
+    <div class="sheet pauseSheet" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <p class="kick">Paused</p>
+      <h2 id="pauseTitle">Catch Your Breath</h2>
+      <p id="pauseText" class="sheetText"></p>
+      <div class="pauseBtns">
+        <button id="pauseResume" class="btn gold" type="button">Resume</button>
+        <button id="pauseSound" class="btn ghost" type="button">Sound: On</button>
+        <button id="pauseHelp" class="btn ghost" type="button">How to Play</button>
+        <button id="pauseFlee" class="btn danger" type="button">Retreat to Camp</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ovResult" class="ov" hidden>
+    <div class="sheet resultSheet" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+      <p class="kick" id="resKick"></p>
+      <h2 id="resTitle"></h2>
+      <p class="resSub" id="resSub"></p>
+      <div id="resBody" class="resBody"></div>
+      <div id="resRewards" class="resRewards"></div>
+      <div id="resBtns" class="rowBtns"></div>
+    </div>
+  </div>
+
+  <div id="ovChoice" class="ov" hidden>
+    <div class="sheet storySheet" role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
+      <p class="kick">A Choice</p>
+      <h2 id="choiceTitle">The Burnt Chapel</h2>
+      <div id="choiceBody" class="storyBody"></div>
+      <div class="choiceBtns">
+        <button id="choiceSpare" class="btn gold" type="button">Lower your bow</button>
+        <button id="choiceKill" class="btn danger" type="button">Finish him</button>
+      </div>
+      <p class="choiceNote">The canon choice is to lower your bow. Both paths can be played.</p>
+    </div>
+  </div>
+
+  <div id="ovBoons" class="ov" hidden>
+    <div class="sheet boonSheet" role="dialog" aria-modal="true" aria-labelledby="boonTitle">
+      <p class="kick" id="boonKick">Bone Pit · Wave Cleared</p>
+      <h2 id="boonTitle">Take a Boon</h2>
+      <p class="sheetText" id="boonText"></p>
+      <div id="boonList" class="boonList"></div>
+      <button id="boonCash" class="btn ghost" type="button">Bank your marks and leave the Pit</button>
+    </div>
+  </div>
+
+  <div id="ovEnding" class="ov" hidden>
+    <div class="sheet endingSheet" role="dialog" aria-modal="true" aria-labelledby="endingTitle">
+      <p class="kick" id="endingKick"></p>
+      <h2 id="endingTitle"></h2>
+      <div id="endingBody" class="storyBody"></div>
+      <div id="endingTease" class="endingTease"></div>
+      <div class="rowBtns">
+        <button id="endingCycle" class="btn gold" type="button">Begin New Cycle+</button>
+        <button id="endingCamp" class="btn ghost" type="button">Return to Camp</button>
+        <button id="endingArchive" class="btn ghost" type="button">Read the Canon</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ovHelp" class="ov" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="xbtn" type="button" data-close="ovHelp" aria-label="Close help">×</button>
+      <p class="kick">How to Play</p>
+      <h2 id="helpTitle">Shoot. Brace. Survive.</h2>
+      <ul class="helplist">
+        <li><b>Aim</b>Touch or hold anywhere on the battlefield and drag. Your pull sets angle and power. Let go to shoot.</li>
+        <li><b>Hit</b>Headshots hit hardest. Torso is steady. Legs are a glancing blow. Every enemy has armor, so bring a bow or arrow that pierces.</li>
+        <li><b>Brace</b>When the enemy draws, tap BRACE before the timer runs out. It cuts every hit that turn by more than half.</li>
+        <li><b>Wounds</b>Bleed and burn keep working after your arrow lands. Rooted enemies lose their next shot.</li>
+        <li><b>Combos</b>Each bow has one perfect arrow partner. Match them for a named combo and a powerful bonus.</li>
+        <li><b>Marks</b>Win duels to earn marks. Spend them in the Armory on new bows, arrows, armor and relics.</li>
+        <li><b>Death</b>Enemies die badly. The Gore setting can be turned to Mild in the pause menu.</li>
+      </ul>
+      <button class="btn gold" type="button" data-close="ovHelp">Got it</button>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+</main>
+
+<script src="/js/leonlink-profile.js"></script>
+<script>try{LLProfile.init("redquiver");}catch(e){}</script>
+<script src="/games/redquiver/data.js"></script>
+<script src="/games/redquiver/game.js"></script>
+<script>
+(function(){
+  var sp=document.getElementById('splash'),done=false;
+  function close(){if(done)return;done=true;sp.style.opacity='0';sp.style.pointerEvents='none';setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},650);}
+  setTimeout(close,5000);
+  sp.addEventListener('click',close);
+})();
+</script>
+</body>
+</html>
