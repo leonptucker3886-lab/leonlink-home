@@ -4,7 +4,7 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
-  var VERSION = "1.5.0";
+  var VERSION = "1.6.0";
   if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
   function fillVersion() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
@@ -2057,10 +2057,10 @@
      ============================================================ */
   function drawHeroInto(ctx, w, h) {
     ctx.clearRect(0, 0, w, h);
-    var g = ctx.createRadialGradient(w * 0.5, h * 0.38, 6, w * 0.5, h * 0.5, w * 0.78); g.addColorStop(0, "#4a1a26"); g.addColorStop(0.55, "#1b0f18"); g.addColorStop(1, "#0d0810");
+    var g = ctx.createRadialGradient(w * 0.5, h * 0.38, 6, w * 0.5, h * 0.5, w * 0.78); g.addColorStop(0, "#ff9a4a"); g.addColorStop(0.45, "#8a2a5e"); g.addColorStop(1, "#141a4a");
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = "rgba(0,0,0,.32)"; ctx.beginPath(); ctx.moveTo(w * 0.06, h); ctx.lineTo(w * 0.06, h * 0.42); ctx.quadraticCurveTo(w * 0.5, h * 0.08, w * 0.94, h * 0.42); ctx.lineTo(w * 0.94, h); ctx.closePath(); ctx.fill();
-    var fg = ctx.createLinearGradient(0, h - 34, 0, h); fg.addColorStop(0, "#241019"); fg.addColorStop(1, "#0a0609"); ctx.fillStyle = fg; ctx.fillRect(0, h - 24, w, 24);
+    var fg = ctx.createLinearGradient(0, h - 34, 0, h); fg.addColorStop(0, "#e8c48f"); fg.addColorStop(1, "#a9743f"); ctx.fillStyle = fg; ctx.fillRect(0, h - 24, w, 24);
     ctx.strokeStyle = "rgba(232,163,61,.25)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, h - 24); ctx.lineTo(w, h - 24); ctx.stroke();
     ctx.fillStyle = "rgba(255,170,90,.7)"; for (var i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc((i * 47 + 13) % w, (h - 30) - ((i * 31 + 17) % (h - 60)), 1 + (i % 2) * 0.7, 0, 6.29); ctx.fill(); }
     ctx.fillStyle = "rgba(10,6,10,.65)"; ctx.beginPath(); ctx.ellipse(w * 0.34, h - 20, 46, 7, 0, 0, 6.29); ctx.fill();
@@ -2107,7 +2107,7 @@
     B.bg = c; B.arenaKey = key; return c;
   }
   function drawScene(ctx, W, H, gy, ch) {
-    var i, x, rnd = seeded(9173 + ch * 31), skies = [["#050b12", "#102228", "#2c3f38"], ["#100609", "#361014", "#8a3d18"], ["#090c16", "#222a3a", "#7a7782"], ["#0c050e", "#2c0d1b", "#551a28"]][ch] || ["#0c050e", "#2c0d1b", "#551a28"];
+    var i, x, rnd = seeded(9173 + ch * 31), skies = [["#0b2a4a", "#7a2a5e", "#ff8a4a"], ["#2a0a2e", "#8a1c3a", "#ff7a2e"], ["#141a4a", "#4a2a7a", "#e86aa8"], ["#0c0524", "#3a0d3e", "#b3232a"]][ch] || ["#0c050e", "#2c0d1b", "#551a28"];
     // sky
     var sg = ctx.createLinearGradient(0, 0, 0, gy + 10); sg.addColorStop(0, skies[0]); sg.addColorStop(0.62, skies[1]); sg.addColorStop(1, skies[2]); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, gy + 12);
     // stars
@@ -2237,6 +2237,75 @@
     if (ch === 2) { ctx.strokeStyle = "rgba(235,232,225,.14)"; ctx.lineWidth = 1.2; for (i = 0; i < 8; i++) { var cxp = 20 + rnd2() * (W - 40), cyp = gy + 16 + rnd2() * (H - gy - 40); ctx.beginPath(); ctx.moveTo(cxp, cyp); ctx.lineTo(cxp + 14 + rnd2() * 30, cyp + 6); ctx.lineTo(cxp + 24 + rnd2() * 26, cyp - 4); ctx.stroke(); } }
     // wind-blown dust near the ground
     var dust = ctx.createLinearGradient(0, gy - 8, 0, gy + 30); dust.addColorStop(0, "rgba(200,190,180,0)"); dust.addColorStop(0.5, "rgba(200,190,180,.08)"); dust.addColorStop(1, "rgba(200,190,180,0)"); ctx.fillStyle = dust; ctx.fillRect(0, gy - 8, W, 40);
+    /* v1.6 Beach Magic: the duel court at sunset — ocean horizon,
+       bleacher crowd, palms, floodlights, sand with court lines.
+       Chapter silhouettes stay behind it; the court is in front. */
+    (function beachCourt() {
+      var i2, rnd3 = seeded(777 + ch * 13);
+      // ocean band + sun glitter
+      var og = ctx.createLinearGradient(0, gy - 30, 0, gy + 2);
+      og.addColorStop(0, "rgba(20,110,140,.0)"); og.addColorStop(0.55, "rgba(24,130,160,.55)"); og.addColorStop(1, "rgba(60,190,200,.75)");
+      ctx.fillStyle = og; ctx.fillRect(0, gy - 30, W, 32);
+      ctx.strokeStyle = "rgba(255,220,170,.5)"; ctx.lineWidth = 1.4;
+      for (i2 = 0; i2 < 14; i2++) { var gx2 = rnd3() * W, gy2 = gy - 24 + rnd3() * 20; ctx.beginPath(); ctx.moveTo(gx2, gy2); ctx.lineTo(gx2 + 8 + rnd3() * 22, gy2); ctx.stroke(); }
+      // bleacher crowd silhouettes
+      ctx.fillStyle = "rgba(12,8,20,.88)"; ctx.fillRect(0, gy - 40, W, 40);
+      for (i2 = 0; i2 < 90; i2++) {
+        var cx2 = (i2 / 90) * W + rnd3() * 5, row = i2 % 3, cy2 = gy - 32 + row * 11 + rnd3() * 3;
+        ctx.fillStyle = ["#1c1430", "#2a1a3a", "#3a2030"][row];
+        ctx.beginPath(); ctx.arc(cx2, cy2, 4.2, 0, 6.29); ctx.fill();
+        ctx.fillRect(cx2 - 4.5, cy2 + 3, 9, 7);
+        if (rnd3() < 0.18) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(cx2 + 4, cy2 + 5); ctx.lineTo(cx2 + 9, cy2 - 5); ctx.stroke(); }
+      }
+      ctx.fillStyle = "rgba(255,211,138,.9)"; ctx.font = "900 10px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("REDQUIVER  BEACH  MAGIC", W / 2, gy - 44);
+      // palms at both edges
+      [W * 0.035, W * 0.965].forEach(function (px3, side) {
+        var dir2 = side === 0 ? 1 : -1, topY = gy - 150;
+        ctx.strokeStyle = "#140d1c"; ctx.lineWidth = 7; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(px3, gy + 4); ctx.quadraticCurveTo(px3 + dir2 * 14, gy - 80, px3 + dir2 * 30, topY); ctx.stroke();
+        ctx.lineWidth = 4;
+        for (var f = 0; f < 6; f++) {
+          var a2 = -0.4 - f * 0.42;
+          ctx.beginPath(); ctx.moveTo(px3 + dir2 * 30, topY);
+          ctx.quadraticCurveTo(px3 + dir2 * 30 + Math.cos(a2) * 44 * dir2, topY + Math.sin(a2) * 30 - 14,
+                               px3 + dir2 * 30 + Math.cos(a2) * 72 * dir2, topY + Math.sin(a2) * 44 + 16);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#2a1a12"; ctx.beginPath(); ctx.arc(px3 + dir2 * 26, topY + 7, 5, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.arc(px3 + dir2 * 36, topY + 9, 4.4, 0, 6.29); ctx.fill();
+      });
+      // floodlight towers + cones
+      [W * 0.16, W * 0.84].forEach(function (fx) {
+        ctx.strokeStyle = "rgba(16,12,24,.95)"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(fx, gy - 36); ctx.lineTo(fx, gy - 168); ctx.stroke();
+        ctx.fillStyle = "#fff3d6"; ctx.shadowColor = "#ffe9a8"; ctx.shadowBlur = 16;
+        for (var l = 0; l < 3; l++) { ctx.beginPath(); ctx.arc(fx - 11 + l * 11, gy - 174, 4.6, 0, 6.29); ctx.fill(); }
+        ctx.shadowBlur = 0; ctx.shadowColor = "transparent";
+        var cone = ctx.createLinearGradient(0, gy - 170, 0, gy + 30);
+        cone.addColorStop(0, "rgba(255,240,200,.16)"); cone.addColorStop(1, "rgba(255,240,200,0)");
+        ctx.fillStyle = cone; ctx.beginPath(); ctx.moveTo(fx - 14, gy - 168); ctx.lineTo(fx + 14, gy - 168);
+        ctx.lineTo(fx + 86, gy + 34); ctx.lineTo(fx - 86, gy + 34); ctx.closePath(); ctx.fill();
+      });
+      // sand court
+      var sand = ctx.createLinearGradient(0, gy, 0, H);
+      sand.addColorStop(0, "#e8c48f"); sand.addColorStop(0.25, "#d9a86c"); sand.addColorStop(0.7, "#a9743f"); sand.addColorStop(1, "#6e4526");
+      ctx.fillStyle = sand; ctx.fillRect(0, gy, W, H - gy);
+      for (i2 = 0; i2 < 130; i2++) {
+        ctx.fillStyle = rnd3() < 0.5 ? "rgba(255,240,210,.35)" : "rgba(120,80,40,.3)";
+        ctx.beginPath(); ctx.ellipse(rnd3() * W, gy + 4 + rnd3() * (H - gy - 8), 1 + rnd3() * 3.4, 0.8 + rnd3() * 1.4, 0, 0, 6.29); ctx.fill();
+      }
+      // court boundary + attack lines in perspective
+      ctx.strokeStyle = "rgba(255,250,238,.92)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(W * 0.04, gy + 8); ctx.lineTo(W * 0.96, gy + 8);
+      ctx.lineTo(W * 1.02, H - 26); ctx.lineTo(-W * 0.02, H - 26); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = "rgba(30,110,180,.85)"; ctx.lineWidth = 2.4;
+      [0.30, 0.52, 0.74].forEach(function (fx2) {
+        ctx.beginPath(); ctx.moveTo(W * fx2, gy + 8); ctx.lineTo(W * (fx2 + (fx2 - 0.5) * 0.14), H - 26); ctx.stroke();
+      });
+      ctx.strokeStyle = "rgba(179,35,42,.8)";
+      ctx.beginPath(); ctx.moveTo(W * 0.04, gy + 34); ctx.lineTo(W * 0.96, gy + 34); ctx.stroke();
+    })();
     // vignette
     var vg = ctx.createRadialGradient(W / 2, H * 0.42, Math.min(W, H) * 0.28, W / 2, H * 0.46, Math.max(W, H) * 0.72); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(0.72, "rgba(0,0,0,.3)"); vg.addColorStop(1, "rgba(0,0,0,.78)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
   }

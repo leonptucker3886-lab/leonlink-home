@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-beach-magic',d:'2026-12-18',cat:'game',v:'v1.6.0',
+ t:'Redquiver v1.6.0 — Beach Magic: the court goes bold',
+ s:'Creative freedom, taken. The duel arena is now a floodlit beach court at sunset: ocean horizon, bleacher crowd, palms, sand with painted court lines, and a title screen to match. Same magic, same net, same roster — louder world.',
+ details:['Arena: sunset skies per chapter over an ocean band, a bleacher crowd with raised arms, palm silhouettes, twin floodlight towers with light cones, and a sand court with white boundary and blue attack lines in perspective. Chapter landmarks stay behind the court.',
+ 'Title and camp: sunset-gradient title art with court striping, beach-toned hero preview, brighter teal-and-gold battle HUD.',
+ 'Nothing mechanical changed in v1.6.0: spells, barriers, Fair Aim, damage and saves are exactly as v1.5.0 shipped them.',
+ 'Offline single file updated to redquiver-v1.6.0.html; the auto-updater will offer older players a one-tap reload.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'redquiver-magic-volley',d:'2026-12-18',cat:'game',v:'v1.5.0',
  t:'Redquiver v1.5.0 — Magic, net & cover, and the volleyball roster',
  s:'Leon asked for magic, environment barriers, and every character turned into a hot volleyball player. Done: four mana spells armed on your next arrow, a destructible net and cover on both sides of the field, and the whole roster redrawn in team kit — visors, knee pads, numbers, ponytails.',
