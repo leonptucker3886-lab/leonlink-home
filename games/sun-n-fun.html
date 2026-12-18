@@ -157,6 +157,9 @@ img{display:block}
 .readout .ro-top b{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#f2e9d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .readout .ro-top em{font-style:normal;font-family:var(--mono);font-size:7.5px;letter-spacing:.1em;color:#948a76;white-space:nowrap}
 .readout .chips{display:flex;flex-wrap:wrap;gap:3px;overflow:hidden;max-height:15px}
+.shotmath{font-family:var(--mono);font-size:8px;line-height:1.35;color:#e8dcc0;white-space:normal;word-break:break-word}
+.lootbar{display:none;gap:6px;justify-content:center;font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:#ffd23c;text-transform:uppercase}
+.lootbar.on{display:flex}.lootgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.lootgrid button{padding:9px 6px;background:rgba(255,182,72,.10);border:1px solid rgba(255,182,72,.5);color:#f2e9d6;cursor:pointer;font:inherit}.lootgrid b{display:block;font-size:10px;letter-spacing:.08em}.lootgrid span{font-size:10px;opacity:.85}@media(max-width:520px){.lootgrid{grid-template-columns:1fr}.shotmath{font-size:7.5px}}
 .chip{display:inline-block;font-family:var(--mono);font-size:6.5px;letter-spacing:.09em;text-transform:uppercase;
   border:1px solid rgba(246,239,224,.22);color:#cabda4;padding:1.5px 4px;white-space:nowrap;line-height:1.15}
 .chip.good{border-color:rgba(159,224,106,.5);color:#cfe9ab;background:rgba(89,135,49,.14)}
@@ -480,7 +483,7 @@ img{display:block}
         <h2 id="end-title">The pond is yours</h2>
         <p id="end-body" class="lede"></p>
         <div class="stats" id="end-stats"></div>
-        <p id="end-next" class="lede"></p>
+        <p id="end-next" class="lede"></p><div id="loot-box"></div>
         <div class="row">
           <button class="btn" onclick="restart()" id="btn-again">Redeploy</button>
           <a class="btn ghost" href="/">LeonLink Home</a>
@@ -503,7 +506,7 @@ img{display:block}
     </div>
   </div>
   <div class="hud-bottom">
-      <div class="readout" id="readout"></div>
+      <div class="lootbar" id="lootbar"></div><div class="readout" id="readout"></div>
       <div class="deckhint"><span><b>DRAG</b> PAN</span><span><b>ARROWS</b> ORBIT</span><span><b>WHEEL</b> ZOOM</span><span><b>SPACE</b> DUCTED UP</span></div>
       <div class="commandrow">
         <div class="actions" id="actions">
@@ -526,6 +529,10 @@ img{display:block}
           <button class="act ability" id="btn-ability" title="Ability (Q)">
             <span class="disc"><svg id="ab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13.4 2 5 13.2h5.2L9.6 22 19 10.4h-5.4L13.4 2Z"/></svg><span class="cdbadge" id="ab-badge"></span></span>
             <span class="lb" id="ab-label">Ability</span>
+          </button>
+          <button class="act hidden" id="btn-molotov" title="Moonshine Molotov">
+            <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 3h4v4l2 3v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8l2-3Z"/><path d="M8 15h8"/></svg></span>
+            <span class="lb">Molotov</span>
           </button>
           <button class="act" id="btn-cancel" title="Cancel">
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5.5 5.5 18.5 18.5M18.5 5.5 5.5 18.5"/></svg></span>
@@ -1327,6 +1334,8 @@ if (CUSTOM) (function () {
 })();
 var S = null;
 var THREE_OK = typeof THREE !== "undefined";
+var LOOT_NEXT = null, LOOT_ACTIVE = null;
+var LOOT_DEFS = { armor:{name:"DUCT TAPE ARMOR",desc:"+1 HP to all 6 next battle"}, laser:{name:"LASER POINTER",desc:"+10% base aim next battle"}, molotov:{name:"MOONSHINE MOLOTOV",desc:"2 units get throwable AoE: destroys half cover, 2 dmg"} };
 
 /* ---------- tiny helpers ---------- */
 function el(id) { return document.getElementById(id); }
@@ -1364,7 +1373,8 @@ function freshState0() {
     turn: 1, phase: "player", busy: false, over: false,
     selected: null, target: null, mode: null, moving: false, coverRev: 0,
     log: [], units: [], map: [], elev: [], cover: {},
-    stats: { shots: 0, hits: 0, kills: 0, dmg: 0, down: 0 }
+    stats: { shots: 0, hits: 0, kills: 0, dmg: 0, down: 0 },
+    chaos: { last: null, propane: null, wetUntil: 0, surgeUntil: 0, noMove: {}, gator: {}, cousin: null }, loot: LOOT_NEXT
   };
   rebuildSquad();
   var LAY = pickLayout(MISSION);
@@ -1402,6 +1412,10 @@ function freshState0() {
     if (td && td.h && td.h < 9999) st.cover[key(x, y)] = td.h;
   }
   applyHQ(st);
+  if (LOOT_NEXT) { LOOT_ACTIVE = LOOT_NEXT; LOOT_NEXT = null; st.loot = LOOT_ACTIVE;
+    if (LOOT_ACTIVE === "armor") st.units.forEach(function(u){ if(u.side==="squad"){u.hp+=1;u.maxHp+=1;} });
+    if (LOOT_ACTIVE === "molotov") { var n=0; st.units.forEach(function(u){ if(u.side==="squad"&&n<2){u.molotov=1;n++;} }); }
+  } else { LOOT_ACTIVE = null; st.loot = null; }
   return st;
 }
 
@@ -1476,37 +1490,40 @@ function shotInfoPos(ax, ay, att, def, opts) {
   var d = Math.max(dx, dy);
   if (d > w.range && !opts.melee) return null;
   if (!opts.noLOS && !losPos(ax, ay, def.x, def.y)) return null;
-
+  var parts = [];
   var aim = att.aim + (w.acc || 0);
-  if (att.aimBuff) aim += att.aimBuff;
-  if (att.stagger) aim -= 20;
-  if (opts.aimMod) aim += opts.aimMod;
-  if (w.falloff) aim -= w.falloff * Math.max(0, d - (w.opt || 0));
+  parts.push(aim + "% base");
+  function mod(v,label){ if(v){ aim+=v; parts.push((v>0?"+":"") + v + "% " + label); } }
+  if (att.side === "squad" && S && S.loot === "laser") mod(10, "laser pointer");
+  if (att.aimBuff) mod(att.aimBuff, "aim buff");
+  if (att.stagger) mod(-20, "staggered");
+  if (opts.aimMod) mod(opts.aimMod, opts.aimLabel || "modifier");
+  if (w.falloff) mod(-w.falloff * Math.max(0, d - (w.opt || 0)), "range falloff");
   var tdefHere = tdef(terr(ax, ay));
-  if (tdefHere.aim) aim += tdefHere.aim;
+  if (tdefHere.aim) mod(tdefHere.aim, tdefHere.name);
   var dtd = tdef(terr(def.x, def.y));
-  if (dtd.def) aim -= dtd.def;
-
+  if (dtd.def) mod(-dtd.def, dtd.name);
   var dh = elevAt(ax, ay) - elevAt(def.x, def.y);
-  if (dh > 0) aim += 12 * dh;
-
+  if (dh > 0) mod(12 * dh, "high ground");
   var cov = coverLevelAt(def.x, def.y, ax, ay);
   var coverAim = 0;
   if (cov.lv === 2) coverAim = dh >= 2 ? 0 : 40;
   else if (cov.lv === 1) coverAim = dh >= 1 ? 0 : 20;
-  aim -= coverAim;
-  if (def.hunker) aim -= 30;
-  if (def.bulwark) aim -= def.bulwark;
-
-  aim = clamp(Math.round(aim), 5, 95);
+  if (coverAim) mod(-coverAim, cov.lv === 2 ? "full cover" : "half cover");
+  else if (cov.lv > 0) parts.push("cover ignored (angle/height)");
+  if (def.hunker && coverAim) mod(-coverAim, "hunker (cover doubled)");
+  if (def.bulwark) mod(-def.bulwark, "bulwark");
+  if (S && S.chaos && S.turn <= S.chaos.wetUntil && (isWetTile(ax,ay) || isWetTile(def.x,def.y))) mod(-10, "wet (sprinklers)");
+  var raw = Math.round(aim);
+  aim = clamp(raw, 5, 95);
+  if (aim !== raw) parts.push("clamped " + raw + "%");
   var crit = 10;
   if (dh > 0) crit += 10;
-  if (def.hunker) crit -= 10;
-  crit = clamp(crit, 0, 90);
-
   var flanked = coverAim === 0 && (cov.lv > 0 || adjacentCoverLevel(def.x, def.y) > 0);
-  if (flanked) crit = clamp(crit + 25, 0, 90);
-  return { hit: aim, crit: crit, cover: cov, coverAim: coverAim, flanked: flanked, dh: dh, w: w, d: d, dist: d };
+  if (flanked) crit += 25;
+  if (def.hunker) crit = 0; else crit = clamp(crit, 0, 90);
+  var breakdown = parts.join(" ") + " = " + aim + "%" + (flanked ? " · flanked, cover ignored, +" + 25 + "% crit" : "") + " · " + crit + "% crit" + (def.hunker ? " (hunker: no crit)" : "");
+  return { hit: aim, crit: crit, cover: cov, coverAim: coverAim, flanked: flanked, dh: dh, w: w, d: d, dist: d, parts: parts, breakdown: breakdown };
 }
 function shotInfo(att, def, opts) { return shotInfoPos(att.x, att.y, att, def, opts); }
 
@@ -1662,6 +1679,8 @@ function renderHUD() {
   if (ico) ico.innerHTML = (u && AB_ICONS[u.ability]) || AB_ICONS.fallback;
 
   el("btn-cancel").classList.toggle("hidden", !(S.mode || S.target));
+  var lb = el("lootbar"); if (lb) { lb.className = "lootbar" + (S.loot ? " on" : ""); lb.textContent = S.loot ? "Loot: " + LOOT_DEFS[S.loot].name : ""; }
+  var mb = el("btn-molotov"); if (mb) { mb.classList.toggle("hidden", !(u && u.molotov > 0)); mb.disabled = !canAct; }
 
   renderReadout();
   if (THREE_OK) {
@@ -1707,6 +1726,9 @@ function renderReadout() {
       '<div class="ro-side"><button class="ghostbtn" onclick="cancelMode()">Cancel</button></div>';
     return;
   }
+  if (S.mode === "molotov") {
+    box.innerHTML = '<div class="pct none"><b>MOLOTOV</b><span>throw</span></div><div class="ro-main"><div class="ro-top"><b>Pick a tile within 7</b></div><div class="chips"><span class="chip warn">2 DMG AoE</span><span class="chip">DESTROYS HALF COVER</span></div></div><div class="ro-side"><button class="ghostbtn" onclick="cancelMode()">Cancel</button></div>'; return;
+  }
   if (S.mode === "patch") {
     box.innerHTML = '<div class="pct none"><b>PATCH</b><span>medic</span></div>' +
       '<div class="ro-main"><div class="ro-top"><b>Pick a wounded soldier within 4 tiles</b></div>' +
@@ -1744,7 +1766,7 @@ function renderReadout() {
   }
   box.innerHTML = '<div class="pct"><b>' + info.hit + '<small>%</small></b><span>to hit</span></div>' +
     '<div class="ro-main"><div class="ro-top"><b>' + t.short + ' &middot; ' + t.hp + "/" + t.maxHp + ' HP</b><em>' + info.d + ' TILES &middot; ' + info.crit + '% WALLOP</em></div>' +
-    '<div class="chips">' + coverChips(info) + '</div></div>' +
+     '<div class="shotmath">' + info.breakdown + '</div><div class="chips">' + coverChips(info) + '</div></div>' +
     '<div class="ro-side"><button class="ghostbtn" onclick="cancelMode()">Clear</button></div>';
 }
 
@@ -1791,6 +1813,7 @@ function drawMinimap() {
       g.closePath(); g.fill();
     }
   });
+  if (S.chaos && S.chaos.propane) { var pp=S.chaos.propane; g.fillStyle = (Date.now()%800<400)?"#ff3b30":"#ffd23c"; g.beginPath(); g.arc((pp.x+0.5)*sx,(pp.y+0.5)*sy,Math.max(3,sx*0.4),0,Math.PI*2); g.fill(); g.fillStyle="#000"; g.font="bold 8px monospace"; g.textAlign="center"; g.fillText(String(Math.max(0,pp.at-S.turn)),(pp.x+0.5)*sx,(pp.y+0.5)*sy+3); }
   if (ORB && ORB.target && CAMERA) {
     var camX = ORB.target.x * sx, camY = ORB.target.z * sy;
     g.strokeStyle = "rgba(106,217,255,.32)";
@@ -1920,7 +1943,7 @@ async function resolveShot(att, def, opts) {
   if (att.mag > 0 && att.mag < 99) att.mag--;
   if (att.side === "squad") S.stats.shots++;
   fireVisual(att, def, opts);
-      addLog(att.side === "squad" ? att.name + " fires at " + def.short + " — " + info.hit + "%" : att.short + " fires at " + def.name + " — " + info.hit + "%", att.side === "squad" ? "" : "dim");
+      var shooterName = att.side === "squad" ? att.name : att.short, targetName = def.side === "squad" ? def.name : def.short;
   await sleep(170);
 
   var hit = Math.random() * 100 < info.hit;
@@ -1933,12 +1956,11 @@ async function resolveShot(att, def, opts) {
     dmg = Math.max(1, dmg - (def.armor || 0));
     if (att.side === "squad") S.stats.hits++;
     applyDamage(def, dmg, crit ? "WALLOP" : "", att);
-    if (att.side === "squad") addLog("Hit " + def.short + " for " + dmg + (crit ? " — crit." : "."), "good");
-    else addLog(def.name + " takes " + dmg + (crit ? " — crit." : "."), "bad");
+    addLog(shooterName + " -> " + targetName + ": " + info.breakdown + " ... HIT for " + dmg + (crit ? " (crit)" : ""), att.side === "squad" ? "good" : "bad");
   } else {
     sfx("miss");
     floatText(def, "MISS", "#d8d0be");
-    addLog("Miss.", "dim");
+    addLog(shooterName + " -> " + targetName + ": " + info.breakdown + " ... MISS", "dim");
     if (info.cover.lv > 0 && info.cover.tile && Math.random() < 0.55) {
       damageCover(info.cover.tile.x, info.cover.tile.y, rand(2, 4));
     }
@@ -2143,6 +2165,7 @@ async function clickTile(x, y) {
 
   if (S.mode === "frag") { await throwFrag(x, y); return; }
   if (S.mode === "patch") { await doPatchTile(x, y); return; }
+  if (S.mode === "molotov") { await throwMolotov(x, y); return; }
 
   var u = selUnit();
   var other = unitAt(x, y);
@@ -2155,7 +2178,7 @@ async function clickTile(x, y) {
     if (S.target === other.id && canShoot(u, other)) { await doFire(); return; }
     S.target = other.id;
     var info = shotInfo(u, other);
-    if (info && u.mag > 0) addLog(u.name + " aims at " + other.short + " — " + info.hit + "%. Tap again to shoot.", "me");
+    if (info && u.mag > 0) addLog(u.name + " aims at " + other.short + ": " + info.breakdown + ". Tap again to shoot.", "me");
     else if (!los(u, other)) addLog("No line of sight — sneak around back.", "dim");
     else if (u.mag < 1) addLog("Empty. Load up.", "dim");
     renderHUD();
@@ -2163,6 +2186,7 @@ async function clickTile(x, y) {
   }
 
   if (!u || u.ap < 1) return;
+  if (S.chaos.noMove[u.id] === S.turn) { addLog(u.name + " can't move this turn (landlord inspection) — shoot, hunker or overwatch.", "bad"); return; }
   var r = reachable(u);
   var ok = r.reach.some(function (t) { return t.x === x && t.y === y; });
   if (!ok) { S.pendingMove = null; return; }
@@ -2201,7 +2225,8 @@ async function doFire() {
 }
 
 function doOverwatch() {
-  if (S.phase !== "player" || !S || S.busy || S.moving) return;
+  if (!S || S.phase !== "player" || S.busy || S.moving) return;
+  if (S.turn <= S.chaos.surgeUntil) { addLog("Power surge — overwatch is dead this round.", "bad"); return; }
   var u = selUnit();
   if (!u || u.ap < 1) return;
   u.ap = 0;
@@ -2222,7 +2247,7 @@ function doHunker() {
   u.ow = false;
   S.target = null;
   S.mode = null;
-  addLog(u.name + " gits down (+30 DEF).", "me");
+  addLog(u.name + " gits down (cover doubled, no crits).", "me");
   afterAction(u);
 }
 
@@ -2296,11 +2321,47 @@ async function reactionFire(mover) {
     if (!shotInfo(w, mover)) continue;
     w.ow = false;
     addLog("DEFENSE — " + (w.side === "squad" ? w.name : w.short) + " fires!", "me");
-    await resolveShot(w, mover, { aimMod: -15 });
+    await resolveShot(w, mover, { aimMod: -20, aimLabel: "overwatch" });
     updateLabel(w);
     renderHUD();
     await sleep(120);
   }
+}
+
+
+/* ---------- Trailer Chaos Cards + loot (patch) ---------- */
+function isWetTile(x,y){ return x >= Math.floor(W/2); } /* pond-side half */
+function nearPond(u){ for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){ if(tdef(terr(u.x+dx,u.y+dy)).water) return true; } return false; }
+function chaosBanner(title,sub){ showBanner("Trailer Chaos", title, sub, true); var b=el("banner"); if(b){ if(BANNER_T)clearTimeout(BANNER_T); BANNER_T=setTimeout(function(){b.classList.remove("on");},2500);} }
+function pickLoot(id){ if(!LOOT_DEFS[id])return; LOOT_NEXT=id; el("btn-again").dataset.next=""; el("endcard").classList.add("hidden"); S=freshState(); buildDock(); placeUnits(); S.phase="player"; S.selected=SQUADDEFS[0].id; if(THREE_OK)buildScene(); syncZoom(); missionIntro(); addLog("Loot chosen: "+LOOT_DEFS[id].name+" — "+LOOT_DEFS[id].desc+".","good"); renderHUD(); }
+function startMolotovMode(){ var u=selUnit(); if(!u||!u.molotov)return; S.mode="molotov"; addLog(u.name+" lights the moonshine molotov — pick a tile within 7.","me"); renderHUD(); }
+async function throwMolotov(x,y){ var u=selUnit(); if(!u||!u.molotov)return; if(Math.max(Math.abs(x-u.x),Math.abs(y-u.y))>7){addLog("Too far to throw.","dim");return;} S.mode=null;S.busy=true;u.molotov--;u.ap=0; addLog(u.name+" throws a moonshine molotov.","me"); explosionVisual(x,y); for(var yy=y-1;yy<=y+1;yy++)for(var xx=x-1;xx<=x+1;xx++){ if(!inB(xx,yy))continue; var t=unitAt(xx,yy); if(t)applyDamage(t,2,"MOLOTOV",u); var td=TILES[S.map[yy][xx]]; if(td&&td.cover===1&&td.h&&td.h<9999)damageCover(xx,yy,99); } await sleep(300); S.busy=false; afterAction(u); }
+var CHAOS_CARDS=["propane","pitbull","landlord","sprinklers","cousin","surge","gator","quiet"];
+async function drawChaos(force){
+  if(!S||S.over)return null;
+  var card=force||CHAOS_CARDS[rand(0,CHAOS_CARDS.length-1)];
+  if(!force && card===S.chaos.last) card=CHAOS_CARDS[(CHAOS_CARDS.indexOf(card)+1+rand(0,CHAOS_CARDS.length-2))%CHAOS_CARDS.length];
+  var prevCard=S.chaos.last; S.chaos.last=card;
+  var alive=S.units.filter(function(u){return u.alive;});
+  if(card==="propane"){
+    var props=[]; for(var y=0;y<H;y++)for(var x=0;x<W;x++){var ch=S.map[y][x]; if(ch==="P"||ch==="B")props.push({x:x,y:y});}
+    if(!props.length){ if(prevCard==="quiet"){S.chaos.last=prevCard; return drawChaos();} card="quiet";S.chaos.last="quiet";}
+    else{var pr=props[rand(0,props.length-1)]; S.chaos.propane={x:pr.x,y:pr.y,at:S.turn+2}; chaosBanner("PROPANE LEAK","It blows at the start of turn "+(S.turn+2)); addLog("CHAOS — PROPANE LEAK at "+pr.x+","+pr.y+": explodes start of turn "+(S.turn+2)+". Move!","bad"); drawMinimap(); return card;}
+  }
+  if(card==="pitbull"&&alive.length){ var dog={x:rand(0,W-1),y:Math.random()<0.5?0:H-1}; var near=alive.slice().sort(function(a,b){return tileDist(a,dog)-tileDist(b,dog);})[0]; chaosBanner("PITBULL LOOSE","Mushroom's cousin has opinions"); addLog("CHAOS — PITBULL LOOSE: bites "+(near.side==="squad"?near.name:near.short)+" for 1, then flees.","bad"); applyDamage(near,1,"PITBULL",null); return card; }
+  if(card==="landlord"){ S.units.forEach(function(u){ if(u.alive&&adjacentCoverLevel(u.x,u.y)===0)S.chaos.noMove[u.id]=S.turn+1; }); chaosBanner("LANDLORD INSPECTION","Out of cover? No move next turn"); addLog("CHAOS — LANDLORD INSPECTION: units not in cover lose their move next turn (can shoot/hunker/overwatch).","bad"); return card; }
+  if(card==="sprinklers"){ S.chaos.wetUntil=S.turn+1; chaosBanner("SPRINKLERS","Pond side is Wet: -10% aim in/out, 1 round"); addLog("CHAOS — SPRINKLERS: pond-side half Wet 1 round (-10% aim in/out, fire out).","bad"); return card; }
+  if(card==="cousin"){ var spots=[]; for(var yy=0;yy<H;yy++)for(var xx=0;xx<W;xx++){var td2=tdef(terr(xx,yy)); if(td2.mv<99&&!unitAt(xx,yy))spots.push({x:xx,y:yy});} if(spots.length){var sp=spots[rand(0,spots.length-1)]; S.chaos.cousin={x:sp.x,y:sp.y,hp:1}; chaosBanner("COUSIN SHOWS UP","1 HP, weak shot each turn"); addLog("CHAOS — COUSIN SHOWS UP at "+sp.x+","+sp.y+" (1 HP).","me"); var foes=foesAlive(); if(foes.length&&Math.random()<0.5){var f=foes[rand(0,foes.length-1)]; addLog("Cousin pops "+f.short+" for 1.","good"); applyDamage(f,1,"COUSIN",null);} } return card; }
+  if(card==="surge"){ S.chaos.surgeUntil=S.turn+1; S.units.forEach(function(u){u.ow=false;}); chaosBanner("POWER SURGE","Overwatch disabled 1 round, both sides"); addLog("CHAOS — POWER SURGE: overwatch disabled 1 round, both sides.","bad"); return card; }
+  if(card==="gator"){ var any=false; S.units.forEach(function(u){ if(u.alive&&nearPond(u)){S.chaos.gator[u.id]=S.turn+1;any=true;} }); if(!any){ if(prevCard==="quiet"){S.chaos.last=prevCard; return drawChaos();} card="quiet";S.chaos.last="quiet"; } else {chaosBanner("GATOR IN THE POND","Pond-side units: move out next turn or 1 dmg"); addLog("CHAOS — GATOR IN THE POND: units in/adjacent to pond move out next turn or take 1.","bad"); return card;} }
+  chaosBanner("QUIET NIGHT","Crickets."); addLog("CHAOS — QUIET NIGHT. Crickets.","dim"); return "quiet";
+}
+async function chaosTurnStart(){
+  if(!S)return;
+  if(S.chaos.propane&&S.turn>=S.chaos.propane.at){ var pr=S.chaos.propane; S.chaos.propane=null; addLog("CHAOS — the propane tank blows!","bad"); explosionVisual(pr.x,pr.y); for(var y=pr.y-1;y<=pr.y+1;y++)for(var x=pr.x-1;x<=pr.x+1;x++){ if(!inB(x,y))continue; var u=unitAt(x,y); if(u)applyDamage(u,2,"PROPANE",null); var td=TILES[S.map[y][x]]; if(td&&td.cover===1&&td.h&&td.h<9999)damageCover(x,y,99); } await sleep(300); }
+  /* gator: units still pond-side at start of the turn after warning take 1 */
+  S.units.forEach(function(u){ if(u.alive&&S.chaos.gator[u.id]===S.turn&&nearPond(u)){ addLog("Gator gets "+(u.side==="squad"?u.name:u.short)+" for 1.","bad"); applyDamage(u,1,"GATOR",null);} });
+  if(S.chaos.cousin&&S.chaos.cousin.hp>0){ var foes=foesAlive(); if(foes.length&&Math.random()<0.5){var f=foes[rand(0,foes.length-1)]; addLog("Cousin takes a weak shot at "+f.short+" for 1.","good"); applyDamage(f,1,"COUSIN",null);} }
 }
 
 /* ---------- enemy turn ---------- */
@@ -2367,6 +2428,7 @@ async function enemyAct(e) {
   }
   e.ap = 2;
   e.ow = false;
+  e.hunker = false;
   focusOn(e.x, e.y);
   await sleep(150);
 
@@ -2395,11 +2457,9 @@ async function enemyAct(e) {
     return;
   }
 
-  if (e.ap > 0 && Math.random() < 0.5) {
-    e.ow = true;
-    e.ap = 0;
-    addLog(e.short + " holds overwatch.", "dim");
-    updateLabel(e);
+  if (e.ap > 0) {
+    var flankedE = adjacentCoverLevel(e.x,e.y)>0 && squadAlive().some(function(q){ var inf=shotInfo(q,e); return inf && inf.flanked; });
+    if (flankedE || Math.random() < 0.35) { e.hunker = true; e.ap = 0; addLog(e.short + " hunkers down.", "dim"); updateLabel(e); }
   }
   renderHUD();
 }
@@ -2430,9 +2490,9 @@ async function endTurn() {
   S.target = null;
   S.mode = null;
   renderHUD();
-  showBanner("Ponderosa crew", "Hostile turn", foesAlive().length + " hostiles moving", true);
   sfx("enemy");
-  await sleep(420);
+  await drawChaos();
+  await sleep(900);
   await enemyPhase();
 }
 function startPlayerTurn() {
@@ -2456,6 +2516,7 @@ function startPlayerTurn() {
   S.selected = first ? first.id : null;
   S.target = null;
   S.mode = null;
+  chaosTurnStart();
   addLog("Turn " + S.turn + " — your move.", "");
   renderHUD();
   showBanner("Let's ride", "Your turn", "Turn " + S.turn + " · two actions each", false);
@@ -2532,6 +2593,7 @@ function showEnd(won) {
     el("end-next").innerHTML = "Custom battle &middot; Rating <b>" + rank + "</b> &middot; <a href=\"sun-n-fun-builder.html\" style=\"color:#ffd23c\">Back to the Match Builder</a>";
     el("btn-again").textContent = "Run it again \u25B6"; el("btn-again").dataset.next = "";
   }
+  var lbox=el("loot-box"); if(lbox){ lbox.innerHTML = won ? '<p class="lede"><b>Pick 1 loot for the rematch</b> (applies once, rematch only):</p><div class="lootgrid">' + Object.keys(LOOT_DEFS).map(function(id){return '<button onclick="pickLoot(\''+id+'\')"><b>'+LOOT_DEFS[id].name+'</b><span>'+LOOT_DEFS[id].desc+'</span></button>';}).join("") + '</div>' : ""; }
   el("endcard").classList.remove("hidden");
 }
 function missionIntro() {
@@ -2604,6 +2666,7 @@ function boot() {
   bindBtn("btn-fire", doFire);
   bindBtn("btn-ow", doOverwatch);
   bindBtn("btn-hunker", doHunker);
+  bindBtn("btn-molotov", startMolotovMode);
   bindBtn("btn-reload", doReload);
   bindBtn("btn-ability", doAbility);
   bindBtn("btn-cancel", cancelMode);
@@ -5364,6 +5427,8 @@ function updateLabel(u) {
       c.font = "700 15px 'Courier New', monospace";
       c.fillText("+" + u.aimBuff, 440, 58);
     }
+  } else if (u.hunker) {
+    c.fillStyle = "#9ad35c"; c.font = "700 16px 'Courier New', monospace"; c.fillText("HUNK", 432, 58);
   } else if (u.ow) {
     c.fillStyle = "#ff5a4a";
     c.font = "700 18px 'Courier New', monospace";

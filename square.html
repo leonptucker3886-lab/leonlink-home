@@ -235,6 +235,7 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
       <li><a href="/scenario-survival/">Survive</a></li>
       <li><a href="/blog.html">Read</a></li>
       <li><a href="/visiting-room.html">Visiting Room</a></li>
+      <li><a href="/improvements.html">Improvements</a></li>
       <li><a class="si" href="/account.html">Sign in</a></li>
     </ul>
   </div>
@@ -355,6 +356,14 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
       <a href="/journal/gaming-since-atari.html">From Atari to Everything: How Gaming Grew Up<span>Dec 9</span></a>
     </div>
 
+    <div id="improvements" style="margin-top:44px">
+      <p class="kicker">Patch notes</p>
+      <h2>Improvements log</h2>
+      <p class="lede">Every new version, patch, and piece of material as it goes out. Tap one for the full notes.</p>
+      <div class="feed" id="imp-items"></div>
+      <a class="all" href="/improvements.html">The complete log &rarr;</a>
+    </div>
+
     <div class="build">
       <p class="kicker">Custom work</p>
       <h2>Want something made?</h2>
@@ -383,11 +392,25 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
       <a href="/blog.html">Blog</a>
       <a href="/visiting-room.html">The Visiting Room</a>
       <a href="/series.html">Series</a>
+      <a href="/improvements.html">Improvements Log</a>
       <a href="/terms.html">Terms</a>
     </nav>
   </div>
 </footer>
 
+<script src="/js/improvements-data.js"></script>
+<script>
+// Improvements log: latest releases pull from the single data source.
+(function(){
+  var box=document.getElementById('imp-items');if(!box||!window.LL_IMPROVEMENTS)return;
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var items=window.LL_IMPROVEMENTS.slice().sort(function(a,b){return b.d.localeCompare(a.d)}).slice(0,5);
+  box.innerHTML=items.map(function(x){
+    var p=x.d.split('-');
+    return '<a href="/improvements.html#'+x.id+'">'+x.t.replace(/</g,'&lt;')+'<span>'+months[+p[1]-1]+' '+(+p[2])+'</span></a>';
+  }).join('');
+})();
+</script>
 <script>
 // Nav closes after a tap on phones.
 document.querySelectorAll('.nav ul a').forEach(function(a){

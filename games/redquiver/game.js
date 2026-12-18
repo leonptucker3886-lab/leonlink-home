@@ -4,6 +4,31 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
+  var VERSION = "1.3.0";
+  if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
+  function fillVersion() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
+  }
+  var lastUpdateCheck = 0, updateShown = false;
+  function newerVersion(a, b) {
+    var pa = String(a).split("."), pb = String(b).split(".");
+    for (var i = 0; i < 3; i++) { var x = parseInt(pa[i] || "0", 10), y = parseInt(pb[i] || "0", 10); if (x !== y) return x > y; }
+    return false;
+  }
+  function checkForUpdate() {
+    var now = Date.now();
+    if (updateShown || now - lastUpdateCheck < 60000 || typeof fetch !== "function") return;
+    lastUpdateCheck = now;
+    fetch("https://www.leonlink.net/games/redquiver/version.json?t=" + now, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.version && newerVersion(j.version, VERSION)) {
+          updateShown = true;
+          var b = document.getElementById("updateBanner");
+          if (b) { b.textContent = "Redquiver v" + j.version + " is live — tap to reload fresh"; b.hidden = false; }
+        }
+      }).catch(function () { });
+  }
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
@@ -139,13 +164,14 @@
     opts = opts || {};
     var head = zone === "head";
     var crit = head || profile.alwaysCrit || (opts.roll != null ? opts.roll : Math.random()) < (profile.crit || 0);
-    var mult = head ? 1.8 + (profile.headBonus || 0) : zone === "torso" ? (profile.torsoMult || 1) : 0.65;
+    var mult = head ? 1.7 + (profile.headBonus || 0) : zone === "torso" ? (profile.torsoMult || 1) : 0.65;
     if (crit && !head) mult *= 1.5;
     var raw = profile.dmg * mult + (zone === "torso" ? (profile.torsoBonus || 0) : 0);
     if (profile.savageBonus && target.stunned) raw *= 1 + profile.savageBonus;
     if (profile.ailing && target.ailing) raw *= 1 + profile.ailing;
     if (opts.shaken) raw *= 0.75;
-    var armorFactor = head ? 0.35 : zone === "torso" ? 1 : 0.5;
+    if (opts.dmgScale) raw *= opts.dmgScale;
+    var armorFactor = head ? 0.6 : zone === "torso" ? 1 : 0.5;
     var armorEff = (target.armor || 0) * armorFactor * (1 - (profile.pierce || 0));
     var dmg = Math.max(1, Math.round(raw - armorEff));
     if (opts.firstShot && profile.firstShot) dmg += profile.firstShot;
@@ -157,7 +183,7 @@
     var mult = zone === "head" ? 1.5 : zone === "torso" ? 1 : 0.75;
     var af = zone === "head" ? 0.35 : zone === "torso" ? 1 : 0.5;
     var dmg = Math.max(1, Math.round(enemy.dmg * mult - (player.armor || 0) * af));
-    if (braced) dmg = Math.max(1, Math.ceil(dmg * 0.45));
+    if (braced) dmg = Math.max(1, Math.ceil(dmg * (typeof braced === "number" ? braced : 0.45)));
     return { hit: true, evaded: false, zone: zone, dmg: dmg, braced: !!braced };
   }
   function makeEnemy(def, cycle, isPit) {
@@ -181,7 +207,7 @@
     return {
       name: t.name, title: w % 5 === 0 ? "Pit Warden · Wave " + w : "Bone Pit · Wave " + w,
       hp: Math.round(t.baseHp + w * 14 + Math.pow(w, 1.35) * 3),
-      dmg: t.baseDmg + Math.floor((w - 1) * 0.9),
+      dmg: t.baseDmg + Math.floor((w - 1) * 0.65),
       armor: Math.min(6, (t.armor || 0) + Math.floor((w - 1) / 4)),
       acc: Math.min(0.92, t.acc + w * 0.003),
       volley: (t.volley || 1) + (w % 5 === 0 && (t.volley || 1) === 1 ? 1 : 0),
@@ -208,7 +234,7 @@
       return null;
     }
     var hc = f - 0.86 * S;
-    if (Math.abs(y - hc) <= 0.17 * S) return "head";
+    if (Math.abs(y - hc) <= 0.12 * S) return "head";
     if (y >= f - 0.74 * S && y <= f - 0.28 * S) return "torso";
     if (y > f - 0.28 * S && y <= f + 3) return "legs";
     return null;
@@ -323,7 +349,7 @@
     visible: false, active: false, paused: false, over: false, state: "idle", id: 0, mode: null, node: null, quest: null,
     enemy: null, player: null, build: null, profile: null, combo: null, runBoons: {}, pit: null, boonsOpen: false,
     wind: 0, turn: 1, shotsLeft: 0, shotIndex: 0, arrows: [], tracers: [], gibs: [], splats: [], popups: [], motes: [], timers: [],
-    drag: null, braced: false, windupT: 0, windupMax: 1.3, enemyQueue: [], enemyHitsThisTurn: 0, shotsThisTurn: 0,
+    drag: null, braced: false, braceFactor: 0, windBase: 0, windupT: 0, windupMax: 1.3, enemyQueue: [], enemyHitsThisTurn: 0, shotsThisTurn: 0,
     finisherInfo: null, chapter: 0, arenaKey: "", bg: null, W: 390, H: 700, dpr: 1, groundY: 520, S: 100, px: 62, ex: 328,
     time: 0, shake: 0, flash: 0, stats: { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 },
     lastHit: null, surrenderResolved: false, playerDown: false, heldAimShown: false, introShown: false
@@ -341,7 +367,7 @@
   function ovOpen(id) { $(id).hidden = false; }
   function ovClose(id) { $(id).hidden = true; }
   function closeAllOverlays() {
-    ["ovStory", "ovLoadout", "ovArchive", "ovPause", "ovResult", "ovChoice", "ovBoons", "ovEnding", "ovHelp"].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
+    ["ovStory", "ovLoadout", "ovArchive", "ovPause", "ovResult", "ovChoice", "ovBoons", "ovEnding", "ovHelp", "ovNewAdventure"].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
     if ($("finisher")) $("finisher").classList.remove("on");
   }
   function refreshSoundLabels() {
@@ -364,6 +390,7 @@
   function refreshTitle() {
     var saved = hasSave();
     $("btnContinue").hidden = !saved;
+    if ($("btnNewAdventure")) $("btnNewAdventure").hidden = !saved;
     $("btnPlay").hidden = saved;
     if (saved) $("btnContinue").textContent = S.endingSeen || !nextStoryNode() ? "Continue the Hunt · New Cycle+" : "Continue the Hunt · " + clearedCount() + "/" + D.STORY.length;
     refreshSoundLabels();
@@ -379,6 +406,34 @@
   }
   function newGame() {
     S = defaultState(); S.started = true; save(); SFX.unlock(); SFX.ui(); enterCamp("hunt");
+  }
+  var naPending = null;
+  function openNewAdventure() {
+    naPending = null;
+    $("naFresh").hidden = false; $("naKeep").hidden = false; $("naConfirm").hidden = true;
+    $("naCancel").textContent = "Cancel";
+    $("naBody").innerHTML = "<p>Your current hunt: <b>" + clearedCount() + "/" + D.STORY.length + "</b> story duels cleared, Cycle " + roman(S.cycle) + ", ◆ " + S.marks + " marks.</p><p>Choose how the next adventure begins. You will be asked to confirm before anything is overwritten.</p>";
+    ovOpen("ovNewAdventure");
+  }
+  function naChoose(mode) {
+    naPending = mode;
+    $("naFresh").hidden = true; $("naKeep").hidden = true; $("naConfirm").hidden = false;
+    $("naCancel").textContent = "Back";
+    $("naBody").innerHTML = mode === "fresh"
+      ? "<p><b>Fresh Adventure</b> overwrites your save completely: story, quests, gear, marks and feats all gone. This cannot be undone.</p>"
+      : "<p><b>New Adventure+</b> overwrites story and side-quest progress, but keeps your whole collection, marks, feats and best Bone Pit depth. This cannot be undone.</p>";
+  }
+  function startNewAdventure() {
+    if (!naPending) return;
+    if (naPending === "fresh") {
+      var sound = S.sound, gore = S.gore;
+      S = defaultState(); S.sound = sound; S.gore = gore;
+    } else {
+      S = loadState();
+      S.cleared = []; S.quests = {}; S.choice = {}; S.endingSeen = false;
+    }
+    S.started = true; naPending = null; save(); closeAllOverlays(); SFX.unlock(); SFX.ui(); enterCamp("hunt");
+    toast("New Adventure begun. The trail starts again at Marrow's Rest.", "good");
   }
   function heroStatsHtml() {
     var b = getBuild({}), pr = getShotProfile();
@@ -438,7 +493,7 @@
   }
   function storyRewardFor(id, first) {
     var n = D.STORY.find(function (x) { return x.id === id; }); if (!n) return 0;
-    var base = first === false ? Math.max(15, Math.round(n.reward * 0.25)) : n.reward;
+    var base = first === false ? 8 : n.reward;
     return S.cycle > 1 && first !== false ? Math.round(base * (1 + 0.25 * (S.cycle - 1))) : base;
   }
   function rewardChips(q) {
@@ -455,7 +510,7 @@
     return out.map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("");
   }
   function renderQuestsTab() {
-    var html = '<p class="campLead">Six people need help. Each job is a duel with a reward you cannot buy. The canon history says Wren cleared all six and spared Hob the Kind. You can test the other road.</p>';
+    var html = '<p class="campLead">Nine people need help. Each job is a duel with a reward you cannot buy. The canon history says Wren cleared all nine and spared Hob the Kind. You can test the other road.</p>';
     D.QUESTS.forEach(function (q) {
       var unlocked = isQuestUnlocked(q), cleared = questCleared(q.id), qs = S.quests[q.id] || null;
       html += '<div class="questCard ' + (cleared ? "cleared" : "") + (unlocked ? "" : " locked") + '">';
@@ -463,7 +518,7 @@
       html += '<p><b>' + esc(q.npc) + '.</b> ' + esc(unlocked ? q.brief[0] : "Clear " + chapterNameOf(q.after) + " to hear this request.") + '</p>';
       if (cleared) html += '<p><b>Choice made:</b> ' + (q.choice ? (qs.choice === "kill" ? "You finished Hob." : "You lowered your bow.") : "Cleared. The bow ate the name.") + '</p>';
       if (unlocked) {
-        html += '<div class="qReward">' + (cleared ? "<span>Refight reward: ◆ 15 marks</span>" : rewardChips(q)) + '</div>';
+        html += '<div class="qReward">' + (cleared ? "<span>Refight reward: ◆ 8 marks</span>" : rewardChips(q)) + '</div>';
         html += '<div class="qFoot"><small>' + (cleared ? "Cleared. You can fight it again for a small purse." : "Reward paid on first clear.") + '</small><button class="btn ' + (cleared ? "ghost" : "gold") + ' sm" type="button" data-quest="' + q.id + '">' + (cleared ? "Refight" : "Take the Job") + '</button></div>';
       }
       html += '</div>';
@@ -615,7 +670,7 @@
   }
   function checkGearFeats() {
     if (S.bows.length >=8) awardFeat("armory");
-    if (S.armors.length >= 6) awardFeat("wardrobe");
+    if (S.armors.length >= 8) awardFeat("wardrobe");
   }
 
   /* ============================================================
@@ -665,7 +720,7 @@
     if (q.reward.armor) rewards += " · " + D.ARMORS[q.reward.armor].name;
     if (q.reward.relic) rewards += " · " + D.RELICS[q.reward.relic].name;
     if (q.choice) rewards = "Spare him: ◆ " + q.reward.marks + " + " + D.RELICS[q.reward.relic].name + "\nFinish him: ◆ " + q.killReward.marks + " + " + D.ARMORS[q.killReward.armor].name;
-    var html = '<p><b>' + esc(q.npc) + '.</b></p>' + paras(q.brief) + '<p style="margin-top:12px"><b>' + (cleared ? "Refight: ◆ 15 marks" : esc(rewards.replace(/\n/g, " · "))) + '</b></p>';
+    var html = '<p><b>' + esc(q.npc) + '.</b></p>' + paras(q.brief) + '<p style="margin-top:12px"><b>' + (cleared ? "Refight: ◆ 8 marks" : esc(rewards.replace(/\n/g, " · "))) + '</b></p>';
     openStoryOverlay({
       kick: q.kicker, title: q.name, html: html,
       goLabel: cleared ? "Fight Again" : "Take the Job", showBack: true, backLabel: "Not yet",
@@ -707,7 +762,7 @@
 
   function initBattleFields() {
     B.timers = []; B.arrows = []; B.tracers = []; B.gibs = []; B.splats = []; B.popups = []; B.enemyQueue = [];
-    B.drag = null; B.braced = false; B.windupT = 0; B.windupMax = 1.3; B.enemyHitsThisTurn = 0; B.shotsThisTurn = 0;
+    B.drag = null; B.braced = false; B.braceFactor = 0; B.windupT = 0; B.windupMax = 1.3; B.enemyHitsThisTurn = 0; B.shotsThisTurn = 0;
     B.turn = 1; B.finisherInfo = null; B.playerDown = false; B.surrenderResolved = false; B.lastHit = null; B.questChoice = null; B.enemyShotsFired = 0;
     B.streak = 0; B.parried = false; B.parryReflected = false; B._parryShown = false; B.sway = { amp: 0, spd: 0.7, phase: 0 };
     B.stats = { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 }; B.shake = 0; B.flash = 0; B.time = 0; B.boonsOpen = false;
@@ -728,7 +783,7 @@
     };
     B.enemy = makeEnemy(cfg.enemyDef, S.cycle, cfg.mode === "pit");
     B.combo = currentCombo(); B.profile = getShotProfile();
-    B.wind = cfg.wind != null ? cfg.wind : makeWind();
+    B.wind = cfg.wind != null ? cfg.wind : makeWind(); B.windBase = B.wind;
     B.bg = null; B.arenaKey = "";
     showScreen("battle");
     resizeFight(); B.enemy.x = B.ex; B.sway = makeSway();
@@ -785,7 +840,7 @@
     switch (B.state) {
       case "aim": return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : "Drag anywhere to aim. Lead the moving target — the arc shows only the first stretch.";
       case "flying": return "Arrow in the air…";
-      case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced. Incoming hits are cut by more than half.") : (B.windupT <= PARRY_WINDOW ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
+      case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced early. Incoming hits cut by 25%.") : (B.windupT <= PARRY_WINDOW ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
       case "enemyResolve": return "Hold fast…";
       case "finisher": return "The bow drinks deep.";
       case "wait": return "…";
@@ -827,7 +882,7 @@
     btn.classList.toggle("braced", B.state === "windup" && B.braced);
     btn.classList.toggle("parried", B.state === "windup" && B.braced && B.parried);
     btn.querySelector("span").textContent = B.state === "windup" && B.braced ? (B.parried ? "PARRIED" : "BRACED") : canParry ? "PARRY!" : "BRACE";
-    $("braceTxt").textContent = B.state === "windup" ? (B.braced ? (B.parried ? "perfect parry · nothing gets through" : "hits cut by 55%") : (canParry ? "tap now · perfect parry" : "tap near the end to parry")) : "wait for the draw";
+    $("braceTxt").textContent = B.state === "windup" ? (B.braced ? (B.parried ? "perfect parry · nothing gets through" : "early brace · hits cut 25%") : (canParry ? "tap now · perfect parry" : "tap near the end to parry")) : "wait for the draw";
     if (B.state !== "windup") btn.querySelector("i").style.transform = "scaleX(0)";
   }
 
@@ -846,7 +901,9 @@
     if (!fresh) {
       if (tickPlayerDotsStart()) return;
     }
-    B.drag = null; B.braced = false; B.player.braced = false; B.shotsLeft = B.profile.shots; B.shotIndex = 0; B.shotsThisTurn = 0; B.state = "aim";
+    B.drag = null; B.braced = false; B.braceFactor = 0; B.player.braced = false;
+    if (!fresh) B.wind = clamp((B.windBase || 0) + (Math.random() - 0.5) * 0.18, -0.75, 0.75);
+    B.shotsLeft = B.profile.shots; B.shotIndex = 0; B.shotsThisTurn = 0; B.state = "aim";
     updateBattleHud();
   }
   /* returns true when it ends the duel */
@@ -890,15 +947,15 @@
       after(0.85, function () { B.turn++; beginPlayerTurn(false); });
       return;
     }
-    B.state = "windup"; B.windupMax = Math.max(1.05, 1.32 - Math.min(0.22, (B.turn - 1) * 0.012)); B.windupT = B.windupMax; B.braced = false; B.player.braced = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.shotsLeft = 0; B.drag = null;
+    B.state = "windup"; B.windupMax = Math.max(1.05, 1.32 - Math.min(0.22, (B.turn - 1) * 0.012)); B.windupT = B.windupMax; B.braced = false; B.braceFactor = 0; B.player.braced = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.shotsLeft = 0; B.drag = null;
     updateBattleHud(); SFX.enemyDraw();
   }
   function braceNow() {
     if (B.state !== "windup" || B.braced || !B.active || B.over || B.paused) return;
-    B.braced = true; B.player.braced = true; B.parried = B.windupT <= PARRY_WINDOW;
+    B.braced = true; B.player.braced = true; B.parried = B.windupT <= PARRY_WINDOW; B.braceFactor = B.parried ? 0.45 : 0.75;
     SFX.brace();
     if (B.parried) { SFX.feat(); B.flash = Math.max(B.flash, 0.45); B.shake = Math.max(B.shake, 5); popup(B.px, B.groundY - 1.22 * B.S, "PERFECT PARRY", "#ffe6a0", 1.2); }
-    else popup(B.px, B.groundY - 1.2 * B.S, "BRACED", "#f5d79c", 0.9);
+    else popup(B.px, B.groundY - 1.2 * B.S, "BRACED EARLY −25%", "#d8c7a8", 1.0);
     updateBattleHud();
   }
   /* returns true if battle state changed by death or surrender */
@@ -930,7 +987,7 @@
       var hit = !evaded && Math.random() < clamp(e.acc + (p.enemyAccMod || 0), 0.15, 0.95);
       var zone = "torso";
       if (hit) { var r = Math.random(); zone = r < 0.2 ? "head" : r < 0.78 ? "torso" : "legs"; }
-      q.push(calcIncoming(e, p, zone, B.braced, hit, evaded, B.parried));
+      q.push(calcIncoming(e, p, zone, B.braced ? (B.braceFactor || 0.45) : false, hit, evaded, B.parried));
     }
     B.enemyQueue = q; B.state = "enemyResolve"; B.enemyHitsThisTurn = 0; updateBattleHud(); SFX.enemyShoot();
     processEnemyShot();
@@ -1005,7 +1062,10 @@
     var dx = Math.max(14, d.x - d.sx), dy = clamp(d.y - d.sy, -155, 105);
     var len = Math.sqrt(dx * dx + dy * dy), power = clamp(len / 135, 0.18, 1);
     var speed = (400 + 380 * power) * (B.profile.speed || 1);
-    return { vx: (dx / len) * speed, vy: (dy / len) * speed, power: power, dx: dx, dy: dy, len: len };
+    var hold = clamp(((window.performance ? performance.now() : Date.now()) - (d.t0 || 0)) / 2500, 0, 1);
+    var sway = Math.sin(B.time * 7.3) * 0.035 * hold, ca = Math.cos(sway), sa = Math.sin(sway);
+    var ux = dx / len, uy = dy / len;
+    return { vx: (ux * ca - uy * sa) * speed, vy: (ux * sa + uy * ca) * speed, power: power, dx: dx, dy: dy, len: len, sway: sway };
   }
   function traceShot(vx, vy, maxTime) {
     var o = launchOrigin(), x = o.x, y = o.y, dt = 0.006, pts = [], cross = null;
@@ -1030,14 +1090,13 @@
     if (B.state !== "aim" || B.over || !B.active) return;
     var d = B.drag; B.drag = null; if (!d) return;
     var rawx = d.x - d.sx, rawy = d.y - d.sy; if (Math.sqrt(rawx * rawx + rawy * rawy) < 14) return;
-    var dx = Math.max(14, rawx), dy = clamp(rawy, -155, 105);
-    var len = Math.sqrt(dx * dx + dy * dy), power = clamp(len / 135, 0.18, 1);
-    var speed = (400 + 380 * power) * (B.profile.speed || 1), baseAng = Math.atan2(dy, dx);
+    var aim = aimFromDrag(d); if (!aim) return;
+    var speed = Math.sqrt(aim.vx * aim.vx + aim.vy * aim.vy), baseAng = Math.atan2(aim.vy, aim.vx);
     var origin = launchOrigin(), count = B.profile.fan || 1, angs = count === 3 ? [-0.075, 0, 0.075] : [0];
     var shaken = B.player.shaken; B.player.shaken = false;
     for (var i = 0; i < count; i++) {
       var ang = baseAng + angs[i];
-      B.arrows.push({ owner: "player", x: origin.x + i * 1.5, y: origin.y + (i - 1) * 1.2, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, delay: i * 0.038, t: 0, rot: ang, resolved: false, dead: false, index: i, shaken: shaken });
+      B.arrows.push({ owner: "player", x: origin.x + i * 1.5, y: origin.y + (i - 1) * 1.2, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, delay: i * 0.038, t: 0, rot: ang, resolved: false, dead: false, index: i, shaken: shaken, dmgScale: count > 1 ? 0.6 : (B.profile.shots > 1 && B.shotIndex > 0 ? 0.7 : 1) });
     }
     B.stats.shots += count; B.shotsLeft = Math.max(0, B.shotsLeft - 1); B.shotIndex++; B.shotsThisTurn++; B.state = "flying"; B.shake = Math.max(B.shake, 2);
     SFX.shoot(S.equip.bow); updateBattleHud();
@@ -1114,9 +1173,16 @@
   }
   function resolvePlayerHit(zone, y, arrow) {
     var e = B.enemy, p = B.player, pr = B.profile;
+    var dodgeChance = (e.dodge || 0) * (zone === "head" ? 0.5 : 1);
+    if (dodgeChance > 0 && Math.random() < dodgeChance) {
+      popup(enemyX(), B.groundY - 1.08 * B.S, "EVADED", "#9fe1ff", 1.0); SFX.evade();
+      if (B.streak > 0) { if (B.streak >= 2) popup(B.px, B.groundY - 1.36 * B.S, "STREAK LOST", "#ffb0b0", 0.85); B.streak = 0; }
+      B.lastHit = { zone: zone, evaded: true, tags: tagsFromProfile(pr), bowId: S.equip.bow, arrowId: S.equip.arrow };
+      updateBattleHud(); return;
+    }
     var first = !p.firstShotUsed; p.firstShotUsed = true;
     var target = { armor: e.armor, stunned: e.stun > 0, ailing: e.bleed > 0 || !!(e.burn && e.burn.turns > 0) };
-    var res = calcShotDamage(pr, target, zone, { firstShot: first, shaken: !!(arrow && arrow.shaken), roll: Math.random() });
+    var res = calcShotDamage(pr, target, zone, { firstShot: first, shaken: !!(arrow && arrow.shaken), dmgScale: arrow && arrow.dmgScale, roll: Math.random() });
     var streakBonus = Math.min(0.42, Math.max(0, B.streak || 0) * 0.06);
     var dmg = Math.max(1, Math.round(res.dmg * (1 + streakBonus)));
     if (pr.leech > 0) { var h = healPlayer(Math.max(1, Math.round(dmg * pr.leech))); if (h > 0) popup(B.px, B.groundY - 1.18 * B.S, "+" + h, "#b9e6a0", 0.85); }
@@ -1153,17 +1219,20 @@
     if (zone === "dot" && info.dot === "burn") return { title: "ASHEN HOWL", kind: "burn", sub: "The bow eats the name: " + enemy.name + "." };
     if (zone === "dot" && info.dot === "bleed") return { title: "BLED DRY", kind: "bleed", sub: "The bow eats the name: " + enemy.name + "." };
     if (zone === "reflect") { title = "THORNED TO DEATH"; kind = "reflect"; }
-    else if (zone === "legs") { title = "FOLDED LIKE PAPER"; kind = "legs"; }
+    else if (zone === "legs") { title = t.bleed ? "HAMSTRUNG AND HOWLING" : "FOLDED LIKE PAPER"; kind = t.bleed ? "bleed" : "legs"; }
     else if (zone === "head") {
       if (t.storm) { title = "THUNDERSTRUCK"; kind = "storm"; }
       else if (t.thorn) { title = "CROWN OF THORNS"; kind = "thorn"; }
       else if (t.fire) { title = "CREMATED CROWN"; kind = "fire"; }
+      else if (t.bleed) { title = "EYE SOCKET HARVEST"; kind = "skull"; }
+      else if (t.heavy) { title = "HEAD NAILED TO THE GATE"; kind = "heavy"; }
       else { title = "SKULLSPLIT"; kind = "skull"; }
     } else {
       if (t.fire) { title = "BONFIRE OF RIBS"; kind = "fire"; }
       else if (t.storm) { title = "RIBLIGHTER"; kind = "storm"; }
       else if (t.thorn) { title = "HEART GARDEN"; kind = "thorn"; }
       else if (t.heavy) { title = "PINNED TO THE MAKER"; kind = "heavy"; }
+      else if (t.bleed) { title = "RIBS OPENED LIKE A BOOK"; kind = "bleed"; }
       else { title = "HEART HARVEST"; kind = "heart"; }
     }
     var nm = enemy.name;
@@ -1319,12 +1388,12 @@
         if (rw.relic && !isOwned("relic", rw.relic)) S.relics.push(rw.relic);
         if (rw.feat) { var fx = grantFeat(rw.feat); if (fx) feats.push(fx); }
       }
-    } else { marks = 15; S.marks += marks; }
+    } else { marks = 8; S.marks += marks; }
     S.started = true; S.wins = (S.wins || 0) + 1; if (!q.choice || outcome === "kill") S.kills = (S.kills || 0) + 1;
     function g(id) { var x = grantFeat(id); if (x) feats.push(x); }
     g("side_hand");
     if (D.QUESTS.every(function (x) { return questCleared(x.id); })) g("good_neighbor");
-    if (S.bows.length >= 8) g("armory"); if (S.armors.length >= 6) g("wardrobe");
+    if (S.bows.length >= 8) g("armory"); if (S.armors.length >= 8) g("wardrobe");
     save(); noteScore();
     var rewards = ["◆ " + marks + " marks" + (first ? "" : " (refight)")];
     if (first && rw) {
@@ -2295,6 +2364,15 @@
   function bindUI() {
     on($("btnPlay"), "click", function () { SFX.unlock(); SFX.ui(); newGame(); });
     on($("btnContinue"), "click", function () { SFX.unlock(); S = loadState(); SFX.ui(); enterCamp("hunt"); });
+    on($("btnNewAdventure"), "click", function () { SFX.unlock(); S = loadState(); SFX.ui(); openNewAdventure(); });
+    on($("naFresh"), "click", function () { SFX.ui(); naChoose("fresh"); });
+    on($("naKeep"), "click", function () { SFX.ui(); naChoose("keep"); });
+    on($("naConfirm"), "click", function () { startNewAdventure(); });
+    on($("naCancel"), "click", function () { SFX.ui(); if (naPending) openNewAdventure(); else ovClose("ovNewAdventure"); });
+    on($("updateBanner"), "click", function () {
+      try { location.replace("https://www.leonlink.net/games/redquiver.html?rqv=" + Date.now()); }
+      catch (e) { location.reload(); }
+    });
     on($("btnTitleLoadout"), "click", function () { SFX.unlock(); S = loadState(); SFX.ui(); openLoadout("title"); });
     on($("btnTitleArchive"), "click", function () { SFX.unlock(); SFX.ui(); openArchive("books"); });
     on($("btnTitleSound"), "click", function () { SFX.unlock(); toggleSound(); });
@@ -2381,8 +2459,10 @@
     requestAnimationFrame(frame);
   }
   function init() {
-    S = loadState(); SFX.setOn(S.sound); refreshSoundLabels(); bindUI();
-    showScreen("title"); refreshTitle();
+    S = loadState(); SFX.setOn(S.sound); refreshSoundLabels(); bindUI(); fillVersion();
+    showScreen("title"); refreshTitle(); checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    window.addEventListener("focus", checkForUpdate);
     requestAnimationFrame(frame);
     window.RQ = {
       get S() { return S; }, B: B, UI: UI, SFX: SFX,
