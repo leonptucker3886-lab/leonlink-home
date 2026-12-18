@@ -4,6 +4,18 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-long-shot',d:'2026-12-18',cat:'game',v:'v1.4.0',
+ t:'Redquiver v1.4.0 — Long Shot: real range, high ground, mini-boss phases',
+ s:'No more shooting somebody from five feet away. Every duel now has a real distance — 24 to 72 yards — with smaller far targets, arrow drop and wind drift that grow with range, high-ground ledges, gusting wind you read off a pennant, chargers that close in, kiters that fall back, and bosses/mini-bosses that change phases and drop a loot choice.',
+ details:['Range: each story duel, side quest and Bone Pit wave is set at 24-72 yards (shown in the intro, the camp list, the wind pill and yard ticks on the ground). Far enemies are drawn smaller and further away; gravity and wind push scale with distance, so long shots need a fuller draw and more arc. Long hits pay for it: +5% damage at 40+ yards, +10% at 50+, +18% at 65+, and far enemies shoot back less accurately.',
+ 'Terrain and elevation: rooftop, gate-ledge, abbey-step and watch-post foes hold high ground — you shoot uphill at a smaller target on a drawn ledge, and low arrows thunk into the ledge instead of passing through it.',
+ 'Wind reading: a red pennant mid-field shows wind direction and strength before you draw. Gusts arrive between turns (the pill reads GUSTING) and shove arrows sideways, hardest at long range.',
+ 'Behaviors: chargers (Cobb, Otho, the rat, the Brinehound, pit gnawers) close 7 yards a turn and hit harder inside 24 yards. Kiters (Hessa, Morrow, Picktooth, Mallow) fall back 5 yards when hit. Perched foes strafe less.',
+ 'Mini-bosses and phases: the Pyre Twins, Silent Choir, Unbroken\'s Echo, Brinehound and Faceless Coat are now mini-bosses, and every boss/mini-boss/Pit Warden fights in three phases — quicker feet at two-thirds health, then a final stand at one-third that adds damage and closes (or extends) the range.',
+ 'Loot choice: beating a boss or mini-boss lets you take one of three — 45 marks, a Fletcher\'s Cache (+12 on next duel\'s first arrow), or a Wind Reader (next duel\'s wind halved). Pit Wardens offer a purse or cache instead of a boon. New feats: Long Shot and Phasebreaker.',
+ 'Simulations (n=6,000/duel, chapter loadouts): typical play 92.9% average wins before, 91.4% after; skilled 99.1% to 98.5%; blind 70.5% to 67.9%. Final boss typical 42% to 37%, skilled 89% to 84% — harder at range, still beatable, and long shots hit harder when they land.',
+ 'Offline single file updated to redquiver-v1.4.0.html. The game checks version.json and offers a one-tap reload when a newer version is live. Saves carry over.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'leons-rpg-slice',d:'2026-12-18',cat:'game',v:'New game',
  t:'Leon\'s RPG — The Night the Square Went Dark',
  s:'A real walkable RPG slice: build your hero, walk the Square with Mushroom at your side, help April, Ali, Marcus and Courtney, fight what the dark let in, and face Bunny Man for the flame he stole.',
