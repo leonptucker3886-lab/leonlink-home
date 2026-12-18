@@ -4,7 +4,7 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
-  var VERSION = "1.4.2";
+  var VERSION = "1.7.0";
   if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
   function fillVersion() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
@@ -42,7 +42,7 @@
       version: 1, started: false, marks: 50, cleared: [], quests: {}, choice: {},
       bows: ["hollow"], arrows: ["broadhead"], armors: ["leathers"], relics: ["thimble"],
       equip: { bow: "hollow", arrow: "broadhead", armor: "leathers", relic: "thimble", cloak: "crimson" },
-      cycle: 1, wins: 0, kills: 0, bestPit: 0, feats: {}, gore: true, sound: true, endingSeen: false, cacheFirstShot: 0, cacheWind: 0
+      spell: "ember", cycle: 1, wins: 0, kills: 0, bestPit: 0, feats: {}, gore: true, sound: true, endingSeen: false, cacheFirstShot: 0, cacheWind: 0
     };
   }
   function loadState() {
@@ -64,6 +64,7 @@
       if (s.armors.indexOf(s.equip.armor) < 0) s.equip.armor = "leathers";
       if (s.relics.indexOf(s.equip.relic) < 0) s.equip.relic = "thimble";
       if (!D.CLOAKS[s.equip.cloak]) s.equip.cloak = "crimson";
+      if (!SPELLS[s.spell]) s.spell = "ember"; /* v1.7: last-armed spell preference carries in the save */
       if (typeof s.marks !== "number" || s.marks < 0) s.marks = 0;
       if (typeof s.cycle !== "number" || s.cycle < 1) s.cycle = 1;
       return s;
@@ -265,6 +266,35 @@
   function bossPhase(hp, maxHp) { var f = maxHp > 0 ? hp / maxHp : 0; return f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1; }
   function isBossLike(e) { return !!(e && (e.boss || e.mini)); }
 
+  /* ---- v1.7 Magic & Barricades (pure, sim-tested) ----
+     Original dark-fantasy arena and roster, unchanged. Mana spells are
+     armed on the next arrow only; stone/wood cover and a mid-field
+     ruined wall are real, destructible obstacles. */
+  var SPELLS = {
+    ember: { id: "ember", name: "Ember Arc", cost: 25, col: "#ff8a3a", desc: "Burn 4x2 on hit · breaks barriers twice as fast" },
+    frost: { id: "frost", name: "Frostbind", cost: 30, col: "#9fe1ff", desc: "65% root on hit: enemy loses its next shot" },
+    storm: { id: "storm", name: "Stormcall", cost: 40, col: "#ffe27a", desc: "+35% damage · enemy dodge halved" },
+    aegis: { id: "aegis", name: "Aegis Bloom", cost: 35, col: "#b9e38c", desc: "Heal 12 when loosed · next enemy volley halved" }
+  };
+  var MANA_START = 40, MANA_MAX = 100, MANA_HIT = 8, MANA_MISS = 3, MANA_TURN = 6, MANA_BARRIER = 4, MANA_SHATTER = 8, MANA_BLOCK = 2;
+  function spellScale(id) { return id === "storm" ? 1.35 : 1; }
+  function barrierDamage(base, spellId) { return Math.max(1, Math.round(base * (spellId === "ember" ? 2 : spellId === "storm" ? 1.25 : 1))); }
+  function coverBlockChance(zone) { return zone === "head" ? 0.10 : zone === "legs" ? 0.60 : 0.35; }
+  function barrierHpFor(id, chapter, wave, bossLike) {
+    var base = id === "ruin" ? 72 : id === "ecover" ? 54 : 42;
+    return base + (chapter || 0) * (id === "cover" ? 4 : 6) + Math.min(24, (wave || 0) * 2) + (bossLike && id !== "cover" ? 12 : 0);
+  }
+  /* Segment vs rectangle (Liang-Barsky): returns entry t in [0,1] or null. */
+  function segRectT(x0, y0, x1, y1, r) {
+    var dx = x1 - x0, dy = y1 - y0, t0 = 0, t1 = 1, p, q, i;
+    var ps = [-dx, dx, -dy, dy], qs = [x0 - r.x, r.x + r.w - x0, y0 - r.y, r.y + r.h - y0];
+    for (i = 0; i < 4; i++) { p = ps[i]; q = qs[i];
+      if (p === 0) { if (q < 0) return null; }
+      else { var t = q / p; if (p < 0) { if (t > t1) return null; if (t > t0) t0 = t; } else { if (t < t0) return null; if (t < t1) t1 = t; } }
+    }
+    return t0;
+  }
+
   /* ============================================================
      SOUND (all synthesized with Web Audio, no files)
      ============================================================ */
@@ -363,7 +393,7 @@
   })();
 
   if (typeof document === "undefined") {
-    module.exports = { D: D, calcShotDamage: calcShotDamage, calcIncoming: calcIncoming, getShotProfile: getShotProfile, makeEnemy: makeEnemy, makePitDef: makePitDef, zoneAt: zoneAt, aimAssistPx: aimAssistPx, rangeBand: rangeBand, rangePhysics: rangePhysics, bossPhase: bossPhase };
+    module.exports = { D: D, calcShotDamage: calcShotDamage, calcIncoming: calcIncoming, getShotProfile: getShotProfile, makeEnemy: makeEnemy, makePitDef: makePitDef, zoneAt: zoneAt, aimAssistPx: aimAssistPx, rangeBand: rangeBand, rangePhysics: rangePhysics, bossPhase: bossPhase, SPELLS: SPELLS, spellScale: spellScale, barrierDamage: barrierDamage, coverBlockChance: coverBlockChance, barrierHpFor: barrierHpFor, segRectT: segRectT, MANA: { start: MANA_START, max: MANA_MAX, hit: MANA_HIT, miss: MANA_MISS, turn: MANA_TURN, barrier: MANA_BARRIER, shatter: MANA_SHATTER, block: MANA_BLOCK } };
     return;
   }
 
@@ -374,7 +404,7 @@
     enemy: null, player: null, build: null, profile: null, combo: null, runBoons: {}, pit: null, boonsOpen: false,
     wind: 0, range: 38, elev: 0, terrain: "", eS: 100, eGroundY: 520, phase: 1, gusting: false, kitedThisTurn: false, closeBonusApplied: false, buffFirstShot: 0, turn: 1, shotsLeft: 0, shotIndex: 0, arrows: [], tracers: [], gibs: [], splats: [], popups: [], motes: [], timers: [],
     drag: null, braced: false, braceFactor: 0, windBase: 0, windupT: 0, windupMax: 1.3, enemyQueue: [], enemyHitsThisTurn: 0, shotsThisTurn: 0,
-    finisherInfo: null, chapter: 0, arenaKey: "", bg: null, W: 390, H: 700, dpr: 1, groundY: 520, S: 100, px: 62, ex: 328,
+    finisherInfo: null, mana: MANA_START, armedSpell: null, shield: false, barriers: [], enemyCast: null, enemyCastCd: 0, chapter: 0, arenaKey: "", bg: null, W: 390, H: 700, dpr: 1, groundY: 520, S: 100, px: 62, ex: 328,
     time: 0, shake: 0, flash: 0, stats: { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 },
     lastHit: null, surrenderResolved: false, playerDown: false, heldAimShown: false, introShown: false
   };
@@ -819,6 +849,10 @@
         e.dodge = Math.min(0.4, (e.dodge || 0) + 0.06);
         if (B.sway) B.sway.spd *= 1.35;
         popup(enemyX(), B.eGroundY - 1.34 * B.eS, "PHASE II — IT LEARNS YOU", "#ffcb6b", 1.7);
+        /* v1.7: a boss/mini-boss casts back from Phase II, and raises a
+           ward over its shattered barricade once. */
+        var ward = (B.barriers || []).filter(function (b) { return b.id === "ecover"; })[0];
+        if (ward && ward.hp <= 0) { ward.hp = Math.round(ward.maxHp * 0.6); ward.ward = true; popup(enemyX(), B.eGroundY - 1.05 * B.eS, "WARD RAISED — COVER RESTORED", "#c9a7ff", 1.5); }
       } else {
         e.dmg += e.boss ? 3 : 2;
         popup(enemyX(), B.eGroundY - 1.34 * B.eS, e.behavior === "kiter" ? "PHASE III — FINAL STAND" : "PHASE III — IT CLOSES IN", "#ff9a6b", 1.8);
@@ -828,10 +862,61 @@
     }
     updateBattleHud();
   }
+  function gainMana(n) { B.mana = clamp((B.mana || 0) + n, 0, MANA_MAX); }
+  function makeBarriers() {
+    var wave = B.mode === "pit" && B.pit ? B.pit.wave : 0, boss = isBossLike(B.enemy);
+    function mk(id, name, kind, frac, hFrac, wFrac) {
+      var hp = barrierHpFor(id, B.chapter || 0, wave, boss);
+      return { id: id, name: name, kind: kind, frac: frac, hFrac: hFrac, wFrac: wFrac, hp: hp, maxHp: hp, ward: false };
+    }
+    B.barriers = [
+      mk("cover", "Your Barricade", "wood", 0.17, 0.46, 0.38),
+      mk("ruin", "Ruined Wall", "ruin", 0.52, 0.52, 0.44),
+      mk("ecover", "Enemy Barricade", "stone", 0.86, 0.56, 0.38)
+    ];
+  }
+  function barrierRect(b) {
+    var cx = B.px + (B.ex - B.px) * b.frac;
+    var scale = b.id === "ecover" ? B.eS : B.S;
+    var h = b.hFrac * scale, w = Math.max(16, scale * b.wFrac);
+    var gy = b.id === "ecover" ? B.eGroundY : B.groundY;
+    return { x: cx - w / 2, y: gy - h, w: w, h: h, cx: cx, gy: gy };
+  }
+  /* Real segment collision against live barriers. Your own barricade is
+     excluded for your arrows: you shoot from behind it, over it. */
+  function barrierHit(x0, y0, x1, y1, includeOwn) {
+    var best = null;
+    (B.barriers || []).forEach(function (b) {
+      if (b.hp <= 0 || (!includeOwn && b.id === "cover")) return;
+      var r = barrierRect(b), t = segRectT(x0, y0, x1, y1, r);
+      if (t != null && (!best || t < best.t)) best = { b: b, r: r, t: t, x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t };
+    });
+    return best;
+  }
+  function damageBarrier(b, dmg, x, y) {
+    if (!b || b.hp <= 0) return false;
+    b.hp = Math.max(0, b.hp - dmg);
+    var broke = b.hp <= 0;
+    popup(x, y - 16, broke ? b.name.toUpperCase() + " SHATTERED" : b.name.toUpperCase() + " -" + dmg, broke ? "#ffe6a0" : "#d8c7a8", 1.05);
+    SFX.thunk(); B.shake = Math.max(B.shake, broke ? 9 : 4);
+    var cols = b.kind === "wood" ? ["#b99a6b", "#7d5836"] : ["#9a8f96", "#5d5468"];
+    for (var i = 0; i < (broke ? 18 : 7); i++) pushGib({ kind: "dust", x: x, y: y, vx: (Math.random() - 0.5) * 160, vy: -30 - Math.random() * 120, size: 2 + Math.random() * 3, age: 0, life: 0.7, bounces: 0, g: 420, col: cols[i % 2] });
+    updateBattleHud();
+    return broke;
+  }
+  function selectSpell(id) {
+    if (!SPELLS[id] || B.state !== "aim" || !B.active || B.over || B.paused) return;
+    S.spell = id; save();
+    if (B.armedSpell === id) { B.armedSpell = null; SFX.ui(); popup(B.px, B.groundY - 1.3 * B.S, SPELLS[id].name.toUpperCase() + " DISARMED", "#d8c7a8", 0.9); }
+    else if ((B.mana || 0) < SPELLS[id].cost) { SFX.deny(); popup(B.px, B.groundY - 1.3 * B.S, "NEED " + SPELLS[id].cost + " MANA", "#9fe1ff", 1.0); }
+    else { B.armedSpell = id; SFX.feat(); popup(B.px, B.groundY - 1.3 * B.S, SPELLS[id].name.toUpperCase() + " ARMED", SPELLS[id].col, 1.0); }
+    updateBattleHud();
+  }
   function initBattleFields() {
     B.timers = []; B.arrows = []; B.tracers = []; B.gibs = []; B.splats = []; B.popups = []; B.enemyQueue = [];
     B.drag = null; B.braced = false; B.braceFactor = 0; B.windupT = 0; B.windupMax = 1.3; B.enemyHitsThisTurn = 0; B.shotsThisTurn = 0;
     B.turn = 1; B.finisherInfo = null; B.playerDown = false; B.surrenderResolved = false; B.lastHit = null; B.questChoice = null; B.enemyShotsFired = 0;
+    B.mana = MANA_START; B.armedSpell = null; B.shield = false; B.barriers = []; B.enemyCast = null; B.enemyCastCd = 0;
     B.streak = 0; B.phase = 1; B.gusting = false; B.kitedThisTurn = false; B.closeBonusApplied = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.sway = { amp: 0, spd: 0.7, phase: 0 };
     B.stats = { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 }; B.shake = 0; B.flash = 0; B.time = 0; B.boonsOpen = false;
     B.introShown = true;
@@ -859,7 +944,7 @@
     if (S.cacheFirstShot || S.cacheWind) { S.cacheFirstShot = 0; S.cacheWind = 0; save(); }
     B.bg = null; B.arenaKey = "";
     showScreen("battle");
-    resizeFight(); layoutRange(); B.sway = makeSway();
+    resizeFight(); layoutRange(); makeBarriers(); B.sway = makeSway();
     B.state = "aim"; B.shotsLeft = B.profile.shots;
     updateBattleHud();
   }
@@ -912,7 +997,8 @@
   function hintText() {
     if (!B.active && B.state !== "finisher" && B.state !== "result" && B.state !== "defeat") return "";
     switch (B.state) {
-      case "aim": return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : (B.range || 38) + " yards" + (B.elev > 0.3 ? ", shooting uphill" : "") + (B.gusting ? ", gusting wind" : "") + ". Drag to aim — the preview and target zoom show your shot. Pull back to cancel.";
+      case "aim": if (B.armedSpell) return SPELLS[B.armedSpell].name + " armed — " + SPELLS[B.armedSpell].desc + ". Arc over the barricades and ruined wall, or break them. Pull back to cancel: no mana spent.";
+        return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : (B.range || 38) + " yards" + (B.elev > 0.3 ? ", shooting uphill" : "") + (B.gusting ? ", gusting wind" : "") + ". Drag to aim — arc over cover or break it; the zoom reads BLOCKED. Tap a spell to arm it.";
       case "flying": return "Arrow in the air…";
       case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced early. Incoming hits cut by 25%.") : (B.windupT <= PARRY_WINDOW ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
       case "enemyResolve": return "Hold fast…";
@@ -930,12 +1016,12 @@
     $("hEnemyArmor").textContent = "ARMOR " + e.armor;
     setBarWidth($("hEnemyHp"), Math.max(0, e.hp), e.maxHp);
     $("hEnemyHpTxt").textContent = Math.max(0, Math.ceil(e.hp)) + " / " + e.maxHp;
-    var es = []; if (isBossLike(e) && B.phase > 1) es.push("PHASE " + (B.phase === 2 ? "II" : "III")); if (e.behavior === "charger") es.push("CLOSING IN"); if (e.behavior === "kiter") es.push("FALLS BACK"); if (e.enraged) es.push("ENRAGED"); if (e.bleed > 0) es.push("BLEED " + e.bleed); if (e.burn && e.burn.turns > 0) es.push("BURN " + e.burn.dmg + "×" + e.burn.turns); if (e.stun > 0) es.push("ROOTED " + e.stun); if (!es.length) es.push(e.trait || "");
+    var es = []; if (isBossLike(e) && B.phase > 1) es.push("PHASE " + (B.phase === 2 ? "II" : "III")); if (e.behavior === "charger") es.push("CLOSING IN"); if (e.behavior === "kiter") es.push("FALLS BACK"); if (e.enraged) es.push("ENRAGED"); if (e.bleed > 0) es.push("BLEED " + e.bleed); if (e.burn && e.burn.turns > 0) es.push("BURN " + e.burn.dmg + "×" + e.burn.turns); if (e.stun > 0) es.push("ROOTED " + e.stun); if (isBossLike(e) && B.phase >= 2) es.push("CASTS BACK"); if (!es.length) es.push(e.trait || "");
     $("hEnemyStatus").textContent = es.join(" · ");
     $("hYouArmor").textContent = "ARMOR " + p.armor;
     setBarWidth($("hYouHp"), Math.max(0, p.hp), p.maxHp);
     $("hYouHpTxt").textContent = Math.max(0, Math.ceil(p.hp)) + " / " + p.maxHp;
-    var ys = []; if (p.bleed > 0) ys.push("BLEED " + p.bleed); if (p.burn && p.burn.turns > 0) ys.push((p.burnImmune ? "FIRE +" : "BURN ") + (p.burnImmune ? 4 : p.burn.dmg + "×" + p.burn.turns)); if (p.shaken) ys.push("SHAKEN");
+    var ys = []; if (p.bleed > 0) ys.push("BLEED " + p.bleed); if (p.burn && p.burn.turns > 0) ys.push((p.burnImmune ? "FIRE +" : "BURN ") + (p.burnImmune ? 4 : p.burn.dmg + "×" + p.burn.turns)); if (p.shaken) ys.push("SHAKEN"); if (B.shield) ys.push("AEGIS UP"); if (B.armedSpell) ys.push(SPELLS[B.armedSpell].name.toUpperCase() + " ARMED");
     if (!ys.length) ys.push(D.ARMORS[S.equip.armor].name);
     $("hYouStatus").textContent = ys.join(" · ");
     $("hTurn").textContent = "TURN " + B.turn;
@@ -948,6 +1034,15 @@
     var stEl = $("hStreak");
     if (stEl) { stEl.textContent = B.streak >= 2 ? "STREAK ×" + B.streak + " · NEXT +" + Math.min(42, B.streak * 6) + "% DMG" : ""; stEl.hidden = B.streak < 2; }
     $("hHint").textContent = hintText();
+    var mb = $("manaBar"); if (mb) mb.style.width = clamp(B.mana || 0, 0, MANA_MAX) + "%";
+    var mt = $("manaTxt"); if (mt) mt.textContent = "MANA " + Math.floor(B.mana || 0) + (B.armedSpell ? " · " + SPELLS[B.armedSpell].name.toUpperCase() : " · tap a spell");
+    Array.prototype.forEach.call(document.querySelectorAll("[data-spell]"), function (sbtn) {
+      var sp = SPELLS[sbtn.getAttribute("data-spell")]; if (!sp) return;
+      sbtn.classList.toggle("armed", B.armedSpell === sp.id);
+      sbtn.classList.toggle("cant", (B.mana || 0) < sp.cost && B.armedSpell !== sp.id);
+      sbtn.disabled = B.state !== "aim" || !B.active || B.over;
+      sbtn.setAttribute("aria-pressed", B.armedSpell === sp.id ? "true" : "false");
+    });
     var btn = $("braceBtn"), live = B.state === "windup" && !B.braced && B.active && !B.over;
     var canParry = live && B.windupT <= PARRY_WINDOW;
     btn.disabled = !live;
@@ -986,6 +1081,7 @@
         if (B.range <= 24 && !B.closeBonusApplied) { B.closeBonusApplied = true; B.enemy.dmg += 1; popup(enemyX(), B.eGroundY - 1.45 * B.eS, "TOO CLOSE — ITS SHOTS HIT HARDER", "#ff9a6b", 1.3); }
       }
     }
+    if (!fresh) gainMana(MANA_TURN); /* surviving to a new turn feeds the bow */
     B.shotsLeft = B.profile.shots; B.shotIndex = 0; B.shotsThisTurn = 0; B.state = "aim";
     updateBattleHud();
   }
@@ -1066,13 +1162,37 @@
   function fireEnemyVolley() {
     if (!B.active || B.over) return;
     var e = B.enemy, p = B.player, q = [];
+    /* v1.7: bosses/mini-bosses cast back from Phase II, every third
+       volley: Ember burns on hit, Frostbind shakes, Stormcall is
+       surer and harder. A perfect parry still beats all of it. */
+    B.enemyCast = null;
+    if (isBossLike(e) && B.phase >= 2) {
+      if ((B.enemyCastCd || 0) <= 0) {
+        B.enemyCast = ["ember", "frost", "storm"][(B.turn || 1) % 3];
+        B.enemyCastCd = 2;
+        popup(enemyX(), B.eGroundY - 1.32 * B.eS, "IT CASTS — " + SPELLS[B.enemyCast].name.toUpperCase(), SPELLS[B.enemyCast].col, 1.3);
+        SFX.enrage();
+      } else B.enemyCastCd--;
+    }
+    var cast = B.enemyCast;
     for (var i = 0; i < e.volley; i++) {
       var evaded = Math.random() < p.dodge;
-      var hit = !evaded && Math.random() < clamp(e.acc + (p.enemyAccMod || 0) + rangePhysics(B.range).enemyAccMod, 0.15, 0.95);
+      var acc = e.acc + (p.enemyAccMod || 0) + rangePhysics(B.range).enemyAccMod + (cast === "storm" ? 0.08 : 0);
+      var hit = !evaded && Math.random() < clamp(acc, 0.15, 0.95);
       var zone = "torso";
       if (hit) { var r = Math.random(); zone = r < 0.2 ? "head" : r < 0.78 ? "torso" : "legs"; }
-      q.push(calcIncoming(e, p, zone, B.braced ? (B.braceFactor || 0.45) : false, hit, evaded, B.parried));
+      var foe = cast === "storm" ? { dmg: e.dmg + 2 } : e;
+      var res = calcIncoming(foe, p, zone, B.braced ? (B.braceFactor || 0.45) : false, hit, evaded, B.parried);
+      res.cast = cast;
+      if (res.hit && !res.parried) {
+        /* Your barricade is real cover: low shots thud into the wood. */
+        var cover = (B.barriers || []).filter(function (b) { return b.id === "cover" && b.hp > 0; })[0];
+        if (cover && Math.random() < coverBlockChance(zone)) { res.blocked = cover.id; res.dmg = 0; }
+        else if (B.shield) res.dmg = Math.max(1, Math.ceil(res.dmg * 0.5));
+      }
+      q.push(res);
     }
+    if (B.shield && q.some(function (r) { return r.hit && !r.parried && !r.blocked; })) { B.shield = false; popup(B.px, B.groundY - 1.3 * B.S, "AEGIS BLOOM HOLDS", "#b9e38c", 1.1); }
     B.enemyQueue = q; B.state = "enemyResolve"; B.enemyHitsThisTurn = 0; updateBattleHud(); SFX.enemyShoot();
     processEnemyShot();
   }
@@ -1080,14 +1200,20 @@
     var S0 = B.S, x0 = enemyX() - 0.3 * B.eS, y0 = B.eGroundY - 0.6 * B.eS, x1 = B.px + 0.05 * S0, y1;
     if (!res.hit || res.evaded) { x1 = B.px - (res.evaded ? 0.4 : 0.18) * S0 - Math.random() * 18; y1 = B.groundY - (res.evaded ? 0.95 : 0.35) * S0 + Math.random() * 10; }
     else y1 = B.groundY - (res.zone === "head" ? 0.86 : res.zone === "torso" ? 0.52 : 0.16) * S0;
-    B.tracers.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: 0.22 / rangePhysics(B.range).speedScale, miss: !res.hit || res.evaded, col: res.hit ? "#ffd59a" : "#cfc3b6" });
+    if (res.blocked) { var bb = (B.barriers || []).filter(function (b) { return b.id === res.blocked; })[0]; if (bb) { var br = barrierRect(bb); x1 = br.cx + br.w / 2; y1 = br.y + br.h * 0.45; } }
+    B.tracers.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: 0.22 / rangePhysics(B.range).speedScale, miss: !res.hit || res.evaded, col: res.cast ? SPELLS[res.cast].col : res.hit ? "#ffd59a" : "#cfc3b6" });
   }
   function processEnemyShot() {
     if (!B.active || B.over) return;
     if (!B.enemyQueue.length) { finishEnemyTurn(); return; }
     var res = B.enemyQueue.shift(), e = B.enemy, p = B.player, S0 = B.S, SX = B.px, SY = B.groundY;
     spawnEnemyTracer(res); B.enemyShotsFired = (B.enemyShotsFired || 0) + 1;
-    if (res.parried) {
+    if (res.blocked) {
+      var bb2 = (B.barriers || []).filter(function (b) { return b.id === res.blocked; })[0];
+      if (bb2) { var br2 = barrierRect(bb2); damageBarrier(bb2, Math.max(5, Math.round(e.dmg * 1.4)), br2.cx + br2.w / 2, br2.y + br2.h * 0.45); }
+      gainMana(MANA_BLOCK);
+      popup(SX, SY - 1.08 * S0, "BLOCKED BY YOUR BARRICADE", "#d8c7a8", 1.0);
+    } else if (res.parried) {
       popup(SX, SY - 1.08 * S0, "PARRIED", "#ffe6a0", 1.0); SFX.brace();
       if (!B.parryReflected && e.hp > 0) {
         B.parryReflected = true;
@@ -1109,7 +1235,7 @@
       B.enemyHitsThisTurn++;
       var dead = hurtPlayer(res.dmg, "arrow");
       if (dead) return;
-      if (e.stunChance > 0 && Math.random() < e.stunChance) { p.shaken = true; popup(SX, SY - 1.28 * S0, "SHAKEN — next arrow −25%", "#ffd38a", 1.25); }
+      if (res.cast === "frost" || (e.stunChance > 0 && Math.random() < e.stunChance)) { p.shaken = true; popup(SX, SY - 1.28 * S0, (res.cast === "frost" ? "FROSTBIND — SHAKEN, next arrow −25%" : "SHAKEN — next arrow −25%"), "#ffd38a", 1.25); }
       if (p.reflect > 0 && e.hp > 0) {
         e.hp = Math.max(0, e.hp - p.reflect);
         popup(enemyX(), B.eGroundY - 1.05 * B.eS, "-" + p.reflect + " THORNS", "#b9e38c", 1.05); SFX.hit("torso", false); updateBattleHud();
@@ -1125,6 +1251,7 @@
     if (!B.active || B.over) return;
     var e = B.enemy, p = B.player;
     if (B.enemyHitsThisTurn > 0) {
+      if (B.enemyCast === "ember" && !p.burnImmune) { p.burn = p.burn ? { turns: Math.max(p.burn.turns, 2), dmg: Math.max(p.burn.dmg, 3) } : { turns: 2, dmg: 3 }; popup(B.px, B.groundY - 1.42 * B.S, "EMBER ARC BURNS YOU", "#ff8a3a", 1.1); }
       if (e.bleed > 0) { p.bleed += e.bleed; popup(B.px, B.groundY - 1.3 * B.S, "+" + e.bleed + " BLEED", "#ff9a9a", 0.95); }
       if (e.burn) {
         if (p.burnImmune) popup(B.px, B.groundY - 1.32 * B.S, "EMBERWEAVE DRINKS THE FLAME", "#b9e6a0", 1.1);
@@ -1171,7 +1298,9 @@
       var px = x, py = y;
       vx += ax * dt; vy += ph.gravity * dt; x += vx * dt; y += vy * dt;
       var done = false;
-      if (!cross && px < crossX && x >= crossX) {
+      var bh = barrierHit(px, py, x, y, false);
+      if (bh) { cross = { x: bh.x, y: bh.y, zone: null, blocked: bh.b.id, barrierName: bh.b.name }; done = true; }
+      else if (!cross && px < crossX && x >= crossX) {
         var frac = (crossX - px) / ((x - px) || 1), yAt = py + (y - py) * frac;
         var ac = assistedCross(yAt);
         cross = { x: crossX, y: ac.y, zone: ac.zone, assist: ac.assist };
@@ -1185,14 +1314,23 @@
   function fireFromDrag() {
     if (B.state !== "aim" || B.over || !B.active) return;
     var d = B.drag; B.drag = null; if (!d) return;
-    var rawx = d.x - d.sx, rawy = d.y - d.sy; if (Math.sqrt(rawx * rawx + rawy * rawy) < 22) return; /* pulled back: shot cancelled, no arrow spent */
+    var rawx = d.x - d.sx, rawy = d.y - d.sy; if (Math.sqrt(rawx * rawx + rawy * rawy) < 22) return; /* pulled back: shot cancelled, no arrow and no mana spent */
     var aim = aimFromDrag(d); if (!aim) return;
     var speed = Math.sqrt(aim.vx * aim.vx + aim.vy * aim.vy), baseAng = Math.atan2(aim.vy, aim.vx);
     var origin = launchOrigin(), count = B.profile.fan || 1, angs = count === 3 ? [-0.075, 0, 0.075] : [0];
     var shaken = B.player.shaken; B.player.shaken = false;
+    /* v1.7: mana is spent only now, on the loose, and the spell rides
+       the next arrow only (first of a fan / first of a multi-shot). */
+    var spell = null;
+    if (B.armedSpell && (B.mana || 0) >= SPELLS[B.armedSpell].cost) {
+      spell = B.armedSpell; B.mana -= SPELLS[spell].cost; B.armedSpell = null;
+      popup(origin.x, origin.y - 0.55 * B.S, SPELLS[spell].name.toUpperCase(), SPELLS[spell].col, 1.15); SFX.feat();
+      if (spell === "aegis") { var healed = healPlayer(12); B.shield = true; popup(B.px, B.groundY - 1.25 * B.S, "+" + healed + " · AEGIS UP", "#b9e38c", 1.2); SFX.heal(); }
+    } else if (B.armedSpell) B.armedSpell = null;
     for (var i = 0; i < count; i++) {
       var ang = baseAng + angs[i];
-      B.arrows.push({ owner: "player", x: origin.x + i * 1.5, y: origin.y + (i - 1) * 1.2, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, delay: i * 0.038, t: 0, rot: ang, resolved: false, dead: false, index: i, shaken: shaken, dmgScale: count > 1 ? 0.6 : (B.profile.shots > 1 && B.shotIndex > 0 ? 0.7 : 1) });
+      var baseScale = count > 1 ? 0.6 : (B.profile.shots > 1 && B.shotIndex > 0 ? 0.7 : 1);
+      B.arrows.push({ owner: "player", x: origin.x + i * 1.5, y: origin.y + (i - 1) * 1.2, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, delay: i * 0.038, t: 0, rot: ang, resolved: false, dead: false, index: i, shaken: shaken, baseScale: baseScale, spell: i === 0 ? spell : null, dmgScale: baseScale * (i === 0 ? spellScale(spell) : 1) });
     }
     B.stats.shots += count; B.shotsLeft = Math.max(0, B.shotsLeft - 1); B.shotIndex++; B.shotsThisTurn++; B.state = "flying"; B.shake = Math.max(B.shake, 2);
     SFX.shoot(S.equip.bow); updateBattleHud();
@@ -1203,6 +1341,7 @@
     else { B.state = "wait"; updateBattleHud(); after(0.3, startEnemyTurn); }
   }
   function handleMiss(a) {
+    gainMana(MANA_MISS);
     if (B.streak > 0) { if (B.streak >= 2) popup(clamp(a.x, 40, B.W - 40), Math.min(a.y, B.groundY - 40) - 12, "STREAK LOST", "#ffb0b0", 0.95); B.streak = 0; updateBattleHud(); }
     var x = clamp(a.x, 26, B.W - 26), y = Math.min(a.y, B.groundY - 6);
     if (a.x > B.W - 12) { x = B.W - 34; y = B.groundY - 34; } else if (a.x < 12) { x = 34; y = B.groundY - 24; }
@@ -1222,6 +1361,16 @@
         var prevX = a.x, prevY = a.y;
         a.t += h; var ph2 = rangePhysics(B.range); a.vx += B.wind * ph2.windAccel * (1 - (B.profile.ignoreWind || 0)) * h; a.vy += ph2.gravity * h; a.x += a.vx * h; a.y += a.vy * h; a.rot = Math.atan2(a.vy, a.vx);
         if (!a.resolved) {
+          var bh2 = barrierHit(prevX, prevY, a.x, a.y, false);
+          if (bh2) {
+            a.resolved = true; a.dead = true;
+            var broke = damageBarrier(bh2.b, barrierDamage(B.profile.dmg * (a.baseScale || 1), a.spell), bh2.x, bh2.y);
+            gainMana(MANA_BARRIER + (broke ? MANA_SHATTER : 0));
+            if (B.streak > 0) { if (B.streak >= 2) popup(B.px, B.groundY - 1.36 * B.S, "STREAK LOST", "#ffb0b0", 0.85); B.streak = 0; }
+            updateBattleHud();
+            if (B.state !== "flying") break;
+            continue;
+          }
           var crossX = enemyX() - 0.16 * B.eS;
           if (prevX < crossX && a.x >= crossX) {
             var frac = (crossX - prevX) / ((a.x - prevX) || 1), yAt = prevY + (a.y - prevY) * frac;
@@ -1272,11 +1421,12 @@
   }
   function resolvePlayerHit(zone, y, arrow) {
     var e = B.enemy, p = B.player, pr = B.profile;
-    var dodgeChance = (e.dodge || 0) * (zone === "head" ? 0.5 : 1);
+    var dodgeChance = (e.dodge || 0) * (zone === "head" ? 0.5 : 1) * (arrow && arrow.spell === "storm" ? 0.5 : 1);
     if (dodgeChance > 0 && Math.random() < dodgeChance) {
       popup(enemyX(), B.eGroundY - 1.08 * B.eS, "EVADED", "#9fe1ff", 1.0); SFX.evade();
       if (B.streak > 0) { if (B.streak >= 2) popup(B.px, B.groundY - 1.36 * B.S, "STREAK LOST", "#ffb0b0", 0.85); B.streak = 0; }
-      B.lastHit = { zone: zone, evaded: true, tags: tagsFromProfile(pr), bowId: S.equip.bow, arrowId: S.equip.arrow };
+      var etags = tagsFromProfile(pr); if (arrow && arrow.spell === "ember") etags.fire = true; if (arrow && arrow.spell === "storm") etags.storm = true;
+      B.lastHit = { zone: zone, evaded: true, tags: etags, bowId: S.equip.bow, arrowId: S.equip.arrow };
       updateBattleHud(); return;
     }
     var first = !p.firstShotUsed; p.firstShotUsed = true;
@@ -1288,12 +1438,14 @@
     if (first && B.buffFirstShot) { dmg += B.buffFirstShot; popup(B.px, B.groundY - 1.32 * B.S, "FLETCHER'S CACHE +" + B.buffFirstShot, "#ffe6a0", 1.1); B.buffFirstShot = 0; }
     if (pr.leech > 0) { var h = healPlayer(Math.max(1, Math.round(dmg * pr.leech))); if (h > 0) popup(B.px, B.groundY - 1.18 * B.S, "+" + h, "#b9e6a0", 0.85); }
     if (zone === "head" && pr.healOnHead > 0) { var h2 = healPlayer(pr.healOnHead); if (h2 > 0) popup(B.px, B.groundY - 1.3 * B.S, "+" + h2 + " KNUCKLEBONE", "#b9e6a0", 0.9); }
+    gainMana(MANA_HIT);
     e.hp = Math.max(0, e.hp - dmg);
     B.stats.hits++; if (zone === "head") B.stats.headshots++; B.stats.damage += dmg; B.stats.maxHit = Math.max(B.stats.maxHit, dmg);
     B.streak = (B.streak || 0) + 1;
     if (B.streak === 3 || B.streak === 6 || B.streak === 10) { popup(B.px, B.groundY - 1.44 * B.S, B.streak === 3 ? "BLOODRUSH ×3" : B.streak === 6 ? "RED HOUR ×6" : "DEATHWISH ×10", "#ffe6a0", 1.25); SFX.feat(); }
     B.shake = Math.max(B.shake, zone === "head" ? 11 : 7);
-    B.lastHit = { zone: zone, tags: tagsFromProfile(pr), bowId: S.equip.bow, arrowId: S.equip.arrow };
+    var htags = tagsFromProfile(pr); if (arrow && arrow.spell === "ember") htags.fire = true; if (arrow && arrow.spell === "storm") htags.storm = true;
+    B.lastHit = { zone: zone, tags: htags, bowId: S.equip.bow, arrowId: S.equip.arrow };
     var yLabel = B.eGroundY - (zone === "head" ? 1.13 : zone === "torso" ? 0.82 : 0.36) * B.eS;
     var label = (longBonus >= 0.1 ? "LONG SHOT " : "") + (zone === "head" ? "HEADSHOT " : res.crit ? "CRIT " : zone === "legs" ? "GRAZE " : "");
     popup(enemyX() - 4, yLabel, label + "-" + dmg, res.head ? "#ffd27a" : res.crit ? "#ffe6a8" : "#fff0e0", 1.15);
@@ -1304,6 +1456,9 @@
     if (e.hp <= 0) { beginFinisher(B.lastHit); return; }
     if (pr.bleed > 0) { e.bleed += pr.bleed; popup(enemyX() - 0.08 * B.eS, B.eGroundY - 1.3 * B.eS, "+" + pr.bleed + " BLEED", "#ff9a9a", 0.95); }
     if (pr.burn) { e.burn = mergeBurn(e.burn, pr.burn); popup(enemyX() + 0.06 * B.eS, B.eGroundY - 1.4 * B.eS, "+" + pr.burn.dmg + " BURN", "#ffb45e", 1.0); }
+    if (arrow && arrow.spell === "ember") { e.burn = mergeBurn(e.burn, { dmg: 4, turns: 2 }); popup(enemyX(), B.eGroundY - 1.5 * B.eS, "EMBER ARC BURNS", "#ff8a3a", 1.05); }
+    if (arrow && arrow.spell === "frost" && Math.random() < 0.65) { e.stun = Math.max(e.stun, 1); popup(enemyX(), B.eGroundY - 1.5 * B.eS, "FROSTBIND — ROOTED", "#9fe1ff", 1.2); }
+    else if (arrow && arrow.spell === "frost") popup(enemyX(), B.eGroundY - 1.5 * B.eS, "FROSTBIND SLIPS", "#9fe1ff", 0.95);
     var stunChance = pr.rootOnHit ? 1 : (pr.stunChance || 0);
     if (stunChance > 0 && Math.random() < stunChance) {
       var turns = pr.rootOnHit || pr.stunTurns || 1; e.stun = Math.max(e.stun, turns);
@@ -2367,6 +2522,116 @@
     }
     ctx.restore();
   }
+
+  /* v1.7 barricades: wood-and-iron in front of Wren, a broken stone
+     ruin mid-field, stone-and-timber in front of the enemy. Same
+     night/parchment/gold/blood palette as the original arena. */
+  function drawBarriers(ctx) {
+    (B.barriers || []).forEach(function (b) {
+      var r = barrierRect(b), frac = clamp(b.hp / b.maxHp, 0, 1);
+      ctx.save();
+      // ground shadow / rubble bed
+      ctx.fillStyle = "rgba(0,0,0,.42)";
+      ctx.beginPath(); ctx.ellipse(r.cx, r.gy + 4, r.w * 0.72, 5, 0, 0, 6.29); ctx.fill();
+      if (b.hp <= 0) {
+        // shattered: a low rubble pile stays on the field
+        var cols = b.kind === "wood" ? ["#5d4028", "#7d5836", "#3a2a1c"] : ["#4a4256", "#665c74", "#332c3e"];
+        for (var i = 0; i < 7; i++) {
+          var rw = r.w * (0.22 + (i % 3) * 0.08), rx = r.x + (i / 6) * r.w - rw / 2, rh = 4 + (i % 4) * 2.2;
+          ctx.fillStyle = cols[i % 3]; rr(ctx, rx, r.gy - rh, rw, rh, 2); ctx.fill();
+          ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.lineWidth = 1; rr(ctx, rx, r.gy - rh, rw, rh, 2); ctx.stroke();
+        }
+        ctx.restore(); return;
+      }
+      if (b.kind === "wood") {
+        // horizontal planks, two posts, diagonal brace, iron bands
+        var rows = 4, rh2 = r.h / rows;
+        for (var pi = 0; pi < rows; pi++) {
+          var py = r.gy - rh2 * (pi + 1), inset = (pi % 2) * 2;
+          var wg = ctx.createLinearGradient(r.x, py, r.x, py + rh2);
+          wg.addColorStop(0, pi % 2 ? "#7d5836" : "#8a653e"); wg.addColorStop(1, pi % 2 ? "#54381f" : "#63452a");
+          ctx.fillStyle = wg; rr(ctx, r.x + inset, py, r.w - inset * 2, rh2 - 1.5, 3); ctx.fill();
+          ctx.strokeStyle = "rgba(12,7,8,.65)"; ctx.lineWidth = 1.3; rr(ctx, r.x + inset, py, r.w - inset * 2, rh2 - 1.5, 3); ctx.stroke();
+          ctx.strokeStyle = "rgba(243,234,216,.16)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(r.x + inset + 3, py + rh2 * 0.45); ctx.lineTo(r.x + r.w - inset - 3, py + rh2 * 0.38); ctx.stroke();
+        }
+        ctx.fillStyle = "#4a3220";
+        ctx.fillRect(r.x + 1, r.y - 3, 5, r.h + 3); ctx.fillRect(r.x + r.w - 6, r.y - 3, 5, r.h + 3);
+        ctx.strokeStyle = "#3a2818"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(r.x + 4, r.gy - 3); ctx.lineTo(r.x + r.w - 4, r.y + 5); ctx.stroke();
+        ctx.fillStyle = "rgba(30,26,34,.92)";
+        ctx.fillRect(r.x, r.y + r.h * 0.30, r.w, 3.5); ctx.fillRect(r.x, r.y + r.h * 0.68, r.w, 3.5);
+        ctx.fillStyle = "#c9bfa8";
+        [[0.18, 0.30], [0.82, 0.30], [0.18, 0.68], [0.82, 0.68]].forEach(function (n) { ctx.beginPath(); ctx.arc(r.x + r.w * n[0], r.y + r.h * n[1] + 1.7, 1.5, 0, 6.29); ctx.fill(); });
+      } else {
+        // stacked stone blocks; the ruin has a broken, notched top
+        var srows = 4, srh = r.h / srows;
+        for (var si = 0; si < srows; si++) {
+          var sy = r.gy - srh * (si + 1), off = si % 2 ? -r.w * 0.16 : 0;
+          for (var sj = -1; sj < 3; sj++) {
+            var bx = r.x + off + sj * r.w * 0.52, bw2 = r.w * 0.50;
+            if (bx + bw2 < r.x || bx > r.x + r.w) continue;
+            var clipX = Math.max(bx, r.x), clipW = Math.min(bx + bw2, r.x + r.w) - clipX;
+            if (clipW <= 2) continue;
+            var top = sy;
+            if (b.kind === "ruin" && si === srows - 1) top = sy + ((sj + 1) % 3) * srh * 0.34; /* broken skyline */
+            var sg = ctx.createLinearGradient(clipX, top, clipX, sy + srh);
+            sg.addColorStop(0, (si + sj) % 2 ? "#6b6076" : "#7a6e86"); sg.addColorStop(1, (si + sj) % 2 ? "#413a4c" : "#4c4359");
+            ctx.fillStyle = sg; rr(ctx, clipX + 0.7, top, clipW - 1.4, sy + srh - top - 1.5, 2.5); ctx.fill();
+            ctx.strokeStyle = "rgba(10,7,12,.6)"; ctx.lineWidth = 1.2; rr(ctx, clipX + 0.7, top, clipW - 1.4, sy + srh - top - 1.5, 2.5); ctx.stroke();
+            ctx.fillStyle = "rgba(243,234,216,.14)"; ctx.fillRect(clipX + 2, top + 1.5, Math.max(0, clipW - 5), 2);
+          }
+        }
+        if (b.kind === "stone") { /* timber cap on the enemy barricade */
+          ctx.fillStyle = "#5d4028"; rr(ctx, r.x - 2, r.y - 5, r.w + 4, 6, 2.5); ctx.fill();
+          ctx.strokeStyle = "rgba(12,7,8,.6)"; ctx.lineWidth = 1.2; rr(ctx, r.x - 2, r.y - 5, r.w + 4, 6, 2.5); ctx.stroke();
+        } else { /* a fallen lintel leaning on the ruin */
+          ctx.save(); ctx.translate(r.cx + r.w * 0.30, r.gy - 2); ctx.rotate(-0.62);
+          ctx.fillStyle = "#584e66"; rr(ctx, -3.5, -r.h * 0.62, 7, r.h * 0.62, 2); ctx.fill();
+          ctx.strokeStyle = "rgba(10,7,12,.55)"; ctx.lineWidth = 1.1; rr(ctx, -3.5, -r.h * 0.62, 7, r.h * 0.62, 2); ctx.stroke();
+          ctx.restore();
+        }
+        // moss in the mortar
+        ctx.fillStyle = "rgba(96,128,72,.5)";
+        ctx.beginPath(); ctx.ellipse(r.x + r.w * 0.24, r.gy - r.h * 0.28, r.w * 0.13, 3, 0, 0, 6.29); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(r.x + r.w * 0.74, r.gy - r.h * 0.58, r.w * 0.10, 2.4, 0, 0, 6.29); ctx.fill();
+      }
+      // cracks deepen as health falls
+      if (frac < 0.66) {
+        ctx.strokeStyle = "rgba(8,5,8,.85)"; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(r.cx - 3, r.y + 4); ctx.lineTo(r.cx + 2, r.y + r.h * 0.42); ctx.lineTo(r.cx - 2, r.gy - 4); ctx.stroke();
+      }
+      if (frac < 0.34) {
+        ctx.beginPath(); ctx.moveTo(r.cx + r.w * 0.28, r.y + 7); ctx.lineTo(r.cx + 1, r.y + r.h * 0.58); ctx.lineTo(r.cx + r.w * 0.22, r.gy - 5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(r.cx - r.w * 0.30, r.y + r.h * 0.3); ctx.lineTo(r.cx - 2, r.y + r.h * 0.52); ctx.stroke();
+      }
+      if (b.ward) { /* boss ward runes over the restored cover */
+        ctx.strokeStyle = "rgba(201,167,255,.8)"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(r.cx, r.y + r.h * 0.48, r.w * 0.72, r.h * 0.58, 0, 0, 6.29); ctx.stroke();
+        ctx.fillStyle = "rgba(201,167,255,.9)";
+        for (var wi = 0; wi < 5; wi++) { var wa = B.time * 1.4 + wi * 1.257; ctx.beginPath(); ctx.arc(r.cx + Math.cos(wa) * r.w * 0.72, r.y + r.h * 0.48 + Math.sin(wa) * r.h * 0.58, 2, 0, 6.29); ctx.fill(); }
+      }
+      // HP bar
+      var hbw = Math.max(34, r.w + 16);
+      ctx.fillStyle = "rgba(8,5,8,.78)"; rr(ctx, r.cx - hbw / 2, r.y - 17, hbw, 6.5, 3); ctx.fill();
+      ctx.strokeStyle = "rgba(232,163,61,.45)"; ctx.lineWidth = 0.8; rr(ctx, r.cx - hbw / 2, r.y - 17, hbw, 6.5, 3); ctx.stroke();
+      ctx.fillStyle = frac > 0.34 ? "#d8b36a" : "#e05252";
+      if (frac > 0) { rr(ctx, r.cx - hbw / 2 + 1, r.y - 16, Math.max(2, (hbw - 2) * frac), 4.5, 2); ctx.fill(); }
+      ctx.restore();
+    });
+  }
+  function drawAegis(ctx) {
+    if (!B.shield || !B.player) return;
+    ctx.save();
+    var cx = B.px, cy = B.groundY - 0.52 * B.S;
+    ctx.strokeStyle = "rgba(185,227,140,.75)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 0.42 * B.S, 0.60 * B.S, 0, 0, 6.29); ctx.stroke();
+    ctx.strokeStyle = "rgba(185,227,140,.28)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 0.42 * B.S, 0.60 * B.S, 0, 0, 6.29); ctx.stroke();
+    ctx.fillStyle = "rgba(220,245,202,.95)";
+    for (var i = 0; i < 6; i++) { var a = B.time * 1.8 + i * 1.047; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 0.42 * B.S, cy + Math.sin(a) * 0.60 * B.S, 2.2, 0, 6.29); ctx.fill(); }
+    ctx.restore();
+  }
   function drawAimPreview(ctx) {
     if (!B.drag || B.state !== "aim") return;
     var d = B.drag, aim = aimFromDrag(d); if (!aim) return;
@@ -2380,7 +2645,7 @@
     for (var i = 0; i < n; i++) {
       var pt = pts[i], k = i / Math.max(1, n - 1);
       ctx.globalAlpha = 0.9 * (1 - k * 0.72);
-      ctx.fillStyle = "rgba(255,235,205,1)";
+      ctx.fillStyle = B.armedSpell ? SPELLS[B.armedSpell].col : "rgba(255,235,205,1)";
       ctx.strokeStyle = "rgba(10,6,10,.55)"; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.0 - k * 1.4, 0, 6.29); ctx.stroke();
       ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.6 - k * 1.2, 0, 6.29); ctx.fill();
@@ -2424,17 +2689,27 @@
       ctx.fillRect(x + 3, feetY - bands[bi][0] * S0, w - 6, (bands[bi][0] - bands[bi][1]) * S0);
     }
     drawArcher(ctx, { x: cx, feetY: feetY, S: S0, facing: -1, enemy: true, palette: B.enemy.palette, helm: B.enemy.helm, bowStyle: B.enemy.bowStyle, kind: B.enemy.kind, boss: B.enemy.boss, pose: 0.22, t: B.time, seed: 2 });
+    // enemy barricade silhouette in the zoom: low shots die on stone
+    var ecover = (B.barriers || []).filter(function (b) { return b.id === "ecover" && b.hp > 0; })[0];
+    if (ecover) {
+      var cw2 = 17, ch2 = ecover.hFrac * S0, cx2 = cx - 0.30 * S0;
+      ctx.fillStyle = "rgba(74,66,86,.94)"; rr(ctx, cx2 - cw2 / 2, feetY - ch2, cw2, ch2, 2.5); ctx.fill();
+      ctx.strokeStyle = "rgba(232,163,61,.55)"; ctx.lineWidth = 1; rr(ctx, cx2 - cw2 / 2, feetY - ch2, cw2, ch2, 2.5); ctx.stroke();
+      ctx.strokeStyle = "rgba(10,7,12,.6)";
+      for (var rwi = 1; rwi < 4; rwi++) { ctx.beginPath(); ctx.moveTo(cx2 - cw2 / 2, feetY - ch2 * rwi / 4); ctx.lineTo(cx2 + cw2 / 2, feetY - ch2 * rwi / 4); ctx.stroke(); }
+      ctx.fillStyle = "#5d4028"; rr(ctx, cx2 - cw2 / 2 - 1.5, feetY - ch2 - 4, cw2 + 3, 4.5, 2); ctx.fill();
+    }
     // projected crossing marker
     if (full.cross) {
       var my = clamp(feetY - (B.eGroundY - full.cross.y) / Math.max(1, B.eS) * S0, y + 36, feetY + 4);
       var mx = cx - 0.16 * S0;
-      var col = full.cross.zone === "head" ? "#ff5a4d" : full.cross.zone === "torso" ? "#ffd38a" : full.cross.zone === "legs" ? "#bfe3ea" : "#9a8f96";
+      var col = full.cross.blocked ? "#ff5a4d" : full.cross.zone === "head" ? "#ff5a4d" : full.cross.zone === "torso" ? "#ffd38a" : full.cross.zone === "legs" ? "#bfe3ea" : "#9a8f96";
       ctx.strokeStyle = col; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(mx, my, 8, 0, 6.29); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(mx - 12, my); ctx.lineTo(mx - 4, my); ctx.moveTo(mx + 4, my); ctx.lineTo(mx + 12, my);
       ctx.moveTo(mx, my - 12); ctx.lineTo(mx, my - 4); ctx.moveTo(mx, my + 4); ctx.lineTo(mx, my + 12); ctx.stroke();
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, 6.29); ctx.fill();
-      ctx.font = "900 9px system-ui, sans-serif"; ctx.fillText(full.cross.zone ? full.cross.zone.toUpperCase() : "MISS", x + w / 2, y + h - 3);
+      ctx.font = "900 9px system-ui, sans-serif"; ctx.fillText(full.cross.blocked ? "BLOCKED — ARC OR BREAK" : full.cross.zone ? full.cross.zone.toUpperCase() : "MISS", x + w / 2, y + h - 3);
     } else {
       ctx.fillStyle = "#9a8f96"; ctx.font = "900 9px system-ui, sans-serif";
       ctx.fillText(full.end.x < enemyX() ? "SHORT — MORE DRAW" : "LONG — EASE OFF", x + w / 2, y + h - 3);
@@ -2536,8 +2811,9 @@
       drawArcher(ctx, { x: B.px + Math.sin(B.time * 1.5) * 0.8, feetY: B.groundY, S: B.S, facing: 1, cloak: D.CLOAKS[S.equip.cloak], armorId: S.equip.armor, bowId: S.equip.bow, pose: B.playerDown ? 0 : ppose, t: B.time, seed: 1 });
       ctx.restore();
     }
+    drawBarriers(ctx); drawAegis(ctx);
     var look = BOW_LOOK[S.equip.bow] || BOW_LOOK.hollow;
-    for (var i = 0; i < B.arrows.length; i++) { var a = B.arrows[i]; if (a.delay > 0 || a.dead) continue; drawArrowSprite(ctx, a.x, a.y, a.rot, look, B.profile && B.profile.fan > 0); }
+    for (var i = 0; i < B.arrows.length; i++) { var a = B.arrows[i]; if (a.delay > 0 || a.dead) continue; drawArrowSprite(ctx, a.x, a.y, a.rot, a.spell ? { accent: SPELLS[a.spell].col } : look, B.profile && B.profile.fan > 0); }
     for (i = 0; i < B.tracers.length; i++) drawTracer(ctx, B.tracers[i]);
     drawGibs(ctx); drawPopups(ctx);
     if (B.state === "aim") drawAimPreview(ctx);
@@ -2678,6 +2954,7 @@
     on($("endingCamp"), "click", function () { SFX.ui(); enterCamp("hunt"); });
     on($("endingArchive"), "click", function () { SFX.ui(); ovClose("ovEnding"); openArchive("books"); });
     on($("battleMenu"), "click", function () { SFX.ui(); openPause(); });
+    on($("spellRow"), "click", function (e) { var b = closestEl(e.target, "button[data-spell]"); if (!b || b.disabled) return; SFX.unlock(); selectSpell(b.getAttribute("data-spell")); });
     on($("pauseResume"), "click", function () { SFX.ui(); closePause(); });
     on($("pauseSound"), "click", function () { SFX.unlock(); toggleSound(); });
     on($("pauseHelp"), "click", function () { SFX.ui(); openHelp(); });
@@ -2731,6 +3008,7 @@
     requestAnimationFrame(frame);
     window.RQ = {
       get S() { return S; }, B: B, UI: UI, SFX: SFX,
+      SPELLS: SPELLS, selectSpell: selectSpell,
       startStoryBattle: startStoryBattle, startQuestBattle: startQuestBattle, startPitRun: startPitRun,
       enterCamp: enterCamp, enterTitle: enterTitle, openNodeIntro: openNodeIntro, openLoadout: openLoadout,
       openArchive: openArchive, openEnding: openEnding, renderCamp: renderCamp,

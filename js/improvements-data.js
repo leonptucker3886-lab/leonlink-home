@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-magic-barricades',d:'2026-12-18',cat:'game',v:'v1.7.0',
+ t:'Redquiver v1.7.0 — Magic & Barricades, in the original arena',
+ s:'Magic and environment barriers, done right this time: the original roster, dark arena, title and HUD stay exactly as v1.4.2 Fair Aim left them. Four mana spells arm on your next arrow, and destructible stone-and-wood barricades plus a mid-field ruined wall stand in the field — arc over them, aim for the head, or break them down.',
+ details:['Magic: start each duel with 40 mana; hits earn +8, misses +3, barrier hits +4 (shattering +12), each new turn +6. Tap a spell to arm it on your next arrow, tap again to disarm, and pulling back to cancel spends nothing. Ember Arc (25) burns 4x2 and breaks barriers twice as fast; Frostbind (30) can root; Stormcall (40) hits 35% harder through halved dodge; Aegis Bloom (35) heals 12 when loosed and halves the next enemy volley. Bosses and mini-bosses cast back from Phase II and raise a ward over their shattered cover.',
+ 'Barricades: a wood barricade in front of Wren, a broken stone ruined wall mid-field, and a stone barricade in front of the enemy — health bars, cracks as they fail, rubble when they shatter, and real arrow collision in flight. Enemy arrows thud into your barricade too, low shots most of all. The aim preview stops at cover and the target zoom reads BLOCKED — ARC OR BREAK, so Fair Aim stays fair.',
+ 'Sims: in a 6-turn duel casting whenever affordable, Ember fires about 3.9 times, Frostbind 3.0, Aegis 2.6 and Stormcall 2.0 — seasoning, not a replacement bow. At starter damage the enemy stone barricade takes 3 normal shots or 2 Ember shots to break, the ruined wall 4 or 2. Your barricade blocks about 36% of landed enemy hits and cuts landed-hit damage by about 32% while it stands. Arc-over torso shots exist at every range from 26 to 72 yards; flat shots get blocked, most at close range.',
+ 'Version v1.7.0 sits above the rolled-back builds so the auto-updater banners everyone. Offline single file updated to redquiver-v1.7.0.html. Saves carry over, including your last-armed spell preference.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'redquiver-rollback-fair-aim',d:'2026-12-18',cat:'game',v:'v1.4.2',
  t:'Redquiver rolled back to v1.4.2 — Fair Aim',
  s:'Leon called it back. The Beach Magic experiment (v1.5.0 magic/volleyball roster and v1.6.0 beach court) is rolled back, and Redquiver returns to the v1.4.2 Fair Aim build: true distance, longer aim preview, target zoom, and the original roster and arena.',

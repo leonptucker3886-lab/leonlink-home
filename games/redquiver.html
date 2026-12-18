@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>REDQUIVER — The Hollow Oath | A LeonLink Game</title>
-<meta name="description" content="REDQUIVER: a dark fantasy archery duel game at real range — 24 to 72 yard shots, high ground, gusting wind, chargers, kiters and phased mini-bosses. 8 bows, 8 arrow types, 8 armors, 14 perfect-pair combos, 9 side quests, 14 story duels and the endless Bone Pit. Book I of the Redquiver Cycle. Free in your browser.">
+<meta name="description" content="REDQUIVER: a dark fantasy archery duel game at real range — 24 to 72 yard shots, mana spells armed on your next arrow, destructible stone-and-wood barricades and a ruined wall to arc over or break, high ground, gusting wind, chargers, kiters and phased mini-bosses who cast back. 8 bows, 8 arrow types, 8 armors, 14 perfect-pair combos, 9 side quests, 14 story duels and the endless Bone Pit. Book I of the Redquiver Cycle. Free in your browser.">
 <meta name="theme-color" content="#09070b">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://www.leonlink.net/games/redquiver.html">
@@ -50,7 +50,7 @@
 @keyframes spBar{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;transform:none!important;opacity:1!important}#splash .spBar i{width:100%}}
 </style>
-<link rel="stylesheet" href="/games/redquiver/style.css?v=6">
+<link rel="stylesheet" href="/games/redquiver/style.css?v=7">
 </head>
 <body>
 <!--llpill--><header class="ll-nav ll-nav--slim"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/#know-thyself">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llpill-->
@@ -87,9 +87,9 @@
         <button class="btn ghost" id="btnTitleLoadout">Armory</button>
         <button class="btn ghost" id="btnTitleArchive">Read the Canon</button>
         <button class="btn ghost" id="btnNewAdventure" hidden>New Adventure</button>
-        <a class="btn ghost" id="btnDownload" href="https://www.leonlink.net/games/redquiver/redquiver-v1.4.2.html" download="redquiver-v1.4.2.html">Download v<span data-rq-version>1.4.2</span> (offline)</a>
+        <a class="btn ghost" id="btnDownload" href="https://www.leonlink.net/games/redquiver/redquiver-v1.7.0.html" download="redquiver-v1.7.0.html">Download v<span data-rq-version>1.7.0</span> (offline)</a>
       </div>
-      <div class="tStats">14 story duels at real range · 9 side quests · 8 bows · 8 arrows · 8 armors · phased mini-bosses · endless Bone Pit · <span data-rq-version>v1.4.2</span></div>
+      <div class="tStats">14 story duels at real range · magic spells · destructible barricades · 9 side quests · 8 bows · 8 arrows · 8 armors · phased mini-bosses · endless Bone Pit · <span data-rq-version>v1.7.0</span></div>
       <p class="tRate">Dark fantasy. Stylized gore. 13+. Fantasy violence throughout.</p>
       <div class="tRow">
         <button class="linkbtn" id="btnTitleSound">Sound: On</button>
@@ -99,7 +99,7 @@
     <footer class="sitefoot">
       <span class="sig">— Wren, of Marrow's Rest</span>
       <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-      <small>© LeonLink · REDQUIVER <span data-rq-version>v1.4.2</span> · Book I of the Redquiver Cycle.</small>
+      <small>© LeonLink · REDQUIVER <span data-rq-version>v1.7.0</span> · Book I of the Redquiver Cycle.</small>
     </footer>
   </section>
 
@@ -136,7 +136,7 @@
       <footer class="sitefoot">
         <span class="sig">— Wren, of Marrow's Rest</span>
         <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-        <small>© LeonLink · REDQUIVER <span data-rq-version>v1.4.2</span> · Book I of the Redquiver Cycle</small>
+        <small>© LeonLink · REDQUIVER <span data-rq-version>v1.7.0</span> · Book I of the Redquiver Cycle</small>
       </footer>
     </div>
   </section>
@@ -165,6 +165,13 @@
     <div id="finisher" class="finisher" aria-live="assertive"><span>FINISHER</span><b id="finName"></b><small id="finSub"></small></div>
     <div class="bbar" id="bbar">
       <div class="bhint" id="hHint">Drag anywhere to aim. Lead the moving target.</div>
+      <div class="spellRow" id="spellRow" role="group" aria-label="Magic spells">
+        <div class="manaBox"><span id="manaTxt">MANA 40</span><div class="mana"><i id="manaBar"></i></div></div>
+        <button type="button" class="spellBtn ember" data-spell="ember" aria-pressed="false"><b>Ember Arc</b><small>25 · burn · break</small></button>
+        <button type="button" class="spellBtn frost" data-spell="frost" aria-pressed="false"><b>Frostbind</b><small>30 · root</small></button>
+        <button type="button" class="spellBtn storm" data-spell="storm" aria-pressed="false"><b>Stormcall</b><small>40 · +35%</small></button>
+        <button type="button" class="spellBtn aegis" data-spell="aegis" aria-pressed="false"><b>Aegis Bloom</b><small>35 · heal/shield</small></button>
+      </div>
       <div class="brow">
         <div class="bgear"><b id="hBowName">Hollow Yew</b><small id="hAmmo">1 arrow</small><small id="hStreak" class="streakTxt" hidden></small></div>
         <button id="braceBtn" class="braceBtn" type="button" disabled><span>BRACE</span><small id="braceTxt">wait for the draw</small><i></i></button>
@@ -299,6 +306,8 @@
         <li><b>Phases &amp; loot</b>Bosses and mini-bosses change at two-thirds and one-third health: quicker feet, then a final stand that closes the range. Beat one and choose your loot — marks, a first-arrow cache, or a wind reader for the next duel.</li>
         <li><b>Hit</b>Headshots hit hardest. Torso is steady. Legs are a glancing blow. Every enemy has armor, so bring a bow or arrow that pierces.</li>
         <li><b>Brace</b>When the enemy draws, tap BRACE. Early it cuts every hit that turn by 25%. Tap in the last moment for a PERFECT PARRY: you take nothing and the arrow is sent back.</li>
+        <li><b>Magic</b>You start each duel with 40 mana. Hits earn +8, misses +3, breaking cover +4 (shattering it +12), and each new turn +6. Tap a spell to arm it on your next arrow — tap again to disarm, and pulling back to cancel a shot spends nothing. Ember Arc burns and breaks barriers twice as fast. Frostbind can root. Stormcall hits 35% harder through dodge. Aegis Bloom heals 12 when loosed and halves the next enemy volley. Bosses and mini-bosses cast back from Phase II, and raise a ward over their shattered cover.</li>
+        <li><b>Barricades</b>A wood barricade stands in front of you, a broken stone wall mid-field, and a stone barricade in front of the enemy — all destructible, all with health bars and cracks as they fail. Flat shots smash into them: arc over, aim for the head, or break them down (Ember Arc is the wrecking ball). Enemy arrows thud into your barricade too, low shots most of all. The target zoom reads BLOCKED when your draw would hit cover, so Fair Aim stays fair.</li>
         <li><b>Streak</b>Land hits in a row to build a Streak. Each step adds damage. A miss or a hit on you breaks it.</li>
         <li><b>Wounds</b>Bleed and burn keep working after your arrow lands. Rooted enemies lose their next shot.</li>
         <li><b>Combos</b>Each bow has one perfect arrow partner. Match them for a named combo and a powerful bonus.</li>
@@ -330,8 +339,8 @@
 
 <script src="/js/leonlink-profile.js"></script>
 <script>try{LLProfile.init("redquiver");}catch(e){}</script>
-<script src="/games/redquiver/data.js?v=6"></script>
-<script src="/games/redquiver/game.js?v=6"></script>
+<script src="/games/redquiver/data.js?v=7"></script>
+<script src="/games/redquiver/game.js?v=7"></script>
 <script>
 (function(){
   var sp=document.getElementById('splash'),done=false;
