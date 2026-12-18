@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'sun-n-fun-crossword',d:'2026-12-18',cat:'game',v:'New game',
+ t:'Sun N Fun Crossword — adult clues, whole crew in the grid',
+ s:'Three real crossword puzzles in the Game Night spirit: Leon, Mushroom, April, Courtney, Marcus, Ali, Clyde and the Bunny Man, with hangovers, rent and bad decisions in the clues.',
+ details:['Tap a square, tap again to switch across/down; on-screen keyboard, clue list, check word/puzzle, hints and reveal with score cost.','Timer, score, progress and saved grids on your phone.','Finish for Glow: signed in it banks once per puzzle, signed out it is practice Glow.'],
+ u:'/games/sun-n-fun-crossword.html',ul:'Play the crossword'},
 {id:'avatar-preview-free',d:'2026-12-18',cat:'site',v:'Avatar fix',
  t:'Avatar previews are free — no charge on tap',
  s:'Tapping a premium avatar part now only previews it. Nothing is charged and nothing saves until you press Buy, then Confirm charge.',

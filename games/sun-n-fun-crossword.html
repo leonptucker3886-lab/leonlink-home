@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sun N Fun Crossword — LeonLink</title>
+<meta name="description" content="An adult, funny Sun N Fun crossword with Leon, Mushroom, April, Courtney, Marcus, Ali, Clyde and the Bunny Man. Three puzzles, hints, timer and Glow.">
+<meta property="og:title" content="Sun N Fun Crossword">
+<meta property="og:description" content="Game Night spirit, grown-up clues. Fill the grid, mind the Bunny Man.">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/sunnfun.jpg">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--night:#12101e;--night2:#1d1930;--parch:#f3e5c3;--parch2:#e8d5a8;--gold:#d9a441;--ink:#2a2118;--mut:#b9a888;--good:#7fb069;--bad:#c75146}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0,#2a2347 0,var(--night) 60%);color:var(--parch);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh}
+.wrap{max-width:760px;margin:0 auto;padding:14px 12px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top a{color:var(--gold);text-decoration:none;font-weight:700;font-size:14px}
+h1{font-family:Georgia,serif;font-size:clamp(28px,7vw,44px);margin:8px 0 2px;line-height:1.05}
+h1 .gold{color:var(--gold)}
+.sub{color:var(--mut);margin:0 0 12px;font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;cursor:pointer;border:1px solid #574a2e;background:var(--night2);color:var(--parch);border-radius:999px;padding:9px 14px;font-weight:700}
+button.on{background:var(--gold);color:#241a08;border-color:var(--gold)}
+button:active{transform:scale(.97)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.hud span{background:#0006;border:1px solid #574a2e;border-radius:10px;padding:6px 10px;font-size:14px}
+.hud b{color:var(--gold)}
+.cluebar{background:var(--parch);color:var(--ink);border-radius:14px;padding:12px 14px;font-family:Georgia,serif;font-size:17px;min-height:52px;box-shadow:0 6px 20px #0008}
+.cluebar small{display:block;font-family:system-ui;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7a6234;font-weight:800}
+.board{display:grid;gap:2px;margin:14px auto;width:min(100%,520px)}
+.cell{position:relative;aspect-ratio:1;background:var(--parch);color:var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(13px,4.4vw,22px);text-transform:uppercase;user-select:none}
+.cell.block{background:transparent}
+.cell.word{background:#ffe9a8}
+.cell.sel{background:var(--gold);outline:2px solid #fff3}
+.cell.right{color:#2e6b34}.cell.wrong{color:var(--bad)}
+.cell .n{position:absolute;top:1px;left:3px;font-size:9px;font-weight:800;color:#7a6234}
+.keys{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:520px;margin:10px auto}
+.keys button{padding:11px 0;border-radius:9px;font-size:15px}
+.keys .wide{grid-column:span 2}
+.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+@media(max-width:560px){.clues{grid-template-columns:1fr}}
+.clues h2{font-family:Georgia,serif;color:var(--gold);margin:0 0 6px;font-size:20px}
+.clue{padding:8px 10px;border-radius:10px;cursor:pointer;font-size:15px;line-height:1.35}
+.clue.on{background:#d9a44133;outline:1px solid var(--gold)}
+.clue.done{opacity:.55;text-decoration:line-through}
+.clue b{color:var(--gold)}
+.note{color:var(--mut);font-size:13px;text-align:center;margin-top:16px;line-height:1.5}
+.win{display:none;background:var(--parch);color:var(--ink);border-radius:16px;padding:18px;text-align:center;margin:14px 0;font-family:Georgia,serif}
+.win.show{display:block}
+.win h2{margin:0 0 6px}.win button{background:var(--gold);color:#241a08;border-color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#000d;color:var(--parch);border:1px solid var(--gold);padding:10px 16px;border-radius:999px;transition:.25s;z-index:9;font-weight:700;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%)}
+</style></head>
+<body><div class="wrap">
+<div class="top"><a href="/square.html">← The Square</a><a href="/games.html">All games</a><a href="/games/profile.html">Your Shelf &amp; Glow</a></div>
+<h1>Sun N Fun <span class="gold">Crossword</span></h1>
+<p class="sub">Game Night spirit, grown-up clues. Leon, Mushroom and the whole crew are in the grid. The Bunny Man is too. Mind him.</p>
+<div class="tabs" id="tabs"></div>
+<div class="hud"><span>⏱ <b id="time">0:00</b></span><span>Score <b id="score">0</b></span><span>Filled <b id="prog">0%</b></span><span id="glow">Glow: practice</span></div>
+<div class="cluebar" id="cluebar"><small>Tap a square</small>Pick a clue. Tap again to switch across / down.</div>
+<div class="board" id="board" aria-label="Crossword grid"></div>
+<div class="win" id="win"></div>
+<div class="keys" id="keys"></div>
+<div class="actions">
+<button id="checkWord">Check word</button><button id="checkAll">Check puzzle</button>
+<button id="hint">Hint −50</button><button id="reveal">Reveal word −150</button>
+<button id="clear">Clear</button><button id="next">Next puzzle →</button>
+</div>
+<div class="clues"><div><h2>Across</h2><div id="across"></div></div><div><h2>Down</h2><div id="down"></div></div></div>
+<p class="note">Adult themed, not explicit: hangovers, rent, exes, bad decisions and one very good dog.<br>
+Finish a puzzle for Glow — signed in it banks to your real balance once per puzzle, signed out it is practice Glow on this phone.<br>
+— Leon, Mushroom, and Field Marshall</p>
+</div><div class="toast" id="toast"></div>
+<script>
+const PUZZLES=[
+{title:"1 · The Crew",award:250,rows:12,cols:12,entries:[
+["MUSHROOM",5,1,"A","Best dog in Kentucky. Red-tan, white blaze, zero rent paid, all heart."],
+["CLYDE",2,5,"A","Stakes you 50 Glow in Trailer House Rules, then acts like he did you a favour."],
+["BUNNYMAN",7,3,"A","Local legend. Ears up, intentions unclear, absolutely not invited to game night."],
+["FISH",10,8,"A","Bubba, specifically. The pond's most respected resident."],
+["ALI",11,3,"A","Creek Bend is her chapter. Calm right up until she is not."],
+["COURTNEY",2,5,"D","Her Big Adventure has six chapters and eighteen flamingos. She earned both."],
+["MARCUS",5,1,"D","Shotgun across the chest in Cold Water. Man came prepared."],
+["BUBBA",7,3,"D","See 7-Across. He has seen things. Mostly hooks."],
+["APRIL",7,9,"D","Lantern Hollow is hers. Last chapter, best lighting."],
+["LEON",4,10,"D","Bald, bandana, tattoos, built the square because he could not find one."],
+["BEER",0,9,"D","Game night fuel. One is social, six is a personality."] ]},
+{title:"2 · The Morning After",award:350,rows:12,cols:12,entries:[
+["KARAOKE",2,4,"A","Where confidence goes to die beautifully at 1 a.m."],
+["HANGOVER",5,1,"A","Rent your body charges for last night's decisions."],
+["MORNING",7,4,"A","It comes for everyone. Even Bunny Man. Especially Bunny Man."],
+["DARTS",10,7,"A","Pointy game, soft people, one hole in the wall nobody claims."],
+["TRAILER",3,2,"D","Home is home. Wheels optional, pride standard."],
+["LANTERN",1,7,"D","Lantern Lanes, Lantern Hollow, Lantern Lake. A theme is emerging."],
+["REGRET",5,10,"D","Texting your ex at 2 a.m. produces this in bulk."],
+["PORCH",9,0,"A","Best seat in the county. Coffee, dog, gossip, in that order."],
+["POKER",0,9,"D","Where Clyde's face gives away nothing and his chips give away everything."] ]},
+{title:"3 · Game Night",award:450,rows:12,cols:12,entries:[
+["CARDS",1,0,"A","Shuffle them right or hear about it all winter."],
+["GAMENIGHT",5,1,"A","The whole point. Snacks out, phones down, grudges up."],
+["LOSER",9,0,"A","Does dishes. House rule since forever."],
+["DICE",9,8,"A","Small cubes, big betrayals."],
+["SNACKS",11,3,"A","The real prize pool. Chips beat Glow every time."],
+["TRIVIA",0,2,"D","Knowing useless things, finally useful."],
+["CHEATER",3,4,"D","Peeks at cards, moves the pawn, swears on his mother."],
+["FRIENDS",3,6,"D","The ones who stay after you lose badly and loudly."],
+["CHARADES",4,8,"D","Acting drunk without drinking. Two words, sounds like regret."],
+["RULES",7,0,"D","Read them before the game, argue them during, forget them after."] ]}
+];
+let pi=0,grid={},sel=null,dir="A",score=0,hints=0,secs=0,timer=null,won=false;
+const $=id=>document.getElementById(id);
+function entries(){return PUZZLES[pi].entries.map(e=>({w:e[0],r:e[1],c:e[2],d:e[3],clue:e[4]}))}
+function cellsOf(e){return [...e.w].map((ch,i)=>({r:e.r+(e.d==="D"?i:0),c:e.c+(e.d==="A"?i:0),ch}))}
+function numberMap(){let m={},n=0;let starts={};
+ entries().forEach(e=>{let k=e.r+","+e.c;starts[k]=starts[k]||[];starts[k].push(e)});
+ Object.keys(starts).sort((a,b)=>{let[x,y]=a.split(",").map(Number),[u,v]=b.split(",").map(Number);return x-u||y-v})
+ .forEach(k=>{m[k]=++n;starts[k].forEach(e=>e.num=n)});
+ return m}
+let nums={};
+function toast(t){let el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
+function save(){try{localStorage.setItem("snf_xword_"+pi,JSON.stringify({grid,score,hints,secs,won}))}catch(e){}}
+function load(){grid={};score=0;hints=0;secs=0;won=false;
+ try{let s=JSON.parse(localStorage.getItem("snf_xword_"+pi)||"null");if(s){grid=s.grid||{};score=s.score||0;hints=s.hints||0;secs=s.secs||0;won=!!s.won}}catch(e){}}
+function curEntry(){if(!sel)return null;
+ let es=entries().filter(e=>cellsOf(e).some(x=>x.r===sel.r&&x.c===sel.c));
+ return es.find(e=>e.d===dir)||es[0]||null}
+function renderTabs(){$("tabs").innerHTML=PUZZLES.map((p,i)=>`<button class="${i===pi?"on":""}" onclick="go(${i})">${p.title}</button>`).join("")}
+function render(){
+ renderTabs();nums=numberMap();let P=PUZZLES[pi],b=$("board");
+ b.style.gridTemplateColumns=`repeat(${P.cols},1fr)`;
+ let sol={};entries().forEach(e=>cellsOf(e).forEach(x=>sol[x.r+","+x.c]=x.ch));
+ let cur=curEntry(),curCells=cur?cellsOf(cur).map(x=>x.r+","+x.c):[];
+ let html="";
+ for(let r=0;r<P.rows;r++)for(let c=0;c<P.cols;c++){
+  let k=r+","+c;
+  if(!sol[k]){html+=`<div class="cell block"></div>`;continue}
+  let cls="cell"+(curCells.includes(k)?" word":"")+(sel&&sel.r===r&&sel.c===c?" sel":"");
+  if(grid[k]&&grid[k].checked)cls+=grid[k].v===sol[k]?" right":" wrong";
+  html+=`<div class="${cls}" onclick="tap(${r},${c})">${nums[k]?`<span class="n">${nums[k]}</span>`:""}${grid[k]?grid[k].v:""}</div>`;
+ }
+ b.innerHTML=html;
+ let filled=Object.keys(grid).filter(k=>grid[k].v).length,total=Object.keys(sol).length;
+ $("prog").textContent=Math.round(filled/total*100)+"%";
+ $("score").textContent=score;
+ $("time").textContent=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");
+ if(cur){$("cluebar").innerHTML=`<small>${cur.num} ${cur.d==="A"?"Across":"Down"} · ${cur.w.length} letters</small>${cur.clue}`}
+ let mk=d=>entries().filter(e=>e.d===d).sort((a,b)=>a.num-b.num).map(e=>{
+   let done=cellsOf(e).every(x=>grid[x.r+","+x.c]&&grid[x.r+","+x.c].v===x.ch);
+   return `<div class="clue ${cur===e||(cur&&cur.w===e.w&&cur.d===e.d)?"on":""} ${done?"done":""}" onclick="pick('${e.w}','${e.d}')"><b>${e.num}.</b> ${e.clue} <small>(${e.w.length})</small></div>`}).join("");
+ $("across").innerHTML=mk("A");$("down").innerHTML=mk("D");
+ $("win").className="win"+(won?" show":"");
+ if(won)$("win").innerHTML=`<h2>Puzzle complete. Mushroom approves.</h2><p>Score ${score} · Time ${$("time").textContent} · Hints ${hints}</p><button onclick="go(${(pi+1)%PUZZLES.length})">Next puzzle →</button>`;
+ save();
+}
+function tap(r,c){
+ if(sel&&sel.r===r&&sel.c===c)dir=dir==="A"?"D":"A";
+ else{sel={r,c};let es=entries().filter(e=>cellsOf(e).some(x=>x.r===r&&x.c===c));
+   if(es.length&&!es.some(e=>e.d===dir))dir=es[0].d}
+ render();
+}
+function pick(w,d){let e=entries().find(x=>x.w===w&&x.d===d);if(!e)return;dir=d;
+ let open=cellsOf(e).find(x=>!grid[x.r+","+x.c]||!grid[x.r+","+x.c].v)||cellsOf(e)[0];
+ sel={r:open.r,c:open.c};window.scrollTo({top:0,behavior:"smooth"});render()}
+function move(step){let e=curEntry();if(!e)return;let cs=cellsOf(e);
+ let i=cs.findIndex(x=>x.r===sel.r&&x.c===sel.c);let j=Math.min(cs.length-1,Math.max(0,i+step));
+ sel={r:cs[j].r,c:cs[j].c}}
+function type(ch){if(!sel||won)return;let k=sel.r+","+sel.c;
+ grid[k]={v:ch};move(1);render();maybeWin()}
+function back(){if(!sel||won)return;let k=sel.r+","+sel.c;
+ if(grid[k]&&grid[k].v)delete grid[k];else{move(-1);delete grid[sel.r+","+sel.c]}
+ render()}
+function checkCells(list){let sol={};entries().forEach(e=>cellsOf(e).forEach(x=>sol[x.r+","+x.c]=x.ch));
+ let right=0,wrong=0;list.forEach(x=>{let k=x.r+","+x.c;if(grid[k]&&grid[k].v){grid[k].checked=true;grid[k].v===sol[k]?right++:wrong++}});
+ score+=right*10-wrong*15;toast(wrong?wrong+" wrong — Bunny Man saw that.":right+" right. Clean.");render();maybeWin()}
+function maybeWin(){if(won)return;let ok=entries().every(e=>cellsOf(e).every(x=>grid[x.r+","+x.c]&&grid[x.r+","+x.c].v===x.ch));
+ if(!ok)return;won=true;let bonus=Math.max(100,PUZZLES[pi].award-Math.floor(secs/10)-hints*25);
+ score+=bonus;render();awardGlow(bonus);toast("Complete! +"+bonus+" Glow")}
+async function awardGlow(amount){
+ let key="snf_xword_glow_"+pi;
+ if(localStorage.getItem(key)){ $("glow").textContent="Glow: already banked";return}
+ try{
+  const m=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  const sb=m.createClient("https://cjtutkvhyzjsgclqvylg.supabase.co","sb_publishable_E48ovT9wWxduLxnzPXL_5g_SnNl2rqz");
+  const {data}=await sb.auth.getSession();
+  if(data&&data.session){
+   const {error}=await sb.rpc("arc_glow_delta",{p_delta:amount,p_reason:"sun-n-fun-crossword puzzle "+(pi+1)});
+   if(error)throw error;
+   localStorage.setItem(key,"1");$("glow").textContent="Glow: +"+amount+" banked";return;
+  }
+ }catch(e){}
+ let p=+(localStorage.getItem("snf_xword_practice")||0)+amount;
+ localStorage.setItem("snf_xword_practice",p);localStorage.setItem(key,"practice");
+ $("glow").textContent="Glow: "+p+" practice";
+}
+function go(i){pi=i;sel=null;dir="A";load();
+ let e=entries()[0];sel={r:e.r,c:e.c};dir=e.d;render();
+ $("glow").textContent=localStorage.getItem("snf_xword_glow_"+pi)?"Glow: already banked":"Glow: "+PUZZLES[pi].award+" on finish"}
+$("keys").innerHTML="QWERTYUIOPASDFGHJKLZXCVBNM".split("").map(ch=>`<button onclick="type('${ch}')">${ch}</button>`).join("")
+ +`<button class="wide" onclick="back()">⌫</button><button class="wide" onclick="dir=dir==='A'?'D':'A';render()">${"⇄"}</button>`;
+document.addEventListener("keydown",e=>{
+ if(/^[a-zA-Z]$/.test(e.key))type(e.key.toUpperCase());
+ else if(e.key==="Backspace"){e.preventDefault();back()}
+ else if(e.key==="Tab"){e.preventDefault();dir=dir==="A"?"D":"A";render()}
+});
+$("checkWord").onclick=()=>{let e=curEntry();e?checkCells(cellsOf(e)):toast("Pick a word first")};
+$("checkAll").onclick=()=>{let all=[];entries().forEach(e=>cellsOf(e).forEach(x=>all.push(x)));checkCells(all)};
+$("hint").onclick=()=>{let e=curEntry();if(!e)return toast("Pick a word first");
+ let open=cellsOf(e).find(x=>!grid[x.r+","+x.c]||grid[x.r+","+x.c].v!==x.ch);
+ if(!open)return toast("That word is already right");
+ grid[open.r+","+open.c]={v:open.ch,checked:true};sel={r:open.r,c:open.c};
+ hints++;score-=50;render();maybeWin()};
+$("reveal").onclick=()=>{let e=curEntry();if(!e)return toast("Pick a word first");
+ cellsOf(e).forEach(x=>grid[x.r+","+x.c]={v:x.ch,checked:true});
+ hints++;score-=150;render();maybeWin()};
+$("clear").onclick=()=>{grid={};won=false;score=0;hints=0;secs=0;render();toast("Fresh grid. No witnesses.")};
+$("next").onclick=()=>go((pi+1)%PUZZLES.length);
+timer=setInterval(()=>{if(!won){secs++;$("time").textContent=Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");if(secs%10===0)save()}},1000);
+go(0);
+</script></body></html>
