@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Improvements Log — LeonLink</title>
+<meta name="description" content="Every LeonLink version, patch, and new piece of material, newest first, with full patch notes. One guy, one dog, one bot, always building.">
+<link rel="canonical" href="https://www.leonlink.net/improvements.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeonLink">
+<meta property="og:url" content="https://www.leonlink.net/improvements.html">
+<meta property="og:title" content="Improvements Log — LeonLink">
+<meta property="og:description" content="Every patch and new release on LeonLink, with the full notes.">
+<meta property="og:image" content="https://www.leonlink.net/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a0f16;--night2:#101722;--panel:#141c29;--line:#26334a;--ink:#f3ead8;--ink-dim:#c9bfa8;--gold:#e8a33d;--gold-ink:#241503;--red:#b3232a;--paper:#fdf6df;--paper-ink:#26324a;--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--marker:'Permanent Marker',cursive;--hand:'Caveat',cursive;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--night);color:var(--ink);font:17px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+header{position:sticky;top:0;z-index:50;background:rgba(10,15,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:58px;max-width:1100px;margin:0 auto;padding:0 20px}
+.logo{font-family:var(--marker);font-size:21px;letter-spacing:.04em;color:var(--ink);text-decoration:none;transform:rotate(-1.5deg)}
+.logo b{color:var(--gold);font-weight:400}
+.nav ul{display:flex;gap:2px;list-style:none;align-items:center}
+.nav li a{display:block;padding:10px 12px;border-radius:9px;font-weight:600;font-size:15px;color:var(--ink-dim);text-decoration:none}
+.nav li a:hover{color:var(--ink);background:var(--panel)}
+.nav .si{border:1px solid var(--gold);color:var(--gold);margin-left:6px}
+#nt{display:none}.burger{display:none;font-size:26px;cursor:pointer;padding:8px 10px;line-height:1}
+@media(max-width:760px){.burger{display:block}.nav ul{display:none;position:absolute;top:58px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--night2);padding:10px 20px 18px;border-bottom:1px solid var(--line)}#nt:checked~ul{display:flex}.nav li a{padding:13px 12px;font-size:17px}.nav .si{margin:8px 0 0;text-align:center}}
+.hero{padding:64px 0 10px;text-align:center}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.28em;color:var(--gold);text-transform:uppercase}
+h1{font-family:var(--marker);font-weight:400;font-size:clamp(40px,10vw,68px);line-height:1.05;transform:rotate(-1.5deg);margin:14px 0 16px;color:#fff;text-shadow:3px 3px 0 var(--red)}
+.hero p{font-family:var(--serif);font-size:19px;color:var(--ink-dim);max-width:32em;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:30px 0 6px}
+.filters button{appearance:none;cursor:pointer;padding:10px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 15px var(--sans)}
+.filters button.on{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.entry{margin-top:22px;border:1px solid var(--line);border-radius:var(--radius);background:var(--night2);overflow:hidden}
+.entry .head{padding:22px 22px 6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim)}
+.meta .cat{color:var(--gold-ink);background:var(--gold);border-radius:999px;padding:3px 10px;letter-spacing:.1em}
+.meta .ver{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--gold)}
+.entry h2{font-family:var(--serif);font-size:clamp(23px,5.4vw,29px);line-height:1.25;margin:12px 0 8px}
+.entry h2 a{text-decoration:none}.entry h2 a:hover{color:#fff}
+.entry .sum{color:var(--ink-dim);padding:0 22px}
+.entry details{padding:8px 22px 20px}
+.entry summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;color:var(--gold)}
+.entry summary::-webkit-details-marker{display:none}
+.entry summary .plus{width:28px;height:28px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-size:18px;transition:transform .3s}
+.entry details[open] summary .plus{transform:rotate(45deg)}
+.notes{margin:6px 0 4px;padding:18px 20px 10px;background:var(--paper);color:var(--paper-ink);border-radius:4px;transform:rotate(-.4deg);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.notes li{margin:0 0 10px 18px;font-size:16px}
+.go{display:inline-block;margin:14px 22px 22px;font-weight:700;color:var(--gold);text-decoration:none;border:1px solid var(--gold);border-radius:999px;padding:11px 18px}
+.go:hover{background:var(--gold);color:var(--gold-ink)}
+.empty{text-align:center;color:var(--ink-dim);padding:44px 0;font-family:var(--serif);font-size:19px}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:34px 0 44px;color:var(--ink-dim);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 26px;justify-content:space-between;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+footer a{color:var(--ink-dim);text-decoration:none;padding:6px 0}
+footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="/css/leon-style.css?v=1">
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="/">LEON<b>LINK</b></a>
+    <input type="checkbox" id="nt">
+    <label class="burger" for="nt" aria-label="Menu">&#9776;</label>
+    <ul>
+      <li><a href="/square.html">The Square</a></li>
+      <li><a href="/lobby/">Play</a></li>
+      <li><a href="/square.html#know-thyself">Know Thyself</a></li>
+      <li><a href="/scenario-survival/">Survive</a></li>
+      <li><a href="/blog.html">Read</a></li>
+      <li><a href="/improvements.html" style="color:#e8a33d;font-weight:800">Improvements</a></li>
+      <li><a class="si" href="/account.html">Sign in</a></li>
+    </ul>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">One guy &middot; One dog &middot; One bot &middot; Always building</p>
+      <h1>Improvements Log</h1>
+      <p>Every new version, patch, and piece of material that goes out on LeonLink — newest first, full notes inside. If it changed, it&rsquo;s written here.</p>
+      <div class="filters" id="filters" role="group" aria-label="Filter the log">
+        <button type="button" data-f="all" class="on">Everything</button>
+        <button type="button" data-f="game">Games</button>
+        <button type="button" data-f="site">Site</button>
+        <button type="button" data-f="material">Material</button>
+      </div>
+    </section>
+    <section id="log" aria-live="polite"></section>
+    <p class="empty" id="empty" hidden>Nothing in this drawer yet. Check back after the next build night.</p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div><span class="sig">&mdash; Leon, Mushroom, and Field Marshall</span><br>
+      &copy; LeonLink &middot; <a href="mailto:info@leonlink.net">info@leonlink.net</a></div>
+    <nav>
+      <a href="/square.html"><b>The Square</b></a>
+      <a href="/improvements.html">Improvements</a>
+      <a href="/games.html">Games</a>
+      <a href="/blog.html">Blog</a>
+      <a href="https://onetruck.leonlink.net">OneTruck</a>
+    </nav>
+  </div>
+</footer>
+<script src="/js/improvements-data.js"></script>
+<script>
+(function(){
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var cats={game:'Game',site:'Site',material:'Material'};
+  function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+  function fmt(d){var p=d.split('-');return months[+p[1]-1]+' '+(+p[2])+', '+p[0]}
+  var items=(window.LL_IMPROVEMENTS||[]).slice().sort(function(a,b){return b.d.localeCompare(a.d)});
+  var log=document.getElementById('log'),empty=document.getElementById('empty');
+  function render(f){
+    var shown=items.filter(function(x){return f==='all'||x.cat===f});
+    empty.hidden=shown.length>0;
+    log.innerHTML=shown.map(function(x){
+      return '<article class="entry" id="'+esc(x.id)+'">'
+        +'<div class="head"><div class="meta"><span class="cat">'+esc(cats[x.cat]||x.cat)+'</span>'
+        +(x.v?'<span class="ver">'+esc(x.v)+'</span>':'')
+        +'<span>'+fmt(x.d)+'</span></div>'
+        +'<h2><a href="#'+esc(x.id)+'">'+esc(x.t)+'</a></h2></div>'
+        +'<p class="sum">'+esc(x.s)+'</p>'
+        +'<details><summary><span class="plus" aria-hidden="true">+</span>Full patch notes</summary>'
+        +'<ul class="notes">'+(x.details||[]).map(function(d){return '<li>'+esc(d)+'</li>'}).join('')+'</ul></details>'
+        +(x.u?'<a class="go" href="'+esc(x.u)+'">'+esc(x.ul||'Open it')+' &rarr;</a>':'')
+        +'</article>';
+    }).join('');
+    openHash();
+  }
+  function openHash(){
+    var id=(location.hash||'').slice(1);if(!id)return;
+    var el=document.getElementById(id);if(!el)return;
+    var det=el.querySelector('details');if(det)det.open=true;
+    el.scrollIntoView();
+  }
+  document.getElementById('filters').addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    this.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+    render(b.dataset.f);
+  });
+  window.addEventListener('hashchange',openHash);
+  render('all');
+  document.querySelectorAll('.nav ul a').forEach(function(a){
+    a.addEventListener('click',function(){document.getElementById('nt').checked=false});
+  });
+})();
+</script>
+</body>
+</html>
