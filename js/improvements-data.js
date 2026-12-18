@@ -4,6 +4,13 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-rollback-fair-aim',d:'2026-12-18',cat:'game',v:'v1.4.2',
+ t:'Redquiver rolled back to v1.4.2 — Fair Aim',
+ s:'Leon called it back. The Beach Magic experiment (v1.5.0 magic/volleyball roster and v1.6.0 beach court) is rolled back, and Redquiver returns to the v1.4.2 Fair Aim build: true distance, longer aim preview, target zoom, and the original roster and arena.',
+ details:['Restored exactly from the v1.4.2 Fair Aim commit: game page, game code, styles, and version file all back to 1.4.2.',
+ 'Download is the v1.4.2 offline single file again; saves carry over.',
+ 'Magic spells, destructible net/cover, volleyball roster, and beach court are out. Fair Aim, True Distance, mini-bosses, side quests, and Bone Pit stay.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'redquiver-beach-magic',d:'2026-12-18',cat:'game',v:'v1.6.0',
  t:'Redquiver v1.6.0 — Beach Magic: the court goes bold',
  s:'Creative freedom, taken. The duel arena is now a floodlit beach court at sunset: ocean horizon, bleacher crowd, palms, sand with painted court lines, and a title screen to match. Same magic, same net, same roster — louder world.',
