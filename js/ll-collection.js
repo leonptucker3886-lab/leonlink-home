@@ -21,21 +21,21 @@ var ITEMS={
  rap:[['Eee-rabbit Contract','Cash. No address. One night only.'],['Plastic Gold Chain','It came off in April\u2019s hand.'],['Cardboard Speaker','Rare. The crowd was mostly mannequins.']],
  woods:[['Trail Lantern','Blown out weeks before the run.'],['Rabbit Tracks','Close together. He was never far.'],['The Mask','Rare. It hangs on Leon\u2019s wall.']]};
 var EVENTS={
- joust:[['Dust Devil','Wind down the drag: needle sweeps 15% faster, perfect hits pay double Glow.',{sweep:.85,glowMul:2}],
+ joust:[['Dust Devil','Wind down the drag: needle sweeps 15% faster, and a win pays double Glow.',{sweep:.85,glowMul:2}],
         ['Neighbor\u2019s Porch Light','Somebody left a light on: gold zone 20% wider.',{gold:1.2}],
         ['Mower Trouble','His mower coughs: feints half as often.',{feint:.5}]],
  run:[['Loose Gate','An extra gate swings open: hazards come faster, clears close 20% more gap.',{hazard:1.15,clear:1.2}],
       ['Tailwind','Wind at Ali\u2019s back: starting gap 4 yards shorter.',{gap:-4}],
       ['Hot Sauce Rain','Somebody\u2019s cooler tipped: hot sauce spawns twice as often.',{chili:2}]],
- navy:[['Low Water','The pond drops: sonar pings scan true, +1 ping tonight.',{pings:1}],
+ navy:[['Low Water','The pond drops: +1 sonar ping tonight.',{pings:1}],
        ['Fog on the Pond','He fires blind twice: his first two return shots miss.',{fog:2}],
        ['Bail Bucket','His flagship bail-out fails tonight. First hit counts.',{noBail:1}]],
- rps:[['Garage Light Flicker','His ears show more: hidden rounds half as often.',{hidden:.5}],
+ rps:[['Garage Light Flicker','His ears show more: hidden rounds are rare tonight.',{hidden:.5}],
       ['Marcus Laughs First','Nerve +20 tonight. He was told to keep Marcus busy.',{nerve:20}],
       ['Roach Is Restless','Winning rounds hit for 18 instead of 14.',{dmg:18}]],
  rap:[['Crowd Is Real Tonight','A real crowd: punchlines hit 25% harder.',{punch:1.25}],
       ['Borrowed Speakers','Real speakers: beat windows 15ms wider.',{window:15}],
-      ['Chain Reaction','Perfect taps pay double Glow tonight.',{glowMul:2}]],
+      ['Chain Reaction','A win pays double Glow tonight.',{glowMul:2}]],
  woods:[['Moon Breaks Through','Moonlight: battery drains 20% slower.',{drain:.8}],
         ['Fresh Mud','Tracks everywhere: his lead starts 10% shorter.',{lead:.9}],
         ['Owl Watch','An owl calls his position: he ducks out of sight only once.',{hide:1}]]};
@@ -61,7 +61,7 @@ var ACH=[
  ['streak','Hot Streak','Win three rounds in a row.',1600],
  ['shopper','Glow Spent Well','Buy any upgrade.',800],
  ['regular','Park Regular','Play ten rounds total.',1200]];
-function fresh(){return{items:{},ach:{},upgrades:{},wins:{},plays:0,winStreak:0,eventsWon:{},glowDay:'',glowToday:0,paid:{},runs:{}}}
+function fresh(){return{items:{},ach:{},upgrades:{},wins:{},plays:0,winStreak:0,eventsWon:{},glowDay:'',glowToday:0,paid:{},runs:{},pendingGlow:[]}}
 var S=fresh();
 try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw)S=Object.assign(fresh(),raw)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -79,18 +79,33 @@ function hasUpgrade(id){return!!S.upgrades[id]}
 /* Glow: signed-in only, server delta, daily earn cap 2,500 (wheel-scale: Daily Glow Wheel EV ~2,348/day), milestone once per account. */
 function earnGlow(amount,reason,milestoneKey){
   return new Promise(function(res){
-    if(!window.LLGlow){res({paid:0,why:'signed-out'});return}
+    if(!window.LLGlow){if(milestoneKey)queueGlow(amount,reason,milestoneKey);res({paid:0,why:'signed-out'});return}
     LLGlow.ready.then(function(){
-      var u=LLGlow.user();if(!u){res({paid:0,why:'signed-out'});return}
+      var u=LLGlow.user();if(!u){if(milestoneKey)queueGlow(amount,reason,milestoneKey);res({paid:0,why:'signed-out'});return}
       if(milestoneKey){var k=u.id+':'+milestoneKey;if(S.paid[k]){res({paid:0,why:'already'});return}}
       if(S.glowDay!==today()){S.glowDay=today();S.glowToday=0}
       var room=Math.max(0,2500-S.glowToday);var pay=milestoneKey?amount:Math.min(amount,room); /* one-time milestones pay in full; repeat wins cap daily */
       if(pay<=0){res({paid:0,why:'daily-cap'});return}
       LLGlow.delta(pay,reason).then(function(bal){
-        if(bal==null){res({paid:0,why:'failed'});return}
+        if(bal==null){if(milestoneKey)queueGlow(amount,reason,milestoneKey);res({paid:0,why:'failed'});return}
         S.glowToday+=pay;if(milestoneKey)S.paid[u.id+':'+milestoneKey]=1;save();
         res({paid:pay,balance:bal});
       });
+    });
+  });
+}
+function queueGlow(amount,reason,milestoneKey){
+  if(!S.pendingGlow)S.pendingGlow=[];
+  if(!S.pendingGlow.some(function(p){return p.k===milestoneKey})){S.pendingGlow.push({a:amount,r:reason,k:milestoneKey});save()}
+}
+/* Pay queued one-time Glow (earned while signed out) once signed in. */
+function flushGlow(){
+  if(!window.LLGlow||!S.pendingGlow||!S.pendingGlow.length)return Promise.resolve(0);
+  return LLGlow.ready.then(function(){
+    if(!LLGlow.user())return 0;
+    var queue=S.pendingGlow.slice();S.pendingGlow=[];save();
+    return Promise.all(queue.map(function(p){return earnGlow(p.a,p.r,p.k)})).then(function(rs){
+      return rs.reduce(function(a,r){return a+(r.paid||0)},0);
     });
   });
 }
@@ -123,6 +138,7 @@ function recordWin(chKey,event,opts){
   if(S.plays>=10)grantAch('regular',out);
   save();
   var base=first?500:100;var mul=(event&&event.fx&&event.fx.glowMul)||1;
+  out.glowPromises.push(flushGlow());
   out.glowPromises.push(earnGlow(base*mul,'live-or-let-die '+chKey+(first?' first win':' win'),first?'lld-first-'+chKey:null));
   return Promise.all(out.glowPromises).then(function(rs){
     out.glow=rs.reduce(function(a,r){return a+(r.paid||0)},0);
@@ -142,7 +158,7 @@ function buyUpgrade(id){
     return LLGlow.delta(-up.cost,'upgrade '+id).then(function(nb){
       if(nb==null)return{ok:false,why:'failed'};
       S.upgrades[id]=Date.now();var out={achievements:[],glowPromises:[]};grantAch('shopper',out);save();
-      return{ok:true,balance:nb,upgrade:up};
+      return Promise.all(out.glowPromises).then(function(){return{ok:true,balance:LLGlow.balance(),upgrade:up}});
     });
   });
 }
@@ -154,5 +170,7 @@ function trophies(){
 }
 window.LLCollection={CHAPTERS:CHAPTERS,ITEMS:ITEMS,EVENTS:EVENTS,UPGRADES:UPGRADES,ACH:ACH,
  state:function(){return S},eventFor:eventFor,startRun:startRun,hasUpgrade:hasUpgrade,
- recordWin:recordWin,recordLoss:recordLoss,buyUpgrade:buyUpgrade,trophies:trophies,earnGlow:earnGlow};
+ recordWin:recordWin,recordLoss:recordLoss,buyUpgrade:buyUpgrade,trophies:trophies,earnGlow:earnGlow,flushGlow:flushGlow};
+/* Pay any queued one-time Glow as soon as a signed-in account is present. */
+if(window.LLGlow){LLGlow.ready.then(function(){flushGlow()});if(LLGlow.on)LLGlow.on(function(u){if(u)flushGlow()})}
 })();

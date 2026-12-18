@@ -66,7 +66,7 @@ const CHAPTERS = [
       { who: 'clyde', kicker: 'What it means', title: 'A Joke With a Schedule', text: '<b>"A joke don\'t come with a schedule,"</b> Clyde says. He pins the flyer to the garage door. <b>"Rabbit\'s up to something bigger than a mower fight."</b> He turns around to grab the rabbit by the collar. Nobody there. The black mower is already gone down the road. Next stop: Ali\'s porch, where the dog pen is open.' }
     ],
     clue: { no: 'Exhibit A', title: 'The Main Event flyer', text: 'A hand-lettered flyer listing six nights and six names: Clyde, Ali, Courtney, Marcus, April, Leon. It was drawn days before the first challenge. Bunny Man was not improvising. He was following a script.', foot: 'Recovered after Chapter I' },
-    winTitle: 'Clyde Unhorsed the Rabbit', winText: 'Two clean passes and the rabbit eats gravel. Something folded falls out of his overalls.', loseHint: 'Pick a lane his shield is not guarding, then hit STRIKE while the needle is in the gold. If his shield slides, switch with it.'
+    winTitle: 'Clyde Unhorsed the Rabbit', winText: 'Clean passes and the rabbit eats gravel. Something folded falls out of his overalls.', loseHint: 'Pick a lane his shield is not guarding, then hit STRIKE while the needle is in the gold. If his shield slides, switch with it.'
   },
   /* ============================== II ============================== */
   {
@@ -104,7 +104,7 @@ const CHAPTERS = [
       sub: 'Bunny Man hid three boats in the pond: a three-cell Flagship, a two-cell Gunboat, and a one-cell Minnow. Sink all three before he sinks your dock.',
       how: [
         '<b>Tap a square to fire</b> at Bunny Man\'s pond. He fires back after every shot you take, hit or miss, and he hunts around his hits.',
-        '<b>Use SONAR</b> (two pings) to scan a 3×3 block. The number tells you how many hull pieces sit in that block. A ping is free: you still fire after it.',
+        '<b>Use SONAR</b> (three pings) to scan a 3×3 block. The number tells you how many hull pieces sit in that block. A ping is free: you still fire after it.',
         '<b>Watch for Shallow Water.</b> The first time you hit his Flagship, he bails it out and the hit does not count. Hit it again.'
       ],
       keys: ['<b>Tap a square</b> to fire', '<b>Tap SONAR</b>, then tap a square', { kb: '<b>Tab + Enter</b> fires from a keyboard' }]
@@ -127,7 +127,7 @@ const CHAPTERS = [
     tip: 'Still ears mean he is telling the truth. Twitching ears mean he is lying through his mask.',
     hudPlayer: 'Nerve', hudBoss: 'Health',
     brief: {
-      sub: 'Bunny Man wants a game of Cockroach, Foot, Atomic Bomb. Beat him down from 100 health, 14 points at a time. His ears are hidden more often now, and your nerve does not come back. Do not let your own nerve run out.',
+      sub: 'Bunny Man wants a game of Cockroach, Foot, Atomic Bomb. Beat him down from 100 health, 14 points at a time. Every round you lose costs 25 nerve, and nerve does not come back. Do not let your own nerve run out.',
       how: [
         '<b>Know the cycle.</b> Cockroach beats Atomic Bomb (roaches survive). Atomic Bomb beats Foot (it vaporizes it). Foot beats Cockroach (stomp).',
         '<b>Read his ears and his mouth.</b> If his ears are STILL, his taunt is the truth: throw the move that beats it. If his ears are TWITCHING, he is lying: he will not throw what he just named. Pick the move that beats one of the other two — you can only win or tie. If his ears are HIDDEN, he is not giving anything away.',
@@ -156,7 +156,7 @@ const CHAPTERS = [
       sub: 'Eee-rabbit (definitely not Bunny Man in a chain) has 100 clout. Four rounds. Tap the beat for your verses, then pick the punchline that ends him.',
       how: [
         '<b>Let him run his mouth.</b> Each round Eee-rabbit drops a verse. Then it is April\'s turn.',
-        '<b>Tap the beat.</b> Notes slide toward the gold ring. Tap when a note hits the ring: PERFECT or GOOD scores, a miss scores nothing, and off-beat taps do nothing.',
+        '<b>Tap the beat.</b> Notes slide toward the gold ring. Tap when a note hits the ring: PERFECT or GOOD scores. Mashing fumbles the next note, so tap on the beat, not at it.',
         '<b>Pick the punchline.</b> After each verse, choose the line that actually answers what he just said. A real punchline hits hard. A weak one barely lands.'
       ],
       keys: ['<b>Tap TAP</b> or the beat lane on the beat', '<b>Tap a punchline</b> when it is your turn', { kb: '<b>Space / Enter</b> tap the beat &middot; <b>1 / 2 / 3</b> punchline' }]
@@ -181,7 +181,7 @@ const CHAPTERS = [
     brief: {
       sub: 'Bunny Man is running for the deep woods. Hold your flashlight beam on him to close his lead. Jump what he puts in your path. Do not let him get away.',
       how: [
-        '<b>Hold LIGHT.</b> While the beam is on Bunny Man, his lead shrinks fast. The flashlight burns battery. Let go to recharge it.',
+        '<b>Hold LIGHT.</b> While the beam is on Bunny Man, his lead shrinks fast, fastest on a full battery. The flashlight burns battery, and a dead battery stays dead until it recharges partway. Let go before it dies.',
         '<b>JUMP</b> roots, logs, and the junk he throws back at you. A stumble costs you ground.',
         '<b>Catch him before the timer runs out.</b> He knows these woods. He will duck out of sight twice and make you find him again.'
       ],
@@ -851,7 +851,7 @@ const UP = id => !!(window.LLCollection && LLCollection.hasUpgrade(id));
 MiniGames.joust = function (S) {
   const c = S.ctx;
   const LANES = [-132, -90, -48], LANE_NAMES = ['HIGH', 'MID', 'LOW'];
-  let t = 0, phase = 'ready', pt = 0, pass = 1, hpP = 100, hpB = 100;
+  let t = 0, phase = 'ready', pt = 0, pass = 1, hpP = 100, hpB = 120; const HPB_MAX = 120;
   let lane = 1, bLane = 1, feint = false, feintTo = 1, feintShown = false;
   let strikeQ = null, strikeLocked = false, lockedNeedle = 0, needle = 0, sweepDur = 2.2;
   let outcome = null, shake = 0, flash = 0, lunge = 0, finished = false, perfects = 0, cheer = 0, wheelRot = 0, guardY = LANES[1], prevGuardY = LANES[1];
@@ -884,8 +884,8 @@ MiniGames.joust = function (S) {
     const at = (ev && ev.timeStamp && chargeStart) ? clamp((ev.timeStamp - chargeStart) / 1000, 0, chargeDur) : pt;
     const nv = needleAt(at); lockedNeedle = nv; needle = nv; strikeLocked = true;
     const d = Math.abs(nv - .5), L = layout();
-    if (d <= .06 * (FX().gold || 1) * (UP('golden-lance') ? 1.1 : 1)) { strikeQ = 'perfect'; Sound.play('perfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'PERFECT!', '#ffe08a', 26); }
-    else if (d <= .14 * (FX().gold || 1) * (UP('golden-lance') ? 1.1 : 1)) { strikeQ = 'good'; Sound.play('tapPerfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'GOOD!', '#ffd27a', 24); }
+    if (d <= .05 * (FX().gold || 1) * (UP('golden-lance') ? 1.1 : 1)) { strikeQ = 'perfect'; Sound.play('perfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'PERFECT!', '#ffe08a', 26); }
+    else if (d <= .12 * (FX().gold || 1) * (UP('golden-lance') ? 1.1 : 1)) { strikeQ = 'good'; Sound.play('tapPerfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'GOOD!', '#ffd27a', 24); }
     else { strikeQ = 'miss'; Sound.play('miss'); addFloat(L.W * .34, L.baseY - 160 * L.k, 'OFF BEAT', '#ff9b88', 22); }
     // Contact NOW, not seconds later: fast-forward the charge so the lances
     // meet .38s after the thumb lands. A strike judged at gold but resolved
@@ -905,11 +905,11 @@ MiniGames.joust = function (S) {
   function beginRead() {
     phase = 'read'; pt = 0; readDur = 1.35; strikeLocked = false; strikeQ = null; outcome = null;
     let nb = ri(0, 2); if (pass > 1 && nb === bLane && Math.random() < .6) nb = (nb + 1 + ri(0, 1)) % 3;
-    bLane = nb; feint = pass >= 2 && Math.random() < .65 * (FX().feint || 1); feintTo = feint ? (bLane + 1 + ri(0, 1)) % 3 : bLane; feintShown = false;
+    bLane = nb; feint = pass >= 2 && Math.random() < .8 * (FX().feint || 1); feintTo = feint ? (bLane + 1 + ri(0, 1)) % 3 : bLane; feintShown = false;
     prevGuardY = LANES[bLane]; guardY = LANES[bLane];
   }
   function beginCharge() {
-    phase = 'charge'; pt = 0; chargeStart = performance.now(); sweepDur = Math.max(1.15, 1.45 - (pass - 1) * .04) * (FX().sweep || 1); chargeDur = sweepDur * 2; lockedNeedle = 0; needle = 0;
+    phase = 'charge'; pt = 0; chargeStart = performance.now(); sweepDur = Math.max(1.08, 1.38 - (pass - 1) * .04) * (FX().sweep || 1); chargeDur = sweepDur * 2; lockedNeedle = 0; needle = 0;
     Sound.play('whoosh');
     if (feint) { feintShown = true; prevGuardY = LANES[bLane]; guardY = LANES[feintTo]; S.toast('FEINT! SHIELD MOVED TO ' + LANE_NAMES[feintTo], 900); Sound.play('lane'); addFloat((layout().W * .73), layout().baseY - 180 * layout().k, 'HA!', '#ffb09a', 26); }
   }
@@ -917,11 +917,11 @@ MiniGames.joust = function (S) {
     phase = 'resolve'; pt = 0; const L = layout(), k = L.k;
     const finalLane = feint ? feintTo : bLane; const cx = L.W * .5, cy = L.baseY + LANES[lane] * k;
     let hitB = false, blocked = false, early = false;
-    if (strikeQ === 'miss') { early = true; hpP = Math.max(0, hpP - 31); addFloat(L.W * .5, L.baseY - 165 * k, 'HE GOT YOU!', '#ff927f', 24); Sound.play('hurt'); shake = 16 * k; flash = .35; S.setBars(hpP, hpB); }
-    else if (lane === finalLane) { blocked = true; hpP = Math.max(0, hpP - 22); addFloat(cx, L.baseY - 175 * k, 'BLOCKED!', '#ffd27a', 24); Sound.play('block'); shake = 11 * k; burstSparks(L.W * .63 - 52 * k, L.baseY + LANES[finalLane] * k, 20, '#ffe2a8'); S.setBars(hpP, hpB); }
+    if (strikeQ === 'miss') { early = true; hpP = Math.max(0, hpP - 34); addFloat(L.W * .5, L.baseY - 165 * k, 'HE GOT YOU!', '#ff927f', 24); Sound.play('hurt'); shake = 16 * k; flash = .35; S.setBars(hpP, hpB / HPB_MAX * 100); }
+    else if (lane === finalLane) { blocked = true; hpP = Math.max(0, hpP - 28); addFloat(cx, L.baseY - 175 * k, 'BLOCKED!', '#ffd27a', 24); Sound.play('block'); shake = 11 * k; burstSparks(L.W * .63 - 52 * k, L.baseY + LANES[finalLane] * k, 20, '#ffe2a8'); S.setBars(hpP, hpB / HPB_MAX * 100); }
     else {
-      hitB = true; const perfect = strikeQ === 'perfect'; const dmg = perfect ? 36 : 22; hpB = Math.max(0, hpB - dmg); if (perfect) perfects++;
-      addFloat(cx, L.baseY - 178 * k, (perfect ? 'PERFECT HIT! ' : 'CLEAN HIT! ') + '-' + dmg, perfect ? '#fff0b8' : '#ffd88a', 26); Sound.play(perfect ? 'perfect' : 'strikeHit'); Sound.play('crowd'); shake = (perfect ? 20 : 14) * k; flash = perfect ? .4 : .22; cheer = 1; burstSparks(L.W * .63 - 14 * k, cy, perfect ? 36 : 24); addFloat(L.W * .73, L.baseY - 190 * k, perfect ? 'ARGH!' : 'HEY!', '#ffb09a', 23); S.setBars(hpP, hpB);
+      hitB = true; const perfect = strikeQ === 'perfect'; const dmg = perfect ? 28 : 17; hpB = Math.max(0, hpB - dmg); if (perfect) perfects++;
+      addFloat(cx, L.baseY - 178 * k, (perfect ? 'PERFECT HIT! ' : 'CLEAN HIT! ') + '-' + dmg, perfect ? '#fff0b8' : '#ffd88a', 26); Sound.play(perfect ? 'perfect' : 'strikeHit'); Sound.play('crowd'); shake = (perfect ? 20 : 14) * k; flash = perfect ? .4 : .22; cheer = 1; burstSparks(L.W * .63 - 14 * k, cy, perfect ? 36 : 24); addFloat(L.W * .73, L.baseY - 190 * k, perfect ? 'ARGH!' : 'HEY!', '#ffb09a', 23); S.setBars(hpP, hpB / HPB_MAX * 100);
     }
     outcome = { hitB, blocked, early, finalLane };
   }
@@ -1186,8 +1186,8 @@ MiniGames.joust = function (S) {
     const bw = Math.min(W * .74, 470), bh = 24 * Math.max(.85, k), x0 = W / 2 - bw / 2, y0 = Math.min(H - 140, H - (S.ctrl ? S.ctrl.offsetHeight : 0) - 34);
     fillRR(c, x0 - 12, y0 - 25, bw + 24, bh + 46, 10, 'rgba(5,8,12,.8)', 'rgba(255,182,72,.4)', 1.5);
     fillRR(c, x0, y0, bw, bh, 6, 'rgba(17,23,32,.95)', 'rgba(243,232,210,.35)', 1.5);
-    fillRR(c, x0 + bw * (.5 - .14), y0 + 2, bw * .28, bh - 4, 4, 'rgba(255,140,60,.45)', null);
-    fillRR(c, x0 + bw * (.5 - .06), y0 + 2, bw * .12, bh - 4, 4, 'rgba(255,196,64,.98)', '#fff3cf', 1.5);
+    fillRR(c, x0 + bw * (.5 - .12), y0 + 2, bw * .24, bh - 4, 4, 'rgba(255,140,60,.45)', null);
+    fillRR(c, x0 + bw * (.5 - .05), y0 + 2, bw * .10, bh - 4, 4, 'rgba(255,196,64,.98)', '#fff3cf', 1.5);
     c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 1; i < 8; i++) c.fillRect(x0 + bw * i / 8 - .5, y0 + 3, 1, bh - 6);
     const nx = x0 + clamp(needle, 0, 1) * bw; c.fillStyle = '#fff6da'; c.strokeStyle = '#140c08'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(nx, y0 - 9); c.lineTo(nx + 7, y0 - 18); c.lineTo(nx - 7, y0 - 18); c.closePath(); c.fill(); c.stroke();
@@ -1225,7 +1225,7 @@ MiniGames.joust = function (S) {
       else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); setLane(lane + 1); }
       else if (k === ' ' || k === 'Enter') { e.preventDefault(); strike(e); }
     });
-    S.setBars(hpP, hpB); updateExtra(); syncLaneButtons();
+    S.setBars(hpP, hpB / HPB_MAX * 100); updateExtra(); syncLaneButtons();
     beginReady();
     S.loop((dt) => { update(dt); draw(performance.now()); });
   }
@@ -1237,7 +1237,7 @@ MiniGames.joust = function (S) {
    ========================================================================== */
 MiniGames.run = function (S) {
   const c = S.ctx;
-  const START_GAP = 39, MAX_GAP = 52;
+  const START_GAP = 36, MAX_GAP = 52;
   let t = 0, phase = 'ready', pt = 0, gap = START_GAP, hearts = 4, invuln = 0, scroll = 0, speedMul = 1;
   let ali = { y: 0, vy: 0, onGround: true, slide: 0 };
   let ents = [], nextHazard = 0, nextChili = 0, combo = 0, clears = 0, chilis = 0, shake = 0, flash = 0, flashCol = '255,120,90';
@@ -1295,7 +1295,7 @@ MiniGames.run = function (S) {
       if (pt >= 1.05) { phase = 'run'; pt = 0; Sound.play('whoosh'); }
       scroll += 240 * k * dt;
     } else if (phase === 'run') {
-      speedMul = 1 + Math.min(.18, combo * .018); scroll += 430 * k * speedMul * dt; gap = Math.min(MAX_GAP, gap + .85 * dt);
+      speedMul = 1 + Math.min(.18, combo * .018); scroll += 430 * k * speedMul * dt; gap = Math.min(MAX_GAP, gap + 1.25 * dt);
       // physics
       if (!ali.onGround) { ali.y += ali.vy * dt; ali.vy -= 3600 * k * dt; if (ali.y <= 0) { ali.y = 0; ali.vy = 0; ali.onGround = true; ali.slide = 0; dustPuff(aliX, groundY, 4, k); Sound.play('step'); } }
       if (ali.slide > 0) { ali.slide -= dt; }
@@ -1750,7 +1750,7 @@ MiniGames.navy = function (S) {
 
   function pingSonar(x, y) {
     let count = 0;
-    for (let yy = Math.max(0, y - 1); yy <= Math.min(4, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(4, x + 1); xx++) if (E.map[yy][xx] >= 0) count++;
+    for (let yy = Math.max(0, y - 1); yy <= Math.min(5, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(5, x + 1); xx++) if (E.map[yy][xx] >= 0) count++;
     E.sonar[y][x] = count; pings--; sonarMode = false;
     paintEnemy(x, y); Sound.play('sonar');
     const mark = eCells[y][x].querySelector('.mark'); if (mark) mark.classList.add('scan-to');
@@ -1805,7 +1805,7 @@ MiniGames.navy = function (S) {
     for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) if (!P.shots[y][x]) open.push([x, y]);
     if (!open.length) { endBunnyTurn(); return; }
     let target = null;
-    if (Math.random() < .80) {
+    if (Math.random() < .90) {
       const near = [];
       for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) {
         if (P.shots[y][x] !== 'hit') continue;
@@ -1814,9 +1814,15 @@ MiniGames.navy = function (S) {
       }
       if (near.length) target = pick(near);
     }
-    if (!target) target = pick(open);
+    if (!target) { const par = open.filter(([px, py]) => (px + py) % 2 === 0); target = (par.length && Math.random() < .7) ? pick(par) : pick(open); }
     const [x, y] = target, id = cellId(x, y); let bi = P.map[y][x];
-    if (fogShots > 0 && bi >= 0) { fogShots--; bi = -1; S.toast('FOG — HIS SHOT GOES WIDE', 1200); }
+    if (fogShots > 0 && bi >= 0) {
+      // Fog: the shot goes wide and the square stays unshot. (Marking it a
+      // miss would make that boat unsinkable and the round unwinnable for him.)
+      fogShots--; S.toast('FOG — HIS SHOT GOES WIDE', 1200);
+      setMessage('Bunny Man fires at <b>' + id + '</b>: the fog takes it wide. Your turn.', 'bunny');
+      refreshFleets(); updateBars(); endBunnyTurn(); return;
+    }
     if (bi < 0) {
       P.shots[y][x] = 'miss'; paintOwn(x, y); cellBurst(x, y, true, 'splash'); Sound.play('splash');
       setMessage('Bunny Man fires at <b>' + id + '</b>: splash. Your turn.', 'bunny');
@@ -1853,7 +1859,7 @@ MiniGames.navy = function (S) {
 
   function begin() {
     E = makeSide(6, ENEMY_DEFS); P = makeSide(6, OWN_DEFS);
-    turn = 'player'; over = false; locked = false; sonarMode = false; pings = 2 + (FX().pings || 0) + (UP('sonar-buoy') ? 1 : 0); fogShots = FX().fog || 0; shotsFired = 0; hitsLanded = 0; shallowUsed = false; eCells = []; oCells = [];
+    turn = 'player'; over = false; locked = false; sonarMode = false; pings = 3 + (FX().pings || 0) + (UP('sonar-buoy') ? 1 : 0); fogShots = FX().fog || 0; shotsFired = 0; hitsLanded = 0; shallowUsed = false; eCells = []; oCells = [];
     S.dom.innerHTML = '<div class="navy-wrap"><div class="navy-inner">' +
       '<div class="navy-msg" id="nv-msg" aria-live="polite"></div>' +
       '<div class="navy-boards">' +
@@ -1867,7 +1873,7 @@ MiniGames.navy = function (S) {
     for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) paintEnemy(x, y);
     for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) paintOwn(x, y);
     refreshFleets(); updateBars(); updateHud(); updateControls();
-    setMessage('Fire at his pond. A hit keeps your turn; a miss gives him one shot.', 'you');
+    setMessage('Fire at his pond. He fires back after every shot, hit or miss.', 'you');
     Sound.play('page');
   }
 
@@ -1971,7 +1977,7 @@ MiniGames.rps = function (S) {
       el.result.className = 'rps-result';
       Sound.play('rpsWin');
     } else if (res === 'lose') {
-      losses++; nerve = Math.max(0, nerve - 20);
+      losses++; nerve = Math.max(0, nerve - 25);
       line = 'He takes the round. ' + cap(BEAT_LINE[actual]) + '.';
       el.result.className = 'rps-result bad';
       Sound.play('rpsLose');
@@ -2145,7 +2151,11 @@ MiniGames.rap = function (S) {
     if (phase !== 'tap' || over) return;
     let best = null, bestD = 1e9;
     for (const n of notes) { if (n.state !== 'pending') continue; const d = tapT - n.hitTime; if (Math.abs(d) < Math.abs(bestD)) { bestD = d; best = n; } }
-    if (!best || Math.abs(bestD) > WIN_GOOD) { addFloat('OFF BEAT', '#d8cdbb', undefined, undefined, 14); Sound.play('miss'); return; }
+    if (!best || Math.abs(bestD) > WIN_GOOD) {
+      // Mashing fumbles the nearest note: blind tapping cannot farm perfects.
+      if (best) { best.state = 'miss'; missed++; }
+      addFloat('FUMBLED', '#ff9c88', undefined, undefined, 14); Sound.play('miss'); return;
+    }
     const perfect = Math.abs(bestD) <= WIN_PERFECT;
     best.state = perfect ? 'perfect' : 'good';
     hitsTotal++;
@@ -2182,7 +2192,7 @@ MiniGames.rap = function (S) {
     const opt = el.punchOpts[i]; if (!opt) return;
     phase = 'reveal';
     $$('.punch-opt', el.punch).forEach((b, k) => { b.disabled = true; if (k === i) b.classList.add('picked'); });
-    const dmg = Math.round((opt.type === 'right' ? 13 : opt.type === 'weak' ? 6 : 0) * (FX().punch || 1));
+    const dmg = Math.round((opt.type === 'right' ? 11 : opt.type === 'weak' ? 6 : 0) * (FX().punch || 1));
     if (opt.type === 'right') punchRight++;
     clout = Math.max(0, clout - dmg); updateBars();
     el.punchResult.className = 'rap-punch-result' + (opt.type === 'right' ? '' : ' bad');
@@ -2337,9 +2347,9 @@ MiniGames.rap = function (S) {
    ========================================================================== */
 MiniGames.woods = function (S) {
   const c = S.ctx;
-  const TIME_TOTAL = 58, BAT_MAX = 100, DRAIN = 30, RECHARGE = 16, CLOSE_RATE = 15.5, REGAIN = 2.7, HIDE_DUR = 1.4, JUMP_K = 34;
+  const TIME_TOTAL = 52, BAT_MAX = 100, DRAIN = 30, RECHARGE = 16, CLOSE_RATE = 16.5, REGAIN = 3.0, HIDE_DUR = 1.4, JUMP_K = 34;
   let phase = 'ready', pt = 0, t = 0, timeLeft = TIME_TOTAL, lead = 100, battery = BAT_MAX, lit = false, lightLock = false;
-  let leon = { y: 0, vy: 0, onGround: true };
+  let leon = { y: 0, vy: 0, onGround: true, groundT: 9 };
   let keyLight = false, ptrLight = false; const lightPtrs = new Set();
   let hazards = [], particles = [], floats = [], scroll = 0, shake = 0, flash = 0, flashCol = '255,96,70', invuln = 0;
   let nextHazard = 1.45, jukeStage = 0, hiding = 0, jukeCount = 0, stumbles = 0, clears = 0, litTime = 0, lastOnSound = -1, lastExtra = '', finished = false, catchBurst = false, loseToast = false;
@@ -2366,7 +2376,7 @@ MiniGames.woods = function (S) {
   }
 
   function jump() {
-    if (phase !== 'run' || !leon.onGround) return;
+    if (phase !== 'run' || !leon.onGround || leon.groundT < .35) return; // feet plant: no jump-spam
     const L = layout(), k = L.k;
     leon.vy = 960 * k; leon.onGround = false;
     Sound.play('jump'); dust(L.leonX, L.groundY, 5, k); leavesAt(L, L.leonX, L.groundY - 6 * k, 2);
@@ -2384,13 +2394,13 @@ MiniGames.woods = function (S) {
   }
   function stumble(h, L) {
     if (invuln > 0) return;
-    const k = L.k; stumbles++; invuln = .64; lead = Math.min(100, lead + 12); shake = 13 * k; flash = .3; flashCol = '255,96,70';
+    const k = L.k; stumbles++; invuln = .64; lead = Math.min(100, lead + 10); shake = 13 * k; flash = .3; flashCol = '255,96,70';
     Sound.play('stumble');
-    addFloat(L.leonX, L.groundY - 136 * k - leon.y, 'STUMBLE! +12 LEAD', '#ff9b88', 16);
+    addFloat(L.leonX, L.groundY - 136 * k - leon.y, 'STUMBLE! +10 LEAD', '#ff9b88', 16);
     dust(L.leonX, L.groundY, 10, k, '222,186,140'); leavesAt(L, L.leonX, L.groundY - 12 * k, 5);
   }
   function clearHurdle(h, L) {
-    const k = L.k; clears++; if (hiding <= 0) lead = Math.max(0, lead - 1.0);
+    const k = L.k; clears++; if (hiding <= 0) lead = Math.max(0, lead - 1.5);
     Sound.play('clear'); addFloat(L.leonX + 14 * k, L.groundY - 130 * k - leon.y, 'CLEAN  -1.5', '#d8f0c0', 14);
   }
   function startCatch(L) {
@@ -2409,7 +2419,7 @@ MiniGames.woods = function (S) {
 
   function begin() {
     phase = 'ready'; pt = 0; timeLeft = TIME_TOTAL; lead = 100 * (FX().lead || 1); battery = BAT_MAX; lit = false; lightLock = false;
-    leon = { y: 0, vy: 0, onGround: true }; keyLight = false; ptrLight = false; lightPtrs.clear(); if (lightBtn) lightBtn.classList.remove('is-down');
+    leon = { y: 0, vy: 0, onGround: true, groundT: 9 }; keyLight = false; ptrLight = false; lightPtrs.clear(); if (lightBtn) lightBtn.classList.remove('is-down');
     hazards = []; particles = []; floats = []; scroll = 0; shake = 0; flash = 0; invuln = 0;
     nextHazard = 1.45; jukeStage = 0; hiding = 0; jukeCount = 0; stumbles = 0; clears = 0; litTime = 0; lastOnSound = -1; lastExtra = ''; finished = false; catchBurst = false; loseToast = false;
     updateHud();
@@ -2427,9 +2437,10 @@ MiniGames.woods = function (S) {
       timeLeft = Math.max(0, timeLeft - dt);
       scroll += 330 * k * dt;
       // leon physics
+      if (leon.onGround) leon.groundT += dt;
       if (!leon.onGround) {
         leon.y += leon.vy * dt; leon.vy -= 2600 * k * dt;
-        if (leon.y <= 0) { leon.y = 0; leon.vy = 0; leon.onGround = true; dust(leonX, groundY, 5, k); Sound.play('step'); }
+        if (leon.y <= 0) { leon.y = 0; leon.vy = 0; leon.onGround = true; leon.groundT = 0; dust(leonX, groundY, 5, k); Sound.play('step'); }
       }
       // flashlight + battery
       const want = keyLight || ptrLight;
@@ -2441,7 +2452,7 @@ MiniGames.woods = function (S) {
         if (battery <= 0) { lightLock = true; lit = false; S.toast('BATTERY DEAD — LET IT RECHARGE', 1300); Sound.play('miss'); }
       } else {
         battery = Math.min(BAT_MAX, battery + RECHARGE * dt);
-        if (lightLock && battery >= 20) lightLock = false;
+        if (lightLock && battery >= 40) lightLock = false;
       }
       // juke / hide
       if (hiding > 0) {
@@ -2449,7 +2460,7 @@ MiniGames.woods = function (S) {
         if (hiding <= 0) { hiding = 0; Sound.play('whoosh'); leavesAt(L, bunnyX(L, lead), groundY - 60 * k, 8); }
       }
       // lead
-      if (lit && hiding <= 0) lead = Math.max(0, lead - CLOSE_RATE * dt);
+      if (lit && hiding <= 0) lead = Math.max(0, lead - CLOSE_RATE * (.6 + .4 * battery / BAT_MAX) * dt); // bright beam closes fastest
       else lead = Math.min(100, lead + (hiding > 0 ? 3.2 : REGAIN) * dt);
       if (hiding <= 0) {
         if (jukeStage === 0 && lead <= 68) startJuke(L, 1);
@@ -2457,7 +2468,7 @@ MiniGames.woods = function (S) {
       }
       // hazards
       nextHazard -= dt;
-      if (nextHazard <= 0) { spawnHazard(L); nextHazard = rnd(.95, 1.45); }
+      if (nextHazard <= 0) { spawnHazard(L); nextHazard = rnd(1.05, 1.55); }
       for (const h of hazards) {
         h.x -= 330 * k * (h.type === 'can' ? 1.22 : 1) * dt;
         if (!h.tested && h.x < leonX + 34 * k && h.x > leonX - 26 * k) {

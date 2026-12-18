@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'live-or-let-die-sim-fixes',d:'2026-12-18',cat:'game',v:'Balance patch',
+ t:'Live or Let Die — simulation exploit fixes',
+ s:'Simulations found ways to win without playing. Those are closed: typical play now wins 57–77% across chapters, blind play 19% or less.',
+ details:['Woods blind hold-and-spam went from 100% to 0.3%; Rap button-mashing from 68.5% to 0%.',
+ 'Navy Fog event no longer guarantees a win; sonar counting and a lying hit message fixed.',
+ 'Typical win rates after the patch: Joust 74.7%, Run 76.6%, Navy 57.5%, RPS 75.1%, Rap 67.1%, Woods 73.7%. Blind play stays at or under 19% in every chapter.',
+ 'Signed-out milestone Glow is now queued and paid on sign-in instead of being lost.'],
+ u:'/games/live-or-let-die/',ul:'Play Live or Let Die'},
 {id:'improvements-log',d:'2026-12-18',cat:'site',v:'New page',
  t:'The Improvements Log — every patch, in one place',
  s:'A complete page that pulls every new version, patch, and piece of material as it goes out. The Square shows the latest; the log keeps the whole record.',
