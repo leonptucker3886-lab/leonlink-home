@@ -226,7 +226,9 @@
     pit_king: { name: "Pit King", desc: "Clear wave 10 of the Bone Pit.", reward: 40 },
     cycle_two: { name: "New Cycle", desc: "Begin a New Cycle+ after Book I.", reward: 25 },
     merciful: { name: "The Better Thing", desc: "Spare Hob the Kind. The canon choice.", reward: 20 },
-    no_mercy: { name: "No Mercy", desc: "Finish Hob the Kind.", reward: 20 }
+    no_mercy: { name: "No Mercy", desc: "Finish Hob the Kind.", reward: 20 },
+    longshot: { name: "Long Shot", desc: "Win a duel at 65 yards or more.", reward: 30 },
+    phasebreaker: { name: "Phasebreaker", desc: "Kill a boss or mini-boss after its final phase.", reward: 30 }
   };
 
   var BOONS = [
@@ -269,14 +271,15 @@
       palette: o.palette || "ash", helm: o.helm || "hood", kind: o.kind || "archer",
       bleed: o.bleed || 0, burn: o.burn || null, stunChance: o.stunChance || 0,
       enrage: o.enrage || null, surrender: o.surrender || 0, trait: o.trait || "",
-      boss: !!o.boss
+      boss: !!o.boss, mini: !!o.mini, range: o.range || 38, elev: o.elev || 0,
+      behavior: o.behavior || "strafe", terrain: o.terrain || ""
     };
   }
 
   var STORY = [
     {
       id: "c1s1", idx: 0, chapter: 0, name: "Ashlin the Toll-Thief", role: "Fen-road robber", reward: 35,
-      enemy: E("Ashlin the Toll-Thief", "Fen-road robber", { hp: 68, dmg: 8, armor: 0, acc: 0.76, dodge: 0.05, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Quick hands" }),
+      enemy: E("Ashlin the Toll-Thief", "Fen-road robber", { hp: 68, dmg: 8, armor: 0, acc: 0.76, dodge: 0.05, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Quick hands", range: 30, terrain: "fen causeway" }),
       introTitle: "The Causeway",
       intro: [
         "Ashlin the Toll-Thief has set up on the only dry road out of the fens. He counts the refugees as they pass and takes what they carry.",
@@ -290,7 +293,7 @@
     },
     {
       id: "c1s2", idx: 1, chapter: 0, name: "Houndmaster Gren", role: "Choir houndmaster", reward: 45,
-      enemy: E("Houndmaster Gren", "Choir houndmaster", { hp: 78, dmg: 9, armor: 1, acc: 0.79, bleed: 2, bowStyle: "longbow", palette: "red", helm: "hood", trait: "Bleeding arrows" }),
+      enemy: E("Houndmaster Gren", "Choir houndmaster", { hp: 78, dmg: 9, armor: 1, acc: 0.79, bleed: 2, bowStyle: "longbow", palette: "red", helm: "hood", trait: "Bleeding arrows", range: 42, terrain: "open peat" }),
       introTitle: "The Cart",
       intro: [
         "A Choir houndmaster is dragging a cart of chained survivors toward Bellwood. He lets his dogs taste the blood on the wind.",
@@ -304,7 +307,7 @@
     },
     {
       id: "c1s3", idx: 2, chapter: 0, name: "The Bell-Ringer", role: "Gate warden of Bellwood", reward: 65,
-      enemy: E("The Bell-Ringer", "Gate warden of Bellwood", { hp: 82, dmg: 11, armor: 2, acc: 0.80, stunChance: 0.25, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Stunning toll", boss: true }),
+      enemy: E("The Bell-Ringer", "Gate warden of Bellwood", { hp: 82, dmg: 11, armor: 2, acc: 0.80, stunChance: 0.25, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Stunning toll", boss: true, range: 55, elev: 1, terrain: "bronze gate ledge" }),
       introTitle: "The Bronze Gate",
       intro: [
         "The Bellwood gate is barred, and the thing that guards it is almost too big to pass through the arch. Its helm is a bronze bell with a single slit.",
@@ -318,7 +321,7 @@
     },
     {
       id: "c2s4", idx: 3, chapter: 1, name: "Sister Hessa", role: "Choir scout", reward: 55,
-      enemy: E("Sister Hessa", "Choir scout", { hp: 72, dmg: 10, armor: 0, acc: 0.84, dodge: 0.28, bowStyle: "shortbow", palette: "ash", helm: "nun", trait: "Evades 28%" }),
+      enemy: E("Sister Hessa", "Choir scout", { hp: 72, dmg: 10, armor: 0, acc: 0.84, dodge: 0.28, bowStyle: "shortbow", palette: "ash", helm: "nun", trait: "Evades 28% · falls back when hit", range: 62, elev: 1, behavior: "kiter", terrain: "Bellwood rooftop" }),
       introTitle: "Rooftop Welcome",
       intro: [
         "Sister Hessa watches you from a rooftop and drops to the cobbles without a sound. She is young, quick, and wearing a smile that does not reach her eyes.",
@@ -332,7 +335,7 @@
     },
     {
       id: "c2s5", idx: 4, chapter: 1, name: "Tanner Cobb", role: "Bell-stripper", reward: 65,
-      enemy: E("Tanner Cobb", "Bell-stripper", { hp: 88, dmg: 12, armor: 3, acc: 0.80, stunChance: 0.20, bowStyle: "heavy", palette: "bone", helm: "hood", trait: "Armor 3 · stagger" }),
+      enemy: E("Tanner Cobb", "Bell-stripper", { hp: 88, dmg: 12, armor: 3, acc: 0.80, stunChance: 0.20, bowStyle: "heavy", palette: "bone", helm: "hood", trait: "Armor 3 · stagger · closes in", range: 26, behavior: "charger", terrain: "bell yard" }),
       introTitle: "The Bell-Stripper",
       intro: [
         "Tanner Cobb skins bells. That is what he calls it: walking the bell ropes with a knife, stripping bronze from the Choir's old towers.",
@@ -346,7 +349,7 @@
     },
     {
       id: "c2s6", idx: 5, chapter: 1, name: "The Pyre Twins", role: "Choir burners", reward: 75,
-      enemy: E("The Pyre Twins", "Two bodies, one name", { hp: 84, dmg: 8, armor: 1, acc: 0.76, volley: 2, dodge: 0.08, burn: { turns: 2, dmg: 4 }, bowStyle: "flame", palette: "red", helm: "twins", trait: "Volley ×2 · burn" }),
+      enemy: E("The Pyre Twins", "Two bodies, one name", { hp: 84, dmg: 8, armor: 1, acc: 0.76, volley: 2, dodge: 0.08, burn: { turns: 2, dmg: 4 }, bowStyle: "flame", palette: "red", helm: "twins", trait: "Volley ×2 · burn · mini-boss", mini: true, range: 48, terrain: "burning square" }),
       introTitle: "Two Bodies, One Name",
       intro: [
         "They are waiting in the square, two hooded figures with one name between them. When one draws, the other nocks. When one laughs, the other finishes the laugh.",
@@ -360,7 +363,7 @@
     },
     {
       id: "c2s7", idx: 6, chapter: 1, name: "Abbot Vell the Bellspeaker", role: "Master of Bellwood", reward: 110,
-      enemy: E("Abbot Vell the Bellspeaker", "Master of Bellwood", { hp: 118, dmg: 11, armor: 3, acc: 0.82, volley: 1, bowStyle: "heavy", palette: "gold", helm: "mitre", trait: "Armor 3 · enrages", boss: true, enrage: { at: 0.45, volley: 2, dmg: 2, text: "The Great Bell Tolls" } }),
+      enemy: E("Abbot Vell the Bellspeaker", "Master of Bellwood", { hp: 118, dmg: 11, armor: 3, acc: 0.82, volley: 1, bowStyle: "heavy", palette: "gold", helm: "mitre", trait: "Armor 3 · enrages", boss: true, range: 58, elev: 1, terrain: "abbey steps", enrage: { at: 0.45, volley: 2, dmg: 2, text: "The Great Bell Tolls" } }),
       introTitle: "Under the Great Bell",
       intro: [
         "Abbot Vell waits beneath the Great Bell, a huge old man in robes stiff with silver thread. He holds up one hand and the bell above him falls silent.",
@@ -375,7 +378,7 @@
     },
     {
       id: "c3s8", idx: 7, chapter: 2, name: "Gallowsworn", role: "Keeper of the salt gallows", reward: 85,
-      enemy: E("Gallowsworn", "Keeper of the salt gallows", { hp: 102, dmg: 13, armor: 4, acc: 0.79, stunChance: 0.30, bowStyle: "heavy", palette: "bone", helm: "skull", trait: "Armor 4 · stagger" }),
+      enemy: E("Gallowsworn", "Keeper of the salt gallows", { hp: 102, dmg: 13, armor: 4, acc: 0.79, stunChance: 0.30, bowStyle: "heavy", palette: "bone", helm: "skull", trait: "Armor 4 · stagger", range: 38, terrain: "salt gallows" }),
       introTitle: "The Keeper of Gallows",
       intro: [
         "Every mile of the Salt Road has a gallows, and every gallows has a keeper. This one wears ribs over his coat and carries a crossbow built from a coffin.",
@@ -389,7 +392,7 @@
     },
     {
       id: "c3s9", idx: 8, chapter: 2, name: "Sister Morrow", role: "Poisoner of wells", reward: 95,
-      enemy: E("Sister Morrow", "Poisoner of wells", { hp: 112, dmg: 10, armor: 1, acc: 0.83, dodge: 0.18, bleed: 3, bowStyle: "shortbow", palette: "teal", helm: "nun", trait: "Bleeding arrows · evades 18%" }),
+      enemy: E("Sister Morrow", "Poisoner of wells", { hp: 112, dmg: 10, armor: 1, acc: 0.83, dodge: 0.18, bleed: 3, bowStyle: "shortbow", palette: "teal", helm: "nun", trait: "Bleeding arrows · evades 18% · falls back", range: 66, behavior: "kiter", terrain: "well at mile nine" }),
       introTitle: "The Well at Mile Nine",
       intro: [
         "Sister Morrow is kneeling at the well when you find her, pouring something dark from a clay jar. The well water turns the color of old meat.",
@@ -402,7 +405,7 @@
     },
     {
       id: "c3s10", idx: 9, chapter: 2, name: "The Silent Choir", role: "Three bells without faces", reward: 105,
-      enemy: E("The Silent Choir", "Three bells without faces", { hp: 120, dmg: 7, armor: 2, acc: 0.71, volley: 3, stunChance: 0.15, bowStyle: "scatter", palette: "ash", helm: "veil", trait: "Volley ×3 · stagger" }),
+      enemy: E("The Silent Choir", "Three bells without faces", { hp: 120, dmg: 7, armor: 2, acc: 0.71, volley: 3, stunChance: 0.15, bowStyle: "scatter", palette: "ash", helm: "veil", trait: "Volley ×3 · stagger · mini-boss", mini: true, range: 52, terrain: "narrow salt road" }),
       introTitle: "Where the Road Narrows",
       intro: [
         "They stand across the road where it narrows between two salt cliffs. Three hooded figures. Three drawn bows. They do not speak. They do not need to.",
@@ -416,7 +419,7 @@
     },
     {
       id: "c3s11", idx: 10, chapter: 2, name: "Canoness Ysolde", role: "Keeper of the Cradle Gate", reward: 140,
-      enemy: E("Canoness Ysolde", "Keeper of the Cradle Gate", { hp: 160, dmg: 13, armor: 4, acc: 0.83, volley: 2, dodge: 0.05, burn: { turns: 2, dmg: 4 }, bowStyle: "longbow", palette: "gold", helm: "nun", trait: "Volley ×2 · armor 4 · enrages", boss: true, enrage: { at: 0.50, dmg: 3, armor: -2, text: "Choir of One" } }),
+      enemy: E("Canoness Ysolde", "Keeper of the Cradle Gate", { hp: 160, dmg: 13, armor: 4, acc: 0.83, volley: 2, dodge: 0.05, burn: { turns: 2, dmg: 4 }, bowStyle: "longbow", palette: "gold", helm: "nun", trait: "Volley ×2 · armor 4 · enrages", boss: true, range: 72, elev: 1, terrain: "Cradle Gate wall", enrage: { at: 0.50, dmg: 3, armor: -2, text: "Choir of One" } }),
       introTitle: "The Woman Who Never Missed",
       intro: [
         "Canoness Ysolde holds the Cradle Gate with a key around her neck and a smile like a drawn blade. She does not raise her bow until you are close enough to see the scars on her knuckles.",
@@ -430,7 +433,7 @@
     },
     {
       id: "c4s12", idx: 11, chapter: 3, name: "Ribwarden Otho", role: "Guardian of the Cradle Gate", reward: 120,
-      enemy: E("Ribwarden Otho", "Guardian of the Cradle Gate", { hp: 160, dmg: 14, armor: 5, acc: 0.80, stunChance: 0.35, bowStyle: "ballista", palette: "bone", helm: "skull", trait: "Armor 5 · crushing shots" }),
+      enemy: E("Ribwarden Otho", "Guardian of the Cradle Gate", { hp: 160, dmg: 14, armor: 5, acc: 0.80, stunChance: 0.35, bowStyle: "ballista", palette: "bone", helm: "skull", trait: "Armor 5 · crushing shots · closes in", range: 36, behavior: "charger", terrain: "Cradle Gate" }),
       introTitle: "Another One",
       intro: [
         "The gate of the Cradle is carved with six ribs and a hart with no heart. Ribwarden Otho guards it, a mountain of bone-plate with a crossbow the size of a small tree.",
@@ -444,7 +447,7 @@
     },
     {
       id: "c4s13", idx: 12, chapter: 3, name: "The Unbroken's Echo", role: "Every bearer the bow ate", reward: 135,
-      enemy: E("The Unbroken's Echo", "Every bearer the bow ate", { hp: 165, dmg: 15, armor: 3, acc: 0.85, volley: 2, dodge: 0.12, bowStyle: "longbow", palette: "ghost", helm: "hood", trait: "Volley ×2 · evades 12%" }),
+      enemy: E("The Unbroken's Echo", "Every bearer the bow ate", { hp: 165, dmg: 15, armor: 3, acc: 0.85, volley: 2, dodge: 0.12, bowStyle: "longbow", palette: "ghost", helm: "hood", trait: "Volley ×2 · evades 12% · mini-boss", mini: true, range: 60, elev: 1, terrain: "nave gallery" }),
       introTitle: "The Nave of Shadows",
       intro: [
         "In the nave of the Cradle, the shadows step forward. They wear faces you almost know: a toll-thief, a houndmaster, a nun with poison on her hands. Their eyes are empty. Their bows are the same bow.",
@@ -458,7 +461,7 @@
     },
     {
       id: "c4s14", idx: 13, chapter: 3, name: "Saint Orrin the Unbroken", role: "The last hand that put it down", reward: 200,
-      enemy: E("Saint Orrin the Unbroken", "The last hand that put it down", { hp: 235, dmg: 16, armor: 4, acc: 0.84, volley: 1, dodge: 0.05, burn: { turns: 2, dmg: 5 }, bowStyle: "heavy", palette: "gold", helm: "antler", trait: "Volley ×2 when broken", boss: true, enrage: { at: 0.50, dmg: 4, volley: 2, armor: -1, text: "The Rib Breaks" } }),
+      enemy: E("Saint Orrin the Unbroken", "The last hand that put it down", { hp: 235, dmg: 16, armor: 4, acc: 0.84, volley: 1, dodge: 0.05, burn: { turns: 2, dmg: 5 }, bowStyle: "heavy", palette: "gold", helm: "antler", trait: "Volley ×2 when broken", boss: true, range: 68, elev: 1, terrain: "throne of vertebrae", enrage: { at: 0.50, dmg: 4, volley: 2, armor: -1, text: "The Rib Breaks" } }),
       introTitle: "The Man with the Open Chest",
       intro: [
         "He sits on a throne of vertebrae beneath the ribs of the dead god. His chest is open to the air, and where his heart should be there is a cage of bone around a single rib, dark with age.",
@@ -493,7 +496,7 @@
         "Maud's father digs graves in Marrow's Rest. When the Choir came, a robber called Picktooth went into the barrow under the chapel and took the only thing her mother left her.",
         "She wants the locket back. She does not care what happens to Picktooth."
       ],
-      enemy: E("Picktooth", "Barrow robber", { hp: 72, dmg: 9, armor: 0, acc: 0.78, dodge: 0.24, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Evades 24%" }),
+      enemy: E("Picktooth", "Barrow robber", { hp: 72, dmg: 9, armor: 0, acc: 0.78, dodge: 0.24, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Evades 24% · falls back when hit", range: 44, behavior: "kiter", terrain: "barrow mouth" }),
       outroTitle: "The Locket",
       outro: [
         "Picktooth dies among the bones he came to steal. The locket is in his teeth, of all places.",
@@ -507,7 +510,7 @@
         "The mill at Marrow's Rest still turns, though nobody lives there now. Something the size of a dog has moved into the grain store. It took two fingers off the miller's boy before they drove it in.",
         "Ospry wants it dead. He cannot pay much."
       ],
-      enemy: E("Gnash, the Mill Rat", "Big enough to ride. Angry enough to try.", { hp: 68, dmg: 8, armor: 0, acc: 0.82, dodge: 0.30, kind: "rat", bowStyle: "shortbow", palette: "ash", trait: "Fast · evades 30%" }),
+      enemy: E("Gnash, the Mill Rat", "Big enough to ride. Angry enough to try.", { hp: 68, dmg: 8, armor: 0, acc: 0.82, dodge: 0.30, kind: "rat", bowStyle: "shortbow", palette: "ash", trait: "Fast · evades 30% · charges", range: 24, behavior: "charger", terrain: "grain store" }),
       outroTitle: "Lucky",
       outro: [
         "Gnash dies with its teeth in your boot. Under the mill wheel you find a black hen's nest and a hare's foot, dried hard as a promise.",
@@ -523,7 +526,7 @@
         "A woman in a grey shawl stops you in Bellwood and presses a silver coin into your hand. Her husband, Hob, deserted the Choir after the burning of Marrow's Rest. She says he came back wrong. He keeps a bow in the chapel ruin and lights candles for the dead.",
         "'He is a monster now,' she says. 'End him before he hurts someone.'"
       ],
-      enemy: E("Hob the Kind", "Choir deserter", { hp: 108, dmg: 10, armor: 0, acc: 0.84, dodge: 0.10, burn: { turns: 2, dmg: 4 }, bowStyle: "flame", palette: "red", helm: "hood", trait: "Burn arrows · will surrender", surrender: 0.40 }),
+      enemy: E("Hob the Kind", "Choir deserter", { hp: 108, dmg: 10, armor: 0, acc: 0.84, dodge: 0.10, burn: { turns: 2, dmg: 4 }, bowStyle: "flame", palette: "red", helm: "hood", trait: "Burn arrows · will surrender", range: 36, terrain: "burnt chapel", surrender: 0.40 }),
       outroTitle: "The Kindest Lie",
       outro: [
         "You lower the bow. Hob lowers his. The children come back one by one and stand behind him.",
@@ -542,7 +545,7 @@
         "A salt smuggler's cart went into the marsh at dusk. The horses came back. The driver did not. Something has been circling the wreck ever since, wearing a hide like wet leather.",
         "Captain Rale will pay for its death and let you keep whatever is left of it."
       ],
-      enemy: E("The Brinehound", "Something from the salt marsh", { hp: 112, dmg: 11, armor: 2, acc: 0.82, dodge: 0.25, bleed: 3, kind: "hound", bowStyle: "longbow", palette: "teal", trait: "Bleeds 3 · evades 25%" }),
+      enemy: E("The Brinehound", "Something from the salt marsh", { hp: 112, dmg: 11, armor: 2, acc: 0.82, dodge: 0.25, bleed: 3, kind: "hound", bowStyle: "longbow", palette: "teal", trait: "Bleeds 3 · evades 25% · mini-boss · charges", mini: true, range: 30, behavior: "charger", terrain: "salt marsh" }),
       outroTitle: "A Coat of Spines",
       outro: [
         "The Brinehound dies with salt crusting its teeth. Its hide is tougher than it looks and lined with black spines.",
@@ -556,7 +559,7 @@
         "Brann the smith has not lit his forge in a year. The Choir took his daughter Tessa to ring bells at the Cradle. She died there. They sent back her silver hands in a box, then took them again for the Choir's forge.",
         "'I do not want revenge,' Brann says. 'I want her hands back. I will give you my best work if you bring them.'"
       ],
-      enemy: E("Forge-Priest Kell", "Keeper of the Choir's forge", { hp: 125, dmg: 13, armor: 4, acc: 0.81, burn: { turns: 2, dmg: 4 }, bowStyle: "heavy", palette: "red", helm: "hood", trait: "Armor 4 · burn" }),
+      enemy: E("Forge-Priest Kell", "Keeper of the Choir's forge", { hp: 125, dmg: 13, armor: 4, acc: 0.81, burn: { turns: 2, dmg: 4 }, bowStyle: "heavy", palette: "red", helm: "hood", trait: "Armor 4 · burn", range: 40, terrain: "Choir forge" }),
       outroTitle: "What Waited in the Back Room",
       outro: [
         "Forge-Priest Kell dies with the silver hands in his fire. They are cool when you pull them out, and they fit together like a prayer.",
@@ -570,7 +573,7 @@
         "The parish register of Marrow's Rest is the only list of everyone the Choir killed. A Choir scribe named Mallow has carried it to the Cradle to burn it on the altar.",
         "'If their names go into the fire, they go into the bow,' he says. 'The Saint taught me that.' Stop him before the page turns."
       ],
-      enemy: E("Scribe Mallow", "Burner of the parish register", { hp: 135, dmg: 12, armor: 2, acc: 0.86, dodge: 0.25, stunChance: 0.20, bowStyle: "longbow", palette: "ash", helm: "veil", trait: "Evades 25% · stagger" }),
+      enemy: E("Scribe Mallow", "Burner of the parish register", { hp: 135, dmg: 12, armor: 2, acc: 0.86, dodge: 0.25, stunChance: 0.20, bowStyle: "longbow", palette: "ash", helm: "veil", trait: "Evades 25% · stagger · falls back", range: 64, behavior: "kiter", terrain: "altar steps" }),
       outroTitle: "Wren, of Marrow's Rest",
       outro: [
         "Mallow dies reaching for the altar flame. You pull the register from the fire with bare hands. Most of the pages survive.",
@@ -584,7 +587,7 @@
         "Petra's husband cast Bellwood's smallest bell and hid a scale-coat inside it before the Choir took the foundry. Her son Joss now wears a Choir hood and guards the flooded pit where the bell sank.",
         "'Bring me the coat, not his body,' Petra says. 'But if he shoots first, Wren, you shoot truer.'"
       ],
-      enemy: E("Joss the Bell-Guard", "A son in a borrowed hood", { hp: 118, dmg: 12, armor: 2, acc: 0.82, dodge: 0.16, stunChance: 0.18, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Evades 16% · stagger" }),
+      enemy: E("Joss the Bell-Guard", "A son in a borrowed hood", { hp: 118, dmg: 12, armor: 2, acc: 0.82, dodge: 0.16, stunChance: 0.18, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Evades 16% · stagger", range: 50, elev: 1, terrain: "foundry rail" }),
       outroTitle: "The Bell Gives It Back",
       outro: [
         "Joss folds over the foundry rail with the bell rope in his teeth. The drowned bell rolls, and the salt-glass coat slides out like a shed skin.",
@@ -598,7 +601,7 @@
         "Old Tam cannot hear bells, which is why he is alive. He followed a heartbeat under the Salt Road to a buried shrine where the Choir's surgeon, Vex, keeps hearts beating inside hand-bells.",
         "'Mine is in there,' Tam signs. 'It has been ringing without me for nine years. I would like it back before the road takes the rest.'"
       ],
-      enemy: E("Vex the Bell-Surgeon", "Keeper of borrowed hearts", { hp: 142, dmg: 13, armor: 2, acc: 0.85, dodge: 0.14, bleed: 2, bowStyle: "shortbow", palette: "red", helm: "veil", trait: "Bleeding arrows · evades 14%" }),
+      enemy: E("Vex the Bell-Surgeon", "Keeper of borrowed hearts", { hp: 142, dmg: 13, armor: 2, acc: 0.85, dodge: 0.14, bleed: 2, bowStyle: "shortbow", palette: "red", helm: "veil", trait: "Bleeding arrows · evades 14%", range: 58, terrain: "buried shrine" }),
       outroTitle: "A Heart, Returned",
       outro: [
         "Vex dies with both hands inside an open ribcage, still trying to finish the stitch. The little bells stop one by one, like a choir losing its nerve.",
@@ -612,7 +615,7 @@
         "One of the Silent Choir survived you. It has no face, no name the register can hold, and it has been wearing the coats of the dead to walk past the Cradle watch.",
         "Aline inks a blank line in the register. 'Kill it before Orrin,' she says. 'Whatever it is, it is learning your shape.'"
       ],
-      enemy: E("The Faceless Coat", "It is learning your shape", { hp: 168, dmg: 15, armor: 3, acc: 0.86, dodge: 0.22, volley: 2, bowStyle: "scatter", palette: "ghost", helm: "veil", trait: "Volley ×2 · evades 22%" }),
+      enemy: E("The Faceless Coat", "It is learning your shape", { hp: 168, dmg: 15, armor: 3, acc: 0.86, dodge: 0.22, volley: 2, bowStyle: "scatter", palette: "ghost", helm: "veil", trait: "Volley ×2 · evades 22% · mini-boss", mini: true, range: 70, elev: 1, terrain: "Cradle watch-post" }),
       outroTitle: "The Blank Line",
       outro: [
         "The coat collapses empty, sleeves still reaching for a bow that is no longer there. Inside the lining, stitched in red thread, is a shape almost like your name.",
@@ -622,14 +625,14 @@
   ];
 
   var PIT_TEMPLATES = [
-    { key: "duelist", name: "Pit Duelist", kind: "archer", baseHp: 48, baseDmg: 9, armor: 0, acc: 0.78, dodge: 0.08, volley: 1, bowStyle: "longbow", palette: "ash", helm: "hood", trait: "Quick hands" },
-    { key: "pyre", name: "Cinder Nun", kind: "archer", baseHp: 46, baseDmg: 8, armor: 1, acc: 0.78, dodge: 0.05, volley: 1, burn: { turns: 2, dmg: 4 }, bowStyle: "flame", palette: "red", helm: "nun", trait: "Burn arrows" },
-    { key: "bell", name: "Bell-Eaten Knight", kind: "archer", baseHp: 58, baseDmg: 10, armor: 2, acc: 0.78, dodge: 0, volley: 1, stunChance: 0.22, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Staggering toll" },
-    { key: "mist", name: "Fen Revenant", kind: "archer", baseHp: 50, baseDmg: 9, armor: 0, acc: 0.80, dodge: 0.24, volley: 1, bleed: 2, bowStyle: "shortbow", palette: "teal", helm: "hood", trait: "Evades 24% · bleed" },
-    { key: "scatter", name: "The Unnamed Three", kind: "archer", baseHp: 52, baseDmg: 6, armor: 1, acc: 0.70, dodge: 0, volley: 3, bowStyle: "scatter", palette: "ash", helm: "veil", trait: "Volley ×3" },
-    { key: "storm", name: "Glass Exile", kind: "archer", baseHp: 54, baseDmg: 10, armor: 1, acc: 0.80, dodge: 0.12, volley: 1, stunChance: 0.20, bowStyle: "storm", palette: "ghost", helm: "crown", trait: "Evades 12% · stagger" },
-    { key: "rat", name: "Pit Gnawer", kind: "rat", baseHp: 44, baseDmg: 8, armor: 0, acc: 0.82, dodge: 0.25, volley: 1, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Fast · evades 25%" },
-    { key: "hound", name: "Barrow Hound", kind: "hound", baseHp: 56, baseDmg: 10, armor: 1, acc: 0.82, dodge: 0.18, volley: 1, bleed: 3, bowStyle: "longbow", palette: "teal", helm: "hood", trait: "Bleeds 3 · evades 18%" }
+    { key: "duelist", name: "Pit Duelist", kind: "archer", baseHp: 48, baseDmg: 9, armor: 0, acc: 0.78, dodge: 0.08, volley: 1, bowStyle: "longbow", palette: "ash", helm: "hood", trait: "Quick hands", range: 38, behavior: "strafe", terrain: "pit floor" },
+    { key: "pyre", name: "Cinder Nun", kind: "archer", baseHp: 46, baseDmg: 8, armor: 1, acc: 0.78, dodge: 0.05, volley: 1, burn: { turns: 2, dmg: 4 }, bowStyle: "flame", palette: "red", helm: "nun", trait: "Burn arrows", range: 48, behavior: "strafe", terrain: "pit gallery" },
+    { key: "bell", name: "Bell-Eaten Knight", kind: "archer", baseHp: 58, baseDmg: 10, armor: 2, acc: 0.78, dodge: 0, volley: 1, stunChance: 0.22, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Staggering toll · closes in", range: 30, behavior: "charger", terrain: "pit floor" },
+    { key: "mist", name: "Fen Revenant", kind: "archer", baseHp: 50, baseDmg: 9, armor: 0, acc: 0.80, dodge: 0.24, volley: 1, bleed: 2, bowStyle: "shortbow", palette: "teal", helm: "hood", trait: "Evades 24% · bleed · falls back", range: 60, behavior: "kiter", terrain: "mist ledge" },
+    { key: "scatter", name: "The Unnamed Three", kind: "archer", baseHp: 52, baseDmg: 6, armor: 1, acc: 0.70, dodge: 0, volley: 3, bowStyle: "scatter", palette: "ash", helm: "veil", trait: "Volley ×3", range: 52, behavior: "strafe", terrain: "pit floor" },
+    { key: "storm", name: "Glass Exile", kind: "archer", baseHp: 54, baseDmg: 10, armor: 1, acc: 0.80, dodge: 0.12, volley: 1, stunChance: 0.20, bowStyle: "storm", palette: "ghost", helm: "crown", trait: "Evades 12% · stagger", range: 66, elev: 1, behavior: "strafe", terrain: "glass perch" },
+    { key: "rat", name: "Pit Gnawer", kind: "rat", baseHp: 44, baseDmg: 8, armor: 0, acc: 0.82, dodge: 0.25, volley: 1, bowStyle: "shortbow", palette: "ash", helm: "hood", trait: "Fast · evades 25% · charges", range: 24, behavior: "charger", terrain: "pit floor" },
+    { key: "hound", name: "Barrow Hound", kind: "hound", baseHp: 56, baseDmg: 10, armor: 1, acc: 0.82, dodge: 0.18, volley: 1, bleed: 3, bowStyle: "longbow", palette: "teal", helm: "hood", trait: "Bleeds 3 · evades 18% · charges", range: 28, behavior: "charger", terrain: "pit floor" }
   ];
 
   var ARCHIVE = {

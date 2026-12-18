@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>REDQUIVER — The Hollow Oath | A LeonLink Game</title>
-<meta name="description" content="REDQUIVER: a dark fantasy archery duel game. 8 bows, 8 arrow types, 8 armors, 14 perfect-pair combos, 9 side quests, 14 story duels and the endless Bone Pit. Book I of the Redquiver Cycle. Free in your browser.">
+<meta name="description" content="REDQUIVER: a dark fantasy archery duel game at real range — 24 to 72 yard shots, high ground, gusting wind, chargers, kiters and phased mini-bosses. 8 bows, 8 arrow types, 8 armors, 14 perfect-pair combos, 9 side quests, 14 story duels and the endless Bone Pit. Book I of the Redquiver Cycle. Free in your browser.">
 <meta name="theme-color" content="#09070b">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://www.leonlink.net/games/redquiver.html">
@@ -50,7 +50,7 @@
 @keyframes spBar{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;transform:none!important;opacity:1!important}#splash .spBar i{width:100%}}
 </style>
-<link rel="stylesheet" href="/games/redquiver/style.css?v=3">
+<link rel="stylesheet" href="/games/redquiver/style.css?v=4">
 </head>
 <body>
 <!--llpill--><header class="ll-nav ll-nav--slim"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/#know-thyself">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llpill-->
@@ -87,9 +87,9 @@
         <button class="btn ghost" id="btnTitleLoadout">Armory</button>
         <button class="btn ghost" id="btnTitleArchive">Read the Canon</button>
         <button class="btn ghost" id="btnNewAdventure" hidden>New Adventure</button>
-        <a class="btn ghost" id="btnDownload" href="https://www.leonlink.net/games/redquiver/redquiver-v1.3.0.html" download="redquiver-v1.3.0.html">Download v<span data-rq-version>1.3.0</span> (offline)</a>
+        <a class="btn ghost" id="btnDownload" href="https://www.leonlink.net/games/redquiver/redquiver-v1.4.0.html" download="redquiver-v1.4.0.html">Download v<span data-rq-version>1.4.0</span> (offline)</a>
       </div>
-      <div class="tStats">14 story duels · 9 side quests · 8 bows · 8 arrows · 8 armors · endless Bone Pit · <span data-rq-version>v1.3.0</span></div>
+      <div class="tStats">14 story duels at real range · 9 side quests · 8 bows · 8 arrows · 8 armors · phased mini-bosses · endless Bone Pit · <span data-rq-version>v1.4.0</span></div>
       <p class="tRate">Dark fantasy. Stylized gore. 13+. Fantasy violence throughout.</p>
       <div class="tRow">
         <button class="linkbtn" id="btnTitleSound">Sound: On</button>
@@ -99,7 +99,7 @@
     <footer class="sitefoot">
       <span class="sig">— Wren, of Marrow's Rest</span>
       <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-      <small>© LeonLink · REDQUIVER <span data-rq-version>v1.3.0</span> · Book I of the Redquiver Cycle.</small>
+      <small>© LeonLink · REDQUIVER <span data-rq-version>v1.4.0</span> · Book I of the Redquiver Cycle.</small>
     </footer>
   </section>
 
@@ -136,7 +136,7 @@
       <footer class="sitefoot">
         <span class="sig">— Wren, of Marrow's Rest</span>
         <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-        <small>© LeonLink · REDQUIVER <span data-rq-version>v1.3.0</span> · Book I of the Redquiver Cycle</small>
+        <small>© LeonLink · REDQUIVER <span data-rq-version>v1.4.0</span> · Book I of the Redquiver Cycle</small>
       </footer>
     </div>
   </section>
@@ -243,6 +243,7 @@
       <p class="resSub" id="resSub"></p>
       <div id="resBody" class="resBody"></div>
       <div id="resRewards" class="resRewards"></div>
+      <div id="resLoot" class="resLoot" hidden></div>
       <div id="resBtns" class="rowBtns"></div>
     </div>
   </div>
@@ -292,6 +293,10 @@
       <ul class="helplist">
         <li><b>Aim</b>Touch or hold anywhere on the battlefield and drag. Your pull sets angle and power. Let go to shoot. The dotted arc shows only the first stretch, so learn the drop and the wind.</li>
         <li><b>Lead</b>Enemies step side to side during your turn. Time the shot or aim ahead of them to land a hit.</li>
+        <li><b>Range</b>Every duel is fought at a real distance, 24 to 72 yards, shown in the wind pill and marked on the ground. Far enemies are smaller, arrows drop and drift more, and you need a fuller draw — but long shots hit up to 18% harder and far enemies shoot back worse. Some hold high ground: shoot uphill, and do not bury arrows in their ledge.</li>
+        <li><b>Wind</b>Read the red pennant mid-field. Gusts arrive between turns and shove arrows sideways; the pill says GUSTING when one is blowing.</li>
+        <li><b>Behaviors</b>Chargers close 7 yards a turn and hit harder up close. Kiters fall back 5 yards when you hit them. Perched foes move less but shoot down at you.</li>
+        <li><b>Phases &amp; loot</b>Bosses and mini-bosses change at two-thirds and one-third health: quicker feet, then a final stand that closes the range. Beat one and choose your loot — marks, a first-arrow cache, or a wind reader for the next duel.</li>
         <li><b>Hit</b>Headshots hit hardest. Torso is steady. Legs are a glancing blow. Every enemy has armor, so bring a bow or arrow that pierces.</li>
         <li><b>Brace</b>When the enemy draws, tap BRACE. Early it cuts every hit that turn by 25%. Tap in the last moment for a PERFECT PARRY: you take nothing and the arrow is sent back.</li>
         <li><b>Streak</b>Land hits in a row to build a Streak. Each step adds damage. A miss or a hit on you breaks it.</li>
@@ -325,8 +330,8 @@
 
 <script src="/js/leonlink-profile.js"></script>
 <script>try{LLProfile.init("redquiver");}catch(e){}</script>
-<script src="/games/redquiver/data.js?v=3"></script>
-<script src="/games/redquiver/game.js?v=3"></script>
+<script src="/games/redquiver/data.js?v=4"></script>
+<script src="/games/redquiver/game.js?v=4"></script>
 <script>
 (function(){
   var sp=document.getElementById('splash'),done=false;

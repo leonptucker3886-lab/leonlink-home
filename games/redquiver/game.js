@@ -4,7 +4,7 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
-  var VERSION = "1.3.0";
+  var VERSION = "1.4.0";
   if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
   function fillVersion() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
@@ -42,7 +42,7 @@
       version: 1, started: false, marks: 50, cleared: [], quests: {}, choice: {},
       bows: ["hollow"], arrows: ["broadhead"], armors: ["leathers"], relics: ["thimble"],
       equip: { bow: "hollow", arrow: "broadhead", armor: "leathers", relic: "thimble", cloak: "crimson" },
-      cycle: 1, wins: 0, kills: 0, bestPit: 0, feats: {}, gore: true, sound: true, endingSeen: false
+      cycle: 1, wins: 0, kills: 0, bestPit: 0, feats: {}, gore: true, sound: true, endingSeen: false, cacheFirstShot: 0, cacheWind: 0
     };
   }
   function loadState() {
@@ -215,7 +215,9 @@
       helm: t.helm || "hood", kind: t.kind || "archer", bleed: t.bleed || 0,
       burn: t.burn ? { turns: t.burn.turns, dmg: t.burn.dmg } : null,
       stunChance: t.stunChance || 0, enrage: null, surrender: 0, trait: t.trait || "",
-      boss: w % 5 === 0, pitWave: w
+      boss: w % 5 === 0, mini: w % 5 === 0, pitWave: w,
+      range: Math.min(76, (t.range || 38) + (w % 5 === 0 ? 10 : 0) + Math.floor(w / 6) * 2),
+      elev: t.elev || 0, behavior: t.behavior || "strafe", terrain: t.terrain || "pit floor"
     };
   }
   /* Hit zones by height. Enemy is drawn facing left from B.ex with feet at B.groundY. */
@@ -240,6 +242,17 @@
     return null;
   }
   function featsCount() { return Object.keys(S.feats || {}).length; }
+  /* ---- v1.4 Long Shot: range, terrain, phases (pure, sim-tested) ---- */
+  function rangeBand(range) { return range <= 28 ? "CLOSE" : range <= 45 ? "STANDARD" : range <= 62 ? "LONG" : "EXTREME"; }
+  function rangePhysics(range) {
+    var f = clamp(0.55 + (range || 38) / 70, 0.8, 1.6);
+    return { factor: f, gravity: 900 * f, windAccel: 230 * clamp(0.5 + (range || 38) / 65, 0.75, 1.65),
+      enemyScale: clamp(1.16 - (range || 38) * 0.0072, 0.60, 1.05),
+      dmgBonus: range >= 65 ? 0.18 : range >= 50 ? 0.10 : range >= 40 ? 0.05 : 0,
+      enemyAccMod: clamp((38 - (range || 38)) * 0.0018, -0.07, 0.05) };
+  }
+  function bossPhase(hp, maxHp) { var f = maxHp > 0 ? hp / maxHp : 0; return f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1; }
+  function isBossLike(e) { return !!(e && (e.boss || e.mini)); }
 
   /* ============================================================
      SOUND (all synthesized with Web Audio, no files)
@@ -339,7 +352,7 @@
   })();
 
   if (typeof document === "undefined") {
-    module.exports = { D: D, calcShotDamage: calcShotDamage, calcIncoming: calcIncoming, getShotProfile: getShotProfile, makeEnemy: makeEnemy, makePitDef: makePitDef, zoneAt: zoneAt };
+    module.exports = { D: D, calcShotDamage: calcShotDamage, calcIncoming: calcIncoming, getShotProfile: getShotProfile, makeEnemy: makeEnemy, makePitDef: makePitDef, zoneAt: zoneAt, rangeBand: rangeBand, rangePhysics: rangePhysics, bossPhase: bossPhase };
     return;
   }
 
@@ -348,7 +361,7 @@
   var B = {
     visible: false, active: false, paused: false, over: false, state: "idle", id: 0, mode: null, node: null, quest: null,
     enemy: null, player: null, build: null, profile: null, combo: null, runBoons: {}, pit: null, boonsOpen: false,
-    wind: 0, turn: 1, shotsLeft: 0, shotIndex: 0, arrows: [], tracers: [], gibs: [], splats: [], popups: [], motes: [], timers: [],
+    wind: 0, range: 38, elev: 0, terrain: "", eS: 100, eGroundY: 520, phase: 1, gusting: false, kitedThisTurn: false, closeBonusApplied: false, buffFirstShot: 0, turn: 1, shotsLeft: 0, shotIndex: 0, arrows: [], tracers: [], gibs: [], splats: [], popups: [], motes: [], timers: [],
     drag: null, braced: false, braceFactor: 0, windBase: 0, windupT: 0, windupMax: 1.3, enemyQueue: [], enemyHitsThisTurn: 0, shotsThisTurn: 0,
     finisherInfo: null, chapter: 0, arenaKey: "", bg: null, W: 390, H: 700, dpr: 1, groundY: 520, S: 100, px: 62, ex: 328,
     time: 0, shake: 0, flash: 0, stats: { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 },
@@ -483,7 +496,7 @@
             html += '<div class="nodeRow locked"><span class="nodeDot">' + (n.idx + 1) + '</span><div class="nodeInfo"><b>' + esc(n.name) + '</b><small>' + esc(n.role) + '</small></div></div>';
             return;
           }
-          html += '<div class="nodeRow ' + (isNext ? "next" : "cleared") + '"><span class="nodeDot">' + (cleared ? "✓" : (n.idx + 1)) + '</span><div class="nodeInfo"><b>' + esc(n.name) + '</b><small>' + esc(n.role) + (cleared ? "" : " · Reward ◆" + storyRewardFor(n.id)) + '</small></div>';
+          html += '<div class="nodeRow ' + (isNext ? "next" : "cleared") + '"><span class="nodeDot">' + (cleared ? "✓" : (n.idx + 1)) + '</span><div class="nodeInfo"><b>' + esc(n.name) + '</b><small>' + esc(n.role) + " · " + (n.enemy.range || 38) + " yd" + (n.enemy.elev ? " · high ground" : "") + (cleared ? "" : " · Reward ◆" + storyRewardFor(n.id)) + '</small></div>';
           html += '<button class="nodeBtn' + (isNext ? " solid" : "") + '" type="button" data-story="' + n.id + '">' + (cleared ? "Refight" : "Hunt") + '</button></div>';
         });
       }
@@ -516,6 +529,7 @@
       html += '<div class="questCard ' + (cleared ? "cleared" : "") + (unlocked ? "" : " locked") + '">';
       html += '<div class="qHead"><div><small>' + esc(q.kicker) + '</small><b>' + esc(q.name) + '</b></div><span class="qState ' + (unlocked && !cleared ? "av" : "") + '">' + (cleared ? "Cleared" : unlocked ? "Job open" : "Locked") + '</span></div>';
       html += '<p><b>' + esc(q.npc) + '.</b> ' + esc(unlocked ? q.brief[0] : "Clear " + chapterNameOf(q.after) + " to hear this request.") + '</p>';
+      if (unlocked) html += '<p><b>' + (q.enemy.range || 38) + ' yards</b> · ' + esc(q.enemy.terrain || "open ground") + (q.enemy.elev ? " · high ground" : "") + (q.enemy.mini ? " · mini-boss" : "") + '</p>';
       if (cleared) html += '<p><b>Choice made:</b> ' + (q.choice ? (qs.choice === "kill" ? "You finished Hob." : "You lowered your bow.") : "Cleared. The bow ate the name.") + '</p>';
       if (unlocked) {
         html += '<div class="qReward">' + (cleared ? "<span>Refight reward: ◆ 8 marks</span>" : rewardChips(q)) + '</div>';
@@ -530,7 +544,7 @@
     if (!unlocked) return '<div class="pitCard"><p class="kick">The Bone Pit</p><h3 style="font-family:var(--serif);font-size:22px;margin:4px 0 6px">The Pit is not open yet.</h3><p style="font-size:13px;line-height:1.55;color:var(--dim)">Clear Chapter I, The Low Fens, to open the trapdoor under Bellwood. Endless waves, stacking boons, one life per run.</p></div>';
     return '<div class="pitCard"><p class="kick">Endless Mode</p><h3 style="font-family:var(--serif);font-size:23px;margin:4px 0 6px">The Bone Pit</h3><p style="font-size:13px;line-height:1.6;color:var(--dim)">Fight wave after wave with your current loadout. After each wave, take one boon or bank your marks and leave. Health carries over. Death ends the run, but you keep what you earned.</p>' +
       '<div class="pitStatRow"><div class="pitStat"><b>' + S.bestPit + '</b><small>Best depth</small></div><div class="pitStat"><b>◆ ' + Math.round(pitMarksFor(3)) + '</b><small>Marks at wave 3</small></div><div class="pitStat"><b>◆ ' + Math.round(pitMarksFor(10)) + '</b><small>Marks at wave 10</small></div></div>' +
-      '<p style="font-size:12px;line-height:1.55;color:#b9aa9a;margin-top:9px">Wave 5 and every fifth wave is a two-shot Pit Warden. Boons only last for the run. A perfect pair and the right armor matter more here than anywhere else.</p>' +
+      '<p style="font-size:12px;line-height:1.55;color:#b9aa9a;margin-top:9px">Wave 5 and every fifth wave is a Pit Warden mini-boss: longer range, three phases, and a loot choice instead of a plain boon if you want it. Ranges and terrain change every wave — chargers close in, kiters fall back, perched foes shoot down at you. Boons only last for the run. A perfect pair and the right armor matter more here than anywhere else.</p>' +
       '<div class="qFoot"><small>Uses: ' + esc(D.BOWS[S.equip.bow].name) + " · " + esc(D.ARMORS[S.equip.armor].name) + '</small><button class="btn gold sm" type="button" data-enterpit="1">Enter the Bone Pit</button></div></div>';
   }
   function renderCanonTab() {
@@ -561,6 +575,7 @@
     var html = "";
     if (!prev || prev.chapter !== node.chapter) html += '<p>' + esc(ch.blurb) + '</p><p style="border-top:1px solid #3a2c42;margin-top:12px"></p>';
     html += paras(node.intro);
+    html += '<p><b>' + (node.enemy.range || 38) + ' yards</b> · ' + esc(node.enemy.terrain || "open ground") + (node.enemy.elev ? " · the enemy holds high ground" : "") + (node.enemy.behavior === "charger" ? " · it will close the distance" : node.enemy.behavior === "kiter" ? " · it falls back when hit" : "") + (node.enemy.boss || node.enemy.mini ? " · boss phases at two-thirds and one-third health" : "") + '. Long shots drop and drift more — and hit harder.</p>';
     openStoryOverlay({
       kick: "Chapter " + ch.n + " · " + ch.title, title: node.introTitle, html: html,
       goLabel: "Draw Your Bow", showBack: true, backLabel: "Not yet",
@@ -720,7 +735,7 @@
     if (q.reward.armor) rewards += " · " + D.ARMORS[q.reward.armor].name;
     if (q.reward.relic) rewards += " · " + D.RELICS[q.reward.relic].name;
     if (q.choice) rewards = "Spare him: ◆ " + q.reward.marks + " + " + D.RELICS[q.reward.relic].name + "\nFinish him: ◆ " + q.killReward.marks + " + " + D.ARMORS[q.killReward.armor].name;
-    var html = '<p><b>' + esc(q.npc) + '.</b></p>' + paras(q.brief) + '<p style="margin-top:12px"><b>' + (cleared ? "Refight: ◆ 8 marks" : esc(rewards.replace(/\n/g, " · "))) + '</b></p>';
+    var html = '<p><b>' + esc(q.npc) + '.</b></p>' + paras(q.brief) + '<p><b>' + (q.enemy.range || 38) + ' yards</b> · ' + esc(q.enemy.terrain || "open ground") + (q.enemy.elev ? " · high ground" : "") + (q.enemy.mini ? " · mini-boss, three phases" : "") + '</p><p style="margin-top:12px"><b>' + (cleared ? "Refight: ◆ 8 marks" : esc(rewards.replace(/\n/g, " · "))) + '</b></p>';
     openStoryOverlay({
       kick: q.kicker, title: q.name, html: html,
       goLabel: cleared ? "Fight Again" : "Take the Job", showBack: true, backLabel: "Not yet",
@@ -752,7 +767,7 @@
   function enemyX() { return B.enemy && B.enemy.x != null ? B.enemy.x : B.ex; }
   function makeSway() {
     var e = B.enemy || {}, ch = B.chapter || 0, W = B.W || 390;
-    var amp = W * (0.036 + ch * 0.011) * (e.boss ? 0.6 : 1) * (e.kind === "rat" || e.kind === "hound" ? 1.25 : 1);
+    var amp = W * (0.036 + ch * 0.011) * (e.boss ? 0.6 : 1) * (e.kind === "rat" || e.kind === "hound" ? 1.25 : 1) * ((B.elev || 0) > 0.3 ? 0.55 : 1) * (e.behavior === "charger" ? 0.7 : 1);
     amp = Math.min(amp, W * 0.062);
     var spd = 0.72 + ch * 0.15;
     if (B.mode === "pit") { spd = 0.74 + Math.min(1.3, (B.pit ? B.pit.wave : 1) * 0.028); amp = Math.min(W * 0.062, amp + 4); }
@@ -760,11 +775,46 @@
     return { amp: amp, spd: spd, phase: Math.random() * 6.283 };
   }
 
+  function layoutRange() {
+    var ph = rangePhysics(B.range);
+    B.eS = B.S * ph.enemyScale;
+    B.eGroundY = B.groundY - (B.elev || 0) * 0.38 * B.S;
+    B.ex = B.W * (0.78 + clamp(((B.range || 38) - 20) / 55, 0, 1) * 0.08);
+    if (B.enemy) { B.enemy.x = B.ex; B.enemy.feetY = B.eGroundY; }
+  }
+  function setRange(newRange, label) {
+    var old = B.range;
+    B.range = clamp(Math.round(newRange), 16, 78);
+    if (B.range === old) return;
+    layoutRange();
+    if (label) popup(enemyX(), B.eGroundY - 1.28 * B.eS, label + " · " + B.range + " YD", "#ffd38a", 1.15);
+    updateBattleHud();
+  }
+  function checkBossPhase() {
+    var e = B.enemy;
+    if (!isBossLike(e) || e.hp <= 0 || B.over) return;
+    var target = bossPhase(e.hp, e.maxHp);
+    while ((B.phase || 1) < target) {
+      B.phase = (B.phase || 1) + 1;
+      B.shake = Math.max(B.shake, 10); B.flash = Math.max(B.flash, 0.4); SFX.enrage();
+      if (B.phase === 2) {
+        e.dodge = Math.min(0.4, (e.dodge || 0) + 0.06);
+        if (B.sway) B.sway.spd *= 1.35;
+        popup(enemyX(), B.eGroundY - 1.34 * B.eS, "PHASE II — IT LEARNS YOU", "#ffcb6b", 1.7);
+      } else {
+        e.dmg += e.boss ? 3 : 2;
+        popup(enemyX(), B.eGroundY - 1.34 * B.eS, e.behavior === "kiter" ? "PHASE III — FINAL STAND" : "PHASE III — IT CLOSES IN", "#ff9a6b", 1.8);
+        if (e.behavior !== "kiter") setRange(B.range - 10, null);
+        else setRange(B.range + 6, null);
+      }
+    }
+    updateBattleHud();
+  }
   function initBattleFields() {
     B.timers = []; B.arrows = []; B.tracers = []; B.gibs = []; B.splats = []; B.popups = []; B.enemyQueue = [];
     B.drag = null; B.braced = false; B.braceFactor = 0; B.windupT = 0; B.windupMax = 1.3; B.enemyHitsThisTurn = 0; B.shotsThisTurn = 0;
     B.turn = 1; B.finisherInfo = null; B.playerDown = false; B.surrenderResolved = false; B.lastHit = null; B.questChoice = null; B.enemyShotsFired = 0;
-    B.streak = 0; B.parried = false; B.parryReflected = false; B._parryShown = false; B.sway = { amp: 0, spd: 0.7, phase: 0 };
+    B.streak = 0; B.phase = 1; B.gusting = false; B.kitedThisTurn = false; B.closeBonusApplied = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.sway = { amp: 0, spd: 0.7, phase: 0 };
     B.stats = { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 }; B.shake = 0; B.flash = 0; B.time = 0; B.boonsOpen = false;
     B.introShown = true;
   }
@@ -782,11 +832,16 @@
       enemyAccMod: B.build.enemyAccMod, bleed: 0, burn: null, shaken: false, firstShotUsed: false
     };
     B.enemy = makeEnemy(cfg.enemyDef, S.cycle, cfg.mode === "pit");
+    B.range = B.enemy.range || 38; B.elev = B.enemy.elev || 0; B.terrain = B.enemy.terrain || "";
+    B.buffFirstShot = S.cacheFirstShot || 0;
+    if (S.cacheFirstShot || S.cacheWind) { /* consumed below after wind is set */ }
     B.combo = currentCombo(); B.profile = getShotProfile();
     B.wind = cfg.wind != null ? cfg.wind : makeWind(); B.windBase = B.wind;
+    if (S.cacheWind) { B.wind *= 0.5; B.windBase = B.wind; }
+    if (S.cacheFirstShot || S.cacheWind) { S.cacheFirstShot = 0; S.cacheWind = 0; save(); }
     B.bg = null; B.arenaKey = "";
     showScreen("battle");
-    resizeFight(); B.enemy.x = B.ex; B.sway = makeSway();
+    resizeFight(); layoutRange(); B.sway = makeSway();
     B.state = "aim"; B.shotsLeft = B.profile.shots;
     updateBattleHud();
   }
@@ -829,16 +884,17 @@
     return B.shotsLeft > 0 ? "Arrow ready" : "Arrow loose";
   }
   function windText() {
-    if (!B.profile) return "WIND · CALM";
-    if (B.profile.ignoreWind >= 1) return "WIND IGNORED";
+    var rg = (B.range || 38) + " YD · " + rangeBand(B.range || 38) + " · ";
+    if (!B.profile) return rg + "WIND · CALM";
+    if (B.profile.ignoreWind >= 1) return rg + "WIND IGNORED";
     var w = B.wind, half = B.profile.ignoreWind >= 0.5;
-    if (Math.abs(w) < 0.05) return "WIND · CALM" + (half ? " (HALF)" : "");
-    return "WIND " + (w > 0 ? "→" : "←") + " " + Math.abs(w).toFixed(2) + (half ? " · HALF" : "");
+    if (Math.abs(w) < 0.05) return rg + "WIND · CALM" + (half ? " (HALF)" : "");
+    return rg + "WIND " + (w > 0 ? "→" : "←") + " " + Math.abs(w).toFixed(2) + (half ? " · HALF" : "") + (B.gusting ? " · GUSTING" : "");
   }
   function hintText() {
     if (!B.active && B.state !== "finisher" && B.state !== "result" && B.state !== "defeat") return "";
     switch (B.state) {
-      case "aim": return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : "Drag anywhere to aim. Lead the moving target — the arc shows only the first stretch.";
+      case "aim": return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : (B.range || 38) + " yards" + (B.elev > 0.3 ? ", shooting uphill" : "") + (B.gusting ? ", gusting wind" : "") + ". Drag to aim — far shots need a fuller draw and more arc. Lead the target.";
       case "flying": return "Arrow in the air…";
       case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced early. Incoming hits cut by 25%.") : (B.windupT <= PARRY_WINDOW ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
       case "enemyResolve": return "Hold fast…";
@@ -856,7 +912,7 @@
     $("hEnemyArmor").textContent = "ARMOR " + e.armor;
     setBarWidth($("hEnemyHp"), Math.max(0, e.hp), e.maxHp);
     $("hEnemyHpTxt").textContent = Math.max(0, Math.ceil(e.hp)) + " / " + e.maxHp;
-    var es = []; if (e.enraged) es.push("ENRAGED"); if (e.bleed > 0) es.push("BLEED " + e.bleed); if (e.burn && e.burn.turns > 0) es.push("BURN " + e.burn.dmg + "×" + e.burn.turns); if (e.stun > 0) es.push("ROOTED " + e.stun); if (!es.length) es.push(e.trait || "");
+    var es = []; if (isBossLike(e) && B.phase > 1) es.push("PHASE " + (B.phase === 2 ? "II" : "III")); if (e.behavior === "charger") es.push("CLOSING IN"); if (e.behavior === "kiter") es.push("FALLS BACK"); if (e.enraged) es.push("ENRAGED"); if (e.bleed > 0) es.push("BLEED " + e.bleed); if (e.burn && e.burn.turns > 0) es.push("BURN " + e.burn.dmg + "×" + e.burn.turns); if (e.stun > 0) es.push("ROOTED " + e.stun); if (!es.length) es.push(e.trait || "");
     $("hEnemyStatus").textContent = es.join(" · ");
     $("hYouArmor").textContent = "ARMOR " + p.armor;
     setBarWidth($("hYouHp"), Math.max(0, p.hp), p.maxHp);
@@ -902,7 +958,16 @@
       if (tickPlayerDotsStart()) return;
     }
     B.drag = null; B.braced = false; B.braceFactor = 0; B.player.braced = false;
-    if (!fresh) B.wind = clamp((B.windBase || 0) + (Math.random() - 0.5) * 0.18, -0.75, 0.75);
+    if (!fresh) {
+      B.wind = clamp((B.windBase || 0) + (Math.random() - 0.5) * 0.18, -0.75, 0.75);
+      B.gusting = Math.random() < 0.28;
+      if (B.gusting) B.wind = clamp(B.wind + (B.wind >= 0 ? 1 : -1) * (0.16 + Math.random() * 0.16), -0.85, 0.85);
+      B.kitedThisTurn = false;
+      if (B.enemy && B.enemy.behavior === "charger" && B.enemy.hp > 0) {
+        setRange(B.range - 7, "CLOSING IN");
+        if (B.range <= 24 && !B.closeBonusApplied) { B.closeBonusApplied = true; B.enemy.dmg += 1; popup(enemyX(), B.eGroundY - 1.45 * B.eS, "TOO CLOSE — ITS SHOTS HIT HARDER", "#ff9a6b", 1.3); }
+      }
+    }
     B.shotsLeft = B.profile.shots; B.shotIndex = 0; B.shotsThisTurn = 0; B.state = "aim";
     updateBattleHud();
   }
@@ -942,7 +1007,7 @@
     if (tickEnemyDots()) return;
     var e = B.enemy;
     if (e.stun > 0) {
-      e.stun--;       popup(enemyX(), B.groundY - 1.12 * B.S, "ROOTED — loses the shot", "#b9e6a0", 1.2); updateBattleHud();
+      e.stun--;       popup(enemyX(), B.eGroundY - 1.12 * B.eS, "ROOTED — loses the shot", "#b9e6a0", 1.2); updateBattleHud();
       B.state = "wait"; updateBattleHud();
       after(0.85, function () { B.turn++; beginPlayerTurn(false); });
       return;
@@ -964,12 +1029,12 @@
     var total = 0, last = null;
     if (e.bleed > 0) {
       var d = e.bleed * 3; e.hp = Math.max(0, e.hp - d); total += d; last = "bleed";
-      popup(enemyX(), B.groundY - 1.06 * B.S, "-" + d + " BLEED", "#ff9a9a"); SFX.dot("bleed");
+      popup(enemyX(), B.eGroundY - 1.06 * B.eS, "-" + d + " BLEED", "#ff9a9a"); SFX.dot("bleed");
       e.bleed = Math.max(0, e.bleed - 1);
     }
     if (e.burn && e.burn.turns > 0) {
       var bd = e.burn.dmg; e.hp = Math.max(0, e.hp - bd); total += bd; last = "burn";
-      popup(enemyX(), B.groundY - 1.2 * B.S, "-" + bd + " BURN", "#ffb45e", 1.05); SFX.dot("burn");
+      popup(enemyX(), B.eGroundY - 1.2 * B.eS, "-" + bd + " BURN", "#ffb45e", 1.05); SFX.dot("burn");
       e.burn.turns--; if (e.burn.turns <= 0) e.burn = null;
     }
     if (total <= 0) return false;
@@ -977,6 +1042,7 @@
     updateBattleHud();
     if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return true; }
     if (e.hp <= 0) { beginFinisher(B.lastHit); return true; }
+    checkBossPhase(); checkEnrage();
     return false;
   }
   function fireEnemyVolley() {
@@ -984,7 +1050,7 @@
     var e = B.enemy, p = B.player, q = [];
     for (var i = 0; i < e.volley; i++) {
       var evaded = Math.random() < p.dodge;
-      var hit = !evaded && Math.random() < clamp(e.acc + (p.enemyAccMod || 0), 0.15, 0.95);
+      var hit = !evaded && Math.random() < clamp(e.acc + (p.enemyAccMod || 0) + rangePhysics(B.range).enemyAccMod, 0.15, 0.95);
       var zone = "torso";
       if (hit) { var r = Math.random(); zone = r < 0.2 ? "head" : r < 0.78 ? "torso" : "legs"; }
       q.push(calcIncoming(e, p, zone, B.braced ? (B.braceFactor || 0.45) : false, hit, evaded, B.parried));
@@ -993,7 +1059,7 @@
     processEnemyShot();
   }
   function spawnEnemyTracer(res) {
-    var S0 = B.S, x0 = enemyX() - 0.3 * S0, y0 = B.groundY - 0.6 * S0, x1 = B.px + 0.05 * S0, y1;
+    var S0 = B.S, x0 = enemyX() - 0.3 * B.eS, y0 = B.eGroundY - 0.6 * B.eS, x1 = B.px + 0.05 * S0, y1;
     if (!res.hit || res.evaded) { x1 = B.px - (res.evaded ? 0.4 : 0.18) * S0 - Math.random() * 18; y1 = B.groundY - (res.evaded ? 0.95 : 0.35) * S0 + Math.random() * 10; }
     else y1 = B.groundY - (res.zone === "head" ? 0.86 : res.zone === "torso" ? 0.52 : 0.16) * S0;
     B.tracers.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: 0.22, miss: !res.hit || res.evaded, col: res.hit ? "#ffd59a" : "#cfc3b6" });
@@ -1009,10 +1075,10 @@
         B.parryReflected = true;
         var rf = Math.max(3, Math.round(e.dmg * 0.5));
         e.hp = Math.max(0, e.hp - rf);
-        popup(enemyX(), SY - 1.05 * S0, "-" + rf + " PARRY", "#ffe6a0", 1.15); SFX.hit("torso", false); updateBattleHud();
+        popup(enemyX(), B.eGroundY - 1.05 * B.eS, "-" + rf + " PARRY", "#ffe6a0", 1.15); SFX.hit("torso", false); updateBattleHud();
         if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return; }
         if (e.hp <= 0) { beginFinisher({ zone: "parry", tags: { thorn: true }, bowId: S.equip.bow, arrowId: S.equip.arrow }); return; }
-        checkEnrage();
+        checkBossPhase(); checkEnrage();
       }
     } else if (res.evaded) {
       popup(SX, SY - 1.08 * S0, "EVADED", "#9fe1ff", 1.0); SFX.evade();
@@ -1028,10 +1094,10 @@
       if (e.stunChance > 0 && Math.random() < e.stunChance) { p.shaken = true; popup(SX, SY - 1.28 * S0, "SHAKEN — next arrow −25%", "#ffd38a", 1.25); }
       if (p.reflect > 0 && e.hp > 0) {
         e.hp = Math.max(0, e.hp - p.reflect);
-        popup(enemyX(), SY - 1.05 * S0, "-" + p.reflect + " THORNS", "#b9e38c", 1.05); SFX.hit("torso", false); updateBattleHud();
+        popup(enemyX(), B.eGroundY - 1.05 * B.eS, "-" + p.reflect + " THORNS", "#b9e38c", 1.05); SFX.hit("torso", false); updateBattleHud();
         if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return; }
         if (e.hp <= 0) { beginFinisher({ zone: "reflect", tags: { thorn: true }, bowId: S.equip.bow, arrowId: S.equip.arrow }); return; }
-        checkEnrage();
+        checkBossPhase(); checkEnrage();
       }
     }
     updateBattleHud();
@@ -1069,15 +1135,15 @@
   }
   function traceShot(vx, vy, maxTime) {
     var o = launchOrigin(), x = o.x, y = o.y, dt = 0.006, pts = [], cross = null;
-    var ax = B.wind * 230 * (1 - (B.profile.ignoreWind || 0)), crossX = enemyX() - 0.16 * B.S;
+    var ph = rangePhysics(B.range), ax = B.wind * ph.windAccel * (1 - (B.profile.ignoreWind || 0)), crossX = enemyX() - 0.16 * B.eS;
     var steps = Math.ceil(maxTime / dt);
     for (var i = 0; i < steps; i++) {
       var px = x, py = y;
-      vx += ax * dt; vy += 900 * dt; x += vx * dt; y += vy * dt;
+      vx += ax * dt; vy += ph.gravity * dt; x += vx * dt; y += vy * dt;
       var done = false;
       if (!cross && px < crossX && x >= crossX) {
         var frac = (crossX - px) / ((x - px) || 1), yAt = py + (y - py) * frac;
-        var zone = zoneAt(B.enemy, yAt, B.S, B.groundY);
+        var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY);
         cross = { x: crossX, y: yAt, zone: zone };
         done = true;
       }
@@ -1124,18 +1190,21 @@
         var a = list[i]; if (a.dead) continue;
         if (a.delay > 0) { a.delay -= h; continue; }
         var prevX = a.x, prevY = a.y;
-        a.t += h; a.vx += B.wind * 230 * (1 - (B.profile.ignoreWind || 0)) * h; a.vy += 900 * h; a.x += a.vx * h; a.y += a.vy * h; a.rot = Math.atan2(a.vy, a.vx);
+        a.t += h; var ph2 = rangePhysics(B.range); a.vx += B.wind * ph2.windAccel * (1 - (B.profile.ignoreWind || 0)) * h; a.vy += ph2.gravity * h; a.x += a.vx * h; a.y += a.vy * h; a.rot = Math.atan2(a.vy, a.vx);
         if (!a.resolved) {
-          var crossX = enemyX() - 0.16 * B.S;
+          var crossX = enemyX() - 0.16 * B.eS;
           if (prevX < crossX && a.x >= crossX) {
             var frac = (crossX - prevX) / ((a.x - prevX) || 1), yAt = prevY + (a.y - prevY) * frac;
-            var zone = zoneAt(B.enemy, yAt, B.S, B.groundY);
+            var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY);
             if (zone && B.enemy.hp > 0) {
               a.resolved = true; a.dead = true;
               resolvePlayerHit(zone, yAt, a);
               if (B.state !== "flying") break;
             }
           }
+        }
+        if (!a.dead && !a.resolved && B.elev > 0.3 && a.x > enemyX() - 0.55 * B.eS && a.x < enemyX() + 0.55 * B.eS && prevY < B.eGroundY + 2 && a.y >= B.eGroundY + 2) {
+          a.dead = true; a.resolved = true; handleMiss(a); popup(a.x, B.eGroundY - 18, "INTO THE LEDGE", "#d8c7a8", 0.9);
         }
         if (!a.dead && (a.y >= B.groundY + 2 || a.x > B.W + 90 || a.y < -230 || a.x < -80)) {
           a.dead = true;
@@ -1154,10 +1223,10 @@
   function pushGib(o) { if (B.gibs.length < 340) B.gibs.push(o); }
   function spawnHitBlood(zone, y, dmg, crit) {
     if (!S.gore) {
-      for (var d = 0; d < 4; d++) pushGib({ kind: "dust", x: enemyX() - 0.15 * B.S, y: y, vx: (Math.random() - 0.3) * 90, vy: -20 - Math.random() * 40, size: 2 + Math.random() * 2, age: 0, life: 0.45, bounces: 0, g: 120, col: "#c9b9a6" });
+      for (var d = 0; d < 4; d++) pushGib({ kind: "dust", x: enemyX() - 0.15 * B.eS, y: y, vx: (Math.random() - 0.3) * 90, vy: -20 - Math.random() * 40, size: 2 + Math.random() * 2, age: 0, life: 0.45, bounces: 0, g: 120, col: "#c9b9a6" });
       return;
     }
-    var hx = enemyX() - 0.14 * B.S, hy = y, n = crit ? 15 : 9;
+    var hx = enemyX() - 0.14 * B.eS, hy = y, n = crit ? 15 : 9;
     for (var i = 0; i < n; i++) {
       pushGib({ kind: "blood", x: hx + (Math.random() - 0.5) * 8, y: hy + (Math.random() - 0.5) * 12, vx: (Math.random() - 0.25) * 190, vy: -50 - Math.random() * 210, size: 1.6 + Math.random() * 2.6, age: 0, life: 0.7 + Math.random() * 0.7, bounces: 0, g: 900, col: Math.random() < 0.5 ? "#b31622" : "#7c0c18" });
     }
@@ -1168,14 +1237,14 @@
     if (!en || e.enraged || e.hp <= 0 || e.hp > e.maxHp * en.at) return;
     e.enraged = true;
     if (en.dmg) e.dmg += en.dmg; if (en.volley) e.volley = en.volley; if (en.armor) e.armor = Math.max(0, e.armor + en.armor); if (en.acc) e.acc += en.acc;
-    popup(enemyX(), B.groundY - 1.32 * B.S, en.text || "ENRAGED", "#ffcb6b", 1.9);
+    popup(enemyX(), B.eGroundY - 1.32 * B.eS, en.text || "ENRAGED", "#ffcb6b", 1.9);
     B.shake = Math.max(B.shake, 11); B.flash = Math.max(B.flash, 0.4); SFX.enrage(); updateBattleHud();
   }
   function resolvePlayerHit(zone, y, arrow) {
     var e = B.enemy, p = B.player, pr = B.profile;
     var dodgeChance = (e.dodge || 0) * (zone === "head" ? 0.5 : 1);
     if (dodgeChance > 0 && Math.random() < dodgeChance) {
-      popup(enemyX(), B.groundY - 1.08 * B.S, "EVADED", "#9fe1ff", 1.0); SFX.evade();
+      popup(enemyX(), B.eGroundY - 1.08 * B.eS, "EVADED", "#9fe1ff", 1.0); SFX.evade();
       if (B.streak > 0) { if (B.streak >= 2) popup(B.px, B.groundY - 1.36 * B.S, "STREAK LOST", "#ffb0b0", 0.85); B.streak = 0; }
       B.lastHit = { zone: zone, evaded: true, tags: tagsFromProfile(pr), bowId: S.equip.bow, arrowId: S.equip.arrow };
       updateBattleHud(); return;
@@ -1184,7 +1253,9 @@
     var target = { armor: e.armor, stunned: e.stun > 0, ailing: e.bleed > 0 || !!(e.burn && e.burn.turns > 0) };
     var res = calcShotDamage(pr, target, zone, { firstShot: first, shaken: !!(arrow && arrow.shaken), dmgScale: arrow && arrow.dmgScale, roll: Math.random() });
     var streakBonus = Math.min(0.42, Math.max(0, B.streak || 0) * 0.06);
-    var dmg = Math.max(1, Math.round(res.dmg * (1 + streakBonus)));
+    var longBonus = rangePhysics(B.range).dmgBonus;
+    var dmg = Math.max(1, Math.round(res.dmg * (1 + streakBonus + longBonus)));
+    if (first && B.buffFirstShot) { dmg += B.buffFirstShot; popup(B.px, B.groundY - 1.32 * B.S, "FLETCHER'S CACHE +" + B.buffFirstShot, "#ffe6a0", 1.1); B.buffFirstShot = 0; }
     if (pr.leech > 0) { var h = healPlayer(Math.max(1, Math.round(dmg * pr.leech))); if (h > 0) popup(B.px, B.groundY - 1.18 * B.S, "+" + h, "#b9e6a0", 0.85); }
     if (zone === "head" && pr.healOnHead > 0) { var h2 = healPlayer(pr.healOnHead); if (h2 > 0) popup(B.px, B.groundY - 1.3 * B.S, "+" + h2 + " KNUCKLEBONE", "#b9e6a0", 0.9); }
     e.hp = Math.max(0, e.hp - dmg);
@@ -1193,22 +1264,23 @@
     if (B.streak === 3 || B.streak === 6 || B.streak === 10) { popup(B.px, B.groundY - 1.44 * B.S, B.streak === 3 ? "BLOODRUSH ×3" : B.streak === 6 ? "RED HOUR ×6" : "DEATHWISH ×10", "#ffe6a0", 1.25); SFX.feat(); }
     B.shake = Math.max(B.shake, zone === "head" ? 11 : 7);
     B.lastHit = { zone: zone, tags: tagsFromProfile(pr), bowId: S.equip.bow, arrowId: S.equip.arrow };
-    var yLabel = B.groundY - (zone === "head" ? 1.13 : zone === "torso" ? 0.82 : 0.36) * B.S;
-    var label = zone === "head" ? "HEADSHOT " : res.crit ? "CRIT " : zone === "legs" ? "GRAZE " : "";
+    var yLabel = B.eGroundY - (zone === "head" ? 1.13 : zone === "torso" ? 0.82 : 0.36) * B.eS;
+    var label = (longBonus >= 0.1 ? "LONG SHOT " : "") + (zone === "head" ? "HEADSHOT " : res.crit ? "CRIT " : zone === "legs" ? "GRAZE " : "");
     popup(enemyX() - 4, yLabel, label + "-" + dmg, res.head ? "#ffd27a" : res.crit ? "#ffe6a8" : "#fff0e0", 1.15);
     spawnHitBlood(zone, y, dmg, res.crit || res.head);
     SFX.hit(zone, res.crit || res.head);
     updateBattleHud();
     if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return; }
     if (e.hp <= 0) { beginFinisher(B.lastHit); return; }
-    if (pr.bleed > 0) { e.bleed += pr.bleed; popup(enemyX() - 0.08 * B.S, B.groundY - 1.3 * B.S, "+" + pr.bleed + " BLEED", "#ff9a9a", 0.95); }
-    if (pr.burn) { e.burn = mergeBurn(e.burn, pr.burn); popup(enemyX() + 0.06 * B.S, B.groundY - 1.4 * B.S, "+" + pr.burn.dmg + " BURN", "#ffb45e", 1.0); }
+    if (pr.bleed > 0) { e.bleed += pr.bleed; popup(enemyX() - 0.08 * B.eS, B.eGroundY - 1.3 * B.eS, "+" + pr.bleed + " BLEED", "#ff9a9a", 0.95); }
+    if (pr.burn) { e.burn = mergeBurn(e.burn, pr.burn); popup(enemyX() + 0.06 * B.eS, B.eGroundY - 1.4 * B.eS, "+" + pr.burn.dmg + " BURN", "#ffb45e", 1.0); }
     var stunChance = pr.rootOnHit ? 1 : (pr.stunChance || 0);
     if (stunChance > 0 && Math.random() < stunChance) {
       var turns = pr.rootOnHit || pr.stunTurns || 1; e.stun = Math.max(e.stun, turns);
-      popup(enemyX(), B.groundY - 1.1 * B.S, turns > 1 ? "ROOTED " + turns + " TURNS" : "ROOTED", "#b9e6a0", 1.15);
+      popup(enemyX(), B.eGroundY - 1.1 * B.eS, turns > 1 ? "ROOTED " + turns + " TURNS" : "ROOTED", "#b9e6a0", 1.15);
     }
-    checkEnrage(); updateBattleHud();
+    if (e.behavior === "kiter" && !B.kitedThisTurn && e.hp > 0) { B.kitedThisTurn = true; setRange(B.range + 5, "FALLS BACK"); }
+    checkBossPhase(); checkEnrage(); updateBattleHud();
   }
 
   /* ============================================================
@@ -1243,7 +1315,7 @@
     o.age = 0; o.bounces = 0; o.g = o.g == null ? 820 : o.g; o.rot = o.rot || 0; o.vr = o.vr || 0; o.kind = o.kind || "gib"; pushGib(o);
   }
   function spawnGore(fin, e) {
-    var S0 = B.S, x = e.x, f = e.feetY || B.groundY, kind = fin.kind, hx = x - 0.08 * S0, hy = f - 0.86 * S0, tx = x - 0.04 * S0, ty = f - 0.54 * S0;
+    var S0 = B.eS || B.S, x = e.x, f = e.feetY || B.eGroundY || B.groundY, kind = fin.kind, hx = x - 0.08 * S0, hy = f - 0.86 * S0, tx = x - 0.04 * S0, ty = f - 0.54 * S0;
     var i, a, sp;
     addSplat(x, f + 3, 0.55, "#6f0e18"); addSplat(x - 0.32 * S0, f + 4, 0.3, "#5a0b14"); addSplat(x + 0.34 * S0, f + 5, 0.25, "#7a101b");
     if (!S.gore) {
@@ -1327,6 +1399,22 @@
     var rw = $("resRewards");
     rw.innerHTML = (o.rewards || []).map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
     rw.hidden = !(o.rewards && o.rewards.length);
+    var lootBox = $("resLoot");
+    if (lootBox) {
+      lootBox.innerHTML = "";
+      if (o.loot && o.loot.length) {
+        var lh = document.createElement("p"); lh.className = "lootHead"; lh.textContent = "Boss loot — take one:"; lootBox.appendChild(lh);
+        o.loot.forEach(function (l) {
+          var lb = document.createElement("button"); lb.type = "button"; lb.className = "btn ghost lootBtn"; lb.textContent = l.label;
+          lb.addEventListener("click", function () {
+            Array.prototype.forEach.call(lootBox.querySelectorAll("button"), function (x) { x.disabled = true; });
+            lb.textContent = "Taken: " + l.label; SFX.coin(); if (l.fn) l.fn();
+          });
+          lootBox.appendChild(lb);
+        });
+      }
+      lootBox.hidden = !(o.loot && o.loot.length);
+    }
     var btns = $("resBtns"); btns.innerHTML = "";
     (o.buttons || []).forEach(function (b) {
       var el = document.createElement("button"); el.type = "button"; el.className = "btn " + (b.cls || "gold"); el.textContent = b.label;
@@ -1336,6 +1424,13 @@
     ovOpen("ovResult"); ov.scrollTop = 0;
   }
 
+  function bossLootChoices() {
+    return [
+      { label: "◆ 45 marks", fn: function () { S.marks += 45; save(); toast("Boss loot: +45 marks.", "good"); } },
+      { label: "Fletcher's Cache — next duel's first arrow +12", fn: function () { S.cacheFirstShot = 12; save(); toast("Cache saved for your next duel.", "good"); } },
+      { label: "Wind Reader — next duel's wind halved", fn: function () { S.cacheWind = 1; save(); toast("Wind Reader saved for your next duel.", "good"); } }
+    ];
+  }
   function storyWin() {
     var node = B.node, next = nextStoryNode(), first = !storyCleared(node.id), wasNext = !!(next && next.id === node.id), feats = [];
     var marks = storyRewardFor(node.id, first);
@@ -1348,6 +1443,8 @@
     if (node.id === "c2s7") g("bellbreaker");
     if (node.id === "c3s11") g("salt_and_ash");
     if (node.id === "c4s14") g("unbroken");
+    if ((B.range || 0) >= 65) g("longshot");
+    if (isBossLike(B.enemy) && B.phase >= 3) g("phasebreaker");
     save(); noteScore();
     var rewards = ["◆ " + marks + " marks" + (first ? "" : " (refight)")];
     if (first) rewards.push("Book I progress · " + clearedCount() + "/" + D.STORY.length);
@@ -1358,7 +1455,7 @@
     SFX.win();
     if (final) {
       showResultOverlay({
-        win: true, kicker: "Chapter " + ch.n + " · " + ch.title, title: "THE CRADLE FALLS", sub: sub, html: paras(node.outro), rewards: rewards,
+        win: true, kicker: "Chapter " + ch.n + " · " + ch.title, title: "THE CRADLE FALLS", sub: sub, html: paras(node.outro), rewards: rewards, loot: first && isBossLike(B.enemy) ? bossLootChoices() : null,
         buttons: [
           { label: "See What the Bow Wrote", cls: "gold", fn: function () { ovClose("ovResult"); openEnding(); } },
           { label: "Back to Camp", cls: "ghost", fn: function () { enterCamp("hunt"); } }
@@ -1369,7 +1466,7 @@
     var btns = [];
     if (wasNext && next) btns.push({ label: "Next Hunt", cls: "gold", fn: function () { ovClose("ovResult"); openNodeIntro(next); } });
     btns.push({ label: "Back to Camp", cls: btns.length ? "ghost" : "gold", fn: function () { enterCamp("hunt"); } });
-    showResultOverlay({ win: true, kicker: "Chapter " + ch.n + " · " + ch.title, title: "VICTORY", sub: sub, html: paras(node.outro), rewards: rewards, buttons: btns });
+    showResultOverlay({ win: true, kicker: "Chapter " + ch.n + " · " + ch.title, title: "VICTORY", sub: sub, html: paras(node.outro), rewards: rewards, loot: first && isBossLike(B.enemy) ? bossLootChoices() : null, buttons: btns });
   }
 
   function questFinisherEnd() { finishQuestWin(B.quest, B.questChoice || null); }
@@ -1393,6 +1490,8 @@
     function g(id) { var x = grantFeat(id); if (x) feats.push(x); }
     g("side_hand");
     if (D.QUESTS.every(function (x) { return questCleared(x.id); })) g("good_neighbor");
+    if ((B.range || 0) >= 65) g("longshot");
+    if (isBossLike(B.enemy) && B.phase >= 3) g("phasebreaker");
     if (S.bows.length >= 8) g("armory"); if (S.armors.length >= 8) g("wardrobe");
     save(); noteScore();
     var rewards = ["◆ " + marks + " marks" + (first ? "" : " (refight)")];
@@ -1408,7 +1507,7 @@
     if (q.choice && outcome === "kill") { title = "THE LETTER"; html = paras(q.killOutro); sub = "NO MERCY"; }
     else { title = (q.outroTitle || "JOB DONE").toUpperCase(); html = paras(q.outro); sub = q.choice ? "YOU LOWERED THE BOW" : (B.finisherInfo ? B.finisherInfo.title : "JOB DONE"); }
     showResultOverlay({
-      win: true, kicker: q.kicker, title: title, sub: sub, html: html, rewards: rewards,
+      win: true, kicker: q.kicker, title: title, sub: sub, html: html, rewards: rewards, loot: first && isBossLike(B.enemy) ? bossLootChoices() : null,
       buttons: [
         { label: "Back to Camp", cls: "gold", fn: function () { enterCamp("quests"); } },
         { label: "Open Armory", cls: "ghost", fn: function () { enterCamp("quests"); openLoadout("camp"); } }
@@ -1480,12 +1579,19 @@
     function g(id) { var x = grantFeat(id); if (x) { feats.push(x); pit.feats.push(x.name); } }
     g("first_blood"); if (B.lastHit && B.lastHit.zone === "head") g("skullsplit"); if (B.combo) g("perfect_pair");
     if (pit.cleared >= 5) g("pit_walker"); if (pit.cleared >= 10) g("pit_king");
+    if ((B.range || 0) >= 65) g("longshot");
+    if (isBossLike(B.enemy) && B.phase >= 3) g("phasebreaker");
     save(); noteScore();
     var heal = 12 + (B.build.regen || 0), gained = 0, p = B.player;
     if (p.hp > 0) { var before = p.hp; p.hp = Math.min(p.maxHp, p.hp + heal); gained = p.hp - before; }
     pit.hp = p.hp;
     if (feats.length) SFX.feat();
-    showBoonOverlay(cleared, gained, pickBoons(3), feats);
+    var choices = pickBoons(3);
+    if (cleared % 5 === 0) {
+      choices.unshift({ id: "_wardenpurse", name: "Warden's Purse (loot)", desc: "Take ◆35 marks right now instead of a boon. Banked even if you fall later." });
+      choices.push({ id: "_wardencache", name: "Warden's Cache (loot)", desc: "No boon. Your first arrow next wave deals +12 damage." });
+    }
+    showBoonOverlay(cleared, gained, choices, feats);
   }
   function showBoonOverlay(wave, gained, choices, feats) {
     $("boonKick").textContent = "Bone Pit · Wave " + wave + " Cleared";
@@ -1505,6 +1611,8 @@
     ovClose("ovBoons"); B.boonsOpen = false;
     var pit = B.pit;
     if (id === "_breather") pit.hp = Math.min(B.player.maxHp, B.player.hp + 18);
+    else if (id === "_wardenpurse") { S.marks += 35; save(); pit.hp = B.player.hp; toast("Warden's Purse: +35 marks banked.", "good"); }
+    else if (id === "_wardencache") { S.cacheFirstShot = 12; save(); pit.hp = B.player.hp; }
     else {
       pit.boons[id] = (pit.boons[id] || 0) + 1;
       var b2 = getBuild(pit.boons);
@@ -1964,8 +2072,8 @@
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     B.groundY = B.H - clamp(B.H * 0.25, 124, 200);
     B.S = Math.min(clamp(B.H * 0.2, 92, 150), B.W * 0.30);
-    B.px = B.W * 0.16; B.ex = B.W * 0.80;
-    if (B.enemy) { B.enemy.x = B.ex; B.enemy.feetY = B.groundY; }
+    B.px = B.W * 0.16;
+    layoutRange();
     B.bg = null; B.arenaKey = "";
     initMotes();
   }
@@ -2253,6 +2361,41 @@
     ctx.restore();
   }
 
+  function drawRangeField(ctx) {
+    if (!B.enemy) return;
+    var x0 = B.px, x1 = enemyX(), gy = B.groundY;
+    ctx.save();
+    // yard ticks on the ground between the fighters
+    ctx.strokeStyle = "rgba(243,234,216,.28)"; ctx.fillStyle = "rgba(243,234,216,.55)";
+    ctx.lineWidth = 1.4; ctx.font = "700 9px system-ui, sans-serif"; ctx.textAlign = "center";
+    var steps = Math.max(2, Math.round((B.range || 38) / 15));
+    for (var i = 1; i < steps; i++) {
+      var tx = x0 + (x1 - x0) * i / steps, yd = Math.round((B.range || 38) * i / steps);
+      ctx.beginPath(); ctx.moveTo(tx, gy + 3); ctx.lineTo(tx, gy + 11); ctx.stroke();
+      ctx.fillText(yd + "", tx, gy + 22);
+    }
+    ctx.fillStyle = "rgba(255,211,138,.9)"; ctx.font = "800 10px system-ui, sans-serif";
+    ctx.fillText((B.range || 38) + " YARDS" + (B.terrain ? " · " + String(B.terrain).toUpperCase() : ""), (x0 + x1) / 2, gy + 36);
+    // wind pennant on a pole mid-field: read the gust before you draw
+    var pxp = (x0 + x1) / 2, pTop = gy - 0.92 * B.S;
+    ctx.strokeStyle = "rgba(20,14,18,.9)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(pxp, gy + 2); ctx.lineTo(pxp, pTop); ctx.stroke();
+    var dir = B.wind >= 0 ? 1 : -1, fl = 12 + Math.abs(B.wind) * 34, wave = Math.sin(B.time * (B.gusting ? 14 : 6)) * (B.gusting ? 5 : 2.5);
+    ctx.fillStyle = B.gusting ? "#e8a33d" : "#b3232a";
+    ctx.beginPath(); ctx.moveTo(pxp, pTop); ctx.quadraticCurveTo(pxp + dir * fl * 0.55, pTop + 3 + wave, pxp + dir * fl, pTop + 7 + wave * 1.4);
+    ctx.quadraticCurveTo(pxp + dir * fl * 0.5, pTop + 10 + wave, pxp, pTop + 13); ctx.closePath(); ctx.fill();
+    // perch / ledge under a high-ground enemy
+    if ((B.elev || 0) > 0.3) {
+      var exx = enemyX(), top = B.eGroundY + 2, half = 0.62 * B.eS;
+      var lg = ctx.createLinearGradient(0, top, 0, gy + 6); lg.addColorStop(0, "#3a2c38"); lg.addColorStop(1, "#171017");
+      ctx.fillStyle = lg; ctx.beginPath();
+      ctx.moveTo(exx - half, top); ctx.lineTo(exx + half, top); ctx.lineTo(exx + half * 0.72, gy + 6); ctx.lineTo(exx - half * 0.45, gy + 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(232,190,130,.35)"; ctx.fillRect(exx - half, top, half * 2, 2.5);
+      ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(exx - half * 0.4, top + 8); ctx.lineTo(exx - half * 0.2, gy - 6); ctx.moveTo(exx + half * 0.35, top + 6); ctx.lineTo(exx + half * 0.45, gy - 10); ctx.stroke();
+    }
+    ctx.restore();
+  }
   function drawBattle() {
     var cv = $("fightCv"); if (!cv) return;
     var ctx = cv.getContext("2d"); ctx.setTransform(B.dpr, 0, 0, B.dpr, 0, 0);
@@ -2260,10 +2403,10 @@
     var shx = 0, shy = 0; if (B.shake > 0.3) { shx = (Math.random() - 0.5) * B.shake; shy = (Math.random() - 0.5) * B.shake; }
     ctx.save(); ctx.translate(shx, shy);
     ctx.drawImage(bg, 0, 0, B.W, B.H);
-    drawAtmosphere(ctx); drawSplats(ctx);
+    drawAtmosphere(ctx); drawRangeField(ctx); drawSplats(ctx);
     if (B.enemy && !B.enemy.dead) {
       var epose = B.state === "windup" ? clamp(1 - B.windupT / B.windupMax, 0, 1) : (B.state === "enemyResolve" ? 0.06 : 0.22);
-      drawArcher(ctx, { x: B.enemy.x, feetY: B.groundY, S: B.S, facing: -1, enemy: true, palette: B.enemy.palette, helm: B.enemy.helm, bowStyle: B.enemy.bowStyle, kind: B.enemy.kind, boss: B.enemy.boss, pose: epose, t: B.time, seed: 2 });
+      drawArcher(ctx, { x: B.enemy.x, feetY: B.eGroundY, S: B.eS, facing: -1, enemy: true, palette: B.enemy.palette, helm: B.enemy.helm, bowStyle: B.enemy.bowStyle, kind: B.enemy.kind, boss: B.enemy.boss, pose: epose, t: B.time, seed: 2 });
     }
     if (B.player) {
       var ppose = 0.14;
@@ -2291,8 +2434,9 @@
     if (B.enemy && !B.enemy.dead && B.sway && B.sway.amp > 0) {
       var swayK = (B.state === "windup" || B.state === "enemyResolve") ? 0.22 : 1;
       var swayOff = B.sway.amp * swayK * (0.68 * Math.sin(B.time * B.sway.spd + B.sway.phase) + 0.32 * Math.sin(B.time * B.sway.spd * 2.27 + B.sway.phase * 1.7));
-      var swayLim = B.W - 0.4 * B.S - 4;
-      B.enemy.x = clamp(B.ex + swayOff, Math.max(0.5 * B.S, B.ex - B.sway.amp), Math.min(swayLim, B.ex + B.sway.amp));
+      var swayLim = B.W - 0.4 * B.eS - 4;
+      B.enemy.x = clamp(B.ex + swayOff, Math.max(B.px + 0.7 * B.S, B.ex - B.sway.amp), Math.min(swayLim, B.ex + B.sway.amp));
+      B.enemy.feetY = B.eGroundY;
     }
     var i, m;
     for (i = 0; i < B.motes.length; i++) {
