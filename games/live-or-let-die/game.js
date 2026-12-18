@@ -761,7 +761,7 @@ function finishGame(stage, won, stats) {
       r.achievements.forEach(a => { h += '<span class="stat-chip ach">Achievement: ' + a.name + '</span>'; });
       if (r.glow > 0) h += '<span class="stat-chip glow">+' + r.glow + ' Glow</span>';
       else if (r.signedOut) h += '<span class="stat-chip">Sign in to earn Glow</span>';
-      h += '<a class="stat-chip profile-link" href="/games/profile.html">Your shelf</a>';
+      if (window.LLAvatar) { var _a = LLAvatar.cfg(); h += '<a class="stat-chip profile-link" href="/games/profile.html" style="display:inline-flex;align-items:center;gap:7px"><span style="width:26px;height:26px;display:inline-block">' + LLAvatar.render(_a) + '</span>' + (_a.name ? _a.name.replace(/[<>&"]/g,'') : 'Your shelf') + '</a>'; } else h += '<a class="stat-chip profile-link" href="/games/profile.html">Your shelf</a>';
       el.innerHTML += h;
     }).catch(() => {});
     else LLCollection.recordLoss();

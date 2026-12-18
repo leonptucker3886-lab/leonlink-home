@@ -63,17 +63,21 @@ footer{margin-top:50px;color:#8a7c5f;font-size:14px;text-align:center;letter-spa
 </div>
 <p id="msg" role="status" aria-live="polite"></p>
 
+<h2>Your Avatar</h2>
+<p class="sub">Not necessarily human. Pit bull, rabbit, robot, lantern, mushroom — 12 layers of you, billions of combinations. Free basics; premium parts unlock once with Glow. Prices are wheel-scale: the <a href="/lobby/rewards.html">Daily Glow Wheel</a> pays 1,000–25,000 Glow a day.</p>
+<div id="avatar-builder"></div>
+
 <h2>Trophies</h2><p class="sub" id="trophysub"></p><div class="grid" id="trophies"></div>
 
 <h2>The Sun N Fun Collection</h2>
 <p class="sub">Eighteen pieces from six nights. Win a chapter for the first, win under a random event for the second, and the rare third drops on a lucky win — guaranteed by your fourth win of that chapter.</p>
 <div id="collection"></div>
 
-<h2>Achievements</h2><p class="sub">Each pays Glow once per account, signed in. Daily Glow earnings cap at 60 so the rabbit stays honest.</p>
+<h2>Achievements</h2><p class="sub">Each pays Glow once per account, signed in, in full. Repeat-win Glow caps at 2,500 a day — about one Daily Glow Wheel spin (average 2,348) — so the rabbit stays honest.</p>
 <div class="ach" id="achievements"></div>
 
 <h2>Glow Upgrades</h2>
-<p class="sub">Spend Glow on small mercies and shelf style. Nothing here breaks a round — the rabbit still fights fair.</p>
+<p class="sub">Spend Glow on small mercies and shelf style, priced against the Daily Glow Wheel (1,000–25,000 a day) and your 10,000 starting balance. A good wheel day buys a mercy; the Mask Frame is the long hunt. Nothing here breaks a round — the rabbit still fights fair. Anything you already own stays owned.</p>
 <div class="shop" id="shop"></div>
 
 <h2>More Sun N Fun</h2><p class="sub">The rest of the park, one shelf over.</p>
@@ -93,6 +97,7 @@ footer{margin-top:50px;color:#8a7c5f;font-size:14px;text-align:center;letter-spa
 </div>
 <script src="/js/glow-account.js"></script>
 <script src="/js/ll-collection.js"></script>
+<script src="/js/ll-avatar.js"></script>
 <script>
 (function(){
 var C=window.LLCollection,S=C.state();
@@ -115,7 +120,7 @@ function render(){
   var bal=window.LLGlow?LLGlow.balance():null,user=window.LLGlow?LLGlow.user():null;
   document.getElementById('shop').innerHTML=C.UPGRADES.map(function(u){
     var owned=!!S.upgrades[u.id];
-    var label=owned?'Owned':(!user?'Sign in to buy':(bal!=null&&bal<u.cost?'Need '+u.cost+' Glow':'Buy · '+u.cost+' Glow'));
+    var label=owned?'Owned':(!user?'Sign in to buy':(bal!=null&&bal<u.cost?'Need '+u.cost.toLocaleString('en-US')+' Glow':'Buy · '+u.cost.toLocaleString('en-US')+' Glow'));
     return '<div class="up"><span class="where">'+esc(u.game)+'</span><b>'+esc(u.n)+'</b><p>'+esc(u.d)+'</p><button class="btn" data-up="'+u.id+'" '+(owned?'disabled':'')+'>'+label+'</button></div>'}).join('');
   document.querySelectorAll('[data-up]').forEach(function(b){b.addEventListener('click',function(){buy(b.dataset.up)})});
   document.getElementById('glowbal').innerHTML=(bal!=null?Number(bal).toLocaleString('en-US'):'—')+' <small>GLOW</small>';
@@ -127,13 +132,14 @@ function buy(id){
   if(!window.LLGlow||!LLGlow.user()){if(window.LLGlow)LLGlow.open();return}
   msg.textContent='Buying…';
   C.buyUpgrade(id).then(function(r){
-    msg.textContent=r.ok?('Bought '+r.upgrade.n+'. Balance: '+r.balance+' Glow.'):
-      r.why==='insufficient'?'Not enough Glow yet — win a few rounds.':
+    msg.textContent=r.ok?('Bought '+r.upgrade.n+'. Balance: '+Number(r.balance).toLocaleString('en-US')+' Glow.'):
+      r.why==='insufficient'?'Not enough Glow yet — spin the Daily Glow Wheel in Afterglow rewards, or win a few rounds.':
       r.why==='owned'?'Already on your shelf.':'That did not go through. Nothing was charged.';
     render();
   });
 }
 document.getElementById('signin').addEventListener('click',function(){if(window.LLGlow)LLGlow.open()});
+if(window.LLAvatar)LLAvatar.mount(document.getElementById('avatar-builder'));
 if(window.LLGlow){LLGlow.on(function(){render()});LLGlow.ready.then(render)}
 render();
 })();

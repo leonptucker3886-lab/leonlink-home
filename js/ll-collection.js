@@ -40,27 +40,27 @@ var EVENTS={
         ['Fresh Mud','Tracks everywhere: his lead starts 10% shorter.',{lead:.9}],
         ['Owl Watch','An owl calls his position: he ducks out of sight only once.',{hide:1}]]};
 var UPGRADES=[
- {id:'golden-lance',n:'Golden Lance',cost:60,game:'Chapter I',d:'Gold zone 10% wider in the joust. Cosmetic shine, small mercy.'},
- {id:'running-shoes',n:'Ali\u2019s Running Shoes',cost:60,game:'Chapter II',d:'Start the run 3 yards closer.'},
- {id:'sonar-buoy',n:'Sonar Buoy',cost:75,game:'Chapter III',d:'One extra sonar ping on the pond.'},
- {id:'poker-face',n:'Poker Face',cost:75,game:'Chapter IV',d:'Start the card game with +15 nerve.'},
- {id:'gold-chain',n:'Real Gold Chain',cost:90,game:'Chapter V',d:'Beat windows 10ms wider. April earned it.'},
- {id:'big-lantern',n:'Big Lantern',cost:90,game:'Chapter VI',d:'Flashlight battery drains 10% slower.'},
- {id:'mushroom-bandana',n:'Mushroom Bandana',cost:40,game:'Profile',d:'Mushroom wears it on your profile shelf. Pure style.'},
- {id:'mask-frame',n:'Mask Frame',cost:150,game:'Profile',d:'A gold frame for the mask on your shelf. The endgame flex.'}];
+ {id:'golden-lance',n:'Golden Lance',cost:2500,game:'Chapter I',d:'Gold zone 10% wider in the joust. Cosmetic shine, small mercy.'},
+ {id:'running-shoes',n:'Ali\u2019s Running Shoes',cost:2500,game:'Chapter II',d:'Start the run 3 yards closer.'},
+ {id:'sonar-buoy',n:'Sonar Buoy',cost:3500,game:'Chapter III',d:'One extra sonar ping on the pond.'},
+ {id:'poker-face',n:'Poker Face',cost:3500,game:'Chapter IV',d:'Start the card game with +15 nerve.'},
+ {id:'gold-chain',n:'Real Gold Chain',cost:4500,game:'Chapter V',d:'Beat windows 10ms wider. April earned it.'},
+ {id:'big-lantern',n:'Big Lantern',cost:4500,game:'Chapter VI',d:'Flashlight battery drains 10% slower.'},
+ {id:'mushroom-bandana',n:'Mushroom Bandana',cost:1500,game:'Profile',d:'Mushroom wears it on your profile shelf. Pure style.'},
+ {id:'mask-frame',n:'Mask Frame',cost:10000,game:'Profile',d:'A gold frame for the mask on your shelf. The endgame flex.'}];
 var ACH=[
- ['first-win','First Round','Win any chapter.',15],
- ['half','Three Names Down','Win three chapters.',25],
- ['mask','The Mask on the Wall','Win all six chapters.',75],
- ['event','Strange Night','Win during a random event.',20],
- ['events3','Weather Reader','Win under three different events.',40],
- ['rare','Rare Find','Find a rare collectable.',30],
- ['collector','Case File Full','Collect 12 items.',50],
- ['complete','Sun N Fun Complete','Collect all 18 items.',150],
- ['replay','Run It Back','Replay a chapter you already won.',15],
- ['streak','Hot Streak','Win three rounds in a row.',40],
- ['shopper','Glow Spent Well','Buy any upgrade.',20],
- ['regular','Park Regular','Play ten rounds total.',30]];
+ ['first-win','First Round','Win any chapter.',600],
+ ['half','Three Names Down','Win three chapters.',1000],
+ ['mask','The Mask on the Wall','Win all six chapters.',3000],
+ ['event','Strange Night','Win during a random event.',800],
+ ['events3','Weather Reader','Win under three different events.',1600],
+ ['rare','Rare Find','Find a rare collectable.',1200],
+ ['collector','Case File Full','Collect 12 items.',2000],
+ ['complete','Sun N Fun Complete','Collect all 18 items.',6000],
+ ['replay','Run It Back','Replay a chapter you already won.',600],
+ ['streak','Hot Streak','Win three rounds in a row.',1600],
+ ['shopper','Glow Spent Well','Buy any upgrade.',800],
+ ['regular','Park Regular','Play ten rounds total.',1200]];
 function fresh(){return{items:{},ach:{},upgrades:{},wins:{},plays:0,winStreak:0,eventsWon:{},glowDay:'',glowToday:0,paid:{},runs:{}}}
 var S=fresh();
 try{var raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw)S=Object.assign(fresh(),raw)}catch(e){}
@@ -76,7 +76,7 @@ function eventFor(chKey){
 }
 function startRun(chKey){var ev=eventFor(chKey);S.runs[chKey]=(S.runs[chKey]||0)+1;S.plays++;save();return ev}
 function hasUpgrade(id){return!!S.upgrades[id]}
-/* Glow: signed-in only, server delta, daily earn cap 60, milestone once per account. */
+/* Glow: signed-in only, server delta, daily earn cap 2,500 (wheel-scale: Daily Glow Wheel EV ~2,348/day), milestone once per account. */
 function earnGlow(amount,reason,milestoneKey){
   return new Promise(function(res){
     if(!window.LLGlow){res({paid:0,why:'signed-out'});return}
@@ -84,7 +84,7 @@ function earnGlow(amount,reason,milestoneKey){
       var u=LLGlow.user();if(!u){res({paid:0,why:'signed-out'});return}
       if(milestoneKey){var k=u.id+':'+milestoneKey;if(S.paid[k]){res({paid:0,why:'already'});return}}
       if(S.glowDay!==today()){S.glowDay=today();S.glowToday=0}
-      var room=Math.max(0,60-S.glowToday);var pay=Math.min(amount,room);
+      var room=Math.max(0,2500-S.glowToday);var pay=milestoneKey?amount:Math.min(amount,room); /* one-time milestones pay in full; repeat wins cap daily */
       if(pay<=0){res({paid:0,why:'daily-cap'});return}
       LLGlow.delta(pay,reason).then(function(bal){
         if(bal==null){res({paid:0,why:'failed'});return}
@@ -122,7 +122,7 @@ function recordWin(chKey,event,opts){
   if(S.winStreak>=3)grantAch('streak',out);
   if(S.plays>=10)grantAch('regular',out);
   save();
-  var base=first?15:5;var mul=(event&&event.fx&&event.fx.glowMul)||1;
+  var base=first?500:100;var mul=(event&&event.fx&&event.fx.glowMul)||1;
   out.glowPromises.push(earnGlow(base*mul,'live-or-let-die '+chKey+(first?' first win':' win'),first?'lld-first-'+chKey:null));
   return Promise.all(out.glowPromises).then(function(rs){
     out.glow=rs.reduce(function(a,r){return a+(r.paid||0)},0);
