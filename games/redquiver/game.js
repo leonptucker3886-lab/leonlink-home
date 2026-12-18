@@ -4,6 +4,31 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
+  var VERSION = "1.2.0";
+  if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
+  function fillVersion() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
+  }
+  var lastUpdateCheck = 0, updateShown = false;
+  function newerVersion(a, b) {
+    var pa = String(a).split("."), pb = String(b).split(".");
+    for (var i = 0; i < 3; i++) { var x = parseInt(pa[i] || "0", 10), y = parseInt(pb[i] || "0", 10); if (x !== y) return x > y; }
+    return false;
+  }
+  function checkForUpdate() {
+    var now = Date.now();
+    if (updateShown || now - lastUpdateCheck < 60000 || typeof fetch !== "function") return;
+    lastUpdateCheck = now;
+    fetch("https://www.leonlink.net/games/redquiver/version.json?t=" + now, { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (j && j.version && newerVersion(j.version, VERSION)) {
+          updateShown = true;
+          var b = document.getElementById("updateBanner");
+          if (b) { b.textContent = "Redquiver v" + j.version + " is live — tap to reload fresh"; b.hidden = false; }
+        }
+      }).catch(function () { });
+  }
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
@@ -341,7 +366,7 @@
   function ovOpen(id) { $(id).hidden = false; }
   function ovClose(id) { $(id).hidden = true; }
   function closeAllOverlays() {
-    ["ovStory", "ovLoadout", "ovArchive", "ovPause", "ovResult", "ovChoice", "ovBoons", "ovEnding", "ovHelp"].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
+    ["ovStory", "ovLoadout", "ovArchive", "ovPause", "ovResult", "ovChoice", "ovBoons", "ovEnding", "ovHelp", "ovNewAdventure"].forEach(function (id) { var e = $(id); if (e) e.hidden = true; });
     if ($("finisher")) $("finisher").classList.remove("on");
   }
   function refreshSoundLabels() {
@@ -364,6 +389,7 @@
   function refreshTitle() {
     var saved = hasSave();
     $("btnContinue").hidden = !saved;
+    if ($("btnNewAdventure")) $("btnNewAdventure").hidden = !saved;
     $("btnPlay").hidden = saved;
     if (saved) $("btnContinue").textContent = S.endingSeen || !nextStoryNode() ? "Continue the Hunt · New Cycle+" : "Continue the Hunt · " + clearedCount() + "/" + D.STORY.length;
     refreshSoundLabels();
@@ -379,6 +405,34 @@
   }
   function newGame() {
     S = defaultState(); S.started = true; save(); SFX.unlock(); SFX.ui(); enterCamp("hunt");
+  }
+  var naPending = null;
+  function openNewAdventure() {
+    naPending = null;
+    $("naFresh").hidden = false; $("naKeep").hidden = false; $("naConfirm").hidden = true;
+    $("naCancel").textContent = "Cancel";
+    $("naBody").innerHTML = "<p>Your current hunt: <b>" + clearedCount() + "/" + D.STORY.length + "</b> story duels cleared, Cycle " + roman(S.cycle) + ", ◆ " + S.marks + " marks.</p><p>Choose how the next adventure begins. You will be asked to confirm before anything is overwritten.</p>";
+    ovOpen("ovNewAdventure");
+  }
+  function naChoose(mode) {
+    naPending = mode;
+    $("naFresh").hidden = true; $("naKeep").hidden = true; $("naConfirm").hidden = false;
+    $("naCancel").textContent = "Back";
+    $("naBody").innerHTML = mode === "fresh"
+      ? "<p><b>Fresh Adventure</b> overwrites your save completely: story, quests, gear, marks and feats all gone. This cannot be undone.</p>"
+      : "<p><b>New Adventure+</b> overwrites story and side-quest progress, but keeps your whole collection, marks, feats and best Bone Pit depth. This cannot be undone.</p>";
+  }
+  function startNewAdventure() {
+    if (!naPending) return;
+    if (naPending === "fresh") {
+      var sound = S.sound, gore = S.gore;
+      S = defaultState(); S.sound = sound; S.gore = gore;
+    } else {
+      S = loadState();
+      S.cleared = []; S.quests = {}; S.choice = {}; S.endingSeen = false;
+    }
+    S.started = true; naPending = null; save(); closeAllOverlays(); SFX.unlock(); SFX.ui(); enterCamp("hunt");
+    toast("New Adventure begun. The trail starts again at Marrow's Rest.", "good");
   }
   function heroStatsHtml() {
     var b = getBuild({}), pr = getShotProfile();
@@ -2264,6 +2318,15 @@
   function bindUI() {
     on($("btnPlay"), "click", function () { SFX.unlock(); SFX.ui(); newGame(); });
     on($("btnContinue"), "click", function () { SFX.unlock(); S = loadState(); SFX.ui(); enterCamp("hunt"); });
+    on($("btnNewAdventure"), "click", function () { SFX.unlock(); S = loadState(); SFX.ui(); openNewAdventure(); });
+    on($("naFresh"), "click", function () { SFX.ui(); naChoose("fresh"); });
+    on($("naKeep"), "click", function () { SFX.ui(); naChoose("keep"); });
+    on($("naConfirm"), "click", function () { startNewAdventure(); });
+    on($("naCancel"), "click", function () { SFX.ui(); if (naPending) openNewAdventure(); else ovClose("ovNewAdventure"); });
+    on($("updateBanner"), "click", function () {
+      try { location.replace("https://www.leonlink.net/games/redquiver.html?rqv=" + Date.now()); }
+      catch (e) { location.reload(); }
+    });
     on($("btnTitleLoadout"), "click", function () { SFX.unlock(); S = loadState(); SFX.ui(); openLoadout("title"); });
     on($("btnTitleArchive"), "click", function () { SFX.unlock(); SFX.ui(); openArchive("books"); });
     on($("btnTitleSound"), "click", function () { SFX.unlock(); toggleSound(); });
@@ -2350,8 +2413,10 @@
     requestAnimationFrame(frame);
   }
   function init() {
-    S = loadState(); SFX.setOn(S.sound); refreshSoundLabels(); bindUI();
-    showScreen("title"); refreshTitle();
+    S = loadState(); SFX.setOn(S.sound); refreshSoundLabels(); bindUI(); fillVersion();
+    showScreen("title"); refreshTitle(); checkForUpdate();
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) checkForUpdate(); });
+    window.addEventListener("focus", checkForUpdate);
     requestAnimationFrame(frame);
     window.RQ = {
       get S() { return S; }, B: B, UI: UI, SFX: SFX,

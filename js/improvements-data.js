@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-new-adventure-download',d:'2026-12-18',cat:'game',v:'v1.2.0',
+ t:'Redquiver v1.2.0 — New Adventure, offline download, auto-updater',
+ s:'Start over your way: Fresh Adventure wipes everything, New Adventure+ restarts the story and keeps your whole collection. Version number now shows in game, with a single-file offline download and an update banner when a newer version goes live.',
+ details:['New Adventure on the title screen (when a save exists), distinct from New Cycle+: Fresh Adventure wipes gear, marks, quests and feats; New Adventure+ resets story and side quests but keeps every bow, arrow, armor, relic, mark and feat. Both ask to confirm before overwriting.',
+ 'Version v1.2.0 displayed on the title screen and footers, with a Download button for the single-file offline build (redquiver-v1.2.0.html) — save it and play with no connection.',
+ 'Auto-updater: the game checks for a newer version on boot and when it returns to the foreground; if one is live, a banner offers one tap to reload fresh. Works from the offline file too.',
+ 'Title stats corrected to nine side quests and eight armors.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'redquiver-balance-expansion',d:'2026-12-18',cat:'game',v:'Balance + expansion',
  t:'Redquiver — exploit fixes, new quests, armor and combos',
  s:'Simulations showed the full aim preview made headshots guaranteed. Preview is cut, enemies dodge, brace timing matters — and Book I grows to nine side quests, eight armors and fourteen perfect pairs.',

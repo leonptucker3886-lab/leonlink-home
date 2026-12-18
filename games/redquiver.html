@@ -86,8 +86,10 @@
         <button class="btn ghost big" id="btnContinue" hidden>Continue the Hunt</button>
         <button class="btn ghost" id="btnTitleLoadout">Armory</button>
         <button class="btn ghost" id="btnTitleArchive">Read the Canon</button>
+        <button class="btn ghost" id="btnNewAdventure" hidden>New Adventure</button>
+        <a class="btn ghost" id="btnDownload" href="https://www.leonlink.net/games/redquiver/redquiver-v1.2.0.html" download="redquiver-v1.2.0.html">Download v<span data-rq-version>1.2.0</span> (offline)</a>
       </div>
-      <div class="tStats">14 story duels · 6 side quests · 8 bows · 8 arrows · 6 armors · endless Bone Pit</div>
+      <div class="tStats">14 story duels · 9 side quests · 8 bows · 8 arrows · 8 armors · endless Bone Pit · <span data-rq-version>v1.2.0</span></div>
       <p class="tRate">Dark fantasy. Stylized gore. 13+. Fantasy violence throughout.</p>
       <div class="tRow">
         <button class="linkbtn" id="btnTitleSound">Sound: On</button>
@@ -97,7 +99,7 @@
     <footer class="sitefoot">
       <span class="sig">— Wren, of Marrow's Rest</span>
       <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-      <small>© LeonLink · REDQUIVER is an original game and story. Book I of the Redquiver Cycle.</small>
+      <small>© LeonLink · REDQUIVER <span data-rq-version>v1.2.0</span> · Book I of the Redquiver Cycle.</small>
     </footer>
   </section>
 
@@ -126,7 +128,7 @@
       <div class="comboCard" id="comboCard"></div>
       <div class="campTabs" role="tablist" aria-label="Camp sections">
         <button type="button" data-tab="hunt" class="on" role="tab">Hunt</button>
-        <button type="button" data-tab="quests" role="tab">Quests <i id="questCount">0/6</i></button>
+        <button type="button" data-tab="quests" role="tab">Quests <i id="questCount">0/9</i></button>
         <button type="button" data-tab="pit" role="tab">Bone Pit</button>
         <button type="button" data-tab="canon" role="tab">Canon</button>
       </div>
@@ -134,7 +136,7 @@
       <footer class="sitefoot">
         <span class="sig">— Wren, of Marrow's Rest</span>
         <nav><a href="/lobby/">All games</a><a href="/square.html">The Square</a><a href="/">LeonLink</a><a href="mailto:info@leonlink.net">info@leonlink.net</a></nav>
-        <small>© LeonLink · REDQUIVER · Book I of the Redquiver Cycle</small>
+        <small>© LeonLink · REDQUIVER <span data-rq-version>v1.2.0</span> · Book I of the Redquiver Cycle</small>
       </footer>
     </div>
   </section>
@@ -300,6 +302,21 @@
     </div>
   </div>
 
+  <div id="ovNewAdventure" class="ov" hidden>
+    <div class="sheet storySheet" role="dialog" aria-modal="true" aria-labelledby="naTitle">
+      <p class="kick">New Adventure</p>
+      <h2 id="naTitle">Start Over?</h2>
+      <div id="naBody" class="storyBody"></div>
+      <div class="choiceBtns">
+        <button id="naFresh" class="btn danger" type="button">Fresh Adventure — wipe everything</button>
+        <button id="naKeep" class="btn gold" type="button">New Adventure+ — keep my collection</button>
+        <button id="naConfirm" class="btn danger" type="button" hidden>Yes, overwrite my save</button>
+        <button id="naCancel" class="btn ghost" type="button">Cancel</button>
+      </div>
+      <p class="choiceNote">Fresh wipes gear, marks, quests and feats. Adventure+ restarts the story and side quests but keeps every bow, arrow, armor, relic, mark and feat. New Cycle+ (harder, after finishing Book I) is separate and untouched.</p>
+    </div>
+  </div>
+  <button id="updateBanner" type="button" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483000;min-height:52px;border-radius:14px;border:1px solid #e8a33d;background:#1d0f14;color:#fff5df;font-weight:800;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.55)">Update available — tap to reload fresh</button>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
 </main>
