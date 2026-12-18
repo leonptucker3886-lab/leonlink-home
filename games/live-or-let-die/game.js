@@ -863,9 +863,13 @@ MiniGames.joust = function (S) {
     const at = (ev && ev.timeStamp && chargeStart) ? clamp((ev.timeStamp - chargeStart) / 1000, 0, chargeDur) : pt;
     const nv = needleAt(at); lockedNeedle = nv; needle = nv; strikeLocked = true;
     const d = Math.abs(nv - .5), L = layout();
-    if (d <= .16) { strikeQ = 'perfect'; Sound.play('perfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'PERFECT!', '#ffe08a', 26); }
-    else if (d <= .34) { strikeQ = 'good'; Sound.play('tapPerfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'GOOD!', '#ffd27a', 24); }
-    else { strikeQ = 'miss'; Sound.play('miss'); addFloat(L.W * .34, L.baseY - 160 * L.k, 'OFF BEAT', '#ff9b88', 22); pt = Math.max(pt, chargeDur - .2); }
+    if (d <= .18) { strikeQ = 'perfect'; Sound.play('perfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'PERFECT!', '#ffe08a', 26); }
+    else if (d <= .36) { strikeQ = 'good'; Sound.play('tapPerfect'); addFloat(L.W * .5, L.baseY - 170 * L.k, 'GOOD!', '#ffd27a', 24); }
+    else { strikeQ = 'miss'; Sound.play('miss'); addFloat(L.W * .34, L.baseY - 160 * L.k, 'OFF BEAT', '#ff9b88', 22); }
+    // Contact NOW, not seconds later: fast-forward the charge so the lances
+    // meet .38s after the thumb lands. A strike judged at gold but resolved
+    // 3s later reads as not hitting right, however fair the math was.
+    pt = Math.max(pt, chargeDur - .38); lunge = 1; flash = Math.max(flash, .18);
   }
   function addFloat(x, y, text, col, size) { floats.push({ x, y, text, col, size: size || 22, life: 0, max: 1.05 }); }
   function burstSparks(x, y, n, col) {
@@ -884,7 +888,7 @@ MiniGames.joust = function (S) {
     prevGuardY = LANES[bLane]; guardY = LANES[bLane];
   }
   function beginCharge() {
-    phase = 'charge'; pt = 0; chargeStart = performance.now(); sweepDur = Math.max(1.9, 2.2 - (pass - 1) * .06); chargeDur = sweepDur * 2; lockedNeedle = 0; needle = 0;
+    phase = 'charge'; pt = 0; chargeStart = performance.now(); sweepDur = Math.max(1.75, 2.0 - (pass - 1) * .06); chargeDur = sweepDur * 2; lockedNeedle = 0; needle = 0;
     Sound.play('whoosh');
     if (feint) { feintShown = true; prevGuardY = LANES[bLane]; guardY = LANES[feintTo]; S.toast('FEINT! SHIELD MOVED TO ' + LANE_NAMES[feintTo], 900); Sound.play('lane'); addFloat((layout().W * .73), layout().baseY - 180 * layout().k, 'HA!', '#ffb09a', 26); }
   }
@@ -895,7 +899,7 @@ MiniGames.joust = function (S) {
     if (strikeQ === 'miss') { early = true; hpP = Math.max(0, hpP - 10); addFloat(L.W * .5, L.baseY - 165 * k, 'HE GOT YOU!', '#ff927f', 24); Sound.play('hurt'); shake = 16 * k; flash = .35; S.setBars(hpP, hpB); }
     else if (lane === finalLane) { blocked = true; hpP = Math.max(0, hpP - 6); addFloat(cx, L.baseY - 175 * k, 'BLOCKED!', '#ffd27a', 24); Sound.play('block'); shake = 11 * k; burstSparks(L.W * .63 - 52 * k, L.baseY + LANES[finalLane] * k, 20, '#ffe2a8'); S.setBars(hpP, hpB); }
     else {
-      hitB = true; const perfect = strikeQ === 'perfect'; const dmg = perfect ? 26 : 20; hpB = Math.max(0, hpB - dmg); if (perfect) perfects++;
+      hitB = true; const perfect = strikeQ === 'perfect'; const dmg = perfect ? 50 : 34; hpB = Math.max(0, hpB - dmg); if (perfect) perfects++;
       addFloat(cx, L.baseY - 178 * k, (perfect ? 'PERFECT HIT! ' : 'CLEAN HIT! ') + '-' + dmg, perfect ? '#fff0b8' : '#ffd88a', 26); Sound.play(perfect ? 'perfect' : 'strikeHit'); Sound.play('crowd'); shake = (perfect ? 20 : 14) * k; flash = perfect ? .4 : .22; cheer = 1; burstSparks(L.W * .63 - 14 * k, cy, perfect ? 36 : 24); addFloat(L.W * .73, L.baseY - 190 * k, perfect ? 'ARGH!' : 'HEY!', '#ffb09a', 23); S.setBars(hpP, hpB);
     }
     outcome = { hitB, blocked, early, finalLane };
@@ -1122,6 +1126,17 @@ MiniGames.joust = function (S) {
       c.strokeStyle = '#2a2c30'; c.lineWidth = 2 * k; c.beginPath(); c.moveTo(shX - R * .9, shY - R * .25); c.lineTo(shX - R * 1.15, shY - R * .25); c.lineTo(shX - R * 1.15, shY + R * .25); c.lineTo(shX - R * .9, shY + R * .25); c.stroke();
     }
 
+    // lane guides: guarded lane red, open lanes green, your lane bright
+    if (phase === 'read' || phase === 'charge') {
+      const gl2 = feint && phase === 'charge' ? feintTo : bLane;
+      for (let i = 0; i < 3; i++) {
+        const gy = baseY + LANES[i] * k;
+        c.save(); c.setLineDash([7 * k, 9 * k]); c.lineWidth = (i === lane ? 3.4 : 2) * k;
+        c.strokeStyle = i === gl2 ? 'rgba(255,110,90,.75)' : (i === lane ? 'rgba(140,255,170,.95)' : 'rgba(140,255,170,.4)');
+        c.beginPath(); c.moveTo(px + 86 * k, gy); c.lineTo(bx - 74 * k, gy); c.stroke(); c.restore();
+        txt(c, LANE_NAMES[i] + (i === gl2 ? ' GUARDED' : ' OPEN'), px + 92 * k, gy - 8 * k, '800 ' + clamp(13 * k, 10, 15) + 'px Barlow Condensed, sans-serif', i === gl2 ? '#ff9b88' : '#a8ffc0', 'left', 'rgba(5,8,12,.85)', 4);
+      }
+    }
     // particles
     for (const p of dust) { const a = (1 - p.life / p.max) * .35; c.fillStyle = 'rgba(214,178,134,' + a.toFixed(3) + ')'; c.beginPath(); c.arc(p.x, p.y, p.size * (.6 + p.life * 2), 0, TAU); c.fill(); }
     for (const p of sparks) { const a = 1 - p.life / p.max; c.globalAlpha = Math.max(0, a); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.size * (.6 + a * .6), 0, TAU); c.fill(); }
@@ -1150,8 +1165,8 @@ MiniGames.joust = function (S) {
     const bw = Math.min(W * .74, 470), bh = 24 * Math.max(.85, k), x0 = W / 2 - bw / 2, y0 = Math.min(H - 140, H - (S.ctrl ? S.ctrl.offsetHeight : 0) - 34);
     fillRR(c, x0 - 12, y0 - 25, bw + 24, bh + 46, 10, 'rgba(5,8,12,.8)', 'rgba(255,182,72,.4)', 1.5);
     fillRR(c, x0, y0, bw, bh, 6, 'rgba(17,23,32,.95)', 'rgba(243,232,210,.35)', 1.5);
-    fillRR(c, x0 + bw * (.5 - .34), y0 + 2, bw * .68, bh - 4, 4, 'rgba(255,140,60,.45)', null);
-    fillRR(c, x0 + bw * (.5 - .16), y0 + 2, bw * .32, bh - 4, 4, 'rgba(255,196,64,.98)', '#fff3cf', 1.5);
+    fillRR(c, x0 + bw * (.5 - .36), y0 + 2, bw * .72, bh - 4, 4, 'rgba(255,140,60,.45)', null);
+    fillRR(c, x0 + bw * (.5 - .18), y0 + 2, bw * .36, bh - 4, 4, 'rgba(255,196,64,.98)', '#fff3cf', 1.5);
     c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 1; i < 8; i++) c.fillRect(x0 + bw * i / 8 - .5, y0 + 3, 1, bh - 6);
     const nx = x0 + clamp(needle, 0, 1) * bw; c.fillStyle = '#fff6da'; c.strokeStyle = '#140c08'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(nx, y0 - 9); c.lineTo(nx + 7, y0 - 18); c.lineTo(nx - 7, y0 - 18); c.closePath(); c.fill(); c.stroke();
