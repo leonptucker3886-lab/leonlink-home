@@ -4,7 +4,7 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
-  var VERSION = "1.4.0";
+  var VERSION = "1.4.1";
   if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
   function fillVersion() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
@@ -221,35 +221,42 @@
     };
   }
   /* Hit zones by height. Enemy is drawn facing left from B.ex with feet at B.groundY. */
-  function zoneAt(enemy, y, S, groundY) {
-    var f = groundY;
+  function zoneAt(enemy, y, S, groundY, pad) {
+    var f = groundY; pad = pad || 0;
     if (enemy.kind === "rat") {
-      if (y > f - 0.82 * S && y < f - 0.42 * S) return "head";
+      if (y > f - 0.82 * S - pad && y < f - 0.42 * S) return "head";
       if (y >= f - 0.42 * S && y <= f - 0.15 * S) return "torso";
-      if (y > f - 0.15 * S && y <= f + 3) return "legs";
+      if (y > f - 0.15 * S && y <= f + 3 + pad) return "legs";
       return null;
     }
     if (enemy.kind === "hound") {
-      if (y > f - 0.72 * S && y < f - 0.40 * S) return "head";
+      if (y > f - 0.72 * S - pad && y < f - 0.40 * S) return "head";
       if (y >= f - 0.40 * S && y <= f - 0.16 * S) return "torso";
-      if (y > f - 0.16 * S && y <= f + 3) return "legs";
+      if (y > f - 0.16 * S && y <= f + 3 + pad) return "legs";
       return null;
     }
     var hc = f - 0.86 * S;
-    if (Math.abs(y - hc) <= 0.12 * S) return "head";
-    if (y >= f - 0.74 * S && y <= f - 0.28 * S) return "torso";
-    if (y > f - 0.28 * S && y <= f + 3) return "legs";
+    if (Math.abs(y - hc) <= 0.12 * S + pad * 0.45) return "head";
+    if (y >= f - 0.74 * S - pad && y <= f - 0.28 * S + pad * 0.4) return "torso";
+    if (y > f - 0.28 * S && y <= f + 3 + pad) return "legs";
     return null;
   }
   function featsCount() { return Object.keys(S.feats || {}).length; }
   /* ---- v1.4 Long Shot: range, terrain, phases (pure, sim-tested) ---- */
   function rangeBand(range) { return range <= 28 ? "CLOSE" : range <= 45 ? "STANDARD" : range <= 62 ? "LONG" : "EXTREME"; }
   function rangePhysics(range) {
-    var f = clamp(0.55 + (range || 38) / 70, 0.8, 1.6);
-    return { factor: f, gravity: 900 * f, windAccel: 230 * clamp(0.5 + (range || 38) / 65, 0.75, 1.65),
-      enemyScale: clamp(1.16 - (range || 38) * 0.0072, 0.60, 1.05),
+    var r = range || 38, f = clamp(0.55 + r / 70, 0.8, 1.6);
+    /* v1.4.1 True Distance: the camera zooms OUT with range so 30 yards
+       looks like 30 yards — small figures, a long field between them.
+       Arrows fly slower on screen (speedScale) with gravity/wind scaled
+       by speedScale^2, so the arc shape is unchanged but the flight
+       takes visibly longer the further the shot. */
+    var ss = clamp(36 / (r + 16), 0.60, 0.92);
+    return { factor: f, gravity: 900 * f * ss * ss, windAccel: 230 * clamp(0.5 + r / 65, 0.75, 1.65) * ss * ss,
+      camZoom: clamp(24 / (r + 10), 0.32, 0.70), speedScale: ss,
+      enemyScale: clamp(1.04 - r * 0.0045, 0.70, 0.96),
       dmgBonus: range >= 65 ? 0.18 : range >= 50 ? 0.10 : range >= 40 ? 0.05 : 0,
-      enemyAccMod: clamp((38 - (range || 38)) * 0.0018, -0.07, 0.05) };
+      enemyAccMod: clamp((38 - r) * 0.0018, -0.07, 0.05) };
   }
   function bossPhase(hp, maxHp) { var f = maxHp > 0 ? hp / maxHp : 0; return f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1; }
   function isBossLike(e) { return !!(e && (e.boss || e.mini)); }
@@ -768,7 +775,7 @@
   function makeSway() {
     var e = B.enemy || {}, ch = B.chapter || 0, W = B.W || 390;
     var amp = W * (0.036 + ch * 0.011) * (e.boss ? 0.6 : 1) * (e.kind === "rat" || e.kind === "hound" ? 1.25 : 1) * ((B.elev || 0) > 0.3 ? 0.55 : 1) * (e.behavior === "charger" ? 0.7 : 1);
-    amp = Math.min(amp, W * 0.062);
+    amp = Math.min(amp, W * 0.062) * (0.55 + 0.45 * rangePhysics(B.range).camZoom);
     var spd = 0.72 + ch * 0.15;
     if (B.mode === "pit") { spd = 0.74 + Math.min(1.3, (B.pit ? B.pit.wave : 1) * 0.028); amp = Math.min(W * 0.062, amp + 4); }
     if (e.boss) spd *= 0.8;
@@ -777,9 +784,16 @@
 
   function layoutRange() {
     var ph = rangePhysics(B.range);
+    if (!B.baseS) B.baseS = B.S;
+    if (!B.baseGroundY) B.baseGroundY = B.groundY;
+    B.camZoom = ph.camZoom;
+    B.S = B.baseS * ph.camZoom;
     B.eS = B.S * ph.enemyScale;
-    B.eGroundY = B.groundY - (B.elev || 0) * 0.38 * B.S;
-    B.ex = B.W * (0.78 + clamp(((B.range || 38) - 20) / 55, 0, 1) * 0.08);
+    B.hitPad = clamp(B.baseS * 0.065 + Math.max(0, (B.range || 38) - 38) * 0.35, 4, 20);
+    B.groundY = B.baseGroundY + (1 - ph.camZoom) * 26;
+    B.eGroundY = B.groundY - (B.elev || 0) * 0.30 * B.baseS;
+    B.px = B.W * 0.09;
+    B.ex = B.W * (0.885 + clamp(((B.range || 38) - 24) / 48, 0, 1) * 0.045);
     if (B.enemy) { B.enemy.x = B.ex; B.enemy.feetY = B.eGroundY; }
   }
   function setRange(newRange, label) {
@@ -1062,7 +1076,7 @@
     var S0 = B.S, x0 = enemyX() - 0.3 * B.eS, y0 = B.eGroundY - 0.6 * B.eS, x1 = B.px + 0.05 * S0, y1;
     if (!res.hit || res.evaded) { x1 = B.px - (res.evaded ? 0.4 : 0.18) * S0 - Math.random() * 18; y1 = B.groundY - (res.evaded ? 0.95 : 0.35) * S0 + Math.random() * 10; }
     else y1 = B.groundY - (res.zone === "head" ? 0.86 : res.zone === "torso" ? 0.52 : 0.16) * S0;
-    B.tracers.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: 0.22, miss: !res.hit || res.evaded, col: res.hit ? "#ffd59a" : "#cfc3b6" });
+    B.tracers.push({ x0: x0, y0: y0, x1: x1, y1: y1, t: 0, dur: 0.22 / rangePhysics(B.range).speedScale, miss: !res.hit || res.evaded, col: res.hit ? "#ffd59a" : "#cfc3b6" });
   }
   function processEnemyShot() {
     if (!B.active || B.over) return;
@@ -1101,7 +1115,7 @@
       }
     }
     updateBattleHud();
-    after(0.3, processEnemyShot);
+    after(0.22 / rangePhysics(B.range).speedScale + 0.1, processEnemyShot);
   }
   function finishEnemyTurn() {
     if (!B.active || B.over) return;
@@ -1125,9 +1139,9 @@
   function launchOrigin() { return { x: B.px + 0.28 * B.S, y: B.groundY - 0.6 * B.S }; }
   function aimFromDrag(d) {
     if (!d) return null;
-    var dx = Math.max(14, d.x - d.sx), dy = clamp(d.y - d.sy, -155, 105);
+    var dx = Math.max(14, d.x - d.sx), dy = clamp(d.y - d.sy, -155, 105) * (0.68 + 0.32 * (B.camZoom || 0.6));
     var len = Math.sqrt(dx * dx + dy * dy), power = clamp(len / 135, 0.18, 1);
-    var speed = (400 + 380 * power) * (B.profile.speed || 1);
+    var speed = (400 + 380 * power) * (B.profile.speed || 1) * rangePhysics(B.range).speedScale;
     var hold = clamp(((window.performance ? performance.now() : Date.now()) - (d.t0 || 0)) / 2500, 0, 1);
     var sway = Math.sin(B.time * 7.3) * 0.035 * hold, ca = Math.cos(sway), sa = Math.sin(sway);
     var ux = dx / len, uy = dy / len;
@@ -1143,7 +1157,7 @@
       var done = false;
       if (!cross && px < crossX && x >= crossX) {
         var frac = (crossX - px) / ((x - px) || 1), yAt = py + (y - py) * frac;
-        var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY);
+        var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY, B.hitPad || 0);
         cross = { x: crossX, y: yAt, zone: zone };
         done = true;
       }
@@ -1195,7 +1209,7 @@
           var crossX = enemyX() - 0.16 * B.eS;
           if (prevX < crossX && a.x >= crossX) {
             var frac = (crossX - prevX) / ((a.x - prevX) || 1), yAt = prevY + (a.y - prevY) * frac;
-            var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY);
+            var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY, B.hitPad || 0);
             if (zone && B.enemy.hp > 0) {
               a.resolved = true; a.dead = true;
               resolvePlayerHit(zone, yAt, a);
@@ -2070,9 +2084,11 @@
     B.dpr = Math.min(2, window.devicePixelRatio || 1);
     var cw = Math.round(B.W * B.dpr), ch = Math.round(B.H * B.dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-    B.groundY = B.H - clamp(B.H * 0.25, 124, 200);
-    B.S = Math.min(clamp(B.H * 0.2, 92, 150), B.W * 0.30);
-    B.px = B.W * 0.16;
+    B.baseGroundY = B.H - clamp(B.H * 0.25, 124, 200);
+    B.groundY = B.baseGroundY;
+    B.baseS = Math.min(clamp(B.H * 0.2, 92, 150), B.W * 0.30);
+    B.S = B.baseS;
+    B.px = B.W * 0.09;
     layoutRange();
     B.bg = null; B.arenaKey = "";
     initMotes();
@@ -2363,21 +2379,59 @@
 
   function drawRangeField(ctx) {
     if (!B.enemy) return;
-    var x0 = B.px, x1 = enemyX(), gy = B.groundY;
+    var x0 = B.px, x1 = enemyX(), gy = B.groundY, range = B.range || 38;
     ctx.save();
-    // yard ticks on the ground between the fighters
-    ctx.strokeStyle = "rgba(243,234,216,.28)"; ctx.fillStyle = "rgba(243,234,216,.55)";
-    ctx.lineWidth = 1.4; ctx.font = "700 9px system-ui, sans-serif"; ctx.textAlign = "center";
-    var steps = Math.max(2, Math.round((B.range || 38) / 15));
-    for (var i = 1; i < steps; i++) {
-      var tx = x0 + (x1 - x0) * i / steps, yd = Math.round((B.range || 38) * i / steps);
-      ctx.beginPath(); ctx.moveTo(tx, gy + 3); ctx.lineTo(tx, gy + 11); ctx.stroke();
-      ctx.fillText(yd + "", tx, gy + 22);
+    /* v1.4.1 True Distance field: a long measured ground between the
+       archers — perspective bands every 5 yards, flagged posts every 10,
+       posts shrinking with distance, so the eye reads the yardage. */
+    var depth = 58;
+    // field trapezoid, widening toward the viewer
+    ctx.beginPath();
+    ctx.moveTo(x0 - 14, gy + 2); ctx.lineTo(x1 + 14, gy + 2);
+    ctx.lineTo(x1 + 34, gy + depth); ctx.lineTo(x0 - 34, gy + depth); ctx.closePath();
+    ctx.fillStyle = "rgba(214,190,150,.07)"; ctx.fill();
+    ctx.strokeStyle = "rgba(243,234,216,.16)"; ctx.lineWidth = 1.2; ctx.stroke();
+    // alternating 5-yard bands
+    var band = 5, nb = Math.max(2, Math.round(range / band));
+    for (var i = 0; i < nb; i++) {
+      if (i % 2) continue;
+      var t0 = i / nb, t1 = (i + 1) / nb;
+      var ax = x0 + (x1 - x0) * t0, bx = x0 + (x1 - x0) * t1;
+      ctx.beginPath();
+      ctx.moveTo(ax, gy + 2); ctx.lineTo(bx, gy + 2);
+      ctx.lineTo(bx + (bx - x0) / Math.max(1, x1 - x0) * 20, gy + depth);
+      ctx.lineTo(ax + (ax - x0) / Math.max(1, x1 - x0) * 20 - 20, gy + depth);
+      ctx.closePath(); ctx.fillStyle = "rgba(243,234,216,.045)"; ctx.fill();
     }
-    ctx.fillStyle = "rgba(255,211,138,.9)"; ctx.font = "800 10px system-ui, sans-serif";
-    ctx.fillText((B.range || 38) + " YARDS" + (B.terrain ? " · " + String(B.terrain).toUpperCase() : ""), (x0 + x1) / 2, gy + 36);
-    // wind pennant on a pole mid-field: read the gust before you draw
-    var pxp = (x0 + x1) / 2, pTop = gy - 0.92 * B.S;
+    // yard lines + flagged posts every 10 yards
+    ctx.textAlign = "center";
+    for (var yd = 0; yd <= range; yd += 5) {
+      var t = yd / range, tx = x0 + (x1 - x0) * t;
+      var major = yd % 10 === 0;
+      ctx.strokeStyle = major ? "rgba(243,234,216,.34)" : "rgba(243,234,216,.15)";
+      ctx.lineWidth = major ? 1.6 : 1;
+      ctx.beginPath(); ctx.moveTo(tx, gy + 2); ctx.lineTo(tx + (t - 0.5) * 26, gy + depth - 6); ctx.stroke();
+      if (major && yd > 0 && yd < range) {
+        var postH = 36 - t * 18;
+        ctx.strokeStyle = "rgba(24,16,20,.92)"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(tx, gy + 2); ctx.lineTo(tx, gy - postH); ctx.stroke();
+        ctx.fillStyle = yd % 20 === 0 ? "#e8a33d" : "#b3232a";
+        ctx.beginPath(); ctx.moveTo(tx, gy - postH);
+        ctx.lineTo(tx + 13 - t * 4, gy - postH + 4.5);
+        ctx.lineTo(tx, gy - postH + 9); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(243,234,216,.78)"; ctx.font = "800 9px system-ui, sans-serif";
+        ctx.fillText(yd + "", tx, gy + depth - 1);
+      }
+    }
+    // distance label pill, mid-field on the ground
+    var label = range + " YARDS" + (B.terrain ? " · " + String(B.terrain).toUpperCase() : "");
+    ctx.font = "800 10px system-ui, sans-serif";
+    var _mw = ctx.measureText ? ctx.measureText(label) : null, lw = ((_mw && _mw.width) || label.length * 6) + 18, lx = (x0 + x1) / 2;
+    ctx.fillStyle = "rgba(12,8,12,.72)"; rr(ctx, lx - lw / 2, gy + 24, lw, 17, 8); ctx.fill();
+    ctx.strokeStyle = "rgba(232,163,61,.5)"; ctx.lineWidth = 1; rr(ctx, lx - lw / 2, gy + 24, lw, 17, 8); ctx.stroke();
+    ctx.fillStyle = "rgba(255,211,138,.95)"; ctx.fillText(label, lx, gy + 36);
+    // wind pennant on a tall pole mid-field: read the gust before you draw
+    var pxp = (x0 + x1) / 2, pTop = gy - 0.62 * (B.baseS || B.S);
     ctx.strokeStyle = "rgba(20,14,18,.9)"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(pxp, gy + 2); ctx.lineTo(pxp, pTop); ctx.stroke();
     var dir = B.wind >= 0 ? 1 : -1, fl = 12 + Math.abs(B.wind) * 34, wave = Math.sin(B.time * (B.gusting ? 14 : 6)) * (B.gusting ? 5 : 2.5);
@@ -2386,7 +2440,7 @@
     ctx.quadraticCurveTo(pxp + dir * fl * 0.5, pTop + 10 + wave, pxp, pTop + 13); ctx.closePath(); ctx.fill();
     // perch / ledge under a high-ground enemy
     if ((B.elev || 0) > 0.3) {
-      var exx = enemyX(), top = B.eGroundY + 2, half = 0.62 * B.eS;
+      var exx = enemyX(), top = B.eGroundY + 2, half = 0.85 * B.eS + 10;
       var lg = ctx.createLinearGradient(0, top, 0, gy + 6); lg.addColorStop(0, "#3a2c38"); lg.addColorStop(1, "#171017");
       ctx.fillStyle = lg; ctx.beginPath();
       ctx.moveTo(exx - half, top); ctx.lineTo(exx + half, top); ctx.lineTo(exx + half * 0.72, gy + 6); ctx.lineTo(exx - half * 0.45, gy + 6); ctx.closePath(); ctx.fill();

@@ -4,6 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-true-distance',d:'2026-12-18',cat:'game',v:'v1.4.1',
+ t:'Redquiver v1.4.1 — True Distance: 30 yards looks like 30 yards',
+ s:'Leon called it: the game said 30 yards but the archers stood five feet apart. Now the camera zooms out with range — small figures, a long measured field between them, flagged yard posts, and arrows that take real time to cross.',
+ details:['Camera: figure size now scales with distance. At 30 yards both archers stand about 4.4 body-heights apart across a full-width field; at 72 yards it is nearly 9 body-heights with the enemy a small figure on the horizon. Close fights stay big and readable.',
+ 'Measured field: perspective ground bands every 5 yards, flagged posts every 10 yards shrinking with distance, and a distance pill on the ground — you can read the yardage off the field before you draw.',
+ 'Arrow flight: arrows cross slower the further the shot (about 0.57s at 30 yards, 0.88s at 72 in testing), with gravity and wind scaled so the arc shape stays true. Enemy arrows take the same time coming back.',
+ 'Aim stays fair: finer drag control at range and a forgiving hit band that grows with distance, so smaller targets do not mean impossible shots. Damage, phases, behaviors and saves are unchanged.',
+ 'Offline single file updated to redquiver-v1.4.1.html; the auto-updater will offer v1.4.0 players a one-tap reload.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'trailer-park-joust-polish',d:'2026-12-18',cat:'game',v:'Polish',
  t:'Trailer Park Joust — painted dusk, impact juice, sound',
  s:'The drag got the Live or Let Die treatment: a painted sunset over the trailers, glowing string lights, a crowd that jumps when lances land, dust off the wheels, floating damage, and a proper clang when a lid does its job. Same joust underneath — same ladder, same gold, same Clyde.',
