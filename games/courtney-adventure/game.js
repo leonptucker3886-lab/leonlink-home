@@ -262,13 +262,127 @@ const ZONE_DEFS = [
       { id: 'z2_i4', type: 'caps', x: 430, y: 1360 }, { id: 'z2_i5', type: 'caps', x: 860, y: 1120 },
       { id: 'z2_i6', type: 'caps', x: 1620, y: 760 }
     ],
-    gates: [],
+    gates: [{ id: 'z2_gate', x: 1920, y: 430, w: 44, h: 150, lock: { x: 1912, y: 505 } }],
+    fence: { x: 1942, gapTop: 430, gapBot: 580 },
+    exit: { x: 1912, y: 455, w: 62, h: 100, to: 3 },
     boss: {
       id: 'z2_boss', x: 1040, y: 612, r: 30, phases: 3, hitsPerPhase: 4,
       lanterns: [{ x: 880, y: 540 }, { x: 1200, y: 540 }, { x: 1040, y: 690 }],
       addSpawns: [[840, 760], [1240, 760]]
     },
     leftExit: { x0: 0, x1: 46, y0: 1140, y1: 1480, to: 1 }
+  }
+  ,{
+    id: 'creek', name: 'Creek Bend', tag: 'CREEK BEND', kicker: 'CHAPTER FOUR', sub: 'Ali and the Low Water',
+    time: 'golden', seed: 41, w: 2200, h: 1500, treeCount: 44,
+    art: { base:'#33513a', patch:['#3e5f43','#2a4530','#4a6d4a','#223c28'], path:'#8a7a58', pathEdge:'#4d4230', pathInner:'#9c8c68', grass:'#6d9452', flower:['#f1d27a','#bfe3ea','#f3ead8'], leaf:['#7c6a3d','#5d7c42','#8a5a36'] },
+    paths: [{ w: 118, pts: [[110,1300],[340,1220],[560,1100],[760,960],[980,900],[1200,820],[1420,700],[1640,560],[1860,430],[2050,330],[2180,300]] }],
+    start: { x: 180, y: 1270 }, startFace: -0.4,
+    spawns: { fromNext: { x: 2030, y: 320 } },
+    pond: { x: 620, y: 520, rx: 190, ry: 100 },
+    trailers: [{ x: 1500, y: 1050, w: 240, h: 112, body:'#d5cdb4', trim:'#5a6b72', roof:'#4e5e66', doorX:.5, glow:true }],
+    props: [
+      { type:'stand', x:300, y:1080, w:130, h:112, solid:true },
+      { type:'log', x:900, y:1180, w:150, h:34, solid:true },
+      { type:'sign', x:250, y:1400, label:'BUNNY MAN\'S FIELD', sub:'<- BACK WEST', dir:-1 },
+      { type:'sign', x:1930, y:210, label:'COUNTY FAIRGROUNDS', sub:'RIDES CLOSED · BUNNIES OPEN ->', dir:1 }
+    ],
+    stringLights: [{ pts:[[320,1040],[470,1000],[620,1040]], pole:true }],
+    solids: [],
+    npcs: [{ id:'ali', x:430, y:1160, name:'Ali', portrait:'/img/sun-n-fun/ali.jpg', look:'ali' }],
+    flamingos: [{id:'z3_f0',x:560,y:330},{id:'z3_f1',x:1250,y:1150},{id:'z3_f2',x:1880,y:620}],
+    enemies: [
+      {id:'z3_e0',type:'runner',x:760,y:980},{id:'z3_e1',type:'tosser',x:980,y:760},
+      {id:'z3_e2',type:'goon',x:1240,y:860},{id:'z3_e3',type:'runner',x:1480,y:680},
+      {id:'z3_e4',type:'tosser',x:1720,y:520},{id:'z3_e5',type:'brute',x:1980,y:380}
+    ],
+    items: [
+      {id:'z3_i0',type:'bandage',x:700,y:1120},{id:'z3_i1',type:'caps',x:1080,y:640},
+      {id:'z3_i2',type:'bandage',x:1560,y:880},{id:'z3_i3',type:'caps',x:1840,y:760},
+      {id:'z3_i4',type:'caps',x:420,y:760},{id:'z3_i5',type:'bandage',x:2040,y:520}
+    ],
+    gates: [{ id:'z3_gate', x:2120, y:230, w:44, h:150, lock:{x:2112,y:305} }],
+    fence: { x:2142, gapTop:230, gapBot:380 },
+    exit: { x:2110, y:255, w:66, h:100, to:4 },
+    leftExit: { x0:0, x1:46, y0:1140, y1:1460, to:2 }
+  },
+  {
+    id: 'fair', name: 'County Fairgrounds', tag: 'FAIRGROUNDS', kicker: 'CHAPTER FIVE', sub: 'Clyde Runs the Midway',
+    time: 'sunset', seed: 53, w: 2200, h: 1500, treeCount: 20,
+    art: { base:'#3d4a33', patch:['#48573c','#333f2b','#55663f','#2b3724'], path:'#97835e', pathEdge:'#55482f', pathInner:'#aa966e', grass:'#718c4a', flower:['#f3d68c','#e88ca0','#f0c7c7'], leaf:['#b5672f','#c98a3c','#8f4e28'] },
+    paths: [{ w: 150, pts: [[110,1320],[420,1240],[720,1120],[1020,980],[1300,840],[1560,680],[1820,500],[2050,360],[2180,320]] }],
+    start: { x: 180, y: 1290 }, startFace: -0.4,
+    spawns: { fromNext: { x: 2030, y: 340 } },
+    trailers: [],
+    props: [
+      { type:'booth', x:360, y:1040, w:130, h:92, solid:true },
+      { type:'booth', x:880, y:760, w:130, h:92, solid:true },
+      { type:'booth', x:1420, y:520, w:130, h:92, solid:true },
+      { type:'bleacher', x:520, y:420, w:240, h:100, solid:true },
+      { type:'bale', x:1180, y:1180, w:92, h:52, solid:true },
+      { type:'table', x:1720, y:900, w:110, h:36, solid:true },
+      { type:'sign', x:250, y:1420, label:'CREEK BEND', sub:'<- BACK WEST', dir:-1 },
+      { type:'sign', x:1930, y:220, label:'LANTERN HOLLOW', sub:'LAST LIGHT ->', dir:1 }
+    ],
+    stringLights: [
+      { pts:[[380,1000],[560,950],[740,1000]], pole:true },
+      { pts:[[900,720],[1080,670],[1260,720]], pole:true },
+      { pts:[[1440,480],[1620,430],[1800,480]], pole:true }
+    ],
+    solids: [],
+    npcs: [{ id:'clyde', x:470, y:1160, name:'Clyde', portrait:'/img/sun-n-fun/clyde.jpg', look:'clyde' }],
+    flamingos: [{id:'z4_f0',x:640,y:300},{id:'z4_f1',x:1120,y:1260},{id:'z4_f2',x:1960,y:760}],
+    enemies: [
+      {id:'z4_e0',type:'runner',x:700,y:1080},{id:'z4_e1',type:'tosser',x:940,y:900},
+      {id:'z4_e2',type:'runner',x:1220,y:820},{id:'z4_e3',type:'tosser',x:1500,y:640},
+      {id:'z4_e4',type:'brute',x:1780,y:500},{id:'z4_e5',type:'runner',x:1960,y:430}
+    ],
+    items: [
+      {id:'z4_i0',type:'bandage',x:560,y:1220},{id:'z4_i1',type:'caps',x:1020,y:700},
+      {id:'z4_i2',type:'bandage',x:1340,y:1020},{id:'z4_i3',type:'caps',x:1660,y:760},
+      {id:'z4_i4',type:'caps',x:760,y:560},{id:'z4_i5',type:'bandage',x:2050,y:560}
+    ],
+    gates: [{ id:'z4_gate', x:2120, y:240, w:44, h:150, lock:{x:2112,y:315} }],
+    fence: { x:2142, gapTop:240, gapBot:390 },
+    exit: { x:2110, y:265, w:66, h:100, to:5 },
+    leftExit: { x0:0, x1:46, y0:1160, y1:1480, to:3 }
+  },
+  {
+    id: 'hollow', name: 'Lantern Hollow', tag: 'LANTERN HOLLOW', kicker: 'CHAPTER SIX', sub: 'The Last Yard Sale',
+    time: 'night', seed: 67, w: 2000, h: 1500, treeCount: 36,
+    art: { base:'#22332a', patch:['#2a4033','#1b2a21','#324c3a','#16241b'], path:'#6e5a3d', pathEdge:'#3d3121', pathInner:'#806a48', grass:'#47684a', flower:['#f0d58a','#d7c9e8','#e8a06a'], leaf:['#3a3223','#4a3b25','#5b4930'] },
+    paths: [{ w: 124, pts: [[100,1330],[360,1210],[610,1080],[820,880],[1000,700],[1040,610]] }],
+    start: { x: 180, y: 1300 }, startFace: -0.55,
+    spawns: { fromNext: { x: 200, y: 1290 } },
+    arena: { x: 1040, y: 600, r: 340 },
+    trailers: [{ x: 150, y: 420, w: 240, h: 112, body:'#cfc4a8', trim:'#6f5a72', roof:'#55465e', doorX:.5, glow:true }],
+    props: [
+      { type:'booth', x:100, y:1098, w:120, h:86, solid:true },
+      { type:'bleacher', x:1460, y:928, w:230, h:98, solid:true },
+      { type:'bale', x:555, y:610, w:92, h:52, solid:true },
+      { type:'bale', x:1475, y:492, w:92, h:52, solid:true },
+      { type:'stage', x:720, y:55, w:640, h:180 },
+      { type:'sign', x:248, y:1436, label:'FAIRGROUNDS', sub:'<- BACK WEST', dir:-1 }
+    ],
+    stringLights: [{ pts:[[160,1060],[320,1010],[480,1060]], pole:true }],
+    arenaPoles: [-90,-45,0,45,90,170,210,245],
+    solids: [{ t:'r', x:742, y:84, w:596, h:140 }],
+    npcs: [{ id:'april', x:330, y:1160, name:'April', portrait:'/img/sun-n-fun/april.jpg', look:'april' }],
+    flamingos: [{id:'z5_f0',x:300,y:1400},{id:'z5_f1',x:1640,y:1150},{id:'z5_f2',x:1720,y:330}],
+    enemies: [
+      {id:'z5_e0',type:'runner',x:610,y:1090},{id:'z5_e1',type:'tosser',x:630,y:860},
+      {id:'z5_e2',type:'runner',x:760,y:990},{id:'z5_e3',type:'brute',x:520,y:760}
+    ],
+    items: [
+      {id:'z5_i0',type:'bandage',x:430,y:1260},{id:'z5_i1',type:'bandage',x:470,y:1010},
+      {id:'z5_i2',type:'bandage',x:1500,y:1210},{id:'z5_i3',type:'bandage',x:1760,y:470},
+      {id:'z5_i4',type:'caps',x:430,y:1360},{id:'z5_i5',type:'caps',x:860,y:1120},
+      {id:'z5_i6',type:'caps',x:1620,y:760}
+    ],
+    gates: [],
+    boss: { id:'z5_boss', x:1040, y:612, r:32, phases:5, hitsPerPhase:4,
+      lanterns:[{x:880,y:540},{x:1200,y:540},{x:1040,y:690}], addSpawns:[[840,760],[1240,760]] },
+    leftExit: { x0:0, x1:46, y0:1140, y1:1480, to:4 }
   }
 ];
 
@@ -399,6 +513,17 @@ function prepareZone(def) {
   return z;
 }
 const ZONES = ZONE_DEFS.map(prepareZone);
+const TOTAL_FLAM = ZONE_DEFS.reduce((a,d)=>a+(d.flamingos||[]).length,0);
+const TREASURES = [
+ ['Taser (One Item Left)','Traded for a chair. Do not ask.'],['Brass Padlock, Spare','Somebody in this county respects a rifle.'],['Yard-Sale Price Tag','Marked down from priceless.'],
+ ['Creek Glass','Green as bottle light.'],['Marcus\'s Cap','He will deny losing it.'],['Trash-Lid Shield','Dented with intent.'],
+ ['Lantern, Unlit','It remembers being brave.'],['Mason Jar, Empty','The war, in miniature.'],['Bunny Ear, Left','The other one is still out there.'],
+ ['Ali\'s Wrench','She fixed the creek with this. Probably.'],['Low-Water Marker','The creek keeps its own ledger.'],['Pink Feather, Real','Not plastic. Courtney checks twice.'],
+ ['Fair Ribbon, Blue','First place, something.'],['Clyde\'s Ledger','Every cap accounted for. Twice.'],['Midway Ticket Stub','Admit one. No refunds.'],
+ ['April\'s Set List','Last song underlined three times.'],['Hollow Lantern','The last light in the hollow.'],['The Car Keys','They were in the middle flamingo all along.']
+];
+const TREASURE_SPOTS = [[300,420],[1500,1200],[900,300],[500,500],[1700,1000],[900,600],[420,700],[1700,900],[600,300],[900,420],[1600,1240],[420,900],[900,340],[1600,1100],[500,800],[520,520],[1700,1240],[760,420]];
+ZONE_DEFS.forEach((d,zi)=>{ for(let i=0;i<3;i++){ const idx=zi*3+i; d.items.push({id:'tr'+idx,type:'treasure',treasure:idx,x:TREASURE_SPOTS[idx][0],y:TREASURE_SPOTS[idx][1]}); } });
 
 /* ==========================================================================
    5. PROGRESS / SAVE
@@ -408,7 +533,9 @@ function newProgress() {
   return {
     v: 2, zone: 0, x: null, y: null, hp: 100, focus: 0, caps: 0,
     flamingos: {}, gates: {}, defeated: {}, taken: {}, talked: {},
-    bossDefeated: false, completed: false, time: 0, shots: 0, hits: 0, deaths: 0
+    bossDefeated: false, bosses: {}, completed: false, time: 0, shots: 0, hits: 0, deaths: 0,
+    treasures: {}, upgrades: {}, ach: {}, difficulty: 'county', loop: 0, unlocked: 0,
+    visits: {}, dailyDone: '', quests: {}
   };
 }
 let prog = newProgress();
@@ -419,10 +546,14 @@ function loadSave() {
     const o = JSON.parse(raw);
     if (!o || o.v !== 2) return null;
     const base = newProgress();
-    return Object.assign(base, o, {
+    const merged = Object.assign(base, o, {
       flamingos: o.flamingos || {}, gates: o.gates || {}, defeated: o.defeated || {},
-      taken: o.taken || {}, talked: o.talked || {}
+      taken: o.taken || {}, talked: o.talked || {}, bosses: o.bosses || {},
+      treasures: o.treasures || {}, upgrades: o.upgrades || {}, ach: o.ach || {},
+      visits: o.visits || {}, quests: o.quests || {}
     });
+    if (o.bossDefeated && !merged.bosses.z2_boss) merged.bosses.z2_boss = true;
+    return merged;
   } catch (e) { return null; }
 }
 function writeSave() {
@@ -452,8 +583,54 @@ const ENEMY_STATS = {
   goon: { hp: 2, r: 15, speed: 88, aggro: 410, dmg: 12 },
   slinger: { hp: 2, r: 15, speed: 72, aggro: 570, dmg: 10 },
   brute: { hp: 5, r: 22, speed: 60, aggro: 500, dmg: 18, chargeDmg: 22 },
-  boss: { hp: 12, r: 30, speed: 34, aggro: 9999 }
+  boss: { hp: 12, r: 30, speed: 34, aggro: 9999 },
+  runner: { hp: 2, r: 14, speed: 138, aggro: 460, dmg: 9 },
+  tosser: { hp: 3, r: 15, speed: 80, aggro: 600, dmg: 12 }
 };
+const DIFF = {
+  story: { name: 'Story', hp: 0.75, dmg: 0.6, caps: 1, glow: 400 },
+  county: { name: 'County', hp: 1, dmg: 1, caps: 1, glow: 700 },
+  nightmare: { name: 'Nightmare', hp: 1.5, dmg: 1.5, caps: 2, glow: 1400 }
+};
+function diff() { return DIFF[prog.difficulty] || DIFF.county; }
+function up(id) { return (prog.upgrades && prog.upgrades[id]) || 0; }
+function clipSize() { return CLIP + up('clip'); }
+function maxHp() { return 100 + up('vest') * 25; }
+function moveSpeed() { return 206 * (1 + up('boots') * 0.12); }
+const SHOP = [
+  { id: 'clip', name: 'Extended Clip', desc: '+1 round before reload', cost: 12, max: 2 },
+  { id: 'boots', name: 'Creek Boots', desc: '+12% move speed', cost: 10, max: 2 },
+  { id: 'vest', name: 'Yard-Sale Vest', desc: '+25 max grit', cost: 14, max: 2 },
+  { id: 'focus', name: 'Squirrel Charm', desc: 'Focus builds 35% faster', cost: 10, max: 2 },
+  { id: 'dash', name: 'Light Step', desc: 'Dash recharges 30% faster', cost: 8, max: 2 }
+];
+const ACH = [
+  ['first-bird','First Bird Home','Rescue a flamingo',500],['nine','Nine for Nine','Rescue nine flamingos',900],
+  ['eighteen','Every Bird in the County','Rescue all eighteen flamingos',2500],
+  ['midboss','Field Cleared','Beat Bunny Man in his field',900],['final','Last Light','Beat Bunny Man in Lantern Hollow',1800],
+  ['treasure6','Yard-Sale Eye','Find six treasures',700],['treasure18','The Whole Table','Find all eighteen treasures',2500],
+  ['shopper','Caps Well Spent','Buy an upgrade',500],['nightmare','Nightmare County','Finish on Nightmare',3000],
+  ['loop','County Loop','Start a New Game+ loop',900],['daily','Daily County','Finish a daily challenge',700],
+  ['sharpshooter','Sharpshooter','Finish at 70% accuracy or better',1200]
+];
+let zoneEvent = null;
+const EVENTS = [
+  { id:'golden', name:'Golden Hour', desc:'Caps pay double in this chapter.' },
+  { id:'squirrel', name:'Squirrel Weather', desc:'Focus builds twice as fast here.' },
+  { id:'quiet', name:'Quiet Morning', desc:'Courtney catches her breath: +30 grit.' },
+  { id:'patrol', name:'Bunny Patrol', desc:'Two extra Bunny Men are working this chapter. They pay caps.' },
+  { id:'jarrain', name:'Jar Rain', desc:'Slingers throw faster. Their caps are worth double.' }
+];
+function grantAch(id) {
+  if (!prog.ach) prog.ach = {};
+  if (prog.ach[id]) return;
+  const a = ACH.find(x => x[0] === id); if (!a) return;
+  prog.ach[id] = Date.now();
+  showToast('Achievement: ' + a[1] + ' (+' + a[3] + ' Glow signed in)', 3);
+  sfx('flamingo');
+  if (window.LLCollection && LLCollection.earnGlow) LLCollection.earnGlow(a[3], 'courtney achievement ' + id, 'courtney-ach-' + id);
+  saveGame();
+}
 let state = 'title';
 let zoneIdx = 0, zone = null;
 let bullets = [], jars = [], particles = [], floatTexts = [];
@@ -475,7 +652,7 @@ function makeEnemy(e) {
   const st = ENEMY_STATS[e.type] || ENEMY_STATS.goon;
   return {
     id: e.id, kind: 'enemy', type: e.type, x: e.x, y: e.y, homeX: e.x, homeY: e.y,
-    hp: st.hp, maxhp: st.hp, r: st.r, st, aggro: false, hurt: 0, dead: false,
+    hp: Math.max(1, Math.round(st.hp * diff().hp * (1 + (prog.loop || 0) * 0.35))), maxhp: Math.max(1, Math.round(st.hp * diff().hp * (1 + (prog.loop || 0) * 0.35))), r: st.r, st, aggro: false, hurt: 0, dead: false,
     windup: 0, windCd: rnd(0.2, 1.0), throwCd: rnd(0.7, 1.5), chargeCd: rnd(1.0, 2.0),
     charging: 0, chargeDx: 0, chargeDy: 0, chargeRoll: 0, stun: 0, knockX: 0, knockY: 0,
     bob: rnd(0, 6), face: -1, strafeDir: Math.random() < 0.5 ? -1 : 1, strafeT: rnd(1, 2.5), persist: true
@@ -504,21 +681,33 @@ function enterZone(i, x, y) {
     id: f.id, kind: 'flamingo', x: f.x, y: f.y, r: 19, seed: Math.random() * 10, got: false
   }));
   zone.pickups = (def.items || []).filter(it => !prog.taken[it.id]).map(it => ({
-    id: it.id, kind: 'pickup', type: it.type, x: it.x, y: it.y, r: 16, seed: Math.random() * 10
+    id: it.id, kind: 'pickup', type: it.type, treasure: it.treasure, x: it.x, y: it.y, r: 16, seed: Math.random() * 10
   }));
   zone.npcs = (def.npcs || []).map(n => Object.assign({ kind: 'npc', r: 17, talked: !!prog.talked[n.id] }, n));
   zone.enemies = (def.enemies || []).filter(e => !prog.defeated[e.id]).map(makeEnemy);
   zone.lanterns = [];
   zone.adds = [];
   zone.encounterStarted = false;
-  zone.boss = (def.boss && !prog.bossDefeated) ? makeBoss(def.boss) : null;
+  zone.boss = (def.boss && !(prog.bosses && prog.bosses[def.boss.id])) ? makeBoss(def.boss) : null;
   player.x = x; player.y = y; player.vx = 0; player.vy = 0; player.r = 14;
   player.hp = prog.hp > 0 ? prog.hp : 100;
   player.facing = def.startFace !== undefined ? def.startFace : -0.5;
   player.aim = player.facing; player.target = null; player.moving = false;
   player.invuln = 1.0; player.dashT = 0; player.dashCd = 0; player.dashDx = 0; player.dashDy = -1;
-  player.fireCd = 0; player.reloadT = 0; player.clip = CLIP; player.squirrel = 0; player.dead = false;
+  player.fireCd = 0; player.reloadT = 0; player.clip = clipSize(); player.squirrel = 0; player.dead = false;
   prog.zone = i; prog.x = Math.round(x); prog.y = Math.round(y); prog.hp = player.hp;
+  prog.unlocked = Math.max(prog.unlocked || 0, i);
+  prog.visits = prog.visits || {}; prog.visits[def.id] = (prog.visits[def.id] || 0) + 1;
+  const seedStr = def.id + '|' + new Date().toDateString() + '|' + prog.visits[def.id] + '|' + (prog.loop || 0);
+  let hh = 2166136261; for (let ci = 0; ci < seedStr.length; ci++) { hh ^= seedStr.charCodeAt(ci); hh = Math.imul(hh, 16777619); }
+  zoneEvent = EVENTS[(hh >>> 0) % EVENTS.length];
+  if (zoneEvent.id === 'quiet') { player.hp = Math.min(maxHp(), player.hp + 30); prog.hp = Math.round(player.hp); }
+  if (zoneEvent.id === 'patrol') {
+    for (let pi = 0; pi < 2; pi++) {
+      const amb = makeEnemy({ id: 'patrol_' + def.id + '_' + prog.visits[def.id] + '_' + pi, type: pi ? 'tosser' : 'runner', x: clamp(x + (pi ? 420 : -420), 80, def.w - 80), y: clamp(y - 260, 80, def.h - 80) });
+      amb.persist = false; zone.enemies.push(amb);
+    }
+  }
   cam.x = clamp(player.x - (W / zoom) / 2, 0, Math.max(0, def.w - W / zoom));
   cam.y = clamp(player.y - (H / zoom) / 2, 0, Math.max(0, def.h - H / zoom));
   cam.shake = 0; shakeT = 0; shakeMag = 0;
@@ -752,6 +941,19 @@ function showTitle() {
   zone = null;
   setOverlay(titleOv);
   btnContinue.classList.toggle('hide', !loadSave());
+  const sv = loadSave(); if (sv) prog = sv;
+  const db = document.querySelector('#btnDiff');
+  if (db) db.textContent = 'DIFFICULTY: ' + diff().name.toUpperCase();
+  const row = document.querySelector('#chapterRow');
+  if (row) {
+    row.innerHTML = ZONE_DEFS.map((d,i)=>'<button type="button" data-ch="'+i+'"'+(i<=(prog.unlocked||0)?'':' disabled')+'>'+(i+1)+'. '+d.name+'</button>').join('');
+    row.querySelectorAll('[data-ch]').forEach(b=>b.addEventListener('click',()=>{
+      hideOverlays(); setState('play');
+      const zi=Number(b.getAttribute('data-ch'));
+      enterZone(zi, ZONE_DEFS[zi].start.x, ZONE_DEFS[zi].start.y);
+      showZoneCard(); saveGame(); refreshUI(true);
+    }));
+  }
   document.body.classList.remove('playing');
   refreshUI(true);
   titleOv.scrollTop = 0;
@@ -794,14 +996,14 @@ function addText(x, y, txt, color, size) {
 
 function updateHUD() {
   if (!zone) return;
-  hpFill.style.width = clamp(player.hp, 0, 100).toFixed(1) + '%';
+  hpFill.style.width = clamp(player.hp / maxHp() * 100, 0, 100).toFixed(1) + '%';
   setText(hpText, String(Math.max(0, Math.ceil(player.hp))));
   const sq = player.squirrel > 0;
-  const showClip = sq ? CLIP : player.clip;
+  const showClip = sq ? clipSize() : player.clip;
   if (ammoEl._clip !== showClip || ammoEl._sq !== sq) {
     ammoEl._clip = showClip; ammoEl._sq = sq;
     let html = '';
-    for (let i = 0; i < CLIP; i++) html += '<i class="pip' + (i < showClip ? ' on' : '') + '"></i>';
+    for (let i = 0; i < clipSize(); i++) html += '<i class="pip' + (i < showClip ? ' on' : '') + '"></i>';
     ammoEl.innerHTML = html;
   }
   ammoEl.classList.toggle('reloading', player.reloadT > 0 && !sq);
@@ -817,7 +1019,7 @@ function updateHUD() {
   focusWrap.classList.toggle('active', sq);
   btnFocus.classList.toggle('ready', prog.focus >= 100 && !sq);
   btnFocus.classList.toggle('active', sq);
-  setText(flamCount, totalFlamingos() + '/9');
+  setText(flamCount, totalFlamingos() + '/' + TOTAL_FLAM);
   setText(capCount, String(prog.caps));
 }
 function updateObjective() {
@@ -825,20 +1027,20 @@ function updateObjective() {
   const bossOn = !!(zone.boss && zone.boss.active && !zone.boss.defeated);
   if (bossOn) { objectiveEl.classList.add('hide'); return; }
   objectiveEl.classList.remove('hide');
-  const local = localFlamingos(zoneIdx), all = totalFlamingos();
+  const local = localFlamingos(zoneIdx), all = totalFlamingos(), def = ZONE_DEFS[zoneIdx];
+  const g = zone.gates && zone.gates[0];
   let t = '';
-  if (zoneIdx === 0) {
-    const g = zone.gates[0];
-    if (g && !g.open) t = local < 3 ? 'Find 3 flamingos (' + local + '/3) · Shoot the brass padlock on the east gate' : 'Shoot the brass padlock on the east gate';
-    else t = local < 3 ? 'Gate open · ' + local + '/3 flamingos found here · Head east' : 'Head east through the gate to Piney Woods';
-  } else if (zoneIdx === 1) {
-    const g = zone.gates[0];
-    if (g && !g.open) t = local < 3 ? 'Find 3 flamingos (' + local + '/3) · Shoot the padlock on the far gate' : 'Shoot the padlock on the far gate';
-    else t = local < 3 ? 'Gate open · ' + local + '/3 flamingos found here · Head through' : 'Head through the gate to Bunny Man\'s field';
+  if (def.boss && !(prog.bosses && prog.bosses[def.boss.id])) {
+    t = local < 3 ? 'Find 3 flamingos (' + local + '/3) \u00b7 Find Bunny Man' : 'Find Bunny Man';
+  } else if (g && !g.open) {
+    t = local < 3 ? 'Find 3 flamingos (' + local + '/3) \u00b7 Shoot the brass padlock on the east gate' : 'Shoot the brass padlock on the east gate';
+  } else if (def.exit) {
+    const next = ZONE_DEFS[def.exit.to];
+    t = local < 3 ? 'Gate open \u00b7 ' + local + '/3 flamingos here \u00b7 Head east' : 'Head east to ' + (next ? next.name : 'the next chapter');
   } else {
-    if (prog.bossDefeated) t = all < 9 ? 'Bunny Man is done · ' + all + '/9 flamingos home · Keep exploring' : 'Bunny Man is done · All 9 flamingos home';
-    else t = local < 3 ? 'Find 3 flamingos (' + local + '/3) · Find Bunny Man in the field' : 'Find Bunny Man in the field';
+    t = all < TOTAL_FLAM ? 'Bunny Man is done \u00b7 ' + all + '/' + TOTAL_FLAM + ' flamingos home \u00b7 Keep exploring' : 'Every flamingo home. The county is yours.';
   }
+  if (zoneEvent) t += ' \u00b7 ' + zoneEvent.name;
   setText(objText, t);
 }
 function updateBossbar() {
@@ -910,7 +1112,7 @@ function toggleSound() {
 const INTRO = [
   L('', 'The war over Bunny Man is over. Mostly.'),
   L('', 'Sun N Fun is quiet again. Courtney is minding her own business at her yard sale. One item left on the table: a taser a man traded her for a chair. Do not ask.'),
-  L('Bunny Boy', 'Boss says the war ain\'t over! Boss says bring the lady with the rifle!'),
+  L('Bunny Boy', 'Boss says the war ain\'t over! Boss says bring the lady with the rifle! All eighteen birds, boss says!'),
   L('Courtney', 'Those are my flamingos. The one in the middle has my car keys.'),
   L('Courtney', 'Okay. Let\'s go get my birds.')
 ];
@@ -932,7 +1134,8 @@ function blurActive() { try { if (document.activeElement && document.activeEleme
 async function startNewGame() {
   if (traveling) return;
   sfx('click'); blurActive();
-  prog = newProgress();
+  const keepDiff = prog.difficulty || 'county';
+  prog = newProgress(); prog.difficulty = keepDiff;
   dlg = null; dlgEl.classList.remove('on');
   hideOverlays();
   setState('play');
@@ -978,6 +1181,7 @@ function togglePause() {
     setState('pause');
     setOverlay(pauseOv);
     setText($('#pauseSub'), ZONE_DEFS[zoneIdx].name + ' can wait. The flamingos cannot.');
+    renderShop();
     saveGame(); sfx('click'); blurActive();
   } else if (state === 'pause') {
     hideOverlays();
@@ -988,7 +1192,7 @@ function togglePause() {
 function restartZone() {
   const def = ZONE_DEFS[zoneIdx];
   hideOverlays();
-  prog.hp = 100; player.hp = 100;
+  prog.hp = maxHp(); player.hp = maxHp();
   dlg = null; dlgEl.classList.remove('on');
   setState('play');
   enterZone(zoneIdx, def.start.x, def.start.y);
@@ -1015,8 +1219,9 @@ async function travel(tx, spawn) {
   showZoneCard();
   traveling = false;
   setState('play');
-  if (tx === 2) showToast('Bunny Man is somewhere in this field. Watch the lanterns.', 3.2);
-  else if (tx === 1) showToast('The bridge is east. So is the big one with the trash lid.', 3);
+  const hints = {1:'The bridge is east. So is the big one with the trash lid.',2:'Bunny Man is somewhere in this field. Watch the lanterns.',3:'Ali is at Creek Bend. Runners are fast. Dash sideways.',4:'Clyde runs the midway. Runners on the lanes, tossers in the booths.',5:'April has the last light. Five rounds of Bunny Man past the stage.'};
+  if (hints[tx]) showToast(hints[tx], 3.2);
+  if (zoneEvent) setTimeout(() => showToast(zoneEvent.name + ': ' + zoneEvent.desc, 3), 3400);
   refreshUI(true);
 }
 function chooseSpawn(to, fromIdx) {
@@ -1033,14 +1238,14 @@ function onPlayerDown() {
   setOverlay(deadOv);
   sfx('hurt'); screenShake(10, 0.35);
   const def = ZONE_DEFS[zoneIdx];
-  prog.hp = 100; prog.x = def.start.x; prog.y = def.start.y; prog.zone = zoneIdx;
+  prog.hp = maxHp(); prog.x = def.start.x; prog.y = def.start.y; prog.zone = zoneIdx;
   writeSave();
   blurActive();
 }
 function revive() {
   hideOverlays();
   const def = ZONE_DEFS[zoneIdx];
-  player.dead = false; prog.hp = 100; player.hp = 100;
+  player.dead = false; prog.hp = maxHp(); player.hp = maxHp();
   dlg = null; dlgEl.classList.remove('on');
   setState('play');
   enterZone(zoneIdx, def.start.x, def.start.y);
@@ -1056,7 +1261,7 @@ function leonLines() {
   const g = zone.gates[0];
   if (!prog.talked.z0_leon) return [
     L('Leon', 'Courtney. The war is over and the Bunny Men are still stealing lawn ornaments. I would call that a peace dividend.'),
-    L('Courtney', 'They took nine flamingos, Leon. Nine.'),
+    L('Courtney', 'They took eighteen flamingos, Leon. Eighteen.'),
     L('Leon', 'I saw three go through the park. The rest went east, through the pines, to the field. Take Grandpa\'s .30-06. Four in the clip. Make them count.'),
     L('Leon', 'And Courtney? The east gate is padlocked. Shoot the brass lock. It is the only thing in this county that respects a rifle.')
   ];
@@ -1073,11 +1278,47 @@ function marcusLines() {
     L('Marcus', 'If you see the Bunny Man, aim for his lanterns. He hates that.')
   ];
   if (g && !g.open) return [L('Marcus', 'Big fella is still up by the gate. Dash when he charges. Pop that padlock and keep moving.')];
-  return [L('Marcus', 'Gate is open. His field is just past it. Watch the lanterns. And Courtney? Bring back all nine. I want to see the yard sale.')];
+  return [L('Marcus', 'Gate is open. His field is just past it. Watch the lanterns. And Courtney? Bring back all eighteen. I want to see the yard sale.')];
+}
+function aliLines() {
+  if (!prog.talked.ali) return [
+    L('Ali', 'Courtney. Creek is low, Bunny Men are loud, and somebody stole the good lanterns again.'),
+    L('Courtney', 'They stole nine more flamingos, Ali. There were eighteen. I had a system.'),
+    L('Ali', 'Runners in the bend now. Fast little fellas. Dash sideways, not back. Tosser by the far bank throws like he means it.'),
+    L('Courtney', 'And the fairgrounds?'),
+    L('Ali', 'Clyde is running the midway like nothing happened. Tell him the creek says hi. Bring me three treasures from this bend and I will make it worth your caps.')
+  ];
+  const tr = [9,10,11].filter(i => prog.treasures && prog.treasures['tr'+i]).length;
+  if (tr >= 3 && !(prog.quests && prog.quests.ali)) { prog.quests.ali = true; prog.caps += 8; return [L('Ali', 'Three treasures. Creek glass, my wrench, and a real feather. Eight caps, Courtney. Fair is fair.')]; }
+  return [L('Ali', 'Fairgrounds gate is east. Brute by it has been practicing his charge. Let him miss.')];
+}
+function clydeLines() {
+  if (!prog.talked.clyde) return [
+    L('Clyde', 'Step right up. No refunds, no exchanges, flamingos not included.'),
+    L('Courtney', 'Clyde. The Bunny Men are using your midway as a road.'),
+    L('Clyde', 'Then they owe me rent. Runners on the lanes, tossers in the booths. Watch the string lights, they show you where the lanes bend.'),
+    L('Courtney', 'Lantern Hollow after this.'),
+    L('Clyde', 'April is there with the last light. Find three fair treasures and the midway pays eight caps. House rules.')
+  ];
+  const tr = [12,13,14].filter(i => prog.treasures && prog.treasures['tr'+i]).length;
+  if (tr >= 3 && !(prog.quests && prog.quests.clyde)) { prog.quests.clyde = true; prog.caps += 8; return [L('Clyde', 'Ribbon, ledger, ticket stub. Eight caps. The midway honors its debts, Courtney.')]; }
+  return [L('Clyde', 'East gate, brass lock, same as always. Some things in this county are reliable.')];
+}
+function aprilLines() {
+  if (!prog.talked.april) return [
+    L('April', 'You made it to the hollow. He is past the stage, Courtney. Five rounds of him this time.'),
+    L('Courtney', 'He had three rounds in the field and lost.'),
+    L('April', 'He has been practicing losing slower. Pop the lanterns every time his shield comes back. Squirrel Shot when the adds crowd you.'),
+    L('Courtney', 'And after?'),
+    L('April', 'After, we put every bird back where it belongs and nobody touches your yard sale again. Three hollow treasures and I will pay eight caps toward the celebration.')
+  ];
+  const tr = [15,16,17].filter(i => prog.treasures && prog.treasures['tr'+i]).length;
+  if (tr >= 3 && !(prog.quests && prog.quests.april)) { prog.quests.april = true; prog.caps += 8; return [L('April', 'Set list, hollow lantern, and the car keys. Eight caps, and Courtney? The keys were the whole point.')]; }
+  return [L('April', 'Stage is north. Lanterns first, pride second. Bring them all home.')];
 }
 async function talkTo(npc) {
   if (state !== 'play') return;
-  const lines = npc.id === 'leon' ? leonLines() : marcusLines();
+  const lines = npc.id === 'leon' ? leonLines() : npc.id === 'marcus' ? marcusLines() : npc.id === 'ali' ? aliLines() : npc.id === 'clyde' ? clydeLines() : aprilLines();
   prog.talked[npc.id] = true; npc.talked = true;
   await say(lines);
   saveGame(); refreshUI(true);
@@ -1147,7 +1388,7 @@ function computeAim() {
 function addFocus(n) {
   if (player.squirrel > 0) return;
   const before = prog.focus;
-  prog.focus = clamp(prog.focus + n, 0, 100);
+  prog.focus = clamp(prog.focus + n * (1 + up('focus') * 0.35) * (zoneEvent && zoneEvent.id === 'squirrel' ? 2 : 1), 0, 100);
   if (before < 100 && prog.focus >= 100) {
     sfx('alert');
     showToast('Squirrel Shot ready. ' + (IS_TOUCH ? 'Tap SQUIRREL.' : 'Press Q.'), 2.2);
@@ -1158,7 +1399,7 @@ function tryFocus() {
   if (player.squirrel > 0 || prog.focus < 100) return;
   player.squirrel = 6;
   prog.focus = 0;
-  player.reloadT = 0; player.clip = CLIP;
+  player.reloadT = 0; player.clip = clipSize();
   sfx('focus'); screenShake(4, 0.2);
   spawnParticles(player.x, player.y - 8, '#ffd071', 24, 260, 0.6, 3.5);
   addText(player.x, player.y - 40, 'SQUIRREL SHOT', '#ffe6ad', 18);
@@ -1167,7 +1408,7 @@ function tryFocus() {
 }
 function startReload() {
   if (state !== 'play') return;
-  if (player.squirrel > 0 || player.reloadT > 0 || player.clip >= CLIP) return;
+  if (player.squirrel > 0 || player.reloadT > 0 || player.clip >= clipSize()) return;
   player.reloadT = RELOAD_TIME;
   sfx('reload');
 }
@@ -1182,7 +1423,7 @@ function doDash() {
   if (Math.abs(ix) + Math.abs(iy) < 0.1) { ix = Math.cos(player.facing); iy = Math.sin(player.facing); }
   const len = Math.hypot(ix, iy) || 1;
   player.dashDx = ix / len; player.dashDy = iy / len;
-  player.dashT = 0.17; player.dashCd = 1.2;
+  player.dashT = 0.17; player.dashCd = 1.2 * Math.pow(0.7, up('dash'));
   player.invuln = Math.max(player.invuln, 0.34);
   sfx('dash');
   spawnParticles(player.x, player.y + 4, 'rgba(232,222,200,.75)', 7, 110, 0.35, 3);
@@ -1226,6 +1467,7 @@ function attemptFire() {
 }
 function damagePlayer(amount, sx, sy) {
   if (state !== 'play' || player.dead || player.invuln > 0 || player.dashT > 0) return;
+  amount = Math.round(amount * diff().dmg * (1 + (prog.loop || 0) * 0.2));
   player.hp = Math.max(0, player.hp - amount);
   player.invuln = 0.9;
   if (sx !== undefined) {
@@ -1244,13 +1486,13 @@ function killEnemy(e) {
   if (e.dead) return;
   e.dead = true;
   if (e.persist !== false) prog.defeated[e.id] = true;
-  const caps = e.type === 'brute' ? 3 : 1;
+  const caps = (e.type === 'brute' ? 3 : 1) * diff().caps * ((zoneEvent && (zoneEvent.id === 'golden' || (zoneEvent.id === 'jarrain' && (e.type === 'slinger' || e.type === 'tosser')))) ? 2 : 1);
   prog.caps += caps;
   spawnParticles(e.x, e.y - 14, '#fff1cf', 14, 220, 0.55, 3.2);
   spawnParticles(e.x, e.y - 16, e.type === 'brute' ? '#8fb07a' : '#d8d2c4', 8, 160, 0.5, 3);
   addText(e.x, e.y - 34, '+' + caps + (caps > 1 ? ' CAPS' : ' CAP'), '#ffd071', 14);
-  if (e.type === 'brute' && player.hp < 100) {
-    const heal = Math.min(20, 100 - player.hp); player.hp += heal; prog.hp = Math.round(player.hp);
+  if (e.type === 'brute' && player.hp < maxHp()) {
+    const heal = Math.min(20, maxHp() - player.hp); player.hp += heal; prog.hp = Math.round(player.hp);
     addText(e.x, e.y - 54, '+' + heal + ' GRIT', '#a8e6a1', 14);
   }
   addFocus(12); sfx('kill'); screenShake(e.type === 'brute' ? 7 : 4, 0.16);
@@ -1289,14 +1531,22 @@ function collectFlamingo(f) {
   sfx('flamingo'); addFocus(8);
   zone.flamingos = zone.flamingos.filter(x => x !== f);
   const all = totalFlamingos();
-  if (all >= 9) showToast('Nine for nine. Every flamingo is accounted for.', 2.8);
-  else showToast('Flamingo rescued. ' + all + ' of 9 home.', 2.2);
-  saveGame(); refreshUI(true);
+  grantAch('first-bird'); if (all >= 9) grantAch('nine'); if (all >= TOTAL_FLAM) grantAch('eighteen');
+  if (all >= TOTAL_FLAM) showToast('Every flamingo accounted for. All ' + TOTAL_FLAM + '.', 2.8);
+  else showToast('Flamingo rescued. ' + all + ' of ' + TOTAL_FLAM + ' home.', 2.2);
+  checkDaily(); saveGame(); refreshUI(true);
 }
 function collectPickup(it) {
-  if (it.type === 'bandage') {
-    if (player.hp >= 100) return;
-    const before = player.hp; player.hp = Math.min(100, player.hp + 35);
+  if (it.type === 'treasure') {
+    prog.treasures = prog.treasures || {}; prog.treasures[it.id] = true;
+    const tr = TREASURES[it.treasure] || ['Treasure',''];
+    addText(player.x, player.y - 44, tr[0].toUpperCase(), '#ffd88e', 15);
+    showToast('Treasure: ' + tr[0] + ' — ' + tr[1], 3);
+    const tc = Object.keys(prog.treasures).length;
+    if (tc >= 6) grantAch('treasure6'); if (tc >= 18) grantAch('treasure18');
+  } else if (it.type === 'bandage') {
+    if (player.hp >= maxHp()) return;
+    const before = player.hp; player.hp = Math.min(maxHp(), player.hp + 35);
     addText(player.x, player.y - 34, '+' + Math.round(player.hp - before) + ' GRIT', '#a8e6a1', 15);
   } else {
     prog.caps += 1;
@@ -1304,7 +1554,7 @@ function collectPickup(it) {
   }
   prog.taken[it.id] = true;
   zone.pickups = zone.pickups.filter(x => x !== it);
-  spawnParticles(it.x, it.y - 10, it.type === 'bandage' ? '#d8f0cf' : '#ffd071', 9, 150, 0.45, 2.6);
+  spawnParticles(it.x, it.y - 10, it.type === 'bandage' ? '#d8f0cf' : it.type === 'treasure' ? '#ff9cc9' : '#ffd071', 9, 150, 0.45, 2.6);
   sfx('pickup');
   saveGame(); refreshUI(true);
 }
@@ -1349,7 +1599,7 @@ function bossNextPhase(b) {
     add.persist = false; add.aggro = true;
     zone.enemies.push(add);
   }
-  addText(b.x, b.y - 56, 'PHASE ' + (b.phase + 1) + '/3', '#ffe9b8', 20);
+  addText(b.x, b.y - 56, 'PHASE ' + (b.phase + 1) + '/' + b.phases, '#ffe9b8', 20);
   showToast('Bunny Man is rattled. He calls for backup!', 2.6);
   sfx('alert'); screenShake(7, 0.3);
   refreshUI(true);
@@ -1370,7 +1620,11 @@ function damageBoss(b, bl) {
 function defeatBoss(b) {
   if (b.defeated) return;
   b.defeated = true; b.active = false; b.shield = false; b.vulnerable = 0;
-  prog.bossDefeated = true;
+  prog.bosses = prog.bosses || {};
+  const bossDef = ZONE_DEFS[zoneIdx].boss;
+  if (bossDef) prog.bosses[bossDef.id] = true;
+  if (zoneIdx === 2) { prog.bossDefeated = true; grantAch('midboss'); }
+  if (zoneIdx === ZONE_DEFS.length - 1) grantAch('final');
   zone.lanterns = []; jars = [];
   zone.enemies.forEach(e => { if (e.persist === false) e.dead = true; });
   spawnParticles(b.x, b.y - 20, '#ffd071', 42, 340, 0.95, 4.2);
@@ -1394,7 +1648,17 @@ async function runBossOutro(b) {
     L('', 'The Bunny Men lower their lanterns. Somewhere in the trailer park, Leon puts the coffee on.')
   ];
   await say(lines);
-  finishGame();
+  if (zoneIdx >= ZONE_DEFS.length - 1) { finishGame(); return; }
+  const mid = [
+    L('Bunny Man', 'Wait. Wait wait. That was the field. The hollow is different. The hollow has rules.'),
+    L('Courtney', 'You had nine more of my flamingos past this gate, did you not?'),
+    L('Bunny Man', '...The creek took some. The fair took some. April has the last light and she is not even on my side.'),
+    L('Courtney', 'East gate. Brass lock. I know how this works now.'),
+    L('', 'Act Two: Creek Bend, the Fairgrounds, and Lantern Hollow. Nine more birds. One longer yard sale.')
+  ];
+  await say(mid);
+  showToast('Chapter Four is east: Creek Bend. Shoot the brass padlock.', 3.4);
+  saveGame(); refreshUI(true);
 }
 
 /* ==========================================================================
@@ -1446,12 +1710,12 @@ function updatePlayer(dt) {
   player.invuln = Math.max(0, player.invuln - dt);
   if (player.reloadT > 0) {
     player.reloadT -= dt;
-    if (player.reloadT <= 0) { player.reloadT = 0; player.clip = CLIP; tone(360, .05, 'square', .04); }
+    if (player.reloadT <= 0) { player.reloadT = 0; player.clip = clipSize(); tone(360, .05, 'square', .04); }
   }
   if (player.squirrel > 0) {
     player.squirrel -= dt;
     if (player.squirrel <= 0) {
-      player.squirrel = 0; player.clip = CLIP;
+      player.squirrel = 0; player.clip = clipSize();
       showToast('Squirrel Shot spent.', 1.7);
     }
   }
@@ -1471,7 +1735,7 @@ function updatePlayer(dt) {
     if (player.dashT <= 0) { player.dashT = 0; }
     player.moving = false;
   } else {
-    const sp = 206;
+    const sp = moveSpeed();
     moveCircle(player, ix * sp * dt, iy * sp * dt);
     player.moving = moving;
     if (moving) {
@@ -1491,7 +1755,7 @@ function updatePlayer(dt) {
     if (dist(player.x, player.y, it.x, it.y) < 30) { collectPickup(it); break; }
   }
   const def = ZONE_DEFS[zoneIdx];
-  if (zone.boss && !zone.boss.started && !prog.bossDefeated && dist(player.x, player.y, zone.boss.homeX, zone.boss.homeY) < 380) {
+  if (zone.boss && !zone.boss.started && dist(player.x, player.y, zone.boss.homeX, zone.boss.homeY) < 380) {
     zone.boss.started = true;
     startBossEncounter();
     return;
@@ -1500,7 +1764,7 @@ function updatePlayer(dt) {
   updateCamera(dt);
 }
 async function startBossEncounter() {
-  if (zone.encounterStarted || !zone.boss || prog.bossDefeated) return;
+  if (zone.encounterStarted || !zone.boss) return;
   zone.encounterStarted = true;
   const b = zone.boss;
   const prevState = state;
@@ -1532,7 +1796,7 @@ function updateEnemies(dt) {
     if (e.aggro && d > 950) e.aggro = false;
     if (e.aggro && !player.dead) {
       const ux = dx / d, uy = dy / d;
-      if (e.type === 'goon') {
+      if (e.type === 'goon' || e.type === 'runner') {
         if (e.windup > 0) {
           e.windup -= dt;
           if (e.windup <= 0) {
@@ -1545,7 +1809,7 @@ function updateEnemies(dt) {
           if (d > 46) moveCircle(e, ux * e.st.speed * dt, uy * e.st.speed * dt);
           if (d < 60 && e.windCd <= 0) e.windup = 0.42;
         }
-      } else if (e.type === 'slinger') {
+      } else if (e.type === 'slinger' || e.type === 'tosser') {
         e.strafeT -= dt;
         if (e.strafeT <= 0) { e.strafeDir *= -1; e.strafeT = rnd(1.2, 2.2); }
         if (d < 170) moveCircle(e, -ux * e.st.speed * dt, -uy * e.st.speed * dt);
@@ -1555,7 +1819,7 @@ function updateEnemies(dt) {
         if (e.throwCd <= 0 && d < 620) {
           const a = Math.atan2(player.y - 8 - (e.y - 12), player.x - e.x);
           spawnJar(e.x + Math.cos(a) * 16, e.y - 12 + Math.sin(a) * 16, a + rnd(-0.05, 0.05), 248, e.st.dmg, false);
-          e.throwCd = rnd(1.8, 2.4);
+          e.throwCd = rnd(1.8, 2.4) * (e.type === 'tosser' ? 0.75 : 1) * (zoneEvent && zoneEvent.id === 'jarrain' ? 0.7 : 1);
           tone(360, .12, 'triangle', .04, 200);
         }
       } else if (e.type === 'brute') {
@@ -1741,25 +2005,30 @@ function update(dt) {
    ========================================================================== */
 function finishGame() {
   if (!zone) return;
-  const total = totalFlamingos(), all = 9, missing = all - total;
+  const total = totalFlamingos(), all = TOTAL_FLAM, missing = all - total;
   const acc = prog.shots > 0 ? Math.round(Math.min(1, prog.hits / prog.shots) * 100) : 0;
   const mm = Math.floor(prog.time / 60), ss = Math.floor(prog.time % 60);
   const timeStr = mm + ':' + String(ss).padStart(2, '0');
-  let rank = 'C', note = 'The field is quiet. Some birds are still loose.';
-  if (total >= 9 && prog.deaths === 0) { rank = 'S'; note = 'All nine birds, no dirt naps. Show-off.'; }
-  else if (total >= 9) { rank = 'A'; note = 'All nine flamingos home. The county talks.'; }
-  else if (total >= 6) { rank = 'B'; note = 'Good shooting. A few birds are still out there.'; }
-  setText($('#endTitle'), total >= 9 ? 'Home Before Dark' : 'The Long Way Home');
-  $('#endStory').textContent = total >= 9
-    ? 'Nine pink flamingos. Three car keys. One very tired marksman. Courtney walks home with all of them and a story nobody at the yard sale will believe. The Bunny Men go back to their field. The war, everyone agrees, is over for real this time.'
-    : 'The Bunny Man is out of tricks. Courtney heads home with ' + total + ' of 9 flamingos. ' + missing + (missing === 1 ? ' is' : ' are') + ' still loose in the county. She has a feeling they will turn up. They always do.';
+  const treasures = Object.keys(prog.treasures || {}).length;
+  let rank = 'C', note = 'The hollow is quiet. Some birds are still loose.';
+  if (total >= all && prog.deaths === 0) { rank = 'S'; note = 'All eighteen birds, no dirt naps. Show-off.'; }
+  else if (total >= all) { rank = 'A'; note = 'All eighteen flamingos home. The county talks.'; }
+  else if (total >= 12) { rank = 'B'; note = 'Good shooting. A few birds are still out there.'; }
+  setText($('#endTitle'), total >= all ? 'Home Before Dark' : 'The Long Way Home');
+  $('#endStory').textContent = total >= all
+    ? 'Eighteen pink flamingos. One set of car keys. Six chapters of county. Courtney walks home with all of them, April puts the last light out, and Leon puts the coffee on. The Bunny Men go back to their field. The war, everyone agrees, is over for real this time.'
+    : 'The Bunny Man is out of tricks. Courtney heads home with ' + total + ' of ' + all + ' flamingos. ' + missing + (missing === 1 ? ' is' : ' are') + ' still loose in the county. She has a feeling they will turn up. They always do.';
   const stats = [
-    ['Flamingos', total + ' / 9'], ['Time', timeStr], ['Bottle caps', String(prog.caps)],
-    ['Accuracy', acc + '%'], ['Times down', String(prog.deaths)], ['Shots fired', String(prog.shots)]
+    ['Flamingos', total + ' / ' + all], ['Treasures', treasures + ' / 18'], ['Time', timeStr],
+    ['Bottle caps', String(prog.caps)], ['Accuracy', acc + '%'], ['Times down', String(prog.deaths)],
+    ['Difficulty', diff().name + (prog.loop ? ' \u00b7 Loop ' + (prog.loop + 1) : '')], ['Shots fired', String(prog.shots)]
   ];
-  setHTML($('#endStats'), stats.map(s => '<div><span>' + s[0] + '</span><b>' + s[1] + '</b></div>').join(''));
+  setHTML($('#endStats'), stats.map(s2 => '<div><span>' + s2[0] + '</span><b>' + s2[1] + '</b></div>').join(''));
   setText($('#endRank'), rank); setText($('#endRankNote'), note);
   prog.completed = true;
+  if (prog.difficulty === 'nightmare') grantAch('nightmare');
+  if (acc >= 70) grantAch('sharpshooter');
+  if (window.LLCollection && LLCollection.earnGlow) LLCollection.earnGlow(diff().glow, 'courtney finish ' + prog.difficulty, 'courtney-finish-' + prog.difficulty + '-loop' + (prog.loop || 0));
   hideOverlays();
   toastEl.classList.remove('show'); promptEl.classList.add('hide');
   setState('ending');
@@ -1775,9 +2044,61 @@ function keepExploring() {
   refreshUI(true);
   saveGame(); blurActive();
   const total = totalFlamingos();
-  showToast(total >= 9 ? 'The county is yours, Courtney.' : 'A few flamingos are still out there. Go find them.', 2.6);
+  showToast(total >= TOTAL_FLAM ? 'The county is yours, Courtney.' : 'A few flamingos are still out there. Go find them.', 2.6);
 }
 
+function startLoop() {
+  const old = prog;
+  prog = newProgress();
+  prog.difficulty = old.difficulty; prog.upgrades = old.upgrades || {}; prog.ach = old.ach || {};
+  prog.treasures = old.treasures || {}; prog.caps = old.caps || 0; prog.loop = (old.loop || 0) + 1;
+  prog.unlocked = ZONE_DEFS.length - 1;
+  grantAch('loop');
+  hideOverlays(); setState('play');
+  enterZone(0, ZONE_DEFS[0].start.x, ZONE_DEFS[0].start.y);
+  player.hp = maxHp(); prog.hp = maxHp();
+  showToast('County Loop ' + (prog.loop + 1) + ': tougher Bunny Men, double caps on Nightmare, upgrades kept.', 3.4);
+  saveGame(); refreshUI(true);
+}
+function startDaily() {
+  const sv = loadSave(); if (sv) prog = sv;
+  const today = new Date().toDateString();
+  let h = 2166136261; for (let i = 0; i < today.length; i++) { h ^= today.charCodeAt(i); h = Math.imul(h, 16777619); }
+  const zi = (h >>> 0) % ZONE_DEFS.length;
+  hideOverlays(); setState('play');
+  enterZone(zi, ZONE_DEFS[zi].start.x, ZONE_DEFS[zi].start.y);
+  showToast('Daily County: ' + ZONE_DEFS[zi].name + '. Clear its flamingos or boss for the daily mark.', 3.4);
+  prog.dailyZone = zi; saveGame(); refreshUI(true);
+}
+function checkDaily() {
+  const today = new Date().toDateString();
+  if (prog.dailyDone === today || prog.dailyZone === undefined || prog.dailyZone === null) return;
+  const zi = prog.dailyZone, def = ZONE_DEFS[zi];
+  const birds = localFlamingos(zi) >= 3;
+  const bossDone = !def.boss || (prog.bosses && prog.bosses[def.boss.id]);
+  if (birds && bossDone) { prog.dailyDone = today; grantAch('daily'); showToast('Daily County complete.', 3); saveGame(); }
+}
+function buyUpgrade(id) {
+  const item = SHOP.find(x => x.id === id); if (!item) return;
+  prog.upgrades = prog.upgrades || {};
+  const lvl = prog.upgrades[id] || 0;
+  if (lvl >= item.max || prog.caps < item.cost) { sfx('clank'); return; }
+  prog.caps -= item.cost; prog.upgrades[id] = lvl + 1;
+  if (id === 'vest') { player.hp = Math.min(maxHp(), player.hp + 25); prog.hp = Math.round(player.hp); }
+  if (id === 'clip') player.clip = clipSize();
+  grantAch('shopper'); sfx('flamingo');
+  showToast(item.name + ' level ' + (lvl + 1) + '. Caps left: ' + prog.caps, 2.6);
+  saveGame(); renderShop(); refreshUI(true);
+}
+function renderShop() {
+  const el = document.querySelector('#shopList'); if (!el) return;
+  el.innerHTML = SHOP.map(item => {
+    const lvl = up(item.id), maxed = lvl >= item.max, afford = prog.caps >= item.cost;
+    return '<div class="shop-row"><div><b>' + item.name + ' ' + (lvl ? 'Lv' + lvl : '') + '</b><span>' + item.desc + '</span></div>' +
+      '<button type="button" class="btn tiny gold" data-buy="' + item.id + '"' + (maxed || !afford ? ' disabled' : '') + '>' + (maxed ? 'MAX' : item.cost + ' caps') + '</button></div>';
+  }).join('') + '<p class="panel-tip">Caps: ' + prog.caps + ' \u00b7 Treasures: ' + Object.keys(prog.treasures || {}).length + '/18 \u00b7 Achievements: ' + Object.keys(prog.ach || {}).length + '/' + ACH.length + ' \u00b7 ' + diff().name + (prog.loop ? ' Loop ' + (prog.loop + 1) : '') + (zoneEvent ? ' \u00b7 ' + zoneEvent.name : '') + '</p>';
+  el.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => buyUpgrade(b.getAttribute('data-buy'))));
+}
 /* ==========================================================================
    16. BINDINGS
    ========================================================================== */
@@ -1792,6 +2113,16 @@ $('#btnRevive').addEventListener('click', revive);
 $('#btnDeadQuit').addEventListener('click', quitToTitle);
 $('#btnExplore').addEventListener('click', keepExploring);
 $('#btnAgain').addEventListener('click', startNewGame);
+const btnLoopEl = document.querySelector('#btnLoop'); if (btnLoopEl) btnLoopEl.addEventListener('click', startLoop);
+const btnDailyEl = document.querySelector('#btnDaily'); if (btnDailyEl) btnDailyEl.addEventListener('click', startDaily);
+const btnDiffEl = document.querySelector('#btnDiff');
+if (btnDiffEl) btnDiffEl.addEventListener('click', () => {
+  const order = ['story','county','nightmare'];
+  const sv = loadSave(); if (sv) prog = sv;
+  prog.difficulty = order[(order.indexOf(prog.difficulty || 'county') + 1) % 3];
+  btnDiffEl.textContent = 'DIFFICULTY: ' + diff().name.toUpperCase();
+  writeSave(); sfx('click');
+});
 $('#btnEndQuit').addEventListener('click', quitToTitle);
 
 /* ==========================================================================
@@ -2950,6 +3281,17 @@ function drawPickup(c, it, t) {
     c.fillStyle = '#fff8e0'; drawSpark(c, x, cy, 3.6 + sw * .8, '#fff4d0');
     c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.4; c.beginPath(); c.arc(x, cy, 6.6, Math.PI * 1.05, Math.PI * 1.45); c.stroke();
     drawSpark(c, x + 11, y - 19 + bob, 3, 'rgba(255,240,190,.95)');
+  } else if (it.type === 'treasure') {
+    const sw = .5 + .5 * Math.sin(t * 3 + it.seed);
+    c.save(); c.globalCompositeOperation = 'lighter'; glowCircle(c, x, y - 10 + bob, 34, '255,140,190', (.28 + .14 * sw).toFixed(3)); c.restore();
+    c.save(); c.translate(x, y - 10 + bob); c.rotate(-.18 + Math.sin(t*2+it.seed)*.06);
+    const tg2 = c.createLinearGradient(0,-12,0,12); tg2.addColorStop(0,'#ffe9f3'); tg2.addColorStop(1,'#f2a7c6');
+    c.fillStyle = tg2; rr(c,-13,-11,26,22,4); c.fill(); ink(c,2.2);
+    c.fillStyle = '#c9487a'; c.beginPath(); c.arc(-8,-6,2.6,0,TAU); c.fill(); ink(c,1.2);
+    c.strokeStyle = 'rgba(120,40,80,.65)'; c.lineWidth = 1.4;
+    c.beginPath(); c.moveTo(-3,-4); c.lineTo(8,-4); c.moveTo(-3,1); c.lineTo(8,1); c.moveTo(-3,6); c.lineTo(4,6); c.stroke();
+    c.restore();
+    drawSpark(c, x + 13, y - 24 + bob, 3.4, 'rgba(255,220,240,.95)');
   } else {
     const sw = .5 + .5 * Math.sin(t * 2.2 + it.seed);
     c.save(); c.globalCompositeOperation = 'lighter'; glowCircle(c, x, y - 8 + bob, 26, '190,240,190', (.18 + .09 * sw).toFixed(3)); c.restore();
@@ -2979,7 +3321,7 @@ function drawNpc(c, n, t) {
   c.fillStyle = 'rgba(255,235,200,.2)'; rr(c, -11, -3, 9, 1.8, 1); c.fill(); rr(c, 2, -3, 9, 1.8, 1); c.fill();
   c.translate(0, bob * .4);
   // torso
-  const tc = leon ? ['#33373f', '#1f2228'] : ['#6a5741', '#4a3b2b'];
+  const tc = leon ? ['#33373f', '#1f2228'] : n.look === 'ali' ? ['#2e5f63', '#1e4247'] : n.look === 'clyde' ? ['#7a4a2b', '#55331d'] : n.look === 'april' ? ['#6b3a5e', '#47263f'] : ['#6a5741', '#4a3b2b'];
   const tg = c.createLinearGradient(-15, -42, 15, -12); tg.addColorStop(0, tc[0]); tg.addColorStop(1, tc[1]);
   c.fillStyle = tg; rr(c, -15, -42, 30, 29, 9); c.fill(); ink(c, 2.5);
   c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-11, -38); c.lineTo(-11, -19); c.stroke();
@@ -3122,7 +3464,7 @@ function drawBunnyMask(c, hx, hy, r, angry, cracks) {
   }
 }
 function drawEnemy(c, e, t) {
-  const brute = e.type === 'brute', slinger = e.type === 'slinger', sc = brute ? 1.42 : 1;
+  const brute = e.type === 'brute', slinger = e.type === 'slinger' || e.type === 'tosser', sc = brute ? 1.42 : e.type === 'runner' ? 0.92 : 1;
   const jx = e.hurt > 0 ? (Math.random() - .5) * 4 : 0;
   c.save(); c.translate(e.x + jx, e.y);
   shadowEllipse(c, 0, 4 * sc, 24 * sc, 10 * sc, .44);
@@ -3140,7 +3482,7 @@ function drawEnemy(c, e, t) {
   c.fillStyle = '#3c2c1f'; rr(c, -12, -3 + step * .5, 11, 6, 2); c.fill(); ink(c, 1.8); rr(c, 1, -3 - step * .5, 11, 6, 2); c.fill(); ink(c, 1.8);
   c.fillStyle = 'rgba(255,235,200,.2)'; rr(c, -10.6, -2.2 + step * .5, 8.4, 1.6, .8); c.fill(); rr(c, 2.4, -2.2 - step * .5, 8.4, 1.6, .8); c.fill();
   // back arm
-  const col = brute ? '#3f4c33' : slinger ? '#4f5b44' : '#7a5139';
+  const col = brute ? '#3f4c33' : e.type === 'tosser' ? '#5b4470' : slinger ? '#4f5b44' : e.type === 'runner' ? '#8a3b32' : '#7a5139';
   const ag = c.createLinearGradient(-19, 0, -10, 0); ag.addColorStop(0, col); ag.addColorStop(1, 'rgba(0,0,0,.25)');
   c.fillStyle = col; rr(c, -19, -38, 8, 23, 4); c.fill(); ink(c, 2.2);
   c.fillStyle = 'rgba(0,0,0,.18)'; rr(c, -19, -38, 3, 23, 2); c.fill();
@@ -3180,7 +3522,7 @@ function drawEnemy(c, e, t) {
   if (!slinger) {
     c.save(); c.translate(11, -33); c.rotate(e.windup > 0 ? -.9 : -.2);
     c.fillStyle = brute ? '#3f4c33' : '#7a5139'; rr(c, -4.4, -2, 8.8, 21, 4); c.fill(); ink(c, 2.2);
-    if (e.type === 'goon') {
+    if (e.type === 'goon' || e.type === 'runner') {
       // wooden bat with nails
       const bg = c.createLinearGradient(-3, 0, 4, 0); bg.addColorStop(0, '#9a7042'); bg.addColorStop(1, '#6e4c28');
       c.fillStyle = bg; c.beginPath(); c.moveTo(-1.8, 14); c.lineTo(1.8, 14); c.lineTo(4.6, -12); c.lineTo(-4.6, -12); c.closePath(); c.fill(); ink(c, 1.6);
@@ -3843,7 +4185,7 @@ function boot() {
       collectZone() { if (!zone) return; for (const f of zone.flamingos.slice()) collectFlamingo(f); },
       openGate() { if (!zone) return; for (const g of zone.gates) if (!g.open) popLock(g, {}); },
       hurt(n) { player.invuln = 0; damagePlayer(n || 100, player.x - 10, player.y); },
-      end() { finishGame(); }, revive, save: saveGame, focus: tryFocus, dash: doDash
+      end() { finishGame(); }, revive, save: saveGame, focus: tryFocus, dash: doDash, zones: ZONE_DEFS.length, totalFlam: TOTAL_FLAM, prog: () => prog, event: () => zoneEvent, buy: buyUpgrade, loop: startLoop, daily: startDaily
     };
   }
   requestAnimationFrame(frame);
