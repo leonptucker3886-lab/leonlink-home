@@ -4,6 +4,16 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-fair-aim',d:'2026-12-18',cat:'game',v:'v1.4.2',
+ t:'Redquiver v1.4.2 — Fair Aim: see the shot before you loose it',
+ s:'True Distance made the field honest and the aiming hard. Now the preview shows most of the flight, a target zoom magnifies the enemy with hit zones and your projected crossing point, and the wind reads in plain arrows.',
+ details:['Longer preview: the dotted arc now shows most of the arrow flight, longer the further the shot, fading as it goes.',
+ 'Target zoom: while you draw, an inset magnifies the enemy with head/torso/legs bands, a marker where your arrow will cross, and the wind as direction arrows with strength. SHORT or LONG tells you to adjust the draw.',
+ 'Finer thumb control: a longer, slower drag for the same change, thumb jitter smoothed, steady aim for the first breath of the draw, and pulling back cancels the shot without spending the arrow.',
+ 'Aim assist: a forgiving hit band that grows with range (capped so long shots stay honest) and a soft magnet for arrows that graze just over the helm or under the feet. Enemy sway calms while you aim; dodge, phases and damage are unchanged.',
+ 'Sims (centered aim, thumb-jitter model): typical hit rate 99-100% across 24-72 yards before enemy sway and dodge; headshots still have to be aimed, not stumbled into.',
+ 'Offline single file updated to redquiver-v1.4.2.html; the auto-updater will offer v1.4.1 players a one-tap reload. Saves carry over.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'redquiver-true-distance',d:'2026-12-18',cat:'game',v:'v1.4.1',
  t:'Redquiver v1.4.1 — True Distance: 30 yards looks like 30 yards',
  s:'Leon called it: the game said 30 yards but the archers stood five feet apart. Now the camera zooms out with range — small figures, a long measured field between them, flagged yard posts, and arrows that take real time to cross.',

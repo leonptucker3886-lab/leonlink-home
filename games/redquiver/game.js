@@ -4,7 +4,7 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
-  var VERSION = "1.4.1";
+  var VERSION = "1.4.2";
   if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
   function fillVersion() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
@@ -258,6 +258,10 @@
       dmgBonus: range >= 65 ? 0.18 : range >= 50 ? 0.10 : range >= 40 ? 0.05 : 0,
       enemyAccMod: clamp((38 - r) * 0.0018, -0.07, 0.05) };
   }
+  /* v1.4.2 Fair Aim: soft magnet for near-misses at real range. A shot
+     that grazes just over the helm or just under the feet still counts —
+     the thumb is not a bench rest. Head gets half the grace of legs. */
+  function aimAssistPx(range) { return clamp(6 + Math.max(0, (range || 38) - 24) * 0.13, 6, 12); }
   function bossPhase(hp, maxHp) { var f = maxHp > 0 ? hp / maxHp : 0; return f <= 0.33 ? 3 : f <= 0.66 ? 2 : 1; }
   function isBossLike(e) { return !!(e && (e.boss || e.mini)); }
 
@@ -359,7 +363,7 @@
   })();
 
   if (typeof document === "undefined") {
-    module.exports = { D: D, calcShotDamage: calcShotDamage, calcIncoming: calcIncoming, getShotProfile: getShotProfile, makeEnemy: makeEnemy, makePitDef: makePitDef, zoneAt: zoneAt, rangeBand: rangeBand, rangePhysics: rangePhysics, bossPhase: bossPhase };
+    module.exports = { D: D, calcShotDamage: calcShotDamage, calcIncoming: calcIncoming, getShotProfile: getShotProfile, makeEnemy: makeEnemy, makePitDef: makePitDef, zoneAt: zoneAt, aimAssistPx: aimAssistPx, rangeBand: rangeBand, rangePhysics: rangePhysics, bossPhase: bossPhase };
     return;
   }
 
@@ -789,7 +793,7 @@
     B.camZoom = ph.camZoom;
     B.S = B.baseS * ph.camZoom;
     B.eS = B.S * ph.enemyScale;
-    B.hitPad = clamp(B.baseS * 0.065 + Math.max(0, (B.range || 38) - 38) * 0.35, 4, 20);
+    B.hitPad = clamp(Math.min(B.baseS * 0.085 + Math.max(0, (B.range || 38) - 30) * 0.45, B.eS * 0.32), 7, 20);
     B.groundY = B.baseGroundY + (1 - ph.camZoom) * 26;
     B.eGroundY = B.groundY - (B.elev || 0) * 0.30 * B.baseS;
     B.px = B.W * 0.09;
@@ -908,7 +912,7 @@
   function hintText() {
     if (!B.active && B.state !== "finisher" && B.state !== "result" && B.state !== "defeat") return "";
     switch (B.state) {
-      case "aim": return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : (B.range || 38) + " yards" + (B.elev > 0.3 ? ", shooting uphill" : "") + (B.gusting ? ", gusting wind" : "") + ". Drag to aim — far shots need a fuller draw and more arc. Lead the target.";
+      case "aim": return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : (B.range || 38) + " yards" + (B.elev > 0.3 ? ", shooting uphill" : "") + (B.gusting ? ", gusting wind" : "") + ". Drag to aim — the preview and target zoom show your shot. Pull back to cancel.";
       case "flying": return "Arrow in the air…";
       case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced early. Incoming hits cut by 25%.") : (B.windupT <= PARRY_WINDOW ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
       case "enemyResolve": return "Hold fast…";
@@ -1139,13 +1143,25 @@
   function launchOrigin() { return { x: B.px + 0.28 * B.S, y: B.groundY - 0.6 * B.S }; }
   function aimFromDrag(d) {
     if (!d) return null;
-    var dx = Math.max(14, d.x - d.sx), dy = clamp(d.y - d.sy, -155, 105) * (0.68 + 0.32 * (B.camZoom || 0.6));
-    var len = Math.sqrt(dx * dx + dy * dy), power = clamp(len / 135, 0.18, 1);
+    /* v1.4.2 finer thumb control: a longer, slower drag for the same
+       change in angle/power, so small thumb movements stop throwing
+       the shot across the field. Full draw is still reachable. */
+    var dx = Math.max(10, (d.x - d.sx) * 0.82), dy = clamp(d.y - d.sy, -190, 130) * (0.52 + 0.20 * (B.camZoom || 0.6));
+    var len = Math.sqrt(dx * dx + dy * dy), power = clamp(len / 118, 0.16, 1);
     var speed = (400 + 380 * power) * (B.profile.speed || 1) * rangePhysics(B.range).speedScale;
-    var hold = clamp(((window.performance ? performance.now() : Date.now()) - (d.t0 || 0)) / 2500, 0, 1);
-    var sway = Math.sin(B.time * 7.3) * 0.035 * hold, ca = Math.cos(sway), sa = Math.sin(sway);
+    /* Steady for the first breath of the draw, then a gentler tremor. */
+    var hold = clamp((((window.performance ? performance.now() : Date.now()) - (d.t0 || 0)) - 1200) / 3800, 0, 1);
+    var sway = Math.sin(B.time * 5.1) * 0.016 * hold, ca = Math.cos(sway), sa = Math.sin(sway);
     var ux = dx / len, uy = dy / len;
     return { vx: (ux * ca - uy * sa) * speed, vy: (ux * sa + uy * ca) * speed, power: power, dx: dx, dy: dy, len: len, sway: sway };
+  }
+  function assistedCross(yAt) {
+    var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY, B.hitPad || 0);
+    if (zone) return { zone: zone, y: yAt, assist: false };
+    var assist = aimAssistPx(B.range), top = B.eGroundY - 0.98 * B.eS - (B.hitPad || 0) * 0.45, feet = B.eGroundY + 3 + (B.hitPad || 0);
+    if (yAt >= top - assist * 0.5 && yAt < top) return { zone: "head", y: top + 2, assist: true };
+    if (yAt > feet && yAt <= feet + assist) return { zone: "legs", y: B.eGroundY - 2, assist: true };
+    return { zone: null, y: yAt, assist: false };
   }
   function traceShot(vx, vy, maxTime) {
     var o = launchOrigin(), x = o.x, y = o.y, dt = 0.006, pts = [], cross = null;
@@ -1157,8 +1173,8 @@
       var done = false;
       if (!cross && px < crossX && x >= crossX) {
         var frac = (crossX - px) / ((x - px) || 1), yAt = py + (y - py) * frac;
-        var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY, B.hitPad || 0);
-        cross = { x: crossX, y: yAt, zone: zone };
+        var ac = assistedCross(yAt);
+        cross = { x: crossX, y: ac.y, zone: ac.zone, assist: ac.assist };
         done = true;
       }
       if (i % 5 === 0) pts.push({ x: x, y: y });
@@ -1169,7 +1185,7 @@
   function fireFromDrag() {
     if (B.state !== "aim" || B.over || !B.active) return;
     var d = B.drag; B.drag = null; if (!d) return;
-    var rawx = d.x - d.sx, rawy = d.y - d.sy; if (Math.sqrt(rawx * rawx + rawy * rawy) < 14) return;
+    var rawx = d.x - d.sx, rawy = d.y - d.sy; if (Math.sqrt(rawx * rawx + rawy * rawy) < 22) return; /* pulled back: shot cancelled, no arrow spent */
     var aim = aimFromDrag(d); if (!aim) return;
     var speed = Math.sqrt(aim.vx * aim.vx + aim.vy * aim.vy), baseAng = Math.atan2(aim.vy, aim.vx);
     var origin = launchOrigin(), count = B.profile.fan || 1, angs = count === 3 ? [-0.075, 0, 0.075] : [0];
@@ -1209,7 +1225,7 @@
           var crossX = enemyX() - 0.16 * B.eS;
           if (prevX < crossX && a.x >= crossX) {
             var frac = (crossX - prevX) / ((a.x - prevX) || 1), yAt = prevY + (a.y - prevY) * frac;
-            var zone = zoneAt(B.enemy, yAt, B.eS, B.eGroundY, B.hitPad || 0);
+            var ac2 = assistedCross(yAt), zone = ac2.zone; yAt = ac2.y;
             if (zone && B.enemy.hp > 0) {
               a.resolved = true; a.dead = true;
               resolvePlayerHit(zone, yAt, a);
@@ -2354,17 +2370,20 @@
   function drawAimPreview(ctx) {
     if (!B.drag || B.state !== "aim") return;
     var d = B.drag, aim = aimFromDrag(d); if (!aim) return;
-    /* Only the first stretch of the arc is shown. The landing is yours to judge. */
-    var tr = traceShot(aim.vx, aim.vy, 0.27);
+    /* v1.4.2 Fair Aim: the preview now shows most of the flight —
+       longer the further the shot — fading as it goes. The target
+       zoom (below) shows where the arrow will cross the enemy. */
+    var previewT = clamp(0.42 + (B.range || 38) * 0.006, 0.55, 0.85);
+    var tr = traceShot(aim.vx, aim.vy, previewT);
     ctx.save();
     var pts = tr.points, n = pts.length;
     for (var i = 0; i < n; i++) {
       var pt = pts[i], k = i / Math.max(1, n - 1);
-      ctx.globalAlpha = 0.78 * (1 - k * 0.85);
+      ctx.globalAlpha = 0.9 * (1 - k * 0.72);
       ctx.fillStyle = "rgba(255,235,205,1)";
       ctx.strokeStyle = "rgba(10,6,10,.55)"; ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.6 - k * 1.3, 0, 6.29); ctx.stroke();
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.3 - k * 1.2, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 3.0 - k * 1.4, 0, 6.29); ctx.stroke();
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.6 - k * 1.2, 0, 6.29); ctx.fill();
     }
     ctx.globalAlpha = 1;
     // pull indicator near the thumb
@@ -2374,9 +2393,55 @@
     // power pips above the bow hand
     var pw = aim.power, bx = B.px + 0.26 * B.S, by = B.groundY - 1.22 * B.S, bw = 0.64 * B.S;
     ctx.fillStyle = "rgba(10,7,12,.68)"; rr(ctx, bx, by, bw, 7, 3.5); ctx.fill(); ctx.fillStyle = pw > 0.85 ? "#e8a33d" : "#c9564f"; rr(ctx, bx, by, Math.max(5, bw * pw), 7, 3.5); ctx.fill();
+    drawTargetZoom(ctx, aim);
     ctx.restore();
   }
-
+  /* Target zoom inset: the enemy magnified with hit-zone bands, the
+     projected crossing point of the current draw, and the wind read
+     in plain arrows. This is the aim assist — you can see the shot
+     you are about to loose, at phone size, before you loose it. */
+  function drawTargetZoom(ctx, aim) {
+    if (!B.enemy || B.enemy.dead) return;
+    var w = 104, h = 142, x = B.W - w - 10, y = 112;
+    if (B.W < 340) { w = 92; x = B.W - w - 8; }
+    var full = traceShot(aim.vx, aim.vy, 2.2);
+    ctx.save();
+    ctx.fillStyle = "rgba(10,7,13,.82)"; rr(ctx, x, y, w, h, 10); ctx.fill();
+    ctx.strokeStyle = "rgba(232,163,61,.65)"; ctx.lineWidth = 1.4; rr(ctx, x, y, w, h, 10); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffd38a"; ctx.font = "900 9.5px system-ui, sans-serif";
+    ctx.fillText("TARGET · " + (B.range || 38) + " YD", x + w / 2, y + 14);
+    // wind read: direction arrows, count = strength
+    var wv = B.wind * (1 - (B.profile.ignoreWind || 0));
+    var chev = Math.abs(wv) < 0.05 ? "CALM" : (wv > 0 ? "→" : "←").repeat(clamp(Math.round(Math.abs(wv) * 6), 1, 4)) + " " + Math.abs(B.wind).toFixed(2);
+    ctx.fillStyle = B.gusting ? "#e8a33d" : "#bfe3ea"; ctx.font = "800 9.5px system-ui, sans-serif";
+    ctx.fillText("WIND " + chev + (B.gusting ? " GUST" : ""), x + w / 2, y + 27);
+    var feetY = y + h - 14, S0 = 96, cx = x + w / 2 + 10;
+    ctx.save(); ctx.beginPath(); rr(ctx, x + 3, y + 32, w - 6, h - 36, 7); ctx.clip();
+    // zone bands behind the figure
+    var bands = [[0.98, 0.74, "rgba(179,35,42,.20)"], [0.74, 0.28, "rgba(232,163,61,.16)"], [0.28, 0.0, "rgba(191,227,234,.12)"]];
+    for (var bi = 0; bi < bands.length; bi++) {
+      ctx.fillStyle = bands[bi][2];
+      ctx.fillRect(x + 3, feetY - bands[bi][0] * S0, w - 6, (bands[bi][0] - bands[bi][1]) * S0);
+    }
+    drawArcher(ctx, { x: cx, feetY: feetY, S: S0, facing: -1, enemy: true, palette: B.enemy.palette, helm: B.enemy.helm, bowStyle: B.enemy.bowStyle, kind: B.enemy.kind, boss: B.enemy.boss, pose: 0.22, t: B.time, seed: 2 });
+    // projected crossing marker
+    if (full.cross) {
+      var my = clamp(feetY - (B.eGroundY - full.cross.y) / Math.max(1, B.eS) * S0, y + 36, feetY + 4);
+      var mx = cx - 0.16 * S0;
+      var col = full.cross.zone === "head" ? "#ff5a4d" : full.cross.zone === "torso" ? "#ffd38a" : full.cross.zone === "legs" ? "#bfe3ea" : "#9a8f96";
+      ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mx, my, 8, 0, 6.29); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx - 12, my); ctx.lineTo(mx - 4, my); ctx.moveTo(mx + 4, my); ctx.lineTo(mx + 12, my);
+      ctx.moveTo(mx, my - 12); ctx.lineTo(mx, my - 4); ctx.moveTo(mx, my + 4); ctx.lineTo(mx, my + 12); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, 6.29); ctx.fill();
+      ctx.font = "900 9px system-ui, sans-serif"; ctx.fillText(full.cross.zone ? full.cross.zone.toUpperCase() : "MISS", x + w / 2, y + h - 3);
+    } else {
+      ctx.fillStyle = "#9a8f96"; ctx.font = "900 9px system-ui, sans-serif";
+      ctx.fillText(full.end.x < enemyX() ? "SHORT — MORE DRAW" : "LONG — EASE OFF", x + w / 2, y + h - 3);
+    }
+    ctx.restore();
+    ctx.restore();
+  }
   function drawRangeField(ctx) {
     if (!B.enemy) return;
     var x0 = B.px, x1 = enemyX(), gy = B.groundY, range = B.range || 38;
@@ -2486,7 +2551,7 @@
     if (B.shake > 0) B.shake = Math.max(0, B.shake - dt * 30);
     if (B.flash > 0) B.flash = Math.max(0, B.flash - dt * 2.4);
     if (B.enemy && !B.enemy.dead && B.sway && B.sway.amp > 0) {
-      var swayK = (B.state === "windup" || B.state === "enemyResolve") ? 0.22 : 1;
+      var swayK = (B.state === "windup" || B.state === "enemyResolve") ? 0.22 : (B.state === "aim" ? 0.45 : 1);
       var swayOff = B.sway.amp * swayK * (0.68 * Math.sin(B.time * B.sway.spd + B.sway.phase) + 0.32 * Math.sin(B.time * B.sway.spd * 2.27 + B.sway.phase * 1.7));
       var swayLim = B.W - 0.4 * B.eS - 4;
       B.enemy.x = clamp(B.ex + swayOff, Math.max(B.px + 0.7 * B.S, B.ex - B.sway.amp), Math.min(swayLim, B.ex + B.sway.amp));
@@ -2550,12 +2615,14 @@
   }
   function onFightMove(e) {
     if (!B.drag || e.pointerId !== B.drag.id || B.state !== "aim") return;
-    var p = canvasPos(e); B.drag.x = p.x; B.drag.y = p.y; e.preventDefault();
+    var p = canvasPos(e);
+    /* Smooth the thumb: jitter is filtered, intent is not. */
+    B.drag.x += (p.x - B.drag.x) * 0.6; B.drag.y += (p.y - B.drag.y) * 0.6; e.preventDefault();
   }
   function onFightUp(e) {
     if (!B.drag || e.pointerId !== B.drag.id) return;
     if (e.type === "pointercancel") { B.drag = null; return; }
-    var p = canvasPos(e); B.drag.x = p.x; B.drag.y = p.y;
+    var p = canvasPos(e); B.drag.x += (p.x - B.drag.x) * 0.6; B.drag.y += (p.y - B.drag.y) * 0.6;
     if (B.state === "aim" && B.active && !B.paused) fireFromDrag(); else B.drag = null;
     e.preventDefault();
   }
