@@ -11,12 +11,12 @@ let speed = 'normal', busy = false;
 
 const pay = SYMS.filter(s => !s.scatter).sort((a, b) => b.p3 - a.p3);
 gameHeader($('#panel'), {
-  title: 'Sun N Fun Slots',
+  title: 'Pig Pit Slots',
   rules: `<p>Three reels, three rows, <b>5 paylines</b>: the three rows plus both diagonals. Line-up three matching symbols on a line to win that symbol's multiple of your total bet. Every winning line pays.</p>
   <table class="pt">${pay.map(s => `<tr><td>${s.e}</td><td>${s.name}</td><td class="n">${s.p3}×</td></tr>`).join('')}
   <tr><td>👙</td><td>2 scatters anywhere</td><td class="n">2×</td></tr><tr><td>👙</td><td>3+ scatters: pays 10× + ${FS_AWARD} free spins</td><td class="n">10×</td></tr></table>
   <p><b>Free spins</b> play at your triggering bet and can retrigger. <b>Progressive jackpot:</b> 2% of every bet feeds the pot. Three 🛻 trucks on any line gives a 1-in-10 shot at the whole thing.</p>
-  <p>Original Sun N Fun game by Leon. Rebalanced for AFTERGLOW: 96.7% RTP, measured over 5M simulated spins.</p>`,
+  <p>Original game by Leon. Rebalanced for AFTERGLOW: 96.7% RTP, measured over 5M simulated spins.</p>`,
 });
 const bet = BetControl($('#panel'), { game: 'sunnfun' });
 $('#panel').insertBefore(bet.el, $('#panel .field'));

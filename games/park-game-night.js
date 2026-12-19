@@ -1,10 +1,10 @@
-/* Sun N Fun Game Night — four boards, one table.
+/* Game Night — four boards, one table.
    Park Lots (buy the park), Pond Fleet (sink the boats), Turf War (take the
    lots) and Dang It! (race home). 1-4 people, pass the phone or bots. */
 'use strict';
 (function () {
   const $ = (s) => document.querySelector(s);
-  /* Portraits come from Sun N Fun: War Over Bunny Man (/img/sun-n-fun).
+  /* Portraits come from War Over Bunny Man (/img/sun-n-fun).
      Names only here: the game night does not use their war roles. */
   const CAST = {
     leon: { name: 'Leon', img: '/img/sun-n-fun/leon.jpg' },
@@ -1124,7 +1124,7 @@
 
     $('#home').innerHTML =
       '<header class="hhead">' +
-      '<div class="kick">SUN N FUN PRESENTS</div>' +
+      '<div class="kick">LEONLINK PRESENTS</div>' +
       '<h1 class="word">GAME NIGHT</h1>' +
       '<p class="sub">Four boards. One long table. Pass the phone around, or take on the park.</p>' +
       '<div class="faces">' + HUMANS.map((id) => '<img src="' + CAST[id].img + '" alt="' + CAST[id].name + '">').join('') + '</div>' +
@@ -1148,7 +1148,7 @@
       '<section class="cup cardPanel"><div class="sh">The Game Night cup</div><div class="cupRow">' + cupHTML + '</div>' +
       (cupKeys.length ? '<button class="btn sm out" data-h="resetcup" style="margin-top:10px">New night</button>' : '') +
       '</section>' +
-      '<p class="foot">Free to play. No ads. Built at Sun N Fun.<br><a href="/games.html">All the games</a></p>';
+      '<p class="foot">Free to play. No ads. Built by LeonLink.<br><a href="/games.html">All the games</a></p>';
   }
 
   function showHome() {

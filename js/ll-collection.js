@@ -56,7 +56,7 @@ var ACH=[
  ['events3','Weather Reader','Win under three different events.',1600],
  ['rare','Rare Find','Find a rare collectable.',1200],
  ['collector','Case File Full','Collect 12 items.',2000],
- ['complete','Sun N Fun Complete','Collect all 18 items.',6000],
+ ['complete','Collection Complete','Collect all 18 items.',6000],
  ['replay','Run It Back','Replay a chapter you already won.',600],
  ['streak','Hot Streak','Win three rounds in a row.',1600],
  ['shopper','Glow Spent Well','Buy any upgrade.',800],

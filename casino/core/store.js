@@ -102,7 +102,7 @@ export const ACH = {
   fs:      ['Wormhole', 'Trigger free spins on Nebula Nights', 2000],
   rlt:     ['Zero hero', 'Win a straight-up bet on 0 in Roulette', 3000],
   plinko:  ['Edge case', 'Hit an edge slot in Plinko', 3000],
-  pig:     ['Punt that pig', 'Trigger free spins on Sun N Fun', 2000],
+  pig:     ['Punt that pig', 'Trigger free spins on Pig Pit Slots', 2000],
   flip:    ['Lucky streak', 'Win 5 coin flips in a row in Heads or Tails', 2000],
   poker:   ['Full house', 'Get a full house or better in Synth Poker', 3000],
   keno:    ['Starmap', 'Match 6 or more spots in one Keno draw', 3000],

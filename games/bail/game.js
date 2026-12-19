@@ -1,4 +1,4 @@
-/* Sun N Fun Trip: Bail Money — engine.
+/* Bail Money — engine.
    Side-view walker, promise-driven dialogue, turn-based scraps, and a
    pressure meter for selling. No build step. */
 (function () {
@@ -860,7 +860,7 @@
           '<div><b>' + mins + 'm</b><small>on the road</small></div>' +
           '<div><b>' + money(S.money) + '</b><small>cash</small></div>' +
           '<div><b>' + (S.perks.length) + '</b><small>upgrades</small></div></div></div>' +
-          '<div class="pcard"><span class="pk">THE TRIP</span><p class="ptext">Sun N Fun Trip: Bail Money. A Florida story about lettuce, warm soda, and one very good dog. Made by Leon &amp; Mushroom.</p></div>';
+          '<div class="pcard"><span class="pk">THE TRIP</span><p class="ptext">Bail Money. A Florida story about lettuce, warm soda, and one very good dog. Made by Leon &amp; Mushroom.</p></div>';
       }
     }
     function msg(who, text, on) {
