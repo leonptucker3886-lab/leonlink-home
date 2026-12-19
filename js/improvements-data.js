@@ -4,6 +4,7 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'avatar-cards',d:'2026-12-18',cat:'site',v:'Cards',t:'Avatar is a card now — pick one, free',s:'The layered avatar builder is out. Your profile avatar is a LeonLink card: 36 cards from games, Tarots+, and blogs. Tap one to preview big and save, free, no Glow, change any time.',details:['36 existing LeonLink cards: Live or Let Die, Redquiver, Huntline, Tarots+, Mystical Joker, Borrowed Fire, Mushroom, Courtney and more.','Tap a card: big preview updates and pick saves on this device instantly. No charge, no premium parts, no builder.','Mobile: big card on top, three-across picker below.'],u:'/games/profile.html',ul:'Pick your card'},
 {id:'huntline-brutal-big-game',d:'2026-12-18',cat:'game',v:'Brutal',
  t:'Huntline — brutal kills, Bunny Man big game, truck-bed finale',
  s:'Huntline got meaner: kills drop where they stand with blood and BRUTAL KILL callouts, big game takes real hits and leaves a blood trail wounded, the trophy wall now counts every species plus brutal and truck kills, and a seventh round puts you in a moving truck bed on a scrolling road — where the Bunny Man shows up most.',

@@ -50,6 +50,7 @@ footer{margin-top:50px;color:#8a7c5f;font-size:14px;text-align:center;letter-spa
 @media(max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.wrap{padding:16px 14px 56px}}
 /* This page has its own Sign in for Glow button; the fixed account pill
    would float over avatar controls while scrolling, so hide it here. */
+.avwrap{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:start}.avbig{position:sticky;top:14px;background:#141a28;border:2px solid #e8a33d;border-radius:18px;padding:12px;text-align:center}.avbig img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block}.avbig b{display:block;font:800 24px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;margin-top:10px;color:#ffd88a}.avbig span{color:#a99a7d;font-size:14px}.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.avcard{padding:0;border:2px solid #2c3550;border-radius:14px;overflow:hidden;background:#141a28;color:#f6ecd8;cursor:pointer;text-align:left;min-height:48px}.avcard img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}.avcard span{display:block;padding:7px 8px;font:700 14px "Barlow Condensed";letter-spacing:.05em;text-transform:uppercase}.avcard.sel{border-color:#ffd88a;box-shadow:0 0 0 2px #e8a33d,0 10px 24px rgba(0,0,0,.4)}.avcard:focus-visible{outline:3px solid #ffd88a;outline-offset:2px}@media(max-width:640px){.avwrap{grid-template-columns:1fr}.avbig{position:static;max-width:280px;margin:0 auto;width:100%}.avgrid{grid-template-columns:repeat(3,1fr)}}
 body>.gacct{display:none!important}
 </style></head><body><div class="wrap">
 <nav><a href="/square.html">The Square</a><a href="/games/live-or-let-die/">Live or Let Die</a><a href="/lobby/">Play</a><a href="/account.html">Account</a></nav>
@@ -66,9 +67,9 @@ body>.gacct{display:none!important}
 </div>
 <p id="msg" role="status" aria-live="polite"></p>
 
-<h2>Your Avatar</h2>
-<p class="sub">Not necessarily human. Pit bull, rabbit, robot, lantern, mushroom — 12 layers of you, billions of combinations. Free basics; premium parts unlock once with Glow. Prices are wheel-scale: the <a href="/lobby/rewards.html">Daily Glow Wheel</a> pays 1,000–25,000 Glow a day.</p>
-<div id="avatar-builder"></div>
+<h2>Your Avatar Card</h2>
+<p class="sub">Pick a LeonLink card. Tap to preview and save — free, no Glow, change it any time. Your pick saves on this device.</p>
+<div class="avwrap"><div class="avbig"><img id="avbigimg" alt="Your avatar card"><b id="avbigname"></b><span id="avbigcat"></span><p id="avmsg" role="status" aria-live="polite" style="color:#ffd88a;min-height:24px"></p></div><div class="avgrid" id="avgrid"></div></div>
 
 <h2>Trophies</h2><p class="sub" id="trophysub"></p><div class="grid" id="trophies"></div>
 
@@ -99,8 +100,6 @@ body>.gacct{display:none!important}
 </div>
 <script src="/js/glow-account.js"></script>
 <script src="/js/ll-collection.js"></script>
-<script src="/js/ll-avatar-art.js"></script>
-<script src="/js/ll-avatar.js"></script>
 <script>
 (function(){
 var C=window.LLCollection,S=C.state();
@@ -142,7 +141,11 @@ function buy(id){
   });
 }
 document.getElementById('signin').addEventListener('click',function(){if(window.LLGlow)LLGlow.open()});
-if(window.LLAvatar)LLAvatar.mount(document.getElementById('avatar-builder'));
+var AVCARDS=[["Live or Let Die", "/img/cards/live-or-let-die.jpg", "Games"], ["Redquiver", "/img/cards/redquiver.jpg", "Games"], ["Huntline", "/img/cards/huntline.jpg", "Games"], ["Tarots+", "/img/cards/tarots-plus.jpg", "Know Thyself"], ["Mystical Joker", "/img/cards/mystical-joker.jpg", "Know Thyself"], ["Borrowed Fire", "/img/cards/borrowed-fire.jpg", "Blogs"], ["How to Winter", "/img/cards/howto-winter.jpg", "Blogs"], ["Mushroom & Friends", "/img/cards/mushroom-and-friends.jpg", "Games"], ["Courtney", "/img/sun-n-fun/courtney.jpg", "Games"], ["Lantern Lake", "/img/cards/lantern-lake.jpg", "Games"], ["Lantern Lanes", "/img/cards/lantern-lanes.jpg", "Games"], ["Trailer House Rules", "/img/cards/trailer-house-rules.jpg", "Games"], ["Bail Money", "/img/bail/card.jpg", "Games"], ["Primordia", "/img/cards/primordia.jpg", "Games"], ["Threadglow", "/img/cards/threadglow.svg", "Games"], ["Mushroom Pop", "/img/cards/mushroom-pop.svg", "Games"], ["Ashfall", "/img/cards/ashfall.svg", "Games"], ["Sootfather", "/img/cards/sootfather.jpg", "Games"], ["Syntax of Excision", "/img/cards/syntax-of-excision.jpg", "Games"], ["LifeSim", "/img/cards/lifesim.jpg", "Games"], ["Game Night", "/img/cards/sun-n-fun-game-night.jpg", "Games"], ["Lantern Park", "/img/cards/lantern-park.jpg", "Games"], ["Diamond Fever", "/img/cards/diamond-fever.svg", "Casino"], ["Neon Mini Golf", "/img/cards/neon-mini-golf.svg", "Games"], ["Storm of Olympus", "/img/cards/storm-of-olympus.svg", "Games"], ["Thunder Herd", "/img/cards/thunder-herd.svg", "Games"], ["Torcs and Thrones", "/img/cards/torcs-and-thrones.svg", "Games"], ["Orbitfall", "/img/cards/orbitfall.svg", "Games"], ["Liftoff", "/img/cards/liftoff.svg", "Games"], ["Fireball Fury", "/img/cards/fireball-fury.svg", "Games"], ["Heads or Tails", "/img/cards/heads-or-tails.svg", "Casino"], ["Jack or Better", "/img/cards/jack-or-better.svg", "Casino"], ["Lucky Lure", "/img/cards/lucky-lure.svg", "Games"], ["Neon Flush", "/img/cards/neon-flush.svg", "Casino"], ["Neon Roulette", "/img/cards/neon-roulette.svg", "Casino"], ["Starfall Plinko", "/img/cards/starfall-plinko.svg", "Casino"]];
+
+var avSel=localStorage.getItem('ll_avatar_card_v1')||AVCARDS[0][1];
+function avRender(){var cur=AVCARDS.filter(function(c){return c[1]===avSel})[0]||AVCARDS[0];avSel=cur[1];document.getElementById('avbigimg').src=cur[1];document.getElementById('avbigimg').alt=cur[0]+' avatar card';document.getElementById('avbigname').textContent=cur[0];document.getElementById('avbigcat').textContent=cur[2]+' · Your card';document.getElementById('avgrid').innerHTML=AVCARDS.map(function(c){return '<button type="button" class="avcard'+(c[1]===avSel?' sel':'')+'" data-av="'+c[1]+'" aria-pressed="'+(c[1]===avSel)+'"><img loading="lazy" src="'+c[1]+'" alt=""><span>'+c[0]+'</span></button>'}).join('');document.querySelectorAll('[data-av]').forEach(function(b){b.addEventListener('click',function(){avSel=b.dataset.av;localStorage.setItem('ll_avatar_card_v1',avSel);avRender();document.getElementById('avmsg').textContent='Saved. That is your card.'})})}
+avRender();
 if(window.LLGlow){LLGlow.on(function(){render()});LLGlow.ready.then(render)}
 render();
 })();
