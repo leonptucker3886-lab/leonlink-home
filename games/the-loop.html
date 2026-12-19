@@ -2,10 +2,10 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>The Loop — Know Thyself | LeonLink</title>
-<meta name="description" content="Twelve honest choices. One direct answer: the loop you keep living in, what it costs you, and the one move out. A Know Thyself mirror from LeonLink.">
+<meta name="description" content="Honest choices. One direct answer: the loop you keep living in, what it costs you, and the one move out. A Know Thyself mirror from LeonLink.">
 <link rel="canonical" href="https://www.leonlink.net/games/the-loop.html">
 <meta property="og:title" content="The Loop — Know Thyself">
-<meta property="og:description" content="Not a game. A mirror. Twelve choices, one direct answer about the pattern you keep repeating.">
+<meta property="og:description" content="Not a game. A mirror. Honest choices, one direct answer about the pattern you keep repeating.">
 <meta property="og:image" content="https://www.leonlink.net/img/cards/tarots-plus.jpg">
 <meta property="og:url" content="https://www.leonlink.net/games/the-loop.html">
 <style>
@@ -34,21 +34,22 @@ p,li{line-height:1.55;color:#e7dcc2}
 .btn{display:inline-block;background:var(--gold);color:#171106;border:0;border-radius:12px;padding:15px 20px;font-size:16px;font-weight:800;cursor:pointer;margin:8px 8px 0 0;min-height:52px}
 .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
 .small{color:var(--mut);font-size:14px;line-height:1.5}
-.hide{display:none}
+.hide{display:none}.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.mode{background:#0d1420;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;text-align:left;cursor:pointer;min-height:64px}.mode b{display:block;font-size:16px}.mode span{color:var(--mut);font-size:13px}.mode.sel{border-color:var(--gold);background:#1a2436}.hist{border-top:1px solid var(--line);padding:10px 0}.cmp{background:#0d1420;border:1px solid var(--gold);border-radius:12px;padding:14px;margin:14px 0}
 @media(max-width:480px){h1{font-size:36px}.q{font-size:22px}.verdict{font-size:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <div class="top"><a href="/square.html">LEONLINK</a><span>Know Thyself</span></div>
 <p class="kick" style="margin-top:28px">Not a game — a mirror</p>
 <h1>The Loop</h1>
-<p class="lede">Everybody has one pattern they keep living in. Twelve choices. Answer like nobody will see it — nobody will. Then it tells you straight.</p>
+<p class="lede">Everybody has one pattern they keep living in. Pick a mode. Answer like nobody will see it — nobody will. Then it tells you straight.</p>
 <div class="rule"></div>
 
 <section id="start" class="card">
 <p class="direct"><b>How it works:</b> pick the answer that is true, not the one that sounds good. There is no good score. There is only the loop, what it costs, and the one move out of it.</p>
+<div class="modes" id="modes"></div>
 <button class="btn" id="begin">Show me my loop</button>
-<p class="small">Answers stay on this device. Nothing is sent anywhere.</p>
-<div id="past"></div>
+<p class="small">Answers stay on this device. Nothing is sent anywhere. Share links carry only your loop names, never your answers.</p>
+<div id="shared"></div><div id="past"></div>
 </section>
 
 <section id="quiz" class="card hide">
@@ -104,16 +105,39 @@ var Q=[
  ["If nobody was watching or judging, you'd…",[["Rest without earning it","proving"],["Want what I actually want","pleasing"],["Be known as I am","hiding"],["Stay instead of starting over","burning"]]],
  ["Be honest. The story you tell about yourself is…",[["“I have to earn my place.”","proving"],["“My needs come last.”","pleasing"],["“Safer alone.”","hiding"],["“If it's not intense, it's not real.”","chasing"]]]
 ];
+
+var Q2=[
+ ["When nobody claps, the work feels…",[["Pointless until I prove it again","proving"],["Fine if nobody is upset","pleasing"],["Safer unseen","hiding"],["Like a cage","burning"]]],
+ ["Someone loves you steadily. Your fear?",[["They will see I am not enough","proving"],["I will owe them everything","pleasing"],["They will get too close","hiding"],["It will get dull","chasing"]]],
+ ["Money gets tight. First instinct?",[["Outwork everybody","proving"],["Keep everyone calm, skip myself","pleasing"],["Tell nobody, handle it alone","hiding"],["Fix everybody else first","fixing"]]],
+ ["You get criticized fairly. Inside?",[["Shame, then a comeback plan","proving"],["Panic to make it right","pleasing"],["Shut down and withdraw","hiding"],["Want to burn the whole thing","burning"]]],
+ ["Pick the room you keep entering:",[["Where I have to earn respect","proving"],["Where my needs are too much","pleasing"],["Where I am almost known","hiding"],["Where they need rescuing","fixing"]]],
+ ["What are you tired of pretending?",[["That I do not need help","proving"],["That I am fine with it","pleasing"],["That alone is enough","hiding"],["That intensity is love","chasing"]]],
+ ["A good thing asks patience. You…",[["Grind harder to force it","proving"],["Wait quietly, resent later","pleasing"],["Pull back before it fails","hiding"],["Blow it up and restart","burning"]]],
+ ["Your phone at 2 a.m. usually means…",[["Working to get ahead","proving"],["Checking if they are mad","pleasing"],["Scrolling instead of feeling","hiding"],["Texting the one who pulls away","chasing"]]],
+ ["If your loop had a voice, it says:",[["More. Again. Not yet.","proving"],["Keep the peace at any price.","pleasing"],["Do not let them in.","hiding"],["Save them and you matter.","fixing"]]],
+ ["What would freedom actually look like?",[["Rest without guilt","proving"],["A clean no","pleasing"],["Being known and staying","hiding"],["Calm that does not scare me","burning"]]],
+ ["The repeat you swear is different this time:",[["A harder test","proving"],["A person I must not disappoint","pleasing"],["A wall I call privacy","hiding"],["A rescue mission","fixing"]]],
+ ["Finish it: I keep choosing…",[["The fight to be enough","proving"],["Peace over truth","pleasing"],["Distance over risk","hiding"],["Fire over building","burning"]]]
+];
+var MODES={
+ quick:{name:"Quick",desc:"12 choices · the original mirror",qs:function(){return Q}},
+ deep:{name:"Deep",desc:"24 choices · no hiding places",qs:function(){return Q.concat(Q2)}},
+ love:{name:"Love",desc:"12 choices · how you love",qs:function(){return [Q[1],Q[4],Q[5],Q[9],Q2[1],Q2[4],Q2[7],Q[2],Q[6],Q2[9],Q[10],Q2[10]]}},
+ work:{name:"Work & Money",desc:"12 choices · how you earn",qs:function(){return [Q[0],Q[3],Q[7],Q[8],Q2[0],Q2[2],Q2[3],Q2[6],Q2[8],Q[11],Q2[5],Q2[11]]}}
+};
+var mode="quick",activeQ=Q,shared=null;
+try{var m=location.hash.match(/r=([a-z]+)-([a-z]+)/);if(m&&LOOPS[m[1]]&&LOOPS[m[2]])shared={top:m[1],second:m[2]}}catch(e){}
 var i=0,answers=[];
 var $=function(id){return document.getElementById(id)};
 function show(id){["start","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)})}
 function render(){
- var q=Q[i];$("qnum").textContent="Choice "+(i+1)+" of "+Q.length;
- $("prog").style.width=(i/Q.length*100)+"%";$("qtext").textContent=q[0];
+ var q=activeQ[i];$("qnum").textContent=MODES[mode].name+" · Choice "+(i+1)+" of "+activeQ.length;
+ $("prog").style.width=(i/activeQ.length*100)+"%";$("qtext").textContent=q[0];
  $("back").classList.toggle("hide",i===0);
  var box=$("opts");box.innerHTML="";
  q[1].forEach(function(o){var b=document.createElement("button");b.className="opt";b.textContent=o[0];
-  b.onclick=function(){answers[i]=o[1];i++;if(i<Q.length)render();else finish()};box.appendChild(b)});
+  b.onclick=function(){answers[i]=o[1];i++;if(i<activeQ.length)render();else finish()};box.appendChild(b)});
  window.scrollTo({top:0,behavior:"smooth"});
 }
 function finish(){
@@ -122,7 +146,7 @@ function finish(){
  var ranked=Object.keys(score).sort(function(a,b){return score[b]-score[a]});
  var top=ranked[0],second=ranked[1],L=LOOPS[top];
  var split=score[top]===score[second];
- var bars=ranked.map(function(k){return '<div class="score"><span>'+LOOPS[k].name+'</span><div class="bar"><i style="width:'+(score[k]/Q.length*100)+'%"></i></div><span>'+score[k]+'</span></div>'}).join("");
+ var bars=ranked.map(function(k){return '<div class="score"><span>'+LOOPS[k].name+'</span><div class="bar"><i style="width:'+(score[k]/activeQ.length*100)+'%"></i></div><span>'+score[k]+'</span></div>'}).join("");
  $("result").innerHTML=
   '<p class="kick">Direct answer</p>'+
   '<div class="verdict">Your loop is '+L.name+'.</div>'+
@@ -131,18 +155,28 @@ function finish(){
   '<h2>What it costs</h2><p>'+L.cost+'</p>'+
   '<h2>The tell</h2><p>'+L.tell+'</p>'+
   '<h2>One move out</h2><p>'+L.move+'</p>'+
-  '<h2>Your twelve answers</h2>'+bars+
+  '<h2>Your answers</h2>'+bars+
   '<p class="small">This is a mirror, not a diagnosis. If it stung, it probably aimed right. If it missed, run it again answering faster — the first answer is usually the honest one.</p>'+
-  '<button class="btn" id="copy">Copy my result</button><button class="btn ghost" id="again">Run it again</button>';
+  (shared?'<div class="cmp"><b>Compare:</b> they run '+LOOPS[shared.top].name+' over '+LOOPS[shared.second].name+'. You run '+L.name+' over '+LOOPS[second].name+'. '+(shared.top===top?'Same main loop — you will recognize each other fast, and trigger each other faster.':'Different main loops — watch where yours feeds theirs.')+'</div>':'')+
+  '<button class="btn" id="share">Share / compare link</button><button class="btn" id="copy">Copy my result</button><button class="btn ghost" id="again">Run it again</button>';
  show("result");window.scrollTo({top:0});
- try{var h=JSON.parse(localStorage.getItem("ll_loop_history")||"[]");h.unshift({d:new Date().toISOString().slice(0,10),loop:L.name,second:LOOPS[second].name});localStorage.setItem("ll_loop_history",JSON.stringify(h.slice(0,12)))}catch(e){}
+ try{var h=JSON.parse(localStorage.getItem("ll_loop_history")||"[]");h.unshift({d:new Date().toISOString().slice(0,10),loop:L.name,second:LOOPS[second].name,mode:MODES[mode].name,score:score});localStorage.setItem("ll_loop_history",JSON.stringify(h.slice(0,30)))}catch(e){}
  $("again").onclick=function(){i=0;answers=[];show("quiz");render()};
  $("copy").onclick=function(){var t="The Loop told me straight: my loop is "+L.name+". "+L.direct+" — leonlink.net/games/the-loop.html";
   if(navigator.clipboard)navigator.clipboard.writeText(t);$("copy").textContent="Copied"};
+ $("share").onclick=function(){var url=location.origin+location.pathname+"#r="+top+"-"+second;var t="The Loop told me straight: "+L.name+" over "+LOOPS[second].name+". Face yours and compare: "+url;
+  if(navigator.share)navigator.share({title:"The Loop",text:t,url:url}).catch(function(){});
+  else if(navigator.clipboard){navigator.clipboard.writeText(t);$("share").textContent="Compare link copied"}};
 }
-$("begin").onclick=function(){i=0;answers=[];show("quiz");render()};
+function renderModes(){$("modes").innerHTML=Object.keys(MODES).map(function(k){return '<button class="mode'+(k===mode?' sel':'')+'" data-m="'+k+'"><b>'+MODES[k].name+'</b><span>'+MODES[k].desc+'</span></button>'}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll(".mode"),function(b){b.onclick=function(){mode=b.getAttribute("data-m");renderModes()}})}
+renderModes();
+if(shared)$("shared").innerHTML='<div class="cmp">Someone shared their loop: <b>'+LOOPS[shared.top].name+'</b> over '+LOOPS[shared.second].name+'. Run yours and it compares you at the end.</div>';
+$("begin").onclick=function(){activeQ=MODES[mode].qs();i=0;answers=[];show("quiz");render()};
 $("back").onclick=function(){if(i>0){i--;render()}};
 try{var h=JSON.parse(localStorage.getItem("ll_loop_history")||"[]");
- if(h.length)$("past").innerHTML='<h2>Last time you looked</h2>'+h.slice(0,3).map(function(x){return '<p class="small">'+x.d+' — '+x.loop+' (underneath: '+x.second+')</p>'}).join("");
+ if(h.length){var trend=h.length>1?(h[0].loop===h[1].loop?'Same loop as last time. The pattern is holding.':'Moved: '+h[1].loop+' → '+h[0].loop+'. Something shifted, or you answered truer.'):'';
+ $("past").innerHTML='<h2>Your history</h2>'+(trend?'<p>'+trend+'</p>':'')+h.slice(0,10).map(function(x){return '<div class="hist small">'+x.d+' · '+(x.mode||'Quick')+' — <b>'+x.loop+'</b> (underneath: '+x.second+')</div>'}).join("")+'<button class="btn ghost" id="clearh">Clear history</button>';
+ $("clearh").onclick=function(){localStorage.removeItem("ll_loop_history");$("past").innerHTML=""}}
 }catch(e){}
 </script></body></html>

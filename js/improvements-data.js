@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'the-loop-expanded',d:'2026-12-18',cat:'site',v:'Expanded',
+ t:'The Loop — deeper, with modes, history and compare',
+ s:'The Loop grew teeth: Quick 12, Deep 24, Love, and Work & Money modes, fuller history with a trend line, and share links that let two people compare loops without sharing answers.',
+ details:['Deep mode doubles to 24 choices with harder questions; Love and Work & Money aim the same six loops at how you love and how you earn.','History keeps 30 runs on your device with mode and date, names whether your loop held or moved, and clears in one tap.','Share/compare: the link carries only loop names, never answers. Open a shared link, run yours, and the result compares both patterns plain.'],
+ u:'/games/the-loop.html',ul:'Face your loop'},
 {id:'the-loop-know-thyself',d:'2026-12-18',cat:'site',v:'New mirror',
  t:'The Loop — a new Know Thyself mirror',
  s:'Twelve honest choices, one direct answer: the pattern you keep living in — Proving, Pleasing, Hiding, Chasing, Fixing, or Burning — what it costs you, the tell, and one move out. Not a game. A mirror, beside Tarots+ and After Dark in the Square.',
