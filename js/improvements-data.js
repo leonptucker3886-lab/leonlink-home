@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'pocketforge',d:'2026-12-18',cat:'site',v:'New tool',
+ t:'PocketForge — build apps offline, on your phone',
+ s:'A whole app builder in one page: 9 templates (clicker game, habit tracker, quiz, notes, money calculator, countdown, link card, landing page, blank), a code editor with insert-a-piece buttons, live preview, projects saved on your device, and export as a single .html file or an installable ZIP pack. Works with no signal once loaded — download PocketForge itself as one file and keep it anywhere.',
+ details:['Templates are real working apps, not mockups: scores, streaks and notes save on the device, and every line of code is yours to change.','Accent colors and insert pieces (button, card, counter, list, photo, footer) for building without typing code from scratch; full HTML editor underneath when you want it.','Export: the .html file is the whole app — text it to anybody and it opens offline. The ZIP adds manifest + service worker so it installs to a home screen. Import any .html to keep editing it.'],
+ u:'/pocketforge/',ul:'Start forging'},
 {id:'the-loop-expanded',d:'2026-12-18',cat:'site',v:'Expanded',
  t:'The Loop — deeper, with modes, history and compare',
  s:'The Loop grew teeth: Quick 12, Deep 24, Love, and Work & Money modes, fuller history with a trend line, and share links that let two people compare loops without sharing answers.',

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100b">
+<meta name="description" content="PocketForge by LeonLink — build real apps on your phone, fully offline. Templates, editor, live preview, export HTML or ZIP.">
+<title>PocketForge — Build Apps Offline · LeonLink</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#14100b; --panel:#1f1912; --panel2:#2a2117; --ink:#f3e9d2; --muted:#b8a888;
+  --gold:#e8b64c; --gold2:#c98f2b; --line:#3d2f1e; --ok:#7fc97f; --bad:#e07a5f;
+  --radius:16px; --tap:52px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#1c150d,#14100b);
+  border-bottom:1px solid var(--line);padding:10px 14px calc(10px)}
+.brand{display:flex;align-items:center;gap:10px}
+.anvil{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#ffd97a,#c98f2b 70%);font-size:22px}
+h1{font-family:Georgia,serif;font-size:21px;margin:0;letter-spacing:.2px}
+h1 .gold{color:var(--gold)}
+.sub{color:var(--muted);font-size:12.5px;margin-top:1px}
+.projrow{display:flex;gap:8px;margin-top:10px}
+#projName{flex:1;min-width:0;height:var(--tap);border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:16px;padding:0 14px}
+#saveState{align-self:center;color:var(--muted);font-size:12px;white-space:nowrap}
+main{padding:14px;max-width:980px;margin:0 auto}
+section.tab{display:none}
+section.tab.on{display:block}
+h2{font-family:Georgia,serif;font-size:18px;margin:4px 0 6px}
+.lede{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;text-align:left;color:var(--ink);cursor:pointer;min-height:118px;
+  display:flex;flex-direction:column;gap:6px;font:inherit}
+.card:active{transform:scale(.98)}
+.card .ico{font-size:26px}
+.card b{font-size:15px}
+.card span{color:var(--muted);font-size:12.5px;line-height:1.4}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.btn{height:var(--tap);border-radius:12px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--ink);font-size:15px;font-weight:600;padding:0 16px;cursor:pointer;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(180deg,#f0c25e,#c98f2b);color:#241a08;border-color:#a97a22}
+.btn.danger{color:var(--bad)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btnrow .btn{flex:1;min-width:130px}
+textarea#code{width:100%;height:46vh;min-height:300px;border-radius:var(--radius);
+  border:1px solid var(--line);background:#100c07;color:#f0e2c4;padding:14px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.55;
+  resize:vertical;tab-size:2}
+.meta{color:var(--muted);font-size:12.5px;margin:6px 2px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.sw.sel{border-color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:14px;cursor:pointer;font-family:inherit}
+.chip:active{border-color:var(--gold)}
+label.lbl{display:block;color:var(--muted);font-size:13px;margin:16px 0 4px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.6px}
+#previewWrap{background:#000;border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin:0 auto;transition:max-width .25s}
+#previewWrap.phone{max-width:400px}
+iframe#preview{width:100%;height:62vh;min-height:420px;border:0;display:block;background:#fff}
+.proj{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.proj .info{flex:1;min-width:0}
+.proj b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj small{color:var(--muted)}
+.proj .btn{height:44px;padding:0 12px;font-size:13.5px;flex:0 0 auto}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;
+  background:rgba(24,18,11,.97);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+nav#tabs button{flex:1;height:64px;background:none;border:0;color:var(--muted);
+  font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav#tabs button .ti{font-size:21px;line-height:1}
+nav#tabs button.on{color:var(--gold)}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);
+  border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin:14px 0}
+.note b{color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(20px);background:#2e2415;color:var(--ink);
+  border:1px solid var(--gold2);padding:12px 18px;border-radius:999px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="anvil" aria-hidden="true">⚒️</div>
+    <div>
+      <h1>Pocket<span class="gold">Forge</span></h1>
+      <div class="sub">LEONLINK PRESENTS · build apps offline, right on your phone</div>
+    </div>
+  </div>
+  <div class="projrow">
+    <input id="projName" type="text" value="My App" maxlength="60" aria-label="App name" autocomplete="off">
+    <div id="saveState">saved on device</div>
+  </div>
+</header>
+
+<main>
+  <!-- TEMPLATES -->
+  <section class="tab on" id="tab-templates">
+    <h2>Start from a template</h2>
+    <p class="lede">Tap one and it loads into the editor, ready to change. Everything runs on this device — no account, no internet needed after this page loads.</p>
+    <div class="grid" id="tplGrid"></div>
+    <div class="note"><b>Offline for real:</b> bookmark this page or add it to your home screen, or download PocketForge itself as one file from the Projects tab. Your apps and projects are saved on this device only.</div>
+  </section>
+
+  <!-- EDIT -->
+  <section class="tab" id="tab-edit">
+    <h2>Edit your app</h2>
+    <p class="lede">Change the words, tap Preview, see it live. The code below is the whole app — one file, nothing hidden.</p>
+    <label class="lbl">Accent color</label>
+    <div class="swatches" id="swatches"></div>
+    <label class="lbl">Insert a piece</label>
+    <div class="chips" id="snippets"></div>
+    <label class="lbl" for="code">App code (HTML)</label>
+    <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+    <div class="meta" id="codeMeta"></div>
+    <div class="btnrow">
+      <button class="btn gold" id="goPreview">▶ Preview it</button>
+      <button class="btn" id="undoBtn">↩ Undo edit</button>
+    </div>
+  </section>
+
+  <!-- PREVIEW -->
+  <section class="tab" id="tab-preview">
+    <h2>Preview</h2>
+    <p class="lede">This is your app running for real. Tap around in it.</p>
+    <div id="previewWrap" class="phone"><iframe id="preview" title="App preview" sandbox="allow-scripts allow-modals"></iframe></div>
+    <div class="btnrow">
+      <button class="btn" id="refreshBtn">⟳ Refresh</button>
+      <button class="btn" id="widthBtn">↔ Full width</button>
+      <button class="btn" id="fullBtn">⛶ Full screen</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn gold" id="dlHtml">⬇ Download app (.html)</button>
+      <button class="btn gold" id="dlZip">⬇ Download ZIP pack</button>
+    </div>
+    <p class="lede">The <b>.html</b> file is the whole app — send it to anybody, it opens in any browser, offline. The <b>ZIP</b> adds install files so it can sit on a home screen like a real app.</p>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="tab" id="tab-projects">
+    <h2>Your projects</h2>
+    <p class="lede">Saved on this device. Nothing leaves your phone unless you download or share a file.</p>
+    <div class="btnrow">
+      <button class="btn gold" id="saveProj">＋ Save current app</button>
+      <button class="btn" id="importBtn">⬆ Import .html</button>
+      <input type="file" id="importFile" accept=".html,.htm,text/html" hidden>
+    </div>
+    <div id="projList"></div>
+    <div class="note"><b>Take PocketForge offline:</b> download this builder as a single file and keep it anywhere — it works with no connection at all.
+      <div class="btnrow" style="margin-bottom:0"><button class="btn" id="dlSelf">⬇ Download PocketForge (.html)</button></div>
+    </div>
+    <div class="note"><b>How sharing works:</b> build it here → Preview tab → Download .html → text or email that file to anyone. They tap it, it opens, it works. No store, no fees, no signal required.</div>
+  </section>
+</main>
+
+<nav id="tabs" aria-label="PocketForge sections">
+  <button data-tab="templates" class="on"><span class="ti">🧩</span>Templates</button>
+  <button data-tab="edit"><span class="ti">✏️</span>Edit</button>
+  <button data-tab="preview"><span class="ti">▶️</span>Preview</button>
+  <button data-tab="projects"><span class="ti">🗂️</span>Projects</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var LS_CUR="pocketforge_current_v1", LS_PROJ="pocketforge_projects_v1";
+var toastT=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2600)}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function slug(s){return (s||"my-app").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"my-app"}
+
+/* ---------- shared shell every template is built on ---------- */
+function shell(title,css,body,js){
+return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n"+
+"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"+
+"<title>"+title+"</title>\n<style>\n"+
+":root{--accent:#e8b64c;--bg:#171310;--card:#241d16;--ink:#f5ecda;--muted:#b3a58c}\n"+
+"*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n"+
+"body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;padding:20px 16px 40px}\n"+
+"h1{font-family:Georgia,serif;font-size:30px;margin:8px 0 4px}\n"+
+".sub{color:var(--muted);margin:0 0 18px;line-height:1.5}\n"+
+".card{background:var(--card);border:1px solid #3a2f21;border-radius:16px;padding:18px;margin-bottom:14px}\n"+
+"button{background:var(--accent);color:#241a08;border:0;border-radius:12px;min-height:52px;\n"+
+" padding:0 20px;font-size:16px;font-weight:700;cursor:pointer;width:100%}\n"+
+"button:active{transform:scale(.98)}\n"+
+"input,textarea,select{width:100%;min-height:52px;border-radius:12px;border:1px solid #3a2f21;\n"+
+" background:#171310;color:var(--ink);font-size:16px;padding:12px 14px;margin-bottom:10px;font-family:inherit}\n"+
+css+"\n</style>\n</head>\n<body>\n"+body+"\n<script>\n"+js+"\n<\/script>\n</body>\n</html>\n";
+}
+
+var TEMPLATES=[
+{id:"blank",ico:"📄",name:"Blank App",desc:"Clean slate with a heading and a button that works.",
+ make:function(n){return shell(n,"",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\">Say what your app does in one line.</p>\n"+
+ "<div class=\"card\"><p id=\"msg\">Tap the button.</p>\n<button id=\"btn\">Tap me</button></div>",
+ "var taps=0;\ndocument.getElementById('btn').onclick=function(){\n taps++;\n document.getElementById('msg').textContent='Tapped '+taps+' time'+(taps===1?'':'s')+'.';\n};")}},
+
+{id:"landing",ico:"🌟",name:"Landing Page",desc:"Hero, features, and a call button. For a business or an idea.",
+ make:function(n){return shell(n,
+ ".hero{text-align:center;padding:36px 10px 10px}.hero h1{font-size:38px}"+
+ ".feat{display:flex;gap:12px;align-items:flex-start}.feat .i{font-size:24px}"+
+ ".feat p{margin:2px 0 0;color:var(--muted);line-height:1.5}footer{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}",
+ "<div class=\"hero\"><h1>"+esc(n)+"</h1>\n<p class=\"sub\">One strong line about what you offer and who it is for.</p>\n"+
+ "<button id=\"cta\">Get started</button></div>\n"+
+ "<div class=\"card feat\"><div class=\"i\">⚡</div><div><b>Fast</b><p>What makes it quick or easy.</p></div></div>\n"+
+ "<div class=\"card feat\"><div class=\"i\">🤝</div><div><b>Honest</b><p>Why people can trust it.</p></div></div>\n"+
+ "<div class=\"card feat\"><div class=\"i\">💰</div><div><b>Fair price</b><p>What it costs, plain and simple.</p></div></div>\n"+
+ "<footer>Made with PocketForge · LeonLink</footer>",
+ "document.getElementById('cta').onclick=function(){\n alert('Put your phone number, link, or next step here.');\n};")}},
+
+{id:"clicker",ico:"👆",name:"Clicker Game",desc:"Tap to earn, buy upgrades, score saves on the device.",
+ make:function(n){return shell(n,
+ ".score{text-align:center;font-size:52px;font-weight:800;color:var(--accent);margin:10px 0 0}"+
+ ".per{text-align:center;color:var(--muted);margin-bottom:16px}"+
+ "#tap{height:150px;font-size:64px;border-radius:24px}"+
+ ".shop{display:flex;gap:10px}.shop button{flex:1;background:var(--card);color:var(--ink);border:1px solid #3a2f21;font-size:14px;line-height:1.4}",
+ "<h1 style=\"text-align:center\">"+esc(n)+"</h1>\n<div class=\"score\" id=\"score\">0</div>\n"+
+ "<div class=\"per\" id=\"per\">1 per tap</div>\n<button id=\"tap\">⭐</button>\n"+
+ "<div style=\"height:14px\"></div>\n<div class=\"shop\">\n"+
+ "<button id=\"up1\">Stronger tap<br>cost 50</button>\n<button id=\"up2\">Auto tapper<br>cost 200</button>\n</div>",
+ "var s=+(localStorage.getItem('clicker_score')||0),per=1,auto=0;\n"+
+ "var el=document.getElementById('score');\n"+
+ "function draw(){el.textContent=s;document.getElementById('per').textContent=per+' per tap'+(auto?' · +'+auto+'/sec auto':'');\n localStorage.setItem('clicker_score',s)}\n"+
+ "document.getElementById('tap').onclick=function(){s+=per;draw()};\n"+
+ "document.getElementById('up1').onclick=function(){if(s>=50){s-=50;per++;draw()}else alert('Need 50')};\n"+
+ "document.getElementById('up2').onclick=function(){if(s>=200){s-=200;auto++;draw()}else alert('Need 200')};\n"+
+ "setInterval(function(){if(auto){s+=auto;draw()}},1000);\ndraw();")}},
+
+{id:"tracker",ico:"✅",name:"Habit Tracker",desc:"Daily check-offs with a streak. Saves on the device.",
+ make:function(n){return shell(n,
+ ".habit{display:flex;align-items:center;gap:12px}.habit b{flex:1}"+
+ ".box{width:52px;height:52px;flex:0 0 52px;border-radius:14px;border:2px solid #3a2f21;"+
+ " background:#171310;color:var(--accent);font-size:26px;padding:0}"+
+ ".box.done{background:var(--accent);color:#241a08}.streak{text-align:center;color:var(--muted)}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\" id=\"today\"></p>\n<div id=\"list\"></div>\n"+
+ "<div class=\"card\"><input id=\"newHabit\" placeholder=\"New habit…\">\n<button id=\"add\">Add habit</button></div>\n"+
+ "<p class=\"streak\" id=\"streak\"></p>",
+ "var KEY='habits_v1';\nvar day=new Date().toDateString();\n"+
+ "document.getElementById('today').textContent=day;\n"+
+ "var data=JSON.parse(localStorage.getItem(KEY)||'null')||{habits:['Drink water','Walk','Read 10 minutes'],done:{},streak:0,lastDay:''};\n"+
+ "function save(){localStorage.setItem(KEY,JSON.stringify(data))}\n"+
+ "function draw(){var L=document.getElementById('list');L.innerHTML='';\n"+
+ " data.habits.forEach(function(h,i){var d=document.createElement('div');d.className='card habit';\n"+
+ "  var done=data.done[day]&&data.done[day][i];\n"+
+ "  d.innerHTML='<b></b><button class=\"box'+(done?' done':'')+'\">'+(done?'✓':'')+'</button>';\n"+
+ "  d.querySelector('b').textContent=h;\n"+
+ "  d.querySelector('button').onclick=function(){data.done[day]=data.done[day]||{};\n"+
+ "   data.done[day][i]=!data.done[day][i];\n"+
+ "   var all=data.habits.every(function(_,j){return data.done[day][j]});\n"+
+ "   if(all&&data.lastDay!==day){data.streak++;data.lastDay=day}\n"+
+ "   save();draw()};\n  L.appendChild(d)});\n"+
+ " document.getElementById('streak').textContent='🔥 '+data.streak+' day streak'}\n"+
+ "document.getElementById('add').onclick=function(){var v=document.getElementById('newHabit').value.trim();\n"+
+ " if(v){data.habits.push(v);document.getElementById('newHabit').value='';save();draw()}};\ndraw();")}},
+{id:"quiz",ico:"🧠",name:"Quiz",desc:"Questions, instant feedback, final score. Edit the questions.",
+ make:function(n){return shell(n,
+ ".opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);"+
+ " border:1px solid #3a2f21;margin-bottom:10px;font-weight:600}"+
+ ".opt.right{background:#2e5b2e;color:#fff}.opt.wrong{background:#6b2d1e;color:#fff}"+
+ ".prog{color:var(--muted);margin-bottom:8px}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"prog\" id=\"prog\"></p>\n"+
+ "<div class=\"card\"><h2 id=\"q\" style=\"margin:0 0 14px;font-size:20px\"></h2><div id=\"opts\"></div></div>\n"+
+ "<button id=\"again\" style=\"display:none\">Play again</button>",
+ "var QS=[\n {q:'What is 7 × 8?',a:['54','56','63'],c:1},\n"+
+ " {q:'Which planet is the Red Planet?',a:['Venus','Mars','Jupiter'],c:1},\n"+
+ " {q:'How many sides does a hexagon have?',a:['5','6','8'],c:1},\n"+
+ " {q:'Water is made of hydrogen and…?',a:['Carbon','Oxygen','Nitrogen'],c:1}];\n"+
+ "var i=0,score=0;\nfunction draw(){\n"+
+ " if(i>=QS.length){document.getElementById('prog').textContent='Done!';\n"+
+ "  document.getElementById('q').textContent='You scored '+score+' / '+QS.length;\n"+
+ "  document.getElementById('opts').innerHTML='';\n"+
+ "  document.getElementById('again').style.display='block';return}\n"+
+ " document.getElementById('prog').textContent='Question '+(i+1)+' of '+QS.length+' · score '+score;\n"+
+ " document.getElementById('q').textContent=QS[i].q;\n"+
+ " var box=document.getElementById('opts');box.innerHTML='';\n"+
+ " QS[i].a.forEach(function(t,j){var b=document.createElement('button');b.className='opt';b.textContent=t;\n"+
+ "  b.onclick=function(){if(j===QS[i].c){b.className='opt right';score++}else b.className='opt wrong';\n"+
+ "   setTimeout(function(){i++;draw()},700)};\n  box.appendChild(b)})}\n"+
+ "document.getElementById('again').onclick=function(){i=0;score=0;\n"+
+ " document.getElementById('again').style.display='none';draw()};\ndraw();")}},
+
+{id:"notes",ico:"🗒️",name:"Notes",desc:"Write, save, delete. Notes stay on the device.",
+ make:function(n){return shell(n,
+ ".note p{margin:0 0 6px;line-height:1.55;white-space:pre-wrap}.note small{color:var(--muted)}"+
+ ".del{width:auto;min-height:40px;background:none;color:#e07a5f;padding:0 6px;font-size:14px;float:right}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\">Saved on this device only.</p>\n"+
+ "<div class=\"card\"><textarea id=\"txt\" rows=\"3\" placeholder=\"Write a note…\"></textarea>\n"+
+ "<button id=\"add\">Save note</button></div>\n<div id=\"list\"></div>",
+ "var KEY='notes_v1';\nvar notes=JSON.parse(localStorage.getItem(KEY)||'[]');\n"+
+ "function save(){localStorage.setItem(KEY,JSON.stringify(notes))}\n"+
+ "function draw(){var L=document.getElementById('list');L.innerHTML='';\n"+
+ " if(!notes.length)L.innerHTML='<p class=\"sub\">No notes yet.</p>';\n"+
+ " notes.forEach(function(nt,i){var d=document.createElement('div');d.className='card note';\n"+
+ "  d.innerHTML='<button class=\"del\">delete</button><p></p><small></small>';\n"+
+ "  d.querySelector('p').textContent=nt.t;\n"+
+ "  d.querySelector('small').textContent=new Date(nt.at).toLocaleString();\n"+
+ "  d.querySelector('.del').onclick=function(){notes.splice(i,1);save();draw()};\n"+
+ "  L.appendChild(d)})}\n"+
+ "document.getElementById('add').onclick=function(){var v=document.getElementById('txt').value.trim();\n"+
+ " if(!v)return;notes.unshift({t:v,at:Date.now()});\n"+
+ " document.getElementById('txt').value='';save();draw()};\ndraw();")}},
+
+{id:"calc",ico:"🧮",name:"Money Calculator",desc:"Price, tip or tax, split between people. Edit the labels.",
+ make:function(n){return shell(n,
+ "label{display:block;color:var(--muted);font-size:13px;margin:0 0 6px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}"+
+ ".total{text-align:center;font-size:44px;font-weight:800;color:var(--accent)}"+
+ ".each{text-align:center;color:var(--muted)}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\">Works it out as you type.</p>\n<div class=\"card\">\n"+
+ "<label>Amount ($)</label><input id=\"amt\" type=\"number\" inputmode=\"decimal\" value=\"50\">\n"+
+ "<label>Tip / tax (%)</label><input id=\"pct\" type=\"number\" inputmode=\"decimal\" value=\"20\">\n"+
+ "<label>Split between (people)</label><input id=\"ppl\" type=\"number\" inputmode=\"numeric\" value=\"2\">\n"+
+ "</div>\n<div class=\"card\"><div class=\"total\" id=\"total\">$0.00</div>\n"+
+ "<div class=\"each\" id=\"each\"></div></div>",
+ "function calc(){var a=+document.getElementById('amt').value||0;\n"+
+ " var p=+document.getElementById('pct').value||0;\n"+
+ " var n=Math.max(1,+document.getElementById('ppl').value||1);\n"+
+ " var t=a*(1+p/100);\n"+
+ " document.getElementById('total').textContent='$'+t.toFixed(2);\n"+
+ " document.getElementById('each').textContent=n>1?('$'+(t/n).toFixed(2)+' each · '+n+' people'):''}\n"+
+ "['amt','pct','ppl'].forEach(function(id){document.getElementById(id).oninput=calc});\ncalc();")}},
+
+{id:"countdown",ico:"⏳",name:"Countdown",desc:"Count down to a date — a trip, a launch, a birthday.",
+ make:function(n){return shell(n,
+ ".nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}"+
+ ".nums div{background:var(--card);border:1px solid #3a2f21;border-radius:14px;padding:14px 4px}"+
+ ".nums b{display:block;font-size:30px;color:var(--accent)}.nums span{color:var(--muted);font-size:12px}",
+ "<h1 style=\"text-align:center\">"+esc(n)+"</h1>\n<p class=\"sub\" style=\"text-align:center\">Counting down to the big day.</p>\n"+
+ "<div class=\"nums\">\n<div><b id=\"d\">0</b><span>days</span></div>\n"+
+ "<div><b id=\"h\">0</b><span>hours</span></div>\n<div><b id=\"m\">0</b><span>mins</span></div>\n"+
+ "<div><b id=\"s\">0</b><span>secs</span></div>\n</div>\n<div style=\"height:16px\"></div>\n"+
+ "<div class=\"card\"><label style=\"color:var(--muted);font-size:13px;font-weight:700\">PICK THE DATE</label>\n"+
+ "<input type=\"datetime-local\" id=\"when\" style=\"margin-top:8px\"></div>",
+ "var KEY='countdown_when';\nvar inp=document.getElementById('when');\n"+
+ "var saved=localStorage.getItem(KEY);\n"+
+ "if(saved)inp.value=saved;else{var t=new Date(Date.now()+7*864e5);\n"+
+ " inp.value=t.toISOString().slice(0,16)}\n"+
+ "inp.onchange=function(){localStorage.setItem(KEY,inp.value)};\n"+
+ "function tick(){var diff=new Date(inp.value)-new Date();\n"+
+ " if(diff<0)diff=0;\n"+
+ " document.getElementById('d').textContent=Math.floor(diff/864e5);\n"+
+ " document.getElementById('h').textContent=Math.floor(diff/36e5)%24;\n"+
+ " document.getElementById('m').textContent=Math.floor(diff/6e4)%60;\n"+
+ " document.getElementById('s').textContent=Math.floor(diff/1e3)%60}\n"+
+ "setInterval(tick,1000);tick();")}},
+
+{id:"links",ico:"🔗",name:"Link Card",desc:"One page with all your links. Share it anywhere.",
+ make:function(n){return shell(n,
+ ".avatar{width:92px;height:92px;border-radius:50%;margin:14px auto 6px;display:grid;place-items:center;"+
+ " font-size:44px;background:radial-gradient(circle at 35% 30%,#ffd97a,var(--accent))}"+
+ "h1,.sub{text-align:center}.link{display:block;text-align:center;background:var(--card);color:var(--ink);"+
+ " border:1px solid #3a2f21;border-radius:14px;padding:17px;margin-bottom:12px;text-decoration:none;font-weight:700;font-size:16px}"+
+ ".link:active{border-color:var(--accent)}",
+ "<div class=\"avatar\">🦁</div>\n<h1>"+esc(n)+"</h1>\n<p class=\"sub\">One line about you.</p>\n"+
+ "<a class=\"link\" href=\"https://www.leonlink.net\">🌐 My website</a>\n"+
+ "<a class=\"link\" href=\"https://www.facebook.com\">📘 Facebook</a>\n"+
+ "<a class=\"link\" href=\"mailto:you@example.com\">✉️ Email me</a>\n"+
+ "<a class=\"link\" href=\"tel:+12705550123\">📞 Call me</a>",
+ "/* Edit the links above — href is where each button goes. */")}}
+];
+
+var SNIPPETS=[
+ {label:"＋ Heading",code:"<h1>New heading</h1>\n"},
+ {label:"＋ Text card",code:"<div class=\"card\">\n  <b>Card title</b>\n  <p>Write something here.</p>\n</div>\n"},
+ {label:"＋ Button",code:"<button onclick=\"alert('It works!')\">Tap me</button>\n"},
+ {label:"＋ Link button",code:"<a href=\"https://www.leonlink.net\" style=\"display:block;text-align:center;background:var(--card);color:var(--ink);border:1px solid #3a2f21;border-radius:14px;padding:17px;margin-bottom:12px;text-decoration:none;font-weight:700\">Open link</a>\n"},
+ {label:"＋ Text box",code:"<input id=\"myInput\" placeholder=\"Type here…\">\n"},
+ {label:"＋ Counter",code:"<div class=\"card\" style=\"text-align:center\">\n  <div id=\"count\" style=\"font-size:44px;font-weight:800;color:var(--accent)\">0</div>\n  <button onclick=\"var e=document.getElementById('count');e.textContent=+e.textContent+1\">＋ Count</button>\n</div>\n"},
+ {label:"＋ List",code:"<div class=\"card\">\n  <b>My list</b>\n  <ul>\n    <li>First thing</li>\n    <li>Second thing</li>\n    <li>Third thing</li>\n  </ul>\n</div>\n"},
+ {label:"＋ Photo",code:"<img src=\"\" alt=\"Describe the photo\" style=\"width:100%;border-radius:16px;margin-bottom:14px\">\n<!-- Paste a photo link between the quotes after src= -->\n"},
+ {label:"＋ Footer",code:"<p style=\"text-align:center;color:var(--muted);font-size:13px;margin-top:24px\">Made with PocketForge · LeonLink</p>\n"}
+];
+var ACCENTS=["#e8b64c","#e07a5f","#7fc97f","#5fb8d3","#9b7fd4","#e56ba0","#f3e9d2","#ff8c42"];
+
+/* ---------- state ---------- */
+var codeEl=$("code"),nameEl=$("projName"),undoStack=[];
+function appName(){return nameEl.value.trim()||"My App"}
+function setCode(c,pushUndo){
+  if(pushUndo&&codeEl.value&&codeEl.value!==c){undoStack.push(codeEl.value);if(undoStack.length>30)undoStack.shift()}
+  codeEl.value=c;updateMeta();autosave();
+}
+function updateMeta(){
+  var lines=codeEl.value.split("\n").length;
+  $("codeMeta").textContent=lines+" lines · "+(new Blob([codeEl.value]).size/1024).toFixed(1)+" KB · one file, works offline";
+}
+var saveT=null;
+function autosave(){
+  $("saveState").textContent="saving…";
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    try{localStorage.setItem(LS_CUR,JSON.stringify({name:appName(),code:codeEl.value,at:Date.now()}));
+      $("saveState").textContent="saved on device ✓";
+    }catch(e){$("saveState").textContent="storage full"}
+  },400);
+}
+codeEl.addEventListener("input",function(){updateMeta();autosave()});
+nameEl.addEventListener("input",autosave);
+$("undoBtn").onclick=function(){
+  if(!undoStack.length){toast("Nothing to undo");return}
+  codeEl.value=undoStack.pop();updateMeta();autosave();toast("Undone");
+};
+
+/* ---------- tabs ---------- */
+function showTab(id){
+  document.querySelectorAll("section.tab").forEach(function(s){s.classList.toggle("on",s.id==="tab-"+id)});
+  document.querySelectorAll("nav#tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===id)});
+  if(id==="preview")runPreview();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav#tabs button").forEach(function(b){
+  b.onclick=function(){showTab(b.dataset.tab)};
+});
+$("goPreview").onclick=function(){showTab("preview")};
+
+/* ---------- templates ---------- */
+var tplGrid=$("tplGrid");
+TEMPLATES.forEach(function(t){
+  var b=document.createElement("button");b.className="card";b.dataset.id=t.id;
+  b.innerHTML="<span class=\"ico\">"+t.ico+"</span><b>"+esc(t.name)+"</b><span>"+esc(t.desc)+"</span>";
+  b.onclick=function(){
+    document.querySelectorAll("#tplGrid .card").forEach(function(c){c.classList.toggle("sel",c===b)});
+    setCode(t.make(appName()),true);
+    toast(t.name+" loaded — make it yours");
+    showTab("edit");
+  };
+  tplGrid.appendChild(b);
+});
+
+/* ---------- accent + snippets ---------- */
+var sw=$("swatches");
+ACCENTS.forEach(function(hex){
+  var b=document.createElement("button");b.className="sw";b.style.background=hex;
+  b.setAttribute("aria-label","Accent "+hex);
+  b.onclick=function(){
+    document.querySelectorAll(".sw").forEach(function(x){x.classList.toggle("sel",x===b)});
+    var c=codeEl.value;
+    if(/--accent\s*:\s*#[0-9a-fA-F]{3,8}/.test(c)){
+      setCode(c.replace(/--accent\s*:\s*#[0-9a-fA-F]{3,8}/,"--accent:"+hex),true);
+      toast("Accent color set");
+    }else toast("This app has no --accent color to change");
+  };
+  sw.appendChild(b);
+});
+var sn=$("snippets");
+SNIPPETS.forEach(function(s){
+  var b=document.createElement("button");b.className="chip";b.textContent=s.label;
+  b.onclick=function(){
+    var c=codeEl.value,marker="</body>",idx=c.lastIndexOf(marker);
+    var next=idx>-1?c.slice(0,idx)+s.code+c.slice(idx):c+"\n"+s.code;
+    setCode(next,true);
+    toast("Inserted — find it near the end of the code");
+    codeEl.focus();
+    codeEl.setSelectionRange(next.length-s.code.length-10,next.length-s.code.length-10);
+  };
+  sn.appendChild(b);
+});
+
+/* ---------- preview ---------- */
+function runPreview(){$("preview").srcdoc=codeEl.value}
+$("refreshBtn").onclick=function(){runPreview();toast("Preview refreshed")};
+$("widthBtn").onclick=function(){
+  var w=$("previewWrap");w.classList.toggle("phone");
+  $("widthBtn").textContent=w.classList.contains("phone")?"↔ Full width":"↔ Phone width";
+};
+$("fullBtn").onclick=function(){
+  var f=$("preview");
+  if(f.requestFullscreen)f.requestFullscreen();
+  else toast("Full screen not supported here — download the app instead");
+};
+
+/* ---------- downloads ---------- */
+function download(blob,filename){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+}
+$("dlHtml").onclick=function(){
+  download(new Blob([codeEl.value],{type:"text/html"}),slug(appName())+".html");
+  toast("App downloaded — it opens in any browser, offline");
+};
+$("dlSelf").onclick=function(){
+  var html="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+  download(new Blob([html],{type:"text/html"}),"pocketforge.html");
+  toast("PocketForge saved — keep it anywhere, no signal needed");
+};
+
+/* ZIP writer (store method, no library — works offline) */
+var CRC_TABLE=null;
+function crc32(bytes){
+  if(!CRC_TABLE){CRC_TABLE=[];for(var n=0;n<256;n++){var c=n;
+    for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_TABLE[n]=c>>>0}}
+  var crc=0xFFFFFFFF;
+  for(var i=0;i<bytes.length;i++)crc=CRC_TABLE[(crc^bytes[i])&0xFF]^(crc>>>8);
+  return (crc^0xFFFFFFFF)>>>0;
+}
+function makeZip(files){
+  var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+  function u16(v){return new Uint8Array([v&255,(v>>8)&255])}
+  function u32(v){return new Uint8Array([v&255,(v>>8)&255,(v>>16)&255,(v>>24)&255])}
+  files.forEach(function(f){
+    var name=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+    var local=[u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data];
+    var localSize=local.reduce(function(a,c){return a+c.length},0);
+    chunks.push.apply(chunks,local);
+    central.push([u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),
+      u32(0),u32(offset),name]);
+    offset+=localSize;
+  });
+  var centralSize=0;
+  central.forEach(function(parts){parts.forEach(function(p){chunks.push(p);centralSize+=p.length})});
+  chunks.push(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),
+    u32(centralSize),u32(offset),u16(0));
+  return new Blob(chunks,{type:"application/zip"});
+}
+$("dlZip").onclick=function(){
+  var name=appName(),s=slug(name);
+  var manifest=JSON.stringify({name:name,short_name:name.slice(0,24),start_url:"./index.html",
+    display:"standalone",background_color:"#171310",theme_color:"#171310",
+    icons:[{src:"icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any"}]},null,2);
+  var swCode="var C='"+s+"-v1';\n"+
+    "self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){\n"+
+    " return c.addAll(['./','./index.html','./manifest.webmanifest','./icon.svg'])}).then(function(){return self.skipWaiting()}))});\n"+
+    "self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});\n"+
+    "self.addEventListener('fetch',function(e){e.respondWith(caches.match(e.request).then(function(r){\n"+
+    " return r||fetch(e.request)}))});\n";
+  var icon="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">"+
+    "<rect width=\"100\" height=\"100\" rx=\"20\" fill=\"#171310\"/>"+
+    "<text x=\"50\" y=\"68\" font-size=\"54\" text-anchor=\"middle\">⚒️</text></svg>";
+  var readme=name+" — built with PocketForge by LeonLink\n\n"+
+    "EASIEST: open index.html in any browser. It works offline.\n\n"+
+    "INSTALL LIKE AN APP: put this whole folder on any web host (or open it\n"+
+    "through a local server), then use the browser menu: Add to Home Screen.\n"+
+    "The manifest + service worker make it installable and offline.\n\n"+
+    "SHARE: send index.html by text or email — one file is the whole app.\n";
+  var zip=makeZip([
+    {name:s+"/index.html",data:codeEl.value},
+    {name:s+"/manifest.webmanifest",data:manifest},
+    {name:s+"/sw.js",data:swCode},
+    {name:s+"/icon.svg",data:icon},
+    {name:s+"/README.txt",data:readme}
+  ]);
+  download(zip,s+".zip");
+  toast("ZIP pack downloaded");
+};
+
+/* ---------- projects ---------- */
+function loadProjects(){
+  try{return JSON.parse(localStorage.getItem(LS_PROJ)||"[]")}catch(e){return[]}
+}
+function storeProjects(p){localStorage.setItem(LS_PROJ,JSON.stringify(p))}
+function renderProjects(){
+  var list=$("projList"),ps=loadProjects();
+  list.innerHTML="";
+  if(!ps.length){list.innerHTML="<p class=\"lede\">No saved projects yet. Build something, then tap Save.</p>";return}
+  ps.forEach(function(p,i){
+    var d=document.createElement("div");d.className="proj";
+    d.innerHTML="<div class=\"info\"><b></b><small></small></div>"+
+      "<button class=\"btn gold\">Open</button><button class=\"btn\">Copy</button>"+
+      "<button class=\"btn danger\">Delete</button>";
+    d.querySelector("b").textContent=p.name;
+    d.querySelector("small").textContent=new Date(p.at).toLocaleString()+" · "+(p.code.length/1024).toFixed(1)+" KB";
+    var btns=d.querySelectorAll("button");
+    btns[0].onclick=function(){
+      nameEl.value=p.name;setCode(p.code,true);toast("Opened "+p.name);showTab("edit");
+    };
+    btns[1].onclick=function(){
+      var all=loadProjects();
+      all.unshift({name:p.name+" copy",code:p.code,at:Date.now()});
+      storeProjects(all);renderProjects();toast("Copied");
+    };
+    btns[2].onclick=function(){
+      if(!confirm("Delete \""+p.name+"\"? This cannot be undone."))return;
+      var all=loadProjects();all.splice(i,1);storeProjects(all);renderProjects();toast("Deleted");
+    };
+    list.appendChild(d);
+  });
+}
+$("saveProj").onclick=function(){
+  var ps=loadProjects();
+  ps.unshift({name:appName(),code:codeEl.value,at:Date.now()});
+  try{storeProjects(ps)}catch(e){toast("Storage full — delete an old project");return}
+  renderProjects();toast("Saved "+appName());
+};
+$("importBtn").onclick=function(){$("importFile").click()};
+$("importFile").onchange=function(){
+  var f=$("importFile").files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    nameEl.value=f.name.replace(/\.html?$/i,"").replace(/[-_]+/g," ")||"Imported App";
+    setCode(String(r.result),true);
+    toast("Imported "+f.name);showTab("edit");
+  };
+  r.readAsText(f);
+  $("importFile").value="";
+};
+
+/* ---------- boot ---------- */
+(function boot(){
+  var restored=false;
+  try{
+    var cur=JSON.parse(localStorage.getItem(LS_CUR)||"null");
+    if(cur&&cur.code){nameEl.value=cur.name||"My App";codeEl.value=cur.code;restored=true}
+  }catch(e){}
+  if(!restored)codeEl.value=TEMPLATES[0].make(appName());
+  updateMeta();renderProjects();
+  if(restored)$("saveState").textContent="restored from device ✓";
+  if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
