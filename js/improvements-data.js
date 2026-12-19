@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'visiting-room-three-more',d:'2026-12-19',cat:'site',v:'3 new pieces',
+ t:'The Visiting Room — three more tapes on the table',
+ s:'Karla Faye Tucker, Gary Ridgway forgiven in open court, and Aileen Wuornos\' last interview join Bundy, Dahmer, BTK, Kemper, the chaplains, Berkowitz, the last meal and Manson. Eleven pieces now, each with its own share page.',
+ details:['Tucker: the Pope and Pat Robertson on the same side of the glass, Texas said no anyway.','Ridgway: Robert Rule forgave the man who murdered his daughter, and the stone-faced killer cried.','Wuornos: filmed the day before execution, her unsubstantiated claim labeled as her claim. Conjecture labeled, sources at the bottom of every piece, no invented quotes.'],
+ u:'/visiting-room.html',ul:'Enter The Visiting Room'},
 {id:'pocketforge-v2',d:'2026-12-18',cat:'site',v:'v2',
  t:'PocketForge v2 — 17 templates and a design studio',
  s:'The offline app builder grew: 8 new working templates (to-do list, budget tracker, workout timer, flash cards, invoice/estimate, photo gallery, random picker, menu/price list), a design studio with 8 themes, fonts, corners, backgrounds, widths, button styles and app icons, plus template search, find-and-replace, snapshots, full backup/restore, share-the-file, tablet preview and a preview error log. Still one file, still no signal needed.',
