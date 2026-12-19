@@ -4,6 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'leons-rpg-graphics-polish',d:'2026-12-18',cat:'game',v:'Polish',
+ t:"Leon's RPG — today's graphics: painted night, depth, mist",
+ s:'Same quests, fights, saves and map — a full visual pass. The canvas now renders at double resolution for crisp phone screens, tiles have texture and depth, grass sways, water ripples, windows glow, lanterns bloom, mist drifts through the Square, and folks pass in front of and behind each other naturally.',
+ details:['World art: gradient stone with cracks and bevels, dirt paths with embedded stones, wood-grain porches and docks, shingled roofs, siding with curtained glowing windows, layered tree canopies with highlights, railed fences with nail heads, an animated fountain, and lanterns with caps, bases and flickering halos.',
+ 'Characters: clothing shading with belts and buckles, face highlights and cheeks, patterned bandanas, Mushroom gains a spot, tongue and gold collar tag, and foes carry a soft dark aura so red eyes read at a glance.',
+ 'Atmosphere and depth: entities depth-sort by position, drifting mist bands, stronger vignette, corrected zone pill sizing, and a title scene with hills, lit windows and string lights over the dark Square.',
+ 'Combat scene: layered mountain ridge with a snowcap, arena lantern posts, swaying grass, mist, foe nameplates, and vignette — hero, Mushroom, damage, skills and balance untouched.',
+ 'Mobile/UI: double-resolution canvas, gold-rimmed stage, glassy HUD chips, parchment panels with depth, larger 56px D-pad, focus rings, safe-area padding, and reduced-motion support.'],
+ u:'/games/leons-rpg.html',ul:"Play Leon's RPG"},
 {id:'neon-mini-golf-polish',d:'2026-12-18',cat:'game',v:'polish',
  t:'Neon Mini Golf — polish and flare',
  s:'Same 9 holes, same physics, new shine: striped gradient fairway with vignette, pulsing bumpers, waving flag, cup rings, ball trail/shadow/dimples, particles and confetti, synthesized putt/bounce/bumper/sink sounds with a mute button, dotted aim with power meter, and hole-progress pips. Mobile HUD tightened, reduced-motion respected.',
