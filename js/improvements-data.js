@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'games-directory-redesign',d:'2026-12-18',cat:'site',v:'Redesign',
+ t:'Games directory — new modern lobby',
+ s:'The games page got a full modern redesign: bold hero, New & featured row (Trailer Park Joust, Leon\'s RPG, Redquiver v1.7), clean cards with Play buttons, live search, and Story/Arcade/Casino filters. Removed games stay out, every current game is in, and it is built phone-first.',
+ details:['Featured: Trailer Park Joust joins the directory for the first time, beside Leon\'s RPG and Redquiver v1.7 Magic & Barricades.','Find it fast: search box plus category chips filter all 39 games instantly, no reload.','Clean cards: consistent 16:10 art, readable titles, one-line descriptions, gold Play call-to-action, hover lift on desktop and tap feedback on phone.','Mobile: sticky search/filter bar, two-column card grid at phone width, 16px search input so iOS does not zoom, reduced-motion respected.'],
+ u:'/lobby/',ul:'Open the games directory'},
 {id:'leons-rpg-graphics-polish',d:'2026-12-18',cat:'game',v:'Polish',
  t:"Leon's RPG — today's graphics: painted night, depth, mist",
  s:'Same quests, fights, saves and map — a full visual pass. The canvas now renders at double resolution for crisp phone screens, tiles have texture and depth, grass sways, water ripples, windows glow, lanterns bloom, mist drifts through the Square, and folks pass in front of and behind each other naturally.',
