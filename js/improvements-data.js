@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'huntline-brutal-big-game',d:'2026-12-18',cat:'game',v:'Brutal',
+ t:'Huntline — brutal kills, Bunny Man big game, truck-bed finale',
+ s:'Huntline got meaner: kills drop where they stand with blood and BRUTAL KILL callouts, big game takes real hits and leaves a blood trail wounded, the trophy wall now counts every species plus brutal and truck kills, and a seventh round puts you in a moving truck bed on a scrolling road — where the Bunny Man shows up most.',
+ details:['Brutal kills: heart shots and big-game downs get BRUTAL KILL / BUNNY MAN DOWN banners, blood bursts, screen shake, and the animal falls and stays down instead of fleeing. Wounded big game flees faster, trailing blood, with an HP bar over it.',
+ 'Bunny Man big game: a giant upright bunny with long ears and red eyes, 4 HP — a heart shot wounds him, it takes a second to drop him. Rare early, 6% late season, 14% in the truck-bed round. Boar and Golden Stag also take two body hits now.',
+ 'Trophy wall: every species shows kill count and best score, plus lifetime BRUTAL KILLS and TRUCK KILLS cards. Old trophy saves carry over.',
+ 'Moving vehicle level: Round 7 is the truck-bed finale — scrolling road, speed lines, bed rails and tailgate bouncing under you, sway nearly doubled (holding STEADY matters), five animals at once, par raised for the longer season.'],
+ u:'/huntline.html',ul:'Play Huntline'},
 {id:'games-directory-interactive',d:'2026-12-18',cat:'site',v:'Interactive',
  t:'Games directory — interactive entries, two games removed',
  s:'Leon\'s RPG and Trailer Park Joust are out (old links redirect to the Square). The directory entries themselves now play back: a featured carousel, hover tilt and shine, tap-to-preview peeks, star favorites that stick on your device, a Surprise-me shuffle, and live search/filter counts.',

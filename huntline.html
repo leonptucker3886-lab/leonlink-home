@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Huntline — a LeonLink game</title>
-<meta name="description" content="Huntline: marksmanship hunting across dawn, day and dusk ranges. Steady your breath, read the wind, harvest clean. Free.">
+<meta name="description" content="Huntline: brutal big-game hunting: trophy wall, the Bunny Man, and a moving truck-bed finale. Free.">
 <link rel="canonical" href="https://www.leonlink.net/huntline.html">
 <meta property="og:title" content="Huntline — a LeonLink game">
-<meta property="og:description" content="Steady your breath. Read the wind. Clean harvests only. Free.">
+<meta property="og:description" content="Brutal kills. Trophy wall. Bunny Man big game. Truck-bed finale. Free.">
 <meta property="og:image" content="https://www.leonlink.net/img/cards/huntline.jpg">
 <meta name="theme-color" content="#0a0f14">
 <link rel="icon" href="/favicon.png">
@@ -120,8 +120,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef;user-s
 
   <div class="screen" id="menu">
     <h1>HUNT<em>LINE</em></h1>
-    <p>Steady your breath. Read the wind.<br>Clean harvests only.</p>
-    <div class="rules">Drag anywhere to aim &middot; hold STEADY to calm the sway &middot; FIRE.<br>Heart shot = double. Misses spook the range.</div>
+    <p>Steady your breath. Read the wind.<br>Brutal kills earn the trophy wall.</p>
+    <div class="rules">Drag to aim &middot; hold STEADY &middot; FIRE. Heart = brutal kill.<br>Big game takes hits. Round 7: shoot from a moving truck bed.<br>Watch for the Bunny Man.</div>
     <button class="bigbtn" id="startbtn">START SEASON</button>
     <div id="trophies"></div>
   </div>
@@ -161,10 +161,12 @@ var SPECIES={
   boar:  {base:120,spd:[70,110], band:[0.60,0.76],size:0.8, label:'Boar'},
   rabbit:{base:150,spd:[125,180],band:[0.76,0.90],size:0.55,label:'Rabbit'},
   duck:  {base:180,spd:[150,220],band:[0.10,0.30],size:0.7, label:'Duck',fly:true},
-  stag:  {base:500,spd:[110,160],band:[0.38,0.58],size:1.15,label:'Golden Stag',rare:true}
+  stag:  {base:500,spd:[110,160],band:[0.38,0.58],size:1.15,label:'Golden Stag',rare:true,hp:2},
+  bunny: {base:900,spd:[52,84], band:[0.52,0.76],size:1.55,label:'Bunny Man',rare:true,big:true,hp:4}
 };
+SPECIES.deer.hp=1;SPECIES.boar.hp=2;SPECIES.rabbit.hp=1;SPECIES.duck.hp=1;
 var SPAWN_W={deer:0.28,boar:0.24,rabbit:0.20,duck:0.24}; /* stag handled by rarity roll */
-var STAG_P=0.04; /* golden stag rarity per spawn */
+var STAG_P=0.04,BUNNY_P=0.06; /* rare big-game rolls per spawn */
 var RANGES=[
   {name:'DAWN',sky:['#241a4d','#b4503f','#e8956b'],sun:'#ffd9a0',ground:'#3a2b3a',far:'#5b3f63'},
   {name:'DAY', sky:['#2f6db3','#7fb6e8','#cfe8ff'],sun:'#fff6d8',ground:'#3f5a34',far:'#6d8a5f'},
@@ -177,17 +179,19 @@ var ROUNDS=[
   {range:1,spd:1.25,wind:10,spawn:1.3,dist:1.14,time:60},
   {range:1,spd:1.38,wind:12,spawn:1.2,dist:1.20,time:60},
   {range:2,spd:1.52,wind:15,spawn:1.0,dist:1.30,time:60},
-  {range:2,spd:1.66,wind:18,spawn:0.9,dist:1.36,time:60}
+  {range:2,spd:1.66,wind:18,spawn:0.9,dist:1.36,time:60},
+  {range:2,spd:1.48,wind:10,spawn:0.85,dist:1.12,time:60,vehicle:true,name:'TRUCK BED'}
 ];
 var MAG=5, RELOAD_T=2.0, FIRE_CD=0.55;
-var PAR_SEASON=18000;
+var PAR_SEASON=21500;
 /* hit zones (px at size 1, dist 1) — heart ellipse + body ellipse */
 var ZONES={
   deer:  {body:[34,20],heart:[9,7,14,-2]},
   boar:  {body:[26,16],heart:[7,6,10,-1]},
   rabbit:{body:[16,10],heart:[4.5,4,6,0]},
   duck:  {body:[18,10],heart:[5,4.5,7,-1]},
-  stag:  {body:[36,21],heart:[9,7,15,-2]}
+  stag:  {body:[36,21],heart:[9,7,15,-2]},
+  bunny: {body:[28,38],heart:[11,10,10,-12]}
 };
 
 /* ============================== state ============================== */
@@ -209,7 +213,9 @@ function startRound(g,i){
 }
 
 /* ============================== spawning ============================== */
-function rollSpecies(rng){
+function rollSpecies(rng,g){
+  var bp=g?(ROUNDS[g.round].vehicle?0.14:(g.round>=4?BUNNY_P:0.015)):0.015;
+  if(rng()<bp)return 'bunny';
   if(rng()<STAG_P)return 'stag';
   var r=rng(),acc=0;
   for(var k in SPAWN_W){acc+=SPAWN_W[k];if(r<acc)return k}
@@ -217,21 +223,24 @@ function rollSpecies(rng){
 }
 function spawnAnimal(g,rng){
   rng=rng||Math.random;
-  var sp=rollSpecies(rng),c=SPECIES[sp],r=ROUNDS[g.round];
+  var sp=rollSpecies(rng,g),c=SPECIES[sp],r=ROUNDS[g.round];
   var dir=pickR(rng);
   var band=c.band;
   var y=H*(band[0]+rng()*(band[1]-band[0]));
   var dist=r.dist*(1+rng()*0.4); /* 1.0 near .. ~1.9 far */
   var spd=(c.spd[0]+rng()*(c.spd[1]-c.spd[0]))*r.spd;
   return {sp:sp,dir:dir,x:dir>0?-60:W+60,y:y,baseY:y,
-    vx:spd,dist:dist,state:'calm',tState:0,alertN:0,
-    ph:rng()*6.28,sz:c.size};
+    vx:spd,dist:dist,state:'calm',tState:0,alertN:0,hp:c.hp||1,maxhp:c.hp||1,
+    deadT:0,wounded:false,ph:rng()*6.28,sz:c.size};
 }
 function updateAnimals(g,dt){
   var r=ROUNDS[g.round];
   for(var i=g.animals.length-1;i>=0;i--){
     var a=g.animals[i],c=SPECIES[a.sp];
     a.ph+=dt*6;a.tState+=dt;
+    if(a.state==='dead'){a.deadT+=dt;if(a.deadT>2.4)g.animals.splice(i,1);continue}
+    if(a.wounded&&Math.random()<dt*14&&g.parts.length<220)
+      g.parts.push({x:a.x,y:a.y+8,vx:(Math.random()-0.5)*30,vy:20+Math.random()*40,age:0,life:0.7,col:'#c1121f',blood:true});
     if(a.state==='calm'){
       a.x+=a.dir*a.vx*dt;
       /* graze pauses */
@@ -246,11 +255,12 @@ function updateAnimals(g,dt){
     }
     if(c.fly)a.y=a.baseY+Math.sin(a.ph*1.7)*14;
     else if(a.sp==='rabbit')a.y=a.baseY-Math.abs(Math.sin(a.ph*3))*10;
+    else if(a.sp==='bunny')a.y=a.baseY-Math.abs(Math.sin(a.ph*1.6))*22;
     if((a.dir>0&&a.x>W+80)||(a.dir<0&&a.x<-80))g.animals.splice(i,1);
   }
   /* spawner */
   g.spawnT-=dt;
-  if(g.spawnT<=0&&g.animals.length<4){g.animals.push(spawnAnimal(g));g.spawnT=r.spawn*(0.7+Math.random()*0.6)}
+  if(g.spawnT<=0&&g.animals.length<(r.vehicle?5:4)){g.animals.push(spawnAnimal(g));g.spawnT=r.spawn*(0.7+Math.random()*0.6)}
 }
 
 /* ============================== aim / sway / breath ============================== */
@@ -260,10 +270,10 @@ function aimDelta(g,dx,dy){
   g.aim.y=clamp(g.aim.y+dy,60,H-20);
 }
 function swayAmp(g){
-  var b=g.breath.m;
-  if(g.breath.holding)return 4;
-  if(b<30)return 20;
-  return 14;
+  var b=g.breath.m,veh=ROUNDS[g.round]&&ROUNDS[g.round].vehicle;
+  if(g.breath.holding)return veh?9:4;
+  if(b<30)return veh?30:20;
+  return veh?24:14;
 }
 function effPoint(g){
   /* where the shot actually lands: aim + breathing sway + wind drift + recoil kick */
@@ -272,7 +282,9 @@ function effPoint(g){
   var sy=(Math.cos(t*1.3+0.7)+0.5*Math.sin(t*2.3))*amp*0.8;
   var df=1.15; /* wind pushes harder at range feel */
   var wx=(g.wind.x*0.55+g.recoil*22)*df, wy=g.wind.y*0.55*df;
-  return {x:g.aim.x+sx+wx,y:g.aim.y+sy+wy};
+  var veh=ROUNDS[g.round]&&ROUNDS[g.round].vehicle;
+  var bx=veh?Math.sin(t*7.3)*5:0,by=veh?(Math.sin(t*9.1)+0.6*Math.sin(t*15.7))*6:0;
+  return {x:g.aim.x+sx+wx+bx,y:g.aim.y+sy+wy+by};
 }
 function breathTick(g,dt){
   var b=g.breath;
@@ -300,8 +312,13 @@ function hitTest(a,px,py){
   return null;
 }
 function scoreShot(sp,zone,dist,streak){
-  if(zone==='heart')return Math.round(SPECIES[sp].base*2.0*dist*(1+Math.min(streak,10)*0.1));
+  var heartMult=SPECIES[sp].big?2.6:2.0;
+  if(zone==='heart')return Math.round(SPECIES[sp].base*heartMult*dist*(1+Math.min(streak,10)*0.1));
   return Math.round(SPECIES[sp].base*1.0*dist*(1+Math.min(streak,10)*0.1));
+}
+function bloodBurst(g,x,y,n){
+  for(var i=0;i<(n||26);i++){var a=Math.random()*6.28,sp=40+Math.random()*170;
+    g.parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-50,age:0,life:0.55+Math.random()*0.6,col:i%3?'#c1121f':'#7f1d1d',blood:true})}
 }
 function fire(g){
   if(g.reloading>0||g.fireCd>0)return 'busy';
@@ -323,26 +340,38 @@ function resolveShot(g,s){
     var z=hitTest(g.animals[i],s.x,s.y);
     if(z&&(z==='heart'||!bestZone)){best=g.animals[i];bestZone=z}
   }
-  if(best){
-    var pts=scoreShot(best.sp,bestZone,best.dist,g.streak);
+  if(best&&best.state!=='dead'){
+    var dmg=bestZone==='heart'?(SPECIES[best.sp].big?3:99):1;
+    best.hp-=dmg;best.hitFlash=1;
+    var killed=best.hp<=0;
+    var wasWounded=best.wounded;
+    var pts=killed?Math.round(scoreShot(best.sp,bestZone,best.dist,g.streak)*(wasWounded?0.6:1))
+                   :Math.round(SPECIES[best.sp].base*0.2*best.dist);
     g.score+=pts;g.streak++;g.hits++;
-    trophyHit(best.sp,pts);
-    g.popups.push({x:s.x,y:s.y-24,txt:(bestZone==='heart'?'CLEAN +':'+')+pts,age:0,
-      big:bestZone==='heart'||best.sp==='stag'});
-    burst(g,s.x,s.y,best.sp==='stag'?'#ffd970':'#fff');
-    var furc={deer:'#b8946c',stag:'#ffe08a',boar:'#6e5a48',rabbit:'#d8cec6',duck:'#8fa3b8'}[best.sp];
-    for(var fi=0;fi<12;fi++){var fa2=Math.random()*6.28,fs=30+Math.random()*80;
+    bloodBurst(g,s.x,s.y,killed?42:24);
+    burst(g,s.x,s.y,best.sp==='stag'||best.sp==='bunny'?'#ffd970':'#fff');
+    var furc={deer:'#b8946c',stag:'#ffe08a',boar:'#6e5a48',rabbit:'#d8cec6',duck:'#8fa3b8',bunny:'#e8ded2'}[best.sp];
+    for(var fi=0;fi<14;fi++){var fa2=Math.random()*6.28,fs=30+Math.random()*90;
       g.parts.push({x:s.x,y:s.y,vx:Math.cos(fa2)*fs,vy:Math.sin(fa2)*fs-40,age:0,life:0.6+Math.random()*0.5,col:furc,puff:true,rot:Math.random()*6})}
-    g.shake=Math.max(g.shake||0,bestZone==='heart'?7:4);
-    if(g.fx.length<32){g.fx.push({t:'ring',x:s.x,y:s.y,age:0,life:0.45,stag:best.sp==='stag'});best.hitFlash=1}
-    /* harvested animal leaves calmly */
-    best.state='flee';best.dir=best.x<W/2?1:-1;
-    return {hit:true,zone:bestZone,pts:pts};
+    if(killed){
+      var brutal=bestZone==='heart'||best.sp==='bunny'||g.streak>=4;
+      trophyHit(best.sp,pts,{brutal:brutal,vehicle:!!ROUNDS[g.round].vehicle});
+      var label=best.sp==='bunny'?'BUNNY MAN DOWN +':bestZone==='heart'?'BRUTAL KILL +':'TROPHY +';
+      g.popups.push({x:s.x,y:s.y-30,txt:label+pts,age:0,big:true});
+      best.state='dead';best.deadT=0;best.wounded=true;
+      g.shake=Math.max(g.shake||0,10);
+      if(g.fx.length<32)g.fx.push({t:'ring',x:s.x,y:s.y,age:0,life:0.55,stag:true});
+    }else{
+      best.wounded=true;best.state='flee';best.vx*=1.35;
+      g.popups.push({x:s.x,y:s.y-26,txt:'WOUNDED +'+pts+'  HP '+best.hp,age:0,big:true});
+      g.shake=Math.max(g.shake||0,6);
+    }
+    return {hit:true,zone:bestZone,pts:pts,killed:killed};
   }
   /* miss: spook nearby animals */
   g.streak=0;
   for(var j=0;j<g.animals.length;j++){
-    var a=g.animals[j],d=Math.hypot(a.x-s.x,a.y-s.y);
+    var a=g.animals[j];if(a.state==='dead')continue;var d=Math.hypot(a.x-s.x,a.y-s.y);
     if(d<110){
       if(a.state==='alert'||a.alertN>0){a.state='flee'}
       else{a.state='alert';a.tState=0;a.alertN++}
@@ -362,14 +391,23 @@ function burst(g,x,y,col){
 /* ============================== trophies ============================== */
 var TKEY='huntline:v1';
 function loadT(){
+  var d={tr:{deer:0,boar:0,rabbit:0,duck:0,stag:0,bunny:0},
+    counts:{deer:0,boar:0,rabbit:0,duck:0,stag:0,bunny:0},
+    brutal:0,vehicleKills:0,best:0,plays:0};
   try{var t=JSON.parse(localStorage.getItem(TKEY)||'null');
-    if(t&&t.tr)return t}catch(e){}
-  return {tr:{deer:0,boar:0,rabbit:0,duck:0,stag:0},best:0,plays:0};
+    if(t&&t.tr){for(var k in d.tr){if(t.tr[k]==null)t.tr[k]=0}
+      t.counts=t.counts||d.counts;for(var c in d.counts){if(t.counts[c]==null)t.counts[c]=0}
+      t.brutal=t.brutal||0;t.vehicleKills=t.vehicleKills||0;return t}}catch(e){}
+  return d;
 }
 function saveT(t){try{localStorage.setItem(TKEY,JSON.stringify(t))}catch(e){}}
-function trophyHit(sp,pts){
-  var t=loadT();
-  if(pts>(t.tr[sp]||0)){t.tr[sp]=pts;saveT(t)}
+function trophyHit(sp,pts,opts){
+  var t=loadT();opts=opts||{};
+  if(pts>(t.tr[sp]||0))t.tr[sp]=pts;
+  t.counts[sp]=(t.counts[sp]||0)+1;
+  if(opts.brutal)t.brutal++;
+  if(opts.vehicle)t.vehicleKills++;
+  saveT(t);
 }
 
 /* ============================== season sim (balance) ============================== */
@@ -378,11 +416,11 @@ function policySeason(s){
   srand(s);
   var total=0;
   for(var r=0;r<ROUNDS.length;r++){
-    var rc=ROUNDS[r],streak=0,shots=20;
+    var rc=ROUNDS[r],streak=0,shots=rc.vehicle?24:20;
     for(var i=0;i<shots;i++){
       var u=srandom();
-      if(u<0.65){
-        var spk=['deer','deer','boar','boar','rabbit','duck','duck'][Math.floor(srandom()*7)];
+      if(u<(rc.vehicle?0.55:0.65)){
+        var spk=['deer','deer','boar','boar','rabbit','duck','duck','bunny'][Math.floor(srandom()*8)];
         var dist=rc.dist*(1+srandom()*0.4);
         var zone=srandom()<0.4?'heart':'body';
         total+=scoreShot(spk,zone,dist,streak);streak++;
@@ -395,7 +433,7 @@ function policySeason(s){
 /* ============================== public API (harness + boot) ============================== */
 var HUNT={
   SPECIES:SPECIES,ROUNDS:ROUNDS,RANGES:RANGES,ZONES:ZONES,
-  PAR_SEASON:PAR_SEASON,MAG:MAG,RELOAD_T:RELOAD_T,STAG_P:STAG_P,
+  PAR_SEASON:PAR_SEASON,MAG:MAG,RELOAD_T:RELOAD_T,STAG_P:STAG_P,BUNNY_P:BUNNY_P,bloodBurst:bloodBurst,
   newSeason:newSeason,startRound:startRound,spawnAnimal:spawnAnimal,rollSpecies:rollSpecies,
   updateAnimals:updateAnimals,aimDelta:aimDelta,effPoint:effPoint,swayAmp:swayAmp,
   breathTick:breathTick,fire:fire,startReload:startReload,resolveShot:resolveShot,
@@ -473,6 +511,7 @@ var SFX=(function(){
       if(sp==='duck'){for(var i=0;i<3;i++){tone('sawtooth',520,380,0.11,0.1,i*0.16)}}
       else if(sp==='boar'){tone('sawtooth',110,70,0.35,0.18);noise(0.35,'lowpass',300,0.15,0.3)}
       else if(sp==='rabbit'){noise(0.08,'lowpass',200,0.2,0.06);noise(0.08,'lowpass',200,0.2,0.06)}
+      else if(sp==='bunny'){tone('sawtooth',90,45,0.7,0.22);noise(0.5,'lowpass',240,0.25,0.45)}
       else if(sp==='stag'){tone('sawtooth',300,180,1.1,0.12);tone('sine',600,360,1.1,0.06)}
       else {tone('sawtooth',220,140,0.6,0.1)}},
     bird:function(){if(!ctx())return;var b=2200+Math.random()*1800,n=2+Math.floor(Math.random()*3);for(var i=0;i<n;i++)tone('sine',b,b*1.25,0.08,0.035,i*0.12)},
@@ -618,6 +657,16 @@ function drawRange(g){
   ctx.drawImage(L.mid,ox*0.06,oy*0.03,W,H);
   ctx.drawImage(L.gnd,0,0,W,H);
   if(ri===2){ctx.fillStyle='rgba(255,110,60,0.07)';ctx.fillRect(0,0,W,H)} /* dusk grade */
+  if(ROUNDS[g.round].vehicle){ /* scrolling county road under the truck */
+    var ry=H*0.72;ctx.fillStyle='#24262a';ctx.fillRect(0,ry,W,H-ry);
+    ctx.fillStyle='#34373d';ctx.fillRect(0,ry,W,8);
+    ctx.fillStyle='#f2c14e';
+    var off=(g.swayT*520)%90;
+    for(var dx=-90;dx<W+90;dx+=90)ctx.fillRect(dx-off,H*0.86,48,6);
+    ctx.strokeStyle='rgba(255,255,255,0.20)';ctx.lineWidth=2;ctx.beginPath();
+    for(var sl=0;sl<10;sl++){var sy2=H*(0.18+sl*0.07),sx2=((sl*173-g.swayT*700)%(W+160)+W+160)%(W+160)-80;
+      ctx.moveTo(sx2,sy2);ctx.lineTo(sx2+54,sy2)}ctx.stroke();
+  }
   /* meadow grass: hundreds of blades, depth-scaled, wind-driven sway */
   ctx.lineCap='round';
   var gcol=ri===1?['#4f7a3a','#78a852','#a6d06e']:ri===0?['#4a3a48','#7a5a5e','#b07a6a']:['#2e2f2a','#4d4a3c','#7a6a52'];
@@ -645,6 +694,9 @@ function drawAnimal(g,a){
   var buck=a.sp==='deer'&&(((a.y*7)|0)%2===0);
   var ri=ROUNDS[g.round].range,rim=ri===1?'rgba(255,250,220,0.9)':'rgba(255,170,110,0.95)';
   ctx.save();ctx.translate(a.x,a.y);
+  if(a.state==='dead'){ctx.globalAlpha=Math.max(0,1-Math.max(0,a.deadT-1.4));
+    ctx.fillStyle='rgba(127,29,29,0.55)';ctx.beginPath();ctx.ellipse(0,28*s,52*s,10*s,0,0,6.29);ctx.fill();
+    ctx.translate(0,22*s);ctx.rotate(-a.dir*1.35);ctx.translate(0,-10*s)}
   if(!SPECIES[a.sp].fly){
     ctx.save();ctx.translate(0,26*s);ctx.scale(1,0.2);
     var sh=ctx.createRadialGradient(0,0,1,0,0,36*s);sh.addColorStop(0,'rgba(0,0,0,0.42)');sh.addColorStop(1,'rgba(0,0,0,0)');
@@ -735,6 +787,37 @@ function drawAnimal(g,a){
     eye(13*s,-8*s,1.6*s);ctx.fillStyle='#d48f8f';ctx.beginPath();ctx.arc(17.5*s,-5.5*s,1*s,0,6.29);ctx.fill();
     ctx.fillStyle='#8f817a';ctx.beginPath();ctx.ellipse(6*s,9*s,3*s,2*s,0,0,6.29);ctx.fill();
     ctx.fillStyle='#fbf7f2';ctx.beginPath();ctx.arc(-16*s,-3*s,4*s,0,6.29);ctx.fill();
+  }else if(a.sp==='bunny'){ /* Bunny Man: upright big game, long ears, red eyes */
+    var hop=Math.abs(Math.sin(a.ph*1.6)),lean=(flee?0.22:0.08)+hop*0.08;
+    ctx.save();ctx.rotate(lean);
+    /* legs */
+    ctx.strokeStyle='#5b4a3f';ctx.lineCap='round';ctx.lineWidth=9*s;ctx.beginPath();
+    ctx.moveTo(-8*s,18*s);ctx.lineTo(-16*s-hop*10*s,38*s);ctx.moveTo(10*s,18*s);ctx.lineTo(22*s+hop*8*s,36*s);ctx.stroke();
+    ctx.fillStyle='#3a2d24';ctx.beginPath();ctx.ellipse(-20*s-hop*10*s,40*s,13*s,4*s,0,0,6.29);ctx.ellipse(26*s+hop*8*s,38*s,13*s,4*s,0,0,6.29);ctx.fill();
+    /* muscular torso */
+    var tb=function(){ctx.beginPath();ctx.moveTo(-24*s,-28*s);ctx.bezierCurveTo(-30*s,2*s,-18*s,24*s,0,26*s);
+      ctx.bezierCurveTo(20*s,24*s,30*s,0,24*s,-28*s);ctx.bezierCurveTo(12*s,-40*s,-14*s,-40*s,-24*s,-28*s);ctx.closePath()};
+    ctx.fillStyle=bodyGrad('#efe6da','#cbb9a6','#8a7460',-40*s,26*s);tb();ctx.fill();rimLight(tb,rim);drawFur(s);
+    ctx.fillStyle='rgba(255,255,255,0.75)';ctx.beginPath();ctx.ellipse(2*s,4*s,13*s,18*s,0,0,6.29);ctx.fill();
+    /* arms + claws */
+    ctx.strokeStyle='#a68d76';ctx.lineWidth=8*s;ctx.beginPath();
+    ctx.moveTo(18*s,-20*s);ctx.quadraticCurveTo(38*s,-8*s,42*s,12*s+hop*6*s);
+    ctx.moveTo(-18*s,-20*s);ctx.quadraticCurveTo(-36*s,-4*s,-34*s,14*s-hop*5*s);ctx.stroke();
+    ctx.strokeStyle='#f5efe4';ctx.lineWidth=2*s;ctx.beginPath();
+    for(var cl=-1;cl<=1;cl++){ctx.moveTo((42+cl*4)*s,(12+hop*6)*s);ctx.lineTo((48+cl*5)*s,(20+hop*6)*s)}ctx.stroke();
+    /* head + ears */
+    for(var be=0;be<2;be++){ctx.save();ctx.translate((be?9:-7)*s,-58*s);ctx.rotate((be?0.28:-0.18)+(alert?-0.15:0.25));
+      ctx.fillStyle='#d9c8b8';ctx.beginPath();ctx.ellipse(0,-30*s,7*s,34*s,0,0,6.29);ctx.fill();
+      ctx.fillStyle='#e58aa0';ctx.beginPath();ctx.ellipse(1*s,-30*s,3.2*s,26*s,0,0,6.29);ctx.fill();ctx.restore()}
+    ctx.fillStyle=bodyGrad('#f4eadf','#d3bfa9','#9a826c',-72*s,-34*s);
+    ctx.beginPath();ctx.ellipse(2*s,-52*s,19*s,17*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillRect(-3*s,-38*s,6*s,9*s);ctx.strokeStyle='#8a7460';ctx.strokeRect(-3*s,-38*s,6*s,9*s);
+    ctx.fillStyle='#d45d7a';ctx.beginPath();ctx.ellipse(15*s,-46*s,4*s,3*s,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#c1121f';ctx.beginPath();ctx.arc(9*s,-56*s,3.2*s,0,6.29);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(10*s,-57*s,1*s,0,6.29);ctx.fill();
+    ctx.restore();
+    if(a.maxhp>1&&a.state!=='dead'){ctx.scale(a.dir,1);ctx.fillStyle='rgba(0,0,0,0.65)';ctx.fillRect(-34,-118*s,68,8);
+      ctx.fillStyle='#c1121f';ctx.fillRect(-32,-116*s,64*Math.max(0,a.hp/a.maxhp),4);ctx.scale(a.dir,1)}
   }else if(a.sp==='duck'){
     var flap=Math.sin(a.ph*4);
     ctx.globalAlpha=0.7;ctx.fillStyle='#38434f';ctx.beginPath();
@@ -756,7 +839,10 @@ function drawAnimal(g,a){
   }
   if(a.hitFlash>0){ctx.globalAlpha=Math.min(0.75,a.hitFlash);ctx.fillStyle=a.sp==='stag'?'#ffe9a8':'#ffffff';
     ctx.beginPath();ctx.ellipse(0,-2*s,36*s,24*s,0,0,6.29);ctx.fill();ctx.globalAlpha=1}
-  if(alert){ctx.scale(a.dir,1);var by=-70*s;ctx.fillStyle='rgba(10,12,16,0.7)';ctx.beginPath();ctx.arc(0,by-6,11,0,6.29);ctx.fill();
+  if(a.maxhp>1&&a.sp!=='bunny'&&a.state!=='dead'){ctx.save();ctx.scale(a.dir,1);
+    ctx.fillStyle='rgba(0,0,0,0.65)';ctx.fillRect(-30,-66*s,60,7);
+    ctx.fillStyle='#c1121f';ctx.fillRect(-28,-64*s,56*Math.max(0,a.hp/a.maxhp),3);ctx.restore()}
+  if(alert&&a.state!=='dead'){ctx.scale(a.dir,1);var by=-70*s;ctx.fillStyle='rgba(10,12,16,0.7)';ctx.beginPath();ctx.arc(0,by-6,11,0,6.29);ctx.fill();
     ctx.fillStyle='#ffd970';ctx.font='900 16px system-ui';ctx.textAlign='center';ctx.fillText('!',0,by)}
   ctx.restore();
 }
@@ -854,6 +940,7 @@ function draw(){
     ctx.beginPath();ctx.moveTo(W/2,H-26);ctx.lineTo(t0.x,t0.y);ctx.stroke()}
   for(var j=G.parts.length-1;j>=0;j--){ /* star-bursts: 4-ray stars, alpha fade */
     var q=G.parts[j],al=1-q.age/q.life,rr=2+3*al;
+    if(q.blood){ctx.globalAlpha=al;ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.x,q.y,2.6*al+0.8,0,6.29);ctx.fill();continue}
     if(q.puff){ctx.globalAlpha=al*0.9;ctx.fillStyle=q.col;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.rot);
       ctx.beginPath();ctx.ellipse(0,0,4.5*al+1.5,1.8,0,0,6.29);ctx.fill();ctx.restore();continue}
     ctx.globalAlpha=al;ctx.strokeStyle=q.col;ctx.lineWidth=2;ctx.beginPath();
@@ -882,6 +969,19 @@ function draw(){
   ctx.restore();
   /* foreground grass fringe (parallax with aim) */
   if(L.fg){var fgo=(W/2-G.aim.x)*0.12;ctx.drawImage(L.fg,fgo-12,H-L.fg.height+4+Math.max(0,G.recoil)*3,W+24,L.fg.height)}
+  if(ROUNDS[G.round].vehicle){ /* moving truck bed: rails, tailgate, bounce */
+    var tb2=Math.sin(G.swayT*9.1)*4;
+    ctx.save();ctx.translate(0,tb2);
+    ctx.fillStyle='#15181d';ctx.fillRect(0,H-74,W,74);
+    ctx.fillStyle='#232830';ctx.fillRect(0,H-74,W,14);
+    ctx.strokeStyle='#3d4654';ctx.lineWidth=5;ctx.beginPath();
+    ctx.moveTo(8,H-118);ctx.lineTo(8,H-58);ctx.moveTo(W-8,H-118);ctx.lineTo(W-8,H-58);
+    ctx.moveTo(0,H-112);ctx.lineTo(W,H-112);ctx.moveTo(0,H-88);ctx.lineTo(W,H-88);ctx.stroke();
+    ctx.fillStyle='#f2c14e';ctx.font='900 13px system-ui';ctx.textAlign='center';
+    ctx.fillText('TRUCK BED — HOLD ON',W/2,H-38);
+    ctx.fillStyle='#c1121f';ctx.fillRect(14,H-30,34,10);ctx.fillRect(W-48,H-30,34,10);
+    ctx.restore();
+  }
   /* rifle barrel rising from the bottom, kicks with recoil */
   var rk=G.recoil*14,bxp=W/2+(p.x-W/2)*0.18,byp=H+4+rk;
   ctx.save();ctx.translate(bxp,byp);ctx.rotate((p.x-W/2)/W*0.35);
@@ -935,7 +1035,7 @@ function drawReticle(p){
 /* ---------- HUD ---------- */
 function updHUD(){
   scorepill.textContent=G.score;
-  roundpill.textContent='R'+(G.round+1)+'/6 '+RANGES[ROUNDS[G.round].range].name;
+  roundpill.textContent='R'+(G.round+1)+'/'+ROUNDS.length+' '+(ROUNDS[G.round].vehicle?'TRUCK BED':RANGES[ROUNDS[G.round].range].name);
   timepill.textContent=Math.ceil(G.timeLeft)+'s';
   var wa={0:'\u2192',1:'\u2198',2:'\u2193',3:'\u2199',4:'\u2190',5:'\u2196',6:'\u2191',7:'\u2197'}[Math.round(((G.wind.ang%6.283)+6.283)%6.283/0.785)%8];
   windpill.textContent=wa+' '+Math.round(G.wind.spd);
@@ -965,7 +1065,7 @@ function tick(g,dt){
   try{SFX.tick(dt,g.animals)}catch(e){}
   for(var j=g.popups.length-1;j>=0;j--){g.popups[j].age+=dt;if(g.popups[j].age>1.1)g.popups.splice(j,1)}
   if(g.shake>0)g.shake=Math.max(0,g.shake-dt*30);
-  for(var k=g.parts.length-1;k>=0;k--){var q=g.parts[k];q.age+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.puff){q.vy+=140*dt;q.vx*=0.97;q.rot+=dt*4}if(q.age>q.life)g.parts.splice(k,1)}
+  for(var k=g.parts.length-1;k>=0;k--){var q=g.parts[k];q.age+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.blood){q.vy+=320*dt}if(q.puff){q.vy+=140*dt;q.vx*=0.97;q.rot+=dt*4}if(q.age>q.life)g.parts.splice(k,1)}
   for(var f2=g.fx.length-1;f2>=0;f2--){g.fx[f2].age+=dt;if(g.fx[f2].age>g.fx[f2].life)g.fx.splice(f2,1)}
   for(var ia=0;ia<g.animals.length;ia++){var aa=g.animals[ia];if(aa.hitFlash)aa.hitFlash=Math.max(0,aa.hitFlash-dt*2.5)}
   g.timeLeft-=dt;
@@ -975,7 +1075,7 @@ function tick(g,dt){
 function endRound(g){
   if(g.round>=ROUNDS.length-1){endSeason(g);return}
   g.round++;HUNT.startRound(g,g.round);try{SFX.round()}catch(e){}
-  showBanner('ROUND '+(g.round+1),RANGES[ROUNDS[g.round].range].name+' — wind picks up',2.2);
+  showBanner(ROUNDS[g.round].vehicle?'MOVING VEHICLE':'ROUND '+(g.round+1),ROUNDS[g.round].vehicle?'Truck bed finale — bounce, road speed, Bunny Man':'Wind picks up — big game about',2.4);
   updHUD();
 }
 function endSeason(g){
@@ -988,9 +1088,11 @@ function endSeason(g){
   document.getElementById('summary').classList.remove('hidden');
 }
 function renderTrophies(el,t){
-  var names={deer:'Deer',boar:'Boar',rabbit:'Rabbit',duck:'Duck',stag:'Golden Stag'};
+  var names={deer:'Deer',boar:'Boar',rabbit:'Rabbit',duck:'Duck',stag:'Golden Stag',bunny:'Bunny Man'};
   var h='';
-  for(var k in names)h+='<div class="tcard"><b>'+names[k]+'</b><span>'+(t.tr[k]||0)+'</span></div>';
+  for(var k in names)h+='<div class="tcard"><b>'+names[k]+' x'+((t.counts&&t.counts[k])||0)+'</b><span>'+(t.tr[k]||0)+'</span></div>';
+  h+='<div class="tcard"><b>BRUTAL KILLS</b><span>'+(t.brutal||0)+'</span></div>';
+  h+='<div class="tcard"><b>TRUCK KILLS</b><span>'+(t.vehicleKills||0)+'</span></div>';
   h+='<div class="tcard"><b>BEST SEASON</b><span>'+t.best+'</span></div>';
   el.innerHTML=h;
 }
