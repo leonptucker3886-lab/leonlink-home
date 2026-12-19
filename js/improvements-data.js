@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'pocketforge-v2',d:'2026-12-18',cat:'site',v:'v2',
+ t:'PocketForge v2 — 17 templates and a design studio',
+ s:'The offline app builder grew: 8 new working templates (to-do list, budget tracker, workout timer, flash cards, invoice/estimate, photo gallery, random picker, menu/price list), a design studio with 8 themes, fonts, corners, backgrounds, widths, button styles and app icons, plus template search, find-and-replace, snapshots, full backup/restore, share-the-file, tablet preview and a preview error log. Still one file, still no signal needed.',
+ details:['Design studio writes a visible pf-design style block into your app code — themes from Forge Night to Parchment and Ocean Light, five fonts, pill-to-sharp corners, glow/dots/grid/sunset backgrounds, outline/shadow/flat buttons. Exported apps carry the design with them; nothing is locked in PocketForge.','Find templates fast: search box plus category chips (Business, Games, Life, Money, Learn, Show) with a live count. Insert-a-piece grew to 17 pieces including call/text buttons, progress bar, quote, accordion, table, checklist and a working search box.','Safety net: manual snapshots with restore (current code is snapshotted first), rename projects, and one-tap backup of every project/snapshot/design to a JSON file you can restore later. Preview now reports script errors in plain language instead of going blank, and Share sends the app file straight from the phone.'],
+ u:'/pocketforge/',ul:'Start forging'},
 {id:'pocketforge',d:'2026-12-18',cat:'site',v:'New tool',
  t:'PocketForge — build apps offline, on your phone',
  s:'A whole app builder in one page: 9 templates (clicker game, habit tracker, quiz, notes, money calculator, countdown, link card, landing page, blank), a code editor with insert-a-piece buttons, live preview, projects saved on your device, and export as a single .html file or an installable ZIP pack. Works with no signal once loaded — download PocketForge itself as one file and keep it anywhere.',

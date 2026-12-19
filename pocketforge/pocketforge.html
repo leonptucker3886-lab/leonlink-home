@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14100b">
-<meta name="description" content="PocketForge by LeonLink — build real apps on your phone, fully offline. Templates, editor, live preview, export HTML or ZIP.">
+<meta name="description" content="PocketForge by LeonLink — build real apps on your phone, fully offline. 17 templates, design studio, editor, live preview, export HTML or ZIP.">
 <title>PocketForge — Build Apps Offline · LeonLink</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -92,6 +92,17 @@ nav#tabs button.on{color:var(--gold)}
   border:1px solid var(--gold2);padding:12px 18px;border-radius:999px;font-size:14px;
   opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+input[type=search],input[type=text].tool,select.tool{width:100%;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;padding:0 14px;font-family:inherit}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.toolgrid{grid-template-columns:1fr}}
+.themeGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:560px){.themeGrid{grid-template-columns:repeat(2,1fr)}}
+.themeBtn{min-height:64px;border-radius:14px;border:2px solid var(--line);cursor:pointer;font:inherit;font-weight:700;padding:8px}
+.themeBtn.sel{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.cat{color:var(--gold)!important;font-size:11px!important;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.chip.sel{background:var(--gold);color:#241a08;border-color:var(--gold);font-weight:800}
+#errLog{display:none;background:#2a140f;border:1px solid #7a3a28;color:#ffd9cc;border-radius:12px;padding:12px 14px;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;margin-top:10px}
+.designNote{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -101,7 +112,7 @@ nav#tabs button.on{color:var(--gold)}
     <div class="anvil" aria-hidden="true">⚒️</div>
     <div>
       <h1>Pocket<span class="gold">Forge</span></h1>
-      <div class="sub">LEONLINK PRESENTS · build apps offline, right on your phone</div>
+      <div class="sub">LEONLINK PRESENTS · v2 · build apps offline, right on your phone</div>
     </div>
   </div>
   <div class="projrow">
@@ -115,6 +126,9 @@ nav#tabs button.on{color:var(--gold)}
   <section class="tab on" id="tab-templates">
     <h2>Start from a template</h2>
     <p class="lede">Tap one and it loads into the editor, ready to change. Everything runs on this device — no account, no internet needed after this page loads.</p>
+    <input type="search" id="tplSearch" placeholder="Search 17 templates… try money, game, list" aria-label="Search templates">
+    <div class="chips" id="tplCats"></div>
+    <div class="meta" id="tplCount"></div>
     <div class="grid" id="tplGrid"></div>
     <div class="note"><b>Offline for real:</b> bookmark this page or add it to your home screen, or download PocketForge itself as one file from the Projects tab. Your apps and projects are saved on this device only.</div>
   </section>
@@ -125,11 +139,46 @@ nav#tabs button.on{color:var(--gold)}
     <p class="lede">Change the words, tap Preview, see it live. The code below is the whole app — one file, nothing hidden.</p>
     <label class="lbl">Accent color</label>
     <div class="swatches" id="swatches"></div>
+    <label class="lbl">Design studio — theme</label>
+    <div class="themeGrid" id="themes"></div>
+    <div class="toolgrid">
+      <div><label class="lbl" for="fontSel">Font</label><select class="tool" id="fontSel">
+        <option value="system">Clean system</option><option value="serif">Georgia serif</option>
+        <option value="rounded">Friendly rounded</option><option value="mono">Typewriter mono</option>
+        <option value="bold">Big bold display</option></select></div>
+      <div><label class="lbl" for="shapeSel">Corners</label><select class="tool" id="shapeSel">
+        <option value="16">Soft rounded</option><option value="6">Sharp</option>
+        <option value="26">Extra round</option><option value="999">Pill buttons</option></select></div>
+      <div><label class="lbl" for="bgSel">Background</label><select class="tool" id="bgSel">
+        <option value="plain">Plain</option><option value="glow">Top glow</option>
+        <option value="dots">Dots</option><option value="grid">Grid lines</option>
+        <option value="sunset">Sunset wash</option></select></div>
+      <div><label class="lbl" for="widthSel">App width</label><select class="tool" id="widthSel">
+        <option value="680">Phone / reading</option><option value="460">Narrow card</option>
+        <option value="980">Wide</option><option value="1200">Full desktop</option></select></div>
+      <div><label class="lbl" for="btnSel">Buttons</label><select class="tool" id="btnSel">
+        <option value="solid">Solid</option><option value="outline">Outline</option>
+        <option value="shadow">Lifted shadow</option><option value="flat">Flat minimal</option></select></div>
+      <div><label class="lbl" for="iconSel">App icon</label><select class="tool" id="iconSel">
+        <option>⚒️</option><option>🦁</option><option>🐶</option><option>⭐</option><option>🔥</option>
+        <option>💰</option><option>🎮</option><option>❤️</option><option>🌙</option><option>🚀</option></select></div>
+    </div>
+    <p class="designNote">Design choices write a small <b>pf-design</b> style block into your app code — visible, editable, and exported with it. Nothing is locked in PocketForge.</p>
     <label class="lbl">Insert a piece</label>
     <div class="chips" id="snippets"></div>
     <label class="lbl" for="code">App code (HTML)</label>
     <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
     <div class="meta" id="codeMeta"></div>
+    <label class="lbl">Find &amp; replace</label>
+    <div class="toolgrid">
+      <input type="text" class="tool" id="findTxt" placeholder="Find this text">
+      <input type="text" class="tool" id="replTxt" placeholder="Replace with">
+    </div>
+    <div class="btnrow">
+      <button class="btn" id="replaceBtn">Replace all</button>
+      <button class="btn" id="copyCodeBtn">Copy code</button>
+      <button class="btn" id="snapshotBtn">Save snapshot</button>
+    </div>
     <div class="btnrow">
       <button class="btn gold" id="goPreview">▶ Preview it</button>
       <button class="btn" id="undoBtn">↩ Undo edit</button>
@@ -145,6 +194,11 @@ nav#tabs button.on{color:var(--gold)}
       <button class="btn" id="refreshBtn">⟳ Refresh</button>
       <button class="btn" id="widthBtn">↔ Full width</button>
       <button class="btn" id="fullBtn">⛶ Full screen</button>
+    </div>
+    <div id="errLog" role="alert"></div>
+    <div class="btnrow">
+      <button class="btn" id="shareBtn">↗ Share app file</button>
+      <button class="btn" id="tabletBtn">▭ Tablet width</button>
     </div>
     <div class="btnrow">
       <button class="btn gold" id="dlHtml">⬇ Download app (.html)</button>
@@ -162,7 +216,15 @@ nav#tabs button.on{color:var(--gold)}
       <button class="btn" id="importBtn">⬆ Import .html</button>
       <input type="file" id="importFile" accept=".html,.htm,text/html" hidden>
     </div>
+    <div class="btnrow">
+      <button class="btn" id="backupBtn">⬇ Backup all projects</button>
+      <button class="btn" id="restoreBtn">⬆ Restore backup</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    </div>
     <div id="projList"></div>
+    <h2 style="margin-top:22px">Snapshots</h2>
+    <p class="lede">Manual save-points of the app you are editing. Restore one and your current code is snapshotted first, so nothing is lost.</p>
+    <div id="snapList"></div>
     <div class="note"><b>Take PocketForge offline:</b> download this builder as a single file and keep it anywhere — it works with no connection at all.
       <div class="btnrow" style="margin-bottom:0"><button class="btn" id="dlSelf">⬇ Download PocketForge (.html)</button></div>
     </div>
@@ -375,6 +437,144 @@ var TEMPLATES=[
  "<a class=\"link\" href=\"mailto:you@example.com\">✉️ Email me</a>\n"+
  "<a class=\"link\" href=\"tel:+12705550123\">📞 Call me</a>",
  "/* Edit the links above — href is where each button goes. */")}}
+,{id:"todo",ico:"📋",name:"To-Do List",desc:"Tasks with checkboxes, priorities, and a done counter. Saves on device.",
+ make:function(n){return shell(n,
+ ".task{display:flex;gap:12px;align-items:center}.task b{flex:1}.task.done b{text-decoration:line-through;color:var(--muted)}"+
+ ".box{width:52px;height:52px;flex:0 0 52px;border-radius:14px;border:2px solid #3a2f21;background:#171310;color:var(--accent);font-size:24px;padding:0}"+
+ ".box.done{background:var(--accent);color:#241a08}.pri{font-size:12px;color:var(--accent);font-weight:800}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\" id=\"count\"></p>\n<div class=\"card\">"+
+ "<input id=\"task\" placeholder=\"What needs doing?\">\n<select id=\"pri\"><option>Normal</option><option>Important</option><option>Later</option></select>"+
+ "<button id=\"add\">Add task</button></div>\n<div id=\"list\"></div>",
+ "var KEY='todo_v1',tasks=JSON.parse(localStorage.getItem(KEY)||'[]');\n"+
+ "function save(){localStorage.setItem(KEY,JSON.stringify(tasks))}\n"+
+ "function draw(){var L=document.getElementById('list');L.innerHTML='';var done=0;\n"+
+ " tasks.forEach(function(t,i){if(t.done)done++;var d=document.createElement('div');d.className='card task'+(t.done?' done':'');\n"+
+ " d.innerHTML='<button class=\"box'+(t.done?' done':'')+'\">'+(t.done?'✓':'')+'</button><b></b><span class=\"pri\"></span>';\n"+
+ " d.querySelector('b').textContent=t.t;d.querySelector('.pri').textContent=t.p;\n"+
+ " d.querySelector('button').onclick=function(){t.done=!t.done;save();draw()};L.appendChild(d)});\n"+
+ " document.getElementById('count').textContent=done+' of '+tasks.length+' done'}\n"+
+ "document.getElementById('add').onclick=function(){var v=document.getElementById('task').value.trim();if(!v)return;\n"+
+ " tasks.unshift({t:v,p:document.getElementById('pri').value,done:false});document.getElementById('task').value='';save();draw()};\ndraw();")}},
+
+{id:"budget",ico:"💵",name:"Budget Tracker",desc:"Money in, money out, running balance. Saves on device.",
+ make:function(n){return shell(n,
+ ".bal{text-align:center;font-size:46px;font-weight:800;color:var(--accent)}.row{display:flex;justify-content:space-between;gap:10px}"+
+ ".in{color:#7fc97f;font-weight:800}.out{color:#e07a5f;font-weight:800}.del{width:auto;min-height:36px;background:none;color:#e07a5f;padding:0}",
+ "<h1>"+esc(n)+"</h1>\n<div class=\"card\"><div class=\"bal\" id=\"bal\">$0</div><p class=\"sub\" style=\"text-align:center;margin:0\">current balance</p></div>"+
+ "<div class=\"card\"><input id=\"what\" placeholder=\"What was it? Gas, pay, groceries…\">"+
+ "<input id=\"amt\" type=\"number\" inputmode=\"decimal\" placeholder=\"Amount $\">"+
+ "<select id=\"kind\"><option value=\"out\">Money out</option><option value=\"in\">Money in</option></select>"+
+ "<button id=\"add\">Add entry</button></div><div id=\"list\"></div>",
+ "var KEY='budget_v1',rows=JSON.parse(localStorage.getItem(KEY)||'[]');\n"+
+ "function save(){localStorage.setItem(KEY,JSON.stringify(rows))}\n"+
+ "function draw(){var bal=0,L=document.getElementById('list');L.innerHTML='';\n"+
+ " rows.forEach(function(r,i){bal+=r.k==='in'?r.a:-r.a;var d=document.createElement('div');d.className='card row';\n"+
+ " d.innerHTML='<span></span><span class=\"'+r.k+'\">'+(r.k==='in'?'+':'−')+'$'+r.a.toFixed(2)+'</span><button class=\"del\">×</button>';\n"+
+ " d.querySelector('span').textContent=r.w;d.querySelector('.del').onclick=function(){rows.splice(i,1);save();draw()};L.appendChild(d)});\n"+
+ " document.getElementById('bal').textContent='$'+bal.toFixed(2)}\n"+
+ "document.getElementById('add').onclick=function(){var w=document.getElementById('what').value.trim(),a=+document.getElementById('amt').value;\n"+
+ " if(!w||!a)return;rows.unshift({w:w,a:a,k:document.getElementById('kind').value});save();draw()};\ndraw();")}},
+
+{id:"workout",ico:"🏋️",name:"Workout Timer",desc:"Rounds, work/rest timer, and a big start button.",
+ make:function(n){return shell(n,
+ ".clock{text-align:center;font-size:76px;font-weight:800;color:var(--accent);margin:12px 0}.phase{text-align:center;color:var(--muted);font-size:18px}",
+ "<h1 style=\"text-align:center\">"+esc(n)+"</h1>\n<div class=\"phase\" id=\"phase\">Ready</div><div class=\"clock\" id=\"clock\">0:30</div>"+
+ "<div class=\"card\"><label>Work seconds</label><input id=\"work\" type=\"number\" value=\"30\">"+
+ "<label>Rest seconds</label><input id=\"rest\" type=\"number\" value=\"15\">"+
+ "<label>Rounds</label><input id=\"rounds\" type=\"number\" value=\"6\">"+
+ "<button id=\"go\">Start</button></div>",
+ "var t=null,left=0,phase='work',round=1;\n"+
+ "function fmt(s){return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}\n"+
+ "function show(){document.getElementById('clock').textContent=fmt(left);\n"+
+ " document.getElementById('phase').textContent=phase.toUpperCase()+' · round '+round}\n"+
+ "function beep(){try{var c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();o.stop(c.currentTime+.18)}catch(e){}}\n"+
+ "document.getElementById('go').onclick=function(){clearInterval(t);round=1;phase='work';left=+document.getElementById('work').value||30;show();\n"+
+ " t=setInterval(function(){left--;if(left<0){beep();\n"+
+ "  if(phase==='work'){phase='rest';left=+document.getElementById('rest').value||15}\n"+
+ "  else{round++;if(round>(+document.getElementById('rounds').value||6)){clearInterval(t);document.getElementById('phase').textContent='DONE 💪';left=0;show();return}\n"+
+ "  phase='work';left=+document.getElementById('work').value||30}}\n show()},1000)};\nshow();")}},
+
+{id:"flashcards",ico:"🃏",name:"Flash Cards",desc:"Tap to flip, shuffle, know/don't-know pile. Edit the deck.",
+ make:function(n){return shell(n,
+ ".flash{min-height:230px;display:grid;place-items:center;text-align:center;font-size:28px;font-weight:700;cursor:pointer;line-height:1.4}"+
+ ".row{display:flex;gap:10px}.row button{flex:1}.ghost{background:var(--card);color:var(--ink);border:1px solid #3a2f21}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\" id=\"prog\"></p><div class=\"card flash\" id=\"card\">Tap to flip</div>"+
+ "<div class=\"row\"><button class=\"ghost\" id=\"no\">Still learning</button><button id=\"yes\">I know it ✓</button></div>"+
+ "<div style=\"height:10px\"></div><button class=\"ghost\" id=\"shuffle\">🔀 Shuffle deck</button>",
+ "var DECK=[['Capital of Kentucky?','Frankfort'],['7 × 8 = ?','56'],['H2O is…?','Water'],['First president?','George Washington'],['How many minutes in 2.5 hours?','150']];\n"+
+ "var i=0,flip=false,known=0;\nfunction draw(){document.getElementById('prog').textContent='Card '+(i+1)+' of '+DECK.length+' · known '+known;\n"+
+ " document.getElementById('card').textContent=flip?DECK[i][1]:DECK[i][0]}\n"+
+ "document.getElementById('card').onclick=function(){flip=!flip;draw()};\n"+
+ "function next(k){if(k)known++;i=(i+1)%DECK.length;flip=false;draw()}\n"+
+ "document.getElementById('yes').onclick=function(){next(true)};\n"+
+ "document.getElementById('no').onclick=function(){next(false)};\n"+
+ "document.getElementById('shuffle').onclick=function(){DECK.sort(function(){return Math.random()-.5});i=0;known=0;flip=false;draw()};\ndraw();")}},
+
+{id:"invoice",ico:"🧾",name:"Invoice / Estimate",desc:"Line items, total, print or save as PDF from the browser.",
+ make:function(n){return shell(n,
+ ".row{display:flex;justify-content:space-between;gap:10px}.total{font-size:34px;font-weight:800;color:var(--accent);text-align:right}"+
+ "@media print{button,input{display:none}body{background:#fff;color:#111}.card{border-color:#ccc;background:#fff}}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\" id=\"date\"></p><div class=\"card\">"+
+ "<input id=\"job\" placeholder=\"Job or item — e.g. Chimney cleaning\"><input id=\"price\" type=\"number\" inputmode=\"decimal\" placeholder=\"Price $\">"+
+ "<button id=\"add\">Add line</button></div><div id=\"list\"></div>"+
+ "<div class=\"card\"><div class=\"total\" id=\"total\">$0.00</div></div>"+
+ "<button onclick=\"window.print()\">🖨 Print / save PDF</button>",
+ "document.getElementById('date').textContent=new Date().toLocaleDateString();\n"+
+ "var rows=[],total=0;\ndocument.getElementById('add').onclick=function(){\n"+
+ " var j=document.getElementById('job').value.trim(),p=+document.getElementById('price').value;if(!j||!p)return;\n"+
+ " total+=p;var d=document.createElement('div');d.className='card row';\n"+
+ " d.innerHTML='<span></span><b>$'+p.toFixed(2)+'</b>';d.querySelector('span').textContent=j;\n"+
+ " document.getElementById('list').appendChild(d);\n"+
+ " document.getElementById('total').textContent='$'+total.toFixed(2)};")}},
+
+{id:"gallery",ico:"🖼️",name:"Photo Gallery",desc:"Add photo links, big tap-to-view grid. Works with any image URL.",
+ make:function(n){return shell(n,
+ ".grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid img{width:100%;height:150px;object-fit:cover;border-radius:14px;cursor:pointer}"+
+ "#big{width:100%;border-radius:16px;display:none;margin-bottom:12px}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\">Tap a photo to see it big.</p><img id=\"big\">"+
+ "<div class=\"grid\" id=\"grid\"></div><div style=\"height:12px\"></div>"+
+ "<div class=\"card\"><input id=\"url\" placeholder=\"Paste a photo link (https://…)\"><button id=\"add\">Add photo</button></div>",
+ "var KEY='gallery_v1',pics=JSON.parse(localStorage.getItem(KEY)||'[]');\n"+
+ "function draw(){var g=document.getElementById('grid');g.innerHTML='';\n"+
+ " if(!pics.length)g.innerHTML='<p class=\"sub\">No photos yet — paste a link below.</p>';\n"+
+ " pics.forEach(function(u){var im=document.createElement('img');im.src=u;im.loading='lazy';\n"+
+ " im.onclick=function(){var b=document.getElementById('big');b.src=u;b.style.display='block';window.scrollTo(0,0)};g.appendChild(im)})}\n"+
+ "document.getElementById('add').onclick=function(){var u=document.getElementById('url').value.trim();if(!u)return;\n"+
+ " pics.unshift(u);localStorage.setItem(KEY,JSON.stringify(pics));document.getElementById('url').value='';draw()};\ndraw();")}},
+
+{id:"picker",ico:"🎲",name:"Random Picker",desc:"Dice, coin flip, and pick-a-name for decisions and games.",
+ make:function(n){return shell(n,
+ ".big{text-align:center;font-size:84px;margin:8px 0}.result{text-align:center;font-size:24px;font-weight:800;color:var(--accent);min-height:34px}"+
+ ".row{display:flex;gap:10px}.row button{flex:1}",
+ "<h1 style=\"text-align:center\">"+esc(n)+"</h1>\n<div class=\"big\" id=\"face\">🎲</div><div class=\"result\" id=\"result\">Tap a button</div>"+
+ "<div style=\"height:12px\"></div><div class=\"row\"><button id=\"dice\">Roll dice</button><button id=\"coin\">Flip coin</button></div>"+
+ "<div style=\"height:12px\"></div><div class=\"card\"><textarea id=\"names\" rows=\"4\">Leon\nMushroom\nField Marshall</textarea>"+
+ "<button id=\"pick\">Pick one at random</button></div>",
+ "var F=['⚀','⚁','⚂','⚃','⚄','⚅'];\n"+
+ "function spin(final,face){var n=0,t=setInterval(function(){document.getElementById('face').textContent=F[Math.floor(Math.random()*6)];\n"+
+ " if(++n>10){clearInterval(t);document.getElementById('face').textContent=face;document.getElementById('result').textContent=final}},70)}\n"+
+ "document.getElementById('dice').onclick=function(){var a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);\n"+
+ " spin(a+' + '+b+' = '+(a+b),F[a-1])};\n"+
+ "document.getElementById('coin').onclick=function(){var h=Math.random()<.5;spin(h?'HEADS':'TAILS',h?'🪙':'🌕')};\n"+
+ "document.getElementById('pick').onclick=function(){var list=document.getElementById('names').value.split('\\n').filter(function(x){return x.trim()});\n"+
+ " if(list.length)spin(list[Math.floor(Math.random()*list.length)].trim(),'🏆')};")}},
+
+{id:"menu",ico:"🍽️",name:"Menu / Price List",desc:"Items, prices, tap to build an order total.",
+ make:function(n){return shell(n,
+ ".item{display:flex;gap:12px;align-items:center}.item b{flex:1}.item small{color:var(--muted);display:block}"+
+ ".price{color:var(--accent);font-weight:800}.qty{width:52px;height:52px;flex:0 0 52px;padding:0;border-radius:14px}"+
+ ".total{text-align:center;font-size:36px;font-weight:800;color:var(--accent)}",
+ "<h1>"+esc(n)+"</h1>\n<p class=\"sub\">Tap + to add to the order.</p><div id=\"list\"></div>"+
+ "<div class=\"card\"><div class=\"total\" id=\"total\">$0.00</div><p class=\"sub\" style=\"text-align:center;margin:0\" id=\"items\">nothing yet</p></div>",
+ "var MENU=[['Classic Burger','Beef, cheese, house sauce',9.5],['Chicken Plate','Grilled chicken + two sides',12],['Garden Salad','Fresh greens, ranch',7.25],['Sweet Tea','Large, refillable',2.5],['Pie Slice','Ask what is fresh',4.75]];\n"+
+ "var order={};\nfunction draw(){var L=document.getElementById('list');L.innerHTML='';var tot=0,count=0;\n"+
+ " MENU.forEach(function(m,i){var q=order[i]||0;tot+=q*m[2];count+=q;var d=document.createElement('div');d.className='card item';\n"+
+ " d.innerHTML='<div style=\"flex:1\"><b></b><small></small></div><span class=\"price\">$'+m[2].toFixed(2)+'</span><button class=\"qty\">'+(q?'＋ '+q:'＋')+'</button>';\n"+
+ " d.querySelector('b').textContent=m[0];d.querySelector('small').textContent=m[1];\n"+
+ " d.querySelector('button').onclick=function(){order[i]=(order[i]||0)+1;draw()};L.appendChild(d)});\n"+
+ " document.getElementById('total').textContent='$'+tot.toFixed(2);\n"+
+ " document.getElementById('items').textContent=count?count+' item'+(count>1?'s':'')+' in the order':'nothing yet'}\ndraw();")}}
+
 ];
 
 var SNIPPETS=[
@@ -431,10 +631,12 @@ document.querySelectorAll("nav#tabs button").forEach(function(b){
 $("goPreview").onclick=function(){showTab("preview")};
 
 /* ---------- templates ---------- */
+var TPL_CATS={blank:"Start",landing:"Business",clicker:"Games",tracker:"Life",quiz:"Games",notes:"Life",calc:"Money",countdown:"Life",links:"Business",todo:"Life",budget:"Money",workout:"Life",flashcards:"Learn",invoice:"Business",gallery:"Show",picker:"Games",menu:"Business"};
 var tplGrid=$("tplGrid");
 TEMPLATES.forEach(function(t){
   var b=document.createElement("button");b.className="card";b.dataset.id=t.id;
-  b.innerHTML="<span class=\"ico\">"+t.ico+"</span><b>"+esc(t.name)+"</b><span>"+esc(t.desc)+"</span>";
+  b.dataset.cat=TPL_CATS[t.id]||"More";b.dataset.search=(t.name+" "+t.desc+" "+b.dataset.cat).toLowerCase();
+  b.innerHTML="<span class=\"ico\">"+t.ico+"</span><span class=\"cat\">"+esc(b.dataset.cat)+"</span><b>"+esc(t.name)+"</b><span>"+esc(t.desc)+"</span>";
   b.onclick=function(){
     document.querySelectorAll("#tplGrid .card").forEach(function(c){c.classList.toggle("sel",c===b)});
     setCode(t.make(appName()),true);
@@ -445,6 +647,17 @@ TEMPLATES.forEach(function(t){
 });
 
 /* ---------- accent + snippets ---------- */
+SNIPPETS.push(
+ {label:"＋ Call / text buttons",code:"<div style=\"display:flex;gap:10px\">\n  <a href=\"tel:+12705550123\" style=\"flex:1;text-align:center;background:var(--accent);color:#241a08;border-radius:14px;padding:17px;text-decoration:none;font-weight:800\">📞 Call</a>\n  <a href=\"sms:+12705550123\" style=\"flex:1;text-align:center;background:var(--card);color:var(--ink);border:1px solid #3a2f21;border-radius:14px;padding:17px;text-decoration:none;font-weight:800\">💬 Text</a>\n</div>\n"},
+ {label:"＋ Progress bar",code:"<div class=\"card\">\n  <b>Progress</b>\n  <div style=\"height:18px;background:#171310;border-radius:999px;overflow:hidden;margin-top:10px\"><div style=\"width:65%;height:100%;background:var(--accent)\"></div></div>\n  <p style=\"color:var(--muted)\">65% there</p>\n</div>\n"},
+ {label:"＋ Quote",code:"<div class=\"card\" style=\"border-left:5px solid var(--accent)\">\n  <p style=\"font-family:Georgia,serif;font-size:20px;line-height:1.5;margin:0\">“Put the words here.”</p>\n  <p style=\"color:var(--muted)\">— Who said it</p>\n</div>\n"},
+ {label:"＋ Accordion",code:"<div class=\"card\">\n  <details><summary style=\"font-weight:800;cursor:pointer;padding:6px 0\">Tap to open</summary>\n  <p style=\"color:var(--muted);line-height:1.6\">Hidden text lives here. Great for FAQs.</p></details>\n</div>\n"},
+ {label:"＋ Table",code:"<div class=\"card\" style=\"overflow-x:auto\">\n  <table style=\"width:100%;border-collapse:collapse\">\n    <tr><th style=\"text-align:left;padding:8px\">Item</th><th style=\"text-align:right;padding:8px\">Price</th></tr>\n    <tr><td style=\"padding:8px\">First thing</td><td style=\"text-align:right;padding:8px\">$10</td></tr>\n    <tr><td style=\"padding:8px\">Second thing</td><td style=\"text-align:right;padding:8px\">$25</td></tr>\n  </table>\n</div>\n"},
+ {label:"＋ Checklist",code:"<div class=\"card\">\n  <b>Checklist</b>\n  <label style=\"display:block;padding:10px 0\"><input type=\"checkbox\" style=\"width:auto;min-height:0\"> First job</label>\n  <label style=\"display:block;padding:10px 0\"><input type=\"checkbox\" style=\"width:auto;min-height:0\"> Second job</label>\n</div>\n"},
+ {label:"＋ Divider + badge",code:"<hr style=\"border:0;border-top:1px solid #3a2f21;margin:22px 0\">\n<p style=\"text-align:center\"><span style=\"background:var(--accent);color:#241a08;font-weight:800;border-radius:999px;padding:6px 14px\">NEW</span></p>\n"},
+ {label:"＋ Search box",code:"<input id=\"searchBox\" placeholder=\"Search this page…\" oninput=\"var q=this.value.toLowerCase();document.querySelectorAll('.card').forEach(function(c){c.style.display=c.textContent.toLowerCase().includes(q)?'':'none'})\">\n"}
+);
+ACCENTS.push("#38d39f","#4cc9f0","#ffd60a","#ef476f");
 var sw=$("swatches");
 ACCENTS.forEach(function(hex){
   var b=document.createElement("button");b.className="sw";b.style.background=hex;
@@ -474,7 +687,16 @@ SNIPPETS.forEach(function(s){
 });
 
 /* ---------- preview ---------- */
-function runPreview(){$("preview").srcdoc=codeEl.value}
+function runPreview(){
+  var log=$("errLog");log.style.display="none";log.textContent="";
+  var hook="<script>window.addEventListener('error',function(e){parent.postMessage({pfError:(e.message||'Script error')+' (line '+(e.lineno||'?')+')'},'*')});<\/script>";
+  var c=codeEl.value;
+  $("preview").srcdoc=c.indexOf("</body>")>-1?c.replace("</body>",hook+"</body>"):c+hook;
+}
+window.addEventListener("message",function(e){
+  if(e.data&&e.data.pfError){var log=$("errLog");log.style.display="block";
+    log.textContent="⚠ Preview error: "+e.data.pfError+"\nFix it in the Edit tab, then Refresh."}
+});
 $("refreshBtn").onclick=function(){runPreview();toast("Preview refreshed")};
 $("widthBtn").onclick=function(){
   var w=$("previewWrap");w.classList.toggle("phone");
@@ -546,7 +768,7 @@ $("dlZip").onclick=function(){
     " return r||fetch(e.request)}))});\n";
   var icon="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\">"+
     "<rect width=\"100\" height=\"100\" rx=\"20\" fill=\"#171310\"/>"+
-    "<text x=\"50\" y=\"68\" font-size=\"54\" text-anchor=\"middle\">⚒️</text></svg>";
+    "<text x=\"50\" y=\"68\" font-size=\"54\" text-anchor=\"middle\">"+($("iconSel")?$("iconSel").value:"⚒️")+"</text></svg>";
   var readme=name+" — built with PocketForge by LeonLink\n\n"+
     "EASIEST: open index.html in any browser. It works offline.\n\n"+
     "INSTALL LIKE AN APP: put this whole folder on any web host (or open it\n"+
@@ -576,7 +798,7 @@ function renderProjects(){
   ps.forEach(function(p,i){
     var d=document.createElement("div");d.className="proj";
     d.innerHTML="<div class=\"info\"><b></b><small></small></div>"+
-      "<button class=\"btn gold\">Open</button><button class=\"btn\">Copy</button>"+
+      "<button class=\"btn gold\">Open</button><button class=\"btn\">Rename</button><button class=\"btn\">Copy</button>"+
       "<button class=\"btn danger\">Delete</button>";
     d.querySelector("b").textContent=p.name;
     d.querySelector("small").textContent=new Date(p.at).toLocaleString()+" · "+(p.code.length/1024).toFixed(1)+" KB";
@@ -585,11 +807,15 @@ function renderProjects(){
       nameEl.value=p.name;setCode(p.code,true);toast("Opened "+p.name);showTab("edit");
     };
     btns[1].onclick=function(){
+      var nn=prompt("New name for this project:",p.name);if(!nn||!nn.trim())return;
+      var all=loadProjects();all[i].name=nn.trim();storeProjects(all);renderProjects();toast("Renamed");
+    };
+    btns[2].onclick=function(){
       var all=loadProjects();
       all.unshift({name:p.name+" copy",code:p.code,at:Date.now()});
       storeProjects(all);renderProjects();toast("Copied");
     };
-    btns[2].onclick=function(){
+    btns[3].onclick=function(){
       if(!confirm("Delete \""+p.name+"\"? This cannot be undone."))return;
       var all=loadProjects();all.splice(i,1);storeProjects(all);renderProjects();toast("Deleted");
     };
@@ -614,6 +840,181 @@ $("importFile").onchange=function(){
   r.readAsText(f);
   $("importFile").value="";
 };
+
+
+/* ---------- v2: design studio, search, tools, snapshots, backup, share ---------- */
+var LS_SNAP="pocketforge_snapshots_v1",LS_DESIGN="pocketforge_design_v1";
+var THEMES=[
+ {name:"Forge Night",bg:"#171310",card:"#241d16",ink:"#f5ecda",muted:"#b3a58c",accent:"#e8b64c",line:"#3a2f21"},
+ {name:"Parchment",bg:"#f6ecd7",card:"#fffaf0",ink:"#2b2114",muted:"#7a6a50",accent:"#b7791f",line:"#e2d2ae"},
+ {name:"Midnight",bg:"#0d1220",card:"#17203a",ink:"#e8eeff",muted:"#93a4cc",accent:"#5fb8d3",line:"#2a3a63"},
+ {name:"Forest",bg:"#101a12",card:"#1b2b1e",ink:"#eaf5e6",muted:"#9db89b",accent:"#7fc97f",line:"#2f4a33"},
+ {name:"Rose",bg:"#1d1016",card:"#2e1a24",ink:"#ffeef5",muted:"#c49aab",accent:"#e56ba0",line:"#4a2a3a"},
+ {name:"Sunset",bg:"#211208",card:"#33200f",ink:"#fff1de",muted:"#c8a37e",accent:"#ff8c42",line:"#54371c"},
+ {name:"Mono",bg:"#111111",card:"#1e1e1e",ink:"#f5f5f5",muted:"#a8a8a8",accent:"#f5f5f5",line:"#3a3a3a"},
+ {name:"Ocean Light",bg:"#eaf6fb",card:"#ffffff",ink:"#12303f",muted:"#5d7d8c",accent:"#0e7ea8",line:"#c4e2ef"}
+];
+var design={theme:0,font:"system",shape:"16",bg:"plain",width:"680",btn:"solid",icon:"⚒️"};
+try{var savedDesign=JSON.parse(localStorage.getItem(LS_DESIGN)||"null");if(savedDesign)design=Object.assign(design,savedDesign)}catch(e){}
+function designCSS(){
+  var t=THEMES[design.theme]||THEMES[0];
+  var fonts={system:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+    serif:"Georgia,'Times New Roman',serif",
+    rounded:"'Comic Sans MS','Chalkboard SE',system-ui,sans-serif",
+    mono:"ui-monospace,Menlo,Consolas,monospace",
+    bold:"'Arial Black',system-ui,sans-serif"};
+  var bgs={plain:"background:var(--bg)",
+    glow:"background:radial-gradient(700px 340px at 50% -60px,color-mix(in srgb,var(--accent) 34%,transparent),transparent 70%),var(--bg)",
+    dots:"background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1.5px,transparent 1.6px);background-size:22px 22px;background-color:var(--bg)",
+    grid:"background-image:linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 9%,transparent) 1px,transparent 1px);background-size:28px 28px;background-color:var(--bg)",
+    sunset:"background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 30%,var(--bg)),var(--bg) 55%)"};
+  var btns={solid:"background:var(--accent);color:#241a08;border:0;box-shadow:none",
+    outline:"background:transparent;color:var(--accent);border:2px solid var(--accent);box-shadow:none",
+    shadow:"background:var(--accent);color:#241a08;border:0;box-shadow:0 8px 20px rgba(0,0,0,.38)",
+    flat:"background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none"};
+  var r=design.shape;
+  return ":root{--accent:"+t.accent+";--bg:"+t.bg+";--card:"+t.card+";--ink:"+t.ink+";--muted:"+t.muted+";--line:"+t.line+"}\n"+
+   "body{"+bgs[design.bg]+";color:var(--ink);font-family:"+fonts[design.font]+";max-width:"+design.width+"px;margin:0 auto}\n"+
+   "h1,h2{font-family:"+(design.font==="system"?"Georgia,serif":fonts[design.font])+"}\n"+
+   ".card{background:var(--card);border-color:var(--line);border-radius:"+(r==="999"?"24":r)+"px}\n"+
+   "button{"+btns[design.btn]+";border-radius:"+(r==="999"?"999":r)+"px}\n"+
+   "input,textarea,select{background:var(--bg);color:var(--ink);border-color:var(--line);border-radius:"+(r==="999"?"20":r)+"px}\n";
+}
+function applyDesign(quiet){
+  var block="<style id=\"pf-design\">\n"+designCSS()+"</style>\n";
+  var c=codeEl.value;
+  if(/<style id="pf-design">[\s\S]*?<\/style>\n?/.test(c))c=c.replace(/<style id="pf-design">[\s\S]*?<\/style>\n?/,block);
+  else if(c.indexOf("</head>")>-1)c=c.replace("</head>",block+"</head>");
+  else c=block+c;
+  setCode(c,true);
+  try{localStorage.setItem(LS_DESIGN,JSON.stringify(design))}catch(e){}
+  if(!quiet)toast("Design applied — tap Preview");
+}
+(function initDesign(){
+  var box=$("themes");
+  THEMES.forEach(function(t,i){
+    var b=document.createElement("button");b.className="themeBtn"+(i===design.theme?" sel":"");
+    b.textContent=t.name;b.style.background=t.bg;b.style.color=t.ink;b.style.borderColor=t.accent;
+    b.onclick=function(){design.theme=i;
+      box.querySelectorAll(".themeBtn").forEach(function(x,j){x.classList.toggle("sel",j===i)});
+      applyDesign()};
+    box.appendChild(b);
+  });
+  [["fontSel","font"],["shapeSel","shape"],["bgSel","bg"],["widthSel","width"],["btnSel","btn"],["iconSel","icon"]]
+  .forEach(function(pair){
+    var el=$(pair[0]);if(!el)return;el.value=design[pair[1]];
+    el.onchange=function(){design[pair[1]]=el.value;
+      if(pair[1]==="icon"){try{localStorage.setItem(LS_DESIGN,JSON.stringify(design))}catch(e){}toast("Icon set for ZIP pack")}
+      else applyDesign()};
+  });
+})();
+
+/* template search + category chips */
+(function initTplFilter(){
+  var cats=["All"].concat(Array.from(new Set(TEMPLATES.map(function(t){return TPL_CATS[t.id]||"More"}))));
+  var active="All",box=$("tplCats");
+  function filter(){
+    var q=($("tplSearch").value||"").toLowerCase().trim(),shown=0;
+    tplGrid.querySelectorAll(".card").forEach(function(c){
+      var ok=(active==="All"||c.dataset.cat===active)&&(!q||c.dataset.search.indexOf(q)>-1);
+      c.style.display=ok?"":"none";if(ok)shown++;
+    });
+    $("tplCount").textContent=shown+" of "+TEMPLATES.length+" templates";
+  }
+  cats.forEach(function(cat){
+    var b=document.createElement("button");b.className="chip"+(cat==="All"?" sel":"");b.textContent=cat;
+    b.onclick=function(){active=cat;
+      box.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("sel",x===b)});filter()};
+    box.appendChild(b);
+  });
+  $("tplSearch").addEventListener("input",filter);filter();
+})();
+
+/* editor tools */
+$("replaceBtn").onclick=function(){
+  var f=$("findTxt").value;if(!f){toast("Type what to find first");return}
+  var parts=codeEl.value.split(f);
+  if(parts.length<2){toast("Not found in the code");return}
+  setCode(parts.join($("replTxt").value),true);
+  toast("Replaced "+(parts.length-1)+" place"+(parts.length>2?"s":""));
+};
+$("copyCodeBtn").onclick=function(){
+  function done(){toast("Code copied")}
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(codeEl.value).then(done,function(){toast("Copy blocked — long-press the code")});
+  else{codeEl.select();try{document.execCommand("copy");done()}catch(e){toast("Copy blocked — long-press the code")}}
+};
+
+/* snapshots */
+function loadSnaps(){try{return JSON.parse(localStorage.getItem(LS_SNAP)||"[]")}catch(e){return[]}}
+function storeSnaps(x){localStorage.setItem(LS_SNAP,JSON.stringify(x.slice(0,20)))}
+function takeSnapshot(label){
+  var snaps=loadSnaps();
+  snaps.unshift({name:appName(),label:label||"Snapshot",code:codeEl.value,at:Date.now()});
+  try{storeSnaps(snaps)}catch(e){toast("Storage full — delete a snapshot");return false}
+  renderSnaps();return true;
+}
+function renderSnaps(){
+  var list=$("snapList");if(!list)return;var snaps=loadSnaps();list.innerHTML="";
+  if(!snaps.length){list.innerHTML="<p class=\"lede\">No snapshots yet. Edit tab → Save snapshot.</p>";return}
+  snaps.forEach(function(sn,i){
+    var d=document.createElement("div");d.className="proj";
+    d.innerHTML="<div class=\"info\"><b></b><small></small></div>"+
+      "<button class=\"btn gold\">Restore</button><button class=\"btn danger\">Delete</button>";
+    d.querySelector("b").textContent=sn.label+" · "+sn.name;
+    d.querySelector("small").textContent=new Date(sn.at).toLocaleString()+" · "+(sn.code.length/1024).toFixed(1)+" KB";
+    var btns=d.querySelectorAll("button");
+    btns[0].onclick=function(){
+      takeSnapshot("Before restore");
+      nameEl.value=sn.name;setCode(sn.code,true);toast("Snapshot restored");showTab("edit");
+    };
+    btns[1].onclick=function(){var all=loadSnaps();all.splice(i,1);storeSnaps(all);renderSnaps()};
+    list.appendChild(d);
+  });
+}
+$("snapshotBtn").onclick=function(){if(takeSnapshot("Snapshot"))toast("Snapshot saved")};
+renderSnaps();
+
+/* backup / restore all projects */
+$("backupBtn").onclick=function(){
+  var data={app:"PocketForge",version:2,exported:new Date().toISOString(),
+    projects:loadProjects(),snapshots:loadSnaps(),design:design,
+    current:{name:appName(),code:codeEl.value}};
+  download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"pocketforge-backup.json");
+  toast("Backup downloaded — keep it somewhere safe");
+};
+$("restoreBtn").onclick=function(){$("restoreFile").click()};
+$("restoreFile").onchange=function(){
+  var f=$("restoreFile").files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var data=JSON.parse(String(r.result));
+      if(data.app!=="PocketForge"||!Array.isArray(data.projects))throw new Error("bad");
+      if(!confirm("Restore "+data.projects.length+" projects from backup? They will be added to your current projects."))return;
+      storeProjects(data.projects.concat(loadProjects()));
+      if(Array.isArray(data.snapshots))storeSnaps(data.snapshots.concat(loadSnaps()));
+      renderProjects();renderSnaps();toast("Backup restored");
+    }catch(e){toast("That file is not a PocketForge backup")}
+  };
+  r.readAsText(f);$("restoreFile").value="";
+};
+
+/* share + tablet preview */
+$("shareBtn").onclick=function(){
+  var file=null;
+  try{file=new File([codeEl.value],slug(appName())+".html",{type:"text/html"})}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:appName(),text:appName()+" — built with PocketForge"}).catch(function(){});
+  }else if(navigator.share){
+    navigator.share({title:appName(),text:"I built "+appName()+" with PocketForge. Download the .html from the Preview tab to share the app itself."}).catch(function(){});
+  }else toast("Sharing not supported here — use Download .html");
+};
+$("tabletBtn").onclick=function(){
+  var w=$("previewWrap");w.classList.remove("phone");w.style.maxWidth="760px";
+  $("widthBtn").textContent="↔ Phone width";toast("Tablet width preview");
+};
+$("widthBtn").addEventListener("click",function(){$("previewWrap").style.maxWidth=""});
 
 /* ---------- boot ---------- */
 (function boot(){

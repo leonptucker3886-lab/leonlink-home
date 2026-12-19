@@ -1,4 +1,4 @@
-var C = "pocketforge-v1";
+var C = "pocketforge-v2";
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(C).then(function (c) {
