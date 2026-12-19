@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'the-loop-know-thyself',d:'2026-12-18',cat:'site',v:'New mirror',
+ t:'The Loop — a new Know Thyself mirror',
+ s:'Twelve honest choices, one direct answer: the pattern you keep living in — Proving, Pleasing, Hiding, Chasing, Fixing, or Burning — what it costs you, the tell, and one move out. Not a game. A mirror, beside Tarots+ and After Dark in the Square.',
+ details:['Direct answer first, including when two loops tie and feed each other.','Score bars for all six loops from your twelve answers, plus the second loop underneath.','Answers and history stay on your device; copy your result to share it.'],
+ u:'/games/the-loop.html',ul:'Face your loop'},
 {id:'sun-n-fun-title-sweep',d:'2026-12-18',cat:'game',v:'Rename',
  t:'Game titles cleaned up — War Over Bunny Man, Game Night, Bail Money, Pig Pit Slots',
  s:'The Sun N Fun part came off the game titles and cards everywhere: War Over Bunny Man, Game Night, Bail Money, Pig Pit Slots, Trailer House Rules, Courtney\'s Big Adventure and Live or Let Die now stand on their own names. Same addresses, same saves.',

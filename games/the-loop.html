@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Loop — Know Thyself | LeonLink</title>
+<meta name="description" content="Twelve honest choices. One direct answer: the loop you keep living in, what it costs you, and the one move out. A Know Thyself mirror from LeonLink.">
+<link rel="canonical" href="https://www.leonlink.net/games/the-loop.html">
+<meta property="og:title" content="The Loop — Know Thyself">
+<meta property="og:description" content="Not a game. A mirror. Twelve choices, one direct answer about the pattern you keep repeating.">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/tarots-plus.jpg">
+<meta property="og:url" content="https://www.leonlink.net/games/the-loop.html">
+<style>
+:root{--night:#0a0f16;--panel:#141c29;--panel2:#101722;--line:#26334a;--ink:#f3ead8;--mut:#b8ab90;--gold:#d9a441;--blood:#8e2f2f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#1b2740,var(--night));color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
+.top a{color:var(--gold);text-decoration:none;font-weight:700;letter-spacing:.08em}
+h1{font-family:Georgia,serif;font-size:44px;margin:26px 0 4px;line-height:1.05}
+.kick{color:var(--gold);letter-spacing:.22em;font-size:12px;font-weight:700;text-transform:uppercase}
+.lede{font-family:Georgia,serif;font-size:19px;line-height:1.5;color:#e7dcc2}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:22px 0}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.qnum{color:var(--mut);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.q{font-family:Georgia,serif;font-size:24px;line-height:1.35;margin:10px 0 18px}
+.opt{display:block;width:100%;text-align:left;background:#0d1420;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:17px;line-height:1.4;margin:10px 0;cursor:pointer;min-height:56px}
+.opt:active,.opt:hover{border-color:var(--gold);background:#16202f}
+.bar{height:6px;background:#0d1420;border-radius:99px;overflow:hidden;margin:14px 0 4px}
+.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.verdict{font-family:Georgia,serif;font-size:32px;line-height:1.2;margin:6px 0}
+.direct{font-size:18px;line-height:1.55}
+h2{font-family:Georgia,serif;font-size:20px;color:var(--gold);margin:24px 0 6px}
+p,li{line-height:1.55;color:#e7dcc2}
+.score{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.score .bar{margin:0}
+.btn{display:inline-block;background:var(--gold);color:#171106;border:0;border-radius:12px;padding:15px 20px;font-size:16px;font-weight:800;cursor:pointer;margin:8px 8px 0 0;min-height:52px}
+.btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+.small{color:var(--mut);font-size:14px;line-height:1.5}
+.hide{display:none}
+@media(max-width:480px){h1{font-size:36px}.q{font-size:22px}.verdict{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<div class="top"><a href="/square.html">LEONLINK</a><span>Know Thyself</span></div>
+<p class="kick" style="margin-top:28px">Not a game — a mirror</p>
+<h1>The Loop</h1>
+<p class="lede">Everybody has one pattern they keep living in. Twelve choices. Answer like nobody will see it — nobody will. Then it tells you straight.</p>
+<div class="rule"></div>
+
+<section id="start" class="card">
+<p class="direct"><b>How it works:</b> pick the answer that is true, not the one that sounds good. There is no good score. There is only the loop, what it costs, and the one move out of it.</p>
+<button class="btn" id="begin">Show me my loop</button>
+<p class="small">Answers stay on this device. Nothing is sent anywhere.</p>
+<div id="past"></div>
+</section>
+
+<section id="quiz" class="card hide">
+<div class="qnum" id="qnum"></div>
+<div class="bar"><i id="prog"></i></div>
+<div class="q" id="qtext"></div>
+<div id="opts"></div>
+<button class="btn ghost hide" id="back">Back</button>
+</section>
+
+<section id="result" class="card hide"></section>
+
+<p class="small" style="margin-top:22px">Sister mirrors: <a href="/games/tarots-plus.html" style="color:var(--gold)">Tarots+</a> · <a href="/games/personality-test.html" style="color:var(--gold)">After Dark</a> · <a href="/square.html" style="color:var(--gold)">The Square</a></p>
+</div>
+<script>
+var LOOPS={
+ proving:{name:"Proving",direct:"You are still trying to win an argument nobody is having anymore. Every room becomes a test, and you would rather bleed than be seen as less.",
+  cost:"You turn rest into laziness, help into insult, and love into a scoreboard. People stop offering, because everything you touch has to be earned twice.",
+  tell:"You explain yourself to people who never asked. You keep receipts nobody requested.",
+  move:"This week, let one thing be unfinished in front of somebody. Do not explain it. Watch the world not end."},
+ pleasing:{name:"Pleasing",direct:"You buy peace with yourself. You say yes with your mouth and pay for it later with resentment, exhaustion, or disappearing.",
+  cost:"Nobody knows the real you, including you. The people you protect from your honesty never get the chance to actually choose you.",
+  tell:"You rehearse hard conversations, then have the easy one instead. You are tired in a way sleep does not fix.",
+  move:"Say one true no this week, small and clean, with no paragraph after it. A no with an essay attached is still begging."},
+ hiding:{name:"Hiding",direct:"You are not private. You are braced. You keep the real parts of your life where nobody can reach them, then wonder why nobody reaches you.",
+  cost:"Safety that costs you every good thing on the other side of being known. The square stays empty because you never actually enter it.",
+  tell:"You answer questions about yourself with jokes. People call you mysterious when you are mostly just guarded.",
+  move:"Tell one person one true thing this week that you would normally swallow. Not the whole story. One true thing."},
+ chasing:{name:"Chasing",direct:"You want most what pulls away. Distance reads as value to you, and steady reads as boring, right up until steady is gone.",
+  cost:"You spend your best years auditioning for people and prizes that were never going to choose you back.",
+  tell:"Your interest spikes when replies slow down. You call it chemistry. It is mostly pursuit.",
+  move:"For seven days, match energy instead of exceeding it. Whoever stays at your pace is the answer."},
+ fixing:{name:"Fixing",direct:"You love people by repairing them. If there is no crisis, you do not know where to stand, so you find one — or become one.",
+  cost:"You collect broken people and call it purpose. Your own life waits in the hallway while you work on everybody else's.",
+  tell:"You know everyone's problems in detail and go quiet when asked about yours. Being needed feels safer than being wanted.",
+  move:"Let one person sit in their own mess this week without your hands on it. Help only if they ask, once."},
+ burning:{name:"Burning",direct:"When it gets good, you get restless. You would rather burn a thing down yourself than sit still and find out if it lasts.",
+  cost:"You have started over so many times it feels like identity. The ashes are familiar. Building is the part you skip.",
+  tell:"Calm feels like a warning sign. You pick the fight, quit the job, send the text — then feel relief in the wreckage.",
+  move:"Next time the urge to blow it up shows up, wait 48 hours and do nothing dramatic. Boredom is not an emergency."}
+};
+var Q=[
+ ["Something good finally happens. Your first honest move?",[["Work harder so I deserve it","proving"],["Check nobody got hurt by it","pleasing"],["Tell almost no one","hiding"],["Already want the next thing","chasing"]]],
+ ["A friend goes quiet for a week. You…",[["Assume I did something wrong","pleasing"],["Text more, try harder","chasing"],["Go quiet right back","hiding"],["Show up with solutions","fixing"]]],
+ ["Pick the sentence that stings most:",[["“You never let anyone help.”","proving"],["“You never say what you want.”","pleasing"],["“Nobody really knows you.”","hiding"],["“You only want what you can't have.”","chasing"]]],
+ ["Your life is calm for a month. Honestly?",[["Suspicious. Something's coming.","burning"],["Restless. I need a project.","fixing"],["Guilty. I should be doing more.","proving"],["Fine, as long as everyone's okay.","pleasing"]]],
+ ["In relationships, you are usually…",[["The strong one","proving"],["The easy one","pleasing"],["The distant one","hiding"],["The rescuer","fixing"]]],
+ ["What do you do with anger?",[["Swallow it, smile, pay later","pleasing"],["Go silent and vanish","hiding"],["Work it off proving a point","proving"],["Say the thing that ends it","burning"]]],
+ ["Pick your poison:",[["Being underestimated","proving"],["Being a burden","pleasing"],["Being fully seen","hiding"],["Being ordinary","chasing"]]],
+ ["A door opens that you actually want. You…",[["Hesitate until it closes","hiding"],["Overprepare until it's perfect","proving"],["Ask if anyone else needs it more","pleasing"],["Kick it open, then get bored inside","burning"]]],
+ ["People come to you for…",[["Strength","proving"],["Peace","pleasing"],["Advice on their mess","fixing"],["Nothing — I don't let them","hiding"]]],
+ ["Your worst repeats usually involve…",[["People who pull away","chasing"],["People who need saving","fixing"],["Blowing up something good","burning"],["Saying yes until I snap","pleasing"]]],
+ ["If nobody was watching or judging, you'd…",[["Rest without earning it","proving"],["Want what I actually want","pleasing"],["Be known as I am","hiding"],["Stay instead of starting over","burning"]]],
+ ["Be honest. The story you tell about yourself is…",[["“I have to earn my place.”","proving"],["“My needs come last.”","pleasing"],["“Safer alone.”","hiding"],["“If it's not intense, it's not real.”","chasing"]]]
+];
+var i=0,answers=[];
+var $=function(id){return document.getElementById(id)};
+function show(id){["start","quiz","result"].forEach(function(s){$(s).classList.toggle("hide",s!==id)})}
+function render(){
+ var q=Q[i];$("qnum").textContent="Choice "+(i+1)+" of "+Q.length;
+ $("prog").style.width=(i/Q.length*100)+"%";$("qtext").textContent=q[0];
+ $("back").classList.toggle("hide",i===0);
+ var box=$("opts");box.innerHTML="";
+ q[1].forEach(function(o){var b=document.createElement("button");b.className="opt";b.textContent=o[0];
+  b.onclick=function(){answers[i]=o[1];i++;if(i<Q.length)render();else finish()};box.appendChild(b)});
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function finish(){
+ var score={};Object.keys(LOOPS).forEach(function(k){score[k]=0});
+ answers.forEach(function(a){score[a]++});
+ var ranked=Object.keys(score).sort(function(a,b){return score[b]-score[a]});
+ var top=ranked[0],second=ranked[1],L=LOOPS[top];
+ var split=score[top]===score[second];
+ var bars=ranked.map(function(k){return '<div class="score"><span>'+LOOPS[k].name+'</span><div class="bar"><i style="width:'+(score[k]/Q.length*100)+'%"></i></div><span>'+score[k]+'</span></div>'}).join("");
+ $("result").innerHTML=
+  '<p class="kick">Direct answer</p>'+
+  '<div class="verdict">Your loop is '+L.name+'.</div>'+
+  (split?'<p class="direct">And it is tied with '+LOOPS[second].name+' — you run both, and they feed each other.</p>':'<p class="direct">Second underneath it: '+LOOPS[second].name+'. That is the one that shows up when the first one stops working.</p>')+
+  '<p class="direct">'+L.direct+'</p>'+
+  '<h2>What it costs</h2><p>'+L.cost+'</p>'+
+  '<h2>The tell</h2><p>'+L.tell+'</p>'+
+  '<h2>One move out</h2><p>'+L.move+'</p>'+
+  '<h2>Your twelve answers</h2>'+bars+
+  '<p class="small">This is a mirror, not a diagnosis. If it stung, it probably aimed right. If it missed, run it again answering faster — the first answer is usually the honest one.</p>'+
+  '<button class="btn" id="copy">Copy my result</button><button class="btn ghost" id="again">Run it again</button>';
+ show("result");window.scrollTo({top:0});
+ try{var h=JSON.parse(localStorage.getItem("ll_loop_history")||"[]");h.unshift({d:new Date().toISOString().slice(0,10),loop:L.name,second:LOOPS[second].name});localStorage.setItem("ll_loop_history",JSON.stringify(h.slice(0,12)))}catch(e){}
+ $("again").onclick=function(){i=0;answers=[];show("quiz");render()};
+ $("copy").onclick=function(){var t="The Loop told me straight: my loop is "+L.name+". "+L.direct+" — leonlink.net/games/the-loop.html";
+  if(navigator.clipboard)navigator.clipboard.writeText(t);$("copy").textContent="Copied"};
+}
+$("begin").onclick=function(){i=0;answers=[];show("quiz");render()};
+$("back").onclick=function(){if(i>0){i--;render()}};
+try{var h=JSON.parse(localStorage.getItem("ll_loop_history")||"[]");
+ if(h.length)$("past").innerHTML='<h2>Last time you looked</h2>'+h.slice(0,3).map(function(x){return '<p class="small">'+x.d+' — '+x.loop+' (underneath: '+x.second+')</p>'}).join("");
+}catch(e){}
+</script></body></html>
