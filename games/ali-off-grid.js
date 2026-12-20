@@ -60,7 +60,7 @@
       bunny: { x: 1012, y: 470, hp: 160, maxHp: 160, down: 0, atkT: 0, swing: 0, face: 1, chatT: 10, say: '', sayT: 0, stuck: 0 },
       cam: { x: 1060, y: 450, scale: 1 }, buildSel: null, hover: null, nightAlpha: 0, flashVfx: 0, flashRed: 0, shake: 0,
       accS: 0, accW: 0, night: null, gridDirty: true, tick: 0, boss: null, uid: 1, warnedFull: 0,
-      hoverTile: null, lastTs: 0, paused: false, modalOpen: 0, soundMode: 'off'
+      hoverTile: null, prepT: 0, fmUsed: false, lastTs: 0, paused: false, modalOpen: 0, soundMode: 'off'
     };
   }
   G = freshRun();
@@ -1147,7 +1147,7 @@
     return { day: G.day, diff: G.diff, supplies: Math.floor(G.supplies), water: Math.floor(G.water), pack: Math.floor(G.pack), buffalo: G.buffalo, hqHp: G.hq.hp,
       clues: G.clues.slice(), stats: { kills: G.stats.kills, hauled: G.stats.hauled, built: G.stats.built, nights: G.stats.nights },
       buildings: G.buildings.map(function (b) { return { type: b.type, c: b.c, r: b.r, hp: b.hp }; }),
-      tutorialSeen: !!G.tutorialSeen, claimed: !!G.claimed, completed: !!G.completed };
+      tutorialSeen: !!G.tutorialSeen, fmUsed: !!G.fmUsed, claimed: !!G.claimed, completed: !!G.completed };
   }
   function readSave() {
     try { var s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.day >= 1 && s.day <= 5 && s.hqHp > 0) return s; } catch (err) {}
@@ -1164,7 +1164,7 @@
     G.day = s.day; G.supplies = s.supplies || 0; G.water = s.water || 0; G.pack = Math.min(s.pack || 0, PACK_CAP); G.buffalo = clamp(s.buffalo || 0, 0, 99);
     G.hq.hp = clamp(s.hqHp, 1, G.hq.maxHp); G.clues = (s.clues || []).filter(function (n) { return n >= 0 && n < CLUES.length; });
     G.stats = { kills: 0, hauled: 0, built: 0, nights: 0 }; if (s.stats) { for (var k in G.stats) if (typeof s.stats[k] === 'number') G.stats[k] = s.stats[k]; }
-    G.tutorialSeen = !!s.tutorialSeen; G.claimed = !!s.claimed; G.completed = !!s.completed;
+    G.tutorialSeen = !!s.tutorialSeen; G.fmUsed = !!s.fmUsed; G.claimed = !!s.claimed; G.completed = !!s.completed;
     (s.buildings || []).forEach(function (b) { if (BUILD_MAP[b.type]) { var nb = createBuilding(b.type, b.c, b.r, b.hp, true); if (nb) nb.hp = clamp(b.hp, 1, nb.maxHp); } });
     updateSoundUI();
   }
@@ -1202,7 +1202,7 @@
   function startDay(day, opts) {
     opts = opts || {};
     G.supplies = Math.min(9999, G.supplies); if (G.water > 9999) G.water = 9999;
-    G.day = clamp(day, 1, 5); G.mode = 'prep'; G.paused = false; G.modalOpen = 0; G.night = null; G.boss = null;
+    G.day = clamp(day, 1, 5); G.mode = 'prep'; G.prepT = 0; G.duskWarned = false; G.paused = false; G.modalOpen = 0; G.night = null; G.boss = null;
     G.creeps = []; G.shots = []; G.floats = []; G.particles = []; G.buildSel = null; G.hoverTile = null;
     G.dawnT = 0; G.flashVfx = 0; G.flashRed = 0; G.shake = 0; G.tick = 0; G.hudT = 0; G.goalT = 0; G.lowWarned = false;
     G.accS = G.accS || 0; G.accW = G.accW || 0; G.warnedFull = 0; G.clickFx = null; G.dustT = 0; G.smokeT = 0; G.afterTut = null; G.daySnap = null; G.nightSnap = null;
@@ -1268,7 +1268,7 @@
     playDialogue(DAYS[day - 1].post, function () {
       unlockDayClues(day);
       if (day >= 5) { ending(); return; }
-      G.hq.hp = Math.min(G.hq.maxHp, G.hq.hp + 10); G.claimed = false;
+      G.hq.hp = Math.min(G.hq.maxHp, G.hq.hp + 10); G.buildings.forEach(function(b){ b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.4); if (b.dog) b.dog.hp = Math.min(b.dog.maxHp || b.dog.hp, b.dog.hp + 30); }); toast('Morning repairs: camp patched up.', 'good'); G.claimed = false;
       startDay(day + 1, { skipPre: false });
     });
   }
@@ -1554,6 +1554,7 @@
     }
   }
   function updateProduction(dt) {
+    if (G.mode === 'prep') { G.prepT = (G.prepT || 0) + dt; if (G.prepT > 300) { if (!G.duskWarned) { G.duskWarned = true; toast('Dusk. Campers, solar and buffalo rest — build, gather, or start the night.', 'warn'); } return; } }
     var i, b;
     for (i = 0; i < G.buildings.length; i++) {
       b = G.buildings[i];
@@ -1647,6 +1648,7 @@
     if (G.mode !== 'night') return;
     G.hq.hp -= dmg; G.flashRed = Math.min(1, G.flashRed + 0.5); G.shake = Math.max(G.shake, 3.2);
     if (G.hq.hp > 0 && G.hq.hp / G.hq.maxHp < 0.35 && !G.lowWarned) { G.lowWarned = true; toast('The trailer is taking heavy damage!', 'warn'); }
+    if (G.hq.hp > 0 && G.hq.hp <= 25 && !G.fmUsed) { G.fmUsed = true; G.hq.hp = Math.min(G.hq.maxHp, G.hq.hp + 15); G.creeps.forEach(function(e){ e.stun = Math.max(e.stun, e.def.boss ? 1.6 : 2.9); }); banner('FIELD MARSHALL', 'Coffee can wait', 'Moss, gold stars, one steady hand on the fence'); toast('Field Marshall steadies the fence. +15 rig, creeps stunned. Once a run.', 'good'); Sound.play('flash'); }
     if (G.hq.hp <= 0) { G.hq.hp = 0; failNight(); }
   }
   function hurtAli(dmg) {

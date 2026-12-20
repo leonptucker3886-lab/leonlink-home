@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ali-off-grid-review',d:'2026-12-20',cat:'game',v:'Review pass',
+ t:"Ali's Off-Grid: dusk rests the farm, morning repairs, Field Marshall lifeline",
+ s:'Idle prep no longer farms infinite scrap and water, the camp patches up each morning, and Field Marshall steadies the fence once a run.',
+ details:['Daylight production rests after five minutes of prep — campers, solar rigs and buffalo stop printing resources, so waiting is not a strategy','Morning repairs: buildings and dogs recover 40% at dawn, so one bad night does not doom the run','Field Marshall lifeline: once a run, if the rig drops to 25, he steadies the fence — +15 rig and every creep stunned'],
+ u:'/games/ali-off-grid.html',ul:"Play Ali's Off-Grid"},
 {id:'good-boy-circle-bark-controls',d:'2026-12-20',cat:'game',v:'Good Boy fix',
  t:'Good Boy: the porch light holds, bark bites, controls below the screen',
  s:'Attackers can no longer enter the lit porch, dialogue sits under the field instead of covering it, DASH and BARK moved below the game screen, and bark got teeth — double-tap the field to bark.',
