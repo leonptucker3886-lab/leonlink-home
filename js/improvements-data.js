@@ -4,6 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ali-need-the-rabbit',d:'2026-12-20',cat:'game',v:'New game · canon chapter',
+ t:'Ali — “I Need the Rabbit” is live, and in the lobby',
+ s:'The remake: after the War, Bunny Man comes to Ali first, asking about the silly rabbit. A listening game — read his hands, answer what he actually needs, or lose him to the fog. Canon between the War and Clyde\'s Conundrum.',
+ details:['Nine exchanges across three acts: The Ask, The Lot, Before Clyde. Every answer is Listen, Say what\'s true, Steady him, or Push — and he only stays in the light if you read the cue right. Say the name he flinches at and watch the fog close in.',
+ 'Six true things to hear, each a hand-painted clue card: “We won”, the empty pad, the blue paint chip, the pink-ear rabbit, the four-wheeler keys, coffee kept warm.',
+ 'Field Marshall is in it: coffee on the rail, counsel that asks what the concrete was doing for him, and a verdict at grey light.',
+ 'Hand-painted watercolor throughout — Ali, the mask in the fog, the empty lot, the pond reflection, Field Marshall\'s coffee, the walk to Clyde\'s porch. Sims (4,000 runs): blind clicking reaches the top ending 1.2% and bolts into the fog 89% of the time; a player who reads the cues finishes top 94%.',
+ 'Ends where Clyde\'s Conundrum begins, with a link straight into the next chapter. Added to the games lobby and the Sun N Fun canon page.'],
+ u:'/games/ali-need-the-rabbit.html',ul:'Play Ali'},
 {id:'good-boy-circle-bark-controls',d:'2026-12-20',cat:'game',v:'Good Boy fix',
  t:'Good Boy: the porch light holds, bark bites, controls below the screen',
  s:'Attackers can no longer enter the lit porch, dialogue sits under the field instead of covering it, DASH and BARK moved below the game screen, and bark got teeth — double-tap the field to bark.',
