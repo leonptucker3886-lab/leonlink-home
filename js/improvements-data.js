@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'clydes-conundrum-v3-overhaul',d:'2026-12-20',cat:'game',v:"Clyde's Conundrum",
+ t:"Clyde's Conundrum v3: complete graphics and gameplay overhaul",
+ s:'All-new hand-painted scenes and clue cards in a cinematic fog-and-fireflies stage you can search by touch. Earn Insight, wager confidence on deductions, build streaks, and string each timeline — story and canon preserved.',
+ details:['21 new hand-painted watercolor scenes and evidence cards','Search the painting: 3 hidden observations per place, 24 total, earning Insight','Confidence wagers on every deduction: Guess / Lean / Sure, with streak bonuses','String the timeline after each proven deduction for bonus Insight','Spend Insight on composure and cooling county heat','Cinematic letterbox stage, parallax, fog, fireflies, chapter cards, sticky thumb bar'],
+ u:'/games/clydes-conundrum.html',ul:"Play Clyde's Conundrum"},
 {id:'ali-off-grid-dialogue-portrait',d:'2026-12-20',cat:'game',v:"Ali's Off-Grid",
  t:"Ali's Off-Grid: dialogue portrait and name label fixed",
  s:'The speaker name was getting clipped by the dialogue box and the portrait circle could sit empty. The name now sits inside the box where nothing can cut it, portraits load ahead of the scene, and on phones the portrait tucks into the corner of the box instead of floating above it.',
