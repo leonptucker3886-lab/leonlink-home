@@ -78,10 +78,81 @@ body{background:radial-gradient(900px 500px at 18% -6%,#263a55 0,transparent 60%
 @keyframes halo{from{r:18;opacity:.6}to{r:34;opacity:0}}
 .road-open{stroke:#d8a94e!important;opacity:.9!important;filter:drop-shadow(0 0 4px #d8a94e88)}
 @media(max-width:640px){.deck{grid-template-columns:1fr 1fr}.clue{min-height:0;padding:10px}.clue .art{height:56px}.clue span{font-size:12px}.slot{font-size:12px}.caption{position:absolute}}
+
+/* v1.2 UI: tarot frame, corkboard, brass, letterpress */
+:root{--gold:#d8a94e;--gold2:#f7d98a;--ink:#ece2cb;--parch:#f3e7c8}
+.wrap{max-width:1020px}
+.top{border-bottom:1px solid #d8a94e33;padding-bottom:10px}
+.brand{color:var(--gold)}
+h1{font-size:clamp(38px,7.5vw,68px);letter-spacing:.01em;text-shadow:0 4px 30px #000}
+h1 em{background:linear-gradient(100deg,#b98a34,#f7d98a 45%,#d8a94e 70%,#f3e7c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ears{display:flex;justify-content:center;gap:26px;margin:2px 0 -6px;opacity:.9}
+.ears i{display:block;width:15px;height:52px;border-radius:50% 50% 46% 46%/72% 72% 28% 28%;background:linear-gradient(180deg,#e8e2d2,#a89c84);box-shadow:inset 0 0 0 4px #0002,inset -4px 0 8px #0005}
+.ears i:first-child{transform:rotate(-9deg)}.ears i:last-child{transform:rotate(11deg);background:linear-gradient(180deg,#e8c9ce,#a87a82)}
+.sub{text-align:center;font-size:clamp(16px,2.6vw,19px);color:#e8dcc0;max-width:640px;margin:10px auto 16px}
+.sub:before,.sub:after{content:" ❦ ";color:var(--gold);font-style:normal}
+.hud{justify-content:center}
+.pill{background:linear-gradient(180deg,#232f45,#141b28);border-color:#d8a94e55;box-shadow:0 6px 18px #0007,0 1px 0 #ffffff14 inset;border-radius:6px;letter-spacing:.09em;text-transform:uppercase;font-size:11px}
+.pips{display:inline-flex;gap:5px;vertical-align:-2px;margin-left:4px}
+.pips i{width:9px;height:9px;border-radius:50%;border:1px solid var(--gold);display:inline-block}
+.pips i.on{background:radial-gradient(circle at 35% 35%,#fff3cf,var(--gold));box-shadow:0 0 8px #d8a94e99}
+.proven{justify-content:center}
+.proven span{border-color:#d8a94e44;background:#141b28cc}
+.stage{border-radius:150px 150px 20px 20px;border:1px solid #d8a94e66;outline:1px solid #000;box-shadow:0 34px 90px #000b,0 0 0 6px #101622,0 0 0 7px #d8a94e33,0 0 110px #d8a94e1c}
+.stage:before{content:"✦";position:absolute;top:14px;left:50%;transform:translateX(-50%);color:var(--gold2);z-index:3;text-shadow:0 0 14px #d8a94e;font-size:18px;pointer-events:none}
+.caption{background:linear-gradient(transparent,rgba(4,6,10,.94) 46%);padding-top:52px}
+.caption .who{color:var(--gold2)}
+.caption .who:after{content:"";display:block;width:54px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin-top:6px}
+.panel{border-radius:18px;border-color:#d8a94e38;position:relative}
+.panel h2{font-variant:small-caps;letter-spacing:.06em;color:#f3e7c8}
+.panel h2:after{content:"";display:block;width:72px;height:2px;margin-top:7px;background:linear-gradient(90deg,var(--gold),transparent)}
+.panel p:first-of-type::first-letter{font-size:1.35em;color:var(--gold2)}
+.choices{counter-reset:ch}
+.choice{position:relative;padding-left:56px;border-radius:14px;background:linear-gradient(120deg,#1c2740,#151e30);border-color:#3a4d6b;box-shadow:0 10px 26px #0006}
+.choice:before{counter-increment:ch;content:counter(ch,upper-roman);position:absolute;left:14px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:1px solid #d8a94e77;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;font-size:11px;font-weight:800;color:var(--gold2);background:#0d1420}
+.choice:hover,.choice:focus-visible{transform:translateX(4px);border-color:var(--gold);box-shadow:0 14px 34px #0008,-4px 0 0 var(--gold)}
+.choice:active{transform:translateX(2px) scale(.995)}
+.board{background:radial-gradient(circle at 18% 22%,#ffffff10 1.5px,transparent 2px),radial-gradient(circle at 72% 64%,#00000038 1.5px,transparent 2px),linear-gradient(165deg,#4a3421,#33241a 55%,#241a12);background-size:26px 26px,34px 34px,100% 100%;border:1px solid #8a6a3f;box-shadow:0 26px 60px #000a,inset 0 0 90px #0009}
+.board h2{color:#f7e8c4}.board p{color:#efe3c8}
+.slot{background:#f3e7c8e8;color:#6b5a34;border:1.5px dashed #8a713f;transform:rotate(-.7deg);box-shadow:0 12px 26px #0008;position:relative}
+.slot:last-of-type{transform:rotate(.8deg)}
+.slot:before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8a,#c4452e 65%,#7a2415);box-shadow:0 4px 8px #0009}
+.slot.full{background:linear-gradient(165deg,#fbf2da,#e6d3a2);color:#2c2413;animation:pinpop .35s ease both}
+@keyframes pinpop{0%{transform:scale(1.07) rotate(1.5deg)}100%{transform:scale(1) rotate(-.7deg)}}
+.string{color:#e0704f;font-weight:800;text-shadow:0 2px 6px #000}
+.chip{box-shadow:0 8px 20px #0007;transition:.15s}
+.chip:hover{transform:translateY(-2px) rotate(-.5deg)}
+.board .choice{background:linear-gradient(120deg,#f7ecd0,#e2cf9f);color:#2c2413;border-color:#8a713f}
+.board .choice:before{background:#2c2413;color:var(--gold2)}
+.board .choice:hover{box-shadow:0 14px 34px #0009,-4px 0 0 #c4452e}
+.board .msg{color:#f7d98a}
+.mapbox{background:linear-gradient(180deg,#1a2436,#101826);border-color:#d8a94e44}
+.mapbox svg{border-radius:14px;box-shadow:inset 0 0 60px #000}
+.deck{gap:14px}
+.clue{border-radius:16px 16px 20px 20px;box-shadow:0 16px 36px #0009,0 0 0 1px #f7d98a55 inset}
+.clue:nth-child(odd){transform:rotate(-.6deg)}.clue:nth-child(even){transform:rotate(.5deg)}
+.clue:hover{transform:translateY(-6px) rotate(0) scale(1.02);z-index:2}
+.clue .art{height:88px;border-radius:10px 10px 4px 4px}
+.clue b{font-variant:small-caps;letter-spacing:.03em}
+.clue .no{color:#8a5a1e;font-weight:800}
+.gold{background:linear-gradient(180deg,#f7d98a,#d8a94e 55%,#b98a34);box-shadow:0 12px 28px #0008,0 1px 0 #fff8 inset}
+.gold:hover{filter:brightness(1.07)}
+.ghost{border-color:#d8a94e66;color:#f3e7c8;background:#141b2888}
+.ghost:hover{border-color:var(--gold);background:#1d2a3d}
+.endcard{background:radial-gradient(560px 280px at 50% 0,#3a2c4a,#141c2b);border-color:#d8a94e55}
+footer:before{content:"✦ ✦ ✦";display:block;color:var(--gold);letter-spacing:.6em;margin-bottom:8px}
+@media(max-width:640px){
+ .stage{border-radius:84px 84px 18px 18px}
+ .caption{position:static;background:#0a0f18;padding:14px 16px}
+ .choice{padding-left:52px;font-size:15.5px}
+ .clue .art{height:64px}
+ .ears i{height:38px}
+}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
 <div class="top"><span class="brand">LeonLink · Story</span><a href="/lobby/">← Games</a></div>
-<h1>Clyde's <em>Conundrum</em></h1>
+<div class="ears" aria-hidden="true"><i></i><i></i></div><h1 style="text-align:center">Clyde's <em>Conundrum</em></h1>
 <p class="sub">“I know you guys have the silly rabbit… we won. I need the rabbit.”</p>
 <div class="hud" id="hud"></div><div class="proven" id="proven"></div>
 <div class="stage" id="stage"></div>
@@ -190,13 +261,13 @@ function scene(kind,who,text){
 
 const PROVEN={d1:"The rabbit is a thing, dragged away",d2:"June Hartley, Miller Road",d3:"Ponderosa towed it",d4:"A trophy, broken on the ride",d5:"Bringing pieces may separate them"};
 function hud(){
- $("hud").innerHTML=`<span class="pill">Act <b>${Math.min(S.act+1,5)} / 5</b></span><span class="pill">Deductions <b>${Object.keys(S.done).length} / 5</b></span><span class="pill">Composure <b>${S.comp}</b></span><span class="pill heat">Heat <b>${"🔥".repeat(Math.min(S.heat,5))||"—"}</b></span><span class="pill">Clues <b>${S.clues.length}</b></span>`;
+ $("hud").innerHTML=`<span class="pill">Act <b>${Math.min(S.act+1,5)} / 5</b><span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<=S.act?"on":""}"></i>`).join("")}</span></span><span class="pill">Deductions <b>${Object.keys(S.done).length} / 5</b></span><span class="pill">Composure <b>${S.comp}</b></span><span class="pill heat">Heat <b>${"🔥".repeat(Math.min(S.heat,5))||"—"}</b></span><span class="pill">Clues <b>${S.clues.length}</b></span>`;
  const pv=Object.keys(PROVEN).filter(k=>S.done[k]);
  $("proven").innerHTML=pv.length?`<b>Proven</b>`+pv.map(k=>`<span>✓ ${PROVEN[k]}</span>`).join(""):`<b>Proven</b><span>Nothing yet. Listen first.</span>`;
 }
 function renderDeck(){
  hud();
- $("deck").innerHTML=S.clues.length?S.clues.map(c=>`<button class="clue ${S._new===c?"new":""}" data-clue="${c}"><span class="no">Clue</span>${clueArt(c)}<b>${CLUES[c].t}</b><span>${CLUES[c].d}</span></button>`).join(""):`<p style="color:#9db0c4">No cards yet. Listen first.</p>`;
+ $("deck").innerHTML=S.clues.length?S.clues.map((c,i)=>`<button class="clue ${S._new===c?"new":""}" data-clue="${c}"><span class="no">Clue ${["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][i]||i+1}</span>${clueArt(c)}<b>${CLUES[c].t}</b><span>${CLUES[c].d}</span></button>`).join(""):`<p style="color:#9db0c4">No cards yet. Listen first.</p>`;
  S._new=null;
  document.querySelectorAll("[data-clue]").forEach(b=>b.onclick=()=>{const c=b.dataset.clue;$("deckmsg").textContent=CLUES[c].t+" — "+CLUES[c].d;if(window._pick)window._pick(c,b)});
 }
@@ -204,7 +275,7 @@ function renderMap(){
  const roads=[["porch","lot"],["lot","pond"],["lot","library"],["library","june"],["library","scrap"],["scrap","ponderosa"],["ponderosa","shed"],["pond","june"]];
  $("map").innerHTML=`<svg viewBox="0 0 1000 400"><rect width="1000" height="400" rx="14" fill="#101826"/><path d="M0 90 Q300 40 560 110 T1000 70 V0 H0Z" fill="#16233a"/><path d="M0 400 Q240 330 430 368 T1000 340 V400 H0Z" fill="#14201a"/><path d="M60 400 Q300 300 470 210 T940 40" stroke="#1d3448" stroke-width="16" fill="none" opacity=".55" stroke-linecap="round"/>${Array.from({length:26},(_,i)=>`<path d="M${(i*83+24)%980} ${330+(i*29)%56} l7 -26 l7 26Z" fill="#0d1a12"/>`).join("")}<ellipse cx="330" cy="70" rx="130" ry="34" fill="#1d3448"/><text x="330" y="76" text-anchor="middle" fill="#7fa3c0" font-size="13" font-style="italic">the pond</text>
  ${roads.map(([a,b])=>`<path class="${unlocked(a)&&unlocked(b)?"road-open":""}" d="M${PLACES[a].x} ${PLACES[a].y} Q${(PLACES[a].x+PLACES[b].x)/2} ${Math.min(PLACES[a].y,PLACES[b].y)-36} ${PLACES[b].x} ${PLACES[b].y}" stroke="#54698a" stroke-width="3" stroke-dasharray="7 6" fill="none" opacity=".75"/>`).join("")}
- <text x="170" y="310" fill="#8a9ab0" font-size="13" font-style="italic">Sun N Fun</text><text x="820" y="120" fill="#8a9ab0" font-size="13" font-style="italic">Ponderosa</text>
+ <g transform="translate(946 52)" opacity=".85"><circle r="26" fill="none" stroke="#d8a94e" stroke-width="1.4"/><path d="M0 -24 L5 0 L0 24 L-5 0Z M-24 0 L0 -5 L24 0 L0 5Z" fill="#d8a94e"/><text y="-32" text-anchor="middle" fill="#d8a94e" font-size="12" font-weight="700">N</text></g><text x="170" y="310" fill="#8a9ab0" font-size="13" font-style="italic">Sun N Fun</text><text x="820" y="120" fill="#8a9ab0" font-size="13" font-style="italic">Ponderosa</text>
  ${Object.entries(PLACES).map(([k,p])=>{const u=unlocked(k);return`<g class="node ${u?"":"locked"} ${S.place===k?"here":""}" data-place="${k}" role="button" aria-label="${p.n}${u?"":" (locked)"}">${S.place===k?`<circle class="halo" cx="${p.x}" cy="${p.y}" r="18"/>`:""}<circle cx="${p.x}" cy="${p.y}" r="17"/><text class="pin" x="${p.x}" y="${p.y+5}" font-size="15">${S.place===k?"★":u?"●":"?"}</text><text x="${p.x}" y="${p.y+38}">${u?p.n:"— — —"}</text></g>`}).join("")}
  </svg>`;
  document.querySelectorAll("[data-place]").forEach(n=>n.onclick=()=>{const p=n.dataset.place;if(!unlocked(p)){$("deckmsg").textContent="Clyde doesn't know how to get there yet. A deduction will open the road — clicking won't.";return}go(p)});

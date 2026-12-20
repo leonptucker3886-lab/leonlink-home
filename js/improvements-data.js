@@ -4,6 +4,13 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'clydes-conundrum-v1-2-ui',d:'2026-12-20',cat:'game',v:'v1.2',
+ t:"Clyde's Conundrum v1.2 — the UI gets intriguing",
+ s:'Tarot-arched stage with a gold double frame, rabbit-ear title motif, corkboard deduction board with pushpins and red string, roman-numeral clue cards and choices.',
+ details:['The stage is now an arched tarot frame; the title carries the ears — one grey, one pink, like the rabbit. Act progress shows as brass pips, proven facts as tokens.',
+ 'Deduction board is a real corkboard: pinned parchment slots with red pushpins, red string between them, conclusions as parchment notes with roman numerals. Clue cards tilt like a dealt hand and straighten on hover, each numbered I through XII.',
+ 'Map gets a compass rose and atlas framing; choices slide with a gold edge; buttons are brass. Phone caption sits below the art again so nothing covers the scene.'],
+ u:'/games/clydes-conundrum.html',ul:"Play Clyde's Conundrum"},
 {id:'clydes-conundrum-v1-1',d:'2026-12-20',cat:'game',v:'v1.1',
  t:"Clyde's Conundrum v1.1 — graphics up, board gets honest",
  s:'Painted depth in every scene, real card art instead of emoji, and a deduction board that confirms nothing until both halves are right — like the best investigation games do it.',
