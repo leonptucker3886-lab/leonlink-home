@@ -4,6 +4,10 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'canon-order-ali-remake',d:'2026-12-20',cat:'site',v:'Canon order',
+ t:"Sun N Fun canon order set: Danny, War, Ali, Clyde, Live or Let Die",
+ s:"The lobby canon now reads in Leon's order — The Silly Rabbit (Danny), War Over Bunny Man, Ali's game (Bunny Man asks about the silly rabbit; taken out and currently being remade, not live), Clyde's Conundrum, then Live or Let Die.",
+ details:['Lobby canon section rewritten to the five-step order; Ali step is unlinked and plainly marked being remade / not live yet, since the old Ali game was removed.','Clyde now sits after Ali and before Live or Let Die; Huntline/Good Boy no longer listed as canon steps.']},
 {id:'clydes-conundrum-v2-painted',d:'2026-12-20',cat:'game',v:'v2.0 Painted Edition',
  t:"Clyde's Conundrum v2.0 — hand-painted, deeper, replayable",
  s:'Every flat scene and clue card replaced with hand-painted watercolor. Title menu, three difficulties, margin notes, achievements, case file with save codes, generated night audio, free-roam epilogue and a Second Telling.',
