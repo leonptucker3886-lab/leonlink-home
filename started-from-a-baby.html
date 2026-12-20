@@ -275,7 +275,7 @@ function newPerson(gen, surname, inherit, opts){
     health:st.health, happy:st.happy, smarts:st.smarts, looks:st.looks, fit:st.fit,
     karma:st.karma, spirit:st.spirit, fame:0, street:0,
     money:inherit||0, edu:'none', eduYears:0,
-    job:null, jobYears:0, heat:0, prison:0,
+    job:null, jobYears:0, heat:0, prison:0, yearActs:{},
     partner:null, kids:[], pets:[],
     addicted:false, inCollege:false,
     alive:true, cause:'',
@@ -379,11 +379,20 @@ function renderActs(){
     if(Math.random()<0.7){p.addicted=false;p.health=clamp(p.health+10);log('💊 <b>Clean!</b> A new chapter.','good');return 'Clean. One day at a time.';}
     p.happy=clamp(p.happy-10);return 'Relapsed. Try again.';
   },true);
+  // More ways to spend a year
+  addAct(L,'🧭','Travel','$1,500',()=>{if(p.money<1500)return 'Travel costs $1,500.';p.money-=1500;p.happy=clamp(p.happy+R(8,16));p.spirit=clamp(p.spirit+R(2,6));if(Math.random()<.18){p.fame=clamp(p.fame+R(2,8));log('🧭 A trip turned into a story people retell.','good');}return 'New roads, new you.';},p.age>=16);
+  addAct(L,'🤝','Volunteer','+karma',()=>{p.karma=clamp(p.karma+R(4,9));p.happy=clamp(p.happy+R(4,9));p.legacy+=2;return 'Somebody needed you today.';},p.age>=10);
+  addAct(L,'🎸','Learn music','+spirit',()=>{p.spirit=clamp(p.spirit+R(3,7));p.happy=clamp(p.happy+R(3,7));if(Math.random()<.12){p.fame=clamp(p.fame+R(3,10));log('🎸 A song you wrote found an audience.','good');}return 'Fingers sore, heart full.';},p.age>=8);
+  addAct(L,'🛠️','Side hustle','+$',()=>{const g=R(500,6000)+(p.smarts*20);p.money+=g;p.happy=clamp(p.happy-R(1,4));return 'Side hustle paid '+fmt$(g)+'.';},p.age>=16);
+  addAct(L,'📈','Invest','$5k risk',()=>{if(p.money<5000)return 'Need $5k to invest.';p.money-=5000;const r=Math.random();if(r<.18){p.money+=R(9000,22000);log('📈 Investment popped off.','good');return 'It paid. Big.';}if(r<.68){p.money+=R(5200,7500);return 'Modest gain.';}return 'Market ate it. Lesson learned.';},p.age>=18);
+  addAct(L,'🏠','Family time','+happy',()=>{p.happy=clamp(p.happy+R(6,13));p.karma=clamp(p.karma+R(1,4));return 'The good stuff is usually close.';},p.age>=6);
+  addAct(L,'🐶','Get a dog','$800',()=>{if(p.dog)return 'Your dog is already judging you lovingly.';if(p.money<800)return 'A dog costs $800 to start.';p.money-=800;p.dog=true;p.happy=clamp(p.happy+15);log('🐶 <b>A good dog joined the family.</b>','wild');return 'Best decision ever.';},p.age>=10);
+  addAct(L,'🏢','Start business','$25k',()=>{if(p.money<25000)return 'Need $25k.';p.money-=25000;if(Math.random()<.35+p.smarts/300){const g=R(40000,180000);p.money+=g;p.fame=clamp(p.fame+R(5,15));p.legacy+=20;log('🏢 <b>Business took off!</b> +'+fmt$(g),'wild');return 'It worked!';}p.happy=clamp(p.happy-8);log('🏢 Business folded. Expensive education.','bad');return 'It folded.';},p.age>=21);
   const _pal=['#22f0ff','#39ff88','#ff3dc8','#ffe14d','#b48cff','#ff9f1c','#7a5cff'];
-  document.getElementById('acts').innerHTML=L.map((a,i)=>`<button class="act" data-i="${i}" ${a.ok?'':'disabled'} style="--ac:${_pal[i%_pal.length]}"><b>${a.t}</b><small>${a.sub}</small></button>`).join('')
+  p.yearActs=p.yearActs||{};document.getElementById('acts').innerHTML=L.map((a,i)=>{const used=!!p.yearActs[a.t];return `<button class="act" data-i="${i}" ${a.ok&&!used?'':'disabled'} style="--ac:${_pal[i%_pal.length]}"><b>${a.t}${used?' ✓':''}</b><small>${used?'done this year':a.sub}</small></button>`;}).join('')
   +`<button class="act" id="wsBtn" style="--ac:#8b98b8"><b>Write</b><small>create an event</small></button>`;
   document.querySelectorAll('#acts .act').forEach(b=>b.onclick=()=>{
-    const a=L[+b.dataset.i]; const r=a.fn(); if(r)toast(r); render();
+    const a=L[+b.dataset.i]; if(!a||p.yearActs[a.t])return; p.yearActs[a.t]=1; const r=a.fn(); if(r)toast(r); render();
   });
   const wb=document.getElementById('wsBtn');if(wb)wb.onclick=openWorkshop;
 }
@@ -402,6 +411,17 @@ const JOBS=[
  {t:'Lawyer',pay:160000,need:{edu:'grad'},d:'Objection! Sustained.'},
  {t:'Doctor',pay:290000,need:{edu:'grad',smarts:70},d:'Do no harm. Bill plenty.'},
  {t:'CEO',pay:450000,need:{edu:'college',smarts:75,fame:20},d:'Corner office energy.'},
+ {t:'Chimney Sweep',pay:48000,need:{fit:40},d:'Roofs, soot, honest money.'},
+ {t:'Mechanic',pay:56000,need:{edu:'hs'},d:'If it rolls, you can fix it.'},
+ {t:'Chef',pay:62000,need:{edu:'hs'},d:'Fire, knives, compliments.'},
+ {t:'Truck Driver',pay:70000,need:{edu:'hs',fit:35},d:'The highway pays.'},
+ {t:'Farmer',pay:45000,need:{fit:45},d:'Weather is the boss.'},
+ {t:'Firefighter',pay:68000,need:{edu:'hs',fit:65},d:'Run toward it.'},
+ {t:'Coder',pay:105000,need:{edu:'college',smarts:55},d:'Ship it, fix it, ship again.'},
+ {t:'Streamer',pay:38000,need:{fame:15},d:'Chat decides your rent.'},
+ {t:'Musician',pay:42000,need:{spirit:45},d:'Songs first, money maybe.'},
+ {t:'Real Estate Agent',pay:88000,need:{edu:'hs',smarts:50},d:'Location, location, commission.'},
+ {t:'Funeral Director',pay:76000,need:{edu:'college'},d:'Quiet work. Everybody needs it once.'},
  {t:'Drug Dealer',pay:0,need:{street:10},crime:true,d:'Fast money. Faster consequences.'},
  {t:'Emperor',pay:1000000,need:{},special:true,d:'All hail.'},
 ];
@@ -413,6 +433,8 @@ function canDo(j){
   if(n.fit&&p.fit<n.fit)return false;
   if(n.smarts&&p.smarts<n.smarts)return false;
   if(n.street&&p.street<n.street)return false;
+  if(n.fame&&p.fame<n.fame)return false;
+  if(n.spirit&&p.spirit<n.spirit)return false;
   if(n.job&&(!p.job||p.job.title!==n.job))return false;
   if(n.years&&p.jobYears<n.years)return false;
   return true;
@@ -420,7 +442,18 @@ function canDo(j){
 function renderWork(){
   const p=S.p,box=document.getElementById('workbox');
   let html='';
-  if(p.prison>0){box.innerHTML=`<div class="jobcard"><h3>⛓️ In prison</h3><p>${p.prison} years left. Keep your head down.</p></div>`;return;}
+  if(p.prison>0){p.yearActs=p.yearActs||{};box.innerHTML=`<div class="jobcard"><h3>⛓️ In prison — ${p.prison} yr left</h3><p>Time still counts. Use it or lose it. One choice per year; good behavior can earn parole.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+  <button class="act" data-pr="study" ${p.yearActs.prison?'disabled':''}><b>📚 Study</b></button>
+  <button class="act" data-pr="fit" ${p.yearActs.prison?'disabled':''}><b>🏋️ Train</b></button>
+  <button class="act" data-pr="work" ${p.yearActs.prison?'disabled':''}><b>🧹 Prison job</b></button>
+  <button class="act" data-pr="quiet" ${p.yearActs.prison?'disabled':''}><b>🤫 Keep head down</b></button></div></div>`;
+  box.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{if(p.yearActs.prison)return;p.yearActs.prison=1;const k=b.dataset.pr;
+   if(k==='study'){p.smarts=clamp(p.smarts+R(3,7));toast('Books behind bars.');}
+   if(k==='fit'){p.fit=clamp(p.fit+R(3,7));p.health=clamp(p.health+R(1,3));toast('Stronger every day.');}
+   if(k==='work'){p.money+=R(300,1200);p.karma=clamp(p.karma+2);toast('Prison job paid a little.');}
+   if(k==='quiet'){p.happy=clamp(p.happy+R(2,6));toast('No trouble today.');}
+   if(p.prison>1&&Math.random()<.22){p.prison--;log('⛓️ <b>Parole board cut a year</b> for good behavior.','good');toast('Parole: -1 year!');}
+   render();});return;}
   if(p.age<16){box.innerHTML=`<div class="jobcard"><h3>🧒 Too young</h3><p>Enjoy childhood. It ends.</p></div>`;return;}
   // education
   const order={none:0,hs:1,college:2,grad:3};
@@ -445,7 +478,7 @@ function renderWork(){
   if(p.job){
     const j=p.job;
     html+=`<div class="jobcard"><h3>💼 ${j.title}</h3><p class="pay">${fmt$(j.pay)}/yr · ${p.jobYears} yrs</p><p>${j.d||''}</p>${j.crime?`<p style="color:var(--bad)">Heat ${Math.round(p.heat)}% · bust risk ~${Math.round(p.heat/(S.era==='Crime Wave'?3:4))}%/yr</p>`:''}
-    <div style="display:flex;gap:8px;margin-top:10px"><button class="act" id="hardBtn" style="flex:1"><b>🔥 Work hard</b></button><button class="act" id="quitBtn" style="flex:1"><b>🚪 Quit</b></button></div></div>`;
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="act" id="hardBtn" style="flex:1" ${(p.yearActs&&p.yearActs.workHard)?'disabled':''}><b>🔥 Work hard${(p.yearActs&&p.yearActs.workHard)?' ✓ this year':''}</b></button><button class="act" id="quitBtn" style="flex:1"><b>🚪 Quit</b></button></div></div>`;
   }else{
     html+=`<div class="jobcard"><h3>🔍 Find work</h3><div class="jlist">`+
       JOBS.filter(j=>!j.special).map(j=>{const ok=canDo(j)&&p.age>=16;
@@ -470,8 +503,9 @@ function renderWork(){
     else{p.happy=clamp(p.happy-12);log(`Lost the race for <b>${t}</b>. ${fmt$(spec[0])} down the drain.`,'bad');}
     render();});
   const hb=document.getElementById('hardBtn');if(hb)hb.onclick=()=>{
-    p.jobYears++; // counts double below? no—year tick adds 1; this adds effort
-    if(Math.random()<0.25+p.smarts/400){promote();}else{p.happy=clamp(p.happy-4);toast('Nobody noticed.');}render();};
+    p.yearActs=p.yearActs||{}; if(p.yearActs.workHard){toast('Already worked hard this year. Age +1 to earn the year.');return;}
+    p.yearActs.workHard=1; // effort only — jobYears/age advance ONLY on AGE +1
+    if(Math.random()<0.25+p.smarts/400){promote();}else{p.happy=clamp(p.happy-4);toast('Nobody noticed. This year.');}render();};
   const qb=document.getElementById('quitBtn');if(qb)qb.onclick=()=>{log(`🚪 Quit as ${p.job.title}.`);p.job=null;p.jobYears=0;render();};
   box.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{
     const j=JOBS.find(x=>x.t===b.dataset.j);
@@ -623,7 +657,7 @@ E({e:'📼',once:true,min:16,max:50,w:4,t:()=>'Your dumb video just hit 10M view
 E({e:'🏛️',once:true,min:25,max:80,w:3,cond:p=>!p.job||p.job.title!=='Emperor',t:()=>'The government collapses! Chaos in the streets. A crowd looks to YOU.',c:[
  {t:'👑 SEIZE THE PALACE',f:p=>{
     if(p.smarts>65&&p.street>40){p.job={title:'Emperor',pay:1000000,special:true,d:'All hail.'};p.fame=100;p.money+=500000;log('👑 <b>CROWNED EMPEROR!</b> The palace is yours!','wild');unlock('emperor');hi('Seized power and became Emperor');return 'ALL HAIL!';}
-    p.prison=10;p.happy=0;log('👑 Coup failed. <b>10 years in prison.</b>','bad');return 'The guards were ready.';}},
+    p.prison=3;p.happy=0;log('👑 Coup failed. <b>3 years in prison.</b>','bad');return 'The guards were ready.';}},
  {t:'Hide',f:p=>{p.happy=clamp(p.happy-5);return 'Wise. Probably.';}}]});
 E({e:'👮',min:18,max:35,w:5,t:()=>'A police recruiter: "You look like you could wear the badge."',c:[
  {t:'Join academy',f:p=>{if(p.fit>=55){p.job={title:'Police Officer',pay:58000,d:'Serve and protect.'};p.jobYears=0;log('👮 <b>Joined the police force!</b>','good');return 'Badge earned.';}return 'Not fit enough. Train first.';}},
@@ -633,7 +667,7 @@ E({e:'🪓',min:16,max:70,w:5,t:()=>'Old Man Hemlock the woodworker offers an ap
  {t:'Pass',f:p=>{return 'The workshop door closes.';}}]});
 E({e:'💊',min:16,max:60,w:6,t:()=>'A connect whispers: real weight, real money. One run.',c:[
  {t:'Run it',f:p=>{const m=R(5000,30000);p.money+=m;p.street=clamp(p.street+20);p.heat=clamp((p.heat||0)+25);p.karma=clamp(p.karma-12);
-    if(Math.random()<0.25){const y=R(3,10);p.prison=y;p.money=Math.max(0,p.money-20000);log(`💊 <b>BUSTED! ${y} years.</b>`,'bad');return 'BUSTED!';}
+    if(Math.random()<0.12){const y=R(1,3);p.prison=y;p.money=Math.max(0,p.money-20000);log(`💊 <b>BUSTED! ${y} years.</b>`,'bad');return 'BUSTED!';}
     log(`💊 One run: +${fmt$(m)}. Heat rising.`,'wild');return 'Clean getaway. This time.';}},
  {t:'Walk away',f:p=>{p.karma=clamp(p.karma+5);return 'Not your life.';}}]});
 E({e:'🤧',min:30,max:99,w:6,t:()=>'A cough that won\'t quit. The doctor looks serious.',c:[
@@ -685,6 +719,15 @@ E({e:'🕊️',min:50,max:99,w:4,t:()=>'A quiet urge: make peace with everyone.'
  {t:'Forgive all',f:p=>{p.karma=100;p.spirit=clamp(p.spirit+20);p.happy=clamp(p.happy+10);log('🕊️ <b>At peace with the world.</b>','good');return 'Weight lifted.';}},
  {t:'Hold grudges',f:p=>{p.karma=clamp(p.karma-5);return 'They know what they did.';}}]});
 
+/* ---- MORE LIFE (less bland) ---- */
+E({e:'🚗',min:16,max:70,w:5,t:()=>'A road trip with no plan and a full tank?',c:[{t:'Go',f:p=>{p.happy=clamp(p.happy+14);p.spirit=clamp(p.spirit+5);log('🚗 Road trip. Windows down, worries off.','good');return 'Best miles.';}},{t:'Stay home',f:p=>{p.happy=clamp(p.happy+3);return 'Couch wins.';}}]});
+E({e:'🏆',min:10,max:60,w:4,t:()=>'Local contest. You could actually win this.',c:[{t:'Enter',f:p=>{if(Math.random()<.35+p.fit/300){p.money+=R(500,5000);p.fame=clamp(p.fame+6);log('🏆 <b>Won the local contest!</b>','good');return 'Champion!';}p.happy=clamp(p.happy-4);return 'Not this year.';}},{t:'Watch',f:p=>{p.happy=clamp(p.happy+5);return 'Good show.';}}]});
+E({e:'💡',min:18,max:75,w:4,t:()=>'An idea wakes you at 3am. It might be genius. It might be nonsense.',c:[{t:'Build it',f:p=>{if(Math.random()<.3+p.smarts/300){const g=R(10000,120000);p.money+=g;log('💡 <b>The 3am idea paid!</b> +'+fmt$(g),'wild');return 'Genius!';}p.money=Math.max(0,p.money-R(1000,8000));return 'Nonsense. Expensive nonsense.';}},{t:'Sleep',f:p=>{p.health=clamp(p.health+5);return 'Sleep wins.';}}]});
+E({e:'🎤',min:14,max:70,w:4,t:()=>'Open mic night. Your name is somehow on the list.',c:[{t:'Perform',f:p=>{if(Math.random()<.4+p.spirit/300){p.fame=clamp(p.fame+R(5,14));p.happy=clamp(p.happy+10);return 'They loved it!';}p.happy=clamp(p.happy-6);return 'Tough crowd.';}},{t:'Fake sick',f:p=>{return 'Cowardice, comfortably.';}}]});
+E({e:'🌱',min:20,max:85,w:4,t:()=>'A patch of land, cheap, calling your name.',c:[{t:'Buy ($8k)',f:p=>{if(p.money<8000)return 'Need $8k.';p.money-=8000;p.legacy+=15;p.happy=clamp(p.happy+10);log('🌱 Bought land. Dirt with your name on it.','good');return 'Landowner.';}},{t:'Pass',f:p=>{return 'Dirt can wait.';}}]});
+E({e:'🤲',min:12,max:90,w:4,t:()=>'A stranger needs help and nobody else is stopping.',c:[{t:'Help',f:p=>{p.karma=clamp(p.karma+10);p.happy=clamp(p.happy+8);if(Math.random()<.2){p.money+=R(500,5000);log('🤲 Kindness came back around.','good');}return 'Right thing done.';}},{t:'Keep walking',f:p=>{p.karma=clamp(p.karma-6);return 'It sticks with you.';}}]});
+E({e:'🎣',min:8,max:90,w:4,t:()=>'The creek is quiet and the fish are biting.',c:[{t:'Fish',f:p=>{p.happy=clamp(p.happy+R(6,12));p.spirit=clamp(p.spirit+4);return 'Peace, with a bobber.';}},{t:'Skip',f:p=>{return 'Fish keep their secrets.';}}]});
+E({e:'📺',min:18,max:70,w:3,t:()=>'A producer wants your story for TV.',c:[{t:'Tell it',f:p=>{p.fame=clamp(p.fame+R(8,20));p.money+=R(2000,30000);log('📺 Your story aired. People called.','good');return 'Famous-ish!';}},{t:'Stay private',f:p=>{p.spirit=clamp(p.spirit+6);return 'Some things stay yours.';}}]});
 /* ================= YEAR TICK ================= */
 let SNAP=null;
 function ageUp(){
@@ -692,13 +735,13 @@ function ageUp(){
   if(!p.alive)return;
   if(p.age>=17){try{LLProfile.unlock('grow_up');}catch(_e){}}
   try{SNAP=JSON.stringify(S);}catch(e){SNAP=null;}
-  p.age++;
+  p.age++; p.yearActs={};
   // kids age
   p.kids.forEach(k=>{if(k.alive)k.age++;});
   if(p.partner)p.partner.years++;
   // prison
   if(p.prison>0){
-    p.prison--;p.happy=clamp(p.happy-8);dmg(p,3);
+    p.prison--;p.happy=clamp(p.happy-4);dmg(p,1);
     log(`⛓️ Prison year. ${p.prison} left.`,'bad');
     if(p.prison===0){log('⛓️ <b>Free!</b>','good');p.job=null;p.excon=true;}
     if(checkDeath())return;
@@ -712,10 +755,10 @@ function ageUp(){
       const rank=Math.min(2,Math.floor(p.street/40));
       pay=Math.round(CRIME_RANKS[rank][1]*crimeMult());
       p.job.title=CRIME_RANKS[rank][0];p.job.pay=pay;
-      p.heat=clamp(p.heat+R(5,20));
-      if(Math.random()<p.heat/(S.era==='Crime Wave'?300:400)){
-        const y=R(4,12);p.prison=y;p.heat=0;p.money=Math.max(0,p.money*0.4);
-        log(`🚔 <b>BUSTED as ${p.job.title}! ${y} years in prison.</b> 60% of cash seized.`,'bad');
+      p.heat=clamp(p.heat+R(3,12));
+      if(Math.random()<p.heat/(S.era==='Crime Wave'?450:650)){
+        const y=R(1,4);p.prison=y;p.heat=0;p.money=Math.max(0,p.money*0.7);
+        log(`🚔 <b>BUSTED as ${p.job.title}! ${y} years in prison.</b> 30% of cash seized.`,'bad');
         p.job=null;p.jobYears=0;
       }else if(Math.random()<0.08){p.alive=false;p.cause='Rival crew hit';return die();}
     }
@@ -736,7 +779,7 @@ function ageUp(){
   if(p.age>60)dmg(p,_rb?R(1,2):R(2,5));
   if(p.age>80)dmg(p,_rb?R(2,4):R(4,8));
   if(p.talent&&p.alive)p[p.talent.stat]=clamp(p[p.talent.stat]+1);
-  p.happy=clamp(p.happy+R(-3,3));
+  p.happy=clamp(p.happy+R(-3,3)); if(p.dog)p.happy=clamp(p.happy+3);
   // milestones
   if(p.age===6)log('🎒 Started school.','good');
   if(p.age===13)log('🧑 Teenager now. Good luck.','wild');

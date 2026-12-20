@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'started-baby-year-fix',d:'2026-12-20',cat:'game',v:'Bug fix + more life',
+ t:'Started From a Baby: a year is a year again — and life got bigger',
+ s:'Work Hard no longer adds job-years without aging. Every life action is once per year, prison is shorter with choices and parole, and there are 11 new jobs, 8 new actions and 8 new events.',
+ details:['BUG FIX: Work Hard added a job-year every click — 30 clicks, 30 years, no aging, endless raises. Now effort only, once per year; age and job-years advance only on AGE +1. Sims: 30 clicks now gain 0 job-years.','Every Life action (Study, Party, Lottery, Doctor...) is once per year with a done check, so a year is a set of choices, not a spam button.','Less prison: bust sentences 4-12 years down to 1-4, heat builds slower, cash seized 60% down to 30%, coup 10 down to 3. Prison years now have choices — study, train, prison job, keep your head down — with parole cuts. Sims: prison years per crime career 14.2 down to 4.4.','More options: Chimney Sweep, Mechanic, Chef, Truck Driver, Farmer, Firefighter, Coder, Streamer, Musician, Real Estate, Funeral Director. New actions: Travel, Volunteer, Learn music, Side hustle, Invest, Family time, Get a dog, Start a business.'],
+ u:'/started-from-a-baby.html',ul:'Live a life'},
 {id:'ali-the-turn-canon',d:'2026-12-20',cat:'game',v:'New chapter + canon',
  t:'Ali: The Turn — the night Bunny Man chose the mask',
  s:'The missing Sun N Fun chapter, starring Ali. Danny survived the Silly Rabbit and got named for it; the War was fought over him; this is the night he trades the ears for the cracked mask on purpose.',
