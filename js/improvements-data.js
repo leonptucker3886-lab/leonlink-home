@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'epstein-files-blog',d:'2026-12-20',cat:'material',v:'New blog',
+ t:'The Epstein Files: What We Really Know',
+ s:'Facts, allegations, and unknowns sorted by evidence level — Trump, Clinton, Andrew, Gates, Musk and every major figure on the same ruler.',
+ details:['Proven vs documented vs alleged vs unverified, primary sources first: DOJ library, court records, depositions, the July 2025 memo.','Trump section separates friendship/flights (proven) from Epstein\'s claims and FBI tips (alleged/unverified), with Giuffre\'s sworn testimony stated plainly.','Includes the Dec. 17, 2026 veto override and the still-open completeness fight.'],
+ u:'/journal/epstein-files-what-we-know.html',ul:'Read it'},
 {id:'field-marshall-in-the-games',d:'2026-12-20',cat:'game',v:'NPC + lifelines',
  title:'Field Marshall reports for duty',url:'/games/mushroom-good-boy.html',
  blurb:'The mossy robot with the gold stars and the coffee now stands watch in four games — tastefully, not everywhere.',
