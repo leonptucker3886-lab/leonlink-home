@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'clydes-conundrum-v2-painted',d:'2026-12-20',cat:'game',v:'v2.0 Painted Edition',
+ t:"Clyde's Conundrum v2.0 — hand-painted, deeper, replayable",
+ s:'Every flat scene and clue card replaced with hand-painted watercolor. Title menu, three difficulties, margin notes, achievements, case file with save codes, generated night audio, free-roam epilogue and a Second Telling.',
+ details:['Hand-painted watercolor throughout: 9 scenes (porch confrontation, empty pad, library, June, scrapyard, Ponderosa gate, shed, pond, Field Marshall coffee) and all 12 clue cards, painted as one consistent night-county set — Clyde in flannel, Bunny Man cracked mask, Leon red bandana and tattoos, Mushroom red-tan and white, Field Marshall moss and gold stars. Lobby card painted too.',
+ 'Depth: 8 hidden margin notes (Look closer at every place), clue-card inspection, case file with stats, achievements and endings gallery, and a free-roam epilogue — revisit every place after the verdict and hear how the county sits with it.',
+ 'Replay: Neighbor / Investigator / Hard County difficulties, Second Telling after finishing, grade and shareable verdict. Progress autosaves; save codes carry the investigation between phones.',
+ 'Audio, generated on-device: night crickets and wind ambience per place, pin/deal/deduction/gate/coffee sounds, haptics, text-size and motion settings. No external files — the whole painted game is one page.'],
+ u:'/games/clydes-conundrum.html',ul:"Play Clyde's Conundrum"},
 {id:'clydes-conundrum-v1-2-ui',d:'2026-12-20',cat:'game',v:'v1.2',
  t:"Clyde's Conundrum v1.2 — the UI gets intriguing",
  s:'Tarot-arched stage with a gold double frame, rabbit-ear title motif, corkboard deduction board with pushpins and red string, roman-numeral clue cards and choices.',
