@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ali-the-turn-canon',d:'2026-12-20',cat:'game',v:'New chapter + canon',
+ t:'Ali: The Turn — the night Bunny Man chose the mask',
+ s:'The missing Sun N Fun chapter, starring Ali. Danny survived the Silly Rabbit and got named for it; the War was fought over him; this is the night he trades the ears for the cracked mask on purpose.',
+ details:['Canon now reads in order: The Silly Rabbit (Danny survives, keeps the ears, people call him Bunny Man) → War Over Bunny Man (both sides fight over the legend, he has chosen neither) → Ali: The Turn (he chooses the mask to scare Ponderosa off the park) → Live or Let Die / Huntline Last Hunt / Good Boy (the mask era). Full timeline on the game page.','Three acts: Act 1 he will not hurt you, Act 2 Ponderosa lights sweep the lane, Act 3 he hunts like he means it. Drag to run Ali, FLASH stuns, DASH bursts gaps, reach her four-wheeler.','Ali drawn as herself: long black hair, star tattoos by her eyes, black tank, sunglasses at her neckline, her place at the back of the park.','Sims (4,000 runs/act, optimal-path bot): typical bot clears ~100/99.9/100% — story chapter, forgiving by design; blind play ~0%. Human thumb will land below the bot.'],
+ u:'/games/ali-the-turn.html',ul:'Run with Ali'},
 {id:'huntline-weapons-last-hunt',d:'2026-12-20',cat:'game',v:'Weapons + Last Hunt',
  t:'Huntline: pick your weapon, scope in — Bunny Man is the last hunt now',
  s:'Four weapons (.22 Plinker, 12ga Shotgun, .30-06 Rifle, .50 Longshot), a 1x/2x/4x scope, and the Bunny Man taken out of regular rounds. He waits at Round 8, the Last Hunt — and he shoots back.',
