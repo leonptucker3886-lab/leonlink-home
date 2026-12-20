@@ -122,7 +122,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef;user-s
   <div class="screen" id="menu">
     <h1>HUNT<em>LINE</em></h1>
     <p>Steady your breath. Read the wind.<br>Brutal kills earn the trophy wall.</p>
-    <div class="rules">Drag to aim &middot; hold STEADY &middot; FIRE. Heart = brutal kill.<br>Pick a weapon below. SCOPE zooms 1x/2x/4x, hold STEADY to settle.<br>Round 7: truck bed. Round 8 — LAST HUNT: Bunny Man, and he shoots back.<br>When his eyes glint, move your aim or FIRE to throw him off.</div>
+    <div class="rules">Drag to aim &middot; hold STEADY &middot; FIRE. Heart = brutal kill.<br>Pick a weapon below. SCOPE zooms 1x/2x/4x, hold STEADY to settle.<br>Round 7: truck bed. Round 8 — LAST HUNT: Bunny Man, and he shoots back.<br>When his eyes glint, move your aim or FIRE to throw him off.<br>Field Marshall spots for you — once a season, if you've already hurt him bad (half health), the shot that would end the Last Hunt doesn't.</div>
     <div id="wpick"></div><button class="bigbtn" id="startbtn">START SEASON</button>
     <div id="trophies"></div>
   </div>
@@ -211,7 +211,7 @@ var G=null;
 function newSeason(){
   return {round:0,score:0,streak:0,animals:[],shots:[],popups:[],parts:[],fx:[],
     aim:{x:W/2,y:H*0.55},swayT:0,wind:{x:0,y:0,spd:0,ang:0},
-    breath:{m:100,holding:false,locked:false},weapon:2,scope:0,playerHp:3,enemyShots:[],aimMoved:0,ammo:WEAPONS[2].mag,reloading:0,fireCd:0,
+    breath:{m:100,holding:false,locked:false},weapon:2,scope:0,playerHp:3,fmLifeline:true,enemyShots:[],aimMoved:0,ammo:WEAPONS[2].mag,reloading:0,fireCd:0,
     timeLeft:ROUNDS[0].time,spawnT:1.0,zoom:1,recoil:0,over:false,hits:0,fired:0};
 }
 function startRound(g,i){
@@ -1097,7 +1097,12 @@ function tick(g,dt){
   HUNT.updateAnimals(g,dt);
   for(var es=g.enemyShots.length-1;es>=0;es--){g.enemyShots[es].t-=dt;
     if(g.enemyShots[es].t<=0){var _hit=g.enemyShots[es].hit;g.enemyShots.splice(es,1);
-      if(_hit){g.playerHp--;g.shake=16;g.popups.push({x:W/2,y:H*0.42,txt:'YOU ARE HIT! ♥'+Math.max(0,g.playerHp),age:0,big:true});
+      if(_hit){g.playerHp--;g.shake=16;
+        if(g.playerHp<=0&&g.fmLifeline&&g.animals[0]&&g.animals[0].hp<=7){g.fmLifeline=false;g.playerHp=1;
+          if(g.animals[0])g.animals[0].shootT=Math.max(g.animals[0].shootT,2.6);
+          g.popups.push({x:W/2,y:H*0.42,txt:'★ FIELD MARSHALL: “Coffee can wait. Finish it.” ♥1',age:0,big:true});
+          showBanner('FIELD MARSHALL','Moss, gold stars, coffee still in hand. One more heart. He saw nothing.',2.6);}
+        else g.popups.push({x:W/2,y:H*0.42,txt:'YOU ARE HIT! ♥'+Math.max(0,g.playerHp),age:0,big:true});
         try{SFX.miss()}catch(e){}
         if(g.playerHp<=0&&!g.over){showBanner('HE GOT YOU','The Bunny Man walks. Season over.',3);endSeason(g);return}}
       else g.popups.push({x:W/2,y:H*0.42,txt:'HE MISSED — KEEP MOVING',age:0,big:true});}}

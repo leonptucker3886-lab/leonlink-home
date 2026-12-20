@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'field-marshall-in-the-games',d:'2026-12-20',cat:'game',v:'NPC + lifelines',
+ title:'Field Marshall reports for duty',url:'/games/mushroom-good-boy.html',
+ blurb:'The mossy robot with the gold stars and the coffee now stands watch in four games — tastefully, not everywhere.',
+ details:['Good Boy: once a night he steps out of the dark on the fatal hit, stuns the hazards, and insists he saw nothing — NOTICED stays 0 until Leon.','Huntline: he spots for you in the Last Hunt; once a season the shot that would end it does not.','Redquiver: camp quartermaster, rotating counsel by the fire.','Started From a Baby: a 3 AM gas-station coffee and one clear order — keep going.']},
+
 {id:'feeling-everything-blog',d:'2026-12-20',cat:'material',v:'New blog',
  t:'Feeling Everything, Feeling Nothing — Dostoevsky, Kafka, and the devil we blame',
  s:'Two quote-cards, three big questions. What peer-reviewed psychology says about feeling too deeply, feeling nothing, and scapegoating the devil for our own desires — plus an honest check: those famous lines were almost certainly never said.',

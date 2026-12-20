@@ -93,7 +93,7 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 <div><b>Pick up, carry home</b>Run into whoever needs saving. Carry them to the glowing porch. One at a time — he's strong, not magic.</div>
 <div><b>BARK!</b>Scatters bees, sparks and worse for a few seconds. Also calls the scared ones toward you.</div>
 <div><b>DASH</b>A burst of speed with a blink of invincibility. Thread the gap instead of taking the hit.</div>
-<div><b>Don't get hit</b>Three hearts. A hit drops who you're carrying and breaks your streak. Near misses pay bonus points.</div>
+<div><b>Don't get hit</b>Three hearts. A hit drops who you're carrying and breaks your streak. Once a night, if the fatal hit lands while you're carrying somebody, Field Marshall — moss, gold stars, coffee in hand — steps out of the dark on the hit that would end it. He saw nothing. NOTICED stays 0.</div>
 </div></div>
 </div>
 
@@ -137,7 +137,7 @@ const LEVELS=[
  lines:[["Marcus","…did I fall asleep out here? Nah. I walked in."],["Ali","I don't remember coming inside. Huh."],["Courtney","Somebody's looking out for us. …Probably the wind."]]}
 ];
 let level=0,pts=+(localStorage.getItem('goodboy_pts')||0),best=+(localStorage.getItem('goodboy_best')||0);
-let state='brief',dog,targetList,hazards,carrying,rescued,hearts,timeLeft,barkCd,invuln,shake,parts,sayTimer,tick=0,dashCd=0,dashT=0,streak=0,nearCd=0;
+let state='brief',dog,targetList,hazards,carrying,rescued,hearts,timeLeft,barkCd,invuln,shake,parts,sayTimer,tick=0,dashCd=0,dashT=0,streak=0,nearCd=0,fmUsed=false,fmT=0;
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('goodboy_pts',pts)}
 function renderLevels(){$('levels').innerHTML=LEVELS.map((l,i)=>'<div class="lv '+(i<level?'done':i===level?'on':'')+'">'+(i<level?'✓ ':'' )+l.name.split('·')[1].trim()+'</div>').join('')}
@@ -182,7 +182,7 @@ function step(dt){tick+=dt;if(state!=='play'){draw();return;}
  let mx=0,my=0;
  if(drag){const dx=drag.x-dog.x,dy=drag.y-dog.y,d=Math.hypot(dx,dy);if(d>14){mx=dx/d;my=dy/d;}}
  if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
- const m=Math.hypot(mx,my),speed=(carrying?178:214)*(dashT>0?1.85:1);
+ fmT=Math.max(0,fmT-dt);const m=Math.hypot(mx,my),speed=(carrying?178:214)*(dashT>0?1.85:1);
  if(m>0){dog.vx=mx/m*speed;dog.vy=my/m*speed;dog.face=mx<0?-1:mx>0?1:dog.face;dog.run+=dt*13;}
  else if(dashT>0){dog.vx=dog.face*380;dog.vy*=.6;}else{dog.vx*=0.8;dog.vy*=0.8;}
  dog.x=Math.max(24,Math.min(W-24,dog.x+dog.vx*dt));dog.y=Math.max(40,Math.min(H-24,dog.y+dog.vy*dt));
@@ -207,9 +207,11 @@ function step(dt){tick+=dt;if(state!=='play'){draw();return;}
   const hd=Math.hypot(h.x-dog.x,h.y-dog.y);
   if(state==='play'&&nearCd<=0&&hd>=34&&hd<52&&Math.hypot(dog.vx,dog.vy)>60){nearCd=1.2;pts+=10;save();burst(dog.x,dog.y-24,'#9fd8ff',5);say('Mushroom','(Close one. +10. Nobody saw that either.)');}
   if(invuln<=0&&hd<34){hearts--;streak=0;invuln=1.6;shake=1;burst(dog.x,dog.y,'#ff6b6b',16);
-   if(carrying){carrying.state='wait';carrying.x=dog.x+30;carrying.y=Math.max(70,dog.y-40);carrying=null;}
-   say('Mushroom','(Ow. Shake it off. They still need me.)');
-   if(hearts<=0)fail('Three hits was enough. Mushroom limps home, tail still wagging. Sun N Fun never knew how close it came.');}
+   const wasCarrying=!!carrying;if(carrying&&!(hearts<=0&&!fmUsed)){carrying.state='wait';carrying.x=dog.x+30;carrying.y=Math.max(70,dog.y-40);carrying=null;}
+   if(hearts<=0&&!fmUsed&&wasCarrying){fmUsed=true;hearts=1;pts=Math.max(0,pts-100);save();invuln=2.6;fmT=3.4;hazards.forEach(hh=>hh.stun=Math.max(hh.stun,2.8));burst(dog.x,dog.y-30,'#ffd25a',30);
+    say('Field Marshall','Coffee can wait. On your feet, good boy. I saw nothing.');}
+   else{say('Mushroom','(Ow. Shake it off. They still need me.)');
+   if(hearts<=0)fail('Three hits was enough. Mushroom limps home, tail still wagging. Sun N Fun never knew how close it came.');}}
  });
  parts=parts.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;return p.life>0;});
  $('hudRescued').textContent=rescued+'/3';$('hudHearts').textContent=Math.max(0,hearts);
@@ -271,6 +273,7 @@ function draw(){const L=LEVELS[level];
   if(goal){const a=Math.atan2(goal.y-dog.y,goal.x-dog.x),ax=dog.x+Math.cos(a)*52,ay=dog.y+Math.sin(a)*52;
    ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle=carrying?'#9fe6a8':'#ffd25a';
    ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-7);ctx.lineTo(-6,7);ctx.fill();ctx.restore();}}
+ if(fmT>0)drawFieldMarshall();
  // dog
  drawDog();
  parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,7);ctx.fill();});
@@ -326,6 +329,16 @@ function drawHazard(h,kind){const x=h.x,y=h.y+Math.sin(tick*6+h.ph)*3;
  ctx.globalAlpha=1;
  if(h.stun>0){ctx.fillStyle='#ffd25a';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('✦ ✦',x,y-34);}
 }
+function drawFieldMarshall(){const x=52,y=H-118+Math.sin(tick*2)*2;ctx.save();ctx.globalAlpha=Math.min(1,fmT);
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(x,y+52,34,8,0,0,7);ctx.fill();
+ ctx.fillStyle='#5d6b5a';rr(x-24,y-8,48,58,10);ctx.fill();ctx.fillStyle='#77836f';rr(x-20,y-48,40,42,9);ctx.fill();
+ ctx.fillStyle='#46523f';ctx.fillRect(x-27,y-58,54,13);ctx.fillRect(x-18,y-70,36,14);
+ ctx.fillStyle='#4c7a3f';[[-18,-44],[14,-30],[-8,8],[18,28]].forEach(q=>{ctx.beginPath();ctx.arc(x+q[0],y+q[1],7,0,7);ctx.fill();});
+ ctx.fillStyle='#ffd25a';ctx.font='900 17px system-ui';ctx.textAlign='center';ctx.fillText('★',x,y-50);ctx.fillText('★',x-14,y+8);ctx.fillText('★',x+14,y+8);
+ ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(x-9,y-28,3.4,0,7);ctx.arc(x+9,y-28,3.4,0,7);ctx.fill();
+ ctx.strokeStyle='#5d6b5a';ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+22,y+2);ctx.quadraticCurveTo(x+42,y+8,x+46,y-8);ctx.stroke();
+ ctx.fillStyle='#fff6ea';rr(x+40,y-22,15,17,3);ctx.fill();ctx.fillStyle='#6b3a1e';ctx.fillRect(x+42,y-20,11,4);
+ ctx.fillStyle='#ffd25a';ctx.font='900 10px system-ui';ctx.fillText('FIELD MARSHALL',x,y+68);ctx.restore();}
 function drawDog(){const x=dog.x,y=dog.y,f=dog.face;
  if(invuln>0&&Math.floor(tick*12)%2===0)ctx.globalAlpha=.45;
  ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(x,y+20,26,7,0,0,7);ctx.fill();

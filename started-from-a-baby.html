@@ -633,6 +633,10 @@ E({e:'🚗',min:16,max:25,w:6,t:()=>'You borrow the car. Rain. A sharp turn...',
  {t:'Brake!',f:p=>{if(p.form==='umbrella'){p.happy=clamp(p.happy+12);log('☂️ <b>Born for this.</b> The rain respects you.','good');hi('Out-drove the storm (umbrella)');return 'You open wide. The storm applauds.';}dmg(p,8);log('🚗 Fender bender in the rain.','bad');return 'Shook, but fine.';}},
  {t:'Floor it',f:p=>{dmg(p,22);p.money-=2000;log('🚗 <b>Wrapped the car around a pole.</b>','bad');return 'Hospital. And a bill.';}}]});
 /* ---- ADULT ---- */
+E({e:'★',once:true,min:18,max:99,w:5,t:()=>'At a closed gas station at 3 AM, a moss-covered robot with gold general stars is drinking coffee under the awning. “Field Marshall,” he says. “You look like a life that needs a lifeline. Sit.”',c:[
+ {t:'Ask his counsel',f:p=>{p.smarts=clamp(p.smarts+8);p.happy=clamp(p.happy+8);log('★ <b>Field Marshall</b> gave counsel over coffee. One clear order: keep going.','good');return '“Learn. Keep your brain off the pain. Report back.” Smarts +8, happiness +8.';}},
+ {t:'Share the coffee',f:p=>{p.spirit=clamp(p.spirit+10);p.karma=clamp(p.karma+6);log('★ Coffee with Field Marshall. He noticed. He said nothing.','good');return 'He salutes with the cup. Spirit +10, karma +6.';}},
+ {t:'Salute and walk on',f:p=>{p.happy=clamp(p.happy+4);return '“Carry on,” he says, and means it kindly.';}}]});
 E({e:'🎰',min:18,max:99,w:4,t:()=>'A $10 lottery ticket glints at the checkout.',c:[
  {t:'Buy it',f:p=>{p.money-=10;if(Math.random()<0.002){p.money+=1000000;log('🎰 <b>LOTTERY WIN: $1,000,000!</b>','wild');return 'MILLIONAIRE!';}return 'Worthless paper.';}},
  {t:'Walk away',f:p=>{p.karma=clamp(p.karma+1);return 'Smart.';}}]});
