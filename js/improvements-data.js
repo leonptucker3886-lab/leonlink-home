@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'good-boy-after-dark',d:'2026-12-20',cat:'game',v:'v1.1 After Dark',
+ t:'Good Boy: stuck-screen fix + After Dark',
+ s:'The Bee Picnic brief looked frozen because the Start button sat below the fold. Now every rescue opens with a Start card right on the field. Mushroom\'s night got more grown, too: drunk uncles, rent money in the tackle box, porch-sleepers who should know better.',
+ details:['Start/retry card inside the game field — no more hunting for the button below the screen.','New DASH button: burst of speed with a blink of invincibility to thread the gap.','Guidance arrow points to who needs saving, then home to the porch.','Streak bonuses and near-miss +10s; BARK/DASH show their cooldowns.','After Dark rewrite: adult stakes and dry humor, hazards a step faster. Sims: typical 99/95/94/88/84%, blind 0%.'],
+ u:'/games/mushroom-good-boy.html'},
 {id:'top-100-influential',d:'2026-12-20',cat:'material',v:'Expanded',
  t:'Top 50 becomes Top 100 Most Influential People',
  s:'Fifty more names — Lenin to Simone de Beauvoir — each with impact and intention scores. Plus the Jesus vs. Muhammad difference stated plainly: one preached and was executed, the other preached and governed, judged, made treaties, and led armies in his lifetime.',

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0a1420">
 <title>Good Boy — Mushroom Saves Sun N Fun · LeonLink</title>
-<meta name="description" content="Mushroom saves Sun N Fun five times in one night. Nobody notices. Noticed: 0. A free phone game from LeonLink — one guy, one dog.">
+<meta name="description" content="Mushroom saves Sun N Fun five times in one night — grown folks, bad decisions, real stakes. Nobody notices. Noticed: 0. A free phone game from LeonLink — one guy, one dog.">
 <link rel="canonical" href="https://www.leonlink.net/games/mushroom-good-boy.html">
 <meta property="og:type" content="website"><meta property="og:title" content="Good Boy — Mushroom Saves Sun N Fun">
 <meta property="og:description" content="Five rescues. Zero witnesses. Noticed: 0. He does it anyway, because he's a good boy.">
@@ -48,11 +48,20 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 .foot{text-align:center;color:#8fa0b8;font-size:13px;margin-top:22px;line-height:1.6}
 #end{display:none;text-align:center}
 #end .heart{font-size:64px;line-height:1}
-@media(prefers-reduced-motion:reduce){#say{transition:none}}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#060b13b8;padding:22px;text-align:center;z-index:5}
+#overlay h2{font-family:Georgia,serif;font-size:34px;margin:0;line-height:1.05;text-shadow:2px 2px 0 #b3232a}
+#overlay p{margin:0;color:#e8dcc0;font-size:15px;line-height:1.45;max-width:320px}
+#overlayStart{padding:16px 34px;border:0;border-radius:999px;background:linear-gradient(180deg,#e8a33d,#c97a1e);color:#1a1005;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 10px 28px #000c;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+#dash{position:absolute;left:14px;bottom:14px;width:72px;height:72px;border-radius:50%;border:3px solid #9fd8ff;background:radial-gradient(circle at 35% 30%,#3d7ab8,#1c3a5e);color:#fff;font-weight:900;font-size:15px;box-shadow:0 8px 24px #000a;touch-action:none;z-index:4}
+#dash:active{transform:scale(.93)}#dash.cool{filter:grayscale(.7) brightness(.6)}
+#bark{z-index:4}
+@media(max-width:560px){.hero img{height:210px}h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){#say{transition:none}#overlayStart{animation:none}}
 </style></head><body><div class="wrap">
 <div class="hero"><img src="/img/cards/mushroom-good-boy.svg" alt="Mushroom the red-tan and white pit bull carrying a lantern through rising creek water at dusk in Sun N Fun">
-<div class="shade"><div class="kick">LEONLINK PRESENTS</div><h1>GOOD BOY</h1>
-<p>Mushroom saves Sun N Fun five times tonight. Nobody will notice. He does it anyway.</p>
+<div class="shade"><div class="kick">LEONLINK PRESENTS · AFTER DARK</div><h1>GOOD BOY</h1>
+<p>After dark at Sun N Fun: grown folks, bad decisions, real stakes. Mushroom saves them five times tonight. Nobody will notice. He does it anyway.</p>
 <span class="noticed">NOTICED: <b id="noticedTop">0</b></span></div></div>
 
 <div class="levels" id="levels"></div>
@@ -67,7 +76,11 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 <div id="stage">
 <canvas id="cv" width="400" height="560" aria-label="Game field. Drag to run Mushroom, tap BARK to scatter danger."></canvas>
 <div id="say"><small id="sayWho"></small><span id="sayText"></span></div>
+<button id="dash" type="button" aria-label="Dash">DASH</button>
 <button id="bark" type="button" aria-label="Bark">BARK!</button>
+<div id="overlay"><h2 id="ovTitle">The creek is rising</h2><p id="ovText"></p>
+<button id="overlayStart" type="button">▶ Run, Mushroom</button>
+<p style="font-size:13px;color:#9fb0c8">Drag to run · BARK scatters danger · DASH bursts through it</p></div>
 </div>
 
 <div class="panel" id="brief">
@@ -79,7 +92,8 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 <div><b>Drag anywhere</b>Your finger is the leash. Mushroom runs where you drag — finger down, he moves.</div>
 <div><b>Pick up, carry home</b>Run into whoever needs saving. Carry them to the glowing porch. One at a time — he's strong, not magic.</div>
 <div><b>BARK!</b>Scatters bees, sparks and worse for a few seconds. Also calls the scared ones toward you.</div>
-<div><b>Don't get hit</b>Three hearts. A hit drops who you're carrying. The clock is the real enemy.</div>
+<div><b>DASH</b>A burst of speed with a blink of invincibility. Thread the gap instead of taking the hit.</div>
+<div><b>Don't get hit</b>Three hearts. A hit drops who you're carrying and breaks your streak. Near misses pay bonus points.</div>
 </div></div>
 </div>
 
@@ -101,45 +115,47 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const W=400,H=560,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LEVELS=[
-{name:"1 · Rising Creek",title:"The creek is rising",time:70,hazards:4,hzSpeed:72,hzKind:"water",
- brief:"Rain up the holler and the creek's coming over the lane. Three little ones are stranded on the wrong side. Carry them to the lit porch before the water takes the road. Courtney's inside making tea. She will credit the weather.",
+{name:"1 · Rising Creek",title:"The creek is rising",time:70,hazards:4,hzSpeed:80,hzKind:"water",
+ brief:"Rain up the holler, creek over the lane, and the county already posted the flood notice nobody read. Three little ones stranded on the wrong side. Carry them to the lit porch. Courtney's inside, third glass of wine in, crediting the weather for everything.",
  targets:["kitten","pup","duckling"],safeLabel:"LIT PORCH",
  lines:[["Courtney","Huh. Water just… went back down. Must've been the wind."],["Courtney","Did somebody move my cat? …No. Cats move themselves."],["Courtney","Weird night. Anyway. Tea."]]},
-{name:"2 · Bee Picnic",title:"Bees at the picnic",time:70,hazards:5,hzSpeed:84,hzKind:"bee",
- brief:"Somebody knocked the hive behind Ali's trailer and the whole swarm is out for revenge. Three picnic guests are frozen where they stand. Get them to the screened porch. Ali is wearing headphones. She will notice nothing.",
- targets:["toddler","grandma","cat"],safeLabel:"SCREENED PORCH",
- lines:[["Ali","Bees just left? Cool. Nature's weird."],["Ali","Grandma, how'd you get up here? …You walked? OK."],["Ali","I swear the picnic moved itself. Whatever."]]},
-{name:"3 · Porch Sparks",title:"Sparks on Clyde's porch",time:75,hazards:5,hzSpeed:94,hzKind:"spark",
- brief:"Clyde's burn barrel tipped and sparks are crawling toward the porch steps. Three of Clyde's prized things — and one of them breathes — need carrying to the gravel. Clyde is asleep in his chair. Clyde will blame the rain.",
+{name:"2 · Bee Picnic",title:"Bees at the picnic",time:70,hazards:5,hzSpeed:96,hzKind:"bee",
+ brief:"Ali's uncle got six beers deep, swore he could move a beehive by hand, and proved himself wrong in front of everybody. The swarm is out for revenge and three grown folks are frozen where they stand. Get them to the screened porch. Ali has headphones on. She will notice nothing.",
+ targets:["uncle","grandma","cat"],safeLabel:"SCREENED PORCH",
+ lines:[["Uncle Ray","I had 'em handled. Mostly. …Who carried me?"],["Ali","Grandma, how'd you get up here? …You walked? OK."],["Ali","I swear the picnic moved itself. Whatever. More wine."]]},
+{name:"3 · Porch Sparks",title:"Sparks on Clyde's porch",time:75,hazards:5,hzSpeed:108,hzKind:"spark",
+ brief:"Clyde lit the burn barrel, cracked a cold one, and passed out in his chair like a man with no rent due tomorrow. Sparks are crawling toward the porch — and the rent envelope is in that tackle box. Carry his prized things to the gravel. Clyde will blame the rain.",
  targets:["chicken","tacklebox","guitar"],safeLabel:"THE GRAVEL",
  lines:[["Clyde","…rain put it out. Knew it would."],["Clyde","Who moved my tackle box? …I must've. Sleepwalkin' again."],["Clyde","Guitar's fine. Everything's fine. Back to sleep."]]},
-{name:"4 · Lantern Hollow",title:"Lost in Lantern Hollow",time:80,hazards:6,hzSpeed:102,hzKind:"shadow",
- brief:"April's lantern walk scattered when the fog came down. Three walkers are lost between the trees and something tall is moving out there. Bring them to the lantern light. April will thank the moon.",
+{name:"4 · Lantern Hollow",title:"Lost in Lantern Hollow",time:80,hazards:6,hzSpeed:118,hzKind:"shadow",
+ brief:"April's moonlight lantern walk — wine, feelings, one questionable ex tagging along — scattered when the fog came down. Three walkers lost between the trees, something tall moving out there, and nobody's phone has signal. Bring them to the lantern light. April will thank the moon.",
  targets:["walker","walker","walker"],safeLabel:"LANTERN LIGHT",
  lines:[["April","The moon guided us home. I felt it."],["April","We just followed the light. …What light? The moon, obviously."],["April","Everyone's safe. The hollow provides."]]},
-{name:"5 · Bunny Man",title:"The Bunny Man comes",time:85,hazards:6,hzSpeed:112,hzKind:"bunny",
- brief:"Last one. The Bunny Man is walking the lane tonight, and three porch-sitters have dozed off outside where he can find them. Carry them inside the light before he reaches them. Leon's asleep too. But Leon… Leon might notice.",
+{name:"5 · Bunny Man",title:"The Bunny Man comes",time:85,hazards:6,hzSpeed:128,hzKind:"bunny",
+ brief:"Last one. The Bunny Man is walking the lane, and three grown folks drank themselves to sleep on their porches where he can find them. No lock, no light, no sense. Carry them inside before he reaches them. Leon's asleep too. But Leon… Leon might notice.",
  targets:["sleeper","sleeper","sleeper"],safeLabel:"INSIDE THE LIGHT",
  lines:[["Marcus","…did I fall asleep out here? Nah. I walked in."],["Ali","I don't remember coming inside. Huh."],["Courtney","Somebody's looking out for us. …Probably the wind."]]}
 ];
 let level=0,pts=+(localStorage.getItem('goodboy_pts')||0),best=+(localStorage.getItem('goodboy_best')||0);
-let state='brief',dog,targetList,hazards,carrying,rescued,hearts,timeLeft,barkCd,invuln,shake,parts,sayTimer,tick=0;
+let state='brief',dog,targetList,hazards,carrying,rescued,hearts,timeLeft,barkCd,invuln,shake,parts,sayTimer,tick=0,dashCd=0,dashT=0,streak=0,nearCd=0;
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem('goodboy_pts',pts)}
 function renderLevels(){$('levels').innerHTML=LEVELS.map((l,i)=>'<div class="lv '+(i<level?'done':i===level?'on':'')+'">'+(i<level?'✓ ':'' )+l.name.split('·')[1].trim()+'</div>').join('')}
+function showOverlay(title,text,btn){$('ovTitle').textContent=title;$('ovText').textContent=text;$('overlayStart').textContent=btn;$('overlay').style.display='flex';}
 function brief(){const L=LEVELS[level];state='brief';$('brief').style.display='block';$('end').style.display='none';
+ showOverlay(L.title,L.brief,'▶ Run, Mushroom');
  $('briefTitle').textContent=L.title;$('briefText').textContent=L.brief;$('startBtn').textContent='Run, Mushroom →';
  $('hudLevel').textContent=L.name;$('hudRescued').textContent='0/3';$('hudHearts').textContent='3';$('hudTime').textContent=L.time;$('hudPts').textContent=pts;
  renderLevels();setup(true);draw();}
 function setup(preview){const L=LEVELS[level];
  dog={x:200,y:480,vx:0,vy:0,face:1,run:0};
- carrying=null;rescued=0;hearts=3;timeLeft=L.time;barkCd=0;invuln=0;shake=0;parts=[];
+ carrying=null;rescued=0;hearts=3;timeLeft=L.time;barkCd=0;invuln=0;shake=0;parts=[];dashCd=0;dashT=0;streak=0;nearCd=0;
  const spots=[[70,120],[330,150],[200,80]];
  targetList=L.targets.map((k,i)=>({kind:k,x:spots[i][0],y:spots[i][1],state:'wait',bob:Math.random()*6,call:0}));
  hazards=[];for(let i=0;i<L.hazards;i++){const a=Math.random()*6.28;
   hazards.push({x:60+Math.random()*280,y:90+Math.random()*300,vx:Math.cos(a)*L.hzSpeed,vy:Math.sin(a)*L.hzSpeed,stun:0,ph:Math.random()*6});}
 }
-function start(){setup(false);state='play';$('brief').style.display='none';say('Mushroom','(Nobody is watching. Perfect. Work to do.)');}
+function start(){setup(false);state='play';$('brief').style.display='none';$('overlay').style.display='none';$('stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});say('Mushroom','(Nobody is watching. Perfect. Work to do.)');}
 function say(who,text){$('sayWho').textContent=who.toUpperCase();$('sayText').textContent=text;$('say').classList.add('show');
  clearTimeout(sayTimer);sayTimer=setTimeout(()=>$('say').classList.remove('show'),3400);}
 function burst(x,y,c,n){if(RM)return;for(let i=0;i<(n||14);i++){const a=Math.random()*6.28,s=40+Math.random()*110;
@@ -150,23 +166,25 @@ function bark(){if(state!=='play'||barkCd>0)return;barkCd=5;burst(dog.x,dog.y,'#
  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=bark.ac||(bark.ac=new AC());const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(220,ac.currentTime);o.frequency.exponentialRampToValueAtTime(90,ac.currentTime+.16);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2);}}catch(e){}
 }
 $('bark').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bark();});
+function dash(){if(state!=='play'||dashCd>0)return;dashCd=3;dashT=.28;invuln=Math.max(invuln,.34);burst(dog.x,dog.y,'#9fd8ff',10);}
+$('dash').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dash();});
 // drag to run — finger down moves him
 let drag=null;
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 cv.addEventListener('pointerdown',e=>{drag=pos(e);cv.setPointerCapture(e.pointerId);});
 cv.addEventListener('pointermove',e=>{if(drag)drag=pos(e);});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>drag=null));
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')bark();});
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')bark();if(e.key==='Shift')dash();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
 function step(dt){tick+=dt;if(state!=='play'){draw();return;}
- const L=LEVELS[level];timeLeft-=dt;barkCd=Math.max(0,barkCd-dt);invuln=Math.max(0,invuln-dt);shake=Math.max(0,shake-dt*3);
- $('bark').classList.toggle('cool',barkCd>0);
+ const L=LEVELS[level];timeLeft-=dt;barkCd=Math.max(0,barkCd-dt);dashCd=Math.max(0,dashCd-dt);dashT=Math.max(0,dashT-dt);nearCd=Math.max(0,nearCd-dt);invuln=Math.max(0,invuln-dt);shake=Math.max(0,shake-dt*3);
+ $('bark').classList.toggle('cool',barkCd>0);$('bark').textContent=barkCd>0?Math.ceil(barkCd):'BARK!';$('dash').classList.toggle('cool',dashCd>0);$('dash').textContent=dashCd>0?Math.ceil(dashCd):'DASH';
  let mx=0,my=0;
  if(drag){const dx=drag.x-dog.x,dy=drag.y-dog.y,d=Math.hypot(dx,dy);if(d>14){mx=dx/d;my=dy/d;}}
  if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
- const m=Math.hypot(mx,my),speed=carrying?178:214;
+ const m=Math.hypot(mx,my),speed=(carrying?178:214)*(dashT>0?1.85:1);
  if(m>0){dog.vx=mx/m*speed;dog.vy=my/m*speed;dog.face=mx<0?-1:mx>0?1:dog.face;dog.run+=dt*13;}
- else{dog.vx*=0.8;dog.vy*=0.8;}
+ else if(dashT>0){dog.vx=dog.face*380;dog.vy*=.6;}else{dog.vx*=0.8;dog.vy*=0.8;}
  dog.x=Math.max(24,Math.min(W-24,dog.x+dog.vx*dt));dog.y=Math.max(40,Math.min(H-24,dog.y+dog.vy*dt));
  // targets
  targetList.forEach(t=>{t.bob+=dt*3;
@@ -175,7 +193,7 @@ function step(dt){tick+=dt;if(state!=='play'){draw();return;}
   if(t.state==='carried'){t.x=dog.x;t.y=dog.y-30;}
  });
  // safe zone bottom porch
- if(carrying&&dog.y>H-86&&dog.x>110&&dog.x<290){carrying.state='safe';const line=L.lines[rescued];rescued++;pts+=100;save();
+ if(carrying&&dog.y>H-86&&dog.x>110&&dog.x<290){carrying.state='safe';const line=L.lines[rescued];rescued++;streak++;pts+=100+(streak-1)*25;save();
   burst(dog.x,H-60,'#9fe6a8',22);carrying=null;say(line[0],line[1]);
   if(rescued>=3){levelDone();}}
  // hazards
@@ -186,7 +204,9 @@ function step(dt){tick+=dt;if(state!=='play'){draw();return;}
   h.x+=h.vx*dt;h.y+=h.vy*dt;
   if(h.x<20||h.x>W-20)h.vx*=-1;if(h.y<50||h.y>H-110)h.vy*=-1;
   h.x=Math.max(16,Math.min(W-16,h.x));h.y=Math.max(44,Math.min(H-104,h.y));
-  if(invuln<=0&&Math.hypot(h.x-dog.x,h.y-dog.y)<34){hearts--;invuln=1.6;shake=1;burst(dog.x,dog.y,'#ff6b6b',16);
+  const hd=Math.hypot(h.x-dog.x,h.y-dog.y);
+  if(state==='play'&&nearCd<=0&&hd>=34&&hd<52&&Math.hypot(dog.vx,dog.vy)>60){nearCd=1.2;pts+=10;save();burst(dog.x,dog.y-24,'#9fd8ff',5);say('Mushroom','(Close one. +10. Nobody saw that either.)');}
+  if(invuln<=0&&hd<34){hearts--;streak=0;invuln=1.6;shake=1;burst(dog.x,dog.y,'#ff6b6b',16);
    if(carrying){carrying.state='wait';carrying.x=dog.x+30;carrying.y=Math.max(70,dog.y-40);carrying=null;}
    say('Mushroom','(Ow. Shake it off. They still need me.)');
    if(hearts<=0)fail('Three hits was enough. Mushroom limps home, tail still wagging. Sun N Fun never knew how close it came.');}
@@ -201,7 +221,8 @@ function levelDone(){const bonus=Math.round(timeLeft)*2;pts+=bonus;save();state=
  if(level>=LEVELS.length-1){ending();}
  else{level++;brief();say('Mushroom','(One more. Then maybe a nap. Maybe.)');}}
 function fail(text){state='done';$('brief').style.display='block';$('briefTitle').textContent='Not tonight.';
- $('briefText').textContent=text;$('startBtn').textContent='Try this rescue again';renderLevels();}
+ $('briefText').textContent=text;$('startBtn').textContent='Try this rescue again';renderLevels();
+ showOverlay('Not tonight.',text,'↻ Try this rescue again');}
 function ending(){state='end';best=Math.max(best,pts);localStorage.setItem('goodboy_best',best);
  $('brief').style.display='none';$('end').style.display='block';renderLevels();
  $('endText').textContent='Five rescues. Fifteen souls carried through water, bees, sparks, fog and the Bunny Man himself. Courtney credits the wind. Clyde credits the rain. April credits the moon. Then the porch door opens, and Leon looks down at the wet, tired, tail-wagging dog at his feet. “Good boy, Mushroom.” Somebody noticed. The only somebody who ever had to. Good Boy points: '+pts+' (best '+best+').';
@@ -245,13 +266,16 @@ function draw(){const L=LEVELS[level];
  targetList.forEach(t=>{if(t.state==='safe')return;drawTarget(t);});
  // hazards
  hazards.forEach(h=>drawHazard(h,L.hzKind));
+ // guidance arrow
+ if(state==='play'){const goal=carrying?{x:200,y:H-52}:targetList.find(t=>t.state==='wait');
+  if(goal){const a=Math.atan2(goal.y-dog.y,goal.x-dog.x),ax=dog.x+Math.cos(a)*52,ay=dog.y+Math.sin(a)*52;
+   ctx.save();ctx.translate(ax,ay);ctx.rotate(a);ctx.fillStyle=carrying?'#9fe6a8':'#ffd25a';
+   ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(-6,-7);ctx.lineTo(-6,7);ctx.fill();ctx.restore();}}
  // dog
  drawDog();
  parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,7);ctx.fill();});
  ctx.globalAlpha=1;ctx.restore();
- if(state==='brief'){ctx.fillStyle='#060b1388';ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#f3ead8';ctx.font='900 26px Georgia';ctx.textAlign='center';ctx.fillText(L.title,200,262);
-  ctx.font='600 16px system-ui';ctx.fillStyle='#ffd25a';ctx.fillText('Drag to run · BARK to scatter',200,292);}
+ /* brief/fail text lives in the overlay card with a real Start button */
 }
 function drawTarget(t){const bobY=Math.sin(t.bob)*3,x=t.x,y=t.y+bobY;
  ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(x,t.y+16,16,5,0,0,7);ctx.fill();
@@ -274,7 +298,7 @@ function drawTarget(t){const bobY=Math.sin(t.bob)*3,x=t.x,y=t.y+bobY;
  else if(k==='guitar'){ctx.save();ctx.translate(x,y);ctx.rotate(-.6);ctx.fillStyle='#b06a2e';
   ctx.beginPath();ctx.ellipse(0,4,14,16,0,0,7);ctx.fill();ctx.fillRect(-3,-30,6,26);ctx.fillStyle='#3a2410';ctx.beginPath();ctx.arc(0,2,6,0,7);ctx.fill();ctx.restore();}
  else{ // people: toddler/grandma/walker/sleeper
-  const cols={toddler:'#e86a9a',grandma:'#9a7fd4',walker:'#4a9ad4',sleeper:'#d4a04a'}[k]||'#4a9ad4';
+  const cols={uncle:'#c94a2e',grandma:'#9a7fd4',walker:'#4a9ad4',sleeper:'#d4a04a'}[k]||'#4a9ad4';
   ctx.fillStyle=cols;rr(x-10,y-4,20,24,8);ctx.fill();
   ctx.fillStyle='#f0c8a0';ctx.beginPath();ctx.arc(x,y-13,10,0,7);ctx.fill();
   ctx.fillStyle=k==='grandma'?'#eee':'#3a2c1e';ctx.beginPath();ctx.arc(x,y-17,10,Math.PI,0);ctx.fill();
@@ -334,12 +358,12 @@ function drawDog(){const x=dog.x,y=dog.y,f=dog.face;
  ctx.restore();ctx.globalAlpha=1;
  if(barkCd<=0&&state==='play'){ctx.strokeStyle='#ffd25a88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,40+4*Math.sin(tick*4),0,7);ctx.stroke();}
 }
-$('startBtn').onclick=start;
+$('startBtn').onclick=start;$('overlayStart').onclick=start;
 $('howBtn').onclick=()=>{const h=$('how');h.style.display=h.style.display==='none'?'block':'none';};
 $('againBtn').onclick=()=>{level=0;$('noticedTop').textContent='0';brief();};
 $('shareBtn').onclick=async()=>{const text='Mushroom saved Sun N Fun five times tonight. Noticed: 0. (Leon noticed.) Play Good Boy free: https://www.leonlink.net/games/mushroom-good-boy.html';
  try{if(navigator.share)await navigator.share({title:'Good Boy — Mushroom Saves Sun N Fun',text});else{await navigator.clipboard.writeText(text);$('shareBtn').textContent='Copied — go tell somebody';}}catch(e){}};
-let last=performance.now();
+let last=performance.now();document.addEventListener('visibilitychange',()=>{last=performance.now();});
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(loop);}
 brief();requestAnimationFrame(loop);
 </script></body></html>
