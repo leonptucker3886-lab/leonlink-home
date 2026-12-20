@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'top-100-influential',d:'2026-12-20',cat:'material',v:'Expanded',
+ t:'Top 50 becomes Top 100 Most Influential People',
+ s:'Fifty more names — Lenin to Simone de Beauvoir — each with impact and intention scores. Plus the Jesus vs. Muhammad difference stated plainly: one preached and was executed, the other preached and governed, judged, made treaties, and led armies in his lifetime.',
+ details:['Same address, now 100 searchable, filterable cards.','Second fifty runs from state-builders like Qin Shi Huang, Atatürk and Deng to quiet ones like Mendel, Shannon and Rachel Carson.','Muhammad card and a new callout make the leader nuance explicit: same impact score as Jesus, very different authorship.'],
+ u:'/journal/top-50-influential-people.html'},
 {id:'two-blogs-nature-top50',d:'2026-12-20',cat:'material',v:'New blogs',
  t:'Two new blogs: Nature vs. Environment + Top 50 Influential People',
  s:'Nature vs. Environment: genes load the dice, environment rolls them — what twin studies actually show. Top 50: religious founders, conquerors, thinkers and scientists ranked by impact and by how much they meant to do it.',
