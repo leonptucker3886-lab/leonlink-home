@@ -4,6 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'avatar-achievement-cards',d:'2026-12-20',cat:'site',v:'Avatar cards',
+ t:"Your avatar card is earned now: achievement cards, not game cards",
+ s:'The avatar picker on Your Shelf no longer hands out game cards. Every bronze, silver and gold achievement unlocks its own card — 126 across all 42 games — and unlocked cards are the ones you can select and wear.',
+ details:['One card per achievement, framed in bronze, silver or gold with the game, the goal and its points on the card',
+ 'Locked cards stay greyed with the exact goal that earns them and a Play link straight to that game',
+ 'Tap any unlocked card to wear it as your avatar; filter by All, Unlocked, Bronze, Silver or Gold',
+ 'A plain Newcomer starter card covers you until your first bronze lands — after that, every card on your shelf was earned',
+ 'Your worn card saves on this device, same as your achievement progress'],
+ u:'/games/profile.html',ul:'Open Your Shelf'},
 {id:'all-games-achievements',d:'2026-12-20',cat:'site',v:'Achievements',
  t:"Every game gets achievements and a trophy on Your Shelf",
  s:'All 42 lobby games now carry bronze, silver and gold achievements on the profile — 126 in all, plus a trophy per game for earning all three.',
