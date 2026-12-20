@@ -4,6 +4,10 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'clydes-conundrum-map-clarity',d:'2026-12-20',cat:'game',v:'Clyde map clarity',
+ t:"Clyde's Conundrum: the county map, readable",
+ s:'Portrait map with big tap targets and labels, a plain Next Step banner, and big place buttons under the map.',
+ details:['The county map was a wide strip squeezed onto a phone — tiny pins, unreadable labels','Now portrait: the road snakes up the screen, pins and place names are thumb-sized, locked places read Unknown place','A Next Step banner above the map always says where to go and what to do there, in plain words','Big place buttons under the map mirror it — You are here, NEXT STEP, or locked with the reason']},
 {id:'sun-n-fun-canon-page',d:'2026-12-20',cat:'site',v:'Canon page',
  t:'The Sun N Fun canon has its own page',
  s:'Danny, War, Ali, Clyde, Courtney, Live or Let Die — the story in order, on its own page instead of the games directory. Every Sun N Fun game now links to it.',

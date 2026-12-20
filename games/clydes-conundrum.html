@@ -180,6 +180,25 @@ body.nomotion *{animation:none!important;transition:none!important}
 .modegrid{display:grid;gap:10px;margin-top:14px;text-align:left}
 @media(max-width:640px){.stage img.paint{aspect-ratio:4/3.4}.modal{align-items:flex-end;padding:0}.sheet{border-radius:20px 20px 0 0;max-height:92vh}}
 
+
+/* map clarity pass: portrait county, big thumbs, plain next step */
+.mapbox svg{max-width:520px;margin:0 auto}
+.node text{font-size:16px}
+.node .tap{fill:transparent;stroke:none}
+.node .lbl{fill:rgba(10,16,26,.88);stroke:#d8a94e55;stroke-width:1}
+.node.locked .lbl{stroke:#44546c66}
+.node .here-tag{fill:#f7d98a;font-size:11px;letter-spacing:.14em}
+.nextstep{background:linear-gradient(180deg,#2a2113,#1c170e);border:1px solid #d8a94e;border-radius:14px;padding:14px 16px;margin:10px 0 4px;font-size:17px;line-height:1.45;color:#f3e9d2}
+.nextstep b{color:#f7d98a;text-transform:uppercase;letter-spacing:.12em;font-size:12px;display:block;margin-bottom:4px}
+.placebtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.placebtn{min-height:58px;border-radius:14px;border:1px solid #d8a94e66;background:#162033;color:#ece2cb;font-size:16px;font-weight:700;padding:10px 12px;text-align:left;cursor:pointer;line-height:1.3}
+.placebtn small{display:block;font-weight:400;color:#9db0c4;font-size:13px;margin-top:2px}
+.placebtn:active{transform:scale(.98)}
+.placebtn.here{border-color:#f7d98a;background:#24314a}
+.placebtn.next{border:2px solid #f7d98a;box-shadow:0 0 0 2px #d8a94e44,0 4px 18px #0008}
+.placebtn.next small{color:#f7d98a;font-weight:700}
+.placebtn.locked{opacity:.55;border-color:#44546c;cursor:default}
+@media(max-width:380px){.placebtns{grid-template-columns:1fr}}
 </style></head><body><div style="background:#0a0f16;color:#e8ddc4;text-align:center;padding:7px 12px;font:600 13px system-ui,-apple-system,Segoe UI,sans-serif;border-bottom:1px solid #2c3a52;position:relative;z-index:999"><a href="/sun-n-fun-canon.html" style="color:#ffd25a;text-decoration:none">Sun N Fun canon — the story in order →</a></div><div class="wrap">
 <div class="top"><span class="brand">LeonLink · Story</span><a href="/lobby/">← Games</a></div>
 <div class="ears" aria-hidden="true"><i></i><i></i></div><h1 style="text-align:center">Clyde's <em>Conundrum</em></h1>
@@ -187,7 +206,7 @@ body.nomotion *{animation:none!important;transition:none!important}
 <div class="hud" id="hud"></div><div class="proven" id="proven"></div><div class="toolbar"><button class="tool" id="t-look">🔎 Look closer</button><button class="tool" id="t-case">🗂 Case file</button><button class="tool" id="t-sound" aria-pressed="false">🔊 Sound</button><button class="tool" id="t-settings">⚙ Settings</button><button class="tool" id="t-menu">☰ Title</button></div>
 <div class="stage" id="stage"></div>
 <div id="main"></div>
-<div class="panel mapbox" id="mapbox"><h2>The county, after the war</h2><div id="map"></div><p style="color:#9db0c4;font-size:14px">Tap a lit place to go there. Grey places exist — Clyde just doesn't know how to reach them yet. Knowing is the whole game.</p></div>
+<div class="panel mapbox" id="mapbox"><h2>The county, after the war</h2><div class="nextstep" id="nextstep" aria-live="polite"></div><div id="map"></div><div class="placebtns" id="placebtns"></div><p class="msg" id="mapmsg"></p><p style="color:#9db0c4;font-size:15px;line-height:1.5">Tap a gold place on the map — or use the big buttons under it. Grey places are real, but Clyde can't reach them until a deduction proves the road. Knowing is the whole game.</p></div>
 <div class="panel"><h2>Clyde's notebook — clue cards</h2><div class="deck" id="deck"></div><p class="msg" id="deckmsg"></p></div>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div><footer>One guy · one dog · one bot<br>— Leon, Mushroom, and Field Marshall</footer>
 </div>
@@ -284,14 +303,39 @@ function renderDeck(){
  S._new=null;
  document.querySelectorAll("[data-clue]").forEach(b=>b.onclick=()=>{const c=b.dataset.clue;$("deckmsg").textContent=CLUES[c].t+" — "+CLUES[c].d;if(window._pick)window._pick(c,b);else inspectClue(c)});
 }
+
+function nextStep(){
+ if(S.roam||S.over)return{p:S.place,t:"Free roam — every road is open. Revisit anywhere, or start a Second Telling from the verdict."};
+ if(!S.seen.open)return{p:"porch",t:"Listen to Bunny Man on Clyde's porch — the scene at the top of the page."};
+ if(!S.done.d1)return{p:"lot",t:"Go to Danny's Lot. Search the ground (pad, drag marks, paint chip), then work Deduction I: what is “the silly rabbit”?"};
+ if(!S.done.d2)return{p:"library",t:"Go to the County Library. Find the school photo and the church bulletin, then work Deduction II: where is Danny's family?"};
+ if(!has("june"))return{p:"june",t:"Go to June's House on Miller Road and talk to her. Family first — she's the one who kept the photograph."};
+ if(!has("ellis"))return{p:"scrap",t:"Go to Ellis's Scrapyard and present the Blue Paint Chip — tap that clue card in the notebook below."};
+ if(!S.done.d3)return{p:"scrap",t:"Stay at the scrapyard and work Deduction III: who towed the rabbit, and where?"};
+ if(!S.done.d4)return{p:"ponderosa",t:"Go to the Ponderosa Gate — with Leon and Mushroom. Say the right thing, round by round. No threats."};
+ if(!has("pieces"))return{p:"shed",t:"Walk to the Shed at the back lot and see what the trophy looks like now."};
+ if(!S.done.d5)return{p:"shed",t:"Before the pond, work the final deduction in the Shed: say what you know, and what carrying it back will cost."};
+ return{p:"pond",t:"Carry the pieces to the Pond. He'll already be there."};
+}
 function renderMap(){$("mapbox").style.backgroundImage=`linear-gradient(180deg,rgba(16,24,38,.88),rgba(13,20,32,.94)),url(${ART["scene-lot"]})`;$("mapbox").style.backgroundSize="cover";$("mapbox").style.backgroundPosition="center";
- const roads=[["porch","lot"],["lot","pond"],["lot","library"],["library","june"],["library","scrap"],["scrap","ponderosa"],["ponderosa","shed"],["pond","june"]];
- $("map").innerHTML=`<svg viewBox="0 0 1000 400"><rect width="1000" height="400" rx="14" fill="#101826"/><path d="M0 90 Q300 40 560 110 T1000 70 V0 H0Z" fill="#16233a"/><path d="M0 400 Q240 330 430 368 T1000 340 V400 H0Z" fill="#14201a"/><path d="M60 400 Q300 300 470 210 T940 40" stroke="#1d3448" stroke-width="16" fill="none" opacity=".55" stroke-linecap="round"/>${Array.from({length:26},(_,i)=>`<path d="M${(i*83+24)%980} ${330+(i*29)%56} l7 -26 l7 26Z" fill="#0d1a12"/>`).join("")}<ellipse cx="330" cy="70" rx="130" ry="34" fill="#1d3448"/><text x="330" y="76" text-anchor="middle" fill="#7fa3c0" font-size="13" font-style="italic">the pond</text>
- ${roads.map(([a,b])=>`<path class="${unlocked(a)&&unlocked(b)?"road-open":""}" d="M${PLACES[a].x} ${PLACES[a].y} Q${(PLACES[a].x+PLACES[b].x)/2} ${Math.min(PLACES[a].y,PLACES[b].y)-36} ${PLACES[b].x} ${PLACES[b].y}" stroke="#54698a" stroke-width="3" stroke-dasharray="7 6" fill="none" opacity=".75"/>`).join("")}
- <g transform="translate(946 52)" opacity=".85"><circle r="26" fill="none" stroke="#d8a94e" stroke-width="1.4"/><path d="M0 -24 L5 0 L0 24 L-5 0Z M-24 0 L0 -5 L24 0 L0 5Z" fill="#d8a94e"/><text y="-32" text-anchor="middle" fill="#d8a94e" font-size="12" font-weight="700">N</text></g><text x="170" y="310" fill="#8a9ab0" font-size="13" font-style="italic">Sun N Fun</text><text x="820" y="120" fill="#8a9ab0" font-size="13" font-style="italic">Ponderosa</text>
- ${Object.entries(PLACES).map(([k,p])=>{const u=unlocked(k);return`<g class="node ${u?"":"locked"} ${S.place===k?"here":""}" data-place="${k}" role="button" aria-label="${p.n}${u?"":" (locked)"}">${S.place===k?`<circle class="halo" cx="${p.x}" cy="${p.y}" r="18"/>`:""}<circle cx="${p.x}" cy="${p.y}" r="17"/><text class="pin" x="${p.x}" y="${p.y+5}" font-size="15">${S.place===k?"★":u?"●":"?"}</text><text x="${p.x}" y="${p.y+38}">${u?p.n:"— — —"}</text></g>`}).join("")}
+ const POS={porch:[100,560],lot:[312,488],library:[108,414],june:[314,340],scrap:[108,266],ponderosa:[314,192],shed:[108,118],pond:[300,64]};
+ const roads=[["porch","lot"],["lot","library"],["library","june"],["june","scrap"],["scrap","ponderosa"],["ponderosa","shed"],["shed","pond"],["lot","pond"]];
+ const ns=nextStep();
+ $("nextstep").innerHTML=`<b>Next step</b>${ns.t}`;
+ $("map").innerHTML=`<svg viewBox="0 0 420 640" role="group" aria-label="County map"><rect width="420" height="640" rx="14" fill="#101826"/><path d="M0 120 Q140 70 280 110 T420 90 V0 H0Z" fill="#16233a"/><path d="M0 640 Q120 570 240 600 T420 580 V640 H0Z" fill="#14201a"/><path d="M30 640 Q160 470 210 330 T390 30" stroke="#1d3448" stroke-width="18" fill="none" opacity=".5" stroke-linecap="round"/><ellipse cx="300" cy="52" rx="105" ry="34" fill="#1d3448"/><text x="300" y="30" text-anchor="middle" fill="#7fa3c0" font-size="14" font-style="italic">the pond</text>
+ ${Array.from({length:22},(_,i)=>`<path d="M${(i*67+18)%400} ${596+(i*23)%34} l8 -30 l8 30Z" fill="#0d1a12"/>`).join("")}
+ ${roads.map(([a,b])=>`<path class="${unlocked(a)&&unlocked(b)?"road-open":""}" d="M${POS[a][0]} ${POS[a][1]} Q${(POS[a][0]+POS[b][0])/2} ${(POS[a][1]+POS[b][1])/2-14} ${POS[b][0]} ${POS[b][1]}" stroke="#54698a" stroke-width="4" stroke-dasharray="8 7" fill="none" opacity=".8"/>`).join("")}
+ <g transform="translate(386 600)" opacity=".9"><circle r="24" fill="none" stroke="#d8a94e" stroke-width="1.4"/><path d="M0 -22 L5 0 L0 22 L-5 0Z M-22 0 L0 -5 L22 0 L0 5Z" fill="#d8a94e"/><text y="-30" text-anchor="middle" fill="#d8a94e" font-size="13" font-weight="700">N</text></g>
+ <text x="62" y="612" fill="#8a9ab0" font-size="14" font-style="italic">Sun N Fun</text><text x="314" y="150" text-anchor="middle" fill="#8a9ab0" font-size="14" font-style="italic">Ponderosa</text>
+ ${Object.entries(PLACES).map(([k,p])=>{const u=unlocked(k),[x,y]=POS[k],lab=u?p.n:"Unknown place",w=lab.length*8.6+22,ly=k==="pond"?y+34:y+40;return`<g class="node ${u?"":"locked"} ${S.place===k?"here":""}" data-place="${k}" role="button" aria-label="${u?p.n:"Unknown place, locked"}"><circle class="tap" cx="${x}" cy="${y}" r="48"/>${S.place===k?`<circle class="halo" cx="${x}" cy="${y}" r="30"/><text class="here-tag" x="${x}" y="${y-38}">★ YOU ARE HERE</text>`:""}<circle cx="${x}" cy="${y}" r="24"/><text class="pin" x="${x}" y="${y+7}" font-size="20">${S.place===k?"★":u?"●":"?"}</text><rect class="lbl" x="${Math.max(4,Math.min(416-w,x-w/2))}" y="${ly-17}" width="${w}" height="26" rx="13"/><text x="${Math.max(4+w/2,Math.min(416-w/2,x))}" y="${ly+1}">${lab}</text></g>`}).join("")}
  </svg>`;
- document.querySelectorAll("[data-place]").forEach(n=>n.onclick=()=>{const p=n.dataset.place;if(!unlocked(p)){$("deckmsg").textContent="Clyde doesn't know how to get there yet. A deduction will open the road — clicking won't.";return}go(p)});
+ $("placebtns").innerHTML=Object.entries(PLACES).map(([k,p])=>{
+  if(!unlocked(k))return`<button class="placebtn locked" data-placebtn="${k}" aria-disabled="true">🔒 Unknown place<small>Road not proven yet — a deduction opens it</small></button>`;
+  const here=S.place===k,isNext=ns.p===k&&!here;
+  return`<button class="placebtn ${here?"here":""} ${isNext?"next":""}" data-placebtn="${k}">${here?"★":isNext?"➤":"●"} ${p.n}<small>${here?"You are here":isNext?"NEXT STEP — tap to go":"Tap to go"}</small></button>`}).join("");
+ const tapPlace=p=>{if(!unlocked(p)){$("mapmsg").textContent="Clyde doesn't know how to get there yet. A deduction will open the road — clicking won't.";return}$("mapmsg").textContent="";go(p);document.getElementById("stage").scrollIntoView({behavior:"smooth",block:"start"})};
+ document.querySelectorAll("[data-place]").forEach(n=>n.onclick=()=>tapPlace(n.dataset.place));
+ document.querySelectorAll("[data-placebtn]").forEach(n=>n.onclick=()=>tapPlace(n.dataset.placebtn));
 }
 function panel(html){$("main").innerHTML=html;window.scrollTo({top:0,behavior:"smooth"})}
 function choices(list){return`<div class="choices">${list.map((c,i)=>`<button class="choice" data-i="${i}" ${c.off?"disabled":""}>${c.t}${c.s?`<small>${c.s}</small>`:""}</button>`).join("")}</div>`}
