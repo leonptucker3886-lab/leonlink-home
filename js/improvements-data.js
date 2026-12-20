@@ -4,6 +4,13 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'clydes-conundrum',d:'2026-12-20',cat:'game',v:'New game',
+ t:"Clyde's Conundrum — “I need the rabbit”",
+ s:'A polished investigation masterpiece: Bunny Man vents, Clyde investigates. Real clue cards, a county map, five deductions, estranged family, Ponderosa confrontations with Leon enlisted — and a broken concrete rabbit at the end of it.',
+ details:['Clicking through gets you nowhere: every gate is a deduction (pin the right two clue cards + the right conclusion) or a confrontation (present the right evidence, say the right thing). Wrong pins cost composure and raise heat.',
+ 'Heavy card art throughout: every clue is a dealt card, every place a painted scene, the county a map you unlock by knowing — June and Ellis, Danny\'s estranged family, are hard to find and not in the park.',
+ 'Field Marshall is the lifeline: coffee counsel that asks the question Clyde is avoiding, never the answer. Leon and Mushroom are enlisted for Ponderosa.',
+ 'The ending does not fix it. After all that research and time, Clyde may have caused a bigger separation.']},
 {id:'week-sim-balance-pass',d:'2026-12-20',cat:'game',v:'Sim balance pass',
  t:'Every game built this week got simulated — and fixed',
  s:'12 games, typical vs blind play, exploits hunted down: Courtney learned magic and backing up stopped working, Mushroom looks like Mushroom, slots exploits closed, Redquiver v1.9.',

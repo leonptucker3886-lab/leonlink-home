@@ -1,0 +1,402 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clyde's Conundrum — LeonLink</title><meta name="description" content="An investigation game. Bunny Man wants the silly rabbit back. Clyde has to figure out what that means — real clues, real deductions, no clicking through.">
+<link rel="canonical" href="https://www.leonlink.net/games/clydes-conundrum.html">
+<meta property="og:title" content="Clyde's Conundrum"><meta property="og:description" content="“I need the rabbit.” An investigation in five deductions.">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/clydes-conundrum.svg"><meta name="theme-color" content="#0b0e14">
+<style>
+*{box-sizing:border-box}html{background:#07090f}body{margin:0;font-family:Georgia,'Times New Roman',serif;color:#ece2cb;background:radial-gradient(1200px 600px at 50% -10%,#1d2a3d 0,#0b0e14 55%,#07090f);min-height:100vh}
+a{color:#d8a94e}button{font:inherit;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 2px}
+.brand{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#9db0c4}
+h1{margin:2px 0 0;font-size:clamp(30px,6vw,52px);line-height:1.02;font-weight:600}
+h1 em{color:#d8a94e;font-style:italic}
+.sub{color:#b9c4d2;font-style:italic;margin:8px 0 14px;font-size:16px}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pill{font-family:system-ui,sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.04em;background:#141b28;border:1px solid #2b3a50;border-radius:999px;padding:7px 12px;color:#cfd9e6}
+.pill b{color:#d8a94e}.pill.heat b{color:#e0704f}
+.stage{position:relative;border:1px solid #33445e;border-radius:18px;overflow:hidden;background:#0e141f;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.stage svg{display:block;width:100%;height:auto}
+.caption{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(transparent,rgba(4,6,10,.92));font-size:clamp(16px,2.6vw,20px);line-height:1.45}
+.caption .who{font-family:system-ui,sans-serif;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#d8a94e;display:block;margin-bottom:5px}
+.panel{background:linear-gradient(180deg,#141b28,#101622);border:1px solid #2b3a50;border-radius:16px;padding:16px;margin-top:14px}
+.panel h2{margin:0 0 8px;font-size:20px}.panel p{line-height:1.55;color:#d9d2bd}
+.choices{display:grid;gap:10px;margin-top:12px}
+.choice{text-align:left;background:#1a2334;color:#ece2cb;border:1px solid #3a4d6b;border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.4;transition:.15s}
+.choice:hover,.choice:focus-visible{border-color:#d8a94e;background:#202c42;transform:translateY(-1px)}
+.choice small{display:block;color:#9db0c4;font-family:system-ui,sans-serif;font-size:12.5px;margin-top:4px}
+.choice:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.mapbox{margin-top:14px}.mapbox svg{width:100%;height:auto;display:block}
+.node{cursor:pointer}.node circle{fill:#1a2334;stroke:#d8a94e;stroke-width:2}.node.locked circle{stroke:#44546c;fill:#111826}
+.node text{fill:#ece2cb;font-family:system-ui,sans-serif;font-size:12px;font-weight:700;text-anchor:middle}
+.node.locked text{fill:#6d7d92}.node .pin{fill:#d8a94e}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.clue{position:relative;border-radius:14px;padding:12px 12px 14px;background:linear-gradient(165deg,#f3e7c8,#e2cf9f 60%,#cdb37c);color:#2c2413;border:1px solid #8a713f;box-shadow:0 10px 24px rgba(0,0,0,.4);text-align:left;min-height:168px}
+.clue:before{content:"";position:absolute;inset:6px;border:1px solid rgba(90,70,30,.55);border-radius:9px;pointer-events:none}
+.clue .no{font-family:system-ui,sans-serif;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#7a5f24}
+.clue .ic{font-size:34px;line-height:1.15;display:block;margin:6px 0 2px}
+.clue b{display:block;font-size:16.5px;line-height:1.2}
+.clue span{font-size:13px;line-height:1.4;color:#4d3f1e;display:block;margin-top:5px}
+.clue.sel{outline:3px solid #d8a94e;transform:translateY(-4px) rotate(-.6deg)}
+.clue.new{animation:deal .5s ease both}@keyframes deal{from{opacity:0;transform:translateY(16px) rotate(2deg)}to{opacity:1}}
+.board{background:radial-gradient(600px 300px at 50% 0,#24334a,#141c2b);border:1px dashed #54698a}
+.msg{min-height:24px;font-style:italic;color:#e8cf95;margin-top:10px;line-height:1.5}
+.fm{display:flex;gap:14px;align-items:flex-start}
+.fm .bot{flex:none;width:74px}.fm p{margin:4px 0}
+.gold{background:#d8a94e;color:#241a05;border:0;border-radius:12px;padding:13px 18px;font-weight:700;font-family:system-ui,sans-serif}
+.ghost{background:transparent;color:#cfd9e6;border:1px solid #3a4d6b;border-radius:12px;padding:12px 16px;font-family:system-ui,sans-serif;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.endcard{text-align:center;padding:28px 18px}.endcard .big{font-size:clamp(24px,5vw,38px);line-height:1.25}
+footer{color:#7e8ea3;font-size:13.5px;text-align:center;margin-top:26px;line-height:1.6}
+@media(max-width:640px){.deck{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.caption{position:static;background:#0a0f18;padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<div class="top"><span class="brand">LeonLink · Story</span><a href="/lobby/">← Games</a></div>
+<h1>Clyde's <em>Conundrum</em></h1>
+<p class="sub">“I know you guys have the silly rabbit… we won. I need the rabbit.”</p>
+<div class="hud" id="hud"></div>
+<div class="stage" id="stage"></div>
+<div id="main"></div>
+<div class="panel mapbox" id="mapbox"><h2>The county, after the war</h2><div id="map"></div><p style="color:#9db0c4;font-size:14px">Tap a lit place to go there. Grey places exist — Clyde just doesn't know how to reach them yet. Knowing is the whole game.</p></div>
+<div class="panel"><h2>Clyde's notebook — clue cards</h2><div class="deck" id="deck"></div><p class="msg" id="deckmsg"></p></div>
+<footer>One guy · one dog · one bot<br>— Leon, Mushroom, and Field Marshall</footer>
+</div>
+<script>
+"use strict";
+/* Clyde's Conundrum — investigation by deduction.
+   Clicking through gets you nowhere: every gate is a deduction
+   (pin the right two clue cards + the right conclusion) or a
+   confrontation (present the right evidence / say the right thing).
+   Wrong pins cost composure and raise heat; they never advance you. */
+const $=id=>document.getElementById(id);
+const CLUES={
+ pad:{ic:"🪨",t:"The Empty Pad",d:"A clean rectangle in the dirt at Danny's lot, where something heavy sat for years. Grass everywhere except there."},
+ drag:{ic:"〰️",t:"Drag Marks",d:"Two fresh gouges running from the pad to the lane, ending where gravel starts. Whatever left, left low and heavy."},
+ paint:{ic:"🟦",t:"Blue Paint Chip",d:"A flake of powder-blue paint, fresh, caught on the pad's corner. Nobody at Sun N Fun paints anything that color."},
+ won:{ic:"🏳️",t:"“We Won”",d:"Bunny Man said it like a score being settled. The War Over Bunny Man ended nights ago. Somebody kept score."},
+ photo:{ic:"📷",t:"School Photo, 30 Years Back",d:"Library archive: a boy with rabbit ears he wouldn't take off, a girl beside him rolling her eyes, a bigger boy behind them both. Caption names all three."},
+ bulletin:{ic:"⛪",t:"Church Bulletin",d:"Prayer list, last Sunday: “June Hartley — Miller Road, by the water tower. Pray for her brother.” June. The girl in the photo, married name and all."},
+ mother:{ic:"🐰",t:"Mother's Rabbit",d:"June's photograph: a concrete lawn rabbit in a flower bed, one ear painted pink. A small boy asleep against it, cheek on the stone."},
+ june:{ic:"🚪",t:"June's Warning",d:"“He don't talk to us. We don't talk to him. That's the arrangement since Mama died. Ellis is the one who still hears things — scrapyard, county line.”"},
+ ellis:{ic:"🔧",t:"Ellis Hears Things",d:"The bigger boy from the photo, grown into the scrapyard. “Powder blue? That's Ponderosa maintenance. Their tow rig. I'd know that color in my sleep.”"},
+ trophy:{ic:"🏆",t:"A Trophy, Taken",d:"Ponderosa's gate man, cornered by a photograph: “Some of our boys took it the night the war ended. A trophy. It… didn't survive the ride.”"},
+ leon:{ic:"🐕",t:"Leon & Mushroom",d:"Clyde can't walk into Ponderosa alone after the war. Leon can walk anywhere, because Mushroom makes every argument smaller."},
+ pieces:{ic:"💔",t:"The Pieces",d:"One ear snapped clean. A crack through the painted face. Thirty years of weather, and it broke in one night of being won."}
+};
+const PLACES={
+ porch:{n:"Clyde's Porch",x:150,y:250},
+ lot:{n:"Danny's Lot",x:270,y:180},
+ library:{n:"County Library",x:430,y:270},
+ june:{n:"June's House",x:610,y:120},
+ scrap:{n:"Ellis's Scrapyard",x:700,y:300},
+ ponderosa:{n:"Ponderosa Gate",x:860,y:170},
+ shed:{n:"The Shed",x:920,y:300},
+ pond:{n:"The Pond",x:330,y:90}
+};
+let S;
+function fresh(){return{act:0,clues:[],done:{},heat:0,comp:10,firstTry:0,tries:0,hints:0,place:"porch",seen:{},over:false}}
+try{S=JSON.parse(localStorage.getItem("clyde_conundrum_v1"))||fresh()}catch(e){S=fresh()}
+if(!S.clues)S=fresh();
+function save(){try{localStorage.setItem("clyde_conundrum_v1",JSON.stringify(S))}catch(e){}}
+function has(c){return S.clues.includes(c)}
+function give(c){if(!has(c)){S.clues.push(c);S._new=c;save();renderDeck();return true}return false}
+function unlocked(p){
+ if(p==="porch"||p==="lot")return true;
+ if(p==="library")return !!S.done.d1;
+ if(p==="june")return !!S.done.d2;
+ if(p==="scrap")return has("june");
+ if(p==="ponderosa")return !!S.done.d3;
+ if(p==="shed")return !!S.done.d4;
+ if(p==="pond")return has("pieces");
+ return false;
+}
+/* ---------- card art: painted SVG scenes ---------- */
+function scene(kind,who,text){
+ const sky={night:["#16233a","#0a0f18"],dusk:["#3a2c4a","#141021"],dawn:["#5a4a3a","#1c1610"],day:["#7fa3c0","#33465e"]}[kind.sky||"night"];
+ let art="";
+ const moon=`<circle cx="830" cy="80" r="34" fill="#f3e7c8" opacity=".9"/><circle cx="818" cy="72" r="30" fill="${sky[0]}" opacity=".55"/>`;
+ const stars=Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%960}" cy="${(i*53)%190}" r="${1+(i%3)*.6}" fill="#dfe8f5" opacity="${.35+(i%5)*.12}"/>`).join("");
+ const ground=`<rect y="330" width="960" height="150" fill="#131a12"/><path d="M0 330 Q240 305 480 328 T960 322 V480 H0Z" fill="#1a2417"/>`;
+ const trailer=(x,c)=>`<g><rect x="${x}" y="238" width="230" height="96" rx="14" fill="${c}"/><rect x="${x}" y="238" width="230" height="18" rx="9" fill="#000" opacity=".25"/><rect x="${x+24}" y="268" width="46" height="38" fill="#f7d98a"/><rect x="${x+150}" y="262" width="42" height="72" fill="#0d1117"/><circle cx="${x+60}" cy="342" r="15" fill="#0a0a0a"/><circle cx="${x+175}" cy="342" r="15" fill="#0a0a0a"/></g>`;
+ const rabbit=(x,y,s,broken)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="46" ry="34" fill="#b9b3a4"/><circle cx="38" cy="-26" r="22" fill="#c4bdae"/>${broken?`<path d="M30 -44 L18 -86 L34 -80 L40 -48Z" fill="#a8a191"/><path d="M52 -46 L86 -70 L58 -34Z" fill="#8f887a" transform="rotate(38 58 -40)"/><path d="M28 -34 L44 -18 L34 -2" stroke="#4a4438" stroke-width="3" fill="none"/>`:`<path d="M28 -44 L16 -92 L34 -86 L40 -48Z" fill="#c4bdae"/><path d="M48 -46 L62 -90 L72 -82 L58 -42Z" fill="#d8a0a8"/>`}<circle cx="46" cy="-30" r="3.4" fill="#2c2413"/><ellipse cx="-44" cy="16" rx="14" ry="10" fill="#d9d3c4"/></g>`;
+ const mask=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 -70 L-30 -150 L-6 -142 L2 -76Z M16 -70 L34 -148 L44 -138 L26 -72Z" fill="#ddd6c6"/><ellipse cx="0" cy="-34" rx="34" ry="46" fill="#e8e2d2"/><circle cx="-13" cy="-42" r="5" fill="#14100a"/><circle cx="13" cy="-42" r="5" fill="#14100a"/><path d="M-8 -8 Q0 -2 8 -8" stroke="#14100a" stroke-width="3" fill="none"/><path d="M-40 90 Q-34 6 0 2 Q34 6 40 90Z" fill="#232a35"/></g>`;
+ const clyde=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-52" r="17" fill="#c99b72"/><path d="M-19 -58 Q0 -76 19 -58 L24 -52 L-24 -52Z" fill="#5a4632"/><path d="M-30 70 Q-26 -30 0 -32 Q26 -30 30 70Z" fill="#4a5a44"/><rect x="-30" y="34" width="60" height="10" fill="#2c2413"/></g>`;
+ const leon=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-54" r="16" fill="#d8ab7e"/><path d="M-17 -60 Q0 -74 17 -60 L17 -50 Q0 -60 -17 -50Z" fill="#a32e2e"/><path d="M-14 -66 Q14 -78 30 -62 L14 -58Z" fill="#222"/><path d="M-28 70 Q-24 -30 0 -32 Q24 -30 28 70Z" fill="#2e3a4a"/><path d="M-26 -10 q6 8 0 16 M26 -10 q-6 8 0 16" stroke="#7a5a3a" stroke-width="4" fill="none"/></g>`;
+ const dog=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="40" ry="22" fill="#b07a4e"/><path d="M-8 -18 Q14 -24 30 -8 L30 14 Q8 20 -10 10Z" fill="#f0e8da"/><circle cx="38" cy="-14" r="17" fill="#b07a4e"/><path d="M30 -28 Q44 -30 48 -16 L36 -10Z" fill="#f0e8da"/><circle cx="54" cy="-10" r="5" fill="#8a5a52"/><path d="M-38 -6 Q-58 -22 -52 -34" stroke="#b07a4e" stroke-width="7" fill="none"/><rect x="-28" y="14" width="9" height="26" fill="#9a683e"/><rect x="18" y="14" width="9" height="26" fill="#9a683e"/></g>`;
+ const bot=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-26" y="-78" width="52" height="46" rx="12" fill="#5d6b58"/><circle cx="-11" cy="-58" r="5" fill="#f7d98a"/><circle cx="11" cy="-58" r="5" fill="#f7d98a"/><path d="M-30 70 Q-26 -28 0 -30 Q26 -28 30 70Z" fill="#4c5a4a"/><path d="M-26 -70 q10 -14 24 -8 M14 -78 q16 -6 22 8" stroke="#7d9b6a" stroke-width="6" fill="none"/><path d="M-8 -18 l6 6 l-6 6 l-6 -6Z M10 -18 l6 6 l-6 6 l-6 -6Z" fill="#d8a94e"/><rect x="30" y="-6" width="20" height="24" rx="3" fill="#ece2cb"/><path d="M50 0 q12 6 0 12" stroke="#ece2cb" stroke-width="4" fill="none"/></g>`;
+ if(kind.a==="porch")art=moon+stars+ground+trailer(90,"#6b5a44")+`<rect x="330" y="300" width="300" height="14" fill="#4a3a28"/>`+mask(700,300,1.15)+clyde(430,330,1.05);
+ if(kind.a==="lot")art=moon+stars+ground+trailer(640,"#4e5a66")+`<rect x="330" y="352" width="190" height="26" rx="4" fill="#8f887a"/><path d="M340 378 Q300 410 210 428 M500 378 Q450 412 250 434" stroke="#0c0f0a" stroke-width="7" fill="none" opacity=".7"/>`+clyde(600,340,1);
+ if(kind.a==="library")art=`<rect width="960" height="480" fill="#241c12"/>`+Array.from({length:6},(_,i)=>`<rect x="${40+i*150}" y="60" width="120" height="330" fill="#3a2c1a"/>`+Array.from({length:14},(_,j)=>`<rect x="${52+i*150+(j%4)*26}" y="${84+Math.floor(j/4)*82}" width="18" height="64" fill="${["#7a3a2e","#2e4a5a","#6b5a24","#44543a"][j%4]}"/>`).join("")).join("")+`<rect y="392" width="960" height="88" fill="#171008"/><circle cx="480" cy="150" r="120" fill="#f7d98a" opacity=".14"/>`+clyde(480,392,1.1);
+ if(kind.a==="june")art=moon+stars+ground+`<rect x="300" y="190" width="360" height="160" fill="#7a6a52"/><path d="M280 196 L480 96 L680 196Z" fill="#4a3428"/><rect x="440" y="262" width="70" height="88" fill="#2c1e12"/><rect x="350" y="240" width="52" height="44" fill="#f7d98a"/><rect x="560" y="240" width="52" height="44" fill="#3a4656"/><path d="M790 350 L820 130 L850 350 M800 240 L840 240" stroke="#5a6a7a" stroke-width="8"/><ellipse cx="820" cy="118" rx="52" ry="30" fill="#7d8ea3"/>`+rabbit(210,368,.9,false)+clyde(760,352,.95);
+ if(kind.a==="scrap")art=stars+ground+Array.from({length:5},(_,i)=>`<g transform="translate(${90+i*175} ${300-(i%2)*46})"><rect width="140" height="44" rx="10" fill="${["#6b3a2e","#3a4a5a","#5a5a3a","#4a3a5a","#33505a"][i]}"/><rect x="26" y="-30" width="72" height="34" rx="8" fill="#222a33"/><circle cx="32" cy="48" r="15" fill="#0a0a0a"/><circle cx="108" cy="48" r="15" fill="#0a0a0a"/></g>`).join("")+clyde(480,372,1);
+ if(kind.a==="gate")art=moon+stars+ground+`<rect x="120" y="180" width="16" height="190" fill="#5a4632"/><rect x="824" y="180" width="16" height="190" fill="#5a4632"/><path d="M128 200 L832 200 M128 300 L832 300" stroke="#8a713f" stroke-width="6"/><rect x="380" y="120" width="200" height="52" rx="6" fill="#2e3a4a"/><text x="480" y="154" text-anchor="middle" fill="#ece2cb" font-family="Georgia" font-size="26" letter-spacing="4">PONDEROSA</text>`+leon(300,356,1)+dog(392,388,.85)+clyde(190,356,1);
+ if(kind.a==="shed")art=`<rect width="960" height="480" fill="#14100a"/><path d="M480 0 L300 480 L660 480Z" fill="#f7d98a" opacity=".13"/>`+ground+rabbit(480,356,1.7,true)+clyde(240,362,1)+leon(720,362,1)+dog(790,394,.8);
+ if(kind.a==="pond")art=moon+stars+`<ellipse cx="480" cy="392" rx="430" ry="72" fill="#16283a"/><ellipse cx="480" cy="384" rx="430" ry="60" fill="#1d3448"/><path d="M760 384 q70 -8 140 0 M120 404 q90 -10 180 0" stroke="#7fa3c0" stroke-width="3" fill="none" opacity=".6"/>`+mask(640,320,1.2)+clyde(330,348,1.05)+rabbit(480,404,.95,true);
+ if(kind.a==="bot")art=moon+stars+ground+trailer(80,"#5a4a3a")+bot(560,330,1.25)+clyde(400,340,1);
+ $("stage").innerHTML=`<svg viewBox="0 0 960 480" role="img" aria-label="${who}"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="960" height="480" fill="url(#sky)"/>${art}</svg><div class="caption"><span class="who">${who}</span>${text}</div>`;
+}
+
+function hud(){
+ $("hud").innerHTML=`<span class="pill">Act <b>${Math.min(S.act+1,5)} / 5</b></span><span class="pill">Deductions <b>${Object.keys(S.done).length} / 5</b></span><span class="pill">Composure <b>${S.comp}</b></span><span class="pill heat">Heat <b>${"🔥".repeat(Math.min(S.heat,5))||"—"}</b></span><span class="pill">Clues <b>${S.clues.length}</b></span>`;
+}
+function renderDeck(){
+ hud();
+ $("deck").innerHTML=S.clues.length?S.clues.map(c=>`<button class="clue ${S._new===c?"new":""}" data-clue="${c}"><span class="no">Clue</span><span class="ic">${CLUES[c].ic}</span><b>${CLUES[c].t}</b><span>${CLUES[c].d}</span></button>`).join(""):`<p style="color:#9db0c4">No cards yet. Listen first.</p>`;
+ S._new=null;
+ document.querySelectorAll("[data-clue]").forEach(b=>b.onclick=()=>{const c=b.dataset.clue;$("deckmsg").textContent=CLUES[c].t+" — "+CLUES[c].d;if(window._pick)window._pick(c,b)});
+}
+function renderMap(){
+ const roads=[["porch","lot"],["lot","pond"],["lot","library"],["library","june"],["library","scrap"],["scrap","ponderosa"],["ponderosa","shed"],["pond","june"]];
+ $("map").innerHTML=`<svg viewBox="0 0 1000 400"><rect width="1000" height="400" rx="14" fill="#101826"/><path d="M0 90 Q300 40 560 110 T1000 70 V0 H0Z" fill="#16233a"/><ellipse cx="330" cy="70" rx="130" ry="34" fill="#1d3448"/><text x="330" y="76" text-anchor="middle" fill="#7fa3c0" font-size="13" font-style="italic">the pond</text>
+ ${roads.map(([a,b])=>`<path d="M${PLACES[a].x} ${PLACES[a].y} Q${(PLACES[a].x+PLACES[b].x)/2} ${Math.min(PLACES[a].y,PLACES[b].y)-36} ${PLACES[b].x} ${PLACES[b].y}" stroke="#54698a" stroke-width="3" stroke-dasharray="7 6" fill="none" opacity=".75"/>`).join("")}
+ <text x="170" y="310" fill="#8a9ab0" font-size="13" font-style="italic">Sun N Fun</text><text x="820" y="120" fill="#8a9ab0" font-size="13" font-style="italic">Ponderosa</text>
+ ${Object.entries(PLACES).map(([k,p])=>{const u=unlocked(k);return`<g class="node ${u?"":"locked"}" data-place="${k}" role="button" aria-label="${p.n}${u?"":" (locked)"}"><circle cx="${p.x}" cy="${p.y}" r="17"/><text class="pin" x="${p.x}" y="${p.y+5}" font-size="15">${S.place===k?"★":u?"●":"?"}</text><text x="${p.x}" y="${p.y+38}">${u?p.n:"— — —"}</text></g>`}).join("")}
+ </svg>`;
+ document.querySelectorAll("[data-place]").forEach(n=>n.onclick=()=>{const p=n.dataset.place;if(!unlocked(p)){$("deckmsg").textContent="Clyde doesn't know how to get there yet. A deduction will open the road — clicking won't.";return}go(p)});
+}
+function panel(html){$("main").innerHTML=html;window.scrollTo({top:0,behavior:"smooth"})}
+function choices(list){return`<div class="choices">${list.map((c,i)=>`<button class="choice" data-i="${i}" ${c.off?"disabled":""}>${c.t}${c.s?`<small>${c.s}</small>`:""}</button>`).join("")}</div>`}
+function wire(list){document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>list[+b.dataset.i].fn&&list[+b.dataset.i].fn())}
+function go(p){S.place=p;save();renderMap();({porch:scPorch,lot:scLot,library:scLibrary,june:scJune,scrap:scScrap,ponderosa:scGate,shed:scShed,pond:scPond}[p]||scPorch)()}
+
+/* Field Marshall — lifeline, not answer key. He asks the question Clyde
+   is avoiding; each hint is narrower, and he keeps the ending honest. */
+function fmHint(topic){
+ const hints={
+  d1:["Coffee first. Now — he didn't ask for a person, Clyde. He asked for a thing he could hold. What's missing that you can stand in?","Look at the ground, not the man. Something sat somewhere for years and doesn't anymore. Pin the place to the leaving."],
+  d2:["Family that won't be found usually changed a name, not a county. Paper remembers what people won't say.","A photograph gives you faces. A bulletin gives you a road. Pin them together and drive."],
+  d3:["Paint doesn't lie about who owns it. Ask the man who strips cars for a living.","Drag marks say how. Paint says who. Together they say where to knock."],
+  d4:["You can't accuse a whole park and learn anything. Show them why it matters, and bring Leon — Mushroom lowers every voice in earshot.","A photograph of a boy asleep on stone opens gates that threats weld shut."],
+  d5:["Say what you know in order: taken as a trophy, broken on the ride, hidden from shame. Then decide what carrying it back will cost.","He won't hear 'broken' as news about concrete, Clyde. He'll hear it about everything. Go anyway — but go knowing."]
+ };
+ const i=Math.min(S.hints,1);S.hints++;save();
+ scene({a:"bot"},"Field Marshall — lifeline",`“${hints[topic][i]}”`);
+ panel(`<div class="panel"><div class="fm"><div class="bot"><svg viewBox="-60 -170 140 260"><rect x="-26" y="-78" width="52" height="46" rx="12" fill="#5d6b58"/><circle cx="-11" cy="-58" r="5" fill="#f7d98a"/><circle cx="11" cy="-58" r="5" fill="#f7d98a"/><path d="M-30 70 Q-26 -28 0 -30 Q26 -28 30 70Z" fill="#4c5a4a"/><path d="M-8 -18 l6 6 l-6 6 l-6 -6Z M10 -18 l6 6 l-6 6 l-6 -6Z" fill="#d8a94e"/><rect x="30" y="-6" width="20" height="24" rx="3" fill="#ece2cb"/></svg></div><div><h2>The mossy robot, with coffee</h2><p>He doesn't solve it for you. He never does. He just refuses to let you ask the wrong question twice.</p><p><i>Hints used: ${S.hints}. No shame in it — shame is what built this whole mess.</i></p></div></div><div class="row"><button class="gold" id="back">Back to the board</button></div></div>`);
+ $("back").onclick=()=>go(S.place);
+}
+
+/* ---------- deduction board: the heart of the game ---------- */
+function deduction(id,title,question,pair,options,correct,onWin){
+ let sel=[];
+ scene({a:S.place==="library"?"library":S.place==="june"?"june":S.place==="scrap"?"scrap":S.place==="ponderosa"?"gate":"lot",sky:"night"},"The deduction board",question);
+ panel(`<div class="panel board"><h2>${title}</h2><p>Pin <b>two clue cards</b> from your notebook below that belong together, then say what they prove. Guessing costs composure. Clicking through gets you nowhere — that's the rule of this county.</p>
+ <p class="msg" id="pins">Pinned: —</p>
+ <div class="choices" id="opts">${options.map((o,i)=>`<button class="choice" data-o="${i}">${o}</button>`).join("")}</div>
+ <p class="msg" id="verdict"></p>
+ <div class="row"><button class="ghost" id="fm">☕ Ask Field Marshall</button><button class="ghost" id="leave">Step back</button></div></div>`);
+ window._pick=(c,b)=>{
+   if(sel.includes(c)){sel=sel.filter(x=>x!==c);b.classList.remove("sel")}
+   else{if(sel.length>=2){$("verdict").textContent="Two pins, Clyde. A third string just makes a knot.";return}sel.push(c);b.classList.add("sel")}
+   $("pins").textContent="Pinned: "+(sel.map(x=>CLUES[x].t).join("  +  ")||"—");
+ };
+ document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
+   S.tries++;
+   const pairOk=pair.every(p=>sel.includes(p))&&sel.length===2;
+   if(pairOk&&+b.dataset.o===correct){
+     if(S.tries===1||!S._missed)S.firstTry++;
+     S.done[id]=true;S._missed=false;window._pick=null;save();renderDeck();renderMap();onWin();
+   }else{
+     S._missed=true;S.comp=Math.max(0,S.comp-1);S.heat=Math.min(5,S.heat+(pairOk?0:1));save();hud();
+     $("verdict").textContent=!pairOk?"Those two cards don't hold each other up. Clyde stares at the string until it goes slack. (Composure −1, heat rises — the county notices a man asking wrong.)":"Right cards. Wrong conclusion. The facts are pinned; now say only what they prove.";
+   }
+ });
+ $("fm").onclick=()=>{window._pick=null;fmHint(id)};
+ $("leave").onclick=()=>{window._pick=null;go(S.place)};
+}
+
+/* ---------- scenes ---------- */
+function scPorch(){
+ if(S.over)return ending();
+ if(!S.seen.open){
+  scene({a:"porch"},"Clyde's porch — the night after the war","He comes out of the dark the way weather does. Mask. Ears. Breathing hard through both.");
+  const list=[{t:"“Slow down. Say it again.”",fn:()=>{
+    scene({a:"porch"},"Bunny Man, venting","“I know you guys have the silly rabbit… <b>we won.</b> I need the rabbit.”");
+    panel(`<div class="panel"><p>He says it to Clyde like Clyde is the one who took something. Like there's a score, and Clyde's side is holding the prize.</p>${choices([{t:"Clyde, not knowing what he's saying: “Danny…”",fn:()=>{
+      give("won");
+      scene({a:"porch"},"Bunny Man loses it","“<b>Danny!</b> Danny…” — and he gets dark, the way a room does when a bulb dies. “This isn't over, Clyde…”");
+      panel(`<div class="panel"><p>Then he's gone — off the porch, into the lane, ears first. Clyde stands there with his coffee going cold.</p><p><i>“What in the hell is that crazy son of a bitch talking about?”</i></p><p>That's the game. Figure it out. Nobody will hand it to you, and clicking through gets you nowhere.</p>${choices([{t:"Start where he lives: Danny's lot →",fn:()=>{S.seen.open=true;save();go("lot")}}])}</div>`);
+      wire([{fn:()=>{S.seen.open=true;save();go("lot")}}]);
+    }}])}</div>`);wire(list2());
+    function list2(){return[{fn:()=>{}}]}
+  }}];
+  // simpler: rebuild with explicit wiring
+  panel(`<div class="panel"><p>Something is wrong in a way Clyde has never seen it wrong. Not threatening. <i>Grieving.</i> Loudly.</p>${choices([{t:"“Slow down. Say it again.”"}])}</div>`);
+  document.querySelector(".choice").onclick=()=>{
+    scene({a:"porch"},"Bunny Man, venting","“I know you guys have the silly rabbit… <b>we won.</b> I need the rabbit.”");
+    panel(`<div class="panel"><p>He says it like Clyde's side is holding the prize. Like there's a score.</p>${choices([{t:"Clyde, not knowing what he's saying: “Danny…”"}])}</div>`);
+    document.querySelector(".choice").onclick=()=>{
+      give("won");
+      scene({a:"porch"},"Bunny Man loses it","“<b>Danny!</b> Danny…” — he gets dark. “This isn't over, Clyde…” And he runs off.");
+      panel(`<div class="panel"><p>Clyde, alone, coffee cold: <i>“What in the hell is that crazy son of a bitch talking about?”</i></p><p>That's the game. Real clues. Real deductions. Clicking through gets you nowhere.</p>${choices([{t:"Start where he lives: Danny's lot →"}])}</div>`);
+      document.querySelector(".choice").onclick=()=>{S.seen.open=true;save();go("lot")};
+    };
+  };
+  return;
+ }
+ scene({a:"porch"},"Clyde's porch","The porch where it started. The coffee's still cold. It'll keep.");
+ panel(`<div class="panel"><p>Use the map. Follow what you can prove, not what you suspect.</p><div class="row"><button class="ghost" id="fm2">☕ Field Marshall</button><button class="ghost" id="reset">Start over</button></div></div>`);
+ $("fm2").onclick=()=>fmHint(S.done.d4?"d5":S.done.d3?"d4":S.done.d2?"d3":S.done.d1?"d2":"d1");
+ $("reset").onclick=()=>{if(confirm("Start Clyde's Conundrum over?")){S=fresh();save();renderDeck();renderMap();go("porch")}};
+}
+function scLot(){
+ scene({a:"lot"},"Danny's lot","Nobody's home. Nobody ever quite is. But something that was here for years isn't.");
+ const acts=[];
+ if(!has("pad"))acts.push({t:"Look at the ground by the steps",s:"Where the grass refuses to grow",fn:()=>{give("pad");scLot()}});
+ if(has("pad")&&!has("drag"))acts.push({t:"Follow the gouges in the dirt",fn:()=>{give("drag");scLot()}});
+ if(has("drag")&&!has("paint"))acts.push({t:"Check the pad's corner, close",fn:()=>{give("paint");scLot()}});
+ if(has("pad")&&has("drag")&&!S.done.d1)acts.push({t:"🧩 Work the deduction board",s:"What is “the silly rabbit”?",fn:()=>deduction("d1","Deduction I — What did he lose?","“I need the rabbit.” A person? A pet? A prize? Pin what the ground says.",
+   ["pad","drag"],
+   ["Sun N Fun is hiding Danny himself, and Bunny Man wants him back.","A heavy object sat on that pad for years and was dragged away recently. The rabbit is a thing — and somebody took it.","Bunny Man buried something here and Clyde dug it up."],
+   1,()=>{S.act=1;save();scene({a:"lot"},"Deduction I — proven","Not a person. Not a pet. A heavy, beloved <b>thing</b>, dragged off its pad in the night. Now: who knew Danny before the mask — who knows what that thing meant?");
+     panel(`<div class="panel"><p>Family. The estranged kind — hard to find, and not in the park. Paper remembers what people won't say: <b>the county library</b> is open to you now.</p>${choices([{t:"Drive to the library →"}])}</div>`);
+     document.querySelector(".choice").onclick=()=>go("library");})});
+ if(S.done.d1)acts.push({t:"The empty pad",s:"It accuses nobody. It just sits there, clean.",fn:scLot});
+ panel(`<div class="panel"><h2>Danny's lot</h2><p>${has("pad")?"The clean rectangle. The gouges. The blue flake. The ground is talking — Clyde just has to pin it together.":"Trailers breathe at night. This one holds its breath."}</p>${choices(acts)}</div>`);
+ wire(acts);
+}
+function scLibrary(){
+ scene({a:"library",sky:"day"},"County library — archives","Thirty years of county paper. Somewhere in it: a boy who wouldn't take the ears off.");
+ const acts=[];
+ if(!has("photo"))acts.push({t:"School yearbooks, thirty years back",fn:()=>{give("photo");scLibrary()}});
+ if(has("photo")&&!has("bulletin"))acts.push({t:"This Sunday's church bulletins, by the door",fn:()=>{give("bulletin");scLibrary()}});
+ if(has("photo")&&has("bulletin")&&!S.done.d2)acts.push({t:"🧩 Work the deduction board",s:"Where is Danny's family?",fn:()=>deduction("d2","Deduction II — Finding June","The family is estranged, hard to find, and not in the park. Pin the faces to the road.",
+   ["photo","bulletin"],
+   ["June still lives at Sun N Fun under a married name.","The girl in the photo is June Hartley now, out Miller Road by the water tower — and somebody's praying for her brother.","Ellis runs the library archives and hid the records."],
+   1,()=>{S.act=2;save();scene({a:"june"},"Deduction II — proven","June Hartley. Miller Road, by the water tower. A sister, outside the park, who hasn't spoken to her brother in years. The road is open on your map.");
+     panel(`<div class="panel"><p>Knock like a neighbor, Clyde. Not like the war.</p>${choices([{t:"Drive out Miller Road →"}])}</div>`);
+     document.querySelector(".choice").onclick=()=>go("june");})});
+ if(S.done.d2)acts.push({t:"The archive, quiet again",fn:scLibrary});
+ panel(`<div class="panel"><h2>Archives</h2><p>Names change. Counties don't forget.</p>${choices(acts)}</div>`);wire(acts);
+}
+function scJune(){
+ scene({a:"june"},"June Hartley's house — Miller Road","A water tower. A flower bed. A woman who knows exactly who Clyde is before he knocks.");
+ if(!has("mother")){
+  panel(`<div class="panel"><p>“You're from the park.” Not a question. “He send you? He don't send anybody. He don't talk to us. We don't talk to him. That's the arrangement since Mama died.”</p>${choices([
+   {t:"“He came to my porch last night. He was… grieving.”",fn:()=>{
+     give("mother");
+     scene({a:"june"},"June, after a long silence","She brings out one photograph and holds it like it weighs something. A concrete lawn rabbit. One ear painted pink. A small boy asleep against it, cheek on the stone.");
+     panel(`<div class="panel"><p>“Mama's silly rabbit. Danny adored that thing before he adored anything. When she died, I gave it to him. He kept it on that pad like a headstone that smiled back.”</p>${choices([{t:"“Somebody dragged it off his lot.”"}])}</div>`);
+     document.querySelector(".choice").onclick=()=>{give("june");scJune()};
+   }},
+   {t:"“Tell me where Danny is.”",s:"Wrong knock",fn:()=>{S.heat=Math.min(5,S.heat+1);S.comp=Math.max(0,S.comp-1);save();hud();
+     panel(`<div class="panel"><p>The screen door closes an inch. “Danny.” She says the name like it costs her. “You park people only ever want the mask. Try again, neighbor.”</p><p class="msg">Heat rises. She told you the rule without meaning to: nobody gets to use that name carelessly.</p>${choices([{t:"Knock again, softer"}])}</div>`);
+     document.querySelector(".choice").onclick=scJune;}}
+  ])}</div>`);
+  document.querySelectorAll(".choice").forEach((b,i)=>b.onclick=[()=>{
+     give("mother");
+     scene({a:"june"},"June, after a long silence","She brings out one photograph and holds it like it weighs something. A concrete lawn rabbit. One ear painted pink. A small boy asleep against it, cheek on the stone.");
+     panel(`<div class="panel"><p>“Mama's silly rabbit. Danny adored that thing before he adored anything. When she died, I gave it to him. He kept it on that pad like a headstone that smiled back.”</p>${choices([{t:"“Somebody dragged it off his lot.”"}])}</div>`);
+     document.querySelector(".choice").onclick=()=>{give("june");scJune()};
+   },()=>{S.heat=Math.min(5,S.heat+1);S.comp=Math.max(0,S.comp-1);save();hud();
+     panel(`<div class="panel"><p>The screen door closes an inch. “Danny.” She says the name like it costs her. “You park people only ever want the mask. Try again, neighbor.”</p><p class="msg">Heat rises. She told you the rule without meaning to: nobody gets to use that name carelessly.</p>${choices([{t:"Knock again, softer"}])}</div>`);
+     document.querySelector(".choice").onclick=scJune;}][i]);
+  return;
+ }
+ panel(`<div class="panel"><p>“Ellis is the one who still hears things,” June says. “Scrapyard, county line. Show him that blue paint. And Clyde —” she stops him at the steps. “Whatever you find, he won't thank you. He don't know how anymore. That's not the same as don't.”</p>${choices([{t:"Drive to Ellis's scrapyard →"}])}</div>`);
+ document.querySelector(".choice").onclick=()=>go("scrap");
+}
+function scScrap(){
+ scene({a:"scrap"},"Ellis's scrapyard — county line","The bigger boy from the photo, grown into acres of other people's endings.");
+ if(!has("ellis")){
+  panel(`<div class="panel"><p>“Park man.” Ellis doesn't look up from the torch. “We don't talk to him. That's the arrangement.” Clyde has one thing in his pocket that might change the subject. <b>Present a clue card</b> — tap it in the notebook.</p><p class="msg" id="ev"></p></div>`);
+  window._pick=c=>{
+    if(c==="paint"){window._pick=null;give("ellis");
+      scene({a:"scrap"},"Ellis looks up","“Powder blue?” The torch dies. “That's Ponderosa maintenance. Their tow rig. I'd know that color in my sleep. What'd they tow, park man?”");
+      panel(`<div class="panel"><p>Clyde tells him. Ellis is quiet a long time. “Mama's rabbit. Jesus. After the war, them boys'd take anything that wasn't nailed — and that thing was just sitting there, smiling.”</p>${choices([{t:"🧩 Work the deduction board"}])}</div>`);
+      document.querySelector(".choice").onclick=scScrap;
+    }else{S.comp=Math.max(0,S.comp-1);save();hud();$("ev").textContent="Ellis glances at it and goes back to work. That card doesn't speak his language. (Composure −1)"}
+  };
+  return;
+ }
+ if(!S.done.d3){
+  panel(`<div class="panel"><p>Paint says who. Drag marks say how. Pin it, Clyde.</p>${choices([{t:"🧩 Work the deduction board",s:"Who took the rabbit?"}])}</div>`);
+  document.querySelector(".choice").onclick=()=>deduction("d3","Deduction III — Who took it?","June gave it. Danny kept it. Somebody dragged it. Pin the how to the who.",
+   ["paint","drag"],
+   ["A Sun N Fun kid carried it off as a prank after the war.","It was towed — dragged low and heavy by a powder-blue Ponderosa maintenance rig. Somebody in Ponderosa took it.","Danny moved it himself and forgot, and Bunny Man is confused."],
+   1,()=>{S.act=3;save();give("leon");
+     scene({a:"gate"},"Deduction III — proven","Ponderosa. After the war, they're very hard to talk to — and Clyde walking in alone is a confrontation looking for a place to happen. So Clyde does the smartest thing he's done all week: <b>he enlists Leon.</b>");
+     panel(`<div class="panel"><p>Leon listens, whistles once, and Mushroom stands up like it's already decided. “One guy, one dog,” Leon says. “And one Clyde. Let's go ask nice.”</p>${choices([{t:"To the Ponderosa gate →"}])}</div>`);
+     document.querySelector(".choice").onclick=()=>go("ponderosa");});
+  return;
+ }
+ panel(`<div class="panel"><p>Ellis, at the fence: “Bring it back whole, park man.” Clyde doesn't promise. He's learning.</p></div>`);
+}
+function scGate(){
+ scene({a:"gate"},"Ponderosa gate","After the war, people here are very hard to talk to. The gate man has a radio, a grudge, and — somewhere behind him — the truth.");
+ if(S.done.d4){panel(`<div class="panel"><p>The gate stands open. Nobody meets Clyde's eye. The shed is at the back lot.</p>${choices([{t:"Walk to the shed →"}])}</div>`);document.querySelector(".choice").onclick=()=>go("shed");return}
+ let round=0;
+ const rounds=[
+  {q:"“Park's closed to you people.” The radio crackles. Leon steps half a pace forward, Mushroom sitting like a period at the end of a sentence. Clyde — how do you open?",
+   opts:[{t:"“You stole from us. Open the gate.”",bad:"Voices rise. The radio comes up. Heat — this is how the war started, too."},
+         {t:"“We're not here about the war. We're here about a rabbit.”",good:true},
+         {t:"Say nothing. Let Leon stare.",bad:"Leon can stare all day. The gate man can too. Nothing moves."}]},
+  {q:"“A rabbit.” He laughs once, without humor. “You drove out here for a lawn ornament?” Behind him, two younger men have stopped pretending not to listen.",
+   opts:[{t:"“It's concrete. It's thirty years old. It matters.”",bad:"“Matters.” He shrugs. Facts without a face don't open gates."},
+         {t:"Show him June's photograph — the boy asleep on the stone.",good:true},
+         {t:"“Bunny Man will come himself next time.”",bad:"The radio comes up fast. Threats are the one language Ponderosa answers in kind."}]},
+  {q:"The photograph does what photographs do. The gate man's jaw works. “...Some of our boys,” he says at last. “Night the war ended. A trophy. We won, they said.” He looks at the ground. “It didn't survive the ride.”",
+   opts:[{t:"“Then it's ours to carry home. Open it.”",good:true},
+         {t:"“You broke it? You broke Mama's rabbit?”",bad:"Shame slams gates faster than anger. Leon's hand lands on Clyde's shoulder — not yet."},
+         {t:"Walk away. Tell Bunny Man it's gone.",bad:"Clyde's feet won't do it. After all this research, all this road — no."}]}
+ ];
+ function show(){
+   const r=rounds[round];
+   panel(`<div class="panel"><h2>The confrontation — ${round+1} of 3</h2><p>${r.q}</p>${choices(r.opts.map(o=>({t:o.t})))}<p class="msg" id="gv"></p><div class="row"><button class="ghost" id="fm3">☕ Field Marshall</button></div></div>`);
+   document.querySelectorAll(".choice").forEach((b,i)=>b.onclick=()=>{
+     if(r.opts[i].good){round++;if(round>=3){give("trophy");S.done.d4=true;S.act=4;save();renderDeck();renderMap();
+        scene({a:"gate"},"The gate opens","“Back lot. The shed.” He won't look at the photograph again. “We won,” he says, to nobody. “That's what they kept saying.”");
+        panel(`<div class="panel"><p>Leon, quiet: “Winning's a heavy thing to carry, Clyde.” Mushroom leans against Clyde's leg, just for a second.</p>${choices([{t:"Walk to the shed →"}])}</div>`);
+        document.querySelector(".choice").onclick=()=>go("shed");
+      }else show();
+     }else{S.heat=Math.min(5,S.heat+1);S.comp=Math.max(0,S.comp-1);save();hud();$("gv").textContent=r.opts[i].bad+" (Heat rises. Composure −1. The right words exist — find them.)"}
+   });
+   $("fm3").onclick=()=>fmHint("d4");
+ }
+ show();
+}
+function scShed(){
+ scene({a:"shed"},"The shed — back lot","Dust. A tarp. And under it, thirty years of weather, broken in one night of being won.");
+ if(!has("pieces")){
+  panel(`<div class="panel"><p>One ear snapped clean. A crack through the painted face, right through the smile. Clyde kneels in the dust of somebody else's shed and understands, all at once, what he's actually been investigating.</p><p>Not a theft. A <i>separation</i> — and he's about to carry it home in pieces.</p>${choices([{t:"Wrap the pieces. Carry them out."}])}</div>`);
+  document.querySelector(".choice").onclick=()=>{give("pieces");renderMap();scShed()};
+  return;
+ }
+ if(!S.done.d5){
+  panel(`<div class="panel"><p>Before the pond, the last board. Say what you know, in order, and what it will cost.</p>${choices([{t:"🧩 The final deduction"}])}</div>`);
+  document.querySelector(".choice").onclick=()=>deduction("d5","Deduction V — What are you carrying?","Pin the taking to the breaking. Then say what Clyde is really bringing home.",
+   ["trophy","pieces"],
+   ["Proof that Ponderosa lost the war, and Bunny Man will celebrate.","A trophy taken the night the war ended, broken on the ride, hidden from shame — and bringing it back in pieces may separate Bunny Man from everyone all over again.","A concrete rabbit that can be glued, and everything will be like before."],
+   1,()=>{save();scene({a:"pond"},"Deduction V — proven","After all that research and time, Clyde may have just caused a bigger separation. He goes anyway. That's what the research was for — not to fix it. To <i>know</i>.");
+     panel(`<div class="panel"><p>Leon doesn't come to the pond. “This one's yours, Clyde.” Mushroom watches him go like she knows.</p>${choices([{t:"To the pond, where it all started →"}])}</div>`);
+     document.querySelector(".choice").onclick=()=>go("pond");});
+  return;
+ }
+ panel(`<div class="panel"><p>The shed is empty now. The dust keeps the shape of it.</p>${choices([{t:"To the pond →"}])}</div>`);
+ document.querySelector(".choice").onclick=()=>go("pond");
+}
+function scPond(){
+ if(S.over)return ending();
+ scene({a:"pond"},"The pond — thirty years ago, and tonight","He's already there. Ears against the moon. He knew Clyde would come the way animals know weather.");
+ panel(`<div class="panel"><p>Clyde sets the wrapped pieces down in the grass between them, gentle as setting down a sleeping kid. “Found your rabbit.”</p>${choices([{t:"Unwrap it."}])}</div>`);
+ document.querySelector(".choice").onclick=()=>{
+  scene({a:"pond"},"Bunny Man, hysterical","The sound he makes isn't words. He drops to his knees in the wet grass, gathering pieces against his chest like they might still be warm. “You brought me <b>pieces</b>. You went and you — you <i>researched</i> me. You talked to <i>them</i>.”");
+  panel(`<div class="panel"><p>“June. Ellis.” Clyde says it plain, because lying now would be the real betrayal. “They kept the photograph, man. They never threw you away. There's a difference.”</p>${choices([{t:"“Danny—”"}])}</div>`);
+  document.querySelector(".choice").onclick=()=>{
+   S.over=true;save();
+   scene({a:"pond"},"“DON'T.”","He's on his feet, pieces clutched, mask wet. “Don't you call me that. Danny had a mama. Danny had a rabbit. <b>I</b> have a war.” And he runs — ears first, into the dark, carrying what's left.");
+   ending();
+  };
+ };
+}
+function ending(){
+ hud();
+ const grade=S.comp>=9?"Clyde the Neighbor":S.comp>=6?"Clyde the Investigator":"Clyde, Bruised but Standing";
+ panel(`<div class="panel endcard"><p class="big">After all that research and time,<br>Clyde caused a bigger separation.</p>
+ <p style="max-width:620px;margin:14px auto;line-height:1.6">The rabbit is found. The rabbit is broken. Bunny Man has the pieces and less of everything else. June still has the photograph. Ellis still hears things. Leon walks Clyde home without saying “I told you,” because he didn't, and wouldn't.</p>
+ <p><i>Field Marshall, later, over coffee: “You didn't fail, Clyde. You learned the shape of the wound. That's the only kind of knowing that doesn't lie to you. Report back.”</i></p>
+ <div class="hud" style="justify-content:center"><span class="pill">Verdict <b>${grade}</b></span><span class="pill">Deductions <b>${Object.keys(S.done).length}/5</b></span><span class="pill">Composure <b>${S.comp}</b></span><span class="pill heat">Heat <b>${S.heat}</b></span><span class="pill">Hints <b>${S.hints}</b></span></div>
+ <div class="row" style="justify-content:center"><button class="gold" id="again">Play it again</button><a class="ghost" href="/lobby/" style="text-decoration:none">Back to games</a></div></div>`);
+ $("again").onclick=()=>{S=fresh();save();renderDeck();renderMap();go("porch")};
+}
+renderDeck();renderMap();go(S.over?"pond":S.place||"porch");
+</script></body></html>
