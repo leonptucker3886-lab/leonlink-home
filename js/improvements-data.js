@@ -4,6 +4,10 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'read-nav-order',d:'2026-12-20',cat:'site',v:'Read door',
+ t:'Read door: Blog first, Visiting Room second',
+ s:'Opening the Read door on the Square now starts with the two front doors of the written side \u2014 the Blog first, the Visiting Room second \u2014 then Series and everything else below.',
+ details:['Blog and Visiting Room moved to the top of the Read door under Start here','Series, Faith & history, Curious stuff, Stories & poems, Joke Drawer, Apps and ebooks follow in their old order','Top navigation and footer already ran Blog then Visiting Room; now the door matches']},
 {id:'blog-series-cards-redesign',d:'2026-12-20',cat:'site',v:'Blog redesign',
  t:'Blog: one card per series, opening a navigation panel',
  s:'The series banner spot is gone. Each series is one card in the blog grid; tap it and a panel slides in listing every part in reading order, right on the blog page. The page now wears LeonLink style \u2014 night, parchment, one gold accent \u2014 and the ebooks strip is a slim rounded shelf, less square.',
