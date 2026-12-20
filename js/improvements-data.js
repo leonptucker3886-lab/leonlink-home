@@ -4,6 +4,13 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'sun-n-fun-canon-page',d:'2026-12-20',cat:'site',v:'Canon page',
+ t:'The Sun N Fun canon has its own page',
+ s:'Danny, War, Ali, Clyde, Courtney, Live or Let Die — the story in order, on its own page instead of the games directory. Every Sun N Fun game now links to it.',
+ details:['Canon moved off the games page to /sun-n-fun-canon.html, in Leon\'s order: The Silly Rabbit (Danny, thirty years ago), War Over Bunny Man, Ali\'s game (being remade, not live yet), Clyde\'s Conundrum, Courtney\'s Big Adventure, Live or Let Die.',
+ 'A canon link bar now sits at the top of every Sun N Fun game: Silly Rabbit, War, Clyde, Live or Let Die, Good Boy, Huntline, Courtney, Game Night, Bail Money, Trailer House Rules and Pig Pit Slots.',
+ 'The canon page also shelves the around-the-park games off the main timeline.'],
+ u:'/sun-n-fun-canon.html',ul:'Read the canon'},
 {id:'canon-order-ali-remake',d:'2026-12-20',cat:'site',v:'Canon order',
  t:"Sun N Fun canon order set: Danny, War, Ali, Clyde, Live or Let Die",
  s:"The lobby canon now reads in Leon's order — The Silly Rabbit (Danny), War Over Bunny Man, Ali's game (Bunny Man asks about the silly rabbit; taken out and currently being remade, not live), Clyde's Conundrum, then Live or Let Die.",
