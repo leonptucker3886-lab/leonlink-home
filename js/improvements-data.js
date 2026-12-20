@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'huntline-weapons-last-hunt',d:'2026-12-20',cat:'game',v:'Weapons + Last Hunt',
+ t:'Huntline: pick your weapon, scope in — Bunny Man is the last hunt now',
+ s:'Four weapons (.22 Plinker, 12ga Shotgun, .30-06 Rifle, .50 Longshot), a 1x/2x/4x scope, and the Bunny Man taken out of regular rounds. He waits at Round 8, the Last Hunt — and he shoots back.',
+ details:['Weapon picker on the menu and a WEAPON button in-game: fast light .22, 5-pellet shotgun, balanced .30-06, huge slow .50. Each has its own mag, reload, sway and score feel.','SCOPE button cycles 1x/2x/4x: hold STEADY to zoom in, sway settles, drag aim gets finer.','Bunny Man no longer spawns randomly in rounds 1-7 (truck bed included). Round 8 LAST HUNT is him alone, strafing, 14 HP.','He shoots back: eyes glint with a warning, then a red tracer. Move your aim during the glint or fire to throw him off. Three hits and he walks — season over.','Sims: Bunny Man 0% of spawns rounds 1-7, 100% final. Final-hunt win typical 68-93% by weapon (shotgun strongest up close), blind play 0%.'],
+ u:'/huntline.html',ul:'Pick a weapon'},
 {id:'syntax-story-shelf',d:'2026-12-20',cat:'site',v:'Lobby shelf fix',
  t:'Syntax of Excision moved to the Story shelf',
  s:'It was sitting in Arcade in the games lobby. It belongs with the story games, so that is where it lives now.',
