@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'good-boy-circle-bark-controls',d:'2026-12-20',cat:'game',v:'Good Boy fix',
+ t:'Good Boy: the porch light holds, bark bites, controls below the screen',
+ s:'Attackers can no longer enter the lit porch, dialogue sits under the field instead of covering it, DASH and BARK moved below the game screen, and bark got teeth — double-tap the field to bark.',
+ details:['The safe porch is a hard boundary now: hazard sprites (bees, sparks, shadows, Bunny Man) bounce off the light instead of drifting inside it, and Mushroom cannot be hit while standing in it',
+ 'Bark has more bite: wider reach, longer stun, faster cooldown — and anything inside the gold circle around Mushroom gets knocked clean back and stunned longest',
+ 'Double-tap the field to bark, no reaching for the button mid-run',
+ 'Dialogue moved out of the play field into a reserved strip under the screen; DASH and BARK now sit below the game screen so hands never cover the action'],
+ u:'/games/mushroom-good-boy.html',ul:'Play Good Boy'},
 {id:'clydes-conundrum-map-clarity',d:'2026-12-20',cat:'game',v:'Clyde map clarity',
  t:"Clyde's Conundrum: the county map, readable",
  s:'Portrait map with big tap targets and labels, a plain Next Step banner, and big place buttons under the map.',

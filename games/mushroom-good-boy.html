@@ -26,10 +26,11 @@ h1{font-family:Georgia,serif;font-size:52px;line-height:.95;margin:4px 0 6px;tex
 .pill b{color:#ffd25a}
 #stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid #2c3a52;box-shadow:0 14px 40px #0009;touch-action:none;background:#10203a}
 canvas{display:block;width:100%;height:auto}
-#bark{position:absolute;right:14px;bottom:14px;width:92px;height:92px;border-radius:50%;border:3px solid #ffd25a;background:radial-gradient(circle at 35% 30%,#e8a33d,#b3232a);color:#fff;font-weight:900;font-size:19px;letter-spacing:.05em;box-shadow:0 8px 24px #000a;touch-action:none}
+#controls{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:12px}
+#bark{width:104px;height:104px;flex:none;border-radius:50%;border:3px solid #ffd25a;background:radial-gradient(circle at 35% 30%,#e8a33d,#b3232a);color:#fff;font-weight:900;font-size:19px;letter-spacing:.05em;box-shadow:0 8px 24px #000a;touch-action:none}
 #bark:active{transform:scale(.93)}
 #bark.cool{filter:grayscale(.7) brightness(.6)}
-#say{position:absolute;left:12px;top:12px;max-width:78%;background:#fffdf4;color:#223;border-radius:16px;padding:10px 13px;font-size:15px;line-height:1.35;box-shadow:0 6px 20px #0008;opacity:0;transition:opacity .25s;pointer-events:none}
+#say{margin-top:10px;min-height:56px;display:flex;flex-direction:column;justify-content:center;background:#fffdf4;color:#223;border-radius:16px;padding:9px 14px;font-size:15px;line-height:1.35;box-shadow:0 6px 20px #0008;opacity:.45;transition:opacity .25s;pointer-events:none}
 #say.show{opacity:1}
 #say small{display:block;color:#778;font-weight:700;font-size:11px;letter-spacing:.08em}
 .panel{background:linear-gradient(160deg,#16233a,#0d1626);border:1px solid #2c3a52;border-radius:20px;padding:18px;margin:12px 0}
@@ -53,9 +54,9 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 #overlay p{margin:0;color:#e8dcc0;font-size:15px;line-height:1.45;max-width:320px}
 #overlayStart{padding:16px 34px;border:0;border-radius:999px;background:linear-gradient(180deg,#e8a33d,#c97a1e);color:#1a1005;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 10px 28px #000c;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
-#dash{position:absolute;left:14px;bottom:14px;width:72px;height:72px;border-radius:50%;border:3px solid #9fd8ff;background:radial-gradient(circle at 35% 30%,#3d7ab8,#1c3a5e);color:#fff;font-weight:900;font-size:15px;box-shadow:0 8px 24px #000a;touch-action:none;z-index:4}
+#dash{width:84px;height:84px;flex:none;border-radius:50%;border:3px solid #9fd8ff;background:radial-gradient(circle at 35% 30%,#3d7ab8,#1c3a5e);color:#fff;font-weight:900;font-size:15px;box-shadow:0 8px 24px #000a;touch-action:none;z-index:4}
 #dash:active{transform:scale(.93)}#dash.cool{filter:grayscale(.7) brightness(.6)}
-#bark{z-index:4}
+#controls .hint{flex:1;text-align:center;color:#9fb0c8;font-size:13px;line-height:1.4}
 @media(max-width:560px){.hero img{height:210px}h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){#say{transition:none}#overlayStart{animation:none}}
 </style></head><body><div style="background:#0a0f16;color:#e8ddc4;text-align:center;padding:7px 12px;font:600 13px system-ui,-apple-system,Segoe UI,sans-serif;border-bottom:1px solid #2c3a52;position:relative;z-index:999"><a href="/sun-n-fun-canon.html" style="color:#ffd25a;text-decoration:none">Sun N Fun canon — the story in order →</a></div><div class="wrap">
@@ -75,13 +76,12 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 
 <div id="stage">
 <canvas id="cv" width="400" height="560" aria-label="Game field. Drag to run Mushroom, tap BARK to scatter danger."></canvas>
-<div id="say"><small id="sayWho"></small><span id="sayText"></span></div>
-<button id="dash" type="button" aria-label="Dash">DASH</button>
-<button id="bark" type="button" aria-label="Bark">BARK!</button>
 <div id="overlay"><h2 id="ovTitle">The creek is rising</h2><p id="ovText"></p>
 <button id="overlayStart" type="button">▶ Run, Mushroom</button>
-<p style="font-size:13px;color:#9fb0c8">Drag to run · BARK scatters danger · DASH bursts through it</p></div>
+<p style="font-size:13px;color:#9fb0c8">Drag to run · double-tap to BARK · DASH bursts through danger</p></div>
 </div>
+<div id="say" aria-live="polite"><small id="sayWho">MUSHROOM</small><span id="sayText">(Quiet night. Nobody watching. Perfect.)</span></div>
+<div id="controls"><button id="dash" type="button" aria-label="Dash">DASH</button><div class="hint">Drag on the field to run<br>double-tap the field to BARK</div><button id="bark" type="button" aria-label="Bark">BARK!</button></div>
 
 <div class="panel" id="brief">
 <h2 id="briefTitle">The creek is rising</h2>
@@ -91,7 +91,7 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 <div id="how" style="display:none;margin-top:14px"><div class="how">
 <div><b>Drag anywhere</b>Your finger is the leash. Mushroom runs where you drag — finger down, he moves.</div>
 <div><b>Pick up, carry home</b>Run into whoever needs saving. Carry them to the glowing porch. One at a time — he's strong, not magic.</div>
-<div><b>BARK!</b>Scatters bees, sparks and worse for a few seconds. Also calls the nearest scared one toward you.</div>
+<div><b>BARK!</b>Scatters bees, sparks and worse — and anything inside the gold circle gets the bite: knocked clean back and stunned longer. Also calls the nearest scared one toward you. The lit porch is safe ground; trouble can't cross into it.</div>
 <div><b>DASH</b>A burst of speed with a blink of invincibility. Thread the gap instead of taking the hit.</div>
 <div><b>Don't get hit</b>Three hearts. A hit drops who you're carrying and breaks your streak. Near misses pay bonus points. Once a night, if the fatal hit lands while you're carrying somebody, Field Marshall — moss, gold stars, coffee in hand — steps out of the dark on the hit that would end it. He saw nothing. NOTICED stays 0.</div>
 </div></div>
@@ -114,6 +114,12 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 "use strict";
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const W=400,H=560,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PORCH={x:104,y:H-96,w:192,h:84}; /* the safe circle of light — attackers never enter it */
+const HZ_EXT={water:[24,16],bee:[24,14],spark:[24,27],shadow:[16,35],bunny:[16,35]}; /* sprite half-width / bottom extent */
+function keepOutOfPorch(h){const e=HZ_EXT[LEVELS[level].hzKind];
+ if(h.x+e[0]>PORCH.x&&h.x-e[0]<PORCH.x+PORCH.w&&h.y+e[1]>PORCH.y&&h.y-e[1]<PORCH.y+PORCH.h){
+  h.y=PORCH.y-e[1]-2;h.vy=-Math.max(46,Math.abs(h.vy));}}
+function dogInPorch(){return dog.x>PORCH.x&&dog.x<PORCH.x+PORCH.w&&dog.y>PORCH.y;}
 const LEVELS=[
 {name:"1 · Rising Creek",title:"The creek is rising",time:35,hazards:4,hzSpeed:80,hzKind:"water",
  brief:"Rain up the holler, creek over the lane, and the county already posted the flood notice nobody read. Three little ones stranded on the wrong side. Carry them to the lit porch. Courtney's inside, third glass of wine in, crediting the weather for everything.",
@@ -160,8 +166,13 @@ function say(who,text){$('sayWho').textContent=who.toUpperCase();$('sayText').te
  clearTimeout(sayTimer);sayTimer=setTimeout(()=>$('say').classList.remove('show'),3400);}
 function burst(x,y,c,n){if(RM)return;for(let i=0;i<(n||14);i++){const a=Math.random()*6.28,s=40+Math.random()*110;
  parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:.7,c});}}
-function bark(){if(state!=='play'||barkCd>0)return;barkCd=5;burst(dog.x,dog.y,'#ffd25a',18);
- hazards.forEach(h=>{if(Math.hypot(h.x-dog.x,h.y-dog.y)<100){h.stun=1.6;const a=Math.atan2(h.y-dog.y,h.x-dog.x);h.vx=Math.cos(a)*LEVELS[level].hzSpeed;h.vy=Math.sin(a)*LEVELS[level].hzSpeed;}});
+function bark(){if(state!=='play'||barkCd>0)return;barkCd=4.5;burst(dog.x,dog.y,'#ffd25a',22);
+ hazards.forEach(h=>{const d=Math.hypot(h.x-dog.x,h.y-dog.y);if(d<125){const a=Math.atan2(h.y-dog.y,h.x-dog.x),sp=LEVELS[level].hzSpeed;
+  if(d<52){/* inside the gold circle: the bite — knocked clean back, stunned longer */
+   h.stun=3;h.x+=Math.cos(a)*30;h.y+=Math.sin(a)*30;h.vx=Math.cos(a)*sp*1.7;h.vy=Math.sin(a)*sp*1.7;
+   burst(h.x,h.y,'#ffd25a',10);}
+  else{h.stun=2.2;h.vx=Math.cos(a)*sp;h.vy=Math.sin(a)*sp;}
+  keepOutOfPorch(h);}});
  /* call only the NEAREST waiting one, briefly — no porch camping while all three walk in */
  let nearT=null,nearD=1e9;targetList.forEach(t=>{if(t.state==='wait'){const d=Math.hypot(t.x-dog.x,t.y-dog.y);if(d<nearD){nearD=d;nearT=t;}}});
  if(nearT)nearT.call=0.8;
@@ -173,7 +184,11 @@ $('dash').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagatio
 // drag to run — finger down moves him
 let drag=null;
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
-cv.addEventListener('pointerdown',e=>{drag=pos(e);cv.setPointerCapture(e.pointerId);});
+let lastTap=0,lastTapPos=null;
+cv.addEventListener('pointerdown',e=>{drag=pos(e);cv.setPointerCapture(e.pointerId);
+ const now=performance.now();
+ if(now-lastTap<340&&lastTapPos&&Math.hypot(drag.x-lastTapPos.x,drag.y-lastTapPos.y)<70){bark();lastTap=0;lastTapPos=null;}
+ else{lastTap=now;lastTapPos={x:drag.x,y:drag.y};}});
 cv.addEventListener('pointermove',e=>{if(drag)drag=pos(e);});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>drag=null));
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')bark();if(e.key==='Shift')dash();});
@@ -199,16 +214,16 @@ function step(dt){tick+=dt;if(state!=='play'){draw();return;}
   burst(dog.x,H-60,'#9fe6a8',22);carrying=null;say(line[0],line[1]);
   if(rescued>=3){levelDone();}}
  // hazards
- hazards.forEach(h=>{if(h.stun>0){h.stun-=dt;return;}
+ hazards.forEach(h=>{keepOutOfPorch(h);if(h.stun>0){h.stun-=dt;return;}
   // mild homing on later levels keeps pressure honest
   if(level>=1){const dx=dog.x-h.x,dy=dog.y-h.y,d=Math.hypot(dx,dy)||1,sp=L.hzSpeed;
    h.vx+=dx/d*sp*0.55*dt;h.vy+=dy/d*sp*0.55*dt;const s=Math.hypot(h.vx,h.vy);if(s>sp){h.vx*=sp/s;h.vy*=sp/s;}}
   h.x+=h.vx*dt;h.y+=h.vy*dt;
   if(h.x<20||h.x>W-20)h.vx*=-1;if(h.y<50||h.y>H-110)h.vy*=-1;
-  h.x=Math.max(16,Math.min(W-16,h.x));h.y=Math.max(44,Math.min(H-104,h.y));
-  const hd=Math.hypot(h.x-dog.x,h.y-dog.y);
-  if(state==='play'&&nearCd<=0&&nearCount<5&&hd>=34&&hd<52&&Math.hypot(dog.vx,dog.vy)>60){nearCd=1.2;nearCount++;pts+=10;save();burst(dog.x,dog.y-24,'#9fd8ff',5);say('Mushroom','(Close one. +10. Nobody saw that either.)');}
-  if(invuln<=0&&hd<34){hearts--;streak=0;invuln=1.6;shake=1;burst(dog.x,dog.y,'#ff6b6b',16);
+  h.x=Math.max(16,Math.min(W-16,h.x));h.y=Math.max(44,Math.min(H-104,h.y));keepOutOfPorch(h);
+  const hd=Math.hypot(h.x-dog.x,h.y-dog.y),safeGround=dogInPorch();
+  if(state==='play'&&!safeGround&&nearCd<=0&&nearCount<5&&hd>=34&&hd<52&&Math.hypot(dog.vx,dog.vy)>60){nearCd=1.2;nearCount++;pts+=10;save();burst(dog.x,dog.y-24,'#9fd8ff',5);say('Mushroom','(Close one. +10. Nobody saw that either.)');}
+  if(invuln<=0&&!safeGround&&hd<34){hearts--;streak=0;invuln=1.6;shake=1;burst(dog.x,dog.y,'#ff6b6b',16);
    const wasCarrying=!!carrying;if(carrying&&!(hearts<=0&&!fmUsed)){carrying.state='wait';carrying.x=dog.x+30;carrying.y=Math.max(70,dog.y-40);carrying=null;}
    if(hearts<=0&&!fmUsed&&wasCarrying){fmUsed=true;hearts=1;pts=Math.max(0,pts-100);save();invuln=2.6;fmT=3.4;hazards.forEach(hh=>hh.stun=Math.max(hh.stun,2.8));burst(dog.x,dog.y-30,'#ffd25a',30);
     say('Field Marshall','Coffee can wait. On your feet, good boy. I saw nothing.');}
@@ -260,8 +275,8 @@ function draw(){const L=LEVELS[level];
  if(level===0){ctx.fillStyle='#2e7fb844';for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(60+i*95,300+((i*53)%150),66,20,0,0,7);ctx.fill();}}
  // safe porch
  const pulse=.75+.25*Math.sin(tick*4);
- ctx.fillStyle='rgba(255,210,90,'+(0.16*pulse)+')';rr(104,H-96,192,84,18);ctx.fill();
- ctx.strokeStyle='#ffd25a';ctx.lineWidth=3;rr(104,H-96,192,84,18);ctx.stroke();
+ ctx.fillStyle='rgba(255,210,90,'+(0.16*pulse)+')';rr(PORCH.x,PORCH.y,PORCH.w,PORCH.h,18);ctx.fill();
+ ctx.strokeStyle='#ffd25a';ctx.lineWidth=3;rr(PORCH.x,PORCH.y,PORCH.w,PORCH.h,18);ctx.stroke();
  ctx.fillStyle='#ffd25a';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillText('★ '+L.safeLabel+' ★',200,H-70);
  // lanterns
  [122,278].forEach(x=>{ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(x,H-46,7+2*Math.sin(tick*5+x),0,7);ctx.fill();
