@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'best-popes-blog',d:'2026-12-20',cat:'material',v:'New blog',
+ t:'The Best Popes in History, Ranked — With Antipopes',
+ s:'Five-score ranking system; every good pope paired with a worst-pope contrast; antipopes explained and four ranked.',
+ details:['Criteria stated: care, reform, peace, lasting impact, courage — power alone scores nothing.','Antipopes explained (at least 37, 217–1439, Western Schism) with Hippolytus, Anacletus II, Benedict XIII and Felix V ranked on the same ruler.'],
+ u:'/journal/best-popes-ranked.html',ul:'Read it'},
 {id:'epstein-files-blog',d:'2026-12-20',cat:'material',v:'New blog',
  t:'The Epstein Files: What We Really Know',
  s:'Facts, allegations, and unknowns sorted by evidence level — Trump, Clinton, Andrew, Gates, Musk and every major figure on the same ruler.',
