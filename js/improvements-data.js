@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ali-off-grid-dialogue-water-buffalo',d:'2026-12-20',cat:'game',v:'Dialogue + far pond',
+ t:"Ali's Off-Grid: shorter opening, bigger dialogue, far pond, real water buffalo",
+ s:'Opening cut from fifteen lines to six, dialogue text sized up for phones, the pond and herd moved way out west, and the buffalo redrawn as actual water buffalo.',
+ details:['Opening dialogue cut 15 lines to 6 — same story, straight to building',
+ 'Dialogue bigger everywhere: story text 20px on phones, speaker names and prompts up, in-game speech bubbles enlarged, toasts up a size',
+ 'Water is farther: the pond moved to the far west edge and the wild herd grazes around it, so wrangling a buffalo is a real walk back to the corral',
+ 'Actual water buffalo now: slate-grey hide, no hump, long face, drooping ears, huge crescent horns sweeping back, cream stockings and a thin tufted tail'],
+ u:'/games/ali-off-grid.html',ul:"Play Ali's Off-Grid"},
 {id:'ali-off-grid-review',d:'2026-12-20',cat:'game',v:'Review pass',
  t:"Ali's Off-Grid: dusk rests the farm, morning repairs, Field Marshall lifeline",
  s:'Idle prep no longer farms infinite scrap and water, the camp patches up each morning, and Field Marshall steadies the fence once a run.',
