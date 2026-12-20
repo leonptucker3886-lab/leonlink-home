@@ -22,7 +22,7 @@ const reduced = () => state.settings.reduced || matchMedia('(prefers-reduced-mot
 
 /* ---------- rules ---------- */
 const RULES = `<p><b>${E.REELS} reels × ${E.ROWS} rows, ${E.LINES.length} fixed lines.</b> A win starts on reel 1 and runs left to right. Mushroom (the wild) stands in for every symbol except the Spore Lantern, and a line always pays the better of its wild-only run and its substituted run — three wilds in a row pay as three wilds, never as a lesser symbol. Wilds land naturally on reels 2–4 only, so a wild-only line needs a glow spin (below), and five wilds on a line cannot happen.</p>
-  <p><b>Glow meter.</b> Every firefly adds 1 glow and every lantern adds 2. At <b>${E.GLOW_NEED}</b> the meter is full: Mushroom does a stunt and your next paid spin gets <b>${E.GLOW_WILDS} glowing wilds</b>. The meter is saved on this device, so reloading never loses your glow.</p>
+  <p><b>Glow meter.</b> Every firefly adds 1 glow and every lantern adds 2. At <b>${E.GLOW_NEED}</b> the meter is full: Mushroom does a stunt and your next paid spin gets <b>${E.GLOW_WILDS} glowing wilds</b>. The meter is saved on this device, so reloading never loses your glow. Your bet locks while the meter is full, so the glow spin pays at the bet that earned it.</p>
   <p><b>Moonlit Spins.</b> 3, 4 or 5+ Spore Lanterns anywhere award <b>${E.FS_TABLE[3]}, ${E.FS_TABLE[4]} or ${E.FS_TABLE[5]}</b> free spins (6 or more lanterns pay and award as 5). Every win during them pays <b>×${E.FS_MULT}</b>. Three or more lanterns during the feature add <b>+${E.FS_RETRIGGER}</b> more spins.</p>
   <p><b>Max win ${E.MAX_WIN}× the bet</b> per paid round.</p>
   <p>Wins are figured exactly and settled in whole Glow: any fraction of a coin carries into your next spin instead of rounding away, so the return is the same at the smallest bet as at the largest. Theoretical RTP <b>about ${E.META.rtp}%</b> from simulated paid rounds of this engine, bonus included. Medium volatility. Hit frequency about 31.6%; Moonlit Spins about 1 in 98 paid spins; Glow meter full about 1 in 16. Every spin — paid and free — draws from the round's fair-play seed stream.</p>
@@ -385,7 +385,7 @@ function paintControls() {
   const s = $('#spin');
   s.disabled = busy;
   s.textContent = busy ? 'SPINNING…' : 'SPIN';
-  bet.disable(busy);
+  bet.disable(busy || goodboy); // glow wilds pay at the bet that filled the meter — no bet-switch exploit
   $$('#spd button').forEach(b => (b.disabled = busy));
 }
 

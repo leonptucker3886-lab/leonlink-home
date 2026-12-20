@@ -11,12 +11,12 @@ let speed = 'normal', busy = false;
 
 const pay = SYMS.filter(s => !s.scatter).sort((a, b) => b.p3 - a.p3);
 gameHeader($('#panel'), {
-  title: 'Pig Pit Slots',
+  title: 'Sun N Fun Slots',
   rules: `<p>Three reels, three rows, <b>5 paylines</b>: the three rows plus both diagonals. Line-up three matching symbols on a line to win that symbol's multiple of your total bet. Every winning line pays.</p>
   <table class="pt">${pay.map(s => `<tr><td>${s.e}</td><td>${s.name}</td><td class="n">${s.p3}×</td></tr>`).join('')}
   <tr><td>👙</td><td>2 scatters anywhere</td><td class="n">2×</td></tr><tr><td>👙</td><td>3+ scatters: pays 10× + ${FS_AWARD} free spins</td><td class="n">10×</td></tr></table>
-  <p><b>Free spins</b> play at your triggering bet and can retrigger. <b>Progressive jackpot:</b> 2% of every bet feeds the pot. Three 🛻 trucks on any line gives a 1-in-10 shot at the whole thing.</p>
-  <p>Original game by Leon. Rebalanced for AFTERGLOW: 96.7% RTP, measured over 5M simulated spins.</p>`,
+  <p><b>Free spins</b> play at your triggering bet and can retrigger. <b>Progressive jackpot:</b> 2% of every bet feeds the pot. Three 🛻 trucks on any line gives a 1-in-10 shot at the pot — your share scales with your bet (full pot at 100+).</p>
+  <p>Original Sun N Fun game by Leon. Rebalanced for AFTERGLOW: 96.7% RTP, measured over 5M simulated spins.</p>`,
 });
 const bet = BetControl($('#panel'), { game: 'sunnfun' });
 $('#panel').insertBefore(bet.el, $('#panel .field'));
@@ -87,7 +87,7 @@ async function play() {
   total += res.total; lines += res.lines.length; fsLeft += res.fs;
   show(grid, res, b);
   if (res.truckLine && (await round.float()) < JP_CHANCE) {
-    jackpot = Math.floor(store.jp); store.jp = JP_SEED; keep(); paintJp();
+    jackpot = Math.floor(store.jp * Math.min(1, b / 100)); store.jp = Math.max(JP_SEED, store.jp - jackpot); // pool share scales with bet — min-bet farming can't drain it keep(); paintJp();
     $('#msg').textContent = `🏆 JACKPOT! +${fmtFull(jackpot)} 🏆`; sfx('cash');
     await sleep(900);
   }

@@ -4,6 +4,8 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'casino-polish-flush-royale',d:'2026-12-20',cat:'game',v:'Casino polish',t:'Casino polish + Flush Royale returns',s:'All 12 casino games: sticky thumb controls, touch-clean hints, RTP shown on every game, Mushroom glow bet-lock and Pig Pit jackpot bet-scaling exploit fixes. Slingin Turds returns to the lobby as Flush Royale.',details:['Sticky thumb-zone controls on phones, bigger tap targets, reduced-motion honored.','Exploit fixes: bet locks while Mushroom glow meter is full; Pig Pit jackpot share scales with bet.'],u:'/lobby/',ul:'Play'},
+{id:'site-audit-inspector-20261220',d:'2026-12-20',cat:'site',v:'Inspector audit',t:'Site audit: dead links and stale pricing fixed',s:'Full inspector pass over LeonLink: dead Proofline/Reviewline subdomain links repointed, stale annual/founders Ledgerline pricing corrected to $15/month paid at signup, sitemap and canonical gaps filled, lobby Redquiver version updated.',details:['397 HTML pages checked for broken internal links, viewport, title, meta description, OG, canonical, headings and banned/stale terms.','Sitemap: 180 URLs, none broken; added Improvements Log, The Loop, PocketForge and Profile.'],u:'/improvements.html',ul:'See the log'},
 {id:'started-baby-year-fix',d:'2026-12-20',cat:'game',v:'Bug fix + more life',
  t:'Started From a Baby: a year is a year again — and life got bigger',
  s:'Work Hard no longer adds job-years without aging. Every life action is once per year, prison is shorter with choices and parole, and there are 11 new jobs, 8 new actions and 8 new events.',
