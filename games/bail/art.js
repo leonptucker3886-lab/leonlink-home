@@ -1,4 +1,4 @@
-/* Sun N Fun Trip: Bail Money — hand-built vector cast and roadside props.
+/* April's Quest: Bail Money — hand-built vector cast and roadside props.
    Every figure is drawn from primitives so the walk cycle, moods and props
    can change without a sprite sheet. Painted portraits live in /img/sun-n-fun. */
 (function () {

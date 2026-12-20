@@ -1,4 +1,4 @@
-/* Sun N Fun Trip: Bail Money — story, cast, prices, fights.
+/* April's Quest: Bail Money — story, cast, prices, fights.
    Scripts are async functions. The engine hands them `g`, a small API:
    g.say / g.ask / g.battle / g.shop / g.sell / g.card / g.flag / g.obj ...
    All money is in dollars. All problems are in Florida. */
@@ -354,7 +354,7 @@
     marcus: async function (g) {
       if (!g.f('metMarcus')) {
         g.flag('metMarcus', 1);
-        await g.say('marcus', 'April? April from the pond.');
+        await g.say('marcus', 'April.');
         await g.say('april', 'Marcus. Hi. Do not look at the car.');
         await g.say('marcus', 'I heard the sirens. I know that sound. That is the Leon sound.');
         await g.say('april', 'They took him. Bunny related.');
@@ -650,16 +650,16 @@
     clyde: async function (g) {
       if (!g.f('metClyde')) {
         if (!g.f('ch4')) {
-          await g.say('clyde', 'You are Leon\'s friend. The rabbit is looking for you.');
+          await g.say('clyde', 'April. The rabbit is looking for you.');
           await g.say('april', 'Let him look.');
           await g.say('clyde', 'No. Let him find you. Man like that only respects a receipt and a witness.');
           await g.say('clyde', 'Go talk to him on the strip. Then come back and I will take you to his field.');
           return;
         }
         g.flag('metClyde', 1);
-        await g.say('clyde', 'You are Leon\'s friend.');
-        await g.say('april', 'I am April.');
-        await g.say('clyde', 'That is what I said.');
+        await g.say('clyde', 'April.');
+        await g.say('april', 'Clyde.');
+        await g.say('clyde', 'Heard about Leon. Whole park heard.');
         await g.say('april', 'I need to get to the Bunny Man\'s field.');
         await g.say('clyde', 'That is my neighbor. He stole my good ladder. Twice.');
         await g.say('clyde', 'I will take you. But first we fight. It is tradition. It is also the only fun I have.');

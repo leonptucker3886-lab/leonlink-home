@@ -4,6 +4,13 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'april-quest-bail-money',d:'2026-12-20',cat:'game',v:'Rename + dialogue',
+ t:"Bail Money is now April's Quest: Bail Money",
+ s:'The game carries April\'s name now, and the cast talks like people who already know each other — Clyde and Marcus greet April by name, no introductions.',
+ details:['Renamed everywhere: title screen, lobby, canon page, profile and share cards now read April\'s Quest: Bail Money — same address, same save',
+ 'Clyde no longer calls April "Leon\'s friend" — he knows her, she knows him, the whole park heard about Leon',
+ 'Marcus no longer greets her like a stranger from the pond — just "April." and straight to the sirens'],
+ u:'/games/bail-money.html',ul:"Play April's Quest"},
 {id:'ali-off-grid-dialogue-water-buffalo',d:'2026-12-20',cat:'game',v:'Dialogue + far pond',
  t:"Ali's Off-Grid: shorter opening, bigger dialogue, far pond, real water buffalo",
  s:'Opening cut from fifteen lines to six, dialogue text sized up for phones, the pond and herd moved way out west, and the buffalo redrawn as actual water buffalo.',
