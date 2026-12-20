@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'syntax-story-shelf',d:'2026-12-20',cat:'site',v:'Lobby shelf fix',
+ t:'Syntax of Excision moved to the Story shelf',
+ s:'It was sitting in Arcade in the games lobby. It belongs with the story games, so that is where it lives now.',
+ details:['Games lobby category changed from arcade to story; card label updated to match. Same address, same game.'],
+ u:'/lobby/',ul:'Open the games lobby'},
 {id:'silly-rabbit-back',d:'2026-12-20',cat:'game',v:'Restored + fair hunt',
  t:'The Silly Rabbit is back — and he has to find you fair now',
  s:'Bunny Man\'s Past was live but missing from the games lobby, still wearing its TEST label. It\'s back on the shelf. And the rabbit hunt got fixed: he was finding Danny before Danny could get anywhere.',
