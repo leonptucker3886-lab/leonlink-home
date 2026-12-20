@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'silly-rabbit-back',d:'2026-12-20',cat:'game',v:'Restored + fair hunt',
+ t:'The Silly Rabbit is back — and he has to find you fair now',
+ s:'Bunny Man\'s Past was live but missing from the games lobby, still wearing its TEST label. It\'s back on the shelf. And the rabbit hunt got fixed: he was finding Danny before Danny could get anywhere.',
+ details:['Restored to the lobby (38 games) with new card art; TEST label and noindex removed, same address so saves and bookmarks keep working.','Why he always found you: his wander targets centered on Danny, his sight reached 300–546px, and his chase speed matched Danny\'s full run.','Now he has to actually spot you — sight fills over time at range, instant only up close, with a \'He stops. He is listening...\' warning before he commits.','First 25 seconds of each area he is only a sound in the trees. Wander targets ring at a distance instead of centering on you; chase is slower than a full run, so breaking line of sight and hiding works.','Sims (2,000 runs, no cover, no hiding, dumb fleeing — worst case): win 8.7% → 50.4%, first chase median ~20s → ~41s. With trees and hiding spots, a careful thumb does better. The final run home still hunts hard.'],
+ u:'/games/silly-rabbit-test.html',ul:'Play The Silly Rabbit'},
 {id:'marcus-canon-redquiver-brain',d:'2026-12-20',cat:'game',v:'Canon fix + Redquiver v1.8',
  t:'Marcus is Marcus again — and Redquiver enemies learned to think',
  s:'A freebuff merge had swapped Marcus and Ali completely: Marcus became a 4-wheeler racer in Chapter II and Ali got his garage card game. Undone. Ali runs the dogs in Chapter II, Marcus plays Cockroach, Foot, Atomic Bomb in his own garage in Chapter IV, tools in order, work boot on the table. Redquiver v1.8: enemies read the duel now.',

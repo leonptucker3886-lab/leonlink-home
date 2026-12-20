@@ -1,8 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <script src="/js/leonlink-splash.js" data-game="The Silly Rabbit" data-theme="sun" data-spin="emoji" data-icon="🐰"></script><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>TEST - Sun N Fun: The Silly Rabbit</title>
+<meta name="description" content="The Silly Rabbit — Bunny Man's Past. A LeonLink horror game: Danny, Clyde, five bucks, and the man in the rabbit head who hops, then stops and listens.">
+<meta property="og:title" content="The Silly Rabbit — Bunny Man's Past">
+<meta property="og:description" content="Find the pages. Hide when he listens. Get back to the trailer. A Sun N Fun horror story.">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/silly-rabbit.svg">
+<title>The Silly Rabbit — Bunny Man's Past</title>
 <style>
 html,body{margin:0;height:100%;background:#000;color:#ddd;font-family:Georgia,'Times New Roman',serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0}
@@ -220,7 +223,7 @@ let state='gate',P,RB,battery=100,stam=100,flash=true,hidden=false,found=0,tm=0,
 const keys={};let tv={x:0,y:0},runT=false;
 const rain=[],fogs=[],flies=[],splash=[],motes=[];
 function say(s,d){const m=$('msg');m.textContent=s;m.style.opacity=1;msgT=d||4}
-function spawnRabbit(minTiles){let p,n=0;const R=Math.random;do{p=free(R,0);n++}while(Math.hypot(p.x-P.x,p.y-P.y)<minTiles*T&&n<400);RB={x:p.x,y:p.y,mode:'wander',tx:p.x,ty:p.y,cool:0,moving:false,stuck:0,lx:0,ly:0}}
+function spawnRabbit(minTiles){let p,n=0;const R=Math.random;do{p=free(R,0);n++}while(Math.hypot(p.x-P.x,p.y-P.y)<minTiles*T&&n<400);RB={x:p.x,y:p.y,mode:'wander',tx:p.x,ty:p.y,cool:0,moving:false,stuck:0,lx:0,ly:0,grace:60*25,spot:0,warned:false}}
 function startArea(i,fresh){gen(i);found=0;const st=i===0?{x:5*T,y:5.4*T}:i===1?{x:4*T,y:4*T}:{x:roadX(2)*T+20,y:2.5*T};P={x:st.x,y:st.y,face:1,ph:0,moving:false,a:0};
  battery=Math.max(battery,i===0||fresh?100:70);stam=100;flash=true;hidden=false;sawHide=false;spawnRabbit(22);
  rain.length=0;fogs.length=0;flies.length=0;for(let k=0;k<26;k++)fogs.push({x:rnd(W+400)-200,y:rnd(H+400)-200,r:120+rnd(200),v:.15+rnd(.35),a:.05+rnd(.07)});
@@ -261,8 +264,8 @@ function tick(){const dt=1/60,d=D();tm+=dt;
  if(flash){battery-=.022*d.batt;if(battery<=0){battery=0;flash=false;say('The flashlight dies.',2.5);SFX.click()}}
  for(let i=items.length-1;i>=0;i--){const it=items[i];if(Math.hypot(it.x-P.x,it.y-P.y)<24&&!hidden){items.splice(i,1);
   if(it.k==='batt'){battery=Math.min(100,battery+40);SFX.batt();say('Batteries. Thank God.',2)}
-  else{found++;SFX.chime();if(ai===2&&RB.mode==='wander'&&Math.hypot(RB.x-P.x,RB.y-P.y)>600)placeRabbitNear(440);say(AR.texts[found-1],6);if(found===AR.scareAt)setTimeout(()=>{if(state==='play')jumpScare()},1400);
-   if(found===AR.need){say(AR.obj(found)+'. NOW.',5);RB.mode='chase';RB.cool=120;RB.tx=P.x;RB.ty=P.y;if(Math.hypot(RB.x-P.x,RB.y-P.y)>900)placeRabbitNear(700)}}}}
+  else{found++;SFX.chime();if(ai===2&&RB.mode==='wander'&&Math.hypot(RB.x-P.x,RB.y-P.y)>750)placeRabbitNear(600);say(AR.texts[found-1],6);if(found===AR.scareAt)setTimeout(()=>{if(state==='play')jumpScare()},1400);
+   if(found===AR.need){say(AR.obj(found)+'. NOW.',5);RB.mode='chase';RB.cool=120;RB.tx=P.x;RB.ty=P.y;if(Math.hypot(RB.x-P.x,RB.y-P.y)>950)placeRabbitNear(800)}}}}
  // goals
  if(found>=AR.need){if(AR.id==='pond'&&clyde&&Math.hypot(clyde.x-P.x,clyde.y-P.y)<60)return areaDone();if(AR.id!=='pond'&&Math.hypot(exitP.x-P.x,exitP.y-P.y)<55)return areaDone()}
  if(AR.id==='pond'&&found>=AR.need&&clyde)clyde.show=true;
@@ -277,21 +280,31 @@ function tick(){const dt=1/60,d=D();tm+=dt;
  $('obj').innerHTML='<b style="color:#e0a85a">'+AR.name+'</b><br>'+AR.obj(found)+(hidden?'<br><span style="color:#9bd">[ HIDING ]</span>':'')}
 function placeRabbitNear(dist){for(let n=0;n<200;n++){const a=rnd(6.28),px=P.x+Math.cos(a)*dist,py=P.y+Math.sin(a)*dist;if(!solid(px,py)&&!los({x:px,y:py},P)){RB.x=px;RB.y=py;return}}}
 function rabbitAI(d,run){const R=RB,dist=Math.hypot(R.x-P.x,R.y-P.y);
- let range=((flash?300:160)+(run?90:0))*d.sight*[1,1.05,1.4][ai];
- let sees=!hidden&&dist<range&&los(R,P);if(hidden&&sawHide&&dist<70)sees=true;
- if(sees){if(R.mode!=='chase'){SFX.sting();say(['Something is coming through the trees.','RUN.','He sees you.'][ri(3)],2);shake=.6}R.mode='chase';R.tx=P.x;R.ty=P.y;R.cool=200*d.cool}
- else if(R.mode==='chase'){R.cool--;if(R.cool<=0){R.mode='search';R.cool=240;say('The breathing fades...',2)}}
- else if(R.mode==='search'){R.cool--;if(Math.hypot(R.tx-R.x,R.ty-R.y)<20){R.tx=R.x+rnd(240)-120;R.ty=R.y+rnd(240)-120}if(R.cool<=0)R.mode='wander'}
- if(!sees&&run&&!hidden&&dist<380*d.sight&&R.mode!=='chase'){R.mode='investigate';R.tx=P.x;R.ty=P.y;R.cool=300}
- if(R.mode==='investigate'){R.cool--;if(Math.hypot(R.tx-R.x,R.ty-R.y)<24||R.cool<=0){R.mode='search';R.cool=180}}
- if(R.mode==='wander'&&Math.hypot(R.tx-R.x,R.ty-R.y)<24){const near=Math.random()<.3+found/AR.need*.35+ai*.05;R.tx=near?P.x+rnd(600)-300:R.x+rnd(800)-400;R.ty=near?P.y+rnd(600)-300:R.y+rnd(800)-400}
- const base={wander:1,investigate:1.5,search:1.2,chase:2.1}[R.mode],sp=(base+found/AR.need*.55+[0,.05,.55][ai])*d.rs;
+ if(R.grace>0)R.grace--;
+ // He has to actually spot you now: sight fills over time at range, instant up close.
+ // First 25s of an area he is only a sound in the trees — time to get somewhere.
+ let range=((flash?240:130)+(run?60:0))*d.sight*[1,1.03,1.18][ai];
+ let sees=false;
+ if(hidden&&sawHide&&dist<70)sees=true;
+ else if(!hidden&&R.grace<=0&&dist<range&&los(R,P)){R.spot+=dist<90?1:(1-dist/range)*.035+.012;
+  if(R.spot>=1)sees=true;
+  else if(R.spot>.45&&R.mode!=='chase'){if(!R.warned){R.warned=true;say('He stops. He is listening...',2)}R.mode='investigate';R.tx=P.x;R.ty=P.y;R.cool=300}}
+ else R.spot=Math.max(0,R.spot-.01);
+ if(sees){if(R.mode!=='chase'){SFX.sting();say(['Something is coming through the trees.','RUN.','He sees you.'][ri(3)],2);shake=.6}R.mode='chase';R.tx=P.x;R.ty=P.y;R.cool=140*d.cool;R.spot=1}
+ else if(R.mode==='chase'){R.cool--;if(R.cool<=0){R.mode='search';R.cool=240;R.spot=0;R.warned=false;say('The breathing fades...',2)}}
+ else if(R.mode==='search'){R.cool--;if(Math.hypot(R.tx-R.x,R.ty-R.y)<20){R.tx=R.x+rnd(240)-120;R.ty=R.y+rnd(240)-120}if(R.cool<=0){R.mode='wander';R.warned=false}}
+ if(!sees&&run&&!hidden&&R.grace<=0&&dist<300*d.sight&&R.mode!=='chase'){R.mode='investigate';R.tx=P.x;R.ty=P.y;R.cool=300}
+ if(R.mode==='investigate'){R.cool--;if(Math.hypot(R.tx-R.x,R.ty-R.y)<24||R.cool<=0){R.mode='search';R.cool=180;R.warned=false}}
+ if(R.mode==='wander'&&Math.hypot(R.tx-R.x,R.ty-R.y)<24){const near=R.grace<=0&&Math.random()<.12+found/AR.need*.25+ai*.03;
+  if(near){const a=rnd(6.28),dd=500+rnd(300);R.tx=P.x+Math.cos(a)*dd;R.ty=P.y+Math.sin(a)*dd}
+  else{R.tx=R.x+rnd(800)-400;R.ty=R.y+rnd(800)-400}}
+ const base={wander:.75,investigate:1.15,search:.95,chase:1.85}[R.mode],sp=(base+found/AR.need*.3+[0,.03,.25][ai])*d.rs;
  const ax=R.tx-R.x,ay=R.ty-R.y,al=Math.hypot(ax,ay)||1;const ox=R.x,oy=R.y;
  if(al>4)move(R,ax/al*sp,ay/al*sp,11);R.moving=Math.abs(R.x-ox)+Math.abs(R.y-oy)>.2;
  if(!R.moving&&al>4){R.stuck++;const a=Math.atan2(ay,ax)+(R.stuck%2?1.4:-1.4);move(R,Math.cos(a)*sp,Math.sin(a)*sp,11);if(R.stuck>40){R.tx=R.x+rnd(300)-150;R.ty=R.y+rnd(300)-150;R.stuck=0}}else R.stuck=0;
  fear=clamp(1-dist/480,0,1)*(R.mode==='chase'?1:.7);
- const caught=dist<18*d.lunge&&!(hidden&&!sawHide);if(caught)die()}
-function jumpScare(){if(S.scare==='off')return;scareT=S.scare==='reduced'?.45:.9;SFX.scare();shake=S.scare==='reduced'?.4:1.2;placeRabbitNear(320);RB.mode='search';RB.tx=P.x;RB.ty=P.y;RB.cool=200}
+ const caught=dist<16*d.lunge&&!(hidden&&!sawHide);if(caught)die()}
+function jumpScare(){if(S.scare==='off')return;scareT=S.scare==='reduced'?.45:.9;SFX.scare();shake=S.scare==='reduced'?.4:1.2;placeRabbitNear(420);RB.mode='search';RB.tx=P.x+rnd(320)-160;RB.ty=P.y+rnd(320)-160;RB.cool=200;RB.spot=0}
 function die(){state='dead';deathT=0;SFX.death();shake=1.2;setMusic(null);if(A.ctx){setG(A.breath.g,0,.1);setG(A.drone,.02,1)}
  showOv('<h1>HE FOUND YOU</h1><h2>"Wanna play, Danny?"</h2><p>'+AR.name+': '+found+' of '+AR.need+' found</p><button class="mb" id="rt">Try again</button><button class="mb" id="qt">Quit to title</button>');$('rt').onclick=retry;$('qt').onclick=toTitle;hud(false)}
 function retry(){hideOv();const s=getSave();battery=s?s.battery:100;startArea(s?s.area:0,false);state='play';hud(true);say(AR.obj(0),3)}
@@ -560,7 +573,7 @@ function pause(){if(state!=='play')return;state='pause';hud(false);setMusic(null
 function resume(){hideOv();state='play';hud(true)}
 let endT=0;function ending(){state='ending';endT=0;hud(false);try{localStorage.removeItem('sr_save')}catch(e){}setMusic('menu')}
 const END=['Danny never told anyone what he saw that night.','He kept the ears. He wore them every day after.','People started calling him Bunny Man.','Thirty years later...','"Dude... they... they got the silly rabbit."'];
-const CRED=['THE SILLY RABBIT','Sun N Fun: Bunny Man\'s Past','','A LeonLink game','','Story and direction','Leon Tucker','','Featuring','Danny','Clyde','The Silly Rabbit','','The Sun N Fun saga','Sun N Fun: War','Trailer House Rules','Sun N Fun Park','','Thanks for playing.'];
+const CRED=['THE SILLY RABBIT','Sun N Fun: Bunny Man\'s Past','','A LeonLink game','','Story and direction','Leon Tucker','','Featuring','Danny','Clyde','The Silly Rabbit','','The Sun N Fun saga','War Over Bunny Man','Live or Let Die','Trailer House Rules','','Thanks for playing.'];
 function drawEnding(){endT+=1/60;const t=endT;x.fillStyle='#000';x.fillRect(0,0,W,H);x.save();x.textAlign='center';x.textBaseline='middle';const fz=Math.min(24,W*.045);
  END.forEach((s,i)=>{const st=i*3.6,a=clamp((t-st)/1.2,0,1)*clamp((20-t)/1.5,0,1);x.globalAlpha=a;x.fillStyle=i===4?'#e8c56a':'#ddd';x.font=(i===4?'italic ':'')+fz+'px Georgia';x.fillText(s,W/2,H*.26+i*fz*2)});
  if(t>20&&t<29){const a=clamp((t-20.5)/1.5,0,1)*clamp((29-t)/1,0,1);x.globalAlpha=a;x.fillStyle='#c8322c';x.font=Math.min(30,W*.06)+'px Georgia';x.fillText('TO BE CONTINUED IN',W/2,H*.42);x.fillStyle='#eee';x.shadowColor='#c33';x.shadowBlur=20;x.font=Math.min(56,W*.1)+'px Georgia';x.fillText('SUN N FUN: WAR',W/2,H*.42+Math.min(60,W*.11));x.shadowBlur=0}
