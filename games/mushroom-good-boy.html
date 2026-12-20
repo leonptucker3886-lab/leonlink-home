@@ -1,0 +1,345 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a1420">
+<title>Good Boy — Mushroom Saves Sun N Fun · LeonLink</title>
+<meta name="description" content="Mushroom saves Sun N Fun five times in one night. Nobody notices. Noticed: 0. A free phone game from LeonLink — one guy, one dog.">
+<link rel="canonical" href="https://www.leonlink.net/games/mushroom-good-boy.html">
+<meta property="og:type" content="website"><meta property="og:title" content="Good Boy — Mushroom Saves Sun N Fun">
+<meta property="og:description" content="Five rescues. Zero witnesses. Noticed: 0. He does it anyway, because he's a good boy.">
+<meta property="og:url" content="https://www.leonlink.net/games/mushroom-good-boy.html">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/mushroom-good-boy.svg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0a1420;color:#f3ead8;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:0 12px 40px}
+.hero{position:relative;margin:12px 0;border-radius:22px;overflow:hidden;border:1px solid #2c3a52;box-shadow:0 18px 50px #000a}
+.hero img{display:block;width:100%;height:340px;object-fit:cover;object-position:center 30%}
+.hero .shade{position:absolute;inset:auto 0 0 0;padding:56px 18px 16px;background:linear-gradient(transparent,#060b13ee)}
+.kick{color:#ffd25a;letter-spacing:.26em;font-size:11px;font-weight:800}
+h1{font-family:Georgia,serif;font-size:52px;line-height:.95;margin:4px 0 6px;text-shadow:3px 3px 0 #b3232a}
+.hero p{margin:0;color:#e8dcc0;font-size:16px;line-height:1.45}
+.noticed{display:inline-block;margin-top:10px;background:#ffffff14;border:1px solid #ffd25a66;border-radius:999px;padding:6px 14px;font-weight:700}
+.noticed b{color:#ffd25a;font-size:20px}
+.hud{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.pill{background:#141f30;border:1px solid #2c3a52;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700}
+.pill b{color:#ffd25a}
+#stage{position:relative;border-radius:20px;overflow:hidden;border:1px solid #2c3a52;box-shadow:0 14px 40px #0009;touch-action:none;background:#10203a}
+canvas{display:block;width:100%;height:auto}
+#bark{position:absolute;right:14px;bottom:14px;width:92px;height:92px;border-radius:50%;border:3px solid #ffd25a;background:radial-gradient(circle at 35% 30%,#e8a33d,#b3232a);color:#fff;font-weight:900;font-size:19px;letter-spacing:.05em;box-shadow:0 8px 24px #000a;touch-action:none}
+#bark:active{transform:scale(.93)}
+#bark.cool{filter:grayscale(.7) brightness(.6)}
+#say{position:absolute;left:12px;top:12px;max-width:78%;background:#fffdf4;color:#223;border-radius:16px;padding:10px 13px;font-size:15px;line-height:1.35;box-shadow:0 6px 20px #0008;opacity:0;transition:opacity .25s;pointer-events:none}
+#say.show{opacity:1}
+#say small{display:block;color:#778;font-weight:700;font-size:11px;letter-spacing:.08em}
+.panel{background:linear-gradient(160deg,#16233a,#0d1626);border:1px solid #2c3a52;border-radius:20px;padding:18px;margin:12px 0}
+.panel h2{font-family:Georgia,serif;margin:0 0 8px;font-size:28px}
+.panel p{color:#d8ccb0;line-height:1.55;margin:8px 0}
+.big{display:block;width:100%;padding:17px;border:0;border-radius:16px;background:linear-gradient(180deg,#e8a33d,#c97a1e);color:#1a1005;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px #0008}
+.big:active{transform:scale(.98)}
+.ghost{display:block;width:100%;padding:13px;margin-top:10px;border-radius:14px;background:transparent;border:1px solid #3a4c6c;color:#f3ead8;font-size:16px;font-weight:700;cursor:pointer}
+.levels{display:flex;gap:7px;margin:12px 0}
+.lv{flex:1;text-align:center;padding:9px 2px;border-radius:12px;background:#141f30;border:1px solid #2c3a52;font-size:12px;font-weight:800;color:#9fb0c8}
+.lv.on{border-color:#ffd25a;color:#ffd25a}.lv.done{background:#1d3320;color:#9fe6a8;border-color:#2f5c36}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.how div{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:14px;padding:12px;font-size:14px;line-height:1.45;color:#d8ccb0}
+.how b{color:#ffd25a;display:block;margin-bottom:3px}
+a.back{color:#ffd25a;font-weight:700;text-decoration:none}
+.foot{text-align:center;color:#8fa0b8;font-size:13px;margin-top:22px;line-height:1.6}
+#end{display:none;text-align:center}
+#end .heart{font-size:64px;line-height:1}
+@media(prefers-reduced-motion:reduce){#say{transition:none}}
+</style></head><body><div class="wrap">
+<div class="hero"><img src="/img/cards/mushroom-good-boy.svg" alt="Mushroom the red-tan and white pit bull carrying a lantern through rising creek water at dusk in Sun N Fun">
+<div class="shade"><div class="kick">LEONLINK PRESENTS</div><h1>GOOD BOY</h1>
+<p>Mushroom saves Sun N Fun five times tonight. Nobody will notice. He does it anyway.</p>
+<span class="noticed">NOTICED: <b id="noticedTop">0</b></span></div></div>
+
+<div class="levels" id="levels"></div>
+<div class="hud">
+<span class="pill" id="hudLevel">Night rescue</span>
+<span class="pill">Rescued <b id="hudRescued">0/3</b></span>
+<span class="pill">♥ <b id="hudHearts">3</b></span>
+<span class="pill">⏱ <b id="hudTime">--</b></span>
+<span class="pill">Good Boy pts <b id="hudPts">0</b></span>
+</div>
+
+<div id="stage">
+<canvas id="cv" width="400" height="560" aria-label="Game field. Drag to run Mushroom, tap BARK to scatter danger."></canvas>
+<div id="say"><small id="sayWho"></small><span id="sayText"></span></div>
+<button id="bark" type="button" aria-label="Bark">BARK!</button>
+</div>
+
+<div class="panel" id="brief">
+<h2 id="briefTitle">The creek is rising</h2>
+<p id="briefText"></p>
+<button class="big" id="startBtn" type="button">Run, Mushroom →</button>
+<button class="ghost" id="howBtn" type="button">How to play</button>
+<div id="how" style="display:none;margin-top:14px"><div class="how">
+<div><b>Drag anywhere</b>Your finger is the leash. Mushroom runs where you drag — finger down, he moves.</div>
+<div><b>Pick up, carry home</b>Run into whoever needs saving. Carry them to the glowing porch. One at a time — he's strong, not magic.</div>
+<div><b>BARK!</b>Scatters bees, sparks and worse for a few seconds. Also calls the scared ones toward you.</div>
+<div><b>Don't get hit</b>Three hearts. A hit drops who you're carrying. The clock is the real enemy.</div>
+</div></div>
+</div>
+
+<div class="panel" id="end">
+<div class="heart">🐾</div>
+<h2 id="endTitle">Sun N Fun is safe.</h2>
+<p id="endText"></p>
+<p class="noticed">NOTICED: <b id="endNoticed">0</b></p>
+<button class="big" id="againBtn" type="button">Save them again</button>
+<button class="ghost" id="shareBtn" type="button">Tell somebody (they won't believe you)</button>
+</div>
+
+<p style="margin-top:18px"><a class="back" href="/lobby/">← All LeonLink games</a></p>
+<div class="foot">ONE GUY · ONE DOG · ONE BOT<br>— Leon, Mushroom, and Field Marshall</div>
+</div>
+
+<script>
+"use strict";
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=400,H=560,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LEVELS=[
+{name:"1 · Rising Creek",title:"The creek is rising",time:70,hazards:4,hzSpeed:72,hzKind:"water",
+ brief:"Rain up the holler and the creek's coming over the lane. Three little ones are stranded on the wrong side. Carry them to the lit porch before the water takes the road. Courtney's inside making tea. She will credit the weather.",
+ targets:["kitten","pup","duckling"],safeLabel:"LIT PORCH",
+ lines:[["Courtney","Huh. Water just… went back down. Must've been the wind."],["Courtney","Did somebody move my cat? …No. Cats move themselves."],["Courtney","Weird night. Anyway. Tea."]]},
+{name:"2 · Bee Picnic",title:"Bees at the picnic",time:70,hazards:5,hzSpeed:84,hzKind:"bee",
+ brief:"Somebody knocked the hive behind Ali's trailer and the whole swarm is out for revenge. Three picnic guests are frozen where they stand. Get them to the screened porch. Ali is wearing headphones. She will notice nothing.",
+ targets:["toddler","grandma","cat"],safeLabel:"SCREENED PORCH",
+ lines:[["Ali","Bees just left? Cool. Nature's weird."],["Ali","Grandma, how'd you get up here? …You walked? OK."],["Ali","I swear the picnic moved itself. Whatever."]]},
+{name:"3 · Porch Sparks",title:"Sparks on Clyde's porch",time:75,hazards:5,hzSpeed:94,hzKind:"spark",
+ brief:"Clyde's burn barrel tipped and sparks are crawling toward the porch steps. Three of Clyde's prized things — and one of them breathes — need carrying to the gravel. Clyde is asleep in his chair. Clyde will blame the rain.",
+ targets:["chicken","tacklebox","guitar"],safeLabel:"THE GRAVEL",
+ lines:[["Clyde","…rain put it out. Knew it would."],["Clyde","Who moved my tackle box? …I must've. Sleepwalkin' again."],["Clyde","Guitar's fine. Everything's fine. Back to sleep."]]},
+{name:"4 · Lantern Hollow",title:"Lost in Lantern Hollow",time:80,hazards:6,hzSpeed:102,hzKind:"shadow",
+ brief:"April's lantern walk scattered when the fog came down. Three walkers are lost between the trees and something tall is moving out there. Bring them to the lantern light. April will thank the moon.",
+ targets:["walker","walker","walker"],safeLabel:"LANTERN LIGHT",
+ lines:[["April","The moon guided us home. I felt it."],["April","We just followed the light. …What light? The moon, obviously."],["April","Everyone's safe. The hollow provides."]]},
+{name:"5 · Bunny Man",title:"The Bunny Man comes",time:85,hazards:6,hzSpeed:112,hzKind:"bunny",
+ brief:"Last one. The Bunny Man is walking the lane tonight, and three porch-sitters have dozed off outside where he can find them. Carry them inside the light before he reaches them. Leon's asleep too. But Leon… Leon might notice.",
+ targets:["sleeper","sleeper","sleeper"],safeLabel:"INSIDE THE LIGHT",
+ lines:[["Marcus","…did I fall asleep out here? Nah. I walked in."],["Ali","I don't remember coming inside. Huh."],["Courtney","Somebody's looking out for us. …Probably the wind."]]}
+];
+let level=0,pts=+(localStorage.getItem('goodboy_pts')||0),best=+(localStorage.getItem('goodboy_best')||0);
+let state='brief',dog,targetList,hazards,carrying,rescued,hearts,timeLeft,barkCd,invuln,shake,parts,sayTimer,tick=0;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('goodboy_pts',pts)}
+function renderLevels(){$('levels').innerHTML=LEVELS.map((l,i)=>'<div class="lv '+(i<level?'done':i===level?'on':'')+'">'+(i<level?'✓ ':'' )+l.name.split('·')[1].trim()+'</div>').join('')}
+function brief(){const L=LEVELS[level];state='brief';$('brief').style.display='block';$('end').style.display='none';
+ $('briefTitle').textContent=L.title;$('briefText').textContent=L.brief;$('startBtn').textContent='Run, Mushroom →';
+ $('hudLevel').textContent=L.name;$('hudRescued').textContent='0/3';$('hudHearts').textContent='3';$('hudTime').textContent=L.time;$('hudPts').textContent=pts;
+ renderLevels();setup(true);draw();}
+function setup(preview){const L=LEVELS[level];
+ dog={x:200,y:480,vx:0,vy:0,face:1,run:0};
+ carrying=null;rescued=0;hearts=3;timeLeft=L.time;barkCd=0;invuln=0;shake=0;parts=[];
+ const spots=[[70,120],[330,150],[200,80]];
+ targetList=L.targets.map((k,i)=>({kind:k,x:spots[i][0],y:spots[i][1],state:'wait',bob:Math.random()*6,call:0}));
+ hazards=[];for(let i=0;i<L.hazards;i++){const a=Math.random()*6.28;
+  hazards.push({x:60+Math.random()*280,y:90+Math.random()*300,vx:Math.cos(a)*L.hzSpeed,vy:Math.sin(a)*L.hzSpeed,stun:0,ph:Math.random()*6});}
+}
+function start(){setup(false);state='play';$('brief').style.display='none';say('Mushroom','(Nobody is watching. Perfect. Work to do.)');}
+function say(who,text){$('sayWho').textContent=who.toUpperCase();$('sayText').textContent=text;$('say').classList.add('show');
+ clearTimeout(sayTimer);sayTimer=setTimeout(()=>$('say').classList.remove('show'),3400);}
+function burst(x,y,c,n){if(RM)return;for(let i=0;i<(n||14);i++){const a=Math.random()*6.28,s=40+Math.random()*110;
+ parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:.7,c});}}
+function bark(){if(state!=='play'||barkCd>0)return;barkCd=5;burst(dog.x,dog.y,'#ffd25a',18);
+ hazards.forEach(h=>{if(Math.hypot(h.x-dog.x,h.y-dog.y)<150){h.stun=2.6;const a=Math.atan2(h.y-dog.y,h.x-dog.x);h.vx=Math.cos(a)*LEVELS[level].hzSpeed;h.vy=Math.sin(a)*LEVELS[level].hzSpeed;}});
+ targetList.forEach(t=>{if(t.state==='wait')t.call=1.6;});
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=bark.ac||(bark.ac=new AC());const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(220,ac.currentTime);o.frequency.exponentialRampToValueAtTime(90,ac.currentTime+.16);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2);}}catch(e){}
+}
+$('bark').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bark();});
+// drag to run — finger down moves him
+let drag=null;
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
+cv.addEventListener('pointerdown',e=>{drag=pos(e);cv.setPointerCapture(e.pointerId);});
+cv.addEventListener('pointermove',e=>{if(drag)drag=pos(e);});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>drag=null));
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' ')bark();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+function step(dt){tick+=dt;if(state!=='play'){draw();return;}
+ const L=LEVELS[level];timeLeft-=dt;barkCd=Math.max(0,barkCd-dt);invuln=Math.max(0,invuln-dt);shake=Math.max(0,shake-dt*3);
+ $('bark').classList.toggle('cool',barkCd>0);
+ let mx=0,my=0;
+ if(drag){const dx=drag.x-dog.x,dy=drag.y-dog.y,d=Math.hypot(dx,dy);if(d>14){mx=dx/d;my=dy/d;}}
+ if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;if(keys.w||keys.arrowup)my-=1;if(keys.s||keys.arrowdown)my+=1;
+ const m=Math.hypot(mx,my),speed=carrying?178:214;
+ if(m>0){dog.vx=mx/m*speed;dog.vy=my/m*speed;dog.face=mx<0?-1:mx>0?1:dog.face;dog.run+=dt*13;}
+ else{dog.vx*=0.8;dog.vy*=0.8;}
+ dog.x=Math.max(24,Math.min(W-24,dog.x+dog.vx*dt));dog.y=Math.max(40,Math.min(H-24,dog.y+dog.vy*dt));
+ // targets
+ targetList.forEach(t=>{t.bob+=dt*3;
+  if(t.state==='wait'&&t.call>0){t.call-=dt;const dx=dog.x-t.x,dy=dog.y-t.y,d=Math.hypot(dx,dy);if(d>46){t.x+=dx/d*58*dt;t.y+=dy/d*58*dt;}}
+  if(t.state==='wait'&&!carrying&&Math.hypot(t.x-dog.x,t.y-dog.y)<36){carrying=t;t.state='carried';burst(t.x,t.y,'#fff',8);}
+  if(t.state==='carried'){t.x=dog.x;t.y=dog.y-30;}
+ });
+ // safe zone bottom porch
+ if(carrying&&dog.y>H-86&&dog.x>110&&dog.x<290){carrying.state='safe';const line=L.lines[rescued];rescued++;pts+=100;save();
+  burst(dog.x,H-60,'#9fe6a8',22);carrying=null;say(line[0],line[1]);
+  if(rescued>=3){levelDone();}}
+ // hazards
+ hazards.forEach(h=>{if(h.stun>0){h.stun-=dt;return;}
+  // mild homing on later levels keeps pressure honest
+  if(level>=1){const dx=dog.x-h.x,dy=dog.y-h.y,d=Math.hypot(dx,dy)||1,sp=L.hzSpeed;
+   h.vx+=dx/d*sp*0.55*dt;h.vy+=dy/d*sp*0.55*dt;const s=Math.hypot(h.vx,h.vy);if(s>sp){h.vx*=sp/s;h.vy*=sp/s;}}
+  h.x+=h.vx*dt;h.y+=h.vy*dt;
+  if(h.x<20||h.x>W-20)h.vx*=-1;if(h.y<50||h.y>H-110)h.vy*=-1;
+  h.x=Math.max(16,Math.min(W-16,h.x));h.y=Math.max(44,Math.min(H-104,h.y));
+  if(invuln<=0&&Math.hypot(h.x-dog.x,h.y-dog.y)<34){hearts--;invuln=1.6;shake=1;burst(dog.x,dog.y,'#ff6b6b',16);
+   if(carrying){carrying.state='wait';carrying.x=dog.x+30;carrying.y=Math.max(70,dog.y-40);carrying=null;}
+   say('Mushroom','(Ow. Shake it off. They still need me.)');
+   if(hearts<=0)fail('Three hits was enough. Mushroom limps home, tail still wagging. Sun N Fun never knew how close it came.');}
+ });
+ parts=parts.filter(p=>{p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;return p.life>0;});
+ $('hudRescued').textContent=rescued+'/3';$('hudHearts').textContent=Math.max(0,hearts);
+ $('hudTime').textContent=Math.max(0,Math.ceil(timeLeft));$('hudPts').textContent=pts;
+ if(timeLeft<=0&&state==='play')fail('The clock ran out. Whatever was coming, came. Mushroom sits in the lane, looking at the trailers, already planning tomorrow night.');
+ draw();
+}
+function levelDone(){const bonus=Math.round(timeLeft)*2;pts+=bonus;save();state='done';
+ if(level>=LEVELS.length-1){ending();}
+ else{level++;brief();say('Mushroom','(One more. Then maybe a nap. Maybe.)');}}
+function fail(text){state='done';$('brief').style.display='block';$('briefTitle').textContent='Not tonight.';
+ $('briefText').textContent=text;$('startBtn').textContent='Try this rescue again';renderLevels();}
+function ending(){state='end';best=Math.max(best,pts);localStorage.setItem('goodboy_best',best);
+ $('brief').style.display='none';$('end').style.display='block';renderLevels();
+ $('endText').textContent='Five rescues. Fifteen souls carried through water, bees, sparks, fog and the Bunny Man himself. Courtney credits the wind. Clyde credits the rain. April credits the moon. Then the porch door opens, and Leon looks down at the wet, tired, tail-wagging dog at his feet. “Good boy, Mushroom.” Somebody noticed. The only somebody who ever had to. Good Boy points: '+pts+' (best '+best+').';
+ $('endNoticed').textContent='1';$('noticedTop').textContent='1';burst(200,300,'#ffd25a',40);draw();}
+// ---------- drawing ----------
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function draw(){const L=LEVELS[level];
+ const sky=ctx.createLinearGradient(0,0,0,H);
+ const skies=[['#16283f','#2b4a5e'],['#3a5a3a','#7a9a4a'],['#2a1a2e','#5e2b2b'],['#10182e','#24304f'],['#070d1a','#141f36']][level];
+ sky.addColorStop(0,skies[0]);sky.addColorStop(1,skies[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ ctx.save();if(shake>0&&!RM)ctx.translate((Math.random()-.5)*8*shake,(Math.random()-.5)*8*shake);
+ // stars / fireflies
+ ctx.fillStyle='#ffe9a8';for(let i=0;i<36;i++){const x=(i*97)%W,y=(i*61)%300;ctx.globalAlpha=.35+.35*Math.sin(tick*2+i);ctx.fillRect(x,y,2,2);}
+ ctx.globalAlpha=1;
+ // moon
+ ctx.fillStyle='#f5eeda';ctx.beginPath();ctx.arc(348,52,20,0,7);ctx.fill();
+ ctx.fillStyle=skies[0];ctx.beginPath();ctx.arc(358,46,17,0,7);ctx.fill();
+ // trailers row
+ for(let i=0;i<3;i++){const x=18+i*132,y=118+((i%2)*14);
+  ctx.fillStyle=i%2?'#b8c4cc':'#c9bfa8';rr(x,y,112,52,8);ctx.fill();
+  ctx.fillStyle='#5e4a33';ctx.fillRect(x-3,y-7,118,9);
+  ctx.fillStyle='#ffd25a';ctx.fillRect(x+14,y+14,20,20);ctx.fillRect(x+72,y+14,20,20);
+  ctx.fillStyle='#3a2c1e';ctx.fillRect(x+44,y+10,22,42);
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x+26,y+56,9,0,7);ctx.arc(x+88,y+56,9,0,7);ctx.fill();}
+ // trees
+ for(let i=0;i<5;i++){const x=26+i*92;ctx.fillStyle='#2c1e12';ctx.fillRect(x-4,196,8,44);
+  ctx.fillStyle='#1d3a24';ctx.beginPath();ctx.arc(x,182,30,0,7);ctx.arc(x-22,200,20,0,7);ctx.arc(x+22,200,20,0,7);ctx.fill();}
+ // ground lane
+ ctx.fillStyle='#00000033';ctx.fillRect(0,238,W,H-238);
+ ctx.strokeStyle='#ffffff14';ctx.lineWidth=3;ctx.setLineDash([16,14]);ctx.beginPath();ctx.moveTo(200,240);ctx.lineTo(200,H-90);ctx.stroke();ctx.setLineDash([]);
+ if(level===0){ctx.fillStyle='#2e7fb844';for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(60+i*95,300+((i*53)%150),66,20,0,0,7);ctx.fill();}}
+ // safe porch
+ const pulse=.75+.25*Math.sin(tick*4);
+ ctx.fillStyle='rgba(255,210,90,'+(0.16*pulse)+')';rr(104,H-96,192,84,18);ctx.fill();
+ ctx.strokeStyle='#ffd25a';ctx.lineWidth=3;rr(104,H-96,192,84,18);ctx.stroke();
+ ctx.fillStyle='#ffd25a';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillText('★ '+L.safeLabel+' ★',200,H-70);
+ // lanterns
+ [122,278].forEach(x=>{ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(x,H-46,7+2*Math.sin(tick*5+x),0,7);ctx.fill();
+  ctx.strokeStyle='#8a6a2a';ctx.lineWidth=2;ctx.strokeRect(x-7,H-58,14,22);});
+ // targets
+ targetList.forEach(t=>{if(t.state==='safe')return;drawTarget(t);});
+ // hazards
+ hazards.forEach(h=>drawHazard(h,L.hzKind));
+ // dog
+ drawDog();
+ parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,7);ctx.fill();});
+ ctx.globalAlpha=1;ctx.restore();
+ if(state==='brief'){ctx.fillStyle='#060b1388';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#f3ead8';ctx.font='900 26px Georgia';ctx.textAlign='center';ctx.fillText(L.title,200,262);
+  ctx.font='600 16px system-ui';ctx.fillStyle='#ffd25a';ctx.fillText('Drag to run · BARK to scatter',200,292);}
+}
+function drawTarget(t){const bobY=Math.sin(t.bob)*3,x=t.x,y=t.y+bobY;
+ ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(x,t.y+16,16,5,0,0,7);ctx.fill();
+ // help bubble
+ if(t.state==='wait'){ctx.fillStyle='#fffdf4';ctx.beginPath();ctx.arc(x+18,y-30,11,0,7);ctx.fill();
+  ctx.fillStyle='#b3232a';ctx.font='900 15px system-ui';ctx.textAlign='center';ctx.fillText('!',x+18,y-25);}
+ const k=t.kind;
+ if(k==='kitten'||k==='cat'){ctx.fillStyle='#e88a3d';ctx.beginPath();ctx.ellipse(x,y,15,11,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(x+12,y-8,9,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+6,y-15);ctx.lineTo(x+9,y-24);ctx.lineTo(x+13,y-15);ctx.moveTo(x+14,y-15);ctx.lineTo(x+19,y-23);ctx.lineTo(x+20,y-13);ctx.fill();
+  ctx.strokeStyle='#e88a3d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-14,y);ctx.quadraticCurveTo(x-24,y-14,x-18,y-22);ctx.stroke();}
+ else if(k==='pup'){ctx.fillStyle='#8a5a33';ctx.beginPath();ctx.ellipse(x,y,15,11,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(x+12,y-7,9,0,7);ctx.fill();ctx.fillStyle='#5e3a1e';ctx.beginPath();ctx.ellipse(x+7,y-12,5,8,.5,0,7);ctx.fill();}
+ else if(k==='duckling'){ctx.fillStyle='#ffd94a';ctx.beginPath();ctx.ellipse(x,y,14,11,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(x+11,y-9,8,0,7);ctx.fill();ctx.fillStyle='#e87a1e';ctx.beginPath();ctx.ellipse(x+20,y-8,6,3.4,0,0,7);ctx.fill();}
+ else if(k==='chicken'){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x,y,15,12,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(x+12,y-11,8,0,7);ctx.fill();ctx.fillStyle='#d92b2b';ctx.beginPath();ctx.arc(x+12,y-19,5,0,7);ctx.fill();
+  ctx.fillStyle='#e87a1e';ctx.beginPath();ctx.moveTo(x+19,y-11);ctx.lineTo(x+27,y-8);ctx.lineTo(x+19,y-6);ctx.fill();}
+ else if(k==='tacklebox'){ctx.fillStyle='#2e7d4f';rr(x-18,y-11,36,22,5);ctx.fill();ctx.fillStyle='#ffd25a';ctx.fillRect(x-4,y-15,8,6);}
+ else if(k==='guitar'){ctx.save();ctx.translate(x,y);ctx.rotate(-.6);ctx.fillStyle='#b06a2e';
+  ctx.beginPath();ctx.ellipse(0,4,14,16,0,0,7);ctx.fill();ctx.fillRect(-3,-30,6,26);ctx.fillStyle='#3a2410';ctx.beginPath();ctx.arc(0,2,6,0,7);ctx.fill();ctx.restore();}
+ else{ // people: toddler/grandma/walker/sleeper
+  const cols={toddler:'#e86a9a',grandma:'#9a7fd4',walker:'#4a9ad4',sleeper:'#d4a04a'}[k]||'#4a9ad4';
+  ctx.fillStyle=cols;rr(x-10,y-4,20,24,8);ctx.fill();
+  ctx.fillStyle='#f0c8a0';ctx.beginPath();ctx.arc(x,y-13,10,0,7);ctx.fill();
+  ctx.fillStyle=k==='grandma'?'#eee':'#3a2c1e';ctx.beginPath();ctx.arc(x,y-17,10,Math.PI,0);ctx.fill();
+  if(k==='sleeper'){ctx.fillStyle='#cfe4ff';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('z z',x+20,y-24);}}
+}
+function drawHazard(h,kind){const x=h.x,y=h.y+Math.sin(tick*6+h.ph)*3;
+ if(h.stun>0){ctx.globalAlpha=.45;}
+ if(kind==='water'){ctx.fillStyle='#2e9fd8';ctx.beginPath();ctx.ellipse(x,y,24,13,0,0,7);ctx.fill();
+  ctx.strokeStyle='#bfeaff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x-6,y-4,10,Math.PI,0);ctx.stroke();ctx.beginPath();ctx.arc(x+10,y-2,8,Math.PI,0);ctx.stroke();}
+ else if(kind==='bee'){ctx.fillStyle='#ffd94a';ctx.beginPath();ctx.ellipse(x,y,15,11,0,0,7);ctx.fill();
+  ctx.fillStyle='#222';ctx.fillRect(x-8,y-11,6,22);ctx.fillRect(x+3,y-11,6,22);
+  ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.ellipse(x-4,y-15,10,5,-.5,0,7);ctx.ellipse(x+8,y-15,10,5,.5,0,7);ctx.fill();
+  ctx.fillStyle='#222';ctx.beginPath();ctx.moveTo(x-15,y);ctx.lineTo(x-24,y+3);ctx.lineTo(x-15,y+6);ctx.fill();}
+ else if(kind==='spark'){const g=ctx.createRadialGradient(x,y,2,x,y,24);g.addColorStop(0,'#fff2b0');g.addColorStop(.5,'#ff8a2a');g.addColorStop(1,'#ff3a0000');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.fill();
+  ctx.fillStyle='#ff5a1e';ctx.beginPath();ctx.moveTo(x,y-20);ctx.quadraticCurveTo(x+13,y+4,x,y+14);ctx.quadraticCurveTo(x-13,y+4,x,y-20);ctx.fill();}
+ else{ // shadow / bunny man
+  ctx.fillStyle='#0a0a12';ctx.beginPath();ctx.ellipse(x,y+8,15,24,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(x,y-20,11,0,7);ctx.fill();
+  ctx.strokeStyle='#0a0a12';ctx.lineWidth=6;ctx.lineCap='round';
+  const flop=Math.sin(tick*5+h.ph)*4;
+  ctx.beginPath();ctx.moveTo(x-6,y-28);ctx.quadraticCurveTo(x-12,y-58,x-6+flop,y-72);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x+6,y-28);ctx.quadraticCurveTo(x+13,y-58,x+8-flop,y-72);ctx.stroke();
+  ctx.fillStyle='#ff2a2a';ctx.beginPath();ctx.arc(x-4,y-21,2.4,0,7);ctx.arc(x+4,y-21,2.4,0,7);ctx.fill();}
+ ctx.globalAlpha=1;
+ if(h.stun>0){ctx.fillStyle='#ffd25a';ctx.font='900 14px system-ui';ctx.textAlign='center';ctx.fillText('✦ ✦',x,y-34);}
+}
+function drawDog(){const x=dog.x,y=dog.y,f=dog.face;
+ if(invuln>0&&Math.floor(tick*12)%2===0)ctx.globalAlpha=.45;
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(x,y+20,26,7,0,0,7);ctx.fill();
+ const wag=Math.sin(tick*14)*8,leg=Math.sin(dog.run)*9;
+ ctx.save();ctx.translate(x,y);ctx.scale(f,1);
+ // tail
+ ctx.strokeStyle='#a85a2e';ctx.lineWidth=7;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-24,-6);ctx.quadraticCurveTo(-38,-16,-36,-26+wag);ctx.stroke();
+ // legs
+ ctx.strokeStyle='#c47a42';ctx.lineWidth=8;
+ [[-16,leg],[14,-leg],[-8,-leg],[20,leg]].forEach(p=>{ctx.beginPath();ctx.moveTo(p[0],8);ctx.lineTo(p[0]+p[1]*.6,22);ctx.stroke();});
+ // body red-tan, white chest
+ ctx.fillStyle='#c47a42';ctx.beginPath();ctx.ellipse(0,0,28,17,0,0,7);ctx.fill();
+ ctx.fillStyle='#fff6ea';ctx.beginPath();ctx.ellipse(14,4,15,13,0,0,7);ctx.fill();
+ // head
+ ctx.fillStyle='#c47a42';ctx.beginPath();ctx.arc(28,-13,16,0,7);ctx.fill();
+ // white blaze + muzzle
+ ctx.fillStyle='#fff6ea';ctx.beginPath();ctx.ellipse(38,-8,11,9,0,0,7);ctx.fill();
+ ctx.fillRect(30,-28,7,16);
+ // ears flopping
+ ctx.fillStyle='#a85a2e';const flop=Math.sin(dog.run)*3;
+ ctx.beginPath();ctx.ellipse(18,-24+flop,7,12,.6,0,7);ctx.fill();
+ // nose pink-brown, eye, tongue
+ ctx.fillStyle='#8a4a44';ctx.beginPath();ctx.ellipse(48,-10,5,4,0,0,7);ctx.fill();
+ ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(33,-17,2.8,0,7);ctx.fill();
+ ctx.fillStyle='#ff8aa0';ctx.beginPath();ctx.ellipse(42,1,4,7,.3,0,7);ctx.fill();
+ // collar
+ ctx.strokeStyle='#b3232a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(20,-8,13,.4,2.4);ctx.stroke();
+ ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(24,4,3.6,0,7);ctx.fill();
+ ctx.restore();ctx.globalAlpha=1;
+ if(barkCd<=0&&state==='play'){ctx.strokeStyle='#ffd25a88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,40+4*Math.sin(tick*4),0,7);ctx.stroke();}
+}
+$('startBtn').onclick=start;
+$('howBtn').onclick=()=>{const h=$('how');h.style.display=h.style.display==='none'?'block':'none';};
+$('againBtn').onclick=()=>{level=0;$('noticedTop').textContent='0';brief();};
+$('shareBtn').onclick=async()=>{const text='Mushroom saved Sun N Fun five times tonight. Noticed: 0. (Leon noticed.) Play Good Boy free: https://www.leonlink.net/games/mushroom-good-boy.html';
+ try{if(navigator.share)await navigator.share({title:'Good Boy — Mushroom Saves Sun N Fun',text});else{await navigator.clipboard.writeText(text);$('shareBtn').textContent='Copied — go tell somebody';}}catch(e){}};
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;step(dt);requestAnimationFrame(loop);}
+brief();requestAnimationFrame(loop);
+</script></body></html>

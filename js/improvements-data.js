@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'good-boy-mushroom',d:'2026-12-20',cat:'game',v:'New game',
+ t:'Good Boy — Mushroom saves Sun N Fun, nobody notices',
+ s:'Five rescues in one night: rising creek, bee picnic, porch sparks, Lantern Hollow fog, and the Bunny Man walking the lane. Drag to run Mushroom, carry everybody to the light, BARK to scatter trouble. Courtney credits the wind. Clyde credits the rain. April credits the moon. Noticed: 0.',
+ details:['Phone-first: finger-down drag runs him, one big BARK button, three hearts, a clock on every rescue. Bark stuns hazards and calls the scared ones toward you.','Every rescue ends with somebody explaining it away — the wind, the rain, the moon. The Noticed counter stays at 0 all night.','Finish all five and somebody finally notices. The only somebody who ever had to. Sims: typical player wins 97/73/69/53/53% across the five rescues, blind play 0%.'],
+ u:'/games/mushroom-good-boy.html',ul:'Run, Mushroom'},
 {id:'visiting-room-three-more',d:'2026-12-19',cat:'site',v:'3 new pieces',
  t:'The Visiting Room — three more tapes on the table',
  s:'Karla Faye Tucker, Gary Ridgway forgiven in open court, and Aileen Wuornos\' last interview join Bundy, Dahmer, BTK, Kemper, the chaplains, Berkowitz, the last meal and Manson. Eleven pieces now, each with its own share page.',
