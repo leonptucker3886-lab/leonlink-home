@@ -4,10 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'survive-door-blog-series',d:'2026-12-20',cat:'site',v:'The Square',
+ t:'Survive door retired — Scenario Survival is a blog series now',
+ s:'The Square runs three doors now: Play, Know Thyself and Read. Everything that lived behind Survive is preserved as the Scenario Survival blog series — the overview plus all ten scenarios, same pages, same addresses.',
+ details:['Survive door removed from The Square; Play, Know Thyself and Read remain','Scenario Survival is one series card on the Blog (Survival chip) opening a panel with the overview and all ten scenarios in order','Also listed first on the Series page with every part linked','Ghost Call, which lived in the Survive door, moved to Read \u2192 Apps so nothing was lost','Every scenario page keeps its exact address \u2014 old links still land'],
+ u:'/blog.html#series-scenario-survival',ul:'Open the series'},
 {id:'leonlink-square-home-onetruck-soon',d:'2026-12-20',cat:'site',v:'Front door',
  t:'LeonLink is back at The Square; OneTruck is coming soon',
  s:'The Square is the LeonLink homepage again. OneTruck moves to secondary, clearly marked coming soon, while it waits for its own domain and finished presentation before being offered.',
- details:['leonlink.net opens on The Square — games, Know Thyself, Survive and Read','OneTruck is a secondary preview, not the front door and not offered yet','Existing Ledgerline crews can still log in from the OneTruck preview','OneTruck presentation now leads with estimates, invoices, scheduling and card payments from the phone'],
+ details:['leonlink.net opens on The Square — games, Know Thyself and Read','OneTruck is a secondary preview, not the front door and not offered yet','Existing Ledgerline crews can still log in from the OneTruck preview','OneTruck presentation now leads with estimates, invoices, scheduling and card payments from the phone'],
  u:'/',ul:'Enter The Square'},
 {id:'ali-off-grid-v2-overhaul',d:'2026-12-20',cat:'game',v:"Ali's Off-Grid",t:"Ali's Off-Grid v2: complete graphics and gameplay overhaul",s:'Painted camp art, Grit and combos, four night abilities, nightly weather, and permanent camp upgrades — Leon story preserved.',details:['New hand-painted camp scene and six painted cards on the title','Kills build combos and earn Grit; crits land with a flash','Abilities: Hammer Time, Dog Whistle, Lantern Surge, Field Repairs (Q/E/R/T)','Nightly weather: rain slows creeps, fog, clear-night Grit bonus','Permanent Grit upgrades in prep: dogs, lanterns, reinforced camp','Fog bands, fireflies and rain over the camp; saves migrate'],u:'/games/ali-off-grid.html',ul:"Play Ali's Off-Grid"},
 {id:'clydes-conundrum-v3-overhaul',d:'2026-12-20',cat:'game',v:"Clyde's Conundrum",
