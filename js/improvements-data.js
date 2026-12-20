@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'clydes-conundrum-v1-1',d:'2026-12-20',cat:'game',v:'v1.1',
+ t:"Clyde's Conundrum v1.1 — graphics up, board gets honest",
+ s:'Painted depth in every scene, real card art instead of emoji, and a deduction board that confirms nothing until both halves are right — like the best investigation games do it.',
+ details:['Graphics: layered hills, tree lines, drifting fog, fireflies, vignette and film grain on every scene; Clyde, Bunny Man, Leon, Mushroom and Field Marshall redrawn with faces, flannel, bandana, blaze, moss and coffee steam. Clue cards now carry painted mini-scenes, not emoji.',
+ 'Deduction board, after reviewing Obra Dinn / Golden Idol / Ace Attorney: conclusions shuffled, wrong answers no longer get padded shorter than the truth, and the first miss tells you nothing about which half failed — batch confirmation, so guessing stays expensive. Sims: blind clicking finishes 0.8% of the time in 60 tries, a clue-reading player finishes with composure to spare.',
+ 'Phone fix: pin cards from chips inside the board with visible pin slots and string — no more scrolling down to the notebook mid-deduction. A Proven strip tracks what Clyde can actually prove; solving cools heat and restores composure; hitting zero is a Field Marshall coffee break, not a fail screen.',
+ 'Map: terrain, river, tree lines, open roads glow gold, and Clyde\'s current place pulses.'],
+ u:'/games/clydes-conundrum.html',ul:"Play Clyde's Conundrum"},
 {id:'redquiver-v1-10-enemy-pressure',d:'2026-12-20',cat:'game',v:'v1.10.0',
  t:'Redquiver v1.10 — the enemy lands, Next Hunt works',
  s:'Enemy shots were dying on your barricade a third of the time; now cover blocks far less, the enemy ranges in after dry volleys, and Next Hunt actually goes to the next duel.',

@@ -49,12 +49,41 @@ h1 em{color:#d8a94e;font-style:italic}
 .endcard{text-align:center;padding:28px 18px}.endcard .big{font-size:clamp(24px,5vw,38px);line-height:1.25}
 footer{color:#7e8ea3;font-size:13.5px;text-align:center;margin-top:26px;line-height:1.6}
 @media(max-width:640px){.deck{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.caption{position:static;background:#0a0f18;padding:14px 16px}}
+
+/* v1.1 graphics pass: atmosphere, painted depth, real card art */
+body{background:radial-gradient(900px 500px at 18% -6%,#263a55 0,transparent 60%),radial-gradient(800px 460px at 88% 4%,#3a2c4a55 0,transparent 55%),radial-gradient(1200px 600px at 50% -10%,#1d2a3d 0,#0b0e14 55%,#07090f)}
+.stage{border-color:#46597a;box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 0 1px #000 inset,0 0 90px #d8a94e14}
+.stage svg{animation:sceneIn .55s ease both}
+@keyframes sceneIn{from{opacity:.25;transform:scale(1.018)}to{opacity:1;transform:none}}
+.stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 42%,transparent 55%,rgba(2,4,8,.55) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+.caption{text-shadow:0 2px 14px #000;z-index:2}
+.panel{background:linear-gradient(180deg,#182238,#101622 70%);box-shadow:0 18px 44px rgba(0,0,0,.42),0 1px 0 #ffffff10 inset}
+.proven{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 12px;font-family:system-ui,sans-serif;font-size:12.5px;color:#9db0c4}
+.proven b{color:#d8a94e;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+.proven span{background:#101826;border:1px solid #2b3a50;border-radius:999px;padding:5px 10px;color:#cfd9e6}
+.clue{transition:transform .18s,box-shadow .18s;background:linear-gradient(165deg,#f7ecd0,#e6d3a2 55%,#c9ad72)}
+.clue:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 18px 34px rgba(0,0,0,.5)}
+.clue .art{display:block;height:74px;border-radius:8px;margin:6px 0 8px;overflow:hidden;border:1px solid #8a713f88;box-shadow:0 2px 10px rgba(60,40,5,.35) inset}
+.clue .art svg{width:100%;height:100%;display:block}
+.clue.sel{box-shadow:0 0 0 3px #d8a94e,0 18px 36px rgba(0,0,0,.55)}
+.pinslots{display:flex;gap:10px;align-items:stretch;margin:12px 0 4px}
+.slot{flex:1;min-height:54px;border:1.5px dashed #54698a;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-family:system-ui,sans-serif;font-weight:700;font-size:13.5px;color:#8fa3ba;background:#0d1420aa}
+.slot.full{border-style:solid;border-color:#d8a94e;color:#f3e7c8;background:linear-gradient(160deg,#2a2113,#17130b);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.string{align-self:center;color:#c4452e;font-size:20px;letter-spacing:-2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.chip{font-family:system-ui,sans-serif;font-size:13px;font-weight:700;border-radius:999px;padding:9px 13px;border:1px solid #8a713f;background:linear-gradient(160deg,#f3e7c8,#d9c08a);color:#2c2413;min-height:40px}
+.chip.sel{background:#d8a94e;outline:2px solid #f7d98a;transform:translateY(-2px)}
+.node.here circle{stroke:#f7d98a;stroke-width:3}
+.node.here .halo{fill:none;stroke:#d8a94e;stroke-width:2;opacity:.55;animation:halo 1.8s ease-out infinite}
+@keyframes halo{from{r:18;opacity:.6}to{r:34;opacity:0}}
+.road-open{stroke:#d8a94e!important;opacity:.9!important;filter:drop-shadow(0 0 4px #d8a94e88)}
+@media(max-width:640px){.deck{grid-template-columns:1fr 1fr}.clue{min-height:0;padding:10px}.clue .art{height:56px}.clue span{font-size:12px}.slot{font-size:12px}.caption{position:absolute}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="wrap">
 <div class="top"><span class="brand">LeonLink · Story</span><a href="/lobby/">← Games</a></div>
 <h1>Clyde's <em>Conundrum</em></h1>
 <p class="sub">“I know you guys have the silly rabbit… we won. I need the rabbit.”</p>
-<div class="hud" id="hud"></div>
+<div class="hud" id="hud"></div><div class="proven" id="proven"></div>
 <div class="stage" id="stage"></div>
 <div id="main"></div>
 <div class="panel mapbox" id="mapbox"><h2>The county, after the war</h2><div id="map"></div><p style="color:#9db0c4;font-size:14px">Tap a lit place to go there. Grey places exist — Clyde just doesn't know how to reach them yet. Knowing is the whole game.</p></div>
@@ -83,6 +112,23 @@ const CLUES={
  leon:{ic:"🐕",t:"Leon & Mushroom",d:"Clyde can't walk into Ponderosa alone after the war. Leon can walk anywhere, because Mushroom makes every argument smaller."},
  pieces:{ic:"💔",t:"The Pieces",d:"One ear snapped clean. A crack through the painted face. Thirty years of weather, and it broke in one night of being won."}
 };
+
+const CLUE_ART={
+ pad:'<rect width="200" height="90" fill="#1a2417"/><rect x="45" y="52" width="110" height="24" rx="3" fill="#b9b3a4"/><rect x="45" y="52" width="110" height="24" rx="3" fill="none" stroke="#f3e7c8" stroke-dasharray="5 4"/><path d="M0 82 Q60 70 120 80 T200 78 V90 H0Z" fill="#0e150c"/>',
+ drag:'<rect width="200" height="90" fill="#241c12"/><path d="M20 18 Q80 44 185 78 M28 34 Q90 58 190 86" stroke="#0c0905" stroke-width="7" fill="none"/><path d="M20 18 Q80 44 185 78" stroke="#8a713f" stroke-width="2" fill="none"/>',
+ paint:'<rect width="200" height="90" fill="#141c2b"/><path d="M70 20 L132 14 L142 62 L84 76 L62 48Z" fill="#7fa8c9"/><path d="M70 20 L100 44 L84 76" stroke="#4a6a86" stroke-width="3" fill="none"/><circle cx="160" cy="24" r="16" fill="#f7d98a" opacity=".25"/>',
+ won:'<rect width="200" height="90" fill="#2c1e2e"/><path d="M100 78 V14" stroke="#8a713f" stroke-width="5"/><path d="M100 14 L162 26 L100 44Z" fill="#c4452e"/><ellipse cx="100" cy="80" rx="70" ry="7" fill="#000" opacity=".4"/>',
+ photo:'<rect width="200" height="90" fill="#3a2c1a"/><rect x="34" y="10" width="132" height="70" rx="4" fill="#e8dcc0"/><circle cx="78" cy="42" r="13" fill="#c99b72"/><path d="M68 32 L60 8 L74 12 L76 30 M86 32 L96 10 L104 16 L92 32" fill="#ddd6c6"/><circle cx="118" cy="44" r="12" fill="#d8ab7e"/><circle cx="146" cy="36" r="14" fill="#a87a52"/>',
+ bulletin:'<rect width="200" height="90" fill="#241c12"/><rect x="58" y="8" width="84" height="74" rx="3" fill="#f3e7c8"/><path d="M100 18 v26 M88 30 h24" stroke="#7a5f24" stroke-width="5"/><path d="M70 58 h60 M70 68 h44" stroke="#8a713f" stroke-width="4"/>',
+ mother:'<rect width="200" height="90" fill="#1d2a1a"/><ellipse cx="100" cy="62" rx="42" ry="24" fill="#b9b3a4"/><circle cx="132" cy="42" r="17" fill="#c4bdae"/><path d="M124 28 L114 4 L128 8 L132 26Z" fill="#c4bdae"/><path d="M140 28 L152 6 L160 12 L148 30Z" fill="#d8a0a8"/><circle cx="138" cy="40" r="3" fill="#2c2413"/><circle cx="34" cy="72" r="7" fill="#c46a7a"/><circle cx="168" cy="74" r="7" fill="#d8a94e"/>',
+ june:'<rect width="200" height="90" fill="#16233a"/><rect x="52" y="34" width="96" height="48" fill="#7a6a52"/><path d="M44 38 L100 10 L156 38Z" fill="#4a3428"/><rect x="88" y="54" width="24" height="28" fill="#f7d98a"/>',
+ ellis:'<rect width="200" height="90" fill="#1c1a14"/><rect x="26" y="44" width="148" height="30" rx="8" fill="#3a4a5a"/><rect x="58" y="22" width="76" height="28" rx="7" fill="#222a33"/><circle cx="56" cy="78" r="13" fill="#0a0a0a"/><circle cx="146" cy="78" r="13" fill="#0a0a0a"/><circle cx="168" cy="20" r="5" fill="#f7d98a"/><path d="M168 20 l14 -8 M168 20 l4 -14" stroke="#f7d98a" stroke-width="3"/>',
+ trophy:'<rect width="200" height="90" fill="#2a2113"/><path d="M72 12 h56 v18 q0 26 -28 26 q-28 0 -28 -26Z" fill="#d8a94e"/><path d="M72 18 q-26 2 -18 20 q6 14 24 10 M128 18 q26 2 18 20 q-6 14 -24 10" stroke="#d8a94e" stroke-width="6" fill="none"/><rect x="94" y="56" width="12" height="14" fill="#b98a34"/><rect x="78" y="70" width="44" height="8" fill="#8a713f"/>',
+ leon:'<rect width="200" height="90" fill="#16233a"/><circle cx="72" cy="30" r="15" fill="#d8ab7e"/><path d="M56 26 Q72 12 88 26 L88 34 Q72 24 56 34Z" fill="#a32e2e"/><path d="M50 84 Q54 46 72 44 Q90 46 94 84Z" fill="#2e3a4a"/><ellipse cx="140" cy="66" rx="32" ry="17" fill="#b07a4e"/><path d="M126 54 Q146 48 158 60 L156 76 Q136 80 124 68Z" fill="#f0e8da"/><circle cx="168" cy="56" r="13" fill="#b07a4e"/>',
+ pieces:'<rect width="200" height="90" fill="#14100a"/><ellipse cx="88" cy="64" rx="40" ry="22" fill="#a8a191"/><circle cx="120" cy="44" r="16" fill="#b9b3a4"/><path d="M112 30 L102 6 L116 10 L120 28Z" fill="#a8a191"/><path d="M104 38 L118 52 L108 66" stroke="#3a3428" stroke-width="3" fill="none"/><path d="M150 70 L186 58 L178 78Z" fill="#8f887a"/>'
+};
+function clueArt(c){return `<span class="art" aria-hidden="true"><svg viewBox="0 0 200 90" preserveAspectRatio="xMidYMid slice">${CLUE_ART[c]||""}</svg></span>`}
+
 const PLACES={
  porch:{n:"Clyde's Porch",x:150,y:250},
  lot:{n:"Danny's Lot",x:270,y:180},
@@ -116,15 +162,21 @@ function scene(kind,who,text){
  let art="";
  const moon=`<circle cx="830" cy="80" r="34" fill="#f3e7c8" opacity=".9"/><circle cx="818" cy="72" r="30" fill="${sky[0]}" opacity=".55"/>`;
  const stars=Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%960}" cy="${(i*53)%190}" r="${1+(i%3)*.6}" fill="#dfe8f5" opacity="${.35+(i%5)*.12}"/>`).join("");
- const ground=`<rect y="330" width="960" height="150" fill="#131a12"/><path d="M0 330 Q240 305 480 328 T960 322 V480 H0Z" fill="#1a2417"/>`;
+ const hills=`<path d="M0 300 Q180 210 380 268 T760 240 T960 286 V480 H0Z" fill="#101a26" opacity=".85"/><path d="M0 330 Q260 262 520 312 T960 300 V480 H0Z" fill="#14201a" opacity=".9"/>`;
+ const trees=Array.from({length:16},(_,i)=>{const x=(i*67+30)%950,h=44+(i%4)*16;return `<path d="M${x} 338 l10 -${h} l10 ${h}Z M${x+3} ${338-h*.55} l7 -${h*.6} l7 ${h*.6}Z" fill="#0b1410" opacity=".9"/>`}).join("");
+ const fog=`<ellipse cx="240" cy="356" rx="330" ry="30" fill="#cfe0f2" opacity=".07"/><ellipse cx="720" cy="392" rx="380" ry="36" fill="#cfe0f2" opacity=".06"/><ellipse cx="480" cy="300" rx="520" ry="22" fill="#cfe0f2" opacity=".045"/>`;
+ const flies=Array.from({length:22},(_,i)=>`<circle cx="${(i*113+40)%940}" cy="${270+(i*37)%150}" r="${1.4+(i%3)}" fill="#f7d98a" opacity="${.25+(i%4)*.16}"><animate attributeName="cy" values="${270+(i*37)%150};${258+(i*37)%150};${270+(i*37)%150}" dur="${3+(i%4)}s" repeatCount="indefinite"/></circle>`).join("");
+ const shadow=(x,y,rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="10" fill="#000" opacity=".45"/>`;
+ const glow=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f7d98a" opacity=".16"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#f7d98a" opacity=".18"/>`;
+ const ground=hills+trees+`<rect y="330" width="960" height="150" fill="#131a12" opacity=".55"/><path d="M0 330 Q240 305 480 328 T960 322 V480 H0Z" fill="#1a2417"/>`;
  const trailer=(x,c)=>`<g><rect x="${x}" y="238" width="230" height="96" rx="14" fill="${c}"/><rect x="${x}" y="238" width="230" height="18" rx="9" fill="#000" opacity=".25"/><rect x="${x+24}" y="268" width="46" height="38" fill="#f7d98a"/><rect x="${x+150}" y="262" width="42" height="72" fill="#0d1117"/><circle cx="${x+60}" cy="342" r="15" fill="#0a0a0a"/><circle cx="${x+175}" cy="342" r="15" fill="#0a0a0a"/></g>`;
  const rabbit=(x,y,s,broken)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="46" ry="34" fill="#b9b3a4"/><circle cx="38" cy="-26" r="22" fill="#c4bdae"/>${broken?`<path d="M30 -44 L18 -86 L34 -80 L40 -48Z" fill="#a8a191"/><path d="M52 -46 L86 -70 L58 -34Z" fill="#8f887a" transform="rotate(38 58 -40)"/><path d="M28 -34 L44 -18 L34 -2" stroke="#4a4438" stroke-width="3" fill="none"/>`:`<path d="M28 -44 L16 -92 L34 -86 L40 -48Z" fill="#c4bdae"/><path d="M48 -46 L62 -90 L72 -82 L58 -42Z" fill="#d8a0a8"/>`}<circle cx="46" cy="-30" r="3.4" fill="#2c2413"/><ellipse cx="-44" cy="16" rx="14" ry="10" fill="#d9d3c4"/></g>`;
- const mask=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 -70 L-30 -150 L-6 -142 L2 -76Z M16 -70 L34 -148 L44 -138 L26 -72Z" fill="#ddd6c6"/><ellipse cx="0" cy="-34" rx="34" ry="46" fill="#e8e2d2"/><circle cx="-13" cy="-42" r="5" fill="#14100a"/><circle cx="13" cy="-42" r="5" fill="#14100a"/><path d="M-8 -8 Q0 -2 8 -8" stroke="#14100a" stroke-width="3" fill="none"/><path d="M-40 90 Q-34 6 0 2 Q34 6 40 90Z" fill="#232a35"/></g>`;
- const clyde=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-52" r="17" fill="#c99b72"/><path d="M-19 -58 Q0 -76 19 -58 L24 -52 L-24 -52Z" fill="#5a4632"/><path d="M-30 70 Q-26 -30 0 -32 Q26 -30 30 70Z" fill="#4a5a44"/><rect x="-30" y="34" width="60" height="10" fill="#2c2413"/></g>`;
- const leon=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="0" cy="-54" r="16" fill="#d8ab7e"/><path d="M-17 -60 Q0 -74 17 -60 L17 -50 Q0 -60 -17 -50Z" fill="#a32e2e"/><path d="M-14 -66 Q14 -78 30 -62 L14 -58Z" fill="#222"/><path d="M-28 70 Q-24 -30 0 -32 Q24 -30 28 70Z" fill="#2e3a4a"/><path d="M-26 -10 q6 8 0 16 M26 -10 q-6 8 0 16" stroke="#7a5a3a" stroke-width="4" fill="none"/></g>`;
- const dog=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="40" ry="22" fill="#b07a4e"/><path d="M-8 -18 Q14 -24 30 -8 L30 14 Q8 20 -10 10Z" fill="#f0e8da"/><circle cx="38" cy="-14" r="17" fill="#b07a4e"/><path d="M30 -28 Q44 -30 48 -16 L36 -10Z" fill="#f0e8da"/><circle cx="54" cy="-10" r="5" fill="#8a5a52"/><path d="M-38 -6 Q-58 -22 -52 -34" stroke="#b07a4e" stroke-width="7" fill="none"/><rect x="-28" y="14" width="9" height="26" fill="#9a683e"/><rect x="18" y="14" width="9" height="26" fill="#9a683e"/></g>`;
- const bot=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-26" y="-78" width="52" height="46" rx="12" fill="#5d6b58"/><circle cx="-11" cy="-58" r="5" fill="#f7d98a"/><circle cx="11" cy="-58" r="5" fill="#f7d98a"/><path d="M-30 70 Q-26 -28 0 -30 Q26 -28 30 70Z" fill="#4c5a4a"/><path d="M-26 -70 q10 -14 24 -8 M14 -78 q16 -6 22 8" stroke="#7d9b6a" stroke-width="6" fill="none"/><path d="M-8 -18 l6 6 l-6 6 l-6 -6Z M10 -18 l6 6 l-6 6 l-6 -6Z" fill="#d8a94e"/><rect x="30" y="-6" width="20" height="24" rx="3" fill="#ece2cb"/><path d="M50 0 q12 6 0 12" stroke="#ece2cb" stroke-width="4" fill="none"/></g>`;
- if(kind.a==="porch")art=moon+stars+ground+trailer(90,"#6b5a44")+`<rect x="330" y="300" width="300" height="14" fill="#4a3a28"/>`+mask(700,300,1.15)+clyde(430,330,1.05);
+ const mask=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="92" rx="46" ry="9" fill="#000" opacity=".5"/><path d="M-16 -70 L-34 -158 L-8 -150 L2 -76Z M16 -70 L38 -156 L48 -144 L26 -72Z" fill="#cfc6b2"/><path d="M-18 -78 L-28 -140 M24 -78 L36 -138" stroke="#a89c84" stroke-width="3"/><ellipse cx="0" cy="-34" rx="34" ry="46" fill="#e8e2d2"/><path d="M-30 -58 Q0 -84 30 -58 Q34 -20 18 6 Q0 16 -18 6 Q-34 -20 -30 -58" fill="#f2ecdc"/><circle cx="-13" cy="-42" r="6" fill="#0d0a06"/><circle cx="13" cy="-42" r="6" fill="#0d0a06"/><circle cx="-11" cy="-44" r="1.6" fill="#f7d98a"/><circle cx="15" cy="-44" r="1.6" fill="#f7d98a"/><path d="M-10 -6 Q0 2 10 -6 M-4 -16 v8 M4 -16 v8" stroke="#4a4034" stroke-width="2.6" fill="none"/><path d="M-26 -66 l14 12 M22 -70 l-10 16" stroke="#9a8c72" stroke-width="2"/><path d="M-42 92 Q-36 4 0 0 Q36 4 42 92Z" fill="#1e2632"/><path d="M0 2 V92 M-34 30 Q0 44 34 30" stroke="#11161f" stroke-width="4" fill="none"/></g>`;
+ const clyde=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="74" rx="38" ry="8" fill="#000" opacity=".5"/><circle cx="0" cy="-52" r="17" fill="#c99b72"/><path d="M-14 -40 Q0 -28 14 -40 L11 -26 Q0 -20 -11 -26Z" fill="#6b5a48"/><circle cx="-6" cy="-54" r="2" fill="#241a10"/><circle cx="7" cy="-54" r="2" fill="#241a10"/><path d="M-20 -60 Q0 -80 20 -60 L27 -52 L-27 -52Z" fill="#4a3826"/><rect x="-20" y="-62" width="40" height="7" fill="#7a2e2e"/><path d="M-31 72 Q-27 -30 0 -33 Q27 -30 31 72Z" fill="#46543e"/><path d="M-24 -18 h48 M-26 4 h52 M-12 -32 V72 M12 -32 V72" stroke="#33402c" stroke-width="4"/><rect x="-31" y="34" width="62" height="10" fill="#2c2413"/><rect x="-7" y="35" width="14" height="8" fill="#d8a94e"/></g>`;
+ const leon=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="74" rx="36" ry="8" fill="#000" opacity=".5"/><circle cx="0" cy="-54" r="16" fill="#d8ab7e"/><circle cx="-6" cy="-55" r="2" fill="#241a10"/><circle cx="6" cy="-55" r="2" fill="#241a10"/><path d="M-17 -62 Q0 -76 17 -62 L17 -48 Q0 -58 -17 -48Z" fill="#a32e2e"/><path d="M-15 -68 Q16 -82 34 -64 L15 -58Z" fill="#191919"/><circle cx="0" cy="-64" r="3" fill="#f3e7c8"/><path d="M-29 72 Q-25 -30 0 -33 Q25 -30 29 72Z" fill="#2e3a4a"/><path d="M-27 -22 q8 10 1 22 M27 -22 q-8 10 -1 22 M-24 6 q6 6 0 14 M24 6 q-6 6 0 14" stroke="#5a4632" stroke-width="4.5" fill="none"/><rect x="-29" y="36" width="58" height="9" fill="#17130b"/></g>`;
+ const dog=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="2" cy="42" rx="48" ry="8" fill="#000" opacity=".45"/><ellipse cx="0" cy="0" rx="42" ry="23" fill="#a97448"/><path d="M-14 -19 Q16 -26 32 -8 L31 15 Q6 22 -14 10Z" fill="#f0e8da"/><circle cx="39" cy="-15" r="18" fill="#b07a4e"/><path d="M31 -31 Q46 -33 51 -17 L37 -10Z" fill="#f6efe0"/><path d="M28 -30 Q18 -18 24 -6 Q34 -12 33 -26Z" fill="#8a5a36"/><circle cx="45" cy="-18" r="3" fill="#241a10"/><ellipse cx="56" cy="-9" rx="6" ry="5" fill="#9a6a5e"/><path d="M-40 -6 Q-62 -24 -54 -38" stroke="#a97448" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="-30" y="14" width="10" height="27" rx="4" fill="#96653a"/><rect x="17" y="14" width="10" height="27" rx="4" fill="#f0e8da"/></g>`;
+ const bot=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="74" rx="40" ry="8" fill="#000" opacity=".5"/><rect x="-27" y="-80" width="54" height="48" rx="13" fill="#5d6b58"/><rect x="-27" y="-80" width="54" height="14" rx="7" fill="#6d7f66"/><circle cx="-11" cy="-58" r="5.5" fill="#f7d98a"/><circle cx="11" cy="-58" r="5.5" fill="#f7d98a"/><path d="M-9 -42 Q0 -36 9 -42" stroke="#2e3a2c" stroke-width="3" fill="none"/><path d="M-31 72 Q-27 -28 0 -31 Q27 -28 31 72Z" fill="#4c5a4a"/><path d="M-28 -72 q12 -16 28 -9 M12 -80 q18 -7 25 9 M-30 -20 q-12 8 -6 20" stroke="#7d9b6a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="-24" cy="-66" r="5" fill="#86a874"/><circle cx="26" cy="-60" r="4" fill="#86a874"/><path d="M-9 -18 l6 6 l-6 6 l-6 -6Z M10 -18 l6 6 l-6 6 l-6 -6Z" fill="#d8a94e"/><rect x="31" y="-8" width="21" height="25" rx="3" fill="#ece2cb"/><path d="M52 -2 q13 7 0 14" stroke="#ece2cb" stroke-width="4" fill="none"/><path d="M38 -16 q4 -8 0 -14 M46 -16 q4 -8 0 -14" stroke="#cfe0f2" stroke-width="2.5" fill="none" opacity=".7"/></g>`;
+ if(kind.a==="porch")art=moon+stars+ground+glow(205,286,95)+trailer(90,"#6b5a44")+`<rect x="330" y="300" width="300" height="14" fill="#4a3a28"/>`+mask(700,300,1.15)+clyde(430,330,1.05);
  if(kind.a==="lot")art=moon+stars+ground+trailer(640,"#4e5a66")+`<rect x="330" y="352" width="190" height="26" rx="4" fill="#8f887a"/><path d="M340 378 Q300 410 210 428 M500 378 Q450 412 250 434" stroke="#0c0f0a" stroke-width="7" fill="none" opacity=".7"/>`+clyde(600,340,1);
  if(kind.a==="library")art=`<rect width="960" height="480" fill="#241c12"/>`+Array.from({length:6},(_,i)=>`<rect x="${40+i*150}" y="60" width="120" height="330" fill="#3a2c1a"/>`+Array.from({length:14},(_,j)=>`<rect x="${52+i*150+(j%4)*26}" y="${84+Math.floor(j/4)*82}" width="18" height="64" fill="${["#7a3a2e","#2e4a5a","#6b5a24","#44543a"][j%4]}"/>`).join("")).join("")+`<rect y="392" width="960" height="88" fill="#171008"/><circle cx="480" cy="150" r="120" fill="#f7d98a" opacity=".14"/>`+clyde(480,392,1.1);
  if(kind.a==="june")art=moon+stars+ground+`<rect x="300" y="190" width="360" height="160" fill="#7a6a52"/><path d="M280 196 L480 96 L680 196Z" fill="#4a3428"/><rect x="440" y="262" width="70" height="88" fill="#2c1e12"/><rect x="350" y="240" width="52" height="44" fill="#f7d98a"/><rect x="560" y="240" width="52" height="44" fill="#3a4656"/><path d="M790 350 L820 130 L850 350 M800 240 L840 240" stroke="#5a6a7a" stroke-width="8"/><ellipse cx="820" cy="118" rx="52" ry="30" fill="#7d8ea3"/>`+rabbit(210,368,.9,false)+clyde(760,352,.95);
@@ -133,24 +185,27 @@ function scene(kind,who,text){
  if(kind.a==="shed")art=`<rect width="960" height="480" fill="#14100a"/><path d="M480 0 L300 480 L660 480Z" fill="#f7d98a" opacity=".13"/>`+ground+rabbit(480,356,1.7,true)+clyde(240,362,1)+leon(720,362,1)+dog(790,394,.8);
  if(kind.a==="pond")art=moon+stars+`<ellipse cx="480" cy="392" rx="430" ry="72" fill="#16283a"/><ellipse cx="480" cy="384" rx="430" ry="60" fill="#1d3448"/><path d="M760 384 q70 -8 140 0 M120 404 q90 -10 180 0" stroke="#7fa3c0" stroke-width="3" fill="none" opacity=".6"/>`+mask(640,320,1.2)+clyde(330,348,1.05)+rabbit(480,404,.95,true);
  if(kind.a==="bot")art=moon+stars+ground+trailer(80,"#5a4a3a")+bot(560,330,1.25)+clyde(400,340,1);
- $("stage").innerHTML=`<svg viewBox="0 0 960 480" role="img" aria-label="${who}"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="960" height="480" fill="url(#sky)"/>${art}</svg><div class="caption"><span class="who">${who}</span>${text}</div>`;
+ $("stage").innerHTML=`<svg viewBox="0 0 960 480" role="img" aria-label="${who}"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient><radialGradient id="vig" cx=".5" cy=".42" r=".85"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs><rect width="960" height="480" fill="url(#sky)"/>${art}${fog}${flies}<rect width="960" height="480" fill="url(#vig)" pointer-events="none"/></svg><div class="caption"><span class="who">${who}</span>${text}</div>`;
 }
 
+const PROVEN={d1:"The rabbit is a thing, dragged away",d2:"June Hartley, Miller Road",d3:"Ponderosa towed it",d4:"A trophy, broken on the ride",d5:"Bringing pieces may separate them"};
 function hud(){
  $("hud").innerHTML=`<span class="pill">Act <b>${Math.min(S.act+1,5)} / 5</b></span><span class="pill">Deductions <b>${Object.keys(S.done).length} / 5</b></span><span class="pill">Composure <b>${S.comp}</b></span><span class="pill heat">Heat <b>${"🔥".repeat(Math.min(S.heat,5))||"—"}</b></span><span class="pill">Clues <b>${S.clues.length}</b></span>`;
+ const pv=Object.keys(PROVEN).filter(k=>S.done[k]);
+ $("proven").innerHTML=pv.length?`<b>Proven</b>`+pv.map(k=>`<span>✓ ${PROVEN[k]}</span>`).join(""):`<b>Proven</b><span>Nothing yet. Listen first.</span>`;
 }
 function renderDeck(){
  hud();
- $("deck").innerHTML=S.clues.length?S.clues.map(c=>`<button class="clue ${S._new===c?"new":""}" data-clue="${c}"><span class="no">Clue</span><span class="ic">${CLUES[c].ic}</span><b>${CLUES[c].t}</b><span>${CLUES[c].d}</span></button>`).join(""):`<p style="color:#9db0c4">No cards yet. Listen first.</p>`;
+ $("deck").innerHTML=S.clues.length?S.clues.map(c=>`<button class="clue ${S._new===c?"new":""}" data-clue="${c}"><span class="no">Clue</span>${clueArt(c)}<b>${CLUES[c].t}</b><span>${CLUES[c].d}</span></button>`).join(""):`<p style="color:#9db0c4">No cards yet. Listen first.</p>`;
  S._new=null;
  document.querySelectorAll("[data-clue]").forEach(b=>b.onclick=()=>{const c=b.dataset.clue;$("deckmsg").textContent=CLUES[c].t+" — "+CLUES[c].d;if(window._pick)window._pick(c,b)});
 }
 function renderMap(){
  const roads=[["porch","lot"],["lot","pond"],["lot","library"],["library","june"],["library","scrap"],["scrap","ponderosa"],["ponderosa","shed"],["pond","june"]];
- $("map").innerHTML=`<svg viewBox="0 0 1000 400"><rect width="1000" height="400" rx="14" fill="#101826"/><path d="M0 90 Q300 40 560 110 T1000 70 V0 H0Z" fill="#16233a"/><ellipse cx="330" cy="70" rx="130" ry="34" fill="#1d3448"/><text x="330" y="76" text-anchor="middle" fill="#7fa3c0" font-size="13" font-style="italic">the pond</text>
- ${roads.map(([a,b])=>`<path d="M${PLACES[a].x} ${PLACES[a].y} Q${(PLACES[a].x+PLACES[b].x)/2} ${Math.min(PLACES[a].y,PLACES[b].y)-36} ${PLACES[b].x} ${PLACES[b].y}" stroke="#54698a" stroke-width="3" stroke-dasharray="7 6" fill="none" opacity=".75"/>`).join("")}
+ $("map").innerHTML=`<svg viewBox="0 0 1000 400"><rect width="1000" height="400" rx="14" fill="#101826"/><path d="M0 90 Q300 40 560 110 T1000 70 V0 H0Z" fill="#16233a"/><path d="M0 400 Q240 330 430 368 T1000 340 V400 H0Z" fill="#14201a"/><path d="M60 400 Q300 300 470 210 T940 40" stroke="#1d3448" stroke-width="16" fill="none" opacity=".55" stroke-linecap="round"/>${Array.from({length:26},(_,i)=>`<path d="M${(i*83+24)%980} ${330+(i*29)%56} l7 -26 l7 26Z" fill="#0d1a12"/>`).join("")}<ellipse cx="330" cy="70" rx="130" ry="34" fill="#1d3448"/><text x="330" y="76" text-anchor="middle" fill="#7fa3c0" font-size="13" font-style="italic">the pond</text>
+ ${roads.map(([a,b])=>`<path class="${unlocked(a)&&unlocked(b)?"road-open":""}" d="M${PLACES[a].x} ${PLACES[a].y} Q${(PLACES[a].x+PLACES[b].x)/2} ${Math.min(PLACES[a].y,PLACES[b].y)-36} ${PLACES[b].x} ${PLACES[b].y}" stroke="#54698a" stroke-width="3" stroke-dasharray="7 6" fill="none" opacity=".75"/>`).join("")}
  <text x="170" y="310" fill="#8a9ab0" font-size="13" font-style="italic">Sun N Fun</text><text x="820" y="120" fill="#8a9ab0" font-size="13" font-style="italic">Ponderosa</text>
- ${Object.entries(PLACES).map(([k,p])=>{const u=unlocked(k);return`<g class="node ${u?"":"locked"}" data-place="${k}" role="button" aria-label="${p.n}${u?"":" (locked)"}"><circle cx="${p.x}" cy="${p.y}" r="17"/><text class="pin" x="${p.x}" y="${p.y+5}" font-size="15">${S.place===k?"★":u?"●":"?"}</text><text x="${p.x}" y="${p.y+38}">${u?p.n:"— — —"}</text></g>`}).join("")}
+ ${Object.entries(PLACES).map(([k,p])=>{const u=unlocked(k);return`<g class="node ${u?"":"locked"} ${S.place===k?"here":""}" data-place="${k}" role="button" aria-label="${p.n}${u?"":" (locked)"}">${S.place===k?`<circle class="halo" cx="${p.x}" cy="${p.y}" r="18"/>`:""}<circle cx="${p.x}" cy="${p.y}" r="17"/><text class="pin" x="${p.x}" y="${p.y+5}" font-size="15">${S.place===k?"★":u?"●":"?"}</text><text x="${p.x}" y="${p.y+38}">${u?p.n:"— — —"}</text></g>`}).join("")}
  </svg>`;
  document.querySelectorAll("[data-place]").forEach(n=>n.onclick=()=>{const p=n.dataset.place;if(!unlocked(p)){$("deckmsg").textContent="Clyde doesn't know how to get there yet. A deduction will open the road — clicking won't.";return}go(p)});
 }
@@ -177,27 +232,49 @@ function fmHint(topic){
 
 /* ---------- deduction board: the heart of the game ---------- */
 function deduction(id,title,question,pair,options,correct,onWin){
- let sel=[];
+ let sel=[],misses=0;
+ /* shuffle conclusions so position/length habits from other games
+    don't solve it — the reasoning has to. */
+ const order=options.map((o,i)=>i).sort(()=>Math.random()-.5);
  scene({a:S.place==="library"?"library":S.place==="june"?"june":S.place==="scrap"?"scrap":S.place==="ponderosa"?"gate":"lot",sky:"night"},"The deduction board",question);
- panel(`<div class="panel board"><h2>${title}</h2><p>Pin <b>two clue cards</b> from your notebook below that belong together, then say what they prove. Guessing costs composure. Clicking through gets you nowhere — that's the rule of this county.</p>
- <p class="msg" id="pins">Pinned: —</p>
- <div class="choices" id="opts">${options.map((o,i)=>`<button class="choice" data-o="${i}">${o}</button>`).join("")}</div>
+ panel(`<div class="panel board"><h2>${title}</h2><p>Pin <b>two clue cards</b> that belong together, then say what they prove. The board confirms nothing until both halves are right — guessing costs composure, and the county notices a man asking wrong.</p>
+ <div class="pinslots"><div class="slot" id="slot0">pin one card</div><div class="string">✂ - - -</div><div class="slot" id="slot1">pin a second</div></div>
+ <div class="chips" id="chips">${S.clues.map(c=>`<button class="chip" data-chip="${c}">${CLUES[c].t}</button>`).join("")}</div>
+ <div class="choices" id="opts">${order.map(i=>`<button class="choice" data-o="${i}">${options[i]}</button>`).join("")}</div>
  <p class="msg" id="verdict"></p>
  <div class="row"><button class="ghost" id="fm">☕ Ask Field Marshall</button><button class="ghost" id="leave">Step back</button></div></div>`);
- window._pick=(c,b)=>{
-   if(sel.includes(c)){sel=sel.filter(x=>x!==c);b.classList.remove("sel")}
-   else{if(sel.length>=2){$("verdict").textContent="Two pins, Clyde. A third string just makes a knot.";return}sel.push(c);b.classList.add("sel")}
-   $("pins").textContent="Pinned: "+(sel.map(x=>CLUES[x].t).join("  +  ")||"—");
- };
+ function paintPins(){
+   [0,1].forEach(i=>{const el=$("slot"+i);el.textContent=sel[i]?CLUES[sel[i]].t:(i?"pin a second":"pin one card");el.classList.toggle("full",!!sel[i])});
+   document.querySelectorAll("[data-chip]").forEach(b=>b.classList.toggle("sel",sel.includes(b.dataset.chip)));
+   document.querySelectorAll("[data-clue]").forEach(b=>b.classList.toggle("sel",sel.includes(b.dataset.clue)));
+ }
+ function pick(c){
+   if(sel.includes(c))sel=sel.filter(x=>x!==c);
+   else{if(sel.length>=2){$("verdict").textContent="Two pins, Clyde. A third string just makes a knot.";return}sel.push(c)}
+   paintPins();
+ }
+ window._pick=c=>pick(c);
+ document.querySelectorAll("[data-chip]").forEach(b=>b.onclick=()=>pick(b.dataset.chip));
  document.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
    S.tries++;
    const pairOk=pair.every(p=>sel.includes(p))&&sel.length===2;
    if(pairOk&&+b.dataset.o===correct){
-     if(S.tries===1||!S._missed)S.firstTry++;
-     S.done[id]=true;S._missed=false;window._pick=null;save();renderDeck();renderMap();onWin();
+     if(!misses)S.firstTry++;
+     S.done[id]=true;S._missed=false;window._pick=null;
+     S.comp=Math.min(10,S.comp+1);S.heat=Math.max(0,S.heat-1); /* momentum: a proven thing cools the county */
+     save();renderDeck();renderMap();onWin();
    }else{
-     S._missed=true;S.comp=Math.max(0,S.comp-1);S.heat=Math.min(5,S.heat+(pairOk?0:1));save();hud();
-     $("verdict").textContent=!pairOk?"Those two cards don't hold each other up. Clyde stares at the string until it goes slack. (Composure −1, heat rises — the county notices a man asking wrong.)":"Right cards. Wrong conclusion. The facts are pinned; now say only what they prove.";
+     misses++;S._missed=true;S.comp=Math.max(0,S.comp-1);
+     if(!pairOk)S.heat=Math.min(5,S.heat+1);
+     save();hud();
+     if(S.comp<=0){ /* coffee break, not a fail screen: FM pulls him off the board */
+       S.comp=3;S.hints++;save();hud();
+       $("verdict").textContent="Field Marshall sets a coffee down hard. “Board'll keep, Clyde. You won't, at this rate.” Composure restored to 3. The string is still there when you're ready.";
+     }else if(misses===1){
+       $("verdict").textContent="The string goes slack. Something in that pin-and-say doesn't hold — the board won't say which half. Re-read the cards, not your pride. (Composure −1)";
+     }else{
+       $("verdict").textContent=!pairOk?"Still slack. Those two cards don't hold each other up — find the pair that shares a fact. (Composure −1, heat rises)":"The cards hold. The conclusion doesn't. Say only what those two facts prove, nothing warmer. (Composure −1)";
+     }
    }
  });
  $("fm").onclick=()=>{window._pick=null;fmHint(id)};
@@ -246,7 +323,7 @@ function scLot(){
  if(has("drag")&&!has("paint"))acts.push({t:"Check the pad's corner, close",fn:()=>{give("paint");scLot()}});
  if(has("pad")&&has("drag")&&!S.done.d1)acts.push({t:"🧩 Work the deduction board",s:"What is “the silly rabbit”?",fn:()=>deduction("d1","Deduction I — What did he lose?","“I need the rabbit.” A person? A pet? A prize? Pin what the ground says.",
    ["pad","drag"],
-   ["Sun N Fun is hiding Danny himself, and Bunny Man wants him back.","A heavy object sat on that pad for years and was dragged away recently. The rabbit is a thing — and somebody took it.","Bunny Man buried something here and Clyde dug it up."],
+   ["Sun N Fun is hiding Danny himself somewhere in the park, and Bunny Man came to Clyde's porch demanding his own self back before the county wakes up.","A heavy object sat on that pad for years and was dragged away recently. The rabbit is a thing — and somebody took it.","Bunny Man buried something precious here years ago, Clyde dug it up during the war, and now the debt has come due in the dark."],
    1,()=>{S.act=1;save();scene({a:"lot"},"Deduction I — proven","Not a person. Not a pet. A heavy, beloved <b>thing</b>, dragged off its pad in the night. Now: who knew Danny before the mask — who knows what that thing meant?");
      panel(`<div class="panel"><p>Family. The estranged kind — hard to find, and not in the park. Paper remembers what people won't say: <b>the county library</b> is open to you now.</p>${choices([{t:"Drive to the library →"}])}</div>`);
      document.querySelector(".choice").onclick=()=>go("library");})});
@@ -261,7 +338,7 @@ function scLibrary(){
  if(has("photo")&&!has("bulletin"))acts.push({t:"This Sunday's church bulletins, by the door",fn:()=>{give("bulletin");scLibrary()}});
  if(has("photo")&&has("bulletin")&&!S.done.d2)acts.push({t:"🧩 Work the deduction board",s:"Where is Danny's family?",fn:()=>deduction("d2","Deduction II — Finding June","The family is estranged, hard to find, and not in the park. Pin the faces to the road.",
    ["photo","bulletin"],
-   ["June still lives at Sun N Fun under a married name.","The girl in the photo is June Hartley now, out Miller Road by the water tower — and somebody's praying for her brother.","Ellis runs the library archives and hid the records."],
+   ["June still lives at Sun N Fun under a married name, close enough to hear the war, and the bulletin is praying for a brother she sees every day.","The girl in the photo is June Hartley now, out Miller Road by the water tower — and somebody's praying for her brother.","Ellis runs the library archives, hid the family records years ago, and the bulletin is a plant to send Clyde driving the wrong road."],
    1,()=>{S.act=2;save();scene({a:"june"},"Deduction II — proven","June Hartley. Miller Road, by the water tower. A sister, outside the park, who hasn't spoken to her brother in years. The road is open on your map.");
      panel(`<div class="panel"><p>Knock like a neighbor, Clyde. Not like the war.</p>${choices([{t:"Drive out Miller Road →"}])}</div>`);
      document.querySelector(".choice").onclick=()=>go("june");})});
@@ -312,7 +389,7 @@ function scScrap(){
   panel(`<div class="panel"><p>Paint says who. Drag marks say how. Pin it, Clyde.</p>${choices([{t:"🧩 Work the deduction board",s:"Who took the rabbit?"}])}</div>`);
   document.querySelector(".choice").onclick=()=>deduction("d3","Deduction III — Who took it?","June gave it. Danny kept it. Somebody dragged it. Pin the how to the who.",
    ["paint","drag"],
-   ["A Sun N Fun kid carried it off as a prank after the war.","It was towed — dragged low and heavy by a powder-blue Ponderosa maintenance rig. Somebody in Ponderosa took it.","Danny moved it himself and forgot, and Bunny Man is confused."],
+   ["A Sun N Fun kid carried it off as a prank after the war, dragged it for fun, and left blue paint behind from a borrowed maintenance cart.","It was towed — dragged low and heavy by a powder-blue Ponderosa maintenance rig. Somebody in Ponderosa took it.","Danny moved it himself in the night, forgot where he put it, and Bunny Man is confused enough to accuse the whole park of theft."],
    1,()=>{S.act=3;save();give("leon");
      scene({a:"gate"},"Deduction III — proven","Ponderosa. After the war, they're very hard to talk to — and Clyde walking in alone is a confrontation looking for a place to happen. So Clyde does the smartest thing he's done all week: <b>he enlists Leon.</b>");
      panel(`<div class="panel"><p>Leon listens, whistles once, and Mushroom stands up like it's already decided. “One guy, one dog,” Leon says. “And one Clyde. Let's go ask nice.”</p>${choices([{t:"To the Ponderosa gate →"}])}</div>`);
@@ -365,7 +442,7 @@ function scShed(){
   panel(`<div class="panel"><p>Before the pond, the last board. Say what you know, in order, and what it will cost.</p>${choices([{t:"🧩 The final deduction"}])}</div>`);
   document.querySelector(".choice").onclick=()=>deduction("d5","Deduction V — What are you carrying?","Pin the taking to the breaking. Then say what Clyde is really bringing home.",
    ["trophy","pieces"],
-   ["Proof that Ponderosa lost the war, and Bunny Man will celebrate.","A trophy taken the night the war ended, broken on the ride, hidden from shame — and bringing it back in pieces may separate Bunny Man from everyone all over again.","A concrete rabbit that can be glued, and everything will be like before."],
+   ["Proof that Ponderosa lost the war after all, and Bunny Man will celebrate when Clyde carries the trophy home to the pond in triumph.","A trophy taken the night the war ended, broken on the ride, hidden from shame — and bringing it back in pieces may separate Bunny Man from everyone all over again.","A concrete rabbit that can be glued back together on the pad, and everything — family, park, mask — will be like it was before the war."],
    1,()=>{save();scene({a:"pond"},"Deduction V — proven","After all that research and time, Clyde may have just caused a bigger separation. He goes anyway. That's what the research was for — not to fix it. To <i>know</i>.");
      panel(`<div class="panel"><p>Leon doesn't come to the pond. “This one's yours, Clyde.” Mushroom watches him go like she knows.</p>${choices([{t:"To the pond, where it all started →"}])}</div>`);
      document.querySelector(".choice").onclick=()=>go("pond");});
