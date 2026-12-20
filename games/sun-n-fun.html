@@ -1031,14 +1031,17 @@ if (MI < 0 || MI > 9) MI = 0;
 
 /* ---------- LEON'S GARAGE: HQ, Beer Bucks, upgrades, ranks ---------- */
 var HQ_KEY = CH_TEST ? "snf_hq_test" : "snf_hq_v1";
-var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0, inj: {}, recruits: [], dead: [], bench: {}, board: null, rseq: 0 };
-try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; HQ.inj = _h.inj || {}; HQ.recruits = _h.recruits || []; HQ.dead = _h.dead || []; HQ.bench = _h.bench || {}; HQ.board = _h.board || null; HQ.rseq = _h.rseq || 0; HQ.loadout = _h.loadout || {}; } } catch (e) {}
+var HQ = { bucks: 0, owned: {}, kills: {}, ops: 0, inj: {}, recruits: [], dead: [], bench: {}, board: null, rseq: 0, cleared: {} };
+try { var _h = JSON.parse(localStorage.getItem(HQ_KEY) || "null"); if (_h) { HQ.bucks = _h.bucks || 0; HQ.owned = _h.owned || {}; HQ.kills = _h.kills || {}; HQ.ops = _h.ops || 0; HQ.inj = _h.inj || {}; HQ.recruits = _h.recruits || []; HQ.dead = _h.dead || []; HQ.bench = _h.bench || {}; HQ.board = _h.board || null; HQ.rseq = _h.rseq || 0; HQ.loadout = _h.loadout || {}; HQ.cleared = _h.cleared || null; } } catch (e) {}
+/* Old saves have no cleared map: seed it from ops so missions already beaten
+   count as cleared (replay pay / first-clear ops apply from here on). */
+if (!HQ.cleared) { HQ.cleared = {}; for (var _ci = 0; _ci < Math.min(HQ.ops || 0, 10); _ci++) HQ.cleared[_ci] = 1; }
 var TEST_BUDGET = [0, 60, 200, 380, 600, 850, 1100, 1400, 1700, 2050];
 var TEST_KILLS = [0, 0, 1, 3, 5, 6, 8, 10, 12, 14];
 if (CH_TEST) {
   var _bm = /[?&]bucks=(\d+)/.exec(location.search);
   HQ.bucks = _bm ? parseInt(_bm[1], 10) : TEST_BUDGET[CH_TEST - 1];
-  HQ.owned = {}; HQ.kills = {}; HQ.inj = {}; HQ.recruits = []; HQ.dead = []; HQ.bench = {}; HQ.board = null; HQ.loadout = {}; HQ.ops = CH_TEST - 1;
+  HQ.owned = {}; HQ.kills = {}; HQ.inj = {}; HQ.recruits = []; HQ.dead = []; HQ.bench = {}; HQ.board = null; HQ.loadout = {}; HQ.ops = CH_TEST - 1; HQ.cleared = {}; for (var _ct = 0; _ct < CH_TEST - 1; _ct++) HQ.cleared[_ct] = 1;
   ["leon", "april", "courtney", "marcus", "ali", "clyde"].forEach(function (id) { HQ.kills[id] = TEST_KILLS[CH_TEST - 1]; });
 }
 function hqSave() { try { localStorage.setItem(HQ_KEY, JSON.stringify(HQ)); } catch (e) {} }
@@ -1084,24 +1087,13 @@ var RNICK = ["Two-Beers","Big","Lil'","Possum","Tailgate","Catfish","Dip Can","M
 function isDead(id) { return HQ.dead.some(function (d) { return d.id === id; }); }
 function rosterDefs() { return ORIG_DEFS.concat(HQ.recruits).filter(function (d) { return !isDead(d.id); }); }
 var PLAYER_WEAPONS = ["rifle", "carbine", "dmr", "shotgun", "smg", "daryl"];
-function withLoadout(d) {
-  var L = (HQ.loadout || {})[d.id]; if (!L) return d;
-  var c = {}; for (var k in d) c[k] = d[k];
-  if (L.weapon && WEAPONS[L.weapon]) c.weapon = L.weapon;
-  if (L.ability && ABILITIES[L.ability]) c.ability = L.ability;
-  return c;
-}
-function setLoadout(id, field, val) {
-  HQ.loadout = HQ.loadout || {}; HQ.loadout[id] = HQ.loadout[id] || {};
-  HQ.loadout[id][field] = val; hqSave(); renderHQ();
-}
+/* Loadout is locked to class. Free swaps made every unit a double-barrel
+   frag carrier and erased class identity; saved swaps are ignored. */
+function withLoadout(d) { return d; }
+function setLoadout(id, field, val) { /* locked to class: no-op, kept for old inline handlers */ }
 function loadoutSelects(d) {
-  var e = withLoadout(d), stop = ' onclick="event.stopPropagation()"';
-  var w = '<select' + stop + ' onchange="setLoadout(\'' + d.id + '\',\'weapon\',this.value)" style="width:100%;margin-top:3px;font-size:10px;background:#111;color:#ffd27a;border:1px solid #6a5426">' +
-    PLAYER_WEAPONS.map(function (k) { return '<option value="' + k + '"' + (k === e.weapon ? ' selected' : '') + '>' + WEAPONS[k].name + '</option>'; }).join("") + '</select>';
-  var a = '<select' + stop + ' onchange="setLoadout(\'' + d.id + '\',\'ability\',this.value)" style="width:100%;margin-top:2px;font-size:10px;background:#111;color:#9fe;border:1px solid #2a5a54">' +
-    Object.keys(ABILITIES).map(function (k) { return '<option value="' + k + '"' + (k === e.ability ? ' selected' : '') + '>' + ABILITIES[k].name + '</option>'; }).join("") + '</select>';
-  return w + a;
+  return '<div style="margin-top:3px;font-size:10px;color:#ffd27a">' + WEAPONS[d.weapon].name + '</div>' +
+    '<div style="font-size:10px;color:#9fe">' + ABILITIES[d.ability].name + '</div>';
 }
 function rebuildSquad() {
   var all = rosterDefs();
@@ -1198,9 +1190,14 @@ function missionPay(won, rank) {
 }
 function bankMission(won, rank) {
   var pay = missionPay(won, rank);
+  HQ.cleared = HQ.cleared || {};
+  var clearKey = (typeof CUSTOM !== "undefined" && CUSTOM) ? "custom" : MI;
+  var replay = !!HQ.cleared[clearKey];
+  if (replay) pay = Math.max(1, Math.round(pay * 0.25)); /* replays pay 25% */
+  if (S) S._replayPay = replay;
   resolveFallen(won);
   HQ.bucks += pay;
-  if (won) HQ.ops++;
+  if (won && !replay) { HQ.cleared[clearKey] = 1; HQ.ops++; } /* ops: first clears only */
   HQ.inj = HQ.inj || {};
   S.units.forEach(function (u) { if (u.side !== "squad") return; if (!won) return; if (u.wounded) delete HQ.inj[u.id]; if (!u.alive && !isDead(u.id)) HQ.inj[u.id] = 1; });
   S.units.forEach(function (u) { if (u.side === "squad" && u.kills) HQ.kills[u.id] = (HQ.kills[u.id] || 0) + u.kills; });
@@ -1231,7 +1228,7 @@ function renderHQ() {
   el("hq-shop").innerHTML = h;
   ensureBoard();
   var full = rosterDefs().length >= ROSTER_MAX, sc = squadCount();
-  el("hq-crew").innerHTML = '<div style="grid-column:1/-1;font-size:12px;opacity:.8;margin-bottom:2px">Roster ' + rosterDefs().length + '/' + ROSTER_MAX + ' &middot; Squad ' + Math.min(sc, SQUAD_MAX) + '/' + SQUAD_MAX + ' &middot; tap a card to bench or deploy &middot; use the dropdowns to swap weapons and abilities</div>' + rosterDefs().map(function (d) {
+  el("hq-crew").innerHTML = '<div style="grid-column:1/-1;font-size:12px;opacity:.8;margin-bottom:2px">Roster ' + rosterDefs().length + '/' + ROSTER_MAX + ' &middot; Squad ' + Math.min(sc, SQUAD_MAX) + '/' + SQUAD_MAX + ' &middot; tap a card to bench or deploy &middot; weapons and abilities are locked to class</div>' + rosterDefs().map(function (d) {
     var r = rankOf(d.id), k = HQ.kills[d.id] || 0, nx = RANKS.filter(function (x) { return x.k > k; })[0];
     var benched = !!HQ.bench[d.id], wnd = HQ.inj && HQ.inj[d.id];
     var tag = benched ? '<span style="color:#aaa">BENCHED</span>' : (wnd ? '<span style="color:#ff6b5b">WOUNDED</span>' : '<span>' + r.name + '</span>');
@@ -1329,7 +1326,7 @@ if (CUSTOM) (function () {
   MISSION = M; MI = b === 0 ? 1 : b;
   // test wallet + chosen upgrades
   HQ_KEY = "snf_hq_custom";
-  HQ.bucks = 0; HQ.kills = {}; HQ.inj = {}; HQ.recruits = []; HQ.dead = []; HQ.bench = {}; HQ.board = null; HQ.loadout = {}; HQ.owned = {};
+  HQ.bucks = 0; HQ.kills = {}; HQ.inj = {}; HQ.recruits = []; HQ.dead = []; HQ.bench = {}; HQ.board = null; HQ.loadout = {}; HQ.owned = {}; HQ.cleared = {};
   (CUSTOM.upgrades || []).forEach(function (u) { HQ.owned[u] = 1; });
 })();
 var S = null;
@@ -1876,6 +1873,16 @@ function RBoxGeo(w, h, d) {
 /* ---------- combat ---------- */
 function rollDmg(w) { return rand(w.dmg[0], w.dmg[1]); }
 
+function wakeNear(x, y, r) {
+  if (!S || !S.units) return;
+  S.units.forEach(function (u) {
+    if (u.alive && u.asleep && Math.max(Math.abs(u.x - x), Math.abs(u.y - y)) <= r) {
+      u.asleep = false;
+      addLog(u.short + " wakes up! \"Who the hell's out there?\"", "bad");
+      updateLabel(u);
+    }
+  });
+}
 function applyDamage(u, dmg, label, src) {
   if (!u || !u.alive) return;
   dmg = Math.max(1, Math.round(dmg));
@@ -1960,6 +1967,7 @@ async function resolveShot(att, def, opts) {
   } else {
     sfx("miss");
     floatText(def, "MISS", "#d8d0be");
+    wakeNear(def.x, def.y, 2); /* a round cracking past a sleeper wakes him */
     addLog(shooterName + " -> " + targetName + ": " + info.breakdown + " ... MISS", "dim");
     if (info.cover.lv > 0 && info.cover.tile && Math.random() < 0.55) {
       damageCover(info.cover.tile.x, info.cover.tile.y, rand(2, 4));
@@ -1993,6 +2001,7 @@ function damageCover(x, y, amt) {
 async function explodeAt(cx, cy, dmg) {
   if (!inB(cx, cy)) return;
   explosionVisual(cx, cy);
+  wakeNear(cx, cy, 3);
   addLog("The barrel goes up.", "bad");
   for (var y = cy - 1; y <= cy + 1; y++) for (var x = cx - 1; x <= cx + 1; x++) {
     if (!inB(x, y)) continue;
@@ -2421,7 +2430,7 @@ async function enemyAct(e) {
   focusOn(e.x, e.y);
   if (!e || !e.alive || S.over) return;
   if (e.asleep) {
-    var near = squadAlive().some(function (q) { return tileDist(q, e) <= 2; });
+    var near = S.turn >= 2 || squadAlive().some(function (q) { return tileDist(q, e) <= 2; });
     if (!near) { addLog(e.short + " is snoring. Zzz...", "dim"); await sleep(250); return; }
     e.asleep = false;
     addLog(e.short + " wakes up! \"Who the hell's out there?\"", "bad");
@@ -2583,7 +2592,7 @@ function showEnd(won) {
     else rank = "B";
   }
   var pay = bankMission(won, rank);
-  var payTxt = " &middot; <b>+$" + pay + "</b> Beer Bucks";
+  var payTxt = " &middot; <b>+$" + pay + "</b> Beer Bucks" + (S._replayPay ? " (replay pay)" : "");
   var nxt = MISSIONS[MI + 1];
   var tail = !won ? " &middot; Gear up and try again." : FIN ? " &middot; Campaign complete." : MI === 0 ? " &middot; Next: Cold Water." : " &middot; Back to Leon's garage, then: " + nxt.name + (nxt.boss ? " (BOSS)" : "") + ".";
   el("end-next").innerHTML = "Rating <b>" + rank + "</b>" + payTxt + tail;

@@ -42,9 +42,9 @@
     },
     stormstitch: {
       id: "stormstitch", name: "Stormstitch", epithet: "The Glass Shape", style: "storm",
-      dmg: 17, speed: 1.06, pierce: 0.25, crit: 0.05, shots: 1, ignoreWind: 1, stunChance: 0.15, shock: 5,
+      dmg: 17, speed: 1.06, pierce: 0.25, crit: 0.05, shots: 1, ignoreWind: 1, stunChance: 0.15, shock: 12,
       desc: "A storm-forged bow from the Glass Empire.",
-      trait: "Stormstring: ignores wind, pierces 25% armor, +5 shock, 15% stun.", price: 300
+      trait: "Stormstring: ignores wind, pierces 25% armor, +12 shock, 15% stun.", price: 300
     },
     gorewing: {
       id: "gorewing", name: "Gorewing", epithet: "The Fan Shape", style: "scatter",
@@ -199,7 +199,7 @@
     "widow|serrated": { name: "Thousand Cuts", desc: "+1 bleed and +12% critical chance.", bleed: 1, crit: 0.12 },
     "gravebreaker|bodkin": { name: "Can Opener", desc: "Ignores all armor and gains +25% stagger chance.", pierce: 1, stunChance: 0.25 },
     "cinderhorn|fireglyph": { name: "Wildfire", desc: "Burn deals +2 damage each turn and lasts an extra turn.", burnDmg: 2, burnTurns: 1 },
-    "marrowbore|barbed": { name: "Meat Hook", desc: "+4 damage and every hit roots the target for one turn.", dmg: 4, rootOnHit: 1 },
+    "marrowbore|barbed": { name: "Meat Hook", desc: "+4 damage and half of hits root the target for one turn. Nothing roots twice in a row.", dmg: 4, rootOnHit: 1 },
     "thornwake|bluntskull": { name: "Deep Roots", desc: "Stun chance rises to 60% and roots for two turns.", stunSet: 0.60, stunTurns: 2 },
     "stormstitch|stormglass": { name: "Stormlash", desc: "+2 damage, +15% stun chance, +25% critical chance.", dmg: 2, stunChance: 0.15, crit: 0.25 },
     "gorewing|ribspreader": { name: "Butcher's Fan", desc: "Each arrow deals +4 damage and +1 bleed.", dmg: 4, bleed: 1 },
@@ -307,7 +307,7 @@
     },
     {
       id: "c1s3", idx: 2, chapter: 0, name: "The Bell-Ringer", role: "Gate warden of Bellwood", reward: 65,
-      enemy: E("The Bell-Ringer", "Gate warden of Bellwood", { hp: 82, dmg: 11, armor: 2, acc: 0.80, stunChance: 0.25, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Stunning toll", boss: true, range: 55, elev: 1, terrain: "bronze gate ledge" }),
+      enemy: E("The Bell-Ringer", "Gate warden of Bellwood", { hp: 123, dmg: 14, armor: 2, acc: 0.80, stunChance: 0.25, bowStyle: "heavy", palette: "bone", helm: "bell", trait: "Stunning toll", boss: true, range: 55, elev: 1, terrain: "bronze gate ledge" }),
       introTitle: "The Bronze Gate",
       intro: [
         "The Bellwood gate is barred, and the thing that guards it is almost too big to pass through the arch. Its helm is a bronze bell with a single slit.",
@@ -363,7 +363,7 @@
     },
     {
       id: "c2s7", idx: 6, chapter: 1, name: "Abbot Vell the Bellspeaker", role: "Master of Bellwood", reward: 110,
-      enemy: E("Abbot Vell the Bellspeaker", "Master of Bellwood", { hp: 118, dmg: 11, armor: 3, acc: 0.82, volley: 1, bowStyle: "heavy", palette: "gold", helm: "mitre", trait: "Armor 3 · enrages", boss: true, range: 58, elev: 1, terrain: "abbey steps", enrage: { at: 0.45, volley: 2, dmg: 2, text: "The Great Bell Tolls" } }),
+      enemy: E("Abbot Vell the Bellspeaker", "Master of Bellwood", { hp: 177, dmg: 14, armor: 3, acc: 0.82, volley: 1, bowStyle: "heavy", palette: "gold", helm: "mitre", trait: "Armor 3 · enrages", boss: true, range: 58, elev: 1, terrain: "abbey steps", enrage: { at: 0.45, volley: 2, dmg: 2, text: "The Great Bell Tolls" } }),
       introTitle: "Under the Great Bell",
       intro: [
         "Abbot Vell waits beneath the Great Bell, a huge old man in robes stiff with silver thread. He holds up one hand and the bell above him falls silent.",

@@ -59,11 +59,10 @@ export const SYMBOLS = [
   { id: 'Q', name: 'Q', art: 'Q' },
   { id: 'J', name: 'J', art: 'J' },
 ];
-/* Tuned by simulation to about 96.6% RTP. Was 1.54 while per-line flooring
- * and the wild-only underpay were quietly holding RTP down; with both fixed
- * (exact fractional carry + wild-run max) 1.54 would pay about 98.5%, so the
- * scale came down to keep the game's economy where it was designed. */
-export const SCALE = 1.508;
+/* Tuned by simulation to about 96.6% RTP. At 1.508 a 120k-spin sim measured
+ * 93.4% (the advertised 96.6% was ~3.3 pts high); RTP is ~linear in SCALE,
+ * so 1.56 lands on the advertised figure. Re-simmed at 120k paid spins. */
+export const SCALE = 1.56;
 
 const BASE = { J: 14, Q: 14, K: 13, A: 11, fly: 10, fern: 7, acorn: 6, frog: 6, owl: 4, fox: 4, S: 3 };
 const OUTER = { ...BASE };

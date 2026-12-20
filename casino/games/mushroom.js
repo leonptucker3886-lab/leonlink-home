@@ -22,7 +22,7 @@ const reduced = () => state.settings.reduced || matchMedia('(prefers-reduced-mot
 
 /* ---------- rules ---------- */
 const RULES = `<p><b>${E.REELS} reels × ${E.ROWS} rows, ${E.LINES.length} fixed lines.</b> A win starts on reel 1 and runs left to right. Mushroom (the wild) stands in for every symbol except the Spore Lantern, and a line always pays the better of its wild-only run and its substituted run — three wilds in a row pay as three wilds, never as a lesser symbol. Wilds land naturally on reels 2–4 only, so a wild-only line needs a glow spin (below), and five wilds on a line cannot happen.</p>
-  <p><b>Glow meter.</b> Every firefly adds 1 glow and every lantern adds 2. At <b>${E.GLOW_NEED}</b> the meter is full: Mushroom does a stunt and your next paid spin gets <b>${E.GLOW_WILDS} glowing wilds</b>. The meter is saved on this device, so reloading never loses your glow. Your bet locks while the meter is full, so the glow spin pays at the bet that earned it.</p>
+  <p><b>Glow meter.</b> Every firefly adds 1 glow and every lantern adds 2. At <b>${E.GLOW_NEED}</b> the meter is full: Mushroom does a stunt and your next paid spin gets <b>${E.GLOW_WILDS} glowing wilds</b>. The meter is saved on this device, so reloading never loses your glow. Raising your bet scales the meter down in proportion, so the glow spin always pays at the bet that earned it — fill it cheap, and it stays cheap.</p>
   <p><b>Moonlit Spins.</b> 3, 4 or 5+ Spore Lanterns anywhere award <b>${E.FS_TABLE[3]}, ${E.FS_TABLE[4]} or ${E.FS_TABLE[5]}</b> free spins (6 or more lanterns pay and award as 5). Every win during them pays <b>×${E.FS_MULT}</b>. Three or more lanterns during the feature add <b>+${E.FS_RETRIGGER}</b> more spins.</p>
   <p><b>Max win ${E.MAX_WIN}× the bet</b> per paid round.</p>
   <p>Wins are figured exactly and settled in whole Glow: any fraction of a coin carries into your next spin instead of rounding away, so the return is the same at the smallest bet as at the largest. Theoretical RTP <b>about ${E.META.rtp}%</b> from simulated paid rounds of this engine, bonus included. Medium volatility. Hit frequency about 31.6%; Moonlit Spins about 1 in 98 paid spins; Glow meter full about 1 in 16. Every spin — paid and free — draws from the round's fair-play seed stream.</p>
@@ -34,7 +34,21 @@ const rulesBtn = $('#rulesBtn');
 if (rulesBtn) rulesBtn.onclick = () => { sfx('tap'); const info = $('.ms-panel .ghead .info'); if (info) info.click(); };
 
 /* ---------- controls ---------- */
-const bet = BetControl($('#betslot'), { game: 'mushroom', min: 10 });
+/* Glow bet-lock: the meter is earned at a bet, so raising the bet scales
+ * the meter down in proportion (fill at 10, raise to 1,000, and 40 glow
+ * becomes 0). Lowering the bet never adds glow. This kills the bet-switch
+ * exploit at every point in the cycle, not just once the meter is full. */
+let prevBet = null;
+const bet = BetControl($('#betslot'), { game: 'mushroom', min: 10, onChange: v => {
+  if (prevBet && v > prevBet && (glow > 0 || goodboy)) {
+    glow = Math.floor(glow * prevBet / v);
+    if (glow < E.GLOW_NEED) goodboy = false;
+    paintGlow();
+    toast('Bet raised · glow meter scaled to ' + glow + ' / ' + E.GLOW_NEED, 'l');
+  }
+  prevBet = v;
+} });
+prevBet = bet.value;
 const speedKey = 'afterglow:mushroom:speed';
 let speed = localStorage.getItem(speedKey) === 'fast' ? 'fast' : 'normal';
 $$('#spd button').forEach(x => x.classList.toggle('on', x.dataset.s === speed));
@@ -63,11 +77,17 @@ try {
   glow = Math.max(0, Math.min(E.GLOW_NEED, Math.floor(saved.glow) || 0));
   goodboy = !!saved.goodboy;
   if (goodboy) glow = E.GLOW_NEED;
+  // A meter saved at a smaller bet scales down if the bet has since risen
+  // (e.g. changed in another tab), same as raising it here.
+  if (saved.glowBet > 0 && bet.value > saved.glowBet && glow > 0) {
+    glow = Math.floor(glow * saved.glowBet / bet.value);
+    if (glow < E.GLOW_NEED) goodboy = false;
+  }
   game.setCarry(saved.carry);
 } catch (e) {}
 function saveGlow() {
   if (DEMO) return; // demo hooks must not overwrite a real player's meter
-  try { localStorage.setItem(GKEY, JSON.stringify({ glow, goodboy, carry: game.getCarry() })); } catch (e) {}
+  try { localStorage.setItem(GKEY, JSON.stringify({ glow, goodboy, glowBet: bet.value, carry: game.getCarry() })); } catch (e) {}
 }
 const glowbar = $('#glowbar'), glowfill = $('#glowfill'), glowtxt = $('#glowtxt');
 function paintGlow() {
@@ -385,7 +405,7 @@ function paintControls() {
   const s = $('#spin');
   s.disabled = busy;
   s.textContent = busy ? 'SPINNING…' : 'SPIN';
-  bet.disable(busy || goodboy); // glow wilds pay at the bet that filled the meter — no bet-switch exploit
+  bet.disable(busy); // raising the bet scales the glow meter down (see BetControl onChange)
   $$('#spd button').forEach(b => (b.disabled = busy));
 }
 

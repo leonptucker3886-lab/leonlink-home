@@ -88,14 +88,14 @@ window.LL = (function () {
       bonus: 'Redfish in the shallows. The Sunfall Sturgeon far out.',
       fish: { shallow: { redfish: 38, bass: 16, bluegill: 10, carp: 8, boot: 15 },
               mid: { redfish: 30, bass: 14, trout: 12, pike: 12, sturgeon: 4, boot: 10 },
-              deep: { sturgeon: 16, pike: 22, catfish: 18, trout: 12, eel: 6, boot: 10 } } },
+              deep: { sturgeon: 6, pike: 22, catfish: 18, trout: 12, eel: 6, boot: 10 } } },
     { id: 'sound', name: 'Frozen Sound', tag: 'Polar night · aurora', em: 'AURORA',
       blurb: 'Ice to the horizon. The sky moves. The water is still.', unlock: { type: 'wins', n: 1 },
       pal: ['#040a12', '#123044', '#2f5d63'], moon: '#eaf6f7', glow: 'rgba(150,220,210,.35)', water: '#071820', hill: '#0a1a22',
       bonus: 'Whitefish under the ice. Prize: the Aurora Pike.',
       fish: { shallow: { whitefish: 40, perch: 16, bluegill: 8, carp: 6, boot: 16 },
               mid: { whitefish: 30, trout: 18, perch: 12, pike: 10, aurora: 4, boot: 10 },
-              deep: { aurora: 14, pike: 20, trout: 20, catfish: 16, eel: 6, boot: 10 } } }
+              deep: { aurora: 6, pike: 20, trout: 20, catfish: 16, eel: 6, boot: 10 } } }
   ];
   var SPOT_BY = {}; SPOTS.forEach(function (s) { SPOT_BY[s.id] = s; });
 
@@ -509,7 +509,7 @@ window.LL = (function () {
   }
   function tensionBand() {
     var L = lvl('line'), pad = evFx().band || 0;
-    return { lo: clamp(0.3 - 0.02 * L - pad, 0.16, 0.34), hi: clamp(0.78 + 0.03 * L + pad, 0.78, 0.94) };
+    return { lo: clamp(0.3 - 0.02 * L - pad, 0.16, 0.34), hi: clamp(0.68 + 0.03 * L + pad, 0.68, 0.94) }; // hi was 0.78: the fight could not be lost once hooked
   }
 
   // ---------- flow ----------
@@ -1151,7 +1151,7 @@ window.LL = (function () {
       t: TOUR_DUR, dur: TOUR_DUR, score: 0, catches: 0,
       rivals: [
         { name: TOUR_NAMES[0], pts: 0, pace: 3.4 },
-        { name: TOUR_NAMES[1], pts: 0, pace: 4.6 }
+        { name: TOUR_NAMES[1], pts: 0, pace: 3.6 } // was 4.6: home-lake gold was ~19% for typical play
       ]
     };
     document.body.classList.add('tour');

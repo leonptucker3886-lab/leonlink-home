@@ -24,6 +24,7 @@
       atk: 7, def: 2, spd: 7, lvl: 1, xp: 0, cap: 4, tongue: 0,
       items: {}, flags: {}, perks: [], obj: 'Get to Walmart.',
       stolen: 0, goodboy: 0, mine: 0, wins: 0, sold: 0, soldValue: 0,
+      defeated: {}, shops: {}, shopChapter: {},
       started: 0, ended: 0
     };
   }
@@ -42,6 +43,7 @@
       if (!o || o.v !== 1) return false;
       S = o;
       S.items = S.items || {}; S.flags = S.flags || {}; S.perks = S.perks || [];
+      S.defeated = S.defeated || {}; S.shops = S.shops || {}; S.shopChapter = S.shopChapter || {};
       API.S = S;
       return true;
     } catch (e) { return false; }
@@ -177,16 +179,17 @@
     monsters = [];
     punters = [];
     (zone.spawns || []).forEach(function (s, i) {
-      if (!s.cond || s.cond(API)) {
-        monsters.push({ id: s.id, x: s.x, home: s.x, dir: Math.random() < .5 ? -1 : 1, bob: Math.random() * 6, live: true, key: id + ':' + i });
+      var key = id + ':' + i + ':' + s.id;
+      // Defeated spawns stay defeated: re-entering a zone is not a respawn,
+      // so cash/XP can't be farmed by walking in and out. Running or losing
+      // leaves the spawn live for a retry.
+      if ((!s.cond || s.cond(API)) && !(S.defeated && S.defeated[key])) {
+        monsters.push({ id: s.id, x: s.x, home: s.x, dir: Math.random() < .5 ? -1 : 1, bob: Math.random() * 6, live: true, key: key });
       }
     });
     if (flag('ch3')) spawnPunters(true);
-    var shopByZone = { walmart: 'walmart', walmartin: 'walmart', strip: 'courtney', gas: 'clyde' };
-    if (shopByZone[id]) {
-      S.shops = S.shops || {};
-      S.shops[shopByZone[id]] = null;
-    }
+    // Shops do NOT restock on zone entry (that was an infinite goods loop);
+    // they refill when the story chapter advances. See shopStock().
     cam = clamp(S.x - viewW() * .42, 0, Math.max(0, zone.len - viewW()));
     hud();
     $('zonename').textContent = zone.name;
@@ -414,6 +417,7 @@
     if (S.zone === 'shoulder' && id === 'hector' && !flag('firstFight')) {
       (async function () {
         try { await D.scripts.firstFight(API); } catch (e) { console.error(e); }
+        S.defeated = S.defeated || {}; S.defeated[m.key] = 1;
         monsters = monsters.filter(function (x) { return x !== m; });
         document.getElementById('battle').classList.remove('on');
         busy = false; hud(); save();
@@ -424,6 +428,7 @@
       var r = await battle(id, {});
       if (r !== 'win') m.live = true;
       else {
+        S.defeated = S.defeated || {}; S.defeated[m.key] = 1;
         if (id === 'flamingo' && flag('flamingoQuest') && !flag('flamingosDone')) {
           flag('flamingoC', (flag('flamingoC') || 0) + 1);
           if (flag('flamingoC') >= 3) {
@@ -772,11 +777,25 @@
   API.card = card;
 
   /* ---------------------------------------------------------------- shops */
+  function storyChapter() {
+    for (var c = 5; c >= 1; c--) if (flag('ch' + c)) return c;
+    return 1;
+  }
   function shopStock(id) {
-    S.shops = S.shops || {};
-    if (!S.shops[id]) {
+    S.shops = S.shops || {}; S.shopChapter = S.shopChapter || {};
+    var ch = storyChapter();
+    if (!S.shops[id] || (S.shopChapter[id] || 0) < ch) {
+      // First visit, or the story moved on: refill. Walking in and out of
+      // the zone within a chapter changes nothing.
       S.shops[id] = {};
       D.shops[id].stock.forEach(function (s) { S.shops[id][s.id] = s.n; });
+      S.shopChapter[id] = ch;
+    } else if (!flag('shopRescue' + ch) && S.money < 6 && !count('green') && !count('cola') &&
+               D.shops[id].stock.every(function (s) { return D.items[s.id].kind !== 'good' || !(S.shops[id][s.id] > 0); })) {
+      // Anti-softlock, once per chapter: broke, holding nothing to sell, and
+      // this shop is out of goods — one emergency refill of the goods only.
+      flag('shopRescue' + ch, 1);
+      D.shops[id].stock.forEach(function (s) { if (D.items[s.id].kind === 'good') S.shops[id][s.id] = s.n; });
     }
     return S.shops[id];
   }
@@ -1177,7 +1196,7 @@
     var cmds = [
       { id: 'slap', n: 'SLAP', s: 'free · 1× atk', cost: 0 },
       { id: 'spray', n: 'VIBE SPRAY', s: '2 vibe · 1.4× + stun · no item used', cost: 2 },
-      { id: 'talk', n: 'SWEET TALK', s: '1 vibe · charm them out', cost: 1 },
+      { id: 'talk', n: 'SWEET TALK', s: E.boss ? '1 vibe · bosses only soften' : '1 vibe · charm them out', cost: 1 },
       { id: 'guard', n: 'GUARD', s: 'half damage · +2 vibe', cost: 0 },
       { id: 'item', n: 'ITEM', s: 'bags, Pepper Spray, snacks', cost: 0 },
       { id: 'run', n: 'RUN', s: E.boss ? 'not from this' : 'maybe', cost: 0, dis: E.boss }
@@ -1193,7 +1212,7 @@
       box.appendChild(b);
     });
     var charmHint = $('bCharmHint');
-    if (charmHint) charmHint.textContent = E.charm > 0 ? 'CHARM ' + Math.round(E.charm) + '%' : 'CHARM 0%';
+    if (charmHint) charmHint.textContent = 'CHARM ' + Math.round(E.charm) + '%' + (E.boss ? ' (boss cap 50%)' : '');
   }
 
   async function choose(id) {
@@ -1220,7 +1239,9 @@
     if (id === 'talk') {
       S.vibe -= 1;
       var add = 28 + S.lvl * 4 + (S.tongue ? 12 : 0);
-      E.charm = Math.min(100, E.charm + add);
+      // Bosses cap at 50% charm: Sweet Talk softens them, it never talks a
+      // boss out of the fight. Regular enemies still charm out at 100%.
+      E.charm = Math.min(E.boss ? 50 : 100, E.charm + add);
       bfloat('+CHARM', 'charm');
       $('bEnemy').classList.add('charmed');
       setTimeout(function () { $('bEnemy').classList.remove('charmed'); }, 400);

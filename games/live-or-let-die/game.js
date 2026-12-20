@@ -97,15 +97,15 @@ const CHAPTERS = [
   /* ============================== III ============================== */
   {
     key: 'navy', numeral: 'III', char: 'courtney', title: 'Pond Warfare: Navy Sink', gameTitle: 'Pond Warfare: Navy Sink',
-    art: 'art/ch3.jpg', blurb: 'Courtney\'s grid versus Bunny Man\'s homemade navy. Find his boats, call the shots, and do not let him bail out.',
-    tip: 'His flagship bails out of the first hit. Make the second one count.',
+    art: 'art/ch3.jpg', blurb: 'Courtney\'s grid versus Bunny Man\'s homemade navy. Find his boats, call the shots, and sink all three before he sinks your dock.',
+    tip: 'Sonar first, then hunt the edges of the block. Every hit on his Flagship counts.',
     hudPlayer: 'Your dock', hudBoss: 'His navy',
     brief: {
       sub: 'Bunny Man hid three boats in the pond: a three-cell Flagship, a two-cell Gunboat, and a one-cell Minnow. Sink all three before he sinks your dock.',
       how: [
         '<b>Tap a square to fire</b> at Bunny Man\'s pond. He fires back after every shot you take, hit or miss, and he hunts around his hits.',
         '<b>Use SONAR</b> (three pings) to scan a 3×3 block. The number tells you how many hull pieces sit in that block. A ping is free: you still fire after it.',
-        '<b>Watch for Shallow Water.</b> The first time you hit his Flagship, he bails it out and the hit does not count. Hit it again.'
+        '<b>Every hit counts.</b> There is no shallow water to bail into: hit his Flagship and it takes the damage.'
       ],
       keys: ['<b>Tap a square</b> to fire', '<b>Tap SONAR</b>, then tap a square', { kb: '<b>Tab + Enter</b> fires from a keyboard' }]
     },
@@ -118,7 +118,7 @@ const CHAPTERS = [
       { who: 'courtney', kicker: 'What it means', title: 'Two Weeks Ago', text: 'Courtney reads the receipt twice. <b>"Every bit of this was bought before the war even ended."</b> Bunny Man stops paddling. For one second the goofy voice drops. <b>"You\'re a good shot, Courtney. Always were. But you\'re aiming at the wrong pond."</b> Then he kicks across the water toward the bait shack. Courtney does not smile. She checks the next line on the receipt. It is for a card game.' }
     ],
     clue: { no: 'Exhibit C', title: 'The bait shop receipt', text: 'One receipt, one date two weeks before the war ended: a ride-on mower, dog collars, model-boat glue, a fake atomic bomb prop, and a rented flatbed stage. Every "accident" in Sun N Fun was bought and paid for in advance.', foot: 'Recovered after Chapter III' },
-    winTitle: 'Bunny Man\'s Navy Is on the Bottom', winText: 'The bathtub flagship rolls belly-up in a geyser of pond water. He surfaces on a pool noodle with something waterproof in his hand.',     loseHint: 'Use SONAR (it is free) to narrow down where his boats hide. Remember his Flagship bails out of your first hit on it.'
+    winTitle: 'Bunny Man\'s Navy Is on the Bottom', winText: 'The bathtub flagship rolls belly-up in a geyser of pond water. He surfaces on a pool noodle with something waterproof in his hand.',     loseHint: 'Use SONAR (it is free) to narrow down where his boats hide, then work the edges of the block.'
   },
   /* ============================== IV ============================== */
   {
@@ -127,7 +127,7 @@ const CHAPTERS = [
     tip: 'His ears are only a hint. Still ears lean true. Twitching ears lean lie. He can still fool you.',
     hudPlayer: 'Nerve', hudBoss: 'Health',
     brief: {
-      sub: 'Bunny Man wants a game of Cockroach, Foot, Atomic Bomb. Beat him down from 100 health, 25 points at a time. Every round you lose costs 25 nerve, and nerve does not come back. Do not let your own nerve run out.',
+      sub: 'Bunny Man wants a game of Cockroach, Foot, Atomic Bomb. Beat him down from 100 health, 34 points at a time. Every round you lose costs 34 nerve, and nerve does not come back. Do not let your own nerve run out.',
       how: [
         '<b>Know the cycle.</b> Cockroach beats Atomic Bomb (roaches survive). Atomic Bomb beats Foot (it vaporizes it). Foot beats Cockroach (stomp).',
         '<b>Read his ears, but do not trust them.</b> Still ears lean toward the truth. Twitching ears lean toward a lie. Hidden ears tell you nothing. He can still bluff you either way, so watch what he has been throwing.',
@@ -153,7 +153,7 @@ const CHAPTERS = [
     tip: 'Cardboard speakers, a rented crowd, and a contract. Every bar buys him another second to get away.',
     hudPlayer: 'Flow', hudBoss: 'Clout',
     brief: {
-      sub: 'Eee-rabbit (definitely not Bunny Man in a chain) has 100 clout. Four rounds. Tap the beat for your verses, then pick the punchline that ends him.',
+      sub: 'Eee-rabbit (definitely not Bunny Man in a chain) has 92 clout. Four rounds. Tap the beat for your verses, then pick the punchline that ends him.',
       how: [
         '<b>Let him run his mouth.</b> Each round Eee-rabbit drops a verse. Then it is April\'s turn.',
         '<b>Tap the beat.</b> Notes slide toward the gold ring. Tap when a note hits the ring: PERFECT or GOOD scores. Mashing fumbles the next note, so tap on the beat, not at it.',
@@ -852,7 +852,7 @@ const UP = id => !!(window.LLCollection && LLCollection.hasUpgrade(id));
 MiniGames.joust = function (S) {
   const c = S.ctx;
   const LANES = [-132, -90, -48], LANE_NAMES = ['HIGH', 'MID', 'LOW'];
-  let t = 0, phase = 'ready', pt = 0, pass = 1, hpP = 100, hpB = 120; const HPB_MAX = 120;
+  let t = 0, phase = 'ready', pt = 0, pass = 1, hpP = 100, hpB = 170; const HPB_MAX = 170;
   let lane = 1, bLane = 1, feint = false, feintTo = 1, feintShown = false;
   let strikeQ = null, strikeLocked = false, lockedNeedle = 0, needle = 0, sweepDur = 2.2;
   let outcome = null, shake = 0, flash = 0, lunge = 0, finished = false, perfects = 0, cheer = 0, wheelRot = 0, guardY = LANES[1], prevGuardY = LANES[1];
@@ -1632,7 +1632,7 @@ MiniGames.navy = function (S) {
   const ENEMY_DEFS = [{ name: 'Flagship', size: 3 }, { name: 'Gunboat', size: 2 }, { name: 'Minnow', size: 1 }];
   const OWN_DEFS = [{ name: 'Work Barge', size: 3 }, { name: 'Cooler Boat', size: 2 }, { name: 'Minnow', size: 1 }];
   const cellId = (x, y) => String.fromCharCode(65 + x) + (y + 1);
-  let E, P, turn = 'player', over = false, locked = false, sonarMode = false, pings = 2, fogShots = 0, shotsFired = 0, hitsLanded = 0, shallowUsed = false;
+  let E, P, turn = 'player', over = false, locked = false, sonarMode = false, pings = 2, fogShots = 0, shotsFired = 0, hitsLanded = 0;
   let eCells = [], oCells = [], msgEl = null, sonarBtn = null, hintEl = null, gridEl = null;
 
   function makeSide(n, defs) {
@@ -1701,7 +1701,7 @@ MiniGames.navy = function (S) {
     else if (sc !== null) { cls += ' sonar'; html = '<span class="mark">' + sc + '</span>'; }
     el.className = cls; el.innerHTML = html;
     const id = cellId(x, y);
-    el.setAttribute('aria-label', shot ? id + ' — ' + (shot === 'hit' ? 'hit' : shot === 'miss' ? 'miss' : 'bailed out') : sc !== null ? id + ' — sonar ' + sc + ' hull' : 'Fire at ' + id);
+    el.setAttribute('aria-label', shot ? id + ' — ' + (shot === 'hit' ? 'hit' : 'miss') : sc !== null ? id + ' — sonar ' + sc + ' hull' : 'Fire at ' + id);
   }
   function paintEnemyBoat(boat) { boat.cells.forEach(([x, y]) => paintEnemy(x, y)); }
   function paintOwn(x, y) {
@@ -1780,12 +1780,6 @@ MiniGames.navy = function (S) {
       refreshFleets(); updateBars(); endPlayerTurn(); return;
     }
     const boat = E.boats[bi];
-    if (boat.name === 'Flagship' && !shallowUsed && !FX().noBail) {
-      shallowUsed = true; E.shots[y][x] = 'dud'; paintEnemy(x, y); cellBurst(x, y, false, 'dud'); Sound.play('duck');
-      S.toast('SHALLOW WATER — THE HIT DOES NOT COUNT', 1500);
-      setMessage('<b>Shallow water!</b> The Flagship bails out of <b>' + id + '</b>. That hit does not count, and Bunny Man fires back.', 'you');
-      refreshFleets(); endPlayerTurn(); return;
-    }
     E.shots[y][x] = 'hit'; boat.hits++; hitsLanded++; paintEnemy(x, y);
     if (boat.hits >= boat.size) {
       boat.sunk = true; paintEnemyBoat(boat); cellBurst(x, y, false, 'boom'); Sound.play('boom');
@@ -1860,7 +1854,7 @@ MiniGames.navy = function (S) {
 
   function begin() {
     E = makeSide(6, ENEMY_DEFS); P = makeSide(6, OWN_DEFS);
-    turn = 'player'; over = false; locked = false; sonarMode = false; pings = 3 + (FX().pings || 0) + (UP('sonar-buoy') ? 1 : 0); fogShots = FX().fog || 0; shotsFired = 0; hitsLanded = 0; shallowUsed = false; eCells = []; oCells = [];
+    turn = 'player'; over = false; locked = false; sonarMode = false; pings = 3 + (FX().pings || 0) + (UP('sonar-buoy') ? 1 : 0); fogShots = FX().fog || 0; shotsFired = 0; hitsLanded = 0; eCells = []; oCells = [];
     S.dom.innerHTML = '<div class="navy-wrap"><div class="navy-inner">' +
       '<div class="navy-msg" id="nv-msg" aria-live="polite"></div>' +
       '<div class="navy-boards">' +
@@ -1973,12 +1967,12 @@ MiniGames.rps = function (S) {
     else if (info.tell === 'twitch') tellNote = 'His ears were twitching. He named the ' + NAME[info.tauntMove] + ' and threw the ' + NAME[actual] + '.';
     else tellNote = 'His ears were hidden. No tell that time: he could have thrown anything.';
     if (res === 'win') {
-      wins++; hp = Math.max(0, hp - (FX().dmg || 25));
+      wins++; hp = Math.max(0, hp - (FX().dmg || 34));
       line = 'You take the round! ' + cap(BEAT_LINE[move]) + '.';
       el.result.className = 'rps-result';
       Sound.play('rpsWin');
     } else if (res === 'lose') {
-      losses++; nerve = Math.max(0, nerve - 25);
+      losses++; nerve = Math.max(0, nerve - 34) /* symmetric with player damage: first to 3 rounds either way */;
       line = 'He takes the round. ' + cap(BEAT_LINE[actual]) + '.';
       el.result.className = 'rps-result bad';
       Sound.play('rpsLose');
@@ -2095,12 +2089,13 @@ MiniGames.rap = function (S) {
       react: { right: "The crowd starts to chant: APRIL. APRIL. Eee-rabbit's last bar dies in his throat. His chain snaps in April's hand, and he is already looking at the trees.", weak: 'Some of the crowd claps for you. Eee-rabbit is still standing, and the exit is still right behind him.', wrong: "The crowd buys it. Eee-rabbit bows, and the van's engine turns over behind the stage." }
     }
   ];
-  let clout = 100, roundIdx = 0, phase = 'idle', over = false, tapT = 0, endTime = 0;
+  const CLOUT_MAX = 92;
+  let clout = CLOUT_MAX, roundIdx = 0, phase = 'idle', over = false, tapT = 0, endTime = 0;
   let notes = [], floats = [], lineOn = [], ringFlash = 0;
   let perfects = 0, goods = 0, missed = 0, punchRight = 0, hitsTotal = 0;
   let el = {};
 
-  function updateBars() { S.setBars(100 - clout, clout); const bw = $('#hud-b-wrap'); if (bw) bw.classList.toggle('low', clout <= 25); }
+  function updateBars() { S.setBars((CLOUT_MAX - clout) / CLOUT_MAX * 100, clout / CLOUT_MAX * 100); const bw = $('#hud-b-wrap'); if (bw) bw.classList.toggle('low', clout <= 25); }
   function updateHud() { S.setExtra(''); }
   function setHint(t) { if (el.hint) el.hint.textContent = t; }
   function rk() { return clamp(Math.min(S.W / 1100, S.H / 760), .62, 1.05); }
@@ -2304,12 +2299,12 @@ MiniGames.rap = function (S) {
   }
 
   function begin() {
-    clout = 100; roundIdx = 0; phase = 'idle'; over = false; notes = []; floats = []; lineOn = []; ringFlash = 0;
+    clout = CLOUT_MAX; roundIdx = 0; phase = 'idle'; over = false; notes = []; floats = []; lineOn = []; ringFlash = 0;
     perfects = 0; goods = 0; missed = 0; punchRight = 0; hitsTotal = 0;
     S.dom.innerHTML = '<div class="rap-wrap">' +
       '<div class="rap-round" id="rap-round">Round 1 of 4</div>' +
       '<div class="rap-lyrics" id="rap-lyrics">' +
-      '<div class="rap-side eee"><div class="rap-tag">Eee-rabbit <span>Clout 100</span></div><div class="rap-lines" id="rap-eee-lines"></div></div>' +
+      '<div class="rap-side eee"><div class="rap-tag">Eee-rabbit <span>Clout 92</span></div><div class="rap-lines" id="rap-eee-lines"></div></div>' +
       '<div class="rap-side apr"><div class="rap-tag">April <span>Field medic</span></div><div class="rap-lines" id="rap-apr-lines"></div></div>' +
       '</div></div>' +
       '<div class="rap-punch" id="rap-punch" role="dialog" aria-label="Pick a punchline"></div>';
@@ -3132,28 +3127,39 @@ MiniGames.woods = function (S) {
   function sfStage() {
     const mine = beginStage();
     S.setLabels('Health', 'Health'); S.setExtra('<span class="tag">Street Brawler</span>');
-    S.setControls('<div class="ctrl-row ctrl-three"><button class="gbtn" type="button" id="s-block">Block</button><button class="gbtn primary big" type="button" id="s-punch">Punch</button><button class="gbtn" type="button" id="s-kick">Kick</button></div><div class="ctrl-hint">Tap BLOCK when he winds up &middot; PUNCH is fast &middot; KICK hits hard but is slow</div>');
+    S.setControls('<div class="ctrl-row ctrl-three"><button class="gbtn" type="button" id="s-block">Block</button><button class="gbtn primary big" type="button" id="s-punch">Punch</button><button class="gbtn" type="button" id="s-kick">Kick</button></div><div class="ctrl-hint">PUNCH interrupts &middot; he catches KICK mid-wind-up and reads repeats &middot; BLOCK the purple wind-up</div>');
     let t = 0, hpP = 100, hpB = 100, timeLeft = 60, over = false, won = false, overT = 0, ko = 0;
-    let bState = 'idle', bT = 0, bNext = 1.5, bType = 'punch', bDmg = 12;
+    let bState = 'idle', bT = 0, bNext = 1.5, bType = 'punch', bDmg = 12, bArmored = false, bArmorNext = false, lastAtk = '';
     let pState = 'idle', pT = 0, pCD = 0, blockT = 0, shake = 0, flash = 0, msg = '', msgT = 0, hitStop = 0;
     let floats = [];
     function say(text) { msg = text; msgT = .85; }
     function resetSF() {
-      t = 0; hpP = 100; hpB = 100; timeLeft = 60; over = false; won = false; overT = 0; ko = 0; bState = 'idle'; bT = 0; bNext = 1.6; pState = 'idle'; pT = 0; pCD = 0; blockT = 0; shake = 0; flash = 0; msg = ''; msgT = 0; hitStop = 0; floats = [];
+      t = 0; hpP = 100; hpB = 100; timeLeft = 60; over = false; won = false; overT = 0; ko = 0; bState = 'idle'; bT = 0; bNext = 1.6; bArmored = false; bArmorNext = false; lastAtk = ''; pState = 'idle'; pT = 0; pCD = 0; blockT = 0; shake = 0; flash = 0; msg = ''; msgT = 0; hitStop = 0; floats = [];
       S.setBars(100, 100); S.setExtra('<span class="tag">Street Brawler</span>');
     }
     function pPunch() { if (over || pCD > 0 || pState === 'hurt' || active !== mine) return; pState = 'punch'; pT = 0; pCD = .34; Sound.play('tapGood'); resolveHit(9, false); }
-    function pKick() { if (over || pCD > 0 || pState === 'hurt' || active !== mine) return; pState = 'kick'; pT = 0; pCD = .64; Sound.play('whoosh'); resolveHit(15, true); }
+    function pKick() { if (over || pCD > 0 || pState === 'hurt' || active !== mine) return; pState = 'kick'; pT = 0; pCD = .9; Sound.play('whoosh'); resolveHit(15, true); }
     function pBlock() { if (over || pCD > 0 || pState === 'hurt' || active !== mine) return; blockT = .5; pState = 'block'; pT = 0; pCD = .24; Sound.play('block'); }
     function resolveHit(dmg, isKick) {
       if (bState === 'ko') return;
+      const repeat = (isKick ? 'kick' : 'punch') === lastAtk;
+      lastAtk = isKick ? 'kick' : 'punch';
       const L = groundLayout(), W = L.W, H = L.H;
-      if (bState === 'wind') {
-        hpB = Math.max(0, hpB - dmg); bState = 'hurt'; bT = .55; bNext = rnd(1.0, 1.5);
+      if (bState === 'wind' && isKick) {
+        // He catches a kick thrown into his wind-up: no damage, no interrupt,
+        // and Leon is left open. Kick-spam walks straight into the strike.
+        say('KICK CAUGHT! BLOCK!'); addF(floats, W * .64, H * .4, 'CAUGHT', '#ffb09a', 20); Sound.play('block'); pCD = Math.max(pCD, .55);
+      } else if (bState === 'wind' && bArmored) {
+        // The wind-up after an interrupt cannot be interrupted again.
+        const chip = Math.ceil(dmg / 2); hpB = Math.max(0, hpB - chip);
+        say('HE POWERS THROUGH! -' + chip); addF(floats, W * .68, H * .36, '-' + chip, '#ffd88a', 22); Sound.play('strikeHit'); shake = 6;
+      } else if (bState === 'wind') {
+        hpB = Math.max(0, hpB - dmg); bState = 'hurt'; bT = .55; bNext = rnd(.6, 1.0); bArmorNext = true;
         say('INTERRUPTED! -' + dmg); addF(floats, W * .68, H * .36, '-' + dmg, '#ffe08a', 26); Sound.play('strikeHit'); shake = 9; flash = .2; pState = 'idle'; pCD = Math.min(pCD, .26);
-      } else if (!isKick && Math.random() < .32) {
-        say('BLOCKED!'); Sound.play('block'); bNext = Math.min(bNext, .55); addF(floats, W * .64, H * .4, 'BLOCK', '#ffd27a', 18);
+      } else if (Math.random() < .5 + (repeat ? .35 : 0)) {
+        say(repeat ? 'HE READ IT!' : 'BLOCKED!'); Sound.play('block'); bNext = Math.min(bNext, .45); addF(floats, W * .64, H * .4, 'BLOCK', '#ffd27a', 18);
       } else {
+        if (bState === 'hurt') dmg = Math.ceil(dmg / 2); /* no juggling a hurt rabbit for full damage */
         hpB = Math.max(0, hpB - dmg); bState = 'hurt'; bT = isKick ? .44 : .26;
         say(isKick ? 'KICK! -' + dmg : 'PUNCH! -' + dmg); addF(floats, W * .68, H * .36, '-' + dmg, isKick ? '#fff0b8' : '#ffd88a', isKick ? 28 : 22); Sound.play('strikeHit'); shake = 7; flash = .16;
       }
@@ -3176,13 +3182,13 @@ MiniGames.woods = function (S) {
       if (pState === 'hurt' && pT > .46) pState = 'idle';
       if (bState === 'idle') {
         bNext -= dt;
-        if (bNext <= 0) { bState = 'wind'; bT = 0; bType = pick(['punch', 'kick']); bDmg = bType === 'kick' ? 15 : 11; say('BUNNY WINDS UP!'); Sound.play('whoosh'); }
+        if (bNext <= 0) { bState = 'wind'; bT = 0; bArmored = bArmorNext; bArmorNext = false; bType = pick(['punch', 'kick']); bDmg = bType === 'kick' ? 15 : 11; say(bArmored ? 'BUNNY WINDS UP — BLOCK!' : 'BUNNY WINDS UP!'); Sound.play('whoosh'); }
       } else if (bState === 'wind') {
         const windDur = hpB < 45 ? .56 : .76;
         if (bT >= windDur) {
-          bT = 0;
-          if (blockT > 0) { hpP = Math.max(0, hpP - 2); bState = 'hurt'; bT = .62; say('BLOCKED!'); Sound.play('block'); flash = .1; pState = 'idle'; pCD = Math.min(pCD, .2); }
-          else { hpP = Math.max(0, hpP - bDmg); bState = 'strike'; pState = 'hurt'; pT = 0; pCD = Math.max(pCD, .32); say('OUCH! -' + bDmg); addF(floats, S.W * .34, S.H * .38, '-' + bDmg, '#ff9b88', 24); Sound.play('hurt'); shake = 13; flash = .26; }
+          bT = 0; const wasArmored = bArmored; bArmored = false;
+          if (blockT > 0) { hpP = Math.max(0, hpP - 2); bState = 'hurt'; bT = .62; bArmorNext = false; say('BLOCKED!'); Sound.play('block'); flash = .1; pState = 'idle'; pCD = Math.min(pCD, .2); }
+          else { hpP = Math.max(0, hpP - bDmg); bState = 'strike'; pState = 'hurt'; pT = 0; pCD = Math.max(pCD, .32); if (wasArmored) bArmorNext = true; say('OUCH! -' + bDmg); addF(floats, S.W * .34, S.H * .38, '-' + bDmg, '#ff9b88', 24); Sound.play('hurt'); shake = 13; flash = .26; }
           S.setBars(hpP, hpB);
           if (hpP <= 0) { over = true; won = false; overT = 0; pState = 'ko'; ko = 0; Sound.play('boo'); }
         }
@@ -3217,7 +3223,7 @@ MiniGames.woods = function (S) {
       const poseB = bState === 'strike' ? 'strike' : bState, poseL = pState;
       const bobL = poseL === 'idle' ? Math.sin(time / 260) * 3 * k : 0, bobB = poseB === 'idle' ? Math.sin(time / 240 + 1) * 3 * k : 0;
       drawFighter(W * .34, gy + bobL, fs * k * 1.28, false, poseL, time);
-      if (bState === 'wind') glow(c, W * .66, gy - 100 * k, 110 * k, 'rgba(255,90,70,ALPHA)', .3 + .15 * Math.sin(time / 60));
+      if (bState === 'wind') glow(c, W * .66, gy - 100 * k, bArmored ? 150 * k : 110 * k, bArmored ? 'rgba(190,90,255,ALPHA)' : 'rgba(255,90,70,ALPHA)', .3 + .15 * Math.sin(time / 60));
       drawFighter(W * .66, gy + bobB, fs * k * 1.28, true, poseB, time);
       if (blockT > 0) { c.strokeStyle = 'rgba(120,220,255,.75)'; c.lineWidth = 5 * k; c.beginPath(); c.arc(W * .34 + 40 * k, gy - 105 * k, 62 * k, -Math.PI * .42, Math.PI * .42); c.stroke(); }
       // arcade HUD

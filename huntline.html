@@ -186,14 +186,14 @@ var ROUNDS=[
   {range:2,spd:1.0,wind:8,spawn:99,dist:1.05,time:75,final:true,name:'LAST HUNT'}
 ];
 var WEAPONS=[
- {id:'plinker',name:'.22 PLINKER',desc:'Fast · 10 shots · light hit',mag:10,cd:0.22,reload:1.4,dmg:0.4,pellets:1,spread:3,sway:0.7,score:1.15},
- {id:'shotgun',name:'12GA SHOTGUN',desc:'5 pellets · close-range wreck',mag:4,cd:0.95,reload:2.6,dmg:0.45,pellets:5,spread:34,sway:1.15,score:0.95},
- {id:'rifle',name:'.30-06 RIFLE',desc:'Balanced · the classic',mag:5,cd:0.55,reload:2.0,dmg:1,pellets:1,spread:2,sway:1,score:1},
- {id:'longshot',name:'.50 LONGSHOT',desc:'Huge hit · slow · heavy sway',mag:3,cd:1.25,reload:3.0,dmg:2.2,pellets:1,spread:1,sway:1.45,score:1.1}];
+ {id:'plinker',name:'.22 PLINKER',desc:'Fast · 10 shots · light hit',mag:10,cd:0.36,reload:1.4,dmg:0.4,pellets:1,spread:3,sway:0.7,score:1.15,breath:16},
+ {id:'shotgun',name:'12GA SHOTGUN',desc:'5 pellets · close-range wreck',mag:4,cd:1.15,reload:2.6,dmg:0.45,pellets:5,spread:34,sway:1.15,score:0.95,breath:34},
+ {id:'rifle',name:'.30-06 RIFLE',desc:'Balanced · the classic',mag:5,cd:0.90,reload:2.0,dmg:1,pellets:1,spread:2,sway:1,score:1,breath:28},
+ {id:'longshot',name:'.50 LONGSHOT',desc:'Huge hit · slow · heavy sway',mag:3,cd:1.45,reload:3.0,dmg:2.2,pellets:1,spread:1,sway:1.45,score:1.1,breath:42}];
 var SCOPES=[1,2,4];
-var MAG=5, RELOAD_T=2.0, FIRE_CD=0.55; /* defaults; live values come from weapon */
+var MAG=5, RELOAD_T=2.0, FIRE_CD=0.90; /* defaults; live values come from weapon */
 function weaponOf(g){return WEAPONS[(g&&g.weapon)||0]}
-var PAR_SEASON=38000;
+var PAR_SEASON=24000; /* re-simmed: human ~22.9k mean/~37% clear, expert ~31.3k */
 /* hit zones (px at size 1, dist 1) — heart ellipse + body ellipse */
 var ZONES={
   deer:  {body:[34,20],heart:[9,7,14,-2]},
@@ -212,11 +212,11 @@ function newSeason(){
   return {round:0,score:0,streak:0,animals:[],shots:[],popups:[],parts:[],fx:[],
     aim:{x:W/2,y:H*0.55},swayT:0,wind:{x:0,y:0,spd:0,ang:0},
     breath:{m:100,holding:false,locked:false},weapon:2,scope:0,playerHp:3,fmLifeline:true,enemyShots:[],aimMoved:0,ammo:WEAPONS[2].mag,reloading:0,fireCd:0,
-    timeLeft:ROUNDS[0].time,spawnT:1.0,zoom:1,recoil:0,over:false,hits:0,fired:0};
+    timeLeft:ROUNDS[0].time,spawnT:1.0,zoom:1,recoil:0,heat:0,over:false,hits:0,fired:0};
 }
 function startRound(g,i){
   var r=ROUNDS[i];g.round=i;g.timeLeft=r.time;g.animals=[];g.shots=[];g.popups=[];
-  g.ammo=weaponOf(g).mag;g.reloading=0;g.streak=0;g.spawnT=ROUNDS[i].final?0.8:0.6;g.enemyShots=[];
+  g.ammo=weaponOf(g).mag;g.reloading=0;g.streak=0;g.heat=0;g.spawnT=ROUNDS[i].final?0.8:0.6;g.enemyShots=[];
   var a=r.wind*(0.6+Math.random()*0.4);
   g.wind={spd:a,ang:Math.random()*Math.PI*2,x:0,y:0};
   g.wind.x=Math.cos(g.wind.ang)*a;g.wind.y=Math.sin(g.wind.ang)*a*0.4;
@@ -258,10 +258,10 @@ function updateAnimals(g,dt){
       /* time pressure: calm animals may go alert on their own */
       if(Math.random()<dt*0.06){a.state='alert';a.tState=0}
     }else if(a.state==='alert'){
-      a.x+=a.dir*a.vx*dt*0.15;
-      if(a.tState>1.4){a.state='calm';a.tState=0}
+      a.x+=a.dir*a.vx*dt*0.75; /* alert = head up, still moving — a deliberate near-miss buys no slow-mo */
+      if(a.tState>0.9){a.state='calm';a.tState=0}
     }else{ /* flee */
-      a.x+=a.dir*a.vx*dt*2.3;
+      a.x+=a.dir*a.vx*dt*(SPECIES[a.sp].big?1.6:2.3);
     }
     if(ROUNDS[g.round].final&&a.sp==='bunny'&&a.state!=='dead'){
       /* LAST HUNT: he strafes, pauses, glints, shoots back */
@@ -323,7 +323,7 @@ function breathTick(g,dt){
   /* scope zoom feel while steadying — transform only */
   g.zoom=lerp(g.zoom,b.holding?[1.07,1.38,1.85][g.scope||0]:1,Math.min(1,dt*6));
   g.aimMoved=Math.max(0,(g.aimMoved||0)-dt*180);
-  g.recoil=Math.max(0,g.recoil-dt*3);
+  g.recoil=Math.max(0,g.recoil-dt*3);g.heat=Math.max(0,(g.heat||0)-0.5*dt); /* barrel heat cools between paced shots */
 }
 
 /* ============================== shooting ============================== */
@@ -350,11 +350,15 @@ function fire(g){
   if(g.reloading>0||g.fireCd>0)return 'busy';
   if(g.ammo<=0){startReload(g);return 'reloading'}
   var wp=weaponOf(g);
+  var p=effPoint(g); /* aim point BEFORE recoil — recoil is the kick you see after, not a hidden +25px bias on the shot */
   g.ammo--;g.fireCd=wp.cd;g.recoil=wp.id==='longshot'?1.8:wp.id==='shotgun'?1.5:1;g.fired++;g.shake=Math.max(g.shake||0,wp.id==='plinker'?2:6);
-  var p=effPoint(g);
+  g.breath.m=Math.max(0,g.breath.m-(wp.breath||12)); /* every shot costs breath — volume fire winds you */
+  if(g.breath.m<=0){g.breath.locked=true;g.breath.holding=false}
   var travel=0.06+0.08*clamp(g.shotDist||1.2,1,2);
+  var effSpread=wp.spread+(g.heat||0)*3; /* rapid fire heats the barrel and walks shots wide; paced shots cool */
+  g.heat=Math.min(3,(g.heat||0)+1);
   for(var pi=0;pi<wp.pellets;pi++)
-    g.shots.push({x:p.x+(Math.random()-0.5)*2*wp.spread,y:p.y+(Math.random()-0.5)*2*wp.spread*0.7,t:travel,dmg:wp.dmg,score:wp.score});
+    g.shots.push({x:p.x+(Math.random()-0.5)*2*effSpread,y:p.y+(Math.random()-0.5)*2*effSpread*0.7,t:travel,dmg:wp.dmg,score:wp.score});
   if(g.ammo<=0)startReload(g);
   return 'fired';
 }
@@ -365,6 +369,7 @@ function startReload(g){
 function resolveShot(g,s){
   var best=null,bestZone=null;
   for(var i=0;i<g.animals.length;i++){
+    if(g.animals[i].state==='dead')continue; /* a corpse never eats a shot meant for live game */
     var z=hitTest(g.animals[i],s.x,s.y);
     if(z&&(z==='heart'||!bestZone)){best=g.animals[i];bestZone=z}
   }
@@ -374,7 +379,7 @@ function resolveShot(g,s){
     var killed=best.hp<=0;
     var wasWounded=best.wounded;
     var pts=killed?Math.round(scoreShot(best.sp,bestZone,best.dist,g.streak)*(s.score||1)*(wasWounded?0.6:1))
-                   :Math.round(SPECIES[best.sp].base*0.2*best.dist);
+                   :(wasWounded?0:Math.round(SPECIES[best.sp].base*0.2*best.dist)); /* wound points pay once — no farming a big animal hit by hit */
     g.score+=pts;g.streak++;g.hits++;
     bloodBurst(g,s.x,s.y,killed?42:24);
     burst(g,s.x,s.y,best.sp==='stag'||best.sp==='bunny'?'#ffd970':'#fff');
@@ -390,8 +395,8 @@ function resolveShot(g,s){
       g.shake=Math.max(g.shake||0,10);
       if(g.fx.length<32)g.fx.push({t:'ring',x:s.x,y:s.y,age:0,life:0.55,stag:true});
     }else{
-      best.wounded=true;if(ROUNDS[g.round].final){best.vx*=1.12;best.shootT=Math.min(best.shootT,1.6)}else{best.state='flee';best.vx*=1.35}
-      g.popups.push({x:s.x,y:s.y-26,txt:'WOUNDED +'+pts+'  HP '+best.hp,age:0,big:true});
+      best.wounded=true;if(ROUNDS[g.round].final){best.vx=Math.min(best.vx*1.12,130);best.shootT=Math.min(best.shootT,1.6)}else{best.state='flee';best.vx*=1.35}
+      g.popups.push({x:s.x,y:s.y-26,txt:(pts>0?'WOUNDED +'+pts:'HIT')+'  HP '+Math.ceil(best.hp),age:0,big:true});
       g.shake=Math.max(g.shake||0,6);
     }
     return {hit:true,zone:bestZone,pts:pts,killed:killed};
@@ -1146,7 +1151,7 @@ function renderWeapons(){var el=document.getElementById('wpick');el.innerHTML=WE
   el.querySelectorAll('.wbtn').forEach(function(b){b.addEventListener('click',function(){selWeapon=+b.dataset.w;try{localStorage.setItem('hl_weapon',selWeapon)}catch(e){}renderWeapons()})})}
 renderWeapons();
 document.getElementById('scopebtn').addEventListener('pointerdown',function(e){e.preventDefault();G.scope=((G.scope||0)+1)%3;updHUD()});
-document.getElementById('weaponbtn').addEventListener('pointerdown',function(e){e.preventDefault();if(G.reloading>0)return;G.weapon=(G.weapon+1)%WEAPONS.length;selWeapon=G.weapon;G.ammo=weaponOf(G).mag;G.fireCd=Math.max(G.fireCd,0.35);showBanner(weaponOf(G).name,weaponOf(G).desc,1.2);updHUD()});
+document.getElementById('weaponbtn').addEventListener('pointerdown',function(e){e.preventDefault();if(G.reloading>0)return;G.weapon=(G.weapon+1)%WEAPONS.length;selWeapon=G.weapon;G.ammo=Math.min(G.ammo,weaponOf(G).mag);G.fireCd=Math.max(G.fireCd,0.9); /* switching is not a free reload */showBanner(weaponOf(G).name,weaponOf(G).desc,1.2);updHUD()});
 function startGame(){
   try{SFX.unlock();SFX.round()}catch(e){}
   fit();

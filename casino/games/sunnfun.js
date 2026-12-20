@@ -1,5 +1,5 @@
 import { boot, $, $$, BetControl, gameHeader, startRound, sfx, buzz, burst, pushRecent, fmtFull, fmtX, unlock, sleep, state, toast } from '/casino/core/ag.js';
-import { SYMS, PAYLINES, gridFrom, evaluate, JP_CHANCE, JP_RATE, JP_SEED, FS_AWARD } from '/casino/games/sunnfun-engine.js';
+import { SYMS, PAYLINES, gridFrom, evaluate, JP_CHANCE, JP_RATE, JP_SEED, JP_SEED_MULT, FS_AWARD } from '/casino/games/sunnfun-engine.js';
 
 boot({ nav: 'games' });
 const KEY = 'afterglow:snf';
@@ -15,7 +15,7 @@ gameHeader($('#panel'), {
   rules: `<p>Three reels, three rows, <b>5 paylines</b>: the three rows plus both diagonals. Line-up three matching symbols on a line to win that symbol's multiple of your total bet. Every winning line pays.</p>
   <table class="pt">${pay.map(s => `<tr><td>${s.e}</td><td>${s.name}</td><td class="n">${s.p3}×</td></tr>`).join('')}
   <tr><td>👙</td><td>2 scatters anywhere</td><td class="n">2×</td></tr><tr><td>👙</td><td>3+ scatters: pays 10× + ${FS_AWARD} free spins</td><td class="n">10×</td></tr></table>
-  <p><b>Free spins</b> play at your triggering bet and can retrigger. <b>Progressive jackpot:</b> 2% of every bet feeds the pot. Three 🛻 trucks on any line gives a 1-in-10 shot at the pot — your share scales with your bet (full pot at 100+).</p>
+  <p><b>Free spins</b> play at your triggering bet and can retrigger. <b>Progressive jackpot:</b> 2% of every bet feeds the pot. Three 🛻 trucks on any line gives a 1-in-10 shot at the pot — the pot seeds at ${JP_SEED_MULT}× your bet, plus the contributions since the last hit.</p>
   <p>Original Sun N Fun game by Leon. Rebalanced for AFTERGLOW: 96.7% RTP, measured over 5M simulated spins.</p>`,
 });
 const bet = BetControl($('#panel'), { game: 'sunnfun' });
@@ -87,7 +87,10 @@ async function play() {
   total += res.total; lines += res.lines.length; fsLeft += res.fs;
   show(grid, res, b);
   if (res.truckLine && (await round.float()) < JP_CHANCE) {
-    jackpot = Math.floor(store.jp * Math.min(1, b / 100)); store.jp = Math.max(JP_SEED, store.jp - jackpot); // pool share scales with bet — min-bet farming can't drain it keep(); paintJp();
+    // Seed scales with bet (250x, = 25,000 at bet 100) plus contributions
+    // above the seed, so min-bet play is no longer positive-EV.
+    jackpot = Math.floor(JP_SEED_MULT * b + Math.max(0, store.jp - JP_SEED));
+    store.jp = JP_SEED; keep(); paintJp();
     $('#msg').textContent = `🏆 JACKPOT! +${fmtFull(jackpot)} 🏆`; sfx('cash');
     await sleep(900);
   }

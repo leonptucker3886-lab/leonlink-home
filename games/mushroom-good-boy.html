@@ -91,9 +91,9 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 <div id="how" style="display:none;margin-top:14px"><div class="how">
 <div><b>Drag anywhere</b>Your finger is the leash. Mushroom runs where you drag — finger down, he moves.</div>
 <div><b>Pick up, carry home</b>Run into whoever needs saving. Carry them to the glowing porch. One at a time — he's strong, not magic.</div>
-<div><b>BARK!</b>Scatters bees, sparks and worse for a few seconds. Also calls the scared ones toward you.</div>
+<div><b>BARK!</b>Scatters bees, sparks and worse for a few seconds. Also calls the nearest scared one toward you.</div>
 <div><b>DASH</b>A burst of speed with a blink of invincibility. Thread the gap instead of taking the hit.</div>
-<div><b>Don't get hit</b>Three hearts. A hit drops who you're carrying and breaks your streak. Once a night, if the fatal hit lands while you're carrying somebody, Field Marshall — moss, gold stars, coffee in hand — steps out of the dark on the hit that would end it. He saw nothing. NOTICED stays 0.</div>
+<div><b>Don't get hit</b>Three hearts. A hit drops who you're carrying and breaks your streak. Near misses pay bonus points. Once a night, if the fatal hit lands while you're carrying somebody, Field Marshall — moss, gold stars, coffee in hand — steps out of the dark on the hit that would end it. He saw nothing. NOTICED stays 0.</div>
 </div></div>
 </div>
 
@@ -115,31 +115,31 @@ a.back{color:#ffd25a;font-weight:700;text-decoration:none}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const W=400,H=560,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LEVELS=[
-{name:"1 · Rising Creek",title:"The creek is rising",time:70,hazards:4,hzSpeed:80,hzKind:"water",
+{name:"1 · Rising Creek",title:"The creek is rising",time:35,hazards:4,hzSpeed:80,hzKind:"water",
  brief:"Rain up the holler, creek over the lane, and the county already posted the flood notice nobody read. Three little ones stranded on the wrong side. Carry them to the lit porch. Courtney's inside, third glass of wine in, crediting the weather for everything.",
  targets:["kitten","pup","duckling"],safeLabel:"LIT PORCH",
  lines:[["Courtney","Huh. Water just… went back down. Must've been the wind."],["Courtney","Did somebody move my cat? …No. Cats move themselves."],["Courtney","Weird night. Anyway. Tea."]]},
-{name:"2 · Bee Picnic",title:"Bees at the picnic",time:70,hazards:5,hzSpeed:96,hzKind:"bee",
+{name:"2 · Bee Picnic",title:"Bees at the picnic",time:35,hazards:5,hzSpeed:96,hzKind:"bee",
  brief:"Ali's uncle got six beers deep, swore he could move a beehive by hand, and proved himself wrong in front of everybody. The swarm is out for revenge and three grown folks are frozen where they stand. Get them to the screened porch. Ali has headphones on. She will notice nothing.",
  targets:["uncle","grandma","cat"],safeLabel:"SCREENED PORCH",
  lines:[["Uncle Ray","I had 'em handled. Mostly. …Who carried me?"],["Ali","Grandma, how'd you get up here? …You walked? OK."],["Ali","I swear the picnic moved itself. Whatever. More wine."]]},
-{name:"3 · Porch Sparks",title:"Sparks on Clyde's porch",time:75,hazards:5,hzSpeed:108,hzKind:"spark",
+{name:"3 · Porch Sparks",title:"Sparks on Clyde's porch",time:40,hazards:5,hzSpeed:108,hzKind:"spark",
  brief:"Clyde lit the burn barrel, cracked a cold one, and passed out in his chair like a man with no rent due tomorrow. Sparks are crawling toward the porch — and the rent envelope is in that tackle box. Carry his prized things to the gravel. Clyde will blame the rain.",
  targets:["chicken","tacklebox","guitar"],safeLabel:"THE GRAVEL",
  lines:[["Clyde","…rain put it out. Knew it would."],["Clyde","Who moved my tackle box? …I must've. Sleepwalkin' again."],["Clyde","Guitar's fine. Everything's fine. Back to sleep."]]},
-{name:"4 · Lantern Hollow",title:"Lost in Lantern Hollow",time:80,hazards:6,hzSpeed:118,hzKind:"shadow",
+{name:"4 · Lantern Hollow",title:"Lost in Lantern Hollow",time:45,hazards:6,hzSpeed:118,hzKind:"shadow",
  brief:"April's moonlight lantern walk — wine, feelings, one questionable ex tagging along — scattered when the fog came down. Three walkers lost between the trees, something tall moving out there, and nobody's phone has signal. Bring them to the lantern light. April will thank the moon.",
  targets:["walker","walker","walker"],safeLabel:"LANTERN LIGHT",
  lines:[["April","The moon guided us home. I felt it."],["April","We just followed the light. …What light? The moon, obviously."],["April","Everyone's safe. The hollow provides."]]},
-{name:"5 · Bunny Man",title:"The Bunny Man comes",time:85,hazards:6,hzSpeed:128,hzKind:"bunny",
+{name:"5 · Bunny Man",title:"The Bunny Man comes",time:50,hazards:6,hzSpeed:128,hzKind:"bunny",
  brief:"Last one. The Bunny Man is walking the lane, and three grown folks drank themselves to sleep on their porches where he can find them. No lock, no light, no sense. Carry them inside before he reaches them. Leon's asleep too. But Leon… Leon might notice.",
  targets:["sleeper","sleeper","sleeper"],safeLabel:"INSIDE THE LIGHT",
  lines:[["Marcus","…did I fall asleep out here? Nah. I walked in."],["Ali","I don't remember coming inside. Huh."],["Courtney","Somebody's looking out for us. …Probably the wind."]]}
 ];
-let level=0,pts=+(localStorage.getItem('goodboy_pts')||0),best=+(localStorage.getItem('goodboy_best')||0);
-let state='brief',dog,targetList,hazards,carrying,rescued,hearts,timeLeft,barkCd,invuln,shake,parts,sayTimer,tick=0,dashCd=0,dashT=0,streak=0,nearCd=0,fmUsed=false,fmT=0;
+let level=0,pts=0,levelStartPts=0,best=+(localStorage.getItem('goodboy_best_run')||0); /* pts reset every run; best = best single run */
+let state='brief',dog,targetList,hazards,carrying,rescued,hearts,timeLeft,barkCd,invuln,shake,parts,sayTimer,tick=0,dashCd=0,dashT=0,streak=0,nearCd=0,nearCount=0,fmUsed=false,fmT=0;
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem('goodboy_pts',pts)}
+function save(){} /* pts are per-run now — nothing cumulative to persist */
 function renderLevels(){$('levels').innerHTML=LEVELS.map((l,i)=>'<div class="lv '+(i<level?'done':i===level?'on':'')+'">'+(i<level?'✓ ':'' )+l.name.split('·')[1].trim()+'</div>').join('')}
 function showOverlay(title,text,btn){$('ovTitle').textContent=title;$('ovText').textContent=text;$('overlayStart').textContent=btn;$('overlay').style.display='flex';}
 function brief(){const L=LEVELS[level];state='brief';$('brief').style.display='block';$('end').style.display='none';
@@ -149,20 +149,22 @@ function brief(){const L=LEVELS[level];state='brief';$('brief').style.display='b
  renderLevels();setup(true);draw();}
 function setup(preview){const L=LEVELS[level];
  dog={x:200,y:480,vx:0,vy:0,face:1,run:0};
- carrying=null;rescued=0;hearts=3;timeLeft=L.time;barkCd=0;invuln=0;shake=0;parts=[];dashCd=0;dashT=0;streak=0;nearCd=0;
+ carrying=null;rescued=0;hearts=3;timeLeft=L.time;barkCd=0;invuln=0;shake=0;parts=[];dashCd=0;dashT=0;streak=0;nearCd=0;nearCount=0;
  const spots=[[70,120],[330,150],[200,80]];
  targetList=L.targets.map((k,i)=>({kind:k,x:spots[i][0],y:spots[i][1],state:'wait',bob:Math.random()*6,call:0}));
  hazards=[];for(let i=0;i<L.hazards;i++){const a=Math.random()*6.28;
   hazards.push({x:60+Math.random()*280,y:90+Math.random()*300,vx:Math.cos(a)*L.hzSpeed,vy:Math.sin(a)*L.hzSpeed,stun:0,ph:Math.random()*6});}
 }
-function start(){setup(false);state='play';$('brief').style.display='none';$('overlay').style.display='none';$('stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});say('Mushroom','(Nobody is watching. Perfect. Work to do.)');}
+function start(){if(level===0){pts=0;levelStartPts=0;}else{pts=levelStartPts;} /* retrying a level replays its points, never farms them */ setup(false);state='play';$('brief').style.display='none';$('overlay').style.display='none';$('stage').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});say('Mushroom','(Nobody is watching. Perfect. Work to do.)');}
 function say(who,text){$('sayWho').textContent=who.toUpperCase();$('sayText').textContent=text;$('say').classList.add('show');
  clearTimeout(sayTimer);sayTimer=setTimeout(()=>$('say').classList.remove('show'),3400);}
 function burst(x,y,c,n){if(RM)return;for(let i=0;i<(n||14);i++){const a=Math.random()*6.28,s=40+Math.random()*110;
  parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:.7,c});}}
 function bark(){if(state!=='play'||barkCd>0)return;barkCd=5;burst(dog.x,dog.y,'#ffd25a',18);
- hazards.forEach(h=>{if(Math.hypot(h.x-dog.x,h.y-dog.y)<150){h.stun=2.6;const a=Math.atan2(h.y-dog.y,h.x-dog.x);h.vx=Math.cos(a)*LEVELS[level].hzSpeed;h.vy=Math.sin(a)*LEVELS[level].hzSpeed;}});
- targetList.forEach(t=>{if(t.state==='wait')t.call=1.6;});
+ hazards.forEach(h=>{if(Math.hypot(h.x-dog.x,h.y-dog.y)<100){h.stun=1.6;const a=Math.atan2(h.y-dog.y,h.x-dog.x);h.vx=Math.cos(a)*LEVELS[level].hzSpeed;h.vy=Math.sin(a)*LEVELS[level].hzSpeed;}});
+ /* call only the NEAREST waiting one, briefly — no porch camping while all three walk in */
+ let nearT=null,nearD=1e9;targetList.forEach(t=>{if(t.state==='wait'){const d=Math.hypot(t.x-dog.x,t.y-dog.y);if(d<nearD){nearD=d;nearT=t;}}});
+ if(nearT)nearT.call=0.8;
  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=bark.ac||(bark.ac=new AC());const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(220,ac.currentTime);o.frequency.exponentialRampToValueAtTime(90,ac.currentTime+.16);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2);}}catch(e){}
 }
 $('bark').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();bark();});
@@ -205,7 +207,7 @@ function step(dt){tick+=dt;if(state!=='play'){draw();return;}
   if(h.x<20||h.x>W-20)h.vx*=-1;if(h.y<50||h.y>H-110)h.vy*=-1;
   h.x=Math.max(16,Math.min(W-16,h.x));h.y=Math.max(44,Math.min(H-104,h.y));
   const hd=Math.hypot(h.x-dog.x,h.y-dog.y);
-  if(state==='play'&&nearCd<=0&&hd>=34&&hd<52&&Math.hypot(dog.vx,dog.vy)>60){nearCd=1.2;pts+=10;save();burst(dog.x,dog.y-24,'#9fd8ff',5);say('Mushroom','(Close one. +10. Nobody saw that either.)');}
+  if(state==='play'&&nearCd<=0&&nearCount<5&&hd>=34&&hd<52&&Math.hypot(dog.vx,dog.vy)>60){nearCd=1.2;nearCount++;pts+=10;save();burst(dog.x,dog.y-24,'#9fd8ff',5);say('Mushroom','(Close one. +10. Nobody saw that either.)');}
   if(invuln<=0&&hd<34){hearts--;streak=0;invuln=1.6;shake=1;burst(dog.x,dog.y,'#ff6b6b',16);
    const wasCarrying=!!carrying;if(carrying&&!(hearts<=0&&!fmUsed)){carrying.state='wait';carrying.x=dog.x+30;carrying.y=Math.max(70,dog.y-40);carrying=null;}
    if(hearts<=0&&!fmUsed&&wasCarrying){fmUsed=true;hearts=1;pts=Math.max(0,pts-100);save();invuln=2.6;fmT=3.4;hazards.forEach(hh=>hh.stun=Math.max(hh.stun,2.8));burst(dog.x,dog.y-30,'#ffd25a',30);
@@ -219,13 +221,13 @@ function step(dt){tick+=dt;if(state!=='play'){draw();return;}
  if(timeLeft<=0&&state==='play')fail('The clock ran out. Whatever was coming, came. Mushroom sits in the lane, looking at the trailers, already planning tomorrow night.');
  draw();
 }
-function levelDone(){const bonus=Math.round(timeLeft)*2;pts+=bonus;save();state='done';
+function levelDone(){const bonus=Math.round(timeLeft)*2;pts+=bonus;levelStartPts=pts;save();state='done';
  if(level>=LEVELS.length-1){ending();}
  else{level++;brief();say('Mushroom','(One more. Then maybe a nap. Maybe.)');}}
 function fail(text){state='done';$('brief').style.display='block';$('briefTitle').textContent='Not tonight.';
  $('briefText').textContent=text;$('startBtn').textContent='Try this rescue again';renderLevels();
  showOverlay('Not tonight.',text,'↻ Try this rescue again');}
-function ending(){state='end';best=Math.max(best,pts);localStorage.setItem('goodboy_best',best);
+function ending(){state='end';best=Math.max(best,pts);localStorage.setItem('goodboy_best_run',best);
  $('brief').style.display='none';$('end').style.display='block';renderLevels();
  $('endText').textContent='Five rescues. Fifteen souls carried through water, bees, sparks, fog and the Bunny Man himself. Courtney credits the wind. Clyde credits the rain. April credits the moon. Then the porch door opens, and Leon looks down at the wet, tired, tail-wagging dog at his feet. “Good boy, Mushroom.” Somebody noticed. The only somebody who ever had to. Good Boy points: '+pts+' (best '+best+').';
  $('endNoticed').textContent='1';$('noticedTop').textContent='1';burst(200,300,'#ffd25a',40);draw();}
@@ -341,35 +343,50 @@ function drawFieldMarshall(){const x=52,y=H-118+Math.sin(tick*2)*2;ctx.save();ct
  ctx.fillStyle='#ffd25a';ctx.font='900 10px system-ui';ctx.fillText('FIELD MARSHALL',x,y+68);ctx.restore();}
 function drawDog(){const x=dog.x,y=dog.y,f=dog.face;
  if(invuln>0&&Math.floor(tick*12)%2===0)ctx.globalAlpha=.45;
- ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(x,y+20,26,7,0,0,7);ctx.fill();
- const wag=Math.sin(tick*14)*8,leg=Math.sin(dog.run)*9;
+ ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(x,y+21,30,7.5,0,0,7);ctx.fill();
+ const wag=Math.sin(tick*14)*8,leg=Math.sin(dog.run)*8;
  ctx.save();ctx.translate(x,y);ctx.scale(f,1);
- // tail
- ctx.strokeStyle='#a85a2e';ctx.lineWidth=7;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-24,-6);ctx.quadraticCurveTo(-38,-16,-36,-26+wag);ctx.stroke();
- // legs
- ctx.strokeStyle='#c47a42';ctx.lineWidth=8;
- [[-16,leg],[14,-leg],[-8,-leg],[20,leg]].forEach(p=>{ctx.beginPath();ctx.moveTo(p[0],8);ctx.lineTo(p[0]+p[1]*.6,22);ctx.stroke();});
- // body red-tan, white chest
- ctx.fillStyle='#c47a42';ctx.beginPath();ctx.ellipse(0,0,28,17,0,0,7);ctx.fill();
- ctx.fillStyle='#fff6ea';ctx.beginPath();ctx.ellipse(14,4,15,13,0,0,7);ctx.fill();
- // head
- ctx.fillStyle='#c47a42';ctx.beginPath();ctx.arc(28,-13,16,0,7);ctx.fill();
- // white blaze + muzzle
- ctx.fillStyle='#fff6ea';ctx.beginPath();ctx.ellipse(38,-8,11,9,0,0,7);ctx.fill();
- ctx.fillRect(30,-28,7,16);
- // ears flopping
- ctx.fillStyle='#a85a2e';const flop=Math.sin(dog.run)*3;
- ctx.beginPath();ctx.ellipse(18,-24+flop,7,12,.6,0,7);ctx.fill();
- // nose pink-brown, eye, tongue
- ctx.fillStyle='#8a4a44';ctx.beginPath();ctx.ellipse(48,-10,5,4,0,0,7);ctx.fill();
- ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(33,-17,2.8,0,7);ctx.fill();
- ctx.fillStyle='#ff8aa0';ctx.beginPath();ctx.ellipse(42,1,4,7,.3,0,7);ctx.fill();
+ // tail — thick, red-tan
+ ctx.strokeStyle='#a85a2e';ctx.lineWidth=8;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-25,-7);ctx.quadraticCurveTo(-38,-15,-35,-25+wag);ctx.stroke();
+ // legs — short and stocky, white socks
+ ctx.strokeStyle='#c47a42';ctx.lineWidth=10;
+ [[-17,leg],[13,-leg],[-9,-leg],[19,leg]].forEach(p=>{ctx.beginPath();ctx.moveTo(p[0],7);ctx.lineTo(p[0]+p[1]*.55,20);ctx.stroke();});
+ ctx.strokeStyle='#fff6ea';ctx.lineWidth=9;
+ [[-17,leg],[19,leg]].forEach(p=>{ctx.beginPath();ctx.moveTo(p[0]+p[1]*.45,16);ctx.lineTo(p[0]+p[1]*.55,21);ctx.stroke();});
+ // body — broad red-tan pit chest/shoulders, big white chest and neck
+ ctx.fillStyle='#c47a42';ctx.beginPath();ctx.ellipse(-1,0,30,19,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(15,-3,17,17,0,0,7);ctx.fill(); /* shoulder mass */
+ ctx.fillStyle='#fff6ea';ctx.beginPath();ctx.ellipse(18,2,17,14,0,0,7);ctx.fill(); /* white chest */
+ ctx.strokeStyle='#c47a42';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(20,6);ctx.lineTo(20+leg*.55,20);ctx.stroke(); /* front leg over the chest */
+ ctx.strokeStyle='#fff6ea';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(20+leg*.45,16);ctx.lineTo(20+leg*.55,21);ctx.stroke();
+ ctx.beginPath();ctx.ellipse(23,-7,12,13,0,0,7);ctx.fill(); /* white neck up to the jaw */
+ // head — broad skull and cheeks, short muzzle
+ ctx.fillStyle='#c47a42';ctx.beginPath();ctx.ellipse(29,-15,18,16,0,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(26,-6,15,11,0,0,7);ctx.fill(); /* jaw/cheek */
+ // white blaze running down into the white muzzle
+ ctx.fillStyle='#fff6ea';ctx.beginPath();ctx.moveTo(33,-31);ctx.lineTo(38,-30);ctx.lineTo(42,-14);ctx.lineTo(34,-13);ctx.closePath();ctx.fill();
+ ctx.beginPath();ctx.ellipse(39,-7,10,9,0,0,7);ctx.fill();
+ // floppy tan ear with pink inner
+ const flop=Math.sin(dog.run)*3;
+ ctx.fillStyle='#a85a2e';ctx.beginPath();ctx.ellipse(15,-23+flop,6.5,11,.9,0,7);ctx.fill();
+ ctx.fillStyle='#d89a8a';ctx.beginPath();ctx.ellipse(17,-21+flop,3,6.5,.9,0,7);ctx.fill();
+ // tan patch over the nose, pink-brown nose (his markings)
+ ctx.fillStyle='#b06a3c';ctx.beginPath();ctx.ellipse(43,-13,5.5,3.8,-.4,0,7);ctx.fill();
+ ctx.beginPath();ctx.ellipse(45,-3,3.5,2.6,.5,0,7);ctx.fill();
+ ctx.fillStyle='#9a5a52';ctx.beginPath();ctx.ellipse(47,-9,5.5,4.5,0,0,7);ctx.fill();
+ ctx.fillStyle='#6e3b36';ctx.beginPath();ctx.ellipse(49,-9,1.6,2.2,.3,0,7);ctx.fill();
+ // amber eye
+ ctx.fillStyle='#c9862b';ctx.beginPath();ctx.arc(33,-18,3.6,0,7);ctx.fill();
+ ctx.fillStyle='#1a120a';ctx.beginPath();ctx.arc(33.6,-18,1.9,0,7);ctx.fill();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(34.4,-19.2,.9,0,7);ctx.fill();
+ // tongue
+ ctx.fillStyle='#ff8aa0';ctx.beginPath();ctx.ellipse(41,1,3,5.5,.3,0,7);ctx.fill();
  // collar
- ctx.strokeStyle='#b3232a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(20,-8,13,.4,2.4);ctx.stroke();
- ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(24,4,3.6,0,7);ctx.fill();
+ ctx.strokeStyle='#b3232a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(20,-8,14,.4,2.4);ctx.stroke();
+ ctx.fillStyle='#ffd25a';ctx.beginPath();ctx.arc(24,5,3.6,0,7);ctx.fill();
  ctx.restore();ctx.globalAlpha=1;
- if(barkCd<=0&&state==='play'){ctx.strokeStyle='#ffd25a88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,40+4*Math.sin(tick*4),0,7);ctx.stroke();}
+ if(barkCd<=0&&state==='play'){ctx.strokeStyle='#ffd25a88';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,42+4*Math.sin(tick*4),0,7);ctx.stroke();}
 }
 $('startBtn').onclick=start;$('overlayStart').onclick=start;
 $('howBtn').onclick=()=>{const h=$('how');h.style.display=h.style.display==='none'?'block':'none';};

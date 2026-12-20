@@ -4,6 +4,16 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'week-sim-balance-pass',d:'2026-12-20',cat:'game',v:'Sim balance pass',
+ t:'Every game built this week got simulated — and fixed',
+ s:'12 games, typical vs blind play, exploits hunted down: Courtney learned magic and backing up stopped working, Mushroom looks like Mushroom, slots exploits closed, Redquiver v1.9.',
+ details:['Courtney\'s Big Adventure: magic is in — Spark, Lantern Nova, Flamingo Decoy, Creek Mend on a mana bar. Backing straight up while firing now gets you run down (pack aggro, catch-up pursuit, pursuit lunge, shots fall short); strafe sideways. Squirrel Shot no longer bypasses the boss shield.',
+ 'Good Boy: porch-camping bark exploit dead (nearest target only), timers 35-50s, points reset per run, and Mushroom\'s sprite redrawn stockier to match the real dog — white blaze and chest, pink-brown nose, amber eye. Camper sim 100% to 0%, typical full game 88.8%.',
+ 'Redquiver v1.9.0: parry-spam, bleed stacking, root-lock and mana farming fixed; feints now catch prompt-tappers. Typical late/final boss 61/58%, blind near zero, nothing above 90%. Offline download updated.',
+ 'Slots: Mushroom glow bet-switch exploit (783-886% RTP) closed, plain RTP now an honest 96.6%; Pig Pit jackpot scales with bet, no more 104% at small bets.',
+ 'Huntline: recoil bias fixed (shots land where the reticle says), fire-spam cooled down, par 24,000. Live or Let Die: kick-spam and same-lane spam punished, RPS fair both ways. War Over Bunny Man: loadout locked to class, replay farming cut to 25%.',
+ 'Bail Money bosses resist Sweet Talk and the world stops restocking itself; Game Night seats rotate fair; Fishing legendaries and tournament rebalanced; Bowling house ball can strike; Neon Mini Golf physics fixed for 120Hz phones.'],
+ u:'/lobby/',ul:'Play the fixed games'},
 {id:'best-popes-blog',d:'2026-12-20',cat:'material',v:'New blog',
  t:'The Best Popes in History, Ranked — With Antipopes',
  s:'Five-score ranking system; every good pope paired with a worst-pope contrast; antipopes explained and four ranked.',

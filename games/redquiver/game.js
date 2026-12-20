@@ -4,7 +4,7 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
-  var VERSION = "1.8.0";
+  var VERSION = "1.9.0";
   if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
   function fillVersion() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
@@ -175,6 +175,7 @@
     var armorFactor = head ? 0.6 : zone === "torso" ? 1 : 0.5;
     var armorEff = (target.armor || 0) * armorFactor * (1 - (profile.pierce || 0));
     var dmg = Math.max(1, Math.round(raw - armorEff));
+    if (profile.shock) dmg += Math.round(profile.shock * (opts.dmgScale || 1)); /* v1.9: Stormstitch shock is real (+12 on hit), not a dead stat */
     if (opts.firstShot && profile.firstShot) dmg += profile.firstShot;
     return { dmg: dmg, crit: crit, head: head, zone: zone, armorEff: armorEff, raw: raw };
   }
@@ -197,7 +198,7 @@
       e.dmg = Math.round(def.dmg + (cycle - 1) * 1.3);
       e.acc = Math.min(0.93, def.acc + 0.01 * (cycle - 1));
     }
-    e.maxHp = e.hp; e.bleed = 0; e.stun = 0; e.enraged = false; e.dead = false;
+    e.maxHp = e.hp; e.bleed = 0; e.stun = 0; e.rootImmune = 0; e.enraged = false; e.dead = false;
     e.volley = Math.max(1, e.volley || 1); e.armor = e.armor || 0; e.dodge = e.dodge || 0; e.kind = e.kind || "archer";
     return e;
   }
@@ -274,7 +275,7 @@
     ember: { id: "ember", name: "Ember Arc", cost: 25, col: "#ff8a3a", desc: "Burn 4x2 on hit · breaks barriers twice as fast" },
     frost: { id: "frost", name: "Frostbind", cost: 30, col: "#9fe1ff", desc: "65% root on hit: enemy loses its next shot" },
     storm: { id: "storm", name: "Stormcall", cost: 40, col: "#ffe27a", desc: "+35% damage · enemy dodge halved" },
-    aegis: { id: "aegis", name: "Aegis Bloom", cost: 35, col: "#b9e38c", desc: "Heal 12 when loosed · next enemy volley halved" }
+    aegis: { id: "aegis", name: "Aegis Bloom", cost: 35, col: "#b9e38c", desc: "Heal 12 on hit · next enemy volley halved, then it fades" }
   };
   var MANA_START = 40, MANA_MAX = 100, MANA_HIT = 8, MANA_MISS = 3, MANA_TURN = 6, MANA_BARRIER = 4, MANA_SHATTER = 8, MANA_BLOCK = 2;
   function spellScale(id) { return id === "storm" ? 1.35 : 1; }
@@ -298,12 +299,12 @@
     var parries = h.parries || 0, braces = h.braces || 0, volleys = h.volleys || 0;
     var coverBlocks = h.coverBlocks || 0, streak = h.streak || 0, turn = h.turn || 1;
     var b = { accMod: 0.05 + Math.min(0.04, Math.max(0, turn - 1) * 0.006), dmgMod: 2,
-      headGuard: 0, torsoGuard: 0, dodgeMod: 0, feintChance: 0, parryWindow: 0.42,
+      headGuard: 0, torsoGuard: 0, dodgeMod: 0, feintChance: 0, parryWindow: 0.30,
       coverTargetChance: 0, swaySpdMod: 0, zoneWeights: { head: 0.20, torso: 0.58, legs: 0.22 }, labels: [] };
     if (hits > 0 && ((head >= 1 && head / hits >= 0.5) || (head >= 2 && head / hits >= 0.35))) { b.headGuard = 0.22; b.labels.push("IT GUARDS ITS HEAD"); }
     else if (torso >= 3 && hits > 0 && torso / hits >= 0.65) { b.torsoGuard = 0.10; b.labels.push("IT TURNS SIDE-ON"); }
-    if (parries >= 2) { b.feintChance = 0.38; b.parryWindow = 0.32; b.labels.push("IT FEINTS THE DRAW"); }
-    else if (parries === 1) { b.feintChance = 0.15; b.parryWindow = 0.37; }
+    if (parries >= 2) { b.feintChance = 0.38; b.parryWindow = 0.20; b.labels.push("IT FEINTS THE DRAW"); }
+    else if (parries === 1) { b.feintChance = 0.15; b.parryWindow = 0.25; }
     if (coverBlocks >= 1 || (volleys >= 2 && braces / Math.max(1, volleys) >= 0.8)) {
       b.coverTargetChance = 0.32; b.zoneWeights = { head: 0.30, torso: 0.34, legs: 0.36 };
       b.labels.push("IT AIMS AROUND YOUR COVER");
@@ -685,6 +686,7 @@
     var rows = [["Health", b.maxHp], ["Armor", b.armor], ["Shot damage", pr.dmg], ["Crit chance", Math.round(pr.crit * 100) + "%"]];
     if (b.dodge > 0) rows.push(["Evade", Math.round(b.dodge * 100) + "%"]);
     if (pr.bleed > 0) rows.push(["Bleed", "+" + pr.bleed]);
+    if (pr.shock > 0) rows.push(["Shock", "+" + pr.shock]);
     if (pr.leech > 0) rows.push(["Leech", Math.round(pr.leech * 100) + "%"]);
     if (b.reflect > 0) rows.push(["Thorns", b.reflect]);
     if (rows.length % 2) rows.push(["Pierce", Math.round(pr.pierce * 100) + "%"]);
@@ -831,7 +833,7 @@
   /* ============================================================
      BATTLE: setup, turns, HUD
      ============================================================ */
-  var PARRY_WINDOW = 0.42;
+  var PARRY_WINDOW = 0.30;
   function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0x7fffffff; return h; }
   function windFor(s) { return Math.round((((hashStr(s) % 131) - 65) / 100) * 100) / 100; }
   function makeWind() { var w = Math.round((Math.random() * 1.3 - 0.65) * 100) / 100; return Math.abs(w) < 0.08 ? 0 : w; }
@@ -957,7 +959,7 @@
     B.timers = []; B.arrows = []; B.tracers = []; B.gibs = []; B.splats = []; B.popups = []; B.enemyQueue = [];
     B.drag = null; B.braced = false; B.braceFactor = 0; B.windupT = 0; B.windupMax = 1.3; B.enemyHitsThisTurn = 0; B.shotsThisTurn = 0;
     B.turn = 1; B.finisherInfo = null; B.playerDown = false; B.surrenderResolved = false; B.lastHit = null; B.questChoice = null; B.enemyShotsFired = 0;
-    B.mana = MANA_START; B.armedSpell = null; B.shield = false; B.barriers = []; B.enemyCast = null; B.enemyCastCd = 0;
+    B.mana = MANA_START; B.armedSpell = null; B.shield = false; B.manaHitThisTurn = false; B.barriers = []; B.enemyCast = null; B.enemyCastCd = 0;
     B.streak = 0; B.brainHist = { head:0, torso:0, legs:0, misses:0, parries:0, braces:0, volleys:0, coverBlocks:0, streak:0, turn:1, hpFrac:1 }; B.brain = enemyBrain(B.brainHist); B.brainSeen = {}; B.feintArmed = false; B.phase = 1; B.gusting = false; B.kitedThisTurn = false; B.closeBonusApplied = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.sway = { amp: 0, spd: 0.7, phase: 0 };
     B.stats = { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 }; B.shake = 0; B.flash = 0; B.time = 0; B.boonsOpen = false;
     B.introShown = true;
@@ -1041,7 +1043,7 @@
       case "aim": if (B.armedSpell) return SPELLS[B.armedSpell].name + " armed — " + SPELLS[B.armedSpell].desc + ". Arc over the barricades and ruined wall, or break them. Pull back to cancel: no mana spent.";
         return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : (B.range || 38) + " yards" + (B.elev > 0.3 ? ", shooting uphill" : "") + (B.gusting ? ", gusting wind" : "") + ". Drag to aim — arc over cover or break it; the zoom reads BLOCKED. Tap a spell to arm it.";
       case "flying": return "Arrow in the air…";
-      case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced early. Incoming hits cut by 25%.") : (B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW) ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
+      case "windup": return B.braced ? (B.parried ? "Perfect parry. First arrow turned aside; the rest cut by 55%." : "Braced early. Incoming hits cut by 40%.") : (B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW) ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
       case "enemyResolve": return "Hold fast…";
       case "finisher": return "The bow drinks deep.";
       case "wait": return "…";
@@ -1092,7 +1094,7 @@
     btn.classList.toggle("braced", B.state === "windup" && B.braced);
     btn.classList.toggle("parried", B.state === "windup" && B.braced && B.parried);
     btn.querySelector("span").textContent = B.state === "windup" && B.braced ? (B.parried ? "PARRIED" : "BRACED") : canParry ? "PARRY!" : "BRACE";
-    $("braceTxt").textContent = B.state === "windup" ? (B.braced ? (B.parried ? "perfect parry · nothing gets through" : "early brace · hits cut 25%") : (canParry ? "tap now · perfect parry" : "tap near the end to parry")) : "wait for the draw";
+    $("braceTxt").textContent = B.state === "windup" ? (B.braced ? (B.parried ? "perfect parry · first arrow turned aside" : "early brace · hits cut 40%") : (canParry ? "tap now · perfect parry" : "tap near the end to parry")) : "wait for the draw";
     if (B.state !== "windup") btn.querySelector("i").style.transform = "scaleX(0)";
   }
 
@@ -1123,7 +1125,7 @@
       }
     }
     if (!fresh) gainMana(MANA_TURN); /* surviving to a new turn feeds the bow */
-    B.shotsLeft = B.profile.shots; B.shotIndex = 0; B.shotsThisTurn = 0; B.state = "aim";
+    B.shotsLeft = B.profile.shots; B.shotIndex = 0; B.shotsThisTurn = 0; B.manaHitThisTurn = false; B.state = "aim";
     updateBattleHud();
   }
   /* returns true when it ends the duel */
@@ -1162,20 +1164,21 @@
     if (tickEnemyDots()) return;
     var e = B.enemy;
     if (e.stun > 0) {
-      e.stun--;       popup(enemyX(), B.eGroundY - 1.12 * B.eS, "ROOTED — loses the shot", "#b9e6a0", 1.2); updateBattleHud();
+      e.stun--; if (e.stun === 0) e.rootImmune = 1; /* v1.9: immune to root the turn after being rooted */
+      popup(enemyX(), B.eGroundY - 1.12 * B.eS, "ROOTED — loses the shot", "#b9e6a0", 1.2); updateBattleHud();
       B.state = "wait"; updateBattleHud();
       after(0.85, function () { B.turn++; beginPlayerTurn(false); });
       return;
     }
-    refreshBrain(true); B.feintArmed = Math.random() < (B.brain ? B.brain.feintChance : 0); B.state = "windup"; B.windupMax = Math.max(0.95, 1.32 - Math.min(0.22, (B.turn - 1) * 0.012) - Math.min(0.08, (B.turn - 1) * 0.01)); B.windupT = B.windupMax; B.braced = false; B.braceFactor = 0; B.player.braced = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.shotsLeft = 0; B.drag = null;
+    e.rootImmune = 0; refreshBrain(true); B.feintArmed = Math.random() < (B.brain ? B.brain.feintChance : 0); B.state = "windup"; B.windupMax = Math.max(0.95, 1.32 - Math.min(0.22, (B.turn - 1) * 0.012) - Math.min(0.08, (B.turn - 1) * 0.01)); B.windupT = B.windupMax; B.braced = false; B.braceFactor = 0; B.player.braced = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.shotsLeft = 0; B.drag = null;
     updateBattleHud(); SFX.enemyDraw();
   }
   function braceNow() {
     if (B.state !== "windup" || B.braced || !B.active || B.over || B.paused) return;
-    B.braced = true; B.player.braced = true; B.parried = B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW); if (B.brainHist) { B.brainHist.braces++; if (B.parried) B.brainHist.parries++; refreshBrain(false); } B.braceFactor = B.parried ? 0.45 : 0.75;
+    B.braced = true; B.player.braced = true; B.parried = B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW); if (B.brainHist) { B.brainHist.braces++; if (B.parried) B.brainHist.parries++; refreshBrain(false); } B.braceFactor = B.parried ? 0.45 : 0.60;
     SFX.brace();
     if (B.parried) { SFX.feat(); B.flash = Math.max(B.flash, 0.45); B.shake = Math.max(B.shake, 5); popup(B.px, B.groundY - 1.22 * B.S, "PERFECT PARRY", "#ffe6a0", 1.2); }
-    else popup(B.px, B.groundY - 1.2 * B.S, "BRACED EARLY −25%", "#d8c7a8", 1.0);
+    else popup(B.px, B.groundY - 1.2 * B.S, "BRACED EARLY −40%", "#d8c7a8", 1.0);
     updateBattleHud();
   }
   /* returns true if battle state changed by death or surrender */
@@ -1225,21 +1228,17 @@
       var zone = "torso";
       if (hit) { var r = Math.random(), zw = brain.zoneWeights; zone = r < zw.head ? "head" : r < zw.head + zw.torso ? "torso" : "legs"; }
       var foe = { dmg: e.dmg + brain.dmgMod + (cast === "storm" ? 2 : 0) };
-      var res = calcIncoming(foe, p, zone, B.braced ? (B.braceFactor || 0.45) : false, hit, evaded, B.parried);
+      var res = calcIncoming(foe, p, zone, B.braced ? (B.braceFactor || 0.45) : false, hit, evaded, B.parried && i === 0); /* v1.9: parry turns the first arrow only; the rest land at braceFactor 0.45 */
       res.cast = cast;
       if (res.hit && !res.parried) {
         /* Your barricade is real cover: low shots thud into the wood. */
         var cover = (B.barriers || []).filter(function (b) { return b.id === "cover" && b.hp > 0; })[0];
-        if (cover && Math.random() < Math.max(coverBlockChance(zone), brain.coverTargetChance)) { res.blocked = cover.id; res.dmg = 0; if (B.brainHist) B.brainHist.coverBlocks++; }
+        if (cover && Math.random() < coverBlockChance(zone) * (1 - brain.coverTargetChance)) /* v1.9: aiming around cover lowers the block chance */ { res.blocked = cover.id; res.dmg = 0; if (B.brainHist) B.brainHist.coverBlocks++; }
         else if (B.shield) res.dmg = Math.max(1, Math.ceil(res.dmg * 0.5));
-      }
-      if (!res.hit && !res.evaded && brain.coverTargetChance > 0 && Math.random() < brain.coverTargetChance) {
-        var cv2 = (B.barriers || []).filter(function (b) { return b.id === "cover" && b.hp > 0; })[0];
-        if (cv2) { res.hit = true; res.blocked = cv2.id; res.dmg = 0; }
       }
       q.push(res);
     }
-    if (B.shield && q.some(function (r) { return r.hit && !r.parried && !r.blocked; })) { B.shield = false; popup(B.px, B.groundY - 1.3 * B.S, "AEGIS BLOOM HOLDS", "#b9e38c", 1.1); }
+    if (B.shield) { var aegisHeld = q.some(function (r) { return r.hit && !r.parried && !r.blocked; }); B.shield = false; /* v1.9: shield expires after one volley, hit or not */ popup(B.px, B.groundY - 1.3 * B.S, aegisHeld ? "AEGIS BLOOM HOLDS" : "AEGIS BLOOM FADES", "#b9e38c", 1.1); }
     B.enemyQueue = q; B.state = "enemyResolve"; B.enemyHitsThisTurn = 0; updateBattleHud(); SFX.enemyShoot();
     processEnemyShot();
   }
@@ -1264,7 +1263,7 @@
       popup(SX, SY - 1.08 * S0, "PARRIED", "#ffe6a0", 1.0); SFX.brace();
       if (!B.parryReflected && e.hp > 0) {
         B.parryReflected = true;
-        var rf = Math.max(3, Math.round(e.dmg * 0.5));
+        var rf = 3; /* v1.9: parry reflect capped at 3 flat */
         e.hp = Math.max(0, e.hp - rf);
         popup(enemyX(), B.eGroundY - 1.05 * B.eS, "-" + rf + " PARRY", "#ffe6a0", 1.15); SFX.hit("torso", false); updateBattleHud();
         if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return; }
@@ -1372,7 +1371,7 @@
     if (B.armedSpell && (B.mana || 0) >= SPELLS[B.armedSpell].cost) {
       spell = B.armedSpell; B.mana -= SPELLS[spell].cost; B.armedSpell = null;
       popup(origin.x, origin.y - 0.55 * B.S, SPELLS[spell].name.toUpperCase(), SPELLS[spell].col, 1.15); SFX.feat();
-      if (spell === "aegis") { var healed = healPlayer(12); B.shield = true; popup(B.px, B.groundY - 1.25 * B.S, "+" + healed + " · AEGIS UP", "#b9e38c", 1.2); SFX.heal(); }
+      if (spell === "aegis") { B.shield = true; popup(B.px, B.groundY - 1.25 * B.S, "AEGIS UP — land the arrow to heal", "#b9e38c", 1.2); SFX.heal(); } /* v1.9: heal lands with the arrow, not on loose */
     } else if (B.armedSpell) B.armedSpell = null;
     for (var i = 0; i < count; i++) {
       var ang = baseAng + angs[i];
@@ -1488,7 +1487,8 @@
     if (first && B.buffFirstShot) { dmg += B.buffFirstShot; popup(B.px, B.groundY - 1.32 * B.S, "FLETCHER'S CACHE +" + B.buffFirstShot, "#ffe6a0", 1.1); B.buffFirstShot = 0; }
     if (pr.leech > 0) { var h = healPlayer(Math.max(1, Math.round(dmg * pr.leech))); if (h > 0) popup(B.px, B.groundY - 1.18 * B.S, "+" + h, "#b9e6a0", 0.85); }
     if (zone === "head" && pr.healOnHead > 0) { var h2 = healPlayer(pr.healOnHead); if (h2 > 0) popup(B.px, B.groundY - 1.3 * B.S, "+" + h2 + " KNUCKLEBONE", "#b9e6a0", 0.9); }
-    gainMana(MANA_HIT);
+    if (!B.manaHitThisTurn) { B.manaHitThisTurn = true; gainMana(MANA_HIT); } /* v1.9: hit mana once per turn, not per arrow */
+    if (arrow && arrow.spell === "aegis") { var ah = healPlayer(12); if (ah > 0) popup(B.px, B.groundY - 1.25 * B.S, "+" + ah + " AEGIS BLOOM", "#b9e38c", 1.1); }
     e.hp = Math.max(0, e.hp - dmg);
     B.stats.hits++; if (zone === "head") B.stats.headshots++; B.stats.damage += dmg; B.stats.maxHit = Math.max(B.stats.maxHit, dmg);
     B.streak = (B.streak || 0) + 1; if (B.sway) B.sway.phase += 1.7 + Math.random() * 2.2; refreshBrain(true);
@@ -1504,12 +1504,12 @@
     updateBattleHud();
     if (e.surrender && !B.surrenderResolved && e.hp <= e.maxHp * e.surrender) { e.hp = 1; updateBattleHud(); triggerSurrender(); return; }
     if (e.hp <= 0) { beginFinisher(B.lastHit); return; }
-    if (pr.bleed > 0) { e.bleed += pr.bleed; popup(enemyX() - 0.08 * B.eS, B.eGroundY - 1.3 * B.eS, "+" + pr.bleed + " BLEED", "#ff9a9a", 0.95); }
+    if (pr.bleed > 0) { e.bleed = Math.max(e.bleed, pr.bleed); popup(enemyX() - 0.08 * B.eS, B.eGroundY - 1.3 * B.eS, "BLEED " + e.bleed, "#ff9a9a", 0.95); } /* v1.9: bleed refreshes, never stacks */
     if (pr.burn) { e.burn = mergeBurn(e.burn, pr.burn); popup(enemyX() + 0.06 * B.eS, B.eGroundY - 1.4 * B.eS, "+" + pr.burn.dmg + " BURN", "#ffb45e", 1.0); }
     if (arrow && arrow.spell === "ember") { e.burn = mergeBurn(e.burn, { dmg: 4, turns: 2 }); popup(enemyX(), B.eGroundY - 1.5 * B.eS, "EMBER ARC BURNS", "#ff8a3a", 1.05); }
-    if (arrow && arrow.spell === "frost" && Math.random() < 0.65) { e.stun = Math.max(e.stun, 1); popup(enemyX(), B.eGroundY - 1.5 * B.eS, "FROSTBIND — ROOTED", "#9fe1ff", 1.2); }
+    if (arrow && arrow.spell === "frost" && !e.rootImmune && Math.random() < 0.65) { e.stun = Math.max(e.stun, 1); popup(enemyX(), B.eGroundY - 1.5 * B.eS, "FROSTBIND — ROOTED", "#9fe1ff", 1.2); }
     else if (arrow && arrow.spell === "frost") popup(enemyX(), B.eGroundY - 1.5 * B.eS, "FROSTBIND SLIPS", "#9fe1ff", 0.95);
-    var stunChance = pr.rootOnHit ? 1 : (pr.stunChance || 0);
+    var stunChance = e.rootImmune ? 0 : (pr.rootOnHit ? 0.5 : (pr.stunChance || 0)); /* v1.9: Meat Hook roots on half its hits; no root chains */
     if (stunChance > 0 && Math.random() < stunChance) {
       var turns = pr.rootOnHit || pr.stunTurns || 1; e.stun = Math.max(e.stun, turns);
       popup(enemyX(), B.eGroundY - 1.1 * B.eS, turns > 1 ? "ROOTED " + turns + " TURNS" : "ROOTED", "#b9e6a0", 1.15);
@@ -2914,8 +2914,11 @@
       if (B.active && !B.over) processTimers(dt);
       if (B.active && !B.over && B.state === "windup") {
         B.windupT -= dt;
-        if (B.feintArmed && B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW) + 0.02) {
+        if (B.feintArmed && B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW) - 0.10) {
+          /* v1.9: feint fires AFTER the NOW prompt, so prompt-tappers are caught:
+             a parry already tapped is downgraded to an early brace (-40%). */
           B.feintArmed = false; B.windupT = 0.58; B.windupMax = Math.max(B.windupMax, 0.58); B._parryShown = false;
+          if (B.braced && B.parried) { B.parried = false; B.braceFactor = 0.60; if (B.brainHist && B.brainHist.parries > 0) { B.brainHist.parries--; refreshBrain(false); } }
           popup(enemyX(), B.eGroundY - 1.3 * B.eS, "FEINT — HE HOLDS THE DRAW", "#ffd38a", 1.25); SFX.enemyDraw(); updateBattleHud();
         }
         var btn = $("braceBtn"); if (btn) { var fill = btn.querySelector("i"); if (fill) fill.style.transform = "scaleX(" + clamp(B.windupT / B.windupMax, 0, 1) + ")"; }

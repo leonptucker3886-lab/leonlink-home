@@ -184,8 +184,10 @@
     if (!N || N.over) return;
     let guard = 0;
     do {
-      N.turn++;
-      if (N.turn >= N.players.length) { N.turn = 0; N.rounds++; }
+      N.turn = (N.turn + 1) % N.players.length;
+      // A round ends when play comes back to the starting seat, so a rotated
+      // start still gives every seat the same number of turns per round.
+      if (N.turn === (N.start || 0)) N.rounds++;
       guard++;
     } while (!cur().alive && guard < 40);
     beginTurn();
@@ -343,7 +345,7 @@
           const own = g.owner[i];
           if (own < 0) {
             if (p.bot) {
-              if (p.cash - L.price > 220) this.doBuy(p);
+              if (p.cash - L.price > 100) this.doBuy(p); // reserve $100, not $220: bots buy like they mean it
               else { g.msg = p.name + ' passes on ' + L.n + '.'; this.after(p); }
             } else {
               g.phase = 'buy';
@@ -858,7 +860,7 @@
           const d = g.t[j];
           if (d.owner === p.i) return;
           const edge = a.armies - d.armies;
-          if (edge >= 2 && (!best || edge > best[2])) best = [i, j, edge];
+          if (edge >= 3 && (!best || edge > best[2])) best = [i, j, edge]; // attack only a real edge: edge-2 attacks burn armies
         });
       }
       if (!best || p.botShots > 8) {
@@ -1190,7 +1192,7 @@
     }
     N = {
       id: ++gameSeq,
-      game: setup.game, len: setup.len, players: [], turn: 0, rounds: 1, over: false, log: []
+      game: setup.game, len: setup.len, players: [], turn: 0, start: 0, rounds: 1, over: false, log: []
     };
     seats.forEach((s, i) => {
       N.players.push({
@@ -1198,6 +1200,12 @@
         bot: i >= setup.humans, color: COLORS[i % 4], alive: true
       });
     });
+    // Park Lots favours whoever buys first and Turf War whoever moves last,
+    // so the starting seat rotates at random instead of always being seat 1.
+    if (setup.game === 'lots' || setup.game === 'war') {
+      N.start = rand(N.players.length);
+      N.turn = N.start;
+    }
     saveSetup();
     showGame();
     GAMES[N.game].init();

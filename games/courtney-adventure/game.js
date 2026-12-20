@@ -104,6 +104,10 @@ function sfx(name) {
     case 'bossHit': tone(80, .2, 'sawtooth', .12, 45); noise(.1, .1, 600, 'lowpass'); break;
     case 'win': [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .4, 'triangle', .09, 0, i * .11)); break;
     case 'alert': tone(440, .09, 'square', .05, 660); break;
+    case 'spark': tone(1250, .14, 'sawtooth', .06, 2400); noise(.08, .06, 2600, 'highpass'); break;
+    case 'nova': tone(220, .35, 'triangle', .1, 880); noise(.22, .08, 900, 'bandpass'); break;
+    case 'decoy': [784, 988, 784].forEach((f, i) => tone(f, .16, 'sine', .07, 0, i * .07)); break;
+    case 'mend': [523, 659, 784].forEach((f, i) => tone(f, .3, 'sine', .06, 0, i * .09)); break;
   }
 }
 
@@ -535,7 +539,7 @@ function newProgress() {
     flamingos: {}, gates: {}, defeated: {}, taken: {}, talked: {},
     bossDefeated: false, bosses: {}, completed: false, time: 0, shots: 0, hits: 0, deaths: 0,
     treasures: {}, upgrades: {}, ach: {}, difficulty: 'county', loop: 0, unlocked: 0,
-    visits: {}, dailyDone: '', quests: {}
+    visits: {}, dailyDone: '', quests: {}, eventSeen: {}
   };
 }
 let prog = newProgress();
@@ -550,7 +554,7 @@ function loadSave() {
       flamingos: o.flamingos || {}, gates: o.gates || {}, defeated: o.defeated || {},
       taken: o.taken || {}, talked: o.talked || {}, bosses: o.bosses || {},
       treasures: o.treasures || {}, upgrades: o.upgrades || {}, ach: o.ach || {},
-      visits: o.visits || {}, quests: o.quests || {}
+      visits: o.visits || {}, quests: o.quests || {}, eventSeen: o.eventSeen || {}
     });
     if (o.bossDefeated && !merged.bosses.z2_boss) merged.bosses.z2_boss = true;
     return merged;
@@ -588,21 +592,25 @@ const ENEMY_STATS = {
   tosser: { hp: 3, r: 15, speed: 80, aggro: 600, dmg: 12 }
 };
 const DIFF = {
-  story: { name: 'Story', hp: 0.75, dmg: 0.6, caps: 1, glow: 400 },
-  county: { name: 'County', hp: 1, dmg: 1, caps: 1, glow: 700 },
-  nightmare: { name: 'Nightmare', hp: 1.5, dmg: 1.5, caps: 2, glow: 1400 }
+  story: { name: 'Story', hp: 0.75, dmg: 0.6, caps: 1, glow: 400, bossHits: 3, bonusHp: 0 },
+  county: { name: 'County', hp: 1, dmg: 1, caps: 1, glow: 700, bossHits: 4, bonusHp: 1 },
+  nightmare: { name: 'Nightmare', hp: 1.5, dmg: 1.5, caps: 2, glow: 1400, bossHits: 6, bonusHp: 1 }
 };
 function diff() { return DIFF[prog.difficulty] || DIFF.county; }
 function up(id) { return (prog.upgrades && prog.upgrades[id]) || 0; }
 function clipSize() { return CLIP + up('clip'); }
 function maxHp() { return 100 + up('vest') * 25; }
 function moveSpeed() { return 206 * (1 + up('boots') * 0.12); }
+function maxMana() { return 100 + up('flask') * 25; }
+function manaRegen() { return 6 + up('charm') * 2; }
 const SHOP = [
   { id: 'clip', name: 'Extended Clip', desc: '+1 round before reload', cost: 12, max: 2 },
   { id: 'boots', name: 'Creek Boots', desc: '+12% move speed', cost: 10, max: 2 },
   { id: 'vest', name: 'Yard-Sale Vest', desc: '+25 max grit', cost: 14, max: 2 },
   { id: 'focus', name: 'Squirrel Charm', desc: 'Focus builds 35% faster', cost: 10, max: 2 },
-  { id: 'dash', name: 'Light Step', desc: 'Dash recharges 30% faster', cost: 8, max: 2 }
+  { id: 'dash', name: 'Light Step', desc: 'Dash recharges 30% faster', cost: 8, max: 2 },
+  { id: 'flask', name: 'Moonshine Flask', desc: '+25 max mana for spells', cost: 12, max: 2 },
+  { id: 'charm', name: 'Creek Charm', desc: '+2 mana per second', cost: 10, max: 2 }
 ];
 const ACH = [
   ['first-bird','First Bird Home','Rescue a flamingo',500],['nine','Nine for Nine','Rescue nine flamingos',900],
@@ -645,23 +653,41 @@ let gameTime = 0;
 const player = {
   x: 0, y: 0, vx: 0, vy: 0, r: 14, hp: 100, facing: 0, aim: 0, target: null,
   invuln: 0, dashT: 0, dashCd: 0, fireCd: 0, reloadT: 0, clip: CLIP, squirrel: 0, flash: 0,
+  backpedaling: false, firingRecent: false, lastFireT: -9,
   walkPhase: 0, moving: false, dead: false
 };
+/* Yard-sale witchery. Mana is separate from Focus so the two systems
+   alternate instead of stacking on one bar. Spells never pop lanterns,
+   locks, or the boss shield. */
+const SPELLS = [
+  { id: 'spark', name: 'Bottle-Rocket Spark', short: 'SPARK', unlock: 0, cost: 20, cd: 3, key: '1' },
+  { id: 'nova', name: 'Lantern Nova', short: 'NOVA', unlock: 2, cost: 35, cd: 8, key: '2' },
+  { id: 'decoy', name: 'Flamingo Decoy', short: 'DECOY', unlock: 3, cost: 30, cd: 12, key: '3' },
+  { id: 'mend', name: 'Creek Mend', short: 'MEND', unlock: 5, cost: 45, cd: 30, key: '4' }
+];
+const magic = { mana: 100, delay: 0, cds: { spark: 0, nova: 0, decoy: 0, mend: 0 }, decoy: null, mendT: 0 };
+function spellUnlocked(sp) { return Math.max(zoneIdx, prog.unlocked || 0) >= sp.unlock; }
 
 function makeEnemy(e) {
   const st = ENEMY_STATS[e.type] || ENEMY_STATS.goon;
+  /* County/Nightmare regulars take one extra hit from Chapter Two on, so a
+     kited pack lives long enough to arrive. Chapter One stays gentle. */
+  const bonusHp = zoneIdx >= 1 ? (diff().bonusHp || 0) : 0;
+  const fullHp = Math.max(1, Math.round(st.hp * diff().hp * (1 + (prog.loop || 0) * 0.35))) + bonusHp;
   return {
     id: e.id, kind: 'enemy', type: e.type, x: e.x, y: e.y, homeX: e.x, homeY: e.y,
-    hp: Math.max(1, Math.round(st.hp * diff().hp * (1 + (prog.loop || 0) * 0.35))), maxhp: Math.max(1, Math.round(st.hp * diff().hp * (1 + (prog.loop || 0) * 0.35))), r: st.r, st, aggro: false, hurt: 0, dead: false,
+    hp: fullHp, maxhp: fullHp, r: st.r, st, aggro: false, hurt: 0, dead: false, rush: false,
     windup: 0, windCd: rnd(0.2, 1.0), throwCd: rnd(0.7, 1.5), chargeCd: rnd(1.0, 2.0),
-    charging: 0, chargeDx: 0, chargeDy: 0, chargeRoll: 0, stun: 0, knockX: 0, knockY: 0,
+    charging: 0, chargeDx: 0, chargeDy: 0, chargeRoll: 0, stun: 0, knockX: 0, knockY: 0, slowT: 0,
+    lungeTele: 0, lungeT: 0, lungeCd: rnd(0.4, 1.2), lungeDx: 0, lungeDy: 0, lungeSpd: 380, lungeDur: 0.38, noCaps: false,
     bob: rnd(0, 6), face: -1, strafeDir: Math.random() < 0.5 ? -1 : 1, strafeT: rnd(1, 2.5), persist: true
   };
 }
 function makeBoss(b) {
   return {
     id: b.id, kind: 'boss', x: b.x, y: b.y, homeX: b.x, homeY: b.y, r: b.r,
-    phase: 0, phases: b.phases, hits: 0, hitsPerPhase: b.hitsPerPhase, hp: b.phases * b.hitsPerPhase, maxhp: b.phases * b.hitsPerPhase,
+    phase: 0, phases: b.phases, hits: 0, hitsPerPhase: diff().bossHits || b.hitsPerPhase,
+    hp: b.phases * (diff().bossHits || b.hitsPerPhase), maxhp: b.phases * (diff().bossHits || b.hitsPerPhase),
     shield: true, vulnerable: 0, active: false, started: false, defeated: false, invuln: 0,
     throwCd: 1.5, hurt: 0, bob: 0, knockX: 0, knockY: 0, face: -1, orbit: 0,
     lanternDefs: b.lanterns, addSpawns: b.addSpawns
@@ -695,16 +721,23 @@ function enterZone(i, x, y) {
   player.aim = player.facing; player.target = null; player.moving = false;
   player.invuln = 1.0; player.dashT = 0; player.dashCd = 0; player.dashDx = 0; player.dashDy = -1;
   player.fireCd = 0; player.reloadT = 0; player.clip = clipSize(); player.squirrel = 0; player.dead = false;
+  magic.decoy = null; magic.mendT = 0; magic.mana = Math.min(magic.mana, maxMana());
   prog.zone = i; prog.x = Math.round(x); prog.y = Math.round(y); prog.hp = player.hp;
   prog.unlocked = Math.max(prog.unlocked || 0, i);
   prog.visits = prog.visits || {}; prog.visits[def.id] = (prog.visits[def.id] || 0) + 1;
-  const seedStr = def.id + '|' + new Date().toDateString() + '|' + prog.visits[def.id] + '|' + (prog.loop || 0);
+  /* The day's event for a chapter is fixed: re-entering cannot re-roll it,
+     and its one-time benefits (Quiet heal, Patrol caps) pay only on the
+     first entry that day. */
+  const seedStr = def.id + '|' + new Date().toDateString() + '|' + (prog.loop || 0);
   let hh = 2166136261; for (let ci = 0; ci < seedStr.length; ci++) { hh ^= seedStr.charCodeAt(ci); hh = Math.imul(hh, 16777619); }
   zoneEvent = EVENTS[(hh >>> 0) % EVENTS.length];
-  if (zoneEvent.id === 'quiet') { player.hp = Math.min(maxHp(), player.hp + 30); prog.hp = Math.round(player.hp); }
-  if (zoneEvent.id === 'patrol') {
+  prog.eventSeen = prog.eventSeen || {};
+  const firstEventEntry = !prog.eventSeen[seedStr];
+  prog.eventSeen[seedStr] = true;
+  if (zoneEvent.id === 'quiet' && firstEventEntry) { player.hp = Math.min(maxHp(), player.hp + 30); prog.hp = Math.round(player.hp); }
+  if (zoneEvent.id === 'patrol' && firstEventEntry) {
     for (let pi = 0; pi < 2; pi++) {
-      const amb = makeEnemy({ id: 'patrol_' + def.id + '_' + prog.visits[def.id] + '_' + pi, type: pi ? 'tosser' : 'runner', x: clamp(x + (pi ? 420 : -420), 80, def.w - 80), y: clamp(y - 260, 80, def.h - 80) });
+      const amb = makeEnemy({ id: 'patrol_' + def.id + '_' + pi, type: pi ? 'tosser' : 'runner', x: clamp(x + (pi ? 420 : -420), 80, def.w - 80), y: clamp(y - 260, 80, def.h - 80) });
       amb.persist = false; zone.enemies.push(amb);
     }
   }
@@ -822,6 +855,53 @@ bindTouchButton($('#btnDash'), () => doDash());
 bindTouchButton(btnFocus, () => tryFocus());
 bindTouchButton(btnUse, () => interact());
 
+/* Spell buttons + mana bar, built here so the page shell stays untouched.
+   Column sits above the FIRE cluster on phones; keys 1-4 on desktop. */
+const spellBar = document.createElement('div');
+spellBar.id = 'spellBar';
+spellBar.setAttribute('aria-label', 'Spells');
+spellBar.style.cssText = 'position:fixed;right:max(10px,env(safe-area-inset-right));bottom:212px;z-index:40;display:none;flex-direction:column;gap:8px;touch-action:none';
+const spellBtns = {};
+for (const sp of SPELLS) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'spell-btn'; b.dataset.spell = sp.id;
+  b.setAttribute('aria-label', sp.name + ', ' + sp.cost + ' mana');
+  b.style.cssText = 'width:58px;height:50px;border-radius:14px;border:2px solid rgba(255,210,140,.65);' +
+    'background:rgba(24,16,38,.78);color:#ffe9c4;font:800 10px system-ui,sans-serif;letter-spacing:.04em;' +
+    'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;cursor:pointer;' +
+    '-webkit-tap-highlight-color:transparent;touch-action:none';
+  b.innerHTML = '<span>' + sp.short + '</span><small style="font-weight:700;opacity:.85">' + sp.cost + ' mana</small>';
+  bindTouchButton(b, () => castSpell(sp.id));
+  spellBar.appendChild(b); spellBtns[sp.id] = b;
+}
+document.body.appendChild(spellBar);
+const manaWrap = document.createElement('div');
+manaWrap.id = 'manaWrap'; manaWrap.setAttribute('aria-label', 'Mana');
+manaWrap.style.cssText = 'position:relative;height:9px;margin-top:3px;border-radius:5px;overflow:hidden;background:rgba(10,14,28,.75);border:1px solid rgba(140,170,255,.45)';
+manaWrap.innerHTML = '<i id="manaFill" style="position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#5b7cff,#b48cff)"></i>' +
+  '<span id="manaText" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 8px system-ui,sans-serif;color:#eef2ff;text-shadow:0 1px 2px #000">MANA</span>';
+const statCol = document.querySelector('.stat-col');
+if (statCol) statCol.appendChild(manaWrap); else if (hud) hud.appendChild(manaWrap);
+const manaFill = manaWrap.querySelector('#manaFill'), manaText = manaWrap.querySelector('#manaText');
+function updateMagicUI() {
+  const show = !!zone && state === 'play';
+  spellBar.style.display = show ? 'flex' : 'none';
+  manaWrap.style.display = zone && state !== 'title' ? 'block' : 'none';
+  if (!show) return;
+  manaFill.style.width = clamp(magic.mana / maxMana() * 100, 0, 100).toFixed(1) + '%';
+  setText(manaText, 'MANA ' + Math.floor(magic.mana) + '/' + maxMana());
+  for (const sp of SPELLS) {
+    const b = spellBtns[sp.id], unlocked = spellUnlocked(sp), cd = magic.cds[sp.id];
+    b.style.display = unlocked ? 'flex' : 'none';
+    if (!unlocked) continue;
+    const ready = cd <= 0 && magic.mana >= sp.cost;
+    b.style.opacity = ready ? '1' : '.45';
+    b.style.borderColor = ready ? 'rgba(255,210,140,.9)' : 'rgba(255,210,140,.35)';
+    const label = cd > 0 ? Math.ceil(cd) + 's' : sp.cost + ' mana';
+    if (b._label !== label) { b._label = label; b.innerHTML = '<span>' + sp.short + '</span><small style="font-weight:700;opacity:.85">' + label + '</small>'; }
+  }
+}
+
 window.addEventListener('keydown', e => {
   if (e.code === 'KeyM' && !e.repeat) { toggleSound(); return; }
   if (dlg) {
@@ -832,6 +912,10 @@ window.addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'Space' || e.code === 'Tab' || e.code.indexOf('Arrow') === 0) e.preventDefault();
     if (e.repeat) return;
+    if (e.code === 'Digit1') castSpell('spark');
+    else if (e.code === 'Digit2') castSpell('nova');
+    else if (e.code === 'Digit3') castSpell('decoy');
+    else if (e.code === 'Digit4') castSpell('mend');
     if (e.code === 'KeyE') interact();
     else if (e.code === 'KeyQ') tryFocus();
     else if (e.code === 'KeyR') startReload();
@@ -1021,6 +1105,7 @@ function updateHUD() {
   btnFocus.classList.toggle('active', sq);
   setText(flamCount, totalFlamingos() + '/' + TOTAL_FLAM);
   setText(capCount, String(prog.caps));
+  updateMagicUI();
 }
 function updateObjective() {
   if (!zone || state === 'title') { objectiveEl.classList.add('hide'); return; }
@@ -1126,8 +1211,8 @@ const BOSS_INTRO = [
 ];
 function controlHint() {
   return IS_TOUCH
-    ? 'Left stick moves. FIRE shoots. USE talks. Find 3 flamingos and shoot the padlock on the east gate.'
-    : 'WASD moves. Mouse aims, click shoots. E talks. Find 3 flamingos and shoot the padlock on the east gate.';
+    ? 'Left stick moves. FIRE shoots. USE talks. SPARK is your first spell. Find 3 flamingos and shoot the padlock on the east gate.'
+    : 'WASD moves. Mouse aims, click shoots. E talks. Keys 1-4 cast spells as you learn them. Find 3 flamingos and shoot the padlock on the east gate.';
 }
 function blurActive() { try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {} }
 
@@ -1136,6 +1221,8 @@ async function startNewGame() {
   sfx('click'); blurActive();
   const keepDiff = prog.difficulty || 'county';
   prog = newProgress(); prog.difficulty = keepDiff;
+  magic.mana = maxMana(); magic.delay = 0; magic.decoy = null; magic.mendT = 0;
+  for (const sp of SPELLS) magic.cds[sp.id] = 0;
   dlg = null; dlgEl.classList.remove('on');
   hideOverlays();
   setState('play');
@@ -1192,7 +1279,7 @@ function togglePause() {
 function restartZone() {
   const def = ZONE_DEFS[zoneIdx];
   hideOverlays();
-  prog.hp = maxHp(); player.hp = maxHp();
+  prog.hp = maxHp(); player.hp = maxHp(); magic.mana = maxMana();
   dlg = null; dlgEl.classList.remove('on');
   setState('play');
   enterZone(zoneIdx, def.start.x, def.start.y);
@@ -1219,7 +1306,7 @@ async function travel(tx, spawn) {
   showZoneCard();
   traveling = false;
   setState('play');
-  const hints = {1:'The bridge is east. So is the big one with the trash lid.',2:'Bunny Man is somewhere in this field. Watch the lanterns.',3:'Ali is at Creek Bend. Runners are fast. Dash sideways.',4:'Clyde runs the midway. Runners on the lanes, tossers in the booths.',5:'April has the last light. Five rounds of Bunny Man past the stage.'};
+  const hints = {1:'The bridge is east. So is the big one with the trash lid.',2:'Bunny Man is somewhere in this field. Watch the lanterns. New spell: Lantern Nova.',3:'Ali is at Creek Bend. Runners are fast. Dash sideways. New spell: Flamingo Decoy.',4:'Clyde runs the midway. Runners on the lanes, tossers in the booths.',5:'April has the last light. Five rounds of Bunny Man past the stage. New spell: Creek Mend.'};
   if (hints[tx]) showToast(hints[tx], 3.2);
   if (zoneEvent) setTimeout(() => showToast(zoneEvent.name + ': ' + zoneEvent.desc, 3), 3400);
   refreshUI(true);
@@ -1245,7 +1332,7 @@ function onPlayerDown() {
 function revive() {
   hideOverlays();
   const def = ZONE_DEFS[zoneIdx];
-  player.dead = false; prog.hp = maxHp(); player.hp = maxHp();
+  player.dead = false; prog.hp = maxHp(); player.hp = maxHp(); magic.mana = maxMana();
   dlg = null; dlgEl.classList.remove('on');
   setState('play');
   enterZone(zoneIdx, def.start.x, def.start.y);
@@ -1349,11 +1436,24 @@ function buildTargets() {
     for (const l of zone.lanterns) {
       if (l.lit) out.push({ ref: l, x: l.x, y: l.y, r: 19, weight: 0.68, kind: 'lantern' });
     }
-    if ((!b.shield || sq) && b.invuln <= 0) {
-      out.push({ ref: b, x: b.x, y: b.y - 10, r: b.r + 12, weight: (b.shield && sq) ? 0.9 : 0.95, kind: 'boss' });
+    if (!b.shield && b.invuln <= 0) {
+      out.push({ ref: b, x: b.x, y: b.y - 10, r: b.r + 12, weight: 0.95, kind: 'boss' });
     }
   }
   return out;
+}
+/* They hunt as a pack. A close fight pulls in whoever is near (240px);
+   getting shot from long range, or while Courtney backs straight up
+   firing, brings the whole zone running. Aggro latches: no giving up. */
+function packAggro(src, whole) {
+  if (!zone) return;
+  for (const o of zone.enemies) {
+    if (o.dead || o.aggro) continue;
+    if (whole || dist(src.x, src.y, o.x, o.y) <= 240) {
+      o.aggro = true;
+      addText(o.x, o.y - 38, '!', '#ffb45c', 20);
+    }
+  }
 }
 function computeAim() {
   const targets = buildTargets();
@@ -1364,7 +1464,7 @@ function computeAim() {
     let bestScore = 1e9;
     for (const t of targets) {
       const d = dist(player.x, player.y - 6, t.x, t.y);
-      if (d > 780) continue;
+      if (d > (player.backpedaling ? 340 : 780)) continue;
       const a = Math.atan2(t.y - (player.y - 6), t.x - player.x);
       const diff = Math.abs(angularDiff(a, ma));
       if (diff > 0.34) continue;
@@ -1376,7 +1476,7 @@ function computeAim() {
     let bestScore = 1e9;
     for (const t of targets) {
       const d = dist(player.x, player.y - 6, t.x, t.y);
-      if (d > 760) continue;
+      if (d > (player.backpedaling ? 340 : 760)) continue;
       const score = d * t.weight + (t.kind === 'lantern' && zone.boss && zone.boss.shield ? 0 : 0);
       if (score < bestScore) { bestScore = score; target = t; }
     }
@@ -1405,6 +1505,94 @@ function tryFocus() {
   addText(player.x, player.y - 40, 'SQUIRREL SHOT', '#ffe6ad', 18);
   showToast('Squirrel Shot. Six seconds of pure focus.', 2.2);
   refreshUI(true);
+}
+function castSpell(id) {
+  if (state !== 'play' || !zone || player.dead) return false;
+  const sp = SPELLS.find(x => x.id === id);
+  if (!sp || !spellUnlocked(sp)) return false;
+  if (magic.cds[id] > 0) return false;
+  if (magic.mana < sp.cost) { showToast('Not enough mana for ' + sp.name + '.', 1.6); sfx('dry'); return false; }
+  const boss = zone.boss && zone.boss.active && !zone.boss.defeated ? zone.boss : null;
+  if (id === 'spark') {
+    /* Instant hit on the auto-aim enemy (or nearest) within 420. Lanterns
+       and locks are never targets; a shielded boss shrugs it off. */
+    computeAim();
+    let target = null;
+    if (player.target && player.target.kind === 'enemy' && dist(player.x, player.y, player.target.ref.x, player.target.ref.y) <= 420) target = player.target.ref;
+    if (!target) {
+      let bd = 420;
+      for (const e of zone.enemies) { if (e.dead) continue; const d = dist(player.x, player.y, e.x, e.y); if (d < bd) { bd = d; target = e; } }
+    }
+    if (!target && boss && dist(player.x, player.y, boss.x, boss.y) <= 420) {
+      if (boss.shield || boss.invuln > 0) { showToast('His shield shrugs off the Spark. Pop the lanterns.', 2); sfx('clank'); return false; }
+      target = boss;
+    }
+    if (!target) { showToast('Spark needs a target within reach.', 1.6); return false; }
+    const a = Math.atan2(target.y - 6 - (player.y - 6), target.x - player.x);
+    spawnParticles(target.x, target.y - 14, '#ffd071', 16, 240, 0.4, 3);
+    spawnParticles(player.x, player.y - 16, '#ff9cc9', 8, 150, 0.35, 2.6);
+    if (target === boss) damageBoss(boss, { x: boss.x, y: boss.y - 10, vx: Math.cos(a), vy: Math.sin(a), dmg: 1, sq: false });
+    else {
+      hitEnemy(target, { x: target.x, y: target.y - 6, vx: Math.cos(a), vy: Math.sin(a), dmg: 1, sq: false });
+      if (!target.dead) { target.slowT = 2; target.knockX *= 0.3; target.knockY *= 0.3; addText(target.x, target.y - 48, 'SLOWED', '#9fd8ff', 13); }
+    }
+    sfx('spark');
+  } else if (id === 'nova') {
+    /* Close-range panic button: 2 damage and a hard shove inside 180,
+       and it clears jars out of the air. Shielded boss takes nothing. */
+    let hitAny = false;
+    for (const e of zone.enemies.slice()) {
+      if (e.dead || dist(player.x, player.y, e.x, e.y) > 180) continue;
+      hitAny = true;
+      const a = Math.atan2(e.y - player.y, e.x - player.x);
+      hitEnemy(e, { x: e.x, y: e.y - 6, vx: Math.cos(a), vy: Math.sin(a), dmg: 2, sq: false });
+      if (!e.dead) { e.knockX += Math.cos(a) * 240; e.knockY += Math.sin(a) * 240; }
+    }
+    const jarsBefore = jars.length;
+    jars = jars.filter(j => dist(player.x, player.y, j.x, j.y) > 180);
+    if (boss && dist(player.x, player.y, boss.x, boss.y) <= 180 && !boss.shield && boss.invuln <= 0) {
+      damageBoss(boss, { x: boss.x, y: boss.y - 10, vx: boss.x - player.x, vy: boss.y - player.y, dmg: 1, sq: false });
+      hitAny = true;
+    }
+    spawnParticles(player.x, player.y - 10, '#ffe093', 34, 330, 0.55, 3.6);
+    addText(player.x, player.y - 44, 'LANTERN NOVA', '#ffe9b8', 17);
+    if (!hitAny && jars.length === jarsBefore) showToast('Nova needs them close.', 1.6);
+    screenShake(5, 0.2); sfx('nova');
+  } else if (id === 'decoy') {
+    magic.decoy = { x: player.x, y: player.y, t: 4 };
+    spawnParticles(player.x, player.y - 12, '#ff9cc9', 18, 190, 0.5, 3);
+    addText(player.x, player.y - 44, 'FLAMINGO DECOY', '#ff9cc9', 15);
+    showToast('The Bunny Men go for the decoy. Bunny Man himself will not.', 2.4);
+    sfx('decoy');
+  } else if (id === 'mend') {
+    if (player.hp >= maxHp()) { showToast('Grit is already full.', 1.6); return false; }
+    if (magic.mendT > 0) return false;
+    magic.mendT = 2; /* heals 20 over 2s; taking a hit breaks it */
+    addText(player.x, player.y - 44, 'CREEK MEND', '#a8e6a1', 15);
+    sfx('mend');
+  }
+  magic.mana -= sp.cost;
+  magic.cds[id] = sp.cd;
+  magic.delay = 2;
+  refreshUI(true);
+  return true;
+}
+function updateMagic(dt) {
+  magic.delay = Math.max(0, magic.delay - dt);
+  if (magic.delay <= 0) magic.mana = Math.min(maxMana(), magic.mana + manaRegen() * dt);
+  for (const sp of SPELLS) magic.cds[sp.id] = Math.max(0, magic.cds[sp.id] - dt);
+  if (magic.decoy) {
+    magic.decoy.t -= dt;
+    if (Math.random() < 0.25) spawnParticles(magic.decoy.x, magic.decoy.y - 18, '#ff9cc9', 1, 40, 0.4, 2.4);
+    if (magic.decoy.t <= 0) magic.decoy = null;
+  }
+  if (magic.mendT > 0 && !player.dead) {
+    magic.mendT -= dt;
+    const heal = Math.min(10 * dt, maxHp() - player.hp);
+    if (heal > 0) { player.hp += heal; prog.hp = Math.round(player.hp); }
+    if (Math.random() < 0.5) spawnParticles(player.x, player.y - 14, '#a8e6a1', 1, 55, 0.45, 2.4);
+    if (magic.mendT <= 0) { magic.mendT = 0; refreshUI(true); }
+  }
 }
 function startReload() {
   if (state !== 'play') return;
@@ -1455,10 +1643,12 @@ function attemptFire() {
     if (player.clip <= 0) player.reloadT = RELOAD_TIME;
   }
   player.fireCd = sq ? 0.19 : FIRE_CD;
+  player.lastFireT = gameTime;
   player.flash = 0.09;
   bullets.push({
     x: ox, y: oy, vx: Math.cos(ang) * BULLET_SPEED, vy: Math.sin(ang) * BULLET_SPEED,
-    life: 0.56, r: 5, sq, dmg: sq ? 2 : 1, dead: false
+    /* Backpedal shots fall short at ~340px; strafing keeps full carry. */
+    life: player.backpedaling ? 0.24 : 0.56, r: 5, sq, dmg: sq ? 2 : 1, dead: false
   });
   spawnParticles(ox, oy, sq ? '#ffe39a' : '#ffe7c2', 4, 150, 0.16, 2.4);
   spawnParticles(ox + Math.cos(ang) * 8, oy + Math.sin(ang) * 8, 'rgba(228,218,198,.38)', sq ? 2 : 3, 46, 0.34, 3.4, -22);
@@ -1468,6 +1658,7 @@ function attemptFire() {
 function damagePlayer(amount, sx, sy) {
   if (state !== 'play' || player.dead || player.invuln > 0 || player.dashT > 0) return;
   amount = Math.round(amount * diff().dmg * (1 + (prog.loop || 0) * 0.2));
+  if (magic.mendT > 0) { magic.mendT = 0; addText(player.x, player.y - 46, 'MEND BROKEN', '#ffad9b', 14); }
   player.hp = Math.max(0, player.hp - amount);
   player.invuln = 0.9;
   if (sx !== undefined) {
@@ -1486,11 +1677,11 @@ function killEnemy(e) {
   if (e.dead) return;
   e.dead = true;
   if (e.persist !== false) prog.defeated[e.id] = true;
-  const caps = (e.type === 'brute' ? 3 : 1) * diff().caps * ((zoneEvent && (zoneEvent.id === 'golden' || (zoneEvent.id === 'jarrain' && (e.type === 'slinger' || e.type === 'tosser')))) ? 2 : 1);
+  const caps = e.noCaps ? 0 : (e.type === 'brute' ? 3 : 1) * diff().caps * ((zoneEvent && (zoneEvent.id === 'golden' || (zoneEvent.id === 'jarrain' && (e.type === 'slinger' || e.type === 'tosser')))) ? 2 : 1);
   prog.caps += caps;
   spawnParticles(e.x, e.y - 14, '#fff1cf', 14, 220, 0.55, 3.2);
   spawnParticles(e.x, e.y - 16, e.type === 'brute' ? '#8fb07a' : '#d8d2c4', 8, 160, 0.5, 3);
-  addText(e.x, e.y - 34, '+' + caps + (caps > 1 ? ' CAPS' : ' CAP'), '#ffd071', 14);
+  if (caps > 0) addText(e.x, e.y - 34, '+' + caps + (caps > 1 ? ' CAPS' : ' CAP'), '#ffd071', 14);
   if (e.type === 'brute' && player.hp < maxHp()) {
     const heal = Math.min(20, maxHp() - player.hp); player.hp += heal; prog.hp = Math.round(player.hp);
     addText(e.x, e.y - 54, '+' + heal + ' GRIT', '#a8e6a1', 14);
@@ -1502,8 +1693,9 @@ function hitEnemy(e, b) {
   if (e.dead) return;
   prog.hits++;
   e.hp -= b.dmg; e.hurt = 0.16; e.aggro = true;
+  packAggro(e, player.backpedaling || dist(player.x, player.y, e.x, e.y) > 420);
   const a = Math.atan2(b.vy, b.vx);
-  const k = e.type === 'brute' ? 55 : 190;
+  const k = e.type === 'brute' ? 55 : 90;
   e.knockX += Math.cos(a) * k; e.knockY += Math.sin(a) * k;
   spawnParticles(b.x, b.y, '#ffe5b0', 5, 140, 0.32, 2.6);
   addText(e.x + rnd(-5, 5), e.y - 30, String(b.dmg), b.sq ? '#ffe08a' : '#ffe9b8', b.sq ? 18 : 15);
@@ -1596,7 +1788,7 @@ function bossNextPhase(b) {
   for (let i = 0; i < 2; i++) {
     const sp = b.addSpawns[i] || [b.homeX - 200 + i * 400, b.homeY + 150];
     const add = makeEnemy({ id: 'add_' + b.phase + '_' + i + '_' + Math.random().toString(36).slice(2, 7), type: i === 1 ? 'slinger' : 'goon', x: sp[0], y: sp[1] });
-    add.persist = false; add.aggro = true;
+    add.persist = false; add.aggro = true; add.noCaps = true; /* phase adds are pressure, not a cap farm */
     zone.enemies.push(add);
   }
   addText(b.x, b.y - 56, 'PHASE ' + (b.phase + 1) + '/' + b.phases, '#ffe9b8', 20);
@@ -1606,7 +1798,7 @@ function bossNextPhase(b) {
 }
 function damageBoss(b, bl) {
   if (b.invuln > 0 || b.defeated) return;
-  if (b.shield && !bl.sq) return;
+  if (b.shield) return; /* nothing bypasses the shield: not Squirrel Shot, not spells */
   prog.hits++;
   b.hits += bl.dmg; b.hurt = 0.16;
   const a = Math.atan2(bl.vy, bl.vx);
@@ -1728,14 +1920,44 @@ function updatePlayer(dt) {
   const ilen = Math.hypot(ix, iy);
   if (ilen > 1) { ix /= ilen; iy /= ilen; }
   const moving = Math.abs(ix) + Math.abs(iy) > 0.08;
+  updateMagic(dt);
   if (player.dashT > 0) {
     player.dashT -= dt;
+    player.vx = player.dashDx * 640; player.vy = player.dashDy * 640;
     moveCircle(player, player.dashDx * 640 * dt, player.dashDy * 640 * dt);
     if (Math.random() < 0.6) spawnParticles(player.x, player.y + 6, 'rgba(230,218,190,.55)', 1, 35, 0.25, 2.5);
     if (player.dashT <= 0) { player.dashT = 0; }
     player.moving = false;
   } else {
-    const sp = moveSpeed();
+    let sp = moveSpeed();
+    /* Backing away while firing is slower; backing STRAIGHT away (input
+       almost directly opposite the nearest Bunny Man) is 0.5x, cuts aim
+       and bullet carry to ~340px, and they run you down (see
+       updateEnemies). A diagonal back-strafe keeps full aim: that is the
+       counterplay, and it is meant to be. */
+    const firing = keys['Space'] || fireHeld || mouse.down;
+    player.firingRecent = firing || (gameTime - player.lastFireT < 1.8);
+    player.backpedaling = false;
+    if (firing && moving && zone) {
+      let near = null, nd = 1e9;
+      for (const e of zone.enemies) {
+        if (e.dead) continue;
+        const d = dist(player.x, player.y, e.x, e.y);
+        if (d < nd) { nd = d; near = e; }
+      }
+      if (near && nd > 1) {
+        const away = (ix * (player.x - near.x) + iy * (player.y - near.y)) / nd;
+        if (away > 0.8) {
+          player.backpedaling = true;
+          sp *= 0.5;
+          if (!player.backHintShown) {
+            player.backHintShown = true;
+            showToast('Backing straight up: your shots fall short and they run you down. Strafe sideways.', 3.4);
+          }
+        } else if (away > 0.35) sp *= 0.7;
+      }
+    }
+    player.vx = ix * sp; player.vy = iy * sp;
     moveCircle(player, ix * sp * dt, iy * sp * dt);
     player.moving = moving;
     if (moving) {
@@ -1769,8 +1991,8 @@ async function startBossEncounter() {
   const b = zone.boss;
   const prevState = state;
   setState('play');
-  await say(BOSS_INTRO);
-  if (zoneIdx !== 2 || zone.boss !== b || b.defeated) return;
+  if (zoneIdx === 2) await say(BOSS_INTRO);
+  if (!zone || zone.boss !== b || b.defeated) return;
   b.started = true; b.active = true; b.shield = true; b.vulnerable = 0; b.invuln = 0;
   b.throwCd = 1.8; b.phase = 0; b.hits = 0; b.orbit = 0;
   relightLanterns();
@@ -1784,40 +2006,91 @@ function updateEnemies(dt) {
     const e = list[i];
     if (e.dead) continue;
     e.hurt = Math.max(0, e.hurt - dt);
+    e.slowT = Math.max(0, (e.slowT || 0) - dt);
+    e.lungeCd = Math.max(0, (e.lungeCd || 0) - dt);
     e.bob += dt * 4;
     const prevX = e.x, prevY = e.y;
-    const dx = player.x - e.x, dy = player.y - e.y;
+    /* Regular enemies go for the Flamingo Decoy; the boss ignores it. */
+    const tgt = magic.decoy ? magic.decoy : player;
+    const dx = tgt.x - e.x, dy = tgt.y - e.y;
     const d = Math.hypot(dx, dy) || 1;
-    if (!e.aggro && d < e.st.aggro) {
+    const pd = dist(player.x, player.y, e.x, e.y);
+    const slowMul = e.slowT > 0 ? 0.7 : 1;
+    let spd = e.st.speed * slowMul;
+    /* Catch-up: shot at from far off (>260px), they come running, settling
+       to normal speed at fighting distance. Pursuit floor: while Courtney
+       backs straight up firing, they run at 260 (ranged 230 closing) until
+       they are on her -- strafing sideways breaks both. */
+    e.rush = false;
+    if (e.aggro && player.firingRecent) {
+      if (pd > 260) spd = Math.max(spd, Math.min(340, e.st.speed + (pd - 260) * 0.45) * slowMul);
+      if (player.backpedaling && pd > 170 && e.type !== 'slinger' && e.type !== 'tosser') {
+        spd = Math.max(spd, 260 * slowMul);
+      }
+      e.rush = spd > e.st.speed * 1.4;
+      if (e.rush && Math.random() < 0.35) spawnParticles(e.x, e.y + 8, 'rgba(222,204,166,.5)', 1, 45, 0.3, 2.4);
+    }
+    if (!e.aggro && pd < e.st.aggro) {
       e.aggro = true;
       addText(e.x, e.y - 38, '!', '#ffb45c', 22);
+      packAggro(e, false);
       if (e.type === 'brute' || i === 0) tone(440, .09, 'square', .04, 620);
     }
-    if (e.aggro && d > 950) e.aggro = false;
+    /* Aggro latches (pack hunt): backing across the zone does not reset them. */
     if (e.aggro && !player.dead) {
       const ux = dx / d, uy = dy / d;
       if (e.type === 'goon' || e.type === 'runner') {
-        if (e.windup > 0) {
+        if (e.lungeTele > 0) {
+          /* Telegraphed lunge: direction locks, then it comes. Against a
+             straight backpedal it comes faster and longer (520 for 0.5s);
+             sidestepping the locked line still dodges it clean. */
+          e.lungeTele -= dt;
+          if (e.lungeTele <= 0) { e.lungeTele = 0; e.lungeT = e.lungeDur || 0.38; sfx('dash'); }
+        } else if (e.lungeT > 0) {
+          e.lungeT -= dt;
+          moveCircle(e, e.lungeDx * (e.lungeSpd || 380) * (e.slowT > 0 ? 0.7 : 1) * dt, e.lungeDy * (e.lungeSpd || 380) * (e.slowT > 0 ? 0.7 : 1) * dt);
+          if (Math.random() < 0.5) spawnParticles(e.x, e.y + 8, 'rgba(222,204,166,.55)', 1, 40, 0.28, 2.3);
+          if (tgt === player && pd < 62 && player.invuln <= 0 && player.dashT <= 0) {
+            damagePlayer(e.st.dmg, e.x, e.y);
+            e.lungeT = 0; e.windCd = 1.05; e.lungeCd = 2.2;
+          } else if (e.lungeT <= 0) { e.lungeT = 0; e.lungeCd = 1.6; }
+        } else if (e.windup > 0) {
           e.windup -= dt;
           if (e.windup <= 0) {
-            if (d < 68 && player.invuln <= 0 && player.dashT <= 0) damagePlayer(e.st.dmg, e.x, e.y);
+            if (tgt === player && pd < 68 && player.invuln <= 0 && player.dashT <= 0) damagePlayer(e.st.dmg, e.x, e.y);
             spawnParticles(e.x + ux * 22, e.y - 10 + uy * 22, '#fff0cf', 5, 90, 0.25, 2.3);
             e.windCd = 1.05;
           }
         } else {
           e.windCd -= dt;
-          if (d > 46) moveCircle(e, ux * e.st.speed * dt, uy * e.st.speed * dt);
+          if (d > 46) moveCircle(e, ux * spd * dt, uy * spd * dt);
           if (d < 60 && e.windCd <= 0) e.windup = 0.42;
+          else if (d >= 110 && d <= 200 && e.windCd <= 0 && e.lungeCd <= 0) {
+            const runDown = player.backpedaling && tgt === player;
+            e.lungeTele = runDown ? 0.25 : 0.3;
+            e.lungeSpd = runDown ? 520 : 380;
+            e.lungeDur = runDown ? 0.5 : 0.38;
+            e.lungeDx = ux; e.lungeDy = uy;
+          }
         }
       } else if (e.type === 'slinger' || e.type === 'tosser') {
         e.strafeT -= dt;
         if (e.strafeT <= 0) { e.strafeDir *= -1; e.strafeT = rnd(1.2, 2.2); }
-        if (d < 170) moveCircle(e, -ux * e.st.speed * dt, -uy * e.st.speed * dt);
-        else if (d > 300) moveCircle(e, ux * e.st.speed * dt, uy * e.st.speed * dt);
-        else moveCircle(e, (-uy * e.strafeDir * e.st.speed * 0.62 + ux * 14) * dt, (ux * e.strafeDir * e.st.speed * 0.62 + uy * 14) * dt);
+        if (d < 170) moveCircle(e, -ux * spd * dt, -uy * spd * dt);
+        else if (d > 300) {
+          const rsp = (player.backpedaling && player.firingRecent && pd > 170)
+            ? Math.max(spd, 230 * slowMul) : spd;
+          moveCircle(e, ux * rsp * dt, uy * rsp * dt);
+        }
+        else moveCircle(e, (-uy * e.strafeDir * spd * 0.62 + ux * 14) * dt, (ux * e.strafeDir * spd * 0.62 + uy * 14) * dt);
         e.throwCd -= dt;
         if (e.throwCd <= 0 && d < 620) {
-          const a = Math.atan2(player.y - 8 - (e.y - 12), player.x - e.x);
+          /* Lead the throw like Courtney's own aim does: straight-line
+             retreat is no longer a dodge, strafing still is. */
+          const flight = d / 248;
+          const aimX = tgt.x + (tgt === player ? (player.vx || 0) * flight * 0.7 : 0);
+          const aimY = tgt.y + (tgt === player ? (player.vy || 0) * flight * 0.7 : 0);
+          const a = Math.atan2(aimY - 8 - (e.y - 12), aimX - e.x);
           spawnJar(e.x + Math.cos(a) * 16, e.y - 12 + Math.sin(a) * 16, a + rnd(-0.05, 0.05), 248, e.st.dmg, false);
           e.throwCd = rnd(1.8, 2.4) * (e.type === 'tosser' ? 0.75 : 1) * (zoneEvent && zoneEvent.id === 'jarrain' ? 0.7 : 1);
           tone(360, .12, 'triangle', .04, 200);
@@ -1830,7 +2103,7 @@ function updateEnemies(dt) {
           moveCircle(e, e.chargeDx * 440 * dt, e.chargeDy * 440 * dt);
           if (Math.random() < 0.5) spawnParticles(e.x, e.y + 10, 'rgba(222,204,166,.6)', 1, 45, 0.3, 2.4);
           let bonk = false;
-          if (d < e.r + player.r + 8 && player.invuln <= 0 && player.dashT <= 0) {
+          if (pd < e.r + player.r + 8 && player.invuln <= 0 && player.dashT <= 0) {
             damagePlayer(e.st.chargeDmg, e.x - e.chargeDx * 24, e.y - e.chargeDy * 24);
             bonk = true;
           }
@@ -1841,7 +2114,7 @@ function updateEnemies(dt) {
             e.chargeRoll -= dt;
             if (e.chargeRoll <= 0) { e.chargeRoll = 0; e.charging = 0.6; e.chargeCd = 2.5; sfx('dash'); }
           } else {
-            if (d > 66) moveCircle(e, ux * e.st.speed * dt, uy * e.st.speed * dt);
+            if (d > 66) moveCircle(e, ux * spd * dt, uy * spd * dt);
             if (d < 290 && d > 70 && e.chargeCd <= 0) { e.chargeRoll = 0.72; e.chargeDx = ux; e.chargeDy = uy; }
           }
         }
@@ -1885,7 +2158,8 @@ function updateBoss(b, dt) {
   if (b.throwCd <= 0 && b.invuln <= 0) {
     const count = b.phase === 0 ? 3 : b.phase === 1 ? 3 : 5;
     const speed = 190 + b.phase * 16;
-    const base = Math.atan2((player.y - 8) - (b.y - 12), player.x - b.x);
+    const flight = dist(player.x, player.y, b.x, b.y) / speed;
+    const base = Math.atan2((player.y + (player.vy || 0) * flight * 0.7 - 8) - (b.y - 12), (player.x + (player.vx || 0) * flight * 0.7) - b.x);
     const spread = b.phase === 2 ? 0.19 : 0.24;
     for (let i = 0; i < count; i++) {
       const a = base + (i - (count - 1) / 2) * spread;
@@ -1924,7 +2198,7 @@ function checkBulletHit(b) {
       if (dist(b.x, b.y, l.x, l.y) < 21) { popLantern(l, b); b.dead = true; return; }
     }
     if (boss.invuln <= 0 && dist(b.x, b.y, boss.x, boss.y - 10) < boss.r + 13) {
-      if (boss.shield && !b.sq) {
+      if (boss.shield) {
         b.dead = true; prog.hits++;
         spawnParticles(b.x, b.y, '#fff6dc', 8, 180, 0.3, 2.6);
         addText(b.x, b.y - 14, 'CLANG', '#fff1d0', 15);
@@ -2056,7 +2330,7 @@ function startLoop() {
   grantAch('loop');
   hideOverlays(); setState('play');
   enterZone(0, ZONE_DEFS[0].start.x, ZONE_DEFS[0].start.y);
-  player.hp = maxHp(); prog.hp = maxHp();
+  player.hp = maxHp(); prog.hp = maxHp(); magic.mana = maxMana();
   showToast('County Loop ' + (prog.loop + 1) + ': tougher Bunny Men, double caps on Nightmare, upgrades kept.', 3.4);
   saveGame(); refreshUI(true);
 }
@@ -3472,6 +3746,12 @@ function drawEnemy(c, e, t) {
     c.strokeStyle = 'rgba(255,236,200,.32)'; c.lineWidth = 2.5;
     for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(-e.chargeDx * i * 12 - 12, -18 * sc - e.chargeDy * i * 8); c.lineTo(-e.chargeDx * i * 12 - 26, -18 * sc - e.chargeDy * i * 8); c.stroke(); }
   }
+  if (e.rush && e.vx !== undefined) {
+    /* Catch-up/pursuit sprint reads at a glance: speed streaks behind. */
+    const vl = Math.hypot(e.vx, e.vy) || 1, rx = e.vx / vl, ry = e.vy / vl;
+    c.strokeStyle = 'rgba(255,180,92,.45)'; c.lineWidth = 2.5; c.lineCap = 'round';
+    for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(-rx * i * 13, -20 * sc - ry * i * 9); c.lineTo(-rx * (i * 13 + 16), -20 * sc - ry * (i * 13 + 16)); c.stroke(); }
+  }
   c.scale(sc, sc);
   const step = Math.sin(e.bob) * 2;
   const pants = brute ? '#3a3d33' : '#2f2e34';
@@ -3585,6 +3865,14 @@ function drawEnemy(c, e, t) {
     c.strokeStyle = 'rgba(12,8,6,.85)'; c.lineWidth = 5; c.strokeText('!', e.x, e.y - 88);
     c.fillText('!', e.x, e.y - 88);
   }
+  if (e.lungeTele > 0) {
+    c.strokeStyle = 'rgba(255,96,74,.7)'; c.lineWidth = 3; c.setLineDash([8, 7]);
+    const lungeLen = (e.lungeSpd || 380) * (e.lungeDur || 0.38);
+    c.beginPath(); c.moveTo(e.x, e.y - 22); c.lineTo(e.x + e.lungeDx * lungeLen, e.y - 22 + e.lungeDy * lungeLen); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#ff7a5c'; c.font = '900 20px system-ui,sans-serif'; c.textAlign = 'center';
+    c.fillText('!!', e.x, e.y - 88);
+  }
+  if (e.slowT > 0) { c.fillStyle = 'rgba(140,200,255,.85)'; c.font = '800 11px system-ui,sans-serif'; c.textAlign = 'center'; c.fillText('SLOWED', e.x, e.y - 74); }
   if (e.type === 'brute') {
     if (e.chargeRoll > 0) {
       c.strokeStyle = 'rgba(255,96,74,.65)'; c.lineWidth = 3; c.setLineDash([9, 8]); c.beginPath(); c.moveTo(e.x, e.y - 26); c.lineTo(e.x + e.chargeDx * 190, e.y - 26 + e.chargeDy * 190); c.stroke(); c.setLineDash([]);
@@ -4119,6 +4407,21 @@ function drawProps(c, z, def, t) {
   if (z.gates.length) drawGateLeaves(c, z, t);
   drawLanternPoles(c, z, t);
 }
+function drawDecoy(c, t) {
+  const d = magic.decoy; if (!d) return;
+  const bob = Math.sin(t * 6) * 2, fade = clamp(d.t / 0.6, 0, 1);
+  c.save(); c.translate(d.x, d.y); c.globalAlpha = 0.55 + 0.45 * fade;
+  shadowEllipse(c, 0, 4, 22, 9, .4);
+  glowCircle(c, 0, -22 + bob, 42, '255,140,190', .3);
+  c.strokeStyle = '#8a4a62'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -2); c.lineTo(0, -16 + bob); c.stroke();
+  c.fillStyle = '#ff8fb8'; c.beginPath(); c.ellipse(0, -26 + bob, 17, 11, -0.25, 0, TAU); c.fill(); ink(c, 2.2);
+  c.strokeStyle = '#ff8fb8'; c.lineWidth = 6; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(12, -30 + bob); c.quadraticCurveTo(24, -44 + bob, 17, -52 + bob); c.stroke();
+  c.fillStyle = '#ffb7d2'; c.beginPath(); c.arc(17, -53 + bob, 6, 0, TAU); c.fill(); ink(c, 1.8);
+  c.fillStyle = '#2a1a20'; c.beginPath(); c.moveTo(22, -54 + bob); c.lineTo(31, -50 + bob); c.lineTo(22, -48 + bob); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(-5, -29 + bob, 8, 4.5, -0.4, 0, TAU); c.fill();
+  c.restore();
+}
 function render(ts) {
   if (!zone) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
   const def = ZONE_DEFS[zoneIdx], t = ts / 1000;
@@ -4136,6 +4439,7 @@ function render(ts) {
   for (const e of zone.enemies) if (!e.dead && vis(e.x, e.y, 100)) list.push({ y: e.y, fn: () => drawEnemy(ctx, e, t) });
   if (zone.boss && !zone.boss.defeated && vis(zone.boss.x, zone.boss.y, 140)) list.push({ y: zone.boss.y, fn: () => drawBoss(ctx, zone.boss, t) });
   for (const l of zone.lanterns) if (l.lit && vis(l.x, l.y, 70)) list.push({ y: l.y + 48, fn: () => drawLantern(ctx, l, t) });
+  if (magic.decoy) list.push({ y: magic.decoy.y, fn: () => drawDecoy(ctx, t) });
   list.push({ y: player.y, fn: () => drawPlayer(ctx, t) });
   list.sort((a, b) => a.y - b.y);
   for (const o of list) o.fn();
@@ -4185,7 +4489,7 @@ function boot() {
       collectZone() { if (!zone) return; for (const f of zone.flamingos.slice()) collectFlamingo(f); },
       openGate() { if (!zone) return; for (const g of zone.gates) if (!g.open) popLock(g, {}); },
       hurt(n) { player.invuln = 0; damagePlayer(n || 100, player.x - 10, player.y); },
-      end() { finishGame(); }, revive, save: saveGame, focus: tryFocus, dash: doDash, zones: ZONE_DEFS.length, totalFlam: TOTAL_FLAM, prog: () => prog, event: () => zoneEvent, buy: buyUpgrade, loop: startLoop, daily: startDaily
+      end() { finishGame(); }, revive, save: saveGame, focus: tryFocus, dash: doDash, cast: castSpell, magic: () => magic, zones: ZONE_DEFS.length, totalFlam: TOTAL_FLAM, prog: () => prog, event: () => zoneEvent, buy: buyUpgrade, loop: startLoop, daily: startDaily
     };
   }
   requestAnimationFrame(frame);

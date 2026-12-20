@@ -11,6 +11,11 @@ export const SYMS = [
 ];
 export const PAYLINES = [[0, 0, 0], [1, 1, 1], [2, 2, 2], [0, 1, 2], [2, 1, 0]];
 export const FS_AWARD = 10, JP_CHANCE = 0.10, JP_RATE = 0.02, JP_SEED = 25000;
+// The jackpot seed scales with the triggering bet: 250x bet (= the old flat
+// 25,000 seed at bet 100), plus the 2%-of-bets contributions in the pot above
+// the seed. A flat seed made min-bet play positive-EV (~104% RTP at bet 10);
+// scaled, the jackpot adds the same ~2.8% at every bet size.
+export const JP_SEED_MULT = 250;
 const TOTAL_W = SYMS.reduce((a, s) => a + s.w, 0);
 
 export function pick(f) {

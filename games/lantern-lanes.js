@@ -446,7 +446,8 @@ window.LLN = (function () {
       x: S.aim.x, y: 0.35, vx: 0,
       speed: 6.8 + power * 3.1 + ball.power * 1.2 + alley.speed,
       hook: hookF,
-      drift: (Math.random() - 0.5) * (1 - ball.control) * 0.55 * alley.drift * eventFx('drift') * relicMult('drift'),
+      // Drift factor was 0.55: house-ball strikes were ~0.1% even on the best line.
+      drift: (Math.random() - 0.5) * (1 - ball.control) * 0.30 * alley.drift * eventFx('drift') * relicMult('drift'),
       t: 0, done: false, gutter: false, power: power, bounces: 0
     };
     S.pins = [];
