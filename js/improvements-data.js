@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'joke-drawer',d:'2026-12-20',cat:'site',v:'New section',
+ t:'The Joke Drawer — dad jokes, pickup lines, dirty jokes',
+ s:'A new Read drawer with 836 jokes and lines: 341 dad jokes, 280 pickup lines, and 215 dirty jokes behind a clear 18+ gate. Search, shuffle, random, copy, share, save favorites.',
+ details:['Dad drawer is family-clean and merciless. Pickup lines run sweet to cheesy to bold.','Dirty drawer is adults-only, labeled, and gated before it opens.','Phone-first cards with copy/share/favorite on every joke; favorites stay on your device.'],
+ u:'/jokes.html',ul:'Open the drawer'},
 {id:'good-boy-mushroom',d:'2026-12-20',cat:'game',v:'New game',
  t:'Good Boy — Mushroom saves Sun N Fun, nobody notices',
  s:'Five rescues in one night: rising creek, bee picnic, porch sparks, Lantern Hollow fog, and the Bunny Man walking the lane. Drag to run Mushroom, carry everybody to the light, BARK to scatter trouble. Courtney credits the wind. Clyde credits the rain. April credits the moon. Noticed: 0.',
