@@ -4,6 +4,7 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ali-off-grid-v2-overhaul',d:'2026-12-20',cat:'game',v:"Ali's Off-Grid",t:"Ali's Off-Grid v2: complete graphics and gameplay overhaul",s:'Painted camp art, Grit and combos, four night abilities, nightly weather, and permanent camp upgrades — Leon story preserved.',details:['New hand-painted camp scene and six painted cards on the title','Kills build combos and earn Grit; crits land with a flash','Abilities: Hammer Time, Dog Whistle, Lantern Surge, Field Repairs (Q/E/R/T)','Nightly weather: rain slows creeps, fog, clear-night Grit bonus','Permanent Grit upgrades in prep: dogs, lanterns, reinforced camp','Fog bands, fireflies and rain over the camp; saves migrate'],u:'/games/ali-off-grid.html',ul:"Play Ali's Off-Grid"},
 {id:'clydes-conundrum-v3-overhaul',d:'2026-12-20',cat:'game',v:"Clyde's Conundrum",
  t:"Clyde's Conundrum v3: complete graphics and gameplay overhaul",
  s:'All-new hand-painted scenes and clue cards in a cinematic fog-and-fireflies stage you can search by touch. Earn Insight, wager confidence on deductions, build streaks, and string each timeline — story and canon preserved.',

@@ -61,7 +61,7 @@
       bunny: { x: 1012, y: 470, hp: 160, maxHp: 160, down: 0, atkT: 0, swing: 0, face: 1, chatT: 10, say: '', sayT: 0, stuck: 0 },
       cam: { x: 1060, y: 450, scale: 1 }, buildSel: null, hover: null, nightAlpha: 0, flashVfx: 0, flashRed: 0, shake: 0,
       accS: 0, accW: 0, night: null, gridDirty: true, tick: 0, boss: null, uid: 1, warnedFull: 0,
-      hoverTile: null, prepT: 0, fmUsed: false, lastTs: 0, paused: false, modalOpen: 0, soundMode: 'off'
+      hoverTile: null, prepT: 0, fmUsed: false, grit: 0, combo: 0, comboT: 0, bestCombo: 0, weather: 'clear', abCd: {hammer:0,whistle:0,surge:0,repair:0}, surgeT:0, whistleT:0, upgrades:{dogs:0,towers:0,walls:0}, lastTs: 0, paused: false, modalOpen: 0, soundMode: 'off'
     };
   }
   G = freshRun();
@@ -934,7 +934,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
     var shx = 0, shy = 0; if (G.shake > 0.05) { shx = (Math.random() * 2 - 1) * G.shake; shy = (Math.random() * 2 - 1) * G.shake; }
     ctx.save(); ctx.translate(cw / 2 + shx, ch / 2 + shy); ctx.scale(sc, sc); ctx.translate(-G.cam.x, -G.cam.y); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.drawImage(BG, 0, 0, WW, WH);
+    ctx.drawImage(BG, 0, 0, WW, WH); drawAtmosphere(ctx,t);
     drawDepositPad(ctx, t);
     drawPlacementGround(ctx, t);
     var lights = [], i, o, b;
@@ -1186,7 +1186,7 @@
     return { day: G.day, diff: G.diff, supplies: Math.floor(G.supplies), water: Math.floor(G.water), pack: Math.floor(G.pack), buffalo: G.buffalo, hqHp: G.hq.hp,
       clues: G.clues.slice(), stats: { kills: G.stats.kills, hauled: G.stats.hauled, built: G.stats.built, nights: G.stats.nights },
       buildings: G.buildings.map(function (b) { return { type: b.type, c: b.c, r: b.r, hp: b.hp }; }),
-      tutorialSeen: !!G.tutorialSeen, fmUsed: !!G.fmUsed, claimed: !!G.claimed, completed: !!G.completed };
+      tutorialSeen: !!G.tutorialSeen, fmUsed: !!G.fmUsed, grit: Math.floor(G.grit||0), upgrades: G.upgrades, bestCombo: G.bestCombo||0, claimed: !!G.claimed, completed: !!G.completed };
   }
   function readSave() {
     try { var s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.day >= 1 && s.day <= 5 && s.hqHp > 0) return s; } catch (err) {}
@@ -1203,7 +1203,7 @@
     G.day = s.day; G.supplies = s.supplies || 0; G.water = s.water || 0; G.pack = Math.min(s.pack || 0, PACK_CAP); G.buffalo = clamp(s.buffalo || 0, 0, 99);
     G.hq.hp = clamp(s.hqHp, 1, G.hq.maxHp); G.clues = (s.clues || []).filter(function (n) { return n >= 0 && n < CLUES.length; });
     G.stats = { kills: 0, hauled: 0, built: 0, nights: 0 }; if (s.stats) { for (var k in G.stats) if (typeof s.stats[k] === 'number') G.stats[k] = s.stats[k]; }
-    G.tutorialSeen = !!s.tutorialSeen; G.fmUsed = !!s.fmUsed; G.claimed = !!s.claimed; G.completed = !!s.completed;
+    G.tutorialSeen = !!s.tutorialSeen; G.fmUsed = !!s.fmUsed; G.grit = s.grit||0; if(s.upgrades) G.upgrades=s.upgrades; G.bestCombo=s.bestCombo||0; G.claimed = !!s.claimed; G.completed = !!s.completed;
     (s.buildings || []).forEach(function (b) { if (BUILD_MAP[b.type]) { var nb = createBuilding(b.type, b.c, b.r, b.hp, true); if (nb) nb.hp = clamp(b.hp, 1, nb.maxHp); } });
     updateSoundUI();
   }
@@ -1284,7 +1284,7 @@
   function startNight() {
     if (!G || G.mode !== 'prep' || G.modalOpen > 0 || dlg.open) return;
     deselectBuild(); Sound.unlock();
-    G.mode = 'night'; G.lowWarned = false; G.creeps = []; G.shots = []; G.boss = null;
+    G.mode = 'night'; G.lowWarned = false; G.weather=['clear','rain','fog','clear'][Math.floor(Math.random()*4)]; G.combo=0; G.comboT=0; setTimeout(function(){toast(G.weather==='rain'?'Rain tonight — creeps slog slower.':G.weather==='fog'?'Fog tonight — towers see shorter.':'Clear night — bonus Grit for holding.','warn');},600); G.creeps = []; G.shots = []; G.boss = null;
     var waves = DAYS[G.day - 1].waves;
     G.night = { t: 0, wi: 0, nextWaveAt: 1.5, spawnQ: [], totalWaves: waves.length, cleared: 0, bossSpawned: false, bossDead: false };
     Sound.setMode('night'); Sound.play('wave');
@@ -1296,7 +1296,7 @@
   function winNight() {
     if (G.mode !== 'night') return;
     G.mode = 'dawn'; G.dawnT = 1.8; G.stats.nights++; G.night = null; G.creeps = []; G.shots = []; G.boss = null; deselectBuild();
-    var cb = D.CLEAR_BONUS(G.day); G.supplies = Math.min(9999, G.supplies + cb.s); if (G.water < 9999) G.water = Math.min(9999, G.water + cb.w);
+    if(G.weather==='clear'){G.grit=(G.grit||0)+8; toast('Clear-night bonus: +8 Grit.','good');} var cb = D.CLEAR_BONUS(G.day); G.supplies = Math.min(9999, G.supplies + cb.s); if (G.water < 9999) G.water = Math.min(9999, G.water + cb.w);
     addFloat(G.hq.x, G.hq.y - 74, 'Night bonus +' + cb.s + ' scrap · +' + cb.w + ' water', '#ffe6a8'); toast('Night ' + G.day + ' held! Bonus: +' + cb.s + ' scrap, +' + cb.w + ' water.', 'good');
     E.bossBar.classList.add('hidden'); Sound.setMode('off'); Sound.play('win');
     banner('SUNRISE', G.day >= 5 ? 'The fifth night is over' : 'Night ' + G.day + ' held', 'The fence is still standing');
@@ -1657,7 +1657,7 @@
   }
   function hurtCreep(e, dmg, src) {
     if (!e || e.dead) return;
-    e.hp -= dmg; e.flash = 0.16;
+    if(src==='dog')dmg*=((G.upgrades&&G.upgrades.dogs)?1.15:1)*(G.whistleT>0?1.6:1); if(src==='tower')dmg*=((G.upgrades&&G.upgrades.towers)?1.15:1)*(G.surgeT>0?1.35:1); if(!e.def.boss && Math.random()<0.10){ dmg*=1.8; addFloat(e.x,e.y-58,'CRIT!','#ffd166'); } e.hp -= dmg; e.flash = 0.16;
     if (e.def.boss && !e.enraged && e.hp < e.maxHp * 0.45 && e.hp > 0) {
       e.enraged = true; e.speed *= 1.22; Sound.play('roar'); toast('The Long Weirdo is enraged! Keep FLASH ready.', 'warn'); banner('ENRAGED', 'The Long Weirdo', 'He is faster now'); G.shake = Math.max(G.shake, 5);
     }
@@ -1665,7 +1665,7 @@
   }
   function killCreep(e, src) {
     if (e.dead) return;
-    e.dead = true; G.stats.kills++;
+    e.dead = true; G.stats.kills++; G.combo=(G.comboT>0?G.combo+1:1); G.comboT=4; G.bestCombo=Math.max(G.bestCombo||0,G.combo); var gg=e.def.boss?25:(G.combo>=10?3:G.combo>=5?2:1); G.grit=(G.grit||0)+gg; if(G.combo>0&&G.combo%10===0){addFloat(e.x,e.y-70,G.combo+' COMBO +'+gg+' GRIT','#ffd166'); toast(G.combo+'-kill combo! Grit banked.','good');}
     addParticles(e.x, e.y - 16, e.def.boss ? 26 : 8, e.def.boss ? '#ffd7b0' : '#cfe0d2', e.def.boss ? 190 : 90);
     addFloat(e.x, e.y - (e.def.boss ? 84 : 34), e.def.boss ? 'DOWN!' : 'poof', '#ffe6a8');
     if (e.def.boss) {
@@ -1806,7 +1806,7 @@
     if (N.wi >= N.totalWaves && N.spawnQ.length === 0 && G.creeps.length === 0) winNight();
   }
   function update(dt) {
-    updateVfx(dt);
+    updateVfx(dt); overhaulTick(dt);
     if (G.mode === 'prep' || G.mode === 'night') {
       updateAli(dt); updateCaches(dt); updateBunny(dt); updateBuffalo(dt); updateDogs(dt); updateTowers(dt); updateShots(dt); updateProduction(dt);
       if (G.mode === 'night') { updateCreeps(dt); if (G.mode === 'night') updateNight(dt); }
@@ -1820,6 +1820,73 @@
     }
     G.hudT -= dt; if (G.hudT <= 0) { G.hudT = 0.12; updateHUD(); }
   }
+
+
+  /* ===== v2 OVERHAUL: grit, combo, abilities, weather, upgrades, atmosphere ===== */
+  var ABILITIES=[
+    {id:'hammer',name:'Hammer Time',icon:'🔨',cost:10,cd:18,desc:'Ali slams creeps around her'},
+    {id:'whistle',name:'Dog Whistle',icon:'🐕',cost:8,cd:24,desc:'Dogs rally + bite harder 12s'},
+    {id:'surge',name:'Lantern Surge',icon:'🏮',cost:12,cd:26,desc:'Towers fire fast 10s'},
+    {id:'repair',name:'Field Repairs',icon:'🧰',cost:14,cd:20,desc:'Patch buildings + rig'}
+  ];
+  var UPGRADES=[
+    {id:'dogs',name:'Sharper Dogs',cost:35,desc:'+15% dog bite forever'},
+    {id:'towers',name:'Brighter Lanterns',cost:35,desc:'+15% tower damage forever'},
+    {id:'walls',name:'Reinforced Camp',cost:35,desc:'+25 rig max, heal 25'}
+  ];
+  function overhaulTick(dt){
+    if(!G) return;
+    if(G.comboT>0){G.comboT-=dt; if(G.comboT<=0)G.combo=0;}
+    for(var k in G.abCd) if(G.abCd[k]>0)G.abCd[k]=Math.max(0,G.abCd[k]-dt);
+    if(G.surgeT>0)G.surgeT-=dt; if(G.whistleT>0)G.whistleT-=dt;
+    if(G.mode==='night'&&G.weather==='rain') G.creeps.forEach(function(e){ if(!e.dead&&e.stun<=0){e.x-=Math.sin(e.anim)*dt*2;} });
+    refreshAbilityBar();
+  }
+  function drawAtmosphere(c,t){
+    c.save();
+    // drifting fog bands + fireflies, painterly overlay
+    for(var i=0;i<5;i++){var y=90+i*150+Math.sin(t*.18+i)*18;var g=c.createLinearGradient(0,y-36,0,y+36);g.addColorStop(0,'rgba(220,235,225,0)');g.addColorStop(.5,'rgba(220,235,225,'+(G.weather==='fog'?.20:.07)+')');g.addColorStop(1,'rgba(220,235,225,0)');c.fillStyle=g;c.fillRect(0,y-36,WW,72);}
+    for(var j=0;j<42;j++){var fx=(j*173+Math.sin(t*.7+j)*26)%WW, fy=(j*97+Math.cos(t*.5+j*1.3)*20)%WH;c.globalAlpha=.35+.35*Math.sin(t*2+j);c.fillStyle='#ffe9a3';c.beginPath();c.arc(fx,fy,1.8,0,TAU);c.fill();}
+    c.globalAlpha=1;
+    if(G.mode==='night'&&G.weather==='rain'){c.strokeStyle='rgba(180,220,255,.35)';c.lineWidth=1.4;for(var r=0;r<70;r++){var rx=(r*211+t*420)%WW,ry=(r*131+t*620)%WH;c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-5,ry+16);c.stroke();}}
+    c.restore();
+  }
+  function useAbility(id){
+    var ab=null; ABILITIES.forEach(function(a){if(a.id===id)ab=a;}); if(!ab||!G)return;
+    if(G.mode!=='night'){toast('Abilities are for nightfall.','warn');return;}
+    if(G.abCd[id]>0){toast(ab.name+' recharging…','warn');return;}
+    if((G.grit||0)<ab.cost){toast('Need '+ab.cost+' Grit — kills earn it.','warn');return;}
+    G.grit-=ab.cost; G.abCd[id]=ab.cd; Sound.unlock();
+    if(id==='hammer'){G.shake=Math.max(G.shake,5);addParticles(G.ali.x,G.ali.y-10,26,'#ffd166',240,'spark');var hit=0;G.creeps.slice().forEach(function(e){if(!e.dead&&Math.hypot(e.x-G.ali.x,e.y-G.ali.y)<=150){hit++;e.stun=Math.max(e.stun,e.def.boss?.8:1.4);hurtCreep(e,e.def.boss?45:34,'hammer');}});toast('Hammer Time! '+hit+' creeps slammed.','good');}
+    if(id==='whistle'){G.whistleT=12;toast('Dog Whistle! Every good dog rallies.','good');G.buildings.forEach(function(b){if(b.type==='dog'&&b.dog)addFloat(b.x,b.y-56,'RALLY!','#ffe6a8');});}
+    if(id==='surge'){G.surgeT=10;toast('Lantern Surge! Towers blaze.','good');}
+    if(id==='repair'){G.hq.hp=Math.min(G.hq.maxHp,G.hq.hp+18);G.buildings.forEach(function(b){b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.35);if(b.dog)b.dog.hp=Math.min(b.dog.maxHp||b.dog.hp,(b.dog.hp||0)+20);});addFloat(G.hq.x,G.hq.y-80,'PATCHED +18','#7be0d2');toast('Field Repairs done.','good');}
+    Sound.play('reward'); refreshAbilityBar(true); updateHUD();
+  }
+  function buyUpgrade(id){
+    var up=null;UPGRADES.forEach(function(u){if(u.id===id)up=u;});if(!up)return;
+    if(G.mode!=='prep'){toast('Upgrades are bought in prep, by daylight.','warn');return;}
+    if(G.upgrades[id]){toast(up.name+' already bought.','warn');return;}
+    if((G.grit||0)<up.cost){toast('Need '+up.cost+' Grit.','warn');return;}
+    G.grit-=up.cost;G.upgrades[id]=1;
+    if(id==='walls'){G.hq.maxHp+=25;G.hq.hp=Math.min(G.hq.maxHp,G.hq.hp+25);}
+    toast(up.name+' — permanent.','good');Sound.play('reward');saveGame();refreshAbilityBar(true);updateHUD();
+  }
+  var abBarBuilt=false, abRefreshT=0;
+  function refreshAbilityBar(force){
+    var bar=document.getElementById('abilityBar'), hud=document.getElementById('gritHud'); if(!bar||!G)return;
+    var now=performance.now(); if(!force&&now-abRefreshT<300)return; abRefreshT=now;
+    if(!abBarBuilt){abBarBuilt=true;
+      ABILITIES.forEach(function(ab){var b=document.createElement('button');b.type='button';b.className='ab-btn';b.id='ab-'+ab.id;b.title=ab.desc;b.addEventListener('click',function(){useAbility(ab.id);});bar.appendChild(b);});
+      UPGRADES.forEach(function(up){var b=document.createElement('button');b.type='button';b.className='ab-btn up';b.id='up-'+up.id;b.title=up.desc;b.addEventListener('click',function(){buyUpgrade(up.id);});bar.appendChild(b);});
+    }
+    ABILITIES.forEach(function(ab){var b=document.getElementById('ab-'+ab.id);if(!b)return;var cd=G.abCd[ab.id]||0;b.innerHTML='<span>'+ab.icon+' '+ab.name+'</span><small>'+(cd>0?Math.ceil(cd)+'s':ab.cost+' grit')+'</small>';b.disabled=G.mode!=='night'||cd>0||(G.grit||0)<ab.cost;b.classList.toggle('ready',!b.disabled);});
+    UPGRADES.forEach(function(up){var b=document.getElementById('up-'+up.id);if(!b)return;b.style.display=G.mode==='prep'?'':'none';b.innerHTML='<span>⬆ '+up.name+'</span><small>'+(G.upgrades[up.id]?'owned':up.cost+' grit')+'</small>';b.disabled=!!G.upgrades[up.id]||(G.grit||0)<up.cost;});
+    hud.textContent='GRIT '+(G.grit||0)+(G.combo>1?' · '+G.combo+' COMBO':'')+(G.mode==='night'?' · '+String(G.weather||'clear').toUpperCase():'');
+    hud.style.display=(G.mode==='prep'||G.mode==='night')?'':'none';
+    bar.style.display=(G.mode==='prep'||G.mode==='night')?'flex':'none';
+  }
+  document.addEventListener('keydown',function(ev){var k=ev.key.toLowerCase();if(k==='q')useAbility('hammer');if(k==='e')useAbility('whistle');if(k==='r')useAbility('surge');if(k==='t')useAbility('repair');});
 
   /* ---------------- input, building placement, boot ---------------- */
   function screenToWorld(ev) {
