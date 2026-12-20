@@ -4,7 +4,7 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
-  var VERSION = "1.9.0";
+  var VERSION = "1.10.0";
   if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
   function fillVersion() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
@@ -280,7 +280,7 @@
   var MANA_START = 40, MANA_MAX = 100, MANA_HIT = 8, MANA_MISS = 3, MANA_TURN = 6, MANA_BARRIER = 4, MANA_SHATTER = 8, MANA_BLOCK = 2;
   function spellScale(id) { return id === "storm" ? 1.35 : 1; }
   function barrierDamage(base, spellId) { return Math.max(1, Math.round(base * (spellId === "ember" ? 2 : spellId === "storm" ? 1.25 : 1))); }
-  function coverBlockChance(zone) { return zone === "head" ? 0.10 : zone === "legs" ? 0.60 : 0.35; }
+  function coverBlockChance(zone) { return zone === "head" ? 0.04 : zone === "legs" ? 0.34 : 0.17; } /* v1.10: was eating ~35% of all enemy hits — enemy barely landed */
   function barrierHpFor(id, chapter, wave, bossLike) {
     var base = id === "ruin" ? 72 : id === "ecover" ? 54 : 42;
     return base + (chapter || 0) * (id === "cover" ? 4 : 6) + Math.min(24, (wave || 0) * 2) + (bossLike && id !== "cover" ? 12 : 0);
@@ -298,7 +298,7 @@
     var hits = head + torso + legs, misses = h.misses || 0;
     var parries = h.parries || 0, braces = h.braces || 0, volleys = h.volleys || 0;
     var coverBlocks = h.coverBlocks || 0, streak = h.streak || 0, turn = h.turn || 1;
-    var b = { accMod: 0.05 + Math.min(0.04, Math.max(0, turn - 1) * 0.006), dmgMod: 2,
+    var b = { accMod: 0.07 + Math.min(0.04, Math.max(0, turn - 1) * 0.006), dmgMod: 2,
       headGuard: 0, torsoGuard: 0, dodgeMod: 0, feintChance: 0, parryWindow: 0.30,
       coverTargetChance: 0, swaySpdMod: 0, zoneWeights: { head: 0.20, torso: 0.58, legs: 0.22 }, labels: [] };
     if (hits > 0 && ((head >= 1 && head / hits >= 0.5) || (head >= 2 && head / hits >= 0.35))) { b.headGuard = 0.22; b.labels.push("IT GUARDS ITS HEAD"); }
@@ -1078,7 +1078,7 @@
     if (stEl) { stEl.textContent = B.streak >= 2 ? "STREAK ×" + B.streak + " · NEXT +" + Math.min(42, B.streak * 6) + "% DMG" : ""; stEl.hidden = B.streak < 2; }
     $("hHint").textContent = hintText();
     var mb = $("manaBar"); if (mb) mb.style.width = clamp(B.mana || 0, 0, MANA_MAX) + "%";
-    var mt = $("manaTxt"); if (mt) mt.textContent = "MANA " + Math.floor(B.mana || 0) + (B.armedSpell ? " · " + SPELLS[B.armedSpell].name.toUpperCase() : " · tap a spell");
+    var mt = $("manaTxt"); if (mt) mt.textContent = "MANA " + Math.floor(B.mana || 0) + (B.armedSpell ? " · " + SPELLS[B.armedSpell].name.split(" ")[0].toUpperCase() : "");
     Array.prototype.forEach.call(document.querySelectorAll("[data-spell]"), function (sbtn) {
       var sp = SPELLS[sbtn.getAttribute("data-spell")]; if (!sp) return;
       sbtn.classList.toggle("armed", B.armedSpell === sp.id);
@@ -1223,7 +1223,7 @@
     if (B.brainHist) B.brainHist.volleys++;
     for (var i = 0; i < e.volley; i++) {
       var evaded = Math.random() < p.dodge;
-      var acc = e.acc + brain.accMod + (p.enemyAccMod || 0) + rangePhysics(B.range).enemyAccMod + (cast === "storm" ? 0.08 : 0);
+      var acc = e.acc + brain.accMod + (p.enemyAccMod || 0) + rangePhysics(B.range).enemyAccMod + (cast === "storm" ? 0.08 : 0) + Math.min(0.12, (B.enemyDry || 0) * 0.06); /* v1.10 ranging in: each dry volley, it corrects */
       var hit = !evaded && Math.random() < clamp(acc, 0.15, 0.96);
       var zone = "torso";
       if (hit) { var r = Math.random(), zw = brain.zoneWeights; zone = r < zw.head ? "head" : r < zw.head + zw.torso ? "torso" : "legs"; }
@@ -1239,6 +1239,7 @@
       q.push(res);
     }
     if (B.shield) { var aegisHeld = q.some(function (r) { return r.hit && !r.parried && !r.blocked; }); B.shield = false; /* v1.9: shield expires after one volley, hit or not */ popup(B.px, B.groundY - 1.3 * B.S, aegisHeld ? "AEGIS BLOOM HOLDS" : "AEGIS BLOOM FADES", "#b9e38c", 1.1); }
+    B.enemyDry = q.some(function (r) { return r.hit && !r.parried && !r.blocked; }) ? 0 : (B.enemyDry || 0) + 1;
     B.enemyQueue = q; B.state = "enemyResolve"; B.enemyHitsThisTurn = 0; updateBattleHud(); SFX.enemyShoot();
     processEnemyShot();
   }
@@ -1667,9 +1668,10 @@
     ];
   }
   function storyWin() {
-    var node = B.node, next = nextStoryNode(), first = !storyCleared(node.id), wasNext = !!(next && next.id === node.id), feats = [];
+    var node = B.node, first = !storyCleared(node.id), feats = [];
     var marks = storyRewardFor(node.id, first);
     if (first) S.cleared.push(node.id);
+    var next = nextStoryNode(); /* v1.10: next AFTER clearing — before, Next Hunt reopened the same duel */
     S.marks += marks; S.started = true; S.wins = (S.wins || 0) + 1; S.kills = (S.kills || 0) + 1;
     function g(id) { var x = grantFeat(id); if (x) feats.push(x); }
     if (S.wins >= 1) g("first_blood");
@@ -1699,7 +1701,7 @@
       return;
     }
     var btns = [];
-    if (wasNext && next) btns.push({ label: "Next Hunt", cls: "gold", fn: function () { ovClose("ovResult"); openNodeIntro(next); } });
+    if (next) btns.push({ label: "Next Hunt — " + next.name, cls: "gold", fn: function () { ovClose("ovResult"); openNodeIntro(next); } });
     btns.push({ label: "Back to Camp", cls: btns.length ? "ghost" : "gold", fn: function () { enterCamp("hunt"); } });
     showResultOverlay({ win: true, kicker: "Chapter " + ch.n + " · " + ch.title, title: "VICTORY", sub: sub, html: paras(node.outro), rewards: rewards, loot: first && isBossLike(B.enemy) ? bossLootChoices() : null, buttons: btns });
   }
@@ -2717,7 +2719,7 @@
      you are about to loose, at phone size, before you loose it. */
   function drawTargetZoom(ctx, aim) {
     if (!B.enemy || B.enemy.dead) return;
-    var w = 104, h = 142, x = B.W - w - 10, y = 112;
+    var w = 104, h = 142, x = B.W - w - 10, y = 162; /* v1.10: below TURN/WIND/combo/MENU pills, was overlapping them */
     if (B.W < 340) { w = 92; x = B.W - w - 8; }
     var full = traceShot(aim.vx, aim.vy, 2.2);
     ctx.save();
@@ -2759,7 +2761,7 @@
       ctx.beginPath(); ctx.moveTo(mx - 12, my); ctx.lineTo(mx - 4, my); ctx.moveTo(mx + 4, my); ctx.lineTo(mx + 12, my);
       ctx.moveTo(mx, my - 12); ctx.lineTo(mx, my - 4); ctx.moveTo(mx, my + 4); ctx.lineTo(mx, my + 12); ctx.stroke();
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, 6.29); ctx.fill();
-      ctx.font = "900 9px system-ui, sans-serif"; ctx.fillText(full.cross.blocked ? "BLOCKED — ARC OR BREAK" : full.cross.zone ? full.cross.zone.toUpperCase() : "MISS", x + w / 2, y + h - 3);
+      ctx.font = "900 9px system-ui, sans-serif"; ctx.fillText(full.cross.blocked ? "BLOCKED" : full.cross.zone ? full.cross.zone.toUpperCase() : "MISS", x + w / 2, y + h - 3);
     } else {
       ctx.fillStyle = "#9a8f96"; ctx.font = "900 9px system-ui, sans-serif";
       ctx.fillText(full.end.x < enemyX() ? "SHORT — MORE DRAW" : "LONG — EASE OFF", x + w / 2, y + h - 3);
@@ -2813,13 +2815,7 @@
         ctx.fillText(yd + "", tx, gy + depth - 1);
       }
     }
-    // distance label pill, mid-field on the ground
-    var label = range + " YARDS" + (B.terrain ? " · " + String(B.terrain).toUpperCase() : "");
-    ctx.font = "800 10px system-ui, sans-serif";
-    var _mw = ctx.measureText ? ctx.measureText(label) : null, lw = ((_mw && _mw.width) || label.length * 6) + 18, lx = (x0 + x1) / 2;
-    ctx.fillStyle = "rgba(12,8,12,.72)"; rr(ctx, lx - lw / 2, gy + 24, lw, 17, 8); ctx.fill();
-    ctx.strokeStyle = "rgba(232,163,61,.5)"; ctx.lineWidth = 1; rr(ctx, lx - lw / 2, gy + 24, lw, 17, 8); ctx.stroke();
-    ctx.fillStyle = "rgba(255,211,138,.95)"; ctx.fillText(label, lx, gy + 36);
+    /* v1.10: ground distance pill removed — it sat under the hint bar */
     // wind pennant on a tall pole mid-field: read the gust before you draw
     var pxp = (x0 + x1) / 2, pTop = gy - 0.62 * (B.baseS || B.S);
     ctx.strokeStyle = "rgba(20,14,18,.9)"; ctx.lineWidth = 3;

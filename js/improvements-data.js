@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'redquiver-v1-10-enemy-pressure',d:'2026-12-20',cat:'game',v:'v1.10.0',
+ t:'Redquiver v1.10 — the enemy lands, Next Hunt works',
+ s:'Enemy shots were dying on your barricade a third of the time; now cover blocks far less, the enemy ranges in after dry volleys, and Next Hunt actually goes to the next duel.',
+ details:['Next Hunt bug fixed: it computed the next duel before marking yours cleared, so it reopened the same fight. It now names the next hunt and goes there.',
+ 'Enemy pressure: barricade block chance cut (torso 35% to 17%, legs 60% to 34%), enemy accuracy up, and after a volley that lands nothing it corrects — +6% accuracy per dry volley, capped. Sims: typical early/mid/late/final 95/92/52/48%, blind near zero.',
+ 'Phone layout from Leon\'s screenshot: target zoom inset moved below the TURN/WIND/MENU pills it was covering, BLOCKED label fits, spell bar labels no longer truncate, top nav fits the phone, ground distance pill removed from under the hint bar.',
+ 'Offline download rebuilt as v1.10.0.'],
+ u:'/games/redquiver.html',ul:'Play Redquiver'},
 {id:'clydes-conundrum',d:'2026-12-20',cat:'game',v:'New game',
  t:"Clyde's Conundrum — “I need the rabbit”",
  s:'A polished investigation masterpiece: Bunny Man vents, Clyde investigates. Real clue cards, a county map, five deductions, estranged family, Ponderosa confrontations with Leon enlisted — and a broken concrete rabbit at the end of it.',
