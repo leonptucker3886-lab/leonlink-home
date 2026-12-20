@@ -4,6 +4,10 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'blog-series-cards-redesign',d:'2026-12-20',cat:'site',v:'Blog redesign',
+ t:'Blog: one card per series, opening a navigation panel',
+ s:'The series banner spot is gone. Each series is one card in the blog grid; tap it and a panel slides in listing every part in reading order, right on the blog page. The page now wears LeonLink style \u2014 night, parchment, one gold accent \u2014 and the ebooks strip is a slim rounded shelf, less square.',
+ details:['7 series cards: Near Death, Borrowed Fire, My Big TOE, Life of an AI Captain, What Is AI Really?, The Paper Table, Stich-Us','Panel lists all 41 parts in order with a Start button; Esc or tap outside closes it','Category chips count series cards too; series parts no longer take separate grid spots','Ebooks banner and ebook cards rounded \u2014 less square']},
 {id:'owner-shelf-all-cards',d:'2026-12-20',cat:'site',v:'Owner shelf',
  t:"Leon's profile: every achievement card unlocked",
  s:'On Leon\u2019s own profile the whole card shelf is open — all 126 achievement cards unlocked and selectable, every trophy on the shelf.',
