@@ -4,10 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'square-door-order-read-play-know',d:'2026-12-20',cat:'site',v:'The Square',
+ t:'Square doors reordered: Read, Play, Know Thyself',
+ s:'The written side leads now. The three Square doors run Read first, then Play, then Know Thyself \u2014 and the top navigation follows the same order.',
+ details:['Door order on The Square: Read, Play, Know Thyself','Top navigation matches: Read, Play, Know Thyself','Nothing moved or removed \u2014 same doors, same contents, new order'],
+ u:'/',ul:'Enter The Square'},
 {id:'survive-door-blog-series',d:'2026-12-20',cat:'site',v:'The Square',
  t:'Survive door retired — Scenario Survival is a blog series now',
- s:'The Square runs three doors now: Play, Know Thyself and Read. Everything that lived behind Survive is preserved as the Scenario Survival blog series — the overview plus all ten scenarios, same pages, same addresses.',
- details:['Survive door removed from The Square; Play, Know Thyself and Read remain','Scenario Survival is one series card on the Blog (Survival chip) opening a panel with the overview and all ten scenarios in order','Also listed first on the Series page with every part linked','Ghost Call, which lived in the Survive door, moved to Read \u2192 Apps so nothing was lost','Every scenario page keeps its exact address \u2014 old links still land'],
+ s:'The Square runs three doors now: Read, Play and Know Thyself. Everything that lived behind Survive is preserved as the Scenario Survival blog series — the overview plus all ten scenarios, same pages, same addresses.',
+ details:['Survive door removed from The Square; Read, Play and Know Thyself remain','Scenario Survival is one series card on the Blog (Survival chip) opening a panel with the overview and all ten scenarios in order','Also listed first on the Series page with every part linked','Ghost Call, which lived in the Survive door, moved to Read \u2192 Apps so nothing was lost','Every scenario page keeps its exact address \u2014 old links still land'],
  u:'/blog.html#series-scenario-survival',ul:'Open the series'},
 {id:'leonlink-square-home-onetruck-soon',d:'2026-12-20',cat:'site',v:'Front door',
  t:'LeonLink is back at The Square; OneTruck is coming soon',
