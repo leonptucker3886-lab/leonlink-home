@@ -55,7 +55,9 @@ function detectExisting(){
       Object.keys(seen).forEach(function(m){if(mile[m])unlock(mile[m][0],mile[m][1])})}}}catch(e){}
   save();
 }
-window.LLAchievements={GAMES:GAMES,state:function(){return S},unlock:unlock,markPlayed:markPlayed,
+function unlockAll(){var n=0;GAMES.forEach(function(g){g.ach.forEach(function(a){
+  if(!S.unlocked[g.id+':'+a.tier]){S.unlocked[g.id+':'+a.tier]=Date.now();n++}})});save();return n}
+window.LLAchievements={GAMES:GAMES,state:function(){return S},unlock:unlock,unlockAll:unlockAll,markPlayed:markPlayed,
   has:has,gameProgress:gameProgress,progress:progress,detectExisting:detectExisting,byHref:byHref};
 /* Any Play click toward a catalog game earns its bronze. */
 document.addEventListener('click',function(e){
@@ -63,4 +65,8 @@ document.addEventListener('click',function(e){
   var g=byHref(a.getAttribute('href'));if(g)markPlayed(g.id);
 },true);
 detectExisting();
+/* Owner shelf: once Leon's own sign-in has identified this device
+   (flag set on the profile page), every achievement and avatar card
+   on it stays unlocked. Cosmetic only — no Glow is minted. */
+try{if(localStorage.getItem('ll_owner_shelf_v1')==='1')unlockAll()}catch(e){}
 })();

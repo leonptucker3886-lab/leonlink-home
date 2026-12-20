@@ -230,8 +230,10 @@ function avWear(c){
 function avRender(){
   var cur=avCardById(avPreview)||avCardById(avSel)||AVCARDS[0];
   var unlockedCount=AVCARDS.filter(function(c){return c.unlocked&&c.id!=='newcomer'}).length;
+  var ownerShelf=false;try{ownerShelf=localStorage.getItem('ll_owner_shelf_v1')==='1'}catch(e){}
   document.getElementById('avcount').textContent=unlockedCount+' of 126 achievement cards unlocked'+
-    (unlockedCount?' — tap an unlocked card to wear it.':' — play any game from the lobby to earn your first bronze card.');
+    (ownerShelf?' — owner shelf: every card is yours to wear, Leon.':
+     unlockedCount?' — tap an unlocked card to wear it.':' — play any game from the lobby to earn your first bronze card.');
   document.getElementById('avfilters').innerHTML=AVFILTERS.map(function(f){
     return '<button type="button" data-avf="'+f[0]+'" class="'+(avFilter===f[0]?'on':'')+'" aria-pressed="'+(avFilter===f[0])+'">'+f[1]+'</button>'}).join('');
   document.querySelectorAll('[data-avf]').forEach(function(b){b.addEventListener('click',function(){avFilter=b.dataset.avf;avRender()})});
@@ -298,7 +300,20 @@ function avRender(){
   draw();
 })();
 avRender();
-if(window.LLGlow){LLGlow.on(function(){render()});LLGlow.ready.then(render)}
+/* Leon's own profile: every card unlocked. When the signed-in Glow
+   account is Leon's, mark this device as the owner shelf and unlock
+   all 126 achievements/cards; the flag keeps them unlocked on this
+   device from then on, signed in or not. */
+var OWNER_EMAILS=['leonptucker3886@gmail.com','info@leonlink.net'];
+function ownerCheck(){
+  var u=window.LLGlow?LLGlow.user():null;
+  if(!u||!u.email||OWNER_EMAILS.indexOf(String(u.email).toLowerCase())<0)return;
+  var already=false;try{already=localStorage.getItem('ll_owner_shelf_v1')==='1'}catch(e){}
+  try{localStorage.setItem('ll_owner_shelf_v1','1')}catch(e){}
+  if(window.LLAchievements)window.LLAchievements.unlockAll();
+  if(!already)location.reload();
+}
+if(window.LLGlow){window.LLGlow.on(function(){render();ownerCheck()});window.LLGlow.ready.then(function(){render();ownerCheck()})}
 render();
 })();
 </script></body></html>

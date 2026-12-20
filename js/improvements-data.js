@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'owner-shelf-all-cards',d:'2026-12-20',cat:'site',v:'Owner shelf',
+ t:"Leon's profile: every achievement card unlocked",
+ s:'On Leon\u2019s own profile the whole card shelf is open — all 126 achievement cards unlocked and selectable, every trophy on the shelf.',
+ details:['Sign in on Your Shelf with Leon\u2019s own LeonLink account once and the device is marked as the owner shelf',
+ 'All 126 bronze, silver and gold cards unlock and any of them can be worn as the avatar',
+ 'The unlock sticks on that device afterwards, signed in or not; everyone else still earns their cards game by game',
+ 'Cosmetic only — no Glow is minted by the owner shelf'],
+ u:'/games/profile.html',ul:'Open Your Shelf'},
 {id:'avatar-achievement-cards',d:'2026-12-20',cat:'site',v:'Avatar cards',
  t:"Your avatar card is earned now: achievement cards, not game cards",
  s:'The avatar picker on Your Shelf no longer hands out game cards. Every bronze, silver and gold achievement unlocks its own card — 126 across all 42 games — and unlocked cards are the ones you can select and wear.',
