@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'lobby-casino-floor',d:'2026-12-20',cat:'site',v:'Lobby split',
+ t:"Lobby: casino games get their own floor",
+ s:'The games directory now separates casino from the rest — story and arcade up top, all 15 casino games in their own Casino · Glow section below.',
+ details:['Games section holds the 26 story and arcade games; the Casino · Glow floor below holds all 15 casino games, marked 18+, Glow only, no real money',
+ 'Neon Dice and Neon Roulette moved in with the casino games where they belong',
+ 'Flush Royale rescued from inside the featured carousel and put back in the games grid, where search, favorites and Preview work on it',
+ 'Search, category chips and favorites still work across both floors, and a floor hides itself when nothing on it matches'],
+ u:'/lobby/',ul:'Open the lobby'},
 {id:'april-quest-bail-money',d:'2026-12-20',cat:'game',v:'Rename + dialogue',
  t:"Bail Money is now April's Quest: Bail Money",
  s:'The game carries April\'s name now, and the cast talks like people who already know each other — Clyde and Marcus greet April by name, no introductions.',
