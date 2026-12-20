@@ -4,6 +4,13 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'all-games-achievements',d:'2026-12-20',cat:'site',v:'Achievements',
+ t:"Every game gets achievements and a trophy on Your Shelf",
+ s:'All 42 lobby games now carry bronze, silver and gold achievements on the profile — 126 in all, plus a trophy per game for earning all three.',
+ details:['Bronze unlocks by playing from the lobby or profile; silver and gold are each game\u2019s contender and mastery goals',
+ 'Wins already sitting in your saves count — Live or Let Die chapters, Clyde\u2019s completions, Good Boy, Huntline, Sootfather, mini golf and more are credited on sight',
+ 'Filter the shelf by Story, Arcade, Casino, Earned or Trophies; points and progress bars on every game',
+ 'Progress saves on this device, same as the collection']},
 {id:'lobby-login-profile',d:'2026-12-20',cat:'site',v:'Lobby login',
  t:"Lobby: a real Log in button, and Profile stops landing in Ledgerline",
  s:'The lobby now has a visible Log in button up top, Your Profile & Shelf opens your actual shelf, and sign-in on the profile pages stays in the games.',
