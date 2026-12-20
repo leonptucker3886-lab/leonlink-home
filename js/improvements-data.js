@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ali-off-grid-dialogue-portrait',d:'2026-12-20',cat:'game',v:"Ali's Off-Grid",
+ t:"Ali's Off-Grid: dialogue portrait and name label fixed",
+ s:'The speaker name was getting clipped by the dialogue box and the portrait circle could sit empty. The name now sits inside the box where nothing can cut it, portraits load ahead of the scene, and on phones the portrait tucks into the corner of the box instead of floating above it.',
+ details:['Speaker name moved inside the dialogue box \u2014 no more half-cut BUNNY MAN label','Portraits for everyone in a scene preload when it starts, and narration no longer unloads them','Phone layout: portrait overlaps the box corner, name clears it, empty box space gone'],
+ u:'/games/ali-off-grid.html',ul:"Play Ali's Off-Grid"},
 {id:'read-nav-order',d:'2026-12-20',cat:'site',v:'Read door',
  t:'Read door: Blog first, Visiting Room second',
  s:'Opening the Read door on the Square now starts with the two front doors of the written side \u2014 the Blog first, the Visiting Room second \u2014 then Series and everything else below.',

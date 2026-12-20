@@ -1115,14 +1115,16 @@
     if (!list || !list.length) { if (onDone) onDone(); return; }
     if (dlg.open) return;
     dlg.list = list; dlg.i = 0; dlg.done = onDone || null; dlg.open = true; G.modalOpen++;
+    for (var pi = 0; pi < list.length; pi++) { var psp = D.SPEAKERS[list[pi].w]; if (psp && psp.img) { var pre = new Image(); pre.src = psp.img; } }
     E.dialogue.classList.remove('hidden'); renderDlgLine(); Sound.play('open'); updateHUD();
   }
   function renderDlgLine() {
     var line = dlg.list[dlg.i], sp = D.SPEAKERS[line.w] || D.SPEAKERS.narr, isNarr = line.w === 'narr';
     E.dlgInner.classList.toggle('narr', isNarr); E.dlgBox.classList.toggle('narrbox', isNarr);
     E.dlgName.style.display = isNarr ? 'none' : ''; E.dlgName.textContent = sp.name || '';
-    if (!isNarr && sp.img) { E.dlgPortrait.src = sp.img; E.dlgPortrait.alt = sp.name + ' portrait'; E.dlgPortrait.classList.remove('hide'); }
-    else { E.dlgPortrait.classList.add('hide'); E.dlgPortrait.removeAttribute('src'); }
+    E.dlgPortrait.onerror = function () { E.dlgPortrait.classList.add('hide'); };
+    if (!isNarr && sp.img) { if (E.dlgPortrait.getAttribute('src') !== sp.img) E.dlgPortrait.src = sp.img; E.dlgPortrait.alt = sp.name + ' portrait'; E.dlgPortrait.classList.remove('hide'); }
+    else { E.dlgPortrait.classList.add('hide'); }
     if (line.img) { E.dlgImg.src = line.img; E.dlgImg.alt = line.alt || 'Case evidence'; E.dlgImgWrap.classList.remove('hidden'); }
     else { E.dlgImgWrap.classList.add('hidden'); E.dlgImg.removeAttribute('src'); }
     E.dlgText.classList.toggle('narr', isNarr); E.dlgText.textContent = '';
