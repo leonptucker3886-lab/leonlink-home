@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'two-blogs-nature-top50',d:'2026-12-20',cat:'material',v:'New blogs',
+ t:'Two new blogs: Nature vs. Environment + Top 50 Influential People',
+ s:'Nature vs. Environment: genes load the dice, environment rolls them — what twin studies actually show. Top 50: religious founders, conquerors, thinkers and scientists ranked by impact and by how much they meant to do it.',
+ details:['Both in the Blog, dated Dec 20, sourced, non-overstated.','Top 50 is searchable and filterable by kind, with impact and intention scores for every person.','Hitler, Stalin and Mao included for impact, never honor — stated plainly on the page.'],
+ u:'/journal/top-50-influential-people.html'},
 {id:'joke-drawer',d:'2026-12-20',cat:'site',v:'New section',
  t:'The Joke Drawer — dad jokes, pickup lines, dirty jokes',
  s:'A new Read drawer with 836 jokes and lines: 341 dad jokes, 280 pickup lines, and 215 dirty jokes behind a clear 18+ gate. Search, shuffle, random, copy, share, save favorites.',
