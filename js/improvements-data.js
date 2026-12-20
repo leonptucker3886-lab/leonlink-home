@@ -4,6 +4,14 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'lobby-login-profile',d:'2026-12-20',cat:'site',v:'Lobby login',
+ t:"Lobby: a real Log in button, and Profile stops landing in Ledgerline",
+ s:'The lobby now has a visible Log in button up top, Your Profile & Shelf opens your actual shelf, and sign-in on the profile pages stays in the games.',
+ details:['New Log in button in the lobby perks row — opens the Glow sign-in right there, and shows Logged in once you are in',
+ 'Your Profile & Shelf was pointing at the casino stats page; it now opens Your Shelf with avatar cards, trophies and collection',
+ 'Casino profile sign-in was buried at the end of the burger menu past Software and Ledgerline; Sign in now sits visible in the topbar, with a Log in for Glow button on the profile page itself',
+ 'If the sign-in modal cannot load, the fallback account page returns you to the lobby or profile you came from — never Ledgerline'],
+ u:'/lobby/',ul:'Open the lobby'},
 {id:'lobby-casino-floor',d:'2026-12-20',cat:'site',v:'Lobby split',
  t:"Lobby: casino games get their own floor",
  s:'The games directory now separates casino from the rest — story and arcade up top, all 15 casino games in their own Casino · Glow section below.',
