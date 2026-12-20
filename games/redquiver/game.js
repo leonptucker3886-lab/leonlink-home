@@ -4,7 +4,7 @@
 
   var D = (typeof window !== "undefined" && window.RQ_DATA) ? window.RQ_DATA : require("./data.js");
   var SAVE_KEY = "redquiver:v1";
-  var VERSION = "1.7.0";
+  var VERSION = "1.8.0";
   if (typeof window !== "undefined") window.RQ_VERSION = VERSION;
   function fillVersion() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-rq-version]"), function (e) { e.textContent = e.textContent.indexOf("v") === 0 || e.parentNode.id === "btnDownload" ? (e.parentNode.id === "btnDownload" ? VERSION : "v" + VERSION) : VERSION; });
@@ -284,6 +284,36 @@
     var base = id === "ruin" ? 72 : id === "ecover" ? 54 : 42;
     return base + (chapter || 0) * (id === "cover" ? 4 : 6) + Math.min(24, (wave || 0) * 2) + (bossLike && id !== "cover" ? 12 : 0);
   }
+
+  /* ---- v1.8 The Enemy Learns (pure, sim-tested) ----
+     Enemies were dumb: fixed accuracy, sine sway, no memory. Now they
+     read the duel. Head-hunt and they guard the helm. Parry twice and
+     they feint the draw. Hide behind your barricade and they shoot
+     the barricade, or aim around it. Miss and they press. Every
+     adaptation is telegraphed with a popup the first time it arms. */
+  function enemyBrain(h) {
+    h = h || {};
+    var head = h.head || 0, torso = h.torso || 0, legs = h.legs || 0;
+    var hits = head + torso + legs, misses = h.misses || 0;
+    var parries = h.parries || 0, braces = h.braces || 0, volleys = h.volleys || 0;
+    var coverBlocks = h.coverBlocks || 0, streak = h.streak || 0, turn = h.turn || 1;
+    var b = { accMod: 0.05 + Math.min(0.04, Math.max(0, turn - 1) * 0.006), dmgMod: 2,
+      headGuard: 0, torsoGuard: 0, dodgeMod: 0, feintChance: 0, parryWindow: 0.42,
+      coverTargetChance: 0, swaySpdMod: 0, zoneWeights: { head: 0.20, torso: 0.58, legs: 0.22 }, labels: [] };
+    if (hits > 0 && ((head >= 1 && head / hits >= 0.5) || (head >= 2 && head / hits >= 0.35))) { b.headGuard = 0.22; b.labels.push("IT GUARDS ITS HEAD"); }
+    else if (torso >= 3 && hits > 0 && torso / hits >= 0.65) { b.torsoGuard = 0.10; b.labels.push("IT TURNS SIDE-ON"); }
+    if (parries >= 2) { b.feintChance = 0.38; b.parryWindow = 0.32; b.labels.push("IT FEINTS THE DRAW"); }
+    else if (parries === 1) { b.feintChance = 0.15; b.parryWindow = 0.37; }
+    if (coverBlocks >= 1 || (volleys >= 2 && braces / Math.max(1, volleys) >= 0.8)) {
+      b.coverTargetChance = 0.32; b.zoneWeights = { head: 0.30, torso: 0.34, legs: 0.36 };
+      b.labels.push("IT AIMS AROUND YOUR COVER");
+    }
+    if (misses >= 2) { b.accMod += 0.04; b.dmgMod += 1; b.labels.push("IT PRESSES YOUR MISSES"); }
+    if (hits >= 2) b.dodgeMod = 0.04;
+    if (streak >= 3) { b.swaySpdMod = 0.35; b.dodgeMod = 0.09; b.labels.push("IT WON'T STAND STILL"); }
+    if ((h.hpFrac != null && h.hpFrac <= 0.35)) { b.accMod += 0.03; b.dmgMod += 1; }
+    return b;
+  }
   /* Segment vs rectangle (Liang-Barsky): returns entry t in [0,1] or null. */
   function segRectT(x0, y0, x1, y1, r) {
     var dx = x1 - x0, dy = y1 - y0, t0 = 0, t1 = 1, p, q, i;
@@ -393,7 +423,7 @@
   })();
 
   if (typeof document === "undefined") {
-    module.exports = { D: D, calcShotDamage: calcShotDamage, calcIncoming: calcIncoming, getShotProfile: getShotProfile, makeEnemy: makeEnemy, makePitDef: makePitDef, zoneAt: zoneAt, aimAssistPx: aimAssistPx, rangeBand: rangeBand, rangePhysics: rangePhysics, bossPhase: bossPhase, SPELLS: SPELLS, spellScale: spellScale, barrierDamage: barrierDamage, coverBlockChance: coverBlockChance, barrierHpFor: barrierHpFor, segRectT: segRectT, MANA: { start: MANA_START, max: MANA_MAX, hit: MANA_HIT, miss: MANA_MISS, turn: MANA_TURN, barrier: MANA_BARRIER, shatter: MANA_SHATTER, block: MANA_BLOCK } };
+    module.exports = { D: D, calcShotDamage: calcShotDamage, calcIncoming: calcIncoming, getShotProfile: getShotProfile, makeEnemy: makeEnemy, makePitDef: makePitDef, zoneAt: zoneAt, aimAssistPx: aimAssistPx, rangeBand: rangeBand, rangePhysics: rangePhysics, bossPhase: bossPhase, SPELLS: SPELLS, spellScale: spellScale, barrierDamage: barrierDamage, coverBlockChance: coverBlockChance, barrierHpFor: barrierHpFor, enemyBrain: enemyBrain, segRectT: segRectT, MANA: { start: MANA_START, max: MANA_MAX, hit: MANA_HIT, miss: MANA_MISS, turn: MANA_TURN, barrier: MANA_BARRIER, shatter: MANA_SHATTER, block: MANA_BLOCK } };
     return;
   }
 
@@ -863,6 +893,17 @@
     updateBattleHud();
   }
   function gainMana(n) { B.mana = clamp((B.mana || 0) + n, 0, MANA_MAX); }
+  function refreshBrain(announce) {
+    if (!B.brainHist) return enemyBrain({});
+    B.brainHist.turn = B.turn || 1;
+    B.brainHist.streak = B.streak || 0;
+    B.brainHist.hpFrac = B.enemy && B.enemy.maxHp ? B.enemy.hp / B.enemy.maxHp : 1;
+    B.brain = enemyBrain(B.brainHist);
+    if (announce && B.enemy && B.enemy.hp > 0) B.brain.labels.forEach(function (lb) {
+      if (!B.brainSeen[lb]) { B.brainSeen[lb] = true; popup(enemyX(), B.eGroundY - 1.34 * B.eS, lb, "#ffd38a", 1.35); }
+    });
+    return B.brain;
+  }
   function makeBarriers() {
     var wave = B.mode === "pit" && B.pit ? B.pit.wave : 0, boss = isBossLike(B.enemy);
     function mk(id, name, kind, frac, hFrac, wFrac) {
@@ -917,7 +958,7 @@
     B.drag = null; B.braced = false; B.braceFactor = 0; B.windupT = 0; B.windupMax = 1.3; B.enemyHitsThisTurn = 0; B.shotsThisTurn = 0;
     B.turn = 1; B.finisherInfo = null; B.playerDown = false; B.surrenderResolved = false; B.lastHit = null; B.questChoice = null; B.enemyShotsFired = 0;
     B.mana = MANA_START; B.armedSpell = null; B.shield = false; B.barriers = []; B.enemyCast = null; B.enemyCastCd = 0;
-    B.streak = 0; B.phase = 1; B.gusting = false; B.kitedThisTurn = false; B.closeBonusApplied = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.sway = { amp: 0, spd: 0.7, phase: 0 };
+    B.streak = 0; B.brainHist = { head:0, torso:0, legs:0, misses:0, parries:0, braces:0, volleys:0, coverBlocks:0, streak:0, turn:1, hpFrac:1 }; B.brain = enemyBrain(B.brainHist); B.brainSeen = {}; B.feintArmed = false; B.phase = 1; B.gusting = false; B.kitedThisTurn = false; B.closeBonusApplied = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.sway = { amp: 0, spd: 0.7, phase: 0 };
     B.stats = { shots: 0, hits: 0, headshots: 0, damage: 0, maxHit: 0 }; B.shake = 0; B.flash = 0; B.time = 0; B.boonsOpen = false;
     B.introShown = true;
   }
@@ -1000,7 +1041,7 @@
       case "aim": if (B.armedSpell) return SPELLS[B.armedSpell].name + " armed — " + SPELLS[B.armedSpell].desc + ". Arc over the barricades and ruined wall, or break them. Pull back to cancel: no mana spent.";
         return B.player.shaken ? "SHAKEN: your next arrow deals 25% less. Lead the moving target." : (B.range || 38) + " yards" + (B.elev > 0.3 ? ", shooting uphill" : "") + (B.gusting ? ", gusting wind" : "") + ". Drag to aim — arc over cover or break it; the zoom reads BLOCKED. Tap a spell to arm it.";
       case "flying": return "Arrow in the air…";
-      case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced early. Incoming hits cut by 25%.") : (B.windupT <= PARRY_WINDOW ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
+      case "windup": return B.braced ? (B.parried ? "Perfect parry. You take nothing this turn." : "Braced early. Incoming hits cut by 25%.") : (B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW) ? "NOW! Tap BRACE to PARRY." : "Incoming! Tap BRACE as the timer ends to parry.");
       case "enemyResolve": return "Hold fast…";
       case "finisher": return "The bow drinks deep.";
       case "wait": return "…";
@@ -1016,7 +1057,7 @@
     $("hEnemyArmor").textContent = "ARMOR " + e.armor;
     setBarWidth($("hEnemyHp"), Math.max(0, e.hp), e.maxHp);
     $("hEnemyHpTxt").textContent = Math.max(0, Math.ceil(e.hp)) + " / " + e.maxHp;
-    var es = []; if (isBossLike(e) && B.phase > 1) es.push("PHASE " + (B.phase === 2 ? "II" : "III")); if (e.behavior === "charger") es.push("CLOSING IN"); if (e.behavior === "kiter") es.push("FALLS BACK"); if (e.enraged) es.push("ENRAGED"); if (e.bleed > 0) es.push("BLEED " + e.bleed); if (e.burn && e.burn.turns > 0) es.push("BURN " + e.burn.dmg + "×" + e.burn.turns); if (e.stun > 0) es.push("ROOTED " + e.stun); if (isBossLike(e) && B.phase >= 2) es.push("CASTS BACK"); if (!es.length) es.push(e.trait || "");
+    var es = []; if (isBossLike(e) && B.phase > 1) es.push("PHASE " + (B.phase === 2 ? "II" : "III")); if (e.behavior === "charger") es.push("CLOSING IN"); if (e.behavior === "kiter") es.push("FALLS BACK"); if (e.enraged) es.push("ENRAGED"); if (e.bleed > 0) es.push("BLEED " + e.bleed); if (e.burn && e.burn.turns > 0) es.push("BURN " + e.burn.dmg + "×" + e.burn.turns); if (e.stun > 0) es.push("ROOTED " + e.stun); if (isBossLike(e) && B.phase >= 2) es.push("CASTS BACK"); if (B.brain && B.brain.labels.length) es.push(B.brain.labels[B.brain.labels.length - 1]); if (!es.length) es.push(e.trait || "");
     $("hEnemyStatus").textContent = es.join(" · ");
     $("hYouArmor").textContent = "ARMOR " + p.armor;
     setBarWidth($("hYouHp"), Math.max(0, p.hp), p.maxHp);
@@ -1044,7 +1085,7 @@
       sbtn.setAttribute("aria-pressed", B.armedSpell === sp.id ? "true" : "false");
     });
     var btn = $("braceBtn"), live = B.state === "windup" && !B.braced && B.active && !B.over;
-    var canParry = live && B.windupT <= PARRY_WINDOW;
+    var canParry = live && B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW);
     btn.disabled = !live;
     btn.classList.toggle("live", live);
     btn.classList.toggle("now", canParry);
@@ -1126,12 +1167,12 @@
       after(0.85, function () { B.turn++; beginPlayerTurn(false); });
       return;
     }
-    B.state = "windup"; B.windupMax = Math.max(1.05, 1.32 - Math.min(0.22, (B.turn - 1) * 0.012)); B.windupT = B.windupMax; B.braced = false; B.braceFactor = 0; B.player.braced = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.shotsLeft = 0; B.drag = null;
+    refreshBrain(true); B.feintArmed = Math.random() < (B.brain ? B.brain.feintChance : 0); B.state = "windup"; B.windupMax = Math.max(0.95, 1.32 - Math.min(0.22, (B.turn - 1) * 0.012) - Math.min(0.08, (B.turn - 1) * 0.01)); B.windupT = B.windupMax; B.braced = false; B.braceFactor = 0; B.player.braced = false; B.parried = false; B.parryReflected = false; B._parryShown = false; B.shotsLeft = 0; B.drag = null;
     updateBattleHud(); SFX.enemyDraw();
   }
   function braceNow() {
     if (B.state !== "windup" || B.braced || !B.active || B.over || B.paused) return;
-    B.braced = true; B.player.braced = true; B.parried = B.windupT <= PARRY_WINDOW; B.braceFactor = B.parried ? 0.45 : 0.75;
+    B.braced = true; B.player.braced = true; B.parried = B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW); if (B.brainHist) { B.brainHist.braces++; if (B.parried) B.brainHist.parries++; refreshBrain(false); } B.braceFactor = B.parried ? 0.45 : 0.75;
     SFX.brace();
     if (B.parried) { SFX.feat(); B.flash = Math.max(B.flash, 0.45); B.shake = Math.max(B.shake, 5); popup(B.px, B.groundY - 1.22 * B.S, "PERFECT PARRY", "#ffe6a0", 1.2); }
     else popup(B.px, B.groundY - 1.2 * B.S, "BRACED EARLY −25%", "#d8c7a8", 1.0);
@@ -1175,20 +1216,26 @@
       } else B.enemyCastCd--;
     }
     var cast = B.enemyCast;
+    var brain = refreshBrain(true);
+    if (B.brainHist) B.brainHist.volleys++;
     for (var i = 0; i < e.volley; i++) {
       var evaded = Math.random() < p.dodge;
-      var acc = e.acc + (p.enemyAccMod || 0) + rangePhysics(B.range).enemyAccMod + (cast === "storm" ? 0.08 : 0);
-      var hit = !evaded && Math.random() < clamp(acc, 0.15, 0.95);
+      var acc = e.acc + brain.accMod + (p.enemyAccMod || 0) + rangePhysics(B.range).enemyAccMod + (cast === "storm" ? 0.08 : 0);
+      var hit = !evaded && Math.random() < clamp(acc, 0.15, 0.96);
       var zone = "torso";
-      if (hit) { var r = Math.random(); zone = r < 0.2 ? "head" : r < 0.78 ? "torso" : "legs"; }
-      var foe = cast === "storm" ? { dmg: e.dmg + 2 } : e;
+      if (hit) { var r = Math.random(), zw = brain.zoneWeights; zone = r < zw.head ? "head" : r < zw.head + zw.torso ? "torso" : "legs"; }
+      var foe = { dmg: e.dmg + brain.dmgMod + (cast === "storm" ? 2 : 0) };
       var res = calcIncoming(foe, p, zone, B.braced ? (B.braceFactor || 0.45) : false, hit, evaded, B.parried);
       res.cast = cast;
       if (res.hit && !res.parried) {
         /* Your barricade is real cover: low shots thud into the wood. */
         var cover = (B.barriers || []).filter(function (b) { return b.id === "cover" && b.hp > 0; })[0];
-        if (cover && Math.random() < coverBlockChance(zone)) { res.blocked = cover.id; res.dmg = 0; }
+        if (cover && Math.random() < Math.max(coverBlockChance(zone), brain.coverTargetChance)) { res.blocked = cover.id; res.dmg = 0; if (B.brainHist) B.brainHist.coverBlocks++; }
         else if (B.shield) res.dmg = Math.max(1, Math.ceil(res.dmg * 0.5));
+      }
+      if (!res.hit && !res.evaded && brain.coverTargetChance > 0 && Math.random() < brain.coverTargetChance) {
+        var cv2 = (B.barriers || []).filter(function (b) { return b.id === "cover" && b.hp > 0; })[0];
+        if (cv2) { res.hit = true; res.blocked = cv2.id; res.dmg = 0; }
       }
       q.push(res);
     }
@@ -1341,6 +1388,7 @@
     else { B.state = "wait"; updateBattleHud(); after(0.3, startEnemyTurn); }
   }
   function handleMiss(a) {
+    if (B.brainHist) { B.brainHist.misses++; refreshBrain(true); }
     gainMana(MANA_MISS);
     if (B.streak > 0) { if (B.streak >= 2) popup(clamp(a.x, 40, B.W - 40), Math.min(a.y, B.groundY - 40) - 12, "STREAK LOST", "#ffb0b0", 0.95); B.streak = 0; updateBattleHud(); }
     var x = clamp(a.x, 26, B.W - 26), y = Math.min(a.y, B.groundY - 6);
@@ -1421,7 +1469,9 @@
   }
   function resolvePlayerHit(zone, y, arrow) {
     var e = B.enemy, p = B.player, pr = B.profile;
-    var dodgeChance = (e.dodge || 0) * (zone === "head" ? 0.5 : 1) * (arrow && arrow.spell === "storm" ? 0.5 : 1);
+    if (B.brainHist && B.brainHist[zone] != null) B.brainHist[zone]++;
+    var brainNow = refreshBrain(true);
+    var dodgeChance = ((e.dodge || 0) + brainNow.dodgeMod + (zone === "head" ? brainNow.headGuard : zone === "torso" ? brainNow.torsoGuard : 0)) * (zone === "head" && !brainNow.headGuard ? 0.5 : 1) * (arrow && arrow.spell === "storm" ? 0.5 : 1);
     if (dodgeChance > 0 && Math.random() < dodgeChance) {
       popup(enemyX(), B.eGroundY - 1.08 * B.eS, "EVADED", "#9fe1ff", 1.0); SFX.evade();
       if (B.streak > 0) { if (B.streak >= 2) popup(B.px, B.groundY - 1.36 * B.S, "STREAK LOST", "#ffb0b0", 0.85); B.streak = 0; }
@@ -1441,7 +1491,7 @@
     gainMana(MANA_HIT);
     e.hp = Math.max(0, e.hp - dmg);
     B.stats.hits++; if (zone === "head") B.stats.headshots++; B.stats.damage += dmg; B.stats.maxHit = Math.max(B.stats.maxHit, dmg);
-    B.streak = (B.streak || 0) + 1;
+    B.streak = (B.streak || 0) + 1; if (B.sway) B.sway.phase += 1.7 + Math.random() * 2.2; refreshBrain(true);
     if (B.streak === 3 || B.streak === 6 || B.streak === 10) { popup(B.px, B.groundY - 1.44 * B.S, B.streak === 3 ? "BLOODRUSH ×3" : B.streak === 6 ? "RED HOUR ×6" : "DEATHWISH ×10", "#ffe6a0", 1.25); SFX.feat(); }
     B.shake = Math.max(B.shake, zone === "head" ? 11 : 7);
     var htags = tagsFromProfile(pr); if (arrow && arrow.spell === "ember") htags.fire = true; if (arrow && arrow.spell === "storm") htags.storm = true;
@@ -2828,7 +2878,7 @@
     if (B.flash > 0) B.flash = Math.max(0, B.flash - dt * 2.4);
     if (B.enemy && !B.enemy.dead && B.sway && B.sway.amp > 0) {
       var swayK = (B.state === "windup" || B.state === "enemyResolve") ? 0.22 : (B.state === "aim" ? 0.45 : 1);
-      var swayOff = B.sway.amp * swayK * (0.68 * Math.sin(B.time * B.sway.spd + B.sway.phase) + 0.32 * Math.sin(B.time * B.sway.spd * 2.27 + B.sway.phase * 1.7));
+      var swaySpd = B.sway.spd * (1 + (B.brain ? B.brain.swaySpdMod : 0) + Math.min(0.25, Math.max(0, (B.turn || 1) - 1) * 0.03)); var swayOff = B.sway.amp * swayK * (0.68 * Math.sin(B.time * swaySpd + B.sway.phase) + 0.32 * Math.sin(B.time * swaySpd * 2.27 + B.sway.phase * 1.7));
       var swayLim = B.W - 0.4 * B.eS - 4;
       B.enemy.x = clamp(B.ex + swayOff, Math.max(B.px + 0.7 * B.S, B.ex - B.sway.amp), Math.min(swayLim, B.ex + B.sway.amp));
       B.enemy.feetY = B.eGroundY;
@@ -2864,8 +2914,12 @@
       if (B.active && !B.over) processTimers(dt);
       if (B.active && !B.over && B.state === "windup") {
         B.windupT -= dt;
+        if (B.feintArmed && B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW) + 0.02) {
+          B.feintArmed = false; B.windupT = 0.58; B.windupMax = Math.max(B.windupMax, 0.58); B._parryShown = false;
+          popup(enemyX(), B.eGroundY - 1.3 * B.eS, "FEINT — HE HOLDS THE DRAW", "#ffd38a", 1.25); SFX.enemyDraw(); updateBattleHud();
+        }
         var btn = $("braceBtn"); if (btn) { var fill = btn.querySelector("i"); if (fill) fill.style.transform = "scaleX(" + clamp(B.windupT / B.windupMax, 0, 1) + ")"; }
-        if (!B._parryShown && B.windupT <= PARRY_WINDOW && !B.braced) { B._parryShown = true; updateBattleHud(); }
+        if (!B._parryShown && B.windupT <= (B.brain ? B.brain.parryWindow : PARRY_WINDOW) && !B.braced) { B._parryShown = true; updateBattleHud(); }
         if (B.windupT <= 0) { updateBattleHud(); fireEnemyVolley(); }
       }
     }

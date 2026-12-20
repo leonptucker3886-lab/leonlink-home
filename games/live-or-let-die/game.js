@@ -63,36 +63,36 @@ const CHAPTERS = [
     ],
     post: [
       { who: 'bunny', kicker: 'Round over', title: 'Rabbit on His Back', text: 'Bunny Man lands in a pile of empties and throws his hands up. <b>"Alright! ALRIGHT! You got me, Clyde. It was just a joke."</b> A folded paper falls out of his overalls. Clyde picks it up. It is a hand-drawn flyer titled <b>THE MAIN EVENT</b>. Six nights. Six names. Clyde, Ali, Courtney, Marcus, April, Leon. His name is first. The ink is old.' },
-      { who: 'clyde', kicker: 'What it means', title: 'A Joke With a Schedule', text: '<b>"A joke don\'t come with a schedule,"</b> Clyde says. He pins the flyer to the garage door. <b>"Rabbit\'s up to something bigger than a mower fight."</b> He turns around to grab the rabbit by the collar. Nobody there. The black mower is already gone down the road. Next stop: Marcus\'s garage, where four four-wheelers sit in the dark and a note waits on the seat of the red one.' }
+      { who: 'clyde', kicker: 'What it means', title: 'A Joke With a Schedule', text: '<b>"A joke don\'t come with a schedule,"</b> Clyde says. He pins the flyer to the garage door. <b>"Rabbit\'s up to something bigger than a mower fight."</b> He turns around to grab the rabbit by the collar. Nobody there. The black mower is already gone down the road. Next stop: Ali\'s porch, where the dog pen is open.' }
     ],
     clue: { no: 'Exhibit A', title: 'The Main Event flyer', text: 'A hand-lettered flyer listing six nights and six names: Clyde, Ali, Courtney, Marcus, April, Leon. It was drawn days before the first challenge. Bunny Man was not improvising. He was following a script.', foot: 'Recovered after Chapter I' },
     winTitle: 'Clyde Unhorsed the Rabbit', winText: 'Clean passes and the rabbit eats gravel. Something folded falls out of his overalls.', loseHint: 'Pick a lane his shield is not guarding, then hit STRIKE while the needle is in the gold. If his shield slides, switch with it.'
   },
   /* ============================== II ============================== */
   {
-    key: 'run', numeral: 'II', char: 'marcus', title: '4-Wheeler Adventure', gameTitle: '4-Wheeler Adventure',
-    art: 'art/ch2.jpg', blurb: 'Marcus versus the rabbit, four-wheeler to four-wheeler, down the mud trail. Steer, jump, and run him down.',
-    tip: 'Mud will slow you down. Rocks and logs you can jump. Hit every ramp and grab every gas can.',
-    hudPlayer: 'Health', hudBoss: 'Lead',
+    key: 'run', numeral: 'II', char: 'ali', title: 'Running of the Bulls*', gameTitle: 'Running of the Bulls* (*dogs)',
+    art: 'art/ch2.jpg', blurb: 'Ali\'s morning run gets a lot louder. Jump the dogs, slide the clotheslines, and close the gap.',
+    tip: 'He drops gates and lets the dogs out. Jump dogs and coolers. Slide under clotheslines.',
+    hudPlayer: 'Hearts', hudBoss: 'Lead',
     brief: {
-      sub: 'Bunny Man took the black four-wheeler for a joyride and left a note on the red one: RACE ME. Steer down the trail, jump the rocks and logs, and close the gap before he loses you.',
+      sub: 'Bunny Man has a head start on his mower and a pack of pit bulls on the road. Every clean jump and slide closes the gap. Every hit lets him pull away.',
       how: [
-        '<b>Steer LEFT and RIGHT.</b> Stay out of the mud. Every puddle you hit pushes him farther ahead.',
-        '<b>Tap JUMP.</b> Hop rocks and logs. A crash costs you a hit and gives him nine more yards. Hit a wooden ramp to launch and cut the gap fast.',
-        '<b>Grab gas cans and catch him.</b> Gas cans close the gap a few yards each. Close all of it before three crashes wipe you out. He pulls away slowly the whole time, so keep moving.'
+        '<b>JUMP</b> over pit bulls, coolers, and hurdles. <b>SLIDE</b> under clotheslines.',
+        '<b>Grab hot sauce.</b> Each bottle closes the gap a little more.',
+        '<b>Catch him.</b> Close the whole gap before you run out of hearts. Four hits and the rabbit gets away. He also pulls away a little the whole time, so keep clearing.'
       ],
-      keys: ['<b>Hold LEFT / RIGHT</b> to steer', '<b>Tap JUMP</b> for rocks and logs', { kb: '<b>A / D</b> steer &middot; <b>Space / Up</b> jump' }]
+      keys: ['<b>Tap JUMP</b> or tap the left side of the road', '<b>Tap SLIDE</b> or tap the right side', { kb: '<b>Space / Up / W</b> jump &middot; <b>Down / S</b> slide' }]
     },
     pre: [
-      { who: 'marcus', kicker: 'Marcus', title: 'The Empty Bay', text: 'Marcus keeps four four-wheelers in his garage: red, black, blue, and spare. In the morning the black one is gone and a note is taped to the red one. <b>RACE ME. FIRST ONE TO QUIT BUYS THE OTHER A TANK OF GAS.</b> Down the mud trail, a black four-wheeler is already roaring, and Bunny Man is already laughing under his mask.' },
-      { who: 'marcus', kicker: '4-Wheeler Adventure', title: 'Mud, Gears, and Spite', text: 'Marcus pulls on a helmet and drops the red four-wheeler into gear. <b>\"You picked the wrong garage, rabbit!\"</b> Bunny Man looks back over his shoulder. <b>\"Then come get me, big man!\"</b> The black four-wheeler throws a rooster tail of mud and takes off. The trail ahead is rocks, logs, puddles, and one long ramp.' }
+      { who: 'ali', kicker: 'Ali', title: 'The Open Gate', text: 'Ali wakes up to six pit bulls loose in the park and a note taped to her porch: <b>RUN.</b> Down the road, Bunny Man shakes a dog whistle on a riding mower. <b>"Nothing personal, Ali! I just need you out of the way for a few hours!"</b> Behind him, a gate swings open and two more dogs pour out.' },
+      { who: 'ali', kicker: 'Running of the Bulls* (*dogs)', title: 'Pamplona, Kentucky', text: 'Ali ties her boots. She is not a runner. She is an engineer. But she can count. Six dogs, one road, one rabbit who thinks he is faster than he is. <b>"A few hours?"</b> she says, and takes off after him. <b>"I\'ll give you four minutes."</b>' }
     ],
     post: [
-      { who: 'bunny', kicker: 'Round over', title: 'Run Off the Trail', text: 'Marcus catches Bunny Man\'s rear rack and both four-wheelers spin out in the mud. <b>\"Okay! Okay!\"</b> Bunny Man yells, face down in a puddle. <b>\"You\'re heavier than you look!\"</b> A folded map slides out of his overalls: Sun N Fun with six red pins. The main drag. The mud trail. The pond. Ali\'s garage. April\'s stage. The old woods. All marked before today. <b>\"I was gonna ride it anyway,\"</b> he says. <b>\"It\'s on the schedule.\"</b>' },
-      { who: 'marcus', kicker: 'What it means', title: 'Six Pins', text: 'Marcus picks up the map and checks the garage. The spare key is still on its hook, and the lock is brand new. <b>\"You didn\'t steal a four-wheeler,\"</b> Marcus says. <b>\"You had the key cut last week.\"</b> Bunny Man grins under the mask. <b>\"Ain\'t I a stinker?\"</b> By the time Marcus looks up from the map, the rabbit is gone. The next pin is on the pond.' }
+      { who: 'bunny', kicker: 'Round over', title: 'Caught by the Collar', text: 'She catches the mower\'s rear rack and yanks. Bunny rolls into a mud puddle, dogs everywhere licking his mask. <b>"Okay! Okay! Bad dogs! Who\'s a good—"</b> In his saddlebag: a map of Sun N Fun with six red pins. The dog pens. The pond. Marcus\'s garage. April\'s stage. All marked before today. <b>"I was gonna let \'em out anyway,"</b> he says. <b>"It\'s on the schedule."</b>' },
+      { who: 'ali', kicker: 'What it means', title: 'Six Pins', text: 'Ali stares at the map, then at the empty dog pen. The latch did not break. It was oiled last night. <b>"You didn\'t let them out,"</b> she says. <b>"You planned it. You bought the collar with the broken clasp."</b> Bunny Man grins under the mask. <b>"Ain\'t I a stinker?"</b> By the time she looks up from the map, he is gone. The next pin is on the pond.' }
     ],
-    clue: { no: 'Exhibit B', title: 'The map with six pins', text: 'A folded park map with six red pins: the main drag, the mud trail, the pond, Ali\'s garage, April\'s stage, and the old woods. Every location was chosen in advance. So was the spare key to Marcus\'s garage, cut a week before the race.', foot: 'Recovered after Chapter II' },
-    winTitle: 'Marcus Ran the Rabbit Off the Trail', winText: 'He catches him in the mud and yanks him off the four-wheeler. Bunny Man lands face-first in a puddle and comes up holding a map.', loseHint: 'Steer around mud. Jump rocks and logs with JUMP. Hit wooden ramps and grab gas cans to close the gap faster.'
+    clue: { no: 'Exhibit B', title: 'The map with six pins', text: 'A folded park map with six red pins: the main drag, the dog run, the pond, Marcus\'s garage, April\'s stage, and the old woods. Every location was chosen in advance. So was the loose dog collar in Bunny Man\'s saddlebag.', foot: 'Recovered after Chapter II' },
+    winTitle: 'Ali Caught the Rabbit', winText: 'She runs him down in the dust and yanks him off the mower. The dogs all sit. Good dogs.', loseHint: 'Jump dogs and coolers. Slide under clotheslines. Chain clean clears together and grab hot sauce to close the gap faster.'
   },
   /* ============================== III ============================== */
   {
@@ -114,15 +114,15 @@ const CHAPTERS = [
       { who: 'courtney', kicker: 'Pond Warfare: Navy Sink', title: 'Call Your Shots', text: 'The pond is too deep to wade and too dark to see the bottom. Bunny\'s boats are hidden under the lilies, and he has a slingshot full of bottle rockets aimed at Courtney\'s dock. She picks up a flare and a walkie-talkie. <b>"He wants a navy? Fine. I\'ve got a grid and a bad attitude."</b>' }
     ],
     post: [
-      { who: 'bunny', kicker: 'Round over', title: 'Flagship Down', text: 'The bathtub goes belly-up in a geyser of pond water. Bunny Man surfaces on a pool noodle, spitting lily pads. <b>"You sunk my flagship! Do you know how long that took to build? ... Three days. In advance. In a shed."</b> In the wreckage, Courtney hooks out a waterproof satchel. Inside: a receipt from the bait shop. Model-boat glue, four-wheeler parts, one jousting lance, one fake atomic bomb, and a stage rental. Paid in cash. Two weeks ago.' },
+      { who: 'bunny', kicker: 'Round over', title: 'Flagship Down', text: 'The bathtub goes belly-up in a geyser of pond water. Bunny Man surfaces on a pool noodle, spitting lily pads. <b>"You sunk my flagship! Do you know how long that took to build? ... Three days. In advance. In a shed."</b> In the wreckage, Courtney hooks out a waterproof satchel. Inside: a receipt from the bait shop. Model-boat glue, dog collars, one jousting lance, one fake atomic bomb, and a stage rental. Paid in cash. Two weeks ago.' },
       { who: 'courtney', kicker: 'What it means', title: 'Two Weeks Ago', text: 'Courtney reads the receipt twice. <b>"Every bit of this was bought before the war even ended."</b> Bunny Man stops paddling. For one second the goofy voice drops. <b>"You\'re a good shot, Courtney. Always were. But you\'re aiming at the wrong pond."</b> Then he kicks across the water toward the bait shack. Courtney does not smile. She checks the next line on the receipt. It is for a card game.' }
     ],
-    clue: { no: 'Exhibit C', title: 'The bait shop receipt', text: 'One receipt, one date two weeks before the war ended: a ride-on mower, four-wheeler parts, model-boat glue, a fake atomic bomb prop, and a rented flatbed stage. Every "accident" in Sun N Fun was bought and paid for in advance.', foot: 'Recovered after Chapter III' },
+    clue: { no: 'Exhibit C', title: 'The bait shop receipt', text: 'One receipt, one date two weeks before the war ended: a ride-on mower, dog collars, model-boat glue, a fake atomic bomb prop, and a rented flatbed stage. Every "accident" in Sun N Fun was bought and paid for in advance.', foot: 'Recovered after Chapter III' },
     winTitle: 'Bunny Man\'s Navy Is on the Bottom', winText: 'The bathtub flagship rolls belly-up in a geyser of pond water. He surfaces on a pool noodle with something waterproof in his hand.',     loseHint: 'Use SONAR (it is free) to narrow down where his boats hide. Remember his Flagship bails out of your first hit on it.'
   },
   /* ============================== IV ============================== */
   {
-    key: 'rps', numeral: 'IV', char: 'ali', title: 'Cockroach, Foot, Atomic Bomb', gameTitle: 'Cockroach, Foot, Atomic Bomb',
+    key: 'rps', numeral: 'IV', char: 'marcus', title: 'Cockroach, Foot, Atomic Bomb', gameTitle: 'Cockroach, Foot, Atomic Bomb',
     art: 'art/ch4.jpg', blurb: 'A card-table classic with clout on the line. Roach survives the bomb. Bomb vaporizes the foot. Foot stomps the roach.',
     tip: 'His ears are only a hint. Still ears lean true. Twitching ears lean lie. He can still fool you.',
     hudPlayer: 'Nerve', hudBoss: 'Health',
@@ -136,15 +136,15 @@ const CHAPTERS = [
       keys: ['<b>Tap a card</b> to play it', { kb: '<b>1</b> Cockroach &middot; <b>2</b> Foot &middot; <b>3</b> Atomic Bomb' }]
     },
     pre: [
-      { who: 'ali', kicker: 'Ali', title: 'Somebody\'s Been in the Garage', text: 'Ali keeps her tools in order. Somebody has been in her garage. The workbench is cleared off, the light is on, and Bunny Man is sitting at the card table like he pays rent. On the table: a giant cockroach in a jar, Ali\'s old work boot, and a round cartoon bomb with a lit fuse. <b>\"Sit down, Ali. We\'re gonna settle this like gentlemen. Best game of Cockroach, Foot, Atomic Bomb wins.\"</b>' },
-      { who: 'ali', kicker: 'Cockroach, Foot, Atomic Bomb', title: 'The Rules Are Simple', text: '<b>\"Cockroach survives the bomb. Bomb vaporizes the foot. Foot stomps the cockroach.\"</b> Ali looks at the roach. The roach looks back. <b>\"And if I win? You tell me what you\'re doing in my garage.\"</b> Bunny Man\'s ears go very still. <b>\"If I win, you forget I was ever here.\"</b>' }
+      { who: 'marcus', kicker: 'Marcus', title: 'Somebody\'s Been in the Garage', text: 'Marcus keeps his tools in order. Somebody has been in his garage. The workbench is cleared off, the light is on, and Bunny Man is sitting at the card table like he pays rent. On the table: a giant cockroach in a jar, Marcus\'s old work boot, and a round cartoon bomb with a lit fuse. <b>"Sit down, Marcus. We\'re gonna settle this like gentlemen. Best game of Cockroach, Foot, Atomic Bomb wins."</b>' },
+      { who: 'marcus', kicker: 'Cockroach, Foot, Atomic Bomb', title: 'The Rules Are Simple', text: '<b>"Cockroach survives the bomb. Bomb vaporizes the foot. Foot stomps the cockroach."</b> Marcus looks at the roach. The roach looks back. <b>"And if I win? You tell me what you\'re doing in my garage."</b> Bunny Man\'s ears go very still. <b>"If I win, you forget I was ever here."</b>' }
     ],
     post: [
-      { who: 'bunny', kicker: 'Round over', title: 'Dead Roach, Dead Bomb, Dead Rabbit', text: 'The card table gives out before Bunny Man does. The jar rolls one way, the fake bomb the other. Under the table, Ali picks up a rules card written in Bunny Man\'s own hand. On the back: a list of props, a budget, and the words <b>MAKE ALI LAUGH. KEEP HER BUSY TILL APRIL\'S SHOW.</b> <b>\"Busy?\"</b> Ali says. <b>\"For what?\"</b> Bunny Man is already backing out the garage door.' },
-      { who: 'ali', kicker: 'What it means', title: 'A List With a Purpose', text: 'Ali holds up the card. The ink is the same as the flyer. The same as the six names. <b>\"He\'s not just messing with us,\"</b> Ali says. <b>\"He\'s keeping us busy. One at a time.\"</b> She reaches for her phone to call April. Across the park, the stage lights are already glowing. The bass is already thumping. And the whole crowd is already there.' }
+      { who: 'bunny', kicker: 'Round over', title: 'Dead Roach, Dead Bomb, Dead Rabbit', text: 'The card table gives out before Bunny Man does. The jar rolls one way, the fake bomb the other. Under the table, Marcus picks up a rules card written in Bunny Man\'s own hand. On the back: a list of props, a budget, and the words <b>MAKE MARCUS LAUGH. KEEP HIM BUSY TILL APRIL\'S SHOW.</b> <b>"Busy?"</b> Marcus says. <b>"For what?"</b> Bunny Man is already backing out the garage door.' },
+      { who: 'marcus', kicker: 'What it means', title: 'A List With a Purpose', text: 'Marcus holds up the card. The ink is the same as the flyer. The same as the six names. <b>"He\'s not just messing with us,"</b> Marcus says. <b>"He\'s keeping us busy. One at a time."</b> He reaches for his phone to call April. Across the park, the stage lights are already glowing. The bass is already thumping. And the whole crowd is already there.' }
     ],
-    clue: { no: 'Exhibit D', title: 'The Game Night rules card', text: 'A laminated card in Bunny Man\'s handwriting: the rules of Cockroach, Foot, Atomic Bomb, a props budget, and one note in the margin: \"Keep Ali busy till April\'s show.\" Each challenge was not an end. It was a way to keep one more friend off the trail.', foot: 'Recovered after Chapter IV' },
-    winTitle: 'Ali Broke the Rabbit', winText: 'The card table folds under the pressure. Something handwritten slides out from under the roach jar.', loseHint: 'His ears only lean true or false, so they can still fool you. Still ears: usually his named move, so counter it. Twitching ears: usually something else. Hidden ears: a coin flip.'
+    clue: { no: 'Exhibit D', title: 'The Game Night rules card', text: 'A laminated card in Bunny Man\'s handwriting: the rules of Cockroach, Foot, Atomic Bomb, a props budget, and one note in the margin: "Keep Marcus busy till April\'s show." Each challenge was not an end. It was a way to keep one more friend off the trail.', foot: 'Recovered after Chapter IV' },
+    winTitle: 'Marcus Broke the Rabbit', winText: 'The card table folds under the pressure. Something handwritten slides out from under the roach jar.', loseHint: 'His ears only lean true or false, so they can still fool you. Still ears: usually his named move, so counter it. Twitching ears: usually something else. Hidden ears: a coin flip.'
   },
   /* ============================== V ============================== */
   {
@@ -167,7 +167,7 @@ const CHAPTERS = [
     ],
     post: [
       { who: 'april', kicker: 'Round over', title: 'Mic Drop', text: 'Eee-rabbit\'s last bar dies in his throat. The crowd is chanting April\'s name. She steps up, grabs his gold chain, and it comes off in her hand — plastic. <b>"I told you,"</b> she says. <b>"Ain\'t funny, man."</b> Bunny Man tips his sunglasses down. For a flash, his eyes behind the mask are not wild at all. They are calm. Relieved. <b>"No,"</b> he says. <b>"It ain\'t."</b> He flips the mic stand into the crowd, and by the time the lights come up, he is already through the trees behind the stage.' },
-      { who: 'april', kicker: 'What it means', title: 'The Long Con', text: 'On the stage floor: a one-night contract signed <b>Eee-rabbit, a.k.a. B. Man.</b> Cash. No address. And a map with one pin left — the old woods behind the park. <b>"He planned every single one of us,"</b> April says. <b>"The flyer. The four-wheelers. The boats. The card game. This show. He wasn\'t hiding from us. He was keeping us busy while he got ready to run."</b> A flashlight clicks on behind her. Leon. <b>"Where\'d he go?"</b> April points at the tree line. <b>"Into the woods."</b>' }
+      { who: 'april', kicker: 'What it means', title: 'The Long Con', text: 'On the stage floor: a one-night contract signed <b>Eee-rabbit, a.k.a. B. Man.</b> Cash. No address. And a map with one pin left — the old woods behind the park. <b>"He planned every single one of us,"</b> April says. <b>"The flyer. The dogs. The boats. The card game. This show. He wasn\'t hiding from us. He was keeping us busy while he got ready to run."</b> A flashlight clicks on behind her. Leon. <b>"Where\'d he go?"</b> April points at the tree line. <b>"Into the woods."</b>' }
     ],
     clue: { no: 'Exhibit E', title: 'The Eee-rabbit contract', text: 'A one-night performance contract for "Eee-rabbit, a.k.a. B. Man," paid in cash. The crowd was mostly paid extras and borrowed mannequins. The rap battle was never about winning. It was a stage show to keep every eye in Sun N Fun on April while Bunny Man got ready to disappear into the old woods.', foot: 'Recovered after Chapter V' },
     winTitle: 'April Won the Battle. Eee-rabbit Ran.', winText: 'The crowd is chanting her name. Eee-rabbit\'s chain snaps off in her hand, and he is already through the trees behind the stage.', loseHint: 'Tap when the note hits the gold ring. Then pick the punchline that answers what he actually said. "Ain\'t funny, man" is the key.'
@@ -1236,297 +1236,387 @@ MiniGames.joust = function (S) {
 /* ==========================================================================
    CHAPTER II — RUNNING OF THE BULLS* (*DOGS)
    ========================================================================== */
-/* ==========================================================================
-   CHAPTER II — 4-WHEELER ADVENTURE (MARCUS)
-   ========================================================================== */
 MiniGames.run = function (S) {
   const c = S.ctx;
-  const START_GAP = 42, MAX_GAP = 58, HEARTS = 3;
-  let t = 0, phase = 'ready', pt = 0, gap = START_GAP, hearts = HEARTS, invuln = 0, finished = false;
-  let pLat = 0, keyDir = 0; const ptrDir = new Map();
-  let jumpY = 0, jumpV = 0, airborne = false, tilt = 0, speedMul = 1;
-  let ents = [], nextHazard = 0, nextGas = 0, combo = 0, gases = 0, tricks = 0, jumps = 0, shake = 0, flash = 0;
-  let particles = [], floats = [], taunt = '', tauntT = 0, nextTaunt = 2.0, dustT = 0, bg = { w: 0, h: 0 };
-  const TAUNTS = ['EAT MY DUST, MARCUS!', 'YOU RIDE LIKE A COUCH!', 'TOO SLOW, BIG MAN!', 'CATCH ME IF YOU CAN!', 'THESE MUD TIRES ARE GREAT!'];
-  const GAS_AMT = 4.2 * (FX().clear || 1), RAMP_AMT = 5.5 * (FX().clear || 1);
+  const START_GAP = 36, MAX_GAP = 52;
+  let t = 0, phase = 'ready', pt = 0, gap = START_GAP, hearts = 4, invuln = 0, scroll = 0, speedMul = 1;
+  let ali = { y: 0, vy: 0, onGround: true, slide: 0 };
+  let ents = [], nextHazard = 0, nextChili = 0, combo = 0, clears = 0, chilis = 0, shake = 0, flash = 0, flashCol = '255,120,90';
+  let particles = [], floats = [], finished = false, taunt = '', tauntT = 0, nextTaunt = 1.6, dustT = 0, bg = { w: 0, h: 0 };
+  const rand = rng(90210);
+  const TAUNTS = ['SIC \'EM!', 'RUN, ALI, RUN!', 'CAN\'T CATCH ME!', 'NICE SHOES!', 'WHO LET THE DOGS OUT? ...ME!', 'TOO SLOW!'];
 
-  function layout() {
-    const W = S.W, H = S.H, ctrlH = S.ctrl ? S.ctrl.offsetHeight : 96;
-    const k = clamp(Math.min(W, H * 1.7) / 800, .58, 1.05);
-    const horizon = Math.max(64, H * .24 - ctrlH * .12);
-    const fieldBot = H - ctrlH - 16, fieldTop = horizon + 14;
-    const roadBot = Math.min(W * .86, 620), roadTop = W * .16;
-    const cx = W * .5, playerY = Math.min(fieldBot - 40 * k, fieldTop + (fieldBot - fieldTop) * .70);
-    const hw = y => lerp(roadTop / 2, roadBot / 2, clamp((y - horizon) / (fieldBot - horizon), 0, 1));
-    return { W, H, k, ctrlH, horizon, fieldTop, fieldBot, roadBot, roadTop, cx, playerY, hw };
-  }
-  function xAt(L, lat, y) { return L.cx + lat * L.hw(y) * .88; }
-  function entScale(L, y) { const u = clamp((y - L.horizon) / (L.fieldBot - L.horizon), 0, 1); return L.k * (.5 + .78 * u); }
-  function currentDir() { if (keyDir) return keyDir; let d = 0; for (const v of ptrDir.values()) d += v; return clamp(d, -1, 1); }
-  function bossPct() { return clamp(gap / MAX_GAP * 100, 0, 100); }
+  function layout() { const W = S.W, H = S.H; const k = clamp(Math.min(W, H * 1.8) / 800, .62, 1.05); const groundY = H * .785; return { W, H, k, groundY, roadTop: groundY - 14 * k, aliX: W * .25 }; }
+  function bossPct() { return clamp(gap / START_GAP * 100, 0, 100); }
   function updateHud() {
-    S.setBars(hearts / HEARTS * 100, bossPct());
-    const bw = $('#hud-b-wrap'); if (bw) bw.classList.toggle('low', gap <= 16 && phase === 'run');
-    const tag = phase === 'caught' ? 'Caught him!' : phase === 'lost' ? 'Wiped out' : 'Ahead ' + Math.max(0, Math.ceil(gap)) + ' yd';
+    S.setBars(hearts / 4 * 100, bossPct());
+    const tag = phase === 'caught' ? 'Caught him!' : 'Lead ' + Math.max(0, Math.ceil(gap)) + ' yd';
     S.setExtra('<span class="tag">' + tag + '</span>');
   }
-  function addF(x, y, text, col, size) { floats.push({ x, y, text, col, size: size || 21, life: 0, max: 1.05 }); }
-  function dustPuff(x, y, n, k, col) { for (let i = 0; i < n; i++) particles.push({ x: x + rnd(-12, 12) * k, y: y - rnd(0, 6) * k, vx: rnd(-90, 90) * k, vy: rnd(-30, 30) * k, life: 0, max: rnd(.35, .8), size: rnd(5, 13) * k, col: col || '214,188,150' }); }
-  function confetti(x, y, n) { const cols = ['#ffd27a', '#ff9a3c', '#ff6044', '#f4e8d2', '#8fc070', '#6ad9ff']; for (let i = 0; i < n; i++) { const a = rnd(-Math.PI, 0), sp = rnd(120, 520); particles.push({ x: x + rnd(-20, 20), y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: rnd(.7, 1.5), size: rnd(3, 7), col: pick(cols), conf: true, rot: rnd(TAU), vr: rnd(-12, 12) }); } }
+  function addFloat(x, y, text, col, size) { floats.push({ x, y, text, col, size: size || 22, life: 0, max: 1.0 }); }
+  function dustPuff(x, y, n, k, col) { for (let i = 0; i < n; i++) particles.push({ kind: 'dust', x: x + rnd(-10, 10) * k, y: y - rnd(0, 12) * k, vx: rnd(-120, -20) * k, vy: rnd(-55, -5) * k, life: 0, max: rnd(.35, .8), size: rnd(5, 13) * k, col: col || '214,178,134' }); }
+  function confetti(x, y, n) { const cols = ['#ffd27a', '#ff9a3c', '#ff6044', '#f4e8d2', '#8fc070', '#6ad9ff']; for (let i = 0; i < n; i++) { const a = rnd(-Math.PI, 0), sp = rnd(120, 520); particles.push({ kind: 'confetti', x: x + rnd(-20, 20), y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: rnd(.7, 1.5), size: rnd(3, 7), col: pick(cols), rot: rnd(TAU), vr: rnd(-12, 12) }); } }
 
-  function begin() {
-    phase = 'ready'; pt = 0; gap = clamp(START_GAP + (FX().gap || 0) - (UP('running-shoes') ? 6 : 0), 12, MAX_GAP); hearts = HEARTS; invuln = 0;
-    pLat = 0; keyDir = 0; ptrDir.clear(); jumpY = 0; jumpV = 0; airborne = false; tilt = 0; speedMul = 1;
-    ents = []; nextHazard = 1.15; nextGas = 2.3; combo = 0; gases = 0; tricks = 0; jumps = 0; particles = []; floats = []; taunt = ''; tauntT = 0; nextTaunt = 1.9; finished = false;
-    updateHud();
-  }
+  function begin() { phase = 'ready'; pt = 0; gap = START_GAP + (FX().gap || 0) - (UP('running-shoes') ? 3 : 0); hearts = 4; invuln = 0; ali = { y: 0, vy: 0, onGround: true, slide: 0 }; ents = []; nextHazard = 1.15; nextChili = 2.2; combo = 0; clears = 0; chilis = 0; tauntT = 0; updateHud(); }
   function jump() {
-    if (phase !== 'run' || airborne) return;
-    const L = layout(); airborne = true; jumpV = 520 * L.k; Sound.play('jump');
-    dustPuff(xAt(L, pLat, L.playerY), L.playerY, 5, L.k);
+    if (phase !== 'run') return;
+    if (ali.onGround && ali.slide <= 0) { const k = layout().k; ali.vy = 900 * k; ali.onGround = false; Sound.play('jump'); dustPuff(layout().aliX, layout().groundY, 4, k); }
+  }
+  function slide() {
+    if (phase !== 'run') return;
+    if (ali.onGround) { if (ali.slide <= 0) { ali.slide = .52; Sound.play('slide'); dustPuff(layout().aliX, layout().groundY, 6, layout().k); } }
   }
   function spawnHazard() {
     const L = layout(), r = Math.random();
-    let type = r < .30 ? 'rock' : r < .52 ? 'log' : r < .76 ? 'mud' : 'ramp';
-    const last = ents.length ? ents[ents.length - 1].type : '';
-    if (type === last && (type === 'ramp' || type === 'mud')) type = 'rock';
-    const lat = type === 'mud' ? rnd(-.78, .78) : type === 'ramp' ? rnd(-.5, .5) : rnd(-.8, .8);
-    ents.push({ type, lat, y: L.fieldTop, done: false, taken: false, ph: rnd(TAU) });
+    let type = r < .34 ? 'dog' : r < .6 ? 'cooler' : r < .82 ? 'clothesline' : 'flamingo';
+    if (type === 'clothesline' && ents.length && ents[ents.length - 1].type === 'clothesline') type = 'cooler';
+    ents.push({ type, x: L.W + 90 * L.k, tested: false, hit: false, cleared: false, ph: rnd(TAU) });
   }
-  function spawnGas() { const L = layout(); ents.push({ type: 'gas', lat: rnd(-.75, .75), y: L.fieldTop, done: false, taken: false, ph: rnd(TAU) }); }
-  function closeGap(amt, x, y, text, col) {
-    gap = Math.max(0, gap - amt); addF(x, y, text, col, 22); updateHud();
-    if (gap <= 0 && phase === 'run') startCatch();
+  function spawnChili() { const L = layout(); ents.push({ type: 'chili', x: L.W + 60 * L.k, y: L.groundY - (78 + rnd(0, 46)) * L.k, collected: false, ph: rnd(TAU), tested: false }); }
+  function applyHit(ent) {
+    if (invuln > 0) { ent.hit = true; return; }
+    const L = layout(), k = L.k; hearts--; invuln = 1.25; gap = Math.min(MAX_GAP, gap + 9); combo = 0; ali.slide = 0; shake = 14 * k; flash = .32; flashCol = '255,96,70';
+    Sound.play('stumble'); addFloat(L.aliX, L.groundY - 160 * k, 'STUMBLE! +9 yd', '#ff9b88', 24); dustPuff(L.aliX, L.groundY, 12, k, '231,196,150'); updateHud();
+    if (hearts <= 0) { phase = 'lost'; pt = 0; Sound.play('boo'); }
   }
-  function collectGas(e, L) {
-    e.taken = true; gases++; const x = xAt(L, e.lat, e.y);
-    Sound.play('chili'); closeGap(GAS_AMT, x, L.playerY - 130 * L.k, 'GAS! -' + GAS_AMT.toFixed(1) + ' yd', '#ffcf86');
+  function awardClear(ent) {
+    const L = layout(), k = L.k; clears++; combo++; const amount = (combo % 3 === 0 ? 5.5 : 4) * (FX().clear || 1); gap = Math.max(0, gap - amount); Sound.play(combo % 3 === 0 ? 'chili' : 'clear'); addFloat(L.aliX + 30 * k, L.groundY - (155 + rnd(0, 20)) * k, combo % 3 === 0 ? 'STYLE! -5.5 yd' : 'CLEAN! -4 yd', combo % 3 === 0 ? '#ffe08a' : '#d8f0c0', 22); updateHud();
+    if (gap <= 0) startCatch();
   }
-  function clearJump(L, e) {
-    jumps++; combo++; if (combo > 0 && combo % 3 === 0) tricks = Math.min(4, tricks + 1);
-    const x = xAt(L, e.lat, e.y);
-    Sound.play('clear'); closeGap(1.2 + (combo % 3 === 0 ? .8 : 0), x, L.playerY - 120 * L.k, combo % 3 === 0 ? 'STYLE HOP!' : 'HOP! -1.2', combo % 3 === 0 ? '#ffe08a' : '#d8f0c0');
+  function collect(ent) {
+    const L = layout(), k = L.k; ent.collected = true; chilis++; gap = Math.max(0, gap - 2.5); Sound.play('chili'); addFloat(ent.x, ent.y - 26 * k, 'HOT SAUCE! -2.5 yd', '#ffcf86', 21); updateHud();
+    if (gap <= 0) startCatch();
   }
-  function useRamp(e, L) {
-    e.taken = true; tricks++; airborne = true; jumpV = 780 * L.k; const x = xAt(L, e.lat, e.y);
-    Sound.play('jump'); Sound.play('chili'); confetti(x, L.playerY - 40 * L.k, 18);
-    closeGap(RAMP_AMT, x, L.playerY - 150 * L.k, 'RAMP! -' + RAMP_AMT.toFixed(1) + ' yd', '#ffe08a');
-  }
-  function hitObstacle(e, L, mud) {
-    if (invuln > 0) { e.taken = true; return; }
-    const k = L.k, x = xAt(L, pLat, L.playerY);
-    e.taken = true;
-    if (mud) {
-      gap = Math.min(MAX_GAP, gap + 5); invuln = .6; shake = 8 * k; flash = .2; combo = 0;
-      Sound.play('slide'); addF(x, L.playerY - 140 * k, 'MUD! +5 yd', '#ffcf86', 22);
-    } else {
-      hearts--; invuln = 1.2; combo = 0; gap = Math.min(MAX_GAP, gap + 9); shake = 15 * k; flash = .32;
-      Sound.play('stumble'); addF(x, L.playerY - 140 * k, 'CRASH! +9 yd', '#ff9b88', 24); dustPuff(x, L.playerY, 12, k, '226,200,160');
-      if (hearts <= 0 && phase === 'run') { phase = 'lost'; pt = 0; Sound.play('boo'); }
-    }
-    updateHud();
-  }
-  function startCatch() {
-    if (phase !== 'run') return;
-    phase = 'caught'; pt = 0; Sound.play('stumble'); Sound.play('crowdBig');
-    addF(layout().W * .5, layout().playerY - 200 * layout().k, 'GOTCHA!', '#ffe08a', 40);
-    confetti(layout().W * .5, layout().playerY - 120 * layout().k, 70); updateHud();
-  }
+  function startCatch() { if (phase !== 'run') return; phase = 'caught'; pt = 0; Sound.play('stumble'); Sound.play('crowdBig'); addFloat(layout().W * .5, layout().groundY - 230 * layout().k, 'GOTCHA!', '#ffe08a', 40); confetti(layout().W * .62, layout().groundY - 120 * layout().k, 70); updateHud(); }
 
   function update(dt) {
-    t += dt; pt += dt;
-    const L = layout(), k = L.k, W = L.W, H = L.H;
-    shake = Math.max(0, shake - dt * 46 * k); flash = Math.max(0, flash - dt * 1.6); invuln = Math.max(0, invuln - dt); tauntT = Math.max(0, tauntT - dt);
+    t += dt; pt += dt; const L = layout(), k = L.k, W = L.W, H = L.H, groundY = L.groundY, aliX = L.aliX;
+    shake = Math.max(0, shake - dt * 46 * k); flash = Math.max(0, flash - dt * 1.6); tauntT = Math.max(0, tauntT - dt); invuln = Math.max(0, invuln - dt);
     if (phase === 'ready') {
-      if (pt >= 1.05) { phase = 'run'; pt = 0; Sound.play('whoosh'); S.toast('CATCH HIM BEFORE HE PULLS AWAY!', 1300); }
+      if (pt >= 1.05) { phase = 'run'; pt = 0; Sound.play('whoosh'); }
+      scroll += 240 * k * dt;
     } else if (phase === 'run') {
-      const dir = currentDir();
-      pLat = clamp(pLat + dir * 2.75 * dt * (airborne ? .82 : 1), -.86, .86);
-      tilt = lerp(tilt, dir, clamp(dt * 9, 0, 1));
-      speedMul = 1 + Math.min(.22, tricks * .045);
-      gap = clamp(gap - 1.45 * dt, 0, MAX_GAP);
-      if (airborne) { jumpY += jumpV * dt; jumpV -= 1780 * k * dt; if (jumpY <= 0) { jumpY = 0; jumpV = 0; airborne = false; dustPuff(xAt(L, pLat, L.playerY), L.playerY, 5, k); Sound.play('step'); } }
-      dustT -= dt; if (dustT <= 0) { dustT = .07; dustPuff(xAt(L, pLat, L.playerY) + rnd(-26, 26) * k, L.playerY - 4 * k, 1, k); }
-      nextHazard -= dt; if (nextHazard <= 0) { spawnHazard(); nextHazard = rnd(.78, 1.1) / (FX().hazard || 1) / Math.min(1.25, speedMul); }
-      nextGas -= dt; if (nextGas <= 0) { spawnGas(); nextGas = rnd(2.6, 4.2) / (FX().chili || 1); }
-      nextTaunt -= dt; if (nextTaunt <= 0) { taunt = pick(TAUNTS); tauntT = 1.5; nextTaunt = rnd(3.0, 4.8); }
-      const travel = (L.playerY - L.fieldTop) / 1.72 * (0.95 + speedMul * .12);
-      for (const e of ents) {
-        e.y += travel * dt;
-        if (!e.done && e.y >= L.playerY) {
-          e.done = true;
-          const dx = Math.abs(e.lat - pLat), up = airborne && jumpY > 20 * k;
-          if (e.type === 'gas') { if (dx < .27) { collectGas(e, L); if (phase !== 'run') break; } }
-          else if (e.type === 'rock') { if (dx < .25) { if (up) { clearJump(L, e); if (phase !== 'run') break; } else hitObstacle(e, L, false); if (phase !== 'run') break; } }
-          else if (e.type === 'log') { if (dx < .35) { if (up) { clearJump(L, e); if (phase !== 'run') break; } else hitObstacle(e, L, false); if (phase !== 'run') break; } }
-          else if (e.type === 'mud') { if (dx < .33 && !up) { hitObstacle(e, L, true); if (phase !== 'run') break; } }
-          else if (e.type === 'ramp') { if (dx < .32 && !airborne) { useRamp(e, L); if (phase !== 'run') break; } }
+      speedMul = 1 + Math.min(.18, combo * .018); scroll += 430 * k * speedMul * dt; gap = Math.min(MAX_GAP, gap + 1.25 * dt);
+      // physics
+      if (!ali.onGround) { ali.y += ali.vy * dt; ali.vy -= 3600 * k * dt; if (ali.y <= 0) { ali.y = 0; ali.vy = 0; ali.onGround = true; ali.slide = 0; dustPuff(aliX, groundY, 4, k); Sound.play('step'); } }
+      if (ali.slide > 0) { ali.slide -= dt; }
+      dustT -= dt; if (ali.onGround && dustT <= 0) { dustT = .09; dustPuff(aliX - 8 * k, groundY, 1, k); }
+      nextHazard -= dt; if (nextHazard <= 0) { spawnHazard(); nextHazard = rnd(.85, 1.15) / Math.min(1.25, speedMul) / (FX().hazard || 1); }
+      nextChili -= dt; if (nextChili <= 0) { spawnChili(); nextChili = rnd(2.3, 3.6) / (FX().chili || 1); }
+      nextTaunt -= dt; if (nextTaunt <= 0) { taunt = pick(TAUNTS); tauntT = 1.5; nextTaunt = rnd(2.8, 4.6); }
+      for (const ent of ents) {
+        ent.x -= 430 * k * speedMul * dt;
+        if (ent.type === 'chili') {
+          if (!ent.collected && Math.abs(ent.x - aliX) < 36 * k) { const cy = groundY - ali.y - (ali.slide > 0 ? 34 : 62) * k; if (Math.abs(cy - ent.y) < 62 * k) collect(ent); }
+        } else {
+          if (!ent.tested && ent.x < aliX + 36 * k && ent.x > aliX - 30 * k) {
+            ent.tested = true;
+            let safe;
+            if (ent.type === 'clothesline') safe = ali.slide > 0;
+            else safe = ali.y > 36 * k;
+            if (!safe) { ent.hit = true; applyHit(ent); if (phase !== 'run') break; }
+            else if (ent.x > aliX - 20 * k) { /* still overlapping; clear is rewarded when past */ }
+          }
+          if (!ent.hit && !ent.cleared && ent.tested && ent.x < aliX - 32 * k) { ent.cleared = true; awardClear(ent); if (phase !== 'run') break; }
         }
       }
-      ents = ents.filter(e => !e.taken && e.y < L.fieldBot + 110 * k);
-      if (phase === 'run' && gap <= 0) startCatch();
-      updateHud();
+      ents = ents.filter(e => e.x > -180 * k && !e.collected);
+      if (phase === 'caught') { Sound.play('crowdBig'); }
     } else if (phase === 'caught') {
-      if (pt >= 1.6 && !finished) { finished = true; finishGame(S, true, ['Time: ' + t.toFixed(1) + 's', 'Clean jumps: ' + jumps, 'Gas cans: ' + gases]); }
+      scroll += Math.max(0, 300 * k * (1 - pt / .5)) * dt;
+      if (pt >= .28 && pt - dt < .28) { Sound.play('stumble'); confetti(W * .6, groundY - 150 * k, 50); }
+      if (pt >= 1.55) { if (!finished) { finished = true; finishGame(S, true, ['Time: ' + t.toFixed(1) + 's', 'Clean clears: ' + clears, 'Hot sauce: ' + chilis]); } }
     } else if (phase === 'lost') {
-      if (pt >= 1.25 && !finished) { finished = true; finishGame(S, false, null); }
+      scroll += 120 * k * dt * Math.max(0, 1 - pt);
+      if (pt >= 1.2) { if (!finished) { finished = true; finishGame(S, false, null); } }
     }
-    for (const p of particles) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.conf) { p.vy += 520 * dt; p.vx *= .985; p.rot += p.vr * dt; } else { p.vx *= .95; p.vy *= .95; } }
+    for (const p of particles) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === 'confetti') { p.vy += 520 * dt; p.vx *= .985; p.rot += p.vr * dt; } else { p.vx *= .95; p.vy *= .95; } }
     particles = particles.filter(p => p.life < p.max);
     for (const f of floats) f.life += dt; floats = floats.filter(f => f.life < f.max);
+    if (phase === 'caught' && Math.random() < .4) { /* extra confetti pop */ }
   }
 
   /* ---------- drawing ---------- */
   function ensureBg() {
-    const L = layout(), W = L.W, H = L.H, k = L.k, r = rng(2244);
+    const L = layout(), W = L.W, H = L.H, k = L.k, groundY = L.groundY, r = rng(1337);
     if (bg.w === W && bg.h === H) return;
-    bg = { w: W, h: H, stars: [], clouds: [], props: [], ruts: [], grass: [] };
-    for (let i = 0; i < 36; i++) bg.stars.push({ x: r() * W, y: r() * L.horizon * .72, s: .6 + r() * 1.6, ph: r() * TAU });
-    for (let i = 0; i < 5; i++) bg.clouds.push({ x: r() * W, y: L.horizon * (.3 + r() * .5), w: (110 + r() * 170) * k, h: (16 + r() * 22) * k, a: .14 + r() * .2, sp: 3 + r() * 6 });
-    for (let i = 0; i < 26; i++) bg.props.push({ side: i % 2 ? 1 : -1, z: (i / 26 + r() * .05) % 1, type: pick(['pine', 'pine', 'bush', 'rock', 'pine', 'trailer']), h: rnd(.75, 1.25), off: rnd(0, 1) });
-    for (let i = 0; i < 22; i++) bg.grass.push({ side: i % 2 ? 1 : -1, z: (i / 22 + r() * .04) % 1, x: r(), h: rnd(.7, 1.3) });
-    for (let i = 0; i < 7; i++) bg.ruts.push({ z: i / 7, lat: (i % 3 - 1) * .34 + rnd(-.05, .05), len: rnd(.07, .13) });
+    const span = W + 520 * k + 320;
+    bg = { w: W, h: H, span, stars: [], clouds: [], farPines: [], trailers: [], poles: [], crowd: [], gravel: [], tufts: [] };
+    for (let i = 0; i < 40; i++) bg.stars.push({ x: r() * W, y: r() * H * .34, s: .6 + r() * 1.4, ph: r() * TAU });
+    for (let i = 0; i < 6; i++) bg.clouds.push({ x: r() * W, y: H * (.12 + r() * .2), w: (110 + r() * 150) * k, h: (16 + r() * 22) * k, a: .14 + r() * .2, sp: (3 + r() * 6) });
+    for (let x = 0; x < span; x += (20 + r() * 22) * k) bg.farPines.push({ x, base: groundY - 38 * k, h: (90 + r() * 95) * k, c: r() < .5 ? '#2a2c42' : '#34324c' });
+    const cols = [['#d8c3a5', '#8a3e32'], ['#d7a8a1', '#7a3a36'], ['#a8bab6', '#3e4a4e'], ['#dccbaa', '#8a5a2f'], ['#b4bcc6', '#495468'], ['#e6d6b8', '#a35238']];
+    let tx = 40 * k; while (tx < span - 200 * k) { const w = (150 + r() * 90) * k, h = (68 + r() * 28) * k, col = cols[Math.floor(r() * cols.length)]; bg.trailers.push({ x: tx, w, h, baseY: groundY - 22 * k, col: col[0], roof: col[1], lit: r() < .8, windows: 3 + Math.floor(r() * 3), door: r() < .7 ? 1 + Math.floor(r() * 2) : 0, awn: r() < .4 ? (r() < .5 ? '#a84a35' : '#3f5b62') : null }); tx += w + (40 + r() * 70) * k; }
+    for (let x = 80 * k; x < span - 60; x += (230 + r() * 80) * k) bg.poles.push({ x, h: (150 + r() * 40) * k });
+    for (let i = 0; i < 10; i++) bg.crowd.push({ x: r() * span, y: groundY - 14 * k, s: (56 + r() * 26) * k, col: pick(['#2a2230', '#1f2833', '#33261f', '#243027', '#3a2a22']), hat: r() < .5, hatc: pick(['#7b3a2b', '#2d3c4e', '#3d4630', '#1b1b1d']), ph: r() * TAU });
+    for (let i = 0; i < 120; i++) bg.gravel.push({ x: r() * W, y: groundY + r() * (H - groundY), s: (.8 + r() * 2.2) * k, a: .07 + r() * .16 });
+    for (let i = 0; i < 30; i++) bg.tufts.push({ x: r() * span, y: groundY - 12 * k + r() * 8 * k, h: (9 + r() * 16) * k, n: 3 + Math.floor(r() * 3) });
   }
-  function drawProp(p, L, time) {
-    const W = L.W, k = L.k, horizon = L.horizon, fieldBot = L.fieldBot;
-    const z = (p.z + time * .00017 * speedMul) % 1; const y = horizon + z * (fieldBot - horizon);
-    const s = k * (.34 + 1.0 * z) * p.h; const hw = L.hw(y);
-    const x = L.cx + p.side * (hw + (16 + 62 * z) * k) + p.off * 8 * k;
-    if (x < -80 || x > W + 80) return;
-    c.save(); c.translate(x, y); c.scale(s, s);
-    if (p.type === 'pine') { drawPine(c, 0, 0, 104, z < .4 ? '#1b2a2a' : z < .75 ? '#1f3228' : '#243a2c', false); }
-    else if (p.type === 'bush') { fillEllipse(c, 0, -12, 26, 17, 0, '#2c4630', '#0f1811', 2.4); fillEllipse(c, -12, -8, 16, 11, -.2, '#36553a', null); fillEllipse(c, 13, -7, 14, 10, .2, '#2a412d', null); }
-    else if (p.type === 'rock') { fillEllipse(c, 0, -8, 22, 14, 0, '#6f6a62', '#1c1816', 2.6); fillEllipse(c, -6, -13, 9, 5, -.3, '#9c968c', null); }
-    else { fillRR(c, -46, -62, 92, 58, 6, pickCol(p.h), '#2a1a16', 3); fillRR(c, -49, -67, 98, 9, 4, pickCol(p.h, true), '#2a1a16', 2.4); fillRR(c, -28, -50, 22, 18, 3, '#ffd27a', '#2a1a16', 2.2); fillRR(c, 8, -48, 18, 36, 3, '#4b3a30', '#2a1a16', 2.2); }
-    c.restore();
+  function wrapX(x, off, span, margin) { return ((((x - off) % span) + span) % span) - margin; }
+  function drawTrailerRun(tr, k, t) {
+    const x = tr.x, w = tr.w, h = tr.h, y = tr.baseY;
+    fillRR(c, x, y - h, w, h, 5 * k, tr.col, '#2a1a16', 2.4 * k); fillRR(c, x - 3 * k, y - h - 4 * k, w + 6 * k, 7 * k, 3 * k, tr.roof, '#2a1a16', 2 * k);
+    const n = tr.windows, ww = Math.min(24 * k, w / (n + 1.4)), gapW = (w - n * ww) / (n + 1), wy = y - h + h * .26, wh = h * .3;
+    for (let i = 0; i < n; i++) { const wx = x + gapW + i * (ww + gapW); if (tr.door && i === tr.door - 1) { fillRR(c, wx - 2 * k, y - h + h * .16, ww + 4 * k, h - h * .16 - 4 * k, 2 * k, '#4b3a30', '#2a1a16', 2 * k); } else { fillRR(c, wx, wy, ww, wh, 2 * k, tr.lit ? '#ffd27a' : '#2c3340', '#2a1a16', 1.8 * k); if (tr.lit) { c.fillStyle = 'rgba(255,240,190,.5)'; c.fillRect(wx + ww * .48, wy, 1.2 * k, wh); glow(c, wx + ww / 2, wy + wh / 2, 20 * k, 'rgba(255,196,100,ALPHA)', .25); } } }
+    fillCircle(c, x + w * .2, y, 8 * k, '#1a1414', '#080606', 2.4 * k); fillCircle(c, x + w * .2, y, 3.2 * k, '#8f8677'); fillCircle(c, x + w * .8, y, 8 * k, '#1a1414', '#080606', 2.4 * k); fillCircle(c, x + w * .8, y, 3.2 * k, '#8f8677');
+    if (tr.awn) { c.fillStyle = tr.awn; c.beginPath(); c.moveTo(x + w * .16, y - h - 4 * k); c.lineTo(x + w * .5, y - h - 4 * k); c.lineTo(x + w * .44, y - h + 10 * k); c.lineTo(x + w * .08, y - h + 10 * k); c.closePath(); c.fill(); c.strokeStyle = '#2a1a16'; c.lineWidth = 2 * k; c.stroke(); }
+    c.strokeStyle = '#2a1a16'; c.lineWidth = 2 * k; c.beginPath(); c.moveTo(x + w * .72, y - h - 3 * k); c.lineTo(x + w * .72, y - h - 15 * k); c.stroke();
   }
-  function pickCol(h, roof) { const i = Math.floor(h * 97) % 5; const c1 = roof ? ['#8a3e32', '#7a3a36', '#3e4a4e', '#8a5a2f', '#495468'] : ['#cdbfa6', '#d9b7b0', '#a9b8b4', '#d5c6a8', '#bfc6cd']; return c1[i]; }
-  function drawEnt(e, L, time) {
-    const y = e.y, s = entScale(L, y), x = xAt(L, e.lat, y);
-    if (y > L.fieldBot + 40 * s || x < -80 || x > L.W + 80) return;
-    c.save(); c.translate(x, y); c.scale(s, s);
-    c.save(); c.scale(1, .34); fillEllipse(c, 0, 6, 40, 16, 0, 'rgba(0,0,0,.3)'); c.restore();
-    if (e.type === 'rock') { fillEllipse(c, 0, -8, 30, 20, 0, '#8b8780', '#1c1816', 3.4); fillEllipse(c, -10, -16, 12, 8, -.4, '#b6b1a7', null); c.strokeStyle = '#3a3531'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(6, -18); c.lineTo(14, -6); c.lineTo(8, 2); c.stroke(); }
-    else if (e.type === 'log') { fillRR(c, -46, -22, 92, 26, 12, '#6a4a2f', '#1a100a', 3.4); fillEllipse(c, -40, -9, 10, 14, 0, '#9a744c', '#1a100a', 2.6); fillEllipse(c, 40, -9, 10, 14, 0, '#9a744c', '#1a100a', 2.6); c.strokeStyle = 'rgba(40,24,12,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-24, -16); c.lineTo(24, -16); c.stroke(); fillRR(c, -18, -25, 34, 5, 2, '#4d6b3d', null); }
-    else if (e.type === 'mud') { fillEllipse(c, 0, 0, 46, 26, 0, '#3a2a1e', '#1a100a', 3); fillEllipse(c, -12, -5, 20, 9, -.2, 'rgba(150,120,86,.4)', null); fillEllipse(c, 16, 5, 12, 5, .1, 'rgba(120,96,70,.35)', null); }
-    else if (e.type === 'ramp') { c.fillStyle = '#c79a58'; c.strokeStyle = '#1a100a'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-40, 8); c.lineTo(40, 8); c.lineTo(30, -26); c.lineTo(-30, -26); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = 'rgba(60,36,16,.6)'; c.lineWidth = 2; for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(-32 + i * 13, 4); c.lineTo(-22 + i * 11, -22); c.stroke(); } c.fillStyle = '#ffd27a'; c.beginPath(); c.moveTo(0, -30); c.lineTo(9, -44); c.lineTo(-9, -44); c.closePath(); c.fill(); c.strokeStyle = '#1a100a'; c.lineWidth = 2; c.stroke(); }
-    else if (e.type === 'gas') { const bob = Math.sin(time / 160 + e.ph) * 4; glow(c, 0, -14 + bob, 46, 'rgba(255,150,80,ALPHA)', .5); fillRR(c, -15, -30 + bob, 30, 34, 6, '#cf3a2c', '#1a0906', 3.2); fillRR(c, -8, -38 + bob, 16, 9, 3, '#f2c14e', '#1a0906', 2.4); fillRR(c, -5, -42 + bob, 10, 5, 2, '#f2c14e', '#1a0906', 2); c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(-10, -24 + bob, 5, 20); }
-    c.restore();
-  }
-  function wheel4(wx, wy, rw, rh) { fillRR(c, wx - rw / 2, wy - rh / 2, rw, rh, rh * .45, '#141110', '#070605', 2.4); fillRR(c, wx - rw * .28, wy - rh * .28, rw * .56, rh * .56, 3, '#3d3530', null); }
-  function drawQuad(x, y, s, who, tl, o) {
-    o = o || {};
-    c.save(); c.translate(x, y); c.rotate(tl * .16); c.scale(s, s);
-    const bunny = who === 'bunny', body = bunny ? '#23262d' : '#b7322a', body2 = bunny ? '#3c424e' : '#e05435';
-    wheel4(-40, -8, 24, 16); wheel4(40, -8, 24, 16); wheel4(-36, -52, 18, 12); wheel4(36, -52, 18, 12);
-    fillRR(c, -39, -38, 78, 34, 9, body, '#170d0b', 3.4);
-    fillRR(c, -33, -58, 66, 22, 8, body2, '#170d0b', 3.2);
-    fillRR(c, -44, -6, 30, 10, 4, '#5e2a22', '#170d0b', 2.6); fillRR(c, 14, -6, 30, 10, 4, '#5e2a22', '#170d0b', 2.6);
-    glow(c, 0, -70, 22, bunny ? 'rgba(255,110,80,ALPHA)' : 'rgba(255,210,130,ALPHA)', .3);
-    c.strokeStyle = '#17110f'; c.lineWidth = 4; c.beginPath(); c.moveTo(-26, -60); c.lineTo(-26, -74); c.moveTo(26, -60); c.lineTo(26, -74); c.moveTo(-29, -74); c.lineTo(29, -74); c.stroke();
-    if (bunny) {
-      fillRR(c, -20, -112, 40, 56, 15, '#5c6c48', '#140c08', 3.4);
-      fillRR(c, -9, -108, 18, 48, 5, '#d9caa8', '#140c08', 2.6);
-      limb(c, -18, -102, -28, -78, 11, '#d9caa8', '#140c08', 3); limb(c, 18, -102, 28, -78, 11, '#d9caa8', '#140c08', 3);
-      c.save(); c.translate(-8, -138); c.rotate(-.35 + Math.sin(t * 8) * .08); fillEllipse(c, 0, -25, 8.5, 27, 0, '#e9e0ce', '#140c08', 3.2); fillEllipse(c, 0, -24, 4, 19, 0, '#c89090', null); c.restore();
-      c.save(); c.translate(9, -138); c.rotate(.3 + Math.sin(t * 8 + 1) * .08); fillEllipse(c, 0, -25, 8.5, 27, 0, '#e9e0ce', '#140c08', 3.2); fillEllipse(c, 0, -24, 4, 19, 0, '#c89090', null); c.restore();
-      fillEllipse(c, 0, -126, 22, 23, 0, '#e8dfcd', '#140c08', 3.6);
-      c.strokeStyle = '#4a3a2e'; c.lineWidth = 2; c.beginPath(); c.moveTo(-4, -146); c.lineTo(1, -136); c.lineTo(-3, -129); c.moveTo(9, -138); c.lineTo(6, -131); c.stroke();
-      c.strokeStyle = '#3c2c24'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-18, -116); c.lineTo(-10, -108); c.moveTo(18, -116); c.lineTo(10, -108); c.stroke();
-    } else {
-      fillRR(c, -24, -114, 48, 58, 16, '#b9472f', '#140c08', 3.6);
-      c.strokeStyle = 'rgba(30,14,10,.45)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-22, -104 + i * 13); c.lineTo(22, -104 + i * 13); c.stroke(); } for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-12 + i * 12, -112); c.lineTo(-12 + i * 12, -58); c.stroke(); }
-      limb(c, -22, -102, -33, -78, 12, '#b9472f', '#140c08', 3); limb(c, 22, -102, 33, -78, 12, '#b9472f', '#140c08', 3);
-      fillCircle(c, -34, -77, 6, '#8a5a3a', '#140c08', 2.4); fillCircle(c, 34, -77, 6, '#8a5a3a', '#140c08', 2.4);
-      fillCircle(c, 0, -128, 17, '#8e9aa3', '#140c08', 3.6); fillRR(c, -16, -128, 32, 9, 3, '#3a4047', '#140c08', 2); fillEllipse(c, 0, -134, 15, 8, 0, '#c3ccd2', '#140c08', 2.4);
-      c.strokeStyle = 'rgba(30,20,20,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-14, -128); c.lineTo(14, -128); c.stroke();
+
+  /* Ali: side view, facing right. Origin at her feet. */
+  function drawAli(x, groundY, k, o) {
+    const run = t * 13.5, sliding = o.slide > 0, air = !o.onGround;
+    c.save(); c.translate(x, groundY + 1 * k); c.scale(k, k);
+    if (sliding) { c.translate(0, -3); c.rotate(-1.02); }
+    if (o.invuln > 0 && Math.floor(t * 18) % 2 === 0) c.globalAlpha = .72;
+    const bob = air ? 0 : Math.abs(Math.sin(run)) * 3.5;
+    c.translate(0, -o.y / k - bob);
+    // leg angles
+    let th1, th2, kn1, kn2, arm1, arm2;
+    if (air) { th1 = .95; kn1 = .4; th2 = -.55; kn2 = -.85; arm1 = 1.1; arm2 = -.9; }
+    else { th1 = Math.sin(run) * .95; kn1 = Math.max(0, Math.sin(run + 1.2)) * .95; th2 = Math.sin(run + Math.PI) * .95; kn2 = Math.max(0, Math.sin(run + Math.PI + 1.2)) * .95; arm1 = Math.sin(run + Math.PI) * 1.05; arm2 = Math.sin(run) * 1.05; }
+    const hipX = 0, hipY = -76;
+    // hair behind
+    bezLimb(c, -6, -136, -24, -132, -34 + Math.sin(run * .5) * 5, -112, -48 + Math.sin(run * .5) * 6, -104, 15, '#141317', '#0b0808', 3);
+    bezLimb(c, -3, -128, -20, -112, -34 + Math.sin(run * .5 + 1) * 5, -96, -44 + Math.sin(run * .5 + 1) * 6, -80, 13, '#18161b', '#0b0808', 3);
+    // back arm
+    function drawArm(a, col, sleeve) {
+      const sx = 3, sy = -112, ex = sx + Math.sin(a) * 24 + 8, ey = sy + Math.cos(a) * 18 + 12;
+      limb(c, sx, sy, ex, ey, 8, '#c99570', '#140c08', 3); fillCircle(c, ex, ey, 5.4, '#d8a27a', '#140c08', 2.8);
     }
+    function drawLeg(th, kn, colShoe) {
+      const kx = hipX + Math.sin(th) * 36, ky = hipY + Math.cos(th) * 36; const fx = kx + Math.sin(th - kn) * 36, fy = ky + Math.cos(th - kn) * 36;
+      limb(c, hipX, hipY, kx, ky, 14, '#d5a078', '#140c08', 3.5);
+      limb(c, kx, ky, fx, fy, 11, '#c8946e', '#140c08', 3.5);
+      // shorts on upper thigh
+      limb(c, hipX, hipY, lerp(hipX, kx, .55), lerp(hipY, ky, .55), 16, '#51627a', '#140c08', 3.5);
+      // boot
+      c.save(); c.translate(fx, fy); c.rotate((th - kn) * .6); fillRR(c, -7, -5, 25, 11, 4, '#39281e', '#140c08', 3.2); fillRR(c, -7, 4, 25, 4, 2, '#1a1210', '#140c08', 2); c.restore();
+    }
+    drawArm(arm1); drawLeg(th2, kn2); drawLeg(th1, kn1);
+    // torso (black tank) and denim shorts
+    fillRR(c, -13, -122, 27, 48, 12, '#18181c', '#0b0808', 3.8);
+    fillRR(c, -15, -82, 30, 17, 7, '#51627a', '#140c08', 3.5);
+    c.fillStyle = '#c99570'; c.fillRect(-8, -121, 17, 8);
+    c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-9, -114); c.lineTo(-4, -94); c.stroke();
+    // neck + head
+    fillRR(c, 1, -132, 9, 14, 4, '#c99570', '#140c08', 3);
+    fillCircle(c, 7, -144, 13.5, '#d8a27a', '#140c08', 3.8);
+    // face details facing right
+    fillCircle(c, 13, -147, 1.8, '#151219'); c.strokeStyle = '#140c08'; c.lineWidth = 2; c.beginPath(); c.moveTo(9, -151); c.lineTo(16, -151); c.stroke();
+    c.strokeStyle = '#7a2e29'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(12, -141); c.quadraticCurveTo(16, -138, 19, -141); c.stroke();
+    fillCircle(c, 17, -140, 1.6, '#9aa2a8'); fillCircle(c, 22, -143, 1, '#151219');
+    // star mark
+    c.fillStyle = '#1a1414'; c.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5; c.lineTo(8 + Math.cos(a) * 2.4, -139 + Math.sin(a) * 2.4); c.lineTo(8 + Math.cos(a + TAU / 10) * 1.1, -139 + Math.sin(a + TAU / 10) * 1.1); } c.closePath(); c.fill();
+    // front hair
+    fillCircle(c, 2, -151, 10, '#141317', '#0b0808', 3); c.beginPath(); c.ellipse(5, -150, 11, 8, -.35, Math.PI * .95, Math.PI * 1.95); c.fillStyle = '#141317'; c.fill();
+    bezLimb(c, 0, -148, -8, -136, -16, -128, -10, -116, 6, '#151318', '#0b0808', 2.2);
+    // front arm
+    drawArm(arm2);
     c.restore();
   }
 
-  function draw(time) {
-    ensureBg(); const L = layout(), W = L.W, H = L.H, k = L.k, horizon = L.horizon, fieldBot = L.fieldBot;
+  /* Bunny Man on the mower, seen from behind/side, facing right, looking back sometimes */
+  function drawBunnyMower(x, y, k, ang, o) {
+    o = o || {};
+    c.save(); c.translate(x, y); c.scale(k * .86, k * .86); if (ang) c.rotate(ang);
+    const wob = Math.sin(t * 16) * 2.2;
+    // shadow
+    c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(0, 0, 58, 8, 0, 0, TAU); c.fill();
+    function wheel(wx, wy, r, rot) { fillCircle(c, wx, wy, r, '#171513', '#0b0807', 4); fillCircle(c, wx, wy, r * .6, '#443c35', '#0b0807', 2.6); c.save(); c.translate(wx, wy); c.rotate(rot); c.strokeStyle = 'rgba(15,11,8,.8)'; c.lineWidth = 2.6; for (let i = 0; i < 5; i++) { c.rotate(TAU / 5); c.beginPath(); c.moveTo(r * .28, 0); c.lineTo(r * .9, 0); c.stroke(); } c.restore(); }
+    wheel(-34, -18, 20, t * 16); wheel(34, -16, 16, t * 19);
+    fillRR(c, -46, -48, 92, 30, 11, '#252930', '#120c0a', 4); fillRR(c, 14, -55, 36, 19, 7, '#383e49', '#120c0a', 4); fillRR(c, -42, -60, 34, 13, 6, '#5e2a22', '#120c0a', 3.5);
+    c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; c.beginPath(); c.moveTo(18, -51); c.lineTo(42, -51); c.stroke();
+    glow(c, 50, -40, 22, 'rgba(255,220,140,ALPHA)', .5); fillCircle(c, 50, -40, 4.4, '#ffeab0', '#3a2414', 2);
+    fillRR(c, -54, -40, 10, 7, 2, '#6a6a70', '#120c0a', 2.4);
+    // exhaust smoke puffs
+    for (let i = 0; i < 3; i++) { const q = (t * 1.4 + i * .33) % 1; fillCircle(c, -62 - q * 24, -42 - q * 26, (5 + q * 10), 'rgba(190,184,172,' + (.24 * (1 - q)).toFixed(3) + ')'); }
+    limb(c, 18, -53, 8, -88, 5, '#241f1c', '#120c0a', 2.5);
+    // rider bunny
+    c.save(); c.translate(0, wob * .3);
+    limb(c, -10, -64, -4, -46, 15, '#536243', '#140c08', 3.5);
+    fillEllipse(c, 0, -112, 17, 20, .25, '#3f4b35', '#140c08', 3.6);
+    fillRR(c, -20, -108, 44, 54, 18, '#5c6c48', '#140c08', 4);
+    limb(c, 6, -98, 25, -90, 14, '#d9caa8', '#140c08', 3.5); fillCircle(c, 29, -89, 7, '#d4a078', '#140c08', 3);
+    // ears
+    c.save(); c.translate(0, -140); c.rotate(-.12 + Math.sin(t * 9) * .06); fillEllipse(c, 0, -23, 9, 24, 0, '#e9e0ce', '#140c08', 3.6); fillEllipse(c, 0, -23, 4.2, 16, 0, '#c89090'); c.restore();
+    c.save(); c.translate(15, -140); c.rotate(.16 - Math.sin(t * 9) * .06); fillEllipse(c, 0, -22, 8.6, 22, 0, '#e9e0ce', '#140c08', 3.6); fillEllipse(c, 0, -22, 4, 15, 0, '#c89090'); c.restore();
+    // mask turned slightly back
+    fillEllipse(c, 4, -120, 21, 22, -.1, '#e8dfcd', '#140c08', 4);
+    c.strokeStyle = '#4a3a2e'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -140); c.lineTo(5, -130); c.lineTo(-1, -125); c.stroke();
+    fillEllipse(c, -4, -125, 6, 7.5, -.15, '#0a0605'); fillEllipse(c, 12, -123, 5.4, 7, .15, '#0a0605');
+    c.fillStyle = '#7c5c42'; c.beginPath(); c.ellipse(7, -97, 16, 11, 0, 0, Math.PI); c.fill(); c.strokeStyle = '#140c08'; c.lineWidth = 3; c.stroke();
+    c.restore();
+    c.restore();
+  }
+
+  function drawDog(ent, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    const run = t * 18 + ent.ph, bob = Math.abs(Math.sin(run)) * 3;
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 2, 40, 7, 0, 0, TAU); c.fill();
+    // legs
+    const legs = [[-20, .0], [-12, Math.PI], [16, Math.PI * .9], [25, Math.PI * .1]];
+    legs.forEach(([lx, ph]) => { const sw = Math.sin(run + ph) * 11; limb(c, lx, -26, lx + sw, -2 - Math.max(0, Math.cos(run + ph)) * 5 - bob * .3, 8.5, '#b98252', '#150c08', 3.2); fillRR(c, lx + sw - 6, -7, 13, 8, 3, '#e6d6bf', '#150c08', 2.4); });
+    // body
+    fillEllipse(c, 0, -34 - bob * .4, 37, 20, -.05, '#c28a58', '#150c08', 4);
+    fillEllipse(c, 7, -27 - bob * .4, 28, 11, .05, '#eadbc5', null);
+    // tail
+    bezLimb(c, 32, -44 - bob * .4, 46, -54, 46, -64 + Math.sin(run) * 5, 38, -68 + Math.sin(run) * 5, 8, '#c28a58', '#150c08', 3.2);
+    // collar
+    fillRR(c, -24, -49 - bob * .4, 9, 24, 4, '#b52e2a', '#150c08', 2.6); fillCircle(c, -20, -24 - bob * .4, 2.6, '#ffd27a');
+    // head
+    c.save(); c.translate(-34, -48 - bob * .4); c.rotate(-.06);
+    fillEllipse(c, 0, 0, 19, 17, 0, '#c28a58', '#150c08', 4);
+    fillEllipse(c, -20, 7, 15, 9, .08, '#eadbc5', '#150c08', 3.6);
+    fillEllipse(c, -35, 4, 5, 4.4, 0, '#17100c');
+    // open jaw
+    c.fillStyle = '#6f1d18'; c.beginPath(); c.moveTo(-30, 12); c.lineTo(-10, 14); c.lineTo(-18, 24); c.closePath(); c.fill(); c.strokeStyle = '#150c08'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#fff6e6'; c.beginPath(); c.moveTo(-29, 12.5); c.lineTo(-24, 20); c.lineTo(-21, 12.8); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-17, 13.4); c.lineTo(-15, 20); c.lineTo(-11, 13.8); c.closePath(); c.fill();
+    // ear
+    c.fillStyle = '#a26f44'; c.beginPath(); c.moveTo(2, -14); c.lineTo(10, -28); c.lineTo(15, -10); c.closePath(); c.fill(); c.strokeStyle = '#150c08'; c.lineWidth = 3; c.stroke();
+    // eye
+    fillCircle(c, -9, -4, 2.8, '#140d09'); c.strokeStyle = '#150c08'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-15, -9); c.lineTo(-4, -7); c.stroke();
+    c.restore();
+    c.restore();
+  }
+  function drawCooler(x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 2, 34, 7, 0, 0, TAU); c.fill();
+    fillRR(c, -28, -40, 56, 36, 6, '#c9452f', '#150c08', 3.8); fillRR(c, -31, -48, 62, 12, 5, '#f2e6d0', '#150c08', 3.8);
+    fillRR(c, -20, -27, 40, 4, 2, 'rgba(255,255,255,.25)', null);
+    c.strokeStyle = '#150c08'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(-18, -49); c.quadraticCurveTo(0, -60, 18, -49); c.stroke();
+    fillRR(c, -7, -44, 14, 5, 2, '#d8c9ad', '#150c08', 2);
+    // snowflake mark
+    c.save(); c.translate(0, -16); c.strokeStyle = '#f6ecd8'; c.lineWidth = 2.2; for (let i = 0; i < 3; i++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(-7, 0); c.lineTo(7, 0); c.stroke(); } c.restore();
+    c.restore();
+  }
+  function drawFlamingo(x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    c.fillStyle = 'rgba(0,0,0,.26)'; c.beginPath(); c.ellipse(0, 2, 24, 6, 0, 0, TAU); c.fill();
+    c.strokeStyle = '#d9677a'; c.lineWidth = 4.2; c.lineCap = 'round'; c.beginPath(); c.moveTo(-2, -6); c.lineTo(0, -44); c.stroke();
+    c.strokeStyle = '#150c08'; c.lineWidth = 7; c.beginPath(); c.moveTo(-2, -6); c.lineTo(0, -44); c.stroke(); c.strokeStyle = '#e27a8c'; c.lineWidth = 3.6; c.beginPath(); c.moveTo(-2, -6); c.lineTo(0, -44); c.stroke();
+    c.strokeStyle = '#150c08'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(0, -44); c.quadraticCurveTo(4, -62, -8, -66); c.stroke();
+    fillEllipse(c, 0, -45, 19, 12, -.25, '#ef8a9c', '#150c08', 3.6); fillEllipse(c, -8, -68, 8, 7, 0, '#f29aab', '#150c08', 3.4);
+    c.fillStyle = '#2a1b16'; c.beginPath(); c.moveTo(-15, -68); c.lineTo(-27, -63); c.lineTo(-14, -62); c.closePath(); c.fill(); c.strokeStyle = '#150c08'; c.lineWidth = 2.4; c.stroke();
+    fillCircle(c, -9, -70, 1.7, '#150c08');
+    c.restore();
+  }
+  function drawClothesline(ent, x, y, k) {
+    c.save(); c.translate(x, y); c.scale(k, k);
+    const H = -92, fl = Math.sin(t * 7 + ent.ph) * 4;
+    // far pole
+    fillRR(c, 82, H - 34, 7, 34 + 20, 3, '#4a3628', '#150c08', 3);
+    // rope
+    c.strokeStyle = '#150c08'; c.lineWidth = 4; c.beginPath(); c.moveTo(-86, H - 6); c.quadraticCurveTo(0, H + 14, 86, H - 6); c.stroke();
+    c.strokeStyle = '#d8c8a8'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-86, H - 6); c.quadraticCurveTo(0, H + 14, 86, H - 6); c.stroke();
+    // hanging laundry
+    function sheet(sx, w, len, col, stripe) { const yy = H + 2 - (sx + 86) * (sx - 86) * -.0009; c.fillStyle = col; c.beginPath(); c.moveTo(sx - w / 2, yy); c.lineTo(sx + w / 2, yy); c.quadraticCurveTo(sx + w / 2 + fl, yy + len * .6, sx + w / 2 + fl * 1.6, yy + len); c.lineTo(sx - w / 2 + fl * 1.5, yy + len); c.quadraticCurveTo(sx - w / 2 + fl, yy + len * .5, sx - w / 2, yy); c.closePath(); c.fill(); c.strokeStyle = '#150c08'; c.lineWidth = 3; c.stroke(); if (stripe) { c.strokeStyle = stripe; c.lineWidth = 3.2; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(sx - w / 2 + w * i / 4, yy + 4); c.lineTo(sx - w / 2 + w * i / 4 + fl * 1.4, yy + len - 3); c.stroke(); } } }
+    sheet(-48, 34, 48, '#f0e4cc', '#b5493a'); sheet(-6, 26, 40, '#6f8fb0', null); sheet(34, 38, 44, '#f4ead8', '#c9793d');
+    // pegs
+    [-65, -31, 3, 15, 53].forEach(px => fillRR(c, px - 3, H - 5 + (1 - (px / 86) * (px / 86)) * 5, 6, 12, 2, '#c99a5e', '#150c08', 2));
+    c.restore();
+  }
+  function drawChili(ent, x, y, k) {
+    const yy = y + Math.sin(t * 3.6 + ent.ph) * 5 * k;
+    c.save(); c.translate(x, yy); c.scale(k, k);
+    glow(c, 0, 0, 40, 'rgba(255,150,80,ALPHA)', .55);
+    c.rotate(-.35 + Math.sin(t * 2 + ent.ph) * .12);
+    c.fillStyle = '#d5322a'; c.strokeStyle = '#2a0b08'; c.lineWidth = 4; c.beginPath(); c.moveTo(6, -18); c.quadraticCurveTo(16, -4, 10, 12); c.quadraticCurveTo(4, 26, -8, 24); c.quadraticCurveTo(-14, 12, -6, -2); c.quadraticCurveTo(0, -12, -2, -20); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(2, 2, 3, 10, -.35, 0, TAU); c.fill();
+    c.fillStyle = '#5d8a4a'; c.beginPath(); c.moveTo(-2, -19); c.quadraticCurveTo(-6, -30, 4, -32); c.quadraticCurveTo(8, -25, 6, -18); c.closePath(); c.fill(); c.strokeStyle = '#1b130b'; c.lineWidth = 3; c.stroke();
+    c.restore();
+  }
+
+  function draw(now) {
+    ensureBg(); const L = layout(), W = L.W, H = L.H, k = L.k, groundY = L.groundY, roadTop = L.roadTop, aliX = L.aliX, span = bg.span, margin = 160 * k;
     c.save(); if (shake > .2) c.translate(rnd(-shake, shake), rnd(-shake, shake) * .6);
     // sky
-    vgrad(c, -30, -30, W + 60, horizon + 70, [[0, '#131a2e'], [.34, '#3d3450'], [.62, '#9c4a48'], [.82, '#e08548'], [1, '#f6b45e']]);
-    for (const s of bg.stars) { c.globalAlpha = .22 + .5 * Math.abs(Math.sin(time / 900 + s.ph)); c.fillStyle = '#eee9f8'; c.fillRect(s.x, s.y, s.s, s.s); } c.globalAlpha = 1;
-    for (const cl of bg.clouds) { const cx = ((cl.x + time / 1000 * cl.sp) % (W + 300) + W + 300) % (W + 300) - 150; c.fillStyle = 'rgba(46,28,52,' + cl.a + ')'; c.beginPath(); c.ellipse(cx, cl.y, cl.w, cl.h, 0, 0, TAU); c.ellipse(cx - cl.w * .45, cl.y + cl.h * .3, cl.w * .55, cl.h * .75, 0, 0, TAU); c.ellipse(cx + cl.w * .5, cl.y + cl.h * .25, cl.w * .5, cl.h * .7, 0, 0, TAU); c.fill(); }
-    const sx = W * .5, sy = horizon - 8 * k, sr = Math.min(W, H) * .13;
-    glow(c, sx, sy, sr * 2.8, 'rgba(255,176,86,ALPHA)', .5); fillCircle(c, sx, sy, sr, '#ffd17e'); fillCircle(c, sx, sy, sr * .78, '#ffb050');
-    // far tree line
-    const r = rng(818);
-    for (let x = -20; x < W + 30; x += 18 + r() * 20) { const h = (30 + r() * 46) * k; drawPine(c, x, horizon + 4, h * 1.5, r() < .5 ? '#2a2536' : '#332b3e', false); }
-    // ground
-    vgrad(c, -30, horizon, W + 60, H - horizon + 40, [[0, '#3d3a2a'], [.25, '#2e3626'], [.6, '#222a1e'], [1, '#12160f']]);
-    // dirt road trapezoid
-    const rTop = L.roadTop / 2, rBot = L.roadBot / 2;
-    c.beginPath(); c.moveTo(L.cx - rTop, horizon); c.lineTo(L.cx + rTop, horizon); c.lineTo(L.cx + rBot, fieldBot + 40); c.lineTo(L.cx - rBot, fieldBot + 40); c.closePath();
-    const rg = c.createLinearGradient(0, horizon, 0, fieldBot); rg.addColorStop(0, '#8a6748'); rg.addColorStop(.55, '#6d4e35'); rg.addColorStop(1, '#3d2b1d'); c.fillStyle = rg; c.fill();
-    c.strokeStyle = 'rgba(28,18,12,.75)'; c.lineWidth = 4 * k; c.stroke();
-    // moving rut dashes
-    const off = (time * .00042 * (0.9 + speedMul * .25)) % 1;
-    for (const rt of bg.ruts) { const z = (rt.z + off) % 1; if (z < .04) continue; const y = horizon + z * (fieldBot - horizon); const x = L.cx + rt.lat * L.hw(y) * .88; const len = rt.len * (fieldBot - horizon); const al = .10 + .2 * z; c.strokeStyle = 'rgba(32,20,12,' + al.toFixed(3) + ')'; c.lineWidth = (2 + 5 * z) * k; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(x + (x - L.cx) * len * .004, y + len * .7); c.stroke(); }
-    // grass tufts on shoulders
-    for (const g of bg.grass) { const z = (g.z + off * .9) % 1, y = horizon + z * (fieldBot - horizon), hw = L.hw(y), x = L.cx + g.side * (hw + (6 + 30 * z) * k); c.strokeStyle = z < .5 ? '#243626' : '#1b2a1f'; c.lineWidth = 2 * k; c.lineCap = 'round'; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(x + i * 4 * k, y); c.quadraticCurveTo(x + i * 4 * k - 3 * k, y - 9 * k * g.h, x + i * 4 * k - 5 * k, y - 15 * k * g.h * z); c.stroke(); } }
-    // side props (far to near)
-    bg.props.slice().sort((a, b) => a.z - b.z).forEach(p => drawProp(p, L, time));
-    // entities far to near
-    ents.slice().sort((a, b) => a.y - b.y).forEach(e => drawEnt(e, L, time));
-    // Bunny Man ahead
-    const bY = L.fieldTop + 2 * k + clamp(gap / MAX_GAP, 0, 1) * 8 * k;
-    const bS = k * (.72 + (1 - clamp(gap / START_GAP, 0, 1)) * .36);
-    const bX = L.cx + Math.sin(time / 620) * L.hw(bY) * .55;
-    if (phase !== 'lost' || pt < .7) drawQuad(bX, bY, bS, 'bunny', Math.sin(time / 620) * .5, {});
-    if (tauntT > 0 && phase === 'run') {
-      const bw = clamp(W * .5, 170, 300), bh = 34 * k, bx0 = clamp(bX - bw / 2, 8, W - bw - 8), by0 = Math.max(horizon - 4, bY - 138 * bS + 30);
-      fillRR(c, bx0, by0, bw, bh, 9, 'rgba(8,12,18,.86)', 'rgba(255,154,60,.6)', 1.6);
-      txt(c, taunt, bx0 + bw / 2, by0 + bh / 2, '800 ' + clamp(13 * k + 3, 12, 18) + 'px Barlow Condensed, sans-serif', '#ffe0ae');
+    vgrad(c, -30, -30, W + 60, H + 60, [[0, '#141e38'], [.24, '#3f3356'], [.46, '#b85648'], [.6, '#f0954e'], [.72, '#ffc06a'], [1, '#1a1410']]);
+    for (const s of bg.stars) { c.globalAlpha = .2 + .45 * Math.abs(Math.sin(now / 900 + s.ph)); c.fillStyle = '#f4eedf'; c.fillRect(s.x, s.y, s.s, s.s); } c.globalAlpha = 1;
+    const sx = W * .68, sy = H * .37, sr = Math.min(W, H) * .16;
+    glow(c, sx, sy, sr * 2.8, 'rgba(255,170,80,ALPHA)', .5); fillCircle(c, sx, sy, sr, '#ffe09a'); fillCircle(c, sx, sy, sr * .82, '#ffbd5e');
+    for (const cl of bg.clouds) { const cx = ((cl.x + now / 1000 * cl.sp) % (W + 300) + W + 300) % (W + 300) - 150; c.fillStyle = 'rgba(54,34,58,' + cl.a + ')'; c.beginPath(); c.ellipse(cx, cl.y, cl.w, cl.h, 0, 0, TAU); c.ellipse(cx - cl.w * .45, cl.y + cl.h * .3, cl.w * .55, cl.h * .75, 0, 0, TAU); c.ellipse(cx + cl.w * .5, cl.y + cl.h * .25, cl.w * .5, cl.h * .7, 0, 0, TAU); c.fill(); }
+    // far pines
+    const xf = (scroll * .12) % span; for (const p of bg.farPines) { const x = wrapX(p.x, xf, span, margin); if (x > -150 * k && x < W + 150 * k) drawPine(c, x, p.base, p.h, p.c); }
+    // trailers
+    const xt = (scroll * .5) % span; for (const tr of bg.trailers) { const x = wrapX(tr.x, xt, span, margin); if (x < W + 80 * k && x + tr.w > -80 * k) { const save = tr.x; tr.x = x; drawTrailerRun(tr, k, now); tr.x = save; } }
+    // poles and wires
+    const xp = (scroll * .62) % span; let prev = null;
+    for (const p of bg.poles) { const x = wrapX(p.x, xp, span, margin); if (x < W + 100 && x > -300) { c.strokeStyle = '#1a1310'; c.lineWidth = 5 * k; c.beginPath(); c.moveTo(x, groundY - 18 * k); c.lineTo(x, groundY - 18 * k - p.h); c.stroke(); c.lineWidth = 3 * k; c.beginPath(); c.moveTo(x - 16 * k, groundY - 18 * k - p.h + 14 * k); c.lineTo(x + 16 * k, groundY - 18 * k - p.h + 14 * k); c.stroke(); } if (prev !== null) { const x1 = prev.x, y1 = prev.y, x2 = x, y2 = groundY - 18 * k - p.h + 12 * k; if (Math.abs(x2 - x1) < 420 * k && Math.abs(x2 - x1) > 20 * k) { c.strokeStyle = 'rgba(18,12,9,.85)'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + 34 * k, x2, y2); c.stroke(); for (let i = 1; i < 4; i++) { const u = i / 4, xx = u * u * x1 + 2 * u * (1 - u) * (x1 + x2) / 2 + u * u * x2, yy = (1 - u) * (1 - u) * y1 + 2 * u * (1 - u) * (Math.max(y1, y2) + 34 * k) + u * u * y2 + 6 * k; glow(c, xx, yy, 15 * k, 'rgba(255,190,90,ALPHA)', .45); fillCircle(c, xx, yy, 3 * k, '#ffe2a0', 'rgba(60,30,10,.6)', 1.1); } } } prev = { x, y: groundY - 18 * k - p.h + 12 * k }; }
+    // haze
+    const hz = c.createLinearGradient(0, groundY - 160 * k, 0, groundY); hz.addColorStop(0, 'rgba(255,170,90,0)'); hz.addColorStop(1, 'rgba(255,160,80,.2)'); c.fillStyle = hz; c.fillRect(0, groundY - 160 * k, W, 160 * k);
+    // road
+    vgrad(c, 0, roadTop, W, H - roadTop + 10, [[0, '#6b4a36'], [.1, '#4d3729'], [.55, '#2e231d'], [1, '#130e0c']]);
+    c.fillStyle = 'rgba(255,196,130,.28)'; c.fillRect(0, roadTop, W, 3 * k);
+    // crowd behind road
+    const xc = (scroll * .78) % span; for (const p of bg.crowd) { const x = wrapX(p.x, xc, span, margin); if (x < W + 60 * k && x > -60 * k) { c.save(); c.translate(x, p.y - 6 * k); const bob = Math.abs(Math.sin(now / 200 + p.ph)) * 4 * k; c.fillStyle = p.col; fillRR(c, -p.s * .16, -p.s * .72 - bob, p.s * .32, p.s * .72, p.s * .12, p.col, '#120b09', 2.4 * k); fillCircle(c, 0, -p.s * .86 - bob, p.s * .15, '#b98462', '#120b09', 2.4 * k); if (p.hat) { fillRR(c, -p.s * .17, -p.s * 1.02 - bob, p.s * .34, p.s * .1, p.s * .04, p.hatc, '#120b09', 2 * k); } limb(c, -p.s * .1, -p.s * .62 - bob, -p.s * .3, -p.s * .98 - bob, p.s * .1, p.col, '#120b09', 2 * k); limb(c, p.s * .1, -p.s * .62 - bob, p.s * .28, -p.s * .92 - bob, p.s * .1, p.col, '#120b09', 2 * k); c.restore(); } }
+    // road markings and gravel
+    c.strokeStyle = 'rgba(255,220,160,.18)'; c.lineWidth = 4 * k; c.setLineDash([34 * k, 30 * k]); c.lineDashOffset = scroll; c.beginPath(); c.moveTo(0, groundY + 30 * k); c.lineTo(W, groundY + 30 * k); c.stroke(); c.setLineDash([]);
+    for (const g of bg.gravel) { c.globalAlpha = g.a; c.fillStyle = '#e7c59a'; c.fillRect((g.x - scroll) % W + (g.x - scroll < 0 ? W : 0) * 0, g.y, g.s * 2.1, g.s); } c.globalAlpha = 1;
+    // foreground tufts on the shoulder
+    for (const tf of bg.tufts) { const x = wrapX(tf.x, scroll * 1.05, span, margin); if (x > -30 && x < W + 30) { c.strokeStyle = '#20261c'; c.lineWidth = 2.4 * k; for (let i = 0; i < tf.n; i++) { c.beginPath(); c.moveTo(x + i * 3 * k, tf.y + 10 * k); c.quadraticCurveTo(x + i * 3 * k - 3 * k, tf.y, x + i * 3 * k - 6 * k + i * 2.4 * k, tf.y - tf.h); c.stroke(); } } }
+
+    // entities
+    for (const ent of ents) {
+      if (ent.type === 'chili') { if (!ent.collected) drawChili(ent, ent.x, ent.y, k); continue; }
+      if (ent.x < -200 * k || ent.x > W + 300 * k) continue;
+      if (ent.type === 'dog') drawDog(ent, ent.x, groundY, k);
+      else if (ent.type === 'cooler') drawCooler(ent.x, groundY, k);
+      else if (ent.type === 'flamingo') drawFlamingo(ent.x, groundY, k);
+      else if (ent.type === 'clothesline') drawClothesline(ent, ent.x, groundY, k);
     }
-    // player + shadow
-    const pX = xAt(L, pLat, L.playerY);
-    const sh = clamp(1 - jumpY / (120 * k), .45, 1);
-    c.save(); c.translate(pX, L.playerY + 6 * k); c.scale(sh, sh * .38); fillEllipse(c, 0, 0, 56 * k, 20 * k, 0, 'rgba(0,0,0,.42)'); c.restore();
-    if (invuln > 0 && Math.floor(t * 18) % 2 === 0) c.globalAlpha = .68;
-    drawQuad(pX, L.playerY - jumpY, k * 1.42, 'marcus', tilt, { air: airborne });
-    c.globalAlpha = 1;
+
+    // Bunny Man ahead
+    let bx = W * .72 + clamp(gap / START_GAP, 0, 1) * W * .07, bAng = 0, by = groundY;
+    if (phase === 'caught') {
+      if (pt > .28) { const u = clamp((pt - .28) / .7, 0, 1); bx = lerp(W * .62, W * .9, easeOut(u)); by = groundY - Math.sin(u * Math.PI) * 120 * k - u * 40 * k; bAng = u * 5.5; }
+      else { bx = lerp(W * .72 + W * .07, W * .62, easeOut(clamp(pt / .28, 0, 1))); }
+    } else if (phase === 'lost') { bx += easeOut(pt / 1.1) * W * .25; }
+    const bMowAlpha = phase === 'caught' && pt > .28 ? 1 : 1;
+    drawBunnyMower(bx, by, k, bAng, {});
+    if (phase === 'caught' && pt > .28) { /* bonus flash behind bunny */ glow(c, bx, by - 60 * k, 150 * k, 'rgba(255,210,130,ALPHA)', .45 * clamp(1 - pt / 1.4, 0, 1)); }
+    // taunt bubble
+    if (tauntT > 0 && phase === 'run') {
+      const label = taunt, bw = Math.max(98 * k, label.length * 10 * k + 26 * k), bh = 31 * k, bxx = clamp(bx, bw / 2 + 8, W - bw / 2 - 8), byy = groundY - 172 * k;
+      fillRR(c, bxx - bw / 2, byy - bh, bw, bh, 9 * k, 'rgba(244,234,216,.95)', '#1a110c', 3 * k); c.beginPath(); c.moveTo(bxx - 8 * k, byy - 1); c.lineTo(bxx + 2 * k, byy + 13 * k); c.lineTo(bxx + 9 * k, byy - 1); c.closePath(); c.fillStyle = 'rgba(244,234,216,.95)'; c.fill(); c.strokeStyle = '#1a110c'; c.lineWidth = 3 * k; c.stroke();
+      txt(c, label, bxx, byy - bh / 2 + 1, '800 ' + clamp(15 * k + 3, 13, 20) + 'px Barlow Condensed, sans-serif', '#1a1411', 'center');
+    }
+
+    // Ali
+    let aliDrawX = aliX;
+    if (phase === 'caught') { aliDrawX = lerp(aliX, W * .66, easeOut(clamp(pt / .28, 0, 1))); }
+    drawAli(aliDrawX, groundY, k, { y: phase === 'caught' ? Math.sin(clamp(pt / .3, 0, 1) * Math.PI) * 42 * k : ali.y, slide: phase === 'caught' ? 0 : ali.slide, onGround: phase === 'caught' ? false : ali.onGround, invuln: invuln });
+    if (phase === 'caught' && pt > .2 && pt < .36) { for (let i = 0; i < 6; i++) { const a = -Math.PI * .5 + (i - 2.5) * .32; c.strokeStyle = '#ffe3ad'; c.lineWidth = 4 * k; c.beginPath(); c.moveTo(aliDrawX + 40 * k + Math.cos(a) * 20 * k, groundY - 90 * k + Math.sin(a) * 20 * k); c.lineTo(aliDrawX + 40 * k + Math.cos(a) * 62 * k, groundY - 90 * k + Math.sin(a) * 62 * k); c.stroke(); } }
+
     // particles
-    for (const p of particles) { const u = p.life / p.max, a = clamp(1 - u, 0, 1); if (p.conf) { c.save(); c.globalAlpha = a; c.translate(p.x, p.y); c.rotate(p.rot); fillRR(c, -p.size, -p.size * .5, p.size * 2, p.size, 1.5, p.col, null); c.restore(); } else { c.fillStyle = 'rgba(' + p.col + ',' + (a * .4).toFixed(3) + ')'; c.beginPath(); c.arc(p.x, p.y, p.size * (.6 + p.life * 2), 0, TAU); c.fill(); } }
+    for (const p of particles) {
+      const a = Math.max(0, 1 - p.life / p.max);
+      if (p.kind === 'dust') { c.fillStyle = 'rgba(' + p.col + ',' + (a * .36).toFixed(3) + ')'; c.beginPath(); c.arc(p.x, p.y, p.size * (.6 + p.life * 2), 0, TAU); c.fill(); }
+      else { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = a; c.fillStyle = p.col; c.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 1.7); c.restore(); }
+    }
     c.globalAlpha = 1;
-    // floats
-    for (const f of floats) { const u = f.life / f.max; c.globalAlpha = Math.max(0, 1 - u * u); txt(c, f.text, clamp(f.x, 76, W - 76), f.y - u * 40, '900 ' + clamp(f.size * k * 1.1, 16, 34) + 'px Barlow Condensed, sans-serif', f.col, 'center', 'rgba(5,8,12,.9)', 5); }
+
+    // screen text
+    if (phase === 'ready') { const a = clamp(pt / .25, 0, 1) * clamp((1.05 - pt) / .2, 0, 1); c.globalAlpha = a; txt(c, 'RUN!', W / 2, H * .3, '900 ' + clamp(W * .1, 54, 110) + 'px Rye, Georgia, serif', '#ffe3ad', 'center', 'rgba(12,8,8,.9)', 9); c.globalAlpha = 1; }
+    if (phase === 'caught') { const a = clamp((pt - .1) / .15, 0, 1); c.globalAlpha = a; txt(c, 'BUNNY MAN WIPED OUT!', W / 2, H * .3, '900 ' + clamp(W * .048, 26, 52) + 'px Barlow Condensed, sans-serif', '#fff0c4', 'center', 'rgba(12,8,8,.92)', 8); c.globalAlpha = 1; }
+    // floating texts
+    for (const f of floats) { const u = f.life / f.max; c.globalAlpha = Math.max(0, 1 - u * u); txt(c, f.text, clamp(f.x, 90, W - 90), f.y - u * 46, '900 ' + clamp(f.size * k * 1.1 + 2, 16, 34) + 'px Barlow Condensed, sans-serif', f.col, 'center', 'rgba(8,6,8,.9)', 5); }
     c.globalAlpha = 1;
-    // phase text
-    if (phase === 'ready') txt(c, 'GET READY \\u2014 CATCH THE RABBIT', W / 2, horizon - 46 * k, '800 ' + clamp(W * .028, 16, 28) + 'px Barlow Condensed, sans-serif', '#ffe3ad', 'center', 'rgba(5,8,12,.85)', 5);
-    if (phase === 'caught') { const a = clamp((pt - .25) / .6, 0, 1); c.fillStyle = 'rgba(3,5,8,' + (a * .45).toFixed(3) + ')'; c.fillRect(-30, -30, W + 60, H + 60); txt(c, 'GOTCHA!', W / 2, H * .36, '400 ' + clamp(W * .1, 40, 84) + 'px Rye, Georgia, serif', '#ffe3ad', 'center', 'rgba(5,8,12,.9)', 7); }
-    if (phase === 'lost') { const a = clamp(pt / .5, 0, 1); c.fillStyle = 'rgba(3,5,8,' + (a * .5).toFixed(3) + ')'; c.fillRect(-30, -30, W + 60, H + 60); txt(c, 'WIPEOUT!', W / 2, H * .36, '400 ' + clamp(W * .1, 38, 80) + 'px Rye, Georgia, serif', '#ffb09a', 'center', 'rgba(5,8,12,.9)', 7); }
-    // flash + vignette
-    if (flash > 0) { c.fillStyle = 'rgba(255,240,205,' + clamp(flash, 0, .5) + ')'; c.fillRect(-30, -30, W + 60, H + 60); }
-    const vg = c.createRadialGradient(W / 2, H * .48, Math.min(W, H) * .32, W / 2, H * .5, Math.max(W, H) * .8); vg.addColorStop(0, 'rgba(4,6,10,0)'); vg.addColorStop(1, 'rgba(4,6,10,.58)'); c.fillStyle = vg; c.fillRect(-30, -30, W + 60, H + 60);
+    // vignette + flash
+    const vg = c.createRadialGradient(W / 2, H * .48, Math.min(W, H) * .32, W / 2, H * .48, Math.max(W, H) * .78); vg.addColorStop(0, 'rgba(4,6,10,0)'); vg.addColorStop(1, 'rgba(4,6,10,.58)'); c.fillStyle = vg; c.fillRect(0, 0, W, H);
+    if (flash > 0) { c.fillStyle = 'rgba(' + flashCol + ',' + clamp(flash, 0, .5) + ')'; c.fillRect(0, 0, W, H); }
     c.restore();
   }
 
   function start() {
-    S.setLabels('Health', 'Lead');
-    S.setControls('<div class="ctrl-row ctrl-three"><button class="gbtn" type="button" id="a-left" aria-label="Steer left">Left <span class="kb">A</span></button><button class="gbtn primary big" type="button" id="a-jump" aria-label="Jump">Jump <span class="kb">Space</span></button><button class="gbtn" type="button" id="a-right" aria-label="Steer right">Right <span class="kb">D</span></button></div><div class="ctrl-hint">Hold LEFT / RIGHT to steer &middot; tap JUMP for rocks and logs &middot; hit ramps and grab gas to close the gap</div>');
-    const lBtn = $('#a-left', S.ctrl), rBtn = $('#a-right', S.ctrl), jBtn = $('#a-jump', S.ctrl);
-    const hold = (el, d) => {
-      el.addEventListener('pointerdown', e => { if (e.button && e.button !== 0) return; e.preventDefault(); ptrDir.set(e.pointerId, d); el.classList.add('is-down'); try { el.setPointerCapture(e.pointerId); } catch (err) { } });
-      const rel = e => { if (ptrDir.has(e.pointerId)) { ptrDir.delete(e.pointerId); el.classList.remove('is-down'); } };
-      el.addEventListener('pointerup', rel); el.addEventListener('pointercancel', rel); el.addEventListener('lostpointercapture', rel);
-    };
-    hold(lBtn, -1); hold(rBtn, 1);
-    jBtn.addEventListener('pointerdown', e => { if (e.button && e.button !== 0) return; e.preventDefault(); jump(); });
-    jBtn.addEventListener('click', e => { if (e.detail === 0) jump(); });
-    S.on(window, 'blur', () => { ptrDir.clear(); keyDir = 0; lBtn.classList.remove('is-down'); rBtn.classList.remove('is-down'); });
-    S.key((e) => {
-      const k = e.key;
-      if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); keyDir = -1; }
-      else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); keyDir = 1; }
-      else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'Enter') { e.preventDefault(); jump(); }
-    }, e => {
-      const k = e.key;
-      if ((k === 'ArrowLeft' || k === 'a' || k === 'A') && keyDir === -1) keyDir = 0;
-      else if ((k === 'ArrowRight' || k === 'd' || k === 'D') && keyDir === 1) keyDir = 0;
+    S.setControls('<div class="ctrl-row ctrl-pair"><button class="gbtn big" type="button" id="r-slide">Slide <span class="kb">Down</span></button><button class="gbtn primary big" type="button" id="r-jump">Jump <span class="kb">Space</span></button></div><div class="ctrl-hint">Tap JUMP for dogs and coolers &middot; tap SLIDE for clotheslines &middot; grab the hot sauce</div>');
+    $('#r-jump', S.ctrl).addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+    $('#r-slide', S.ctrl).addEventListener('pointerdown', e => { e.preventDefault(); slide(); });
+    S.on(S.canvas, 'pointerdown', e => { const r = S.canvas.getBoundingClientRect(); if (e.clientX - r.left < r.width / 2) jump(); else slide(); });
+    S.key((e, down) => {
+      if (!down) return; const key = e.key;
+      if (key === ' ' || key === 'ArrowUp' || key === 'w' || key === 'W' || key === 'Enter') { e.preventDefault(); jump(); }
+      else if (key === 'ArrowDown' || key === 's' || key === 'S') { e.preventDefault(); slide(); }
     });
     begin();
     S.loop(dt => { update(dt); draw(performance.now()); });
@@ -1821,9 +1911,9 @@ MiniGames.rps = function (S) {
   const COUNTER = { roach: 'foot', foot: 'bomb', bomb: 'roach' };
   const BEAT_LINE = { roach: 'the cockroach survives the bomb', foot: 'the foot stomps the cockroach', bomb: 'the atomic bomb vaporizes the foot' };
   const TAUNTS = {
-    roach: ["I'm throwing the cockroach. It'll outlive us both.", 'Cockroach, Ali. It was here before the trailers were.', "Roach. You can't stomp what you can't catch.", "I'm going with the cockroach. He's been on my side all night."],
-    foot: ["I'm throwing the foot. Size thirteen. Yours.", 'The foot, Ali. I have seen you limp.', "I'm going with the foot. It is the only thing around here that fits you.", 'Foot. Somebody has to keep you humble.'],
-    bomb: ["Atomic bomb. I built it myself. Mostly cardboard.", 'Bomb, Ali. Big boom. Very impressed with myself.', "I'm dropping the atomic bomb. Duck.", 'Atomic bomb. It goes with everything.']
+    roach: ["I'm throwing the cockroach. It'll outlive us both.", 'Cockroach, Marcus. It was here before the trailers were.', "Roach. You can't stomp what you can't catch.", "I'm going with the cockroach. He's been on my side all night."],
+    foot: ["I'm throwing the foot. Size thirteen. Yours.", 'The foot, Marcus. I have seen you limp.', "I'm going with the foot. It is the only thing around here that fits you.", 'Foot. Somebody has to keep you humble.'],
+    bomb: ["Atomic bomb. I built it myself. Mostly cardboard.", 'Bomb, Marcus. Big boom. Very impressed with myself.', "I'm dropping the atomic bomb. Duck.", 'Atomic bomb. It goes with everything.']
   };
   let hp = 100, nerve = 100, round = 0, wins = 0, losses = 0, ties = 0, over = false, phase = 'idle', bag = [];
   let el = {};

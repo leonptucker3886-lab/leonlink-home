@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'marcus-canon-redquiver-brain',d:'2026-12-20',cat:'game',v:'Canon fix + Redquiver v1.8',
+ t:'Marcus is Marcus again — and Redquiver enemies learned to think',
+ s:'A freebuff merge had swapped Marcus and Ali completely: Marcus became a 4-wheeler racer in Chapter II and Ali got his garage card game. Undone. Ali runs the dogs in Chapter II, Marcus plays Cockroach, Foot, Atomic Bomb in his own garage in Chapter IV, tools in order, work boot on the table. Redquiver v1.8: enemies read the duel now.',
+ details:['Live or Let Die canon restored: Chapter II Running of the Bulls* (dogs) is Ali\'s, Chapter IV Cockroach, Foot, Atomic Bomb is Marcus\'s, with the story pins, clues and transitions put back. The harder RPS ears and the Chapter VI finale stay.','Redquiver enemies learn: head-hunt and they guard the helm; parry twice and they feint the draw; hide behind your barricade and they aim around it or shoot it down; miss and they press; streak and they won\'t stand still. Every adaptation announces itself in gold.','Sims (8,000 duels a tier, era gear): late boss typical 99.7% → 80.2%, final boss 99.9% → 83.6%, blind play near zero late. Early duels stay forgiving for a skilled thumb, blind play gets punished. Offline v1.8.0 download updated.'],
+ u:'/games/redquiver.html',ul:'Face a smarter enemy'},
 {id:'good-boy-after-dark',d:'2026-12-20',cat:'game',v:'v1.1 After Dark',
  t:'Good Boy: stuck-screen fix + After Dark',
  s:'The Bee Picnic brief looked frozen because the Start button sat below the fold. Now every rescue opens with a Start card right on the field. Mushroom\'s night got more grown, too: drunk uncles, rent money in the tackle box, porch-sleepers who should know better.',
