@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'blog-redesign-visible-cachefix',d:'2026-12-20',cat:'site',v:'The Blog',
+ t:'Blog redesign made visible — cache and override fix',
+ s:'The 5 a.m. blog redesign was live but later neon styles in the page were overriding it, so it looked the same. A final LeonLink layer now wins: night-square hero, gold series cards, parchment chips, rounded ebooks pill — and the page assets carry a new version so phones fetch them fresh.',
+ details:['Root cause: redesign styles sat in the head while older neon hero/chip styles later in the body overrode them','Final style layer added after all legacy styles: dark night hero with gold italic, gold-arched series cards with Series badges, readable category chips in light and dark','Ebooks strip is the slim rounded dark-and-gold pill','Cache-bust version 20261220b on the blog page stylesheet and scripts; page version marker 20261220-redesign2','Series still one card each on the main blog page, opening the navigation panel with every part in order'],
+ u:'/blog.html?v=20261220b',ul:'See the new blog'},
 {id:'square-door-order-read-play-know',d:'2026-12-20',cat:'site',v:'The Square',
  t:'Square doors reordered: Read, Play, Know Thyself',
  s:'The written side leads now. The three Square doors run Read first, then Play, then Know Thyself \u2014 and the top navigation follows the same order.',
