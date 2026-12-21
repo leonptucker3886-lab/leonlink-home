@@ -9,7 +9,7 @@ belongs next to the homepage, fix the page, not the homepage.
 
 ## The idea
 
-LeonLink is the town square Leon built: one guy, one dog (Mushroom), Kentucky.
+LeonLink is the town square Leon built in Kentucky, with Mushroom at his side.
 A page invites people in. It does not dump inventory. Show a little, let it
 unfold — one thing at a time, best things first, the rest one tap deeper.
 
@@ -59,7 +59,7 @@ readable over art because of the dark gradient.
   at mobile width, especially where cards join.
 - Leon in art: bald, red bandana visible through the front of a backwards
   hat, tattoos on his arms, lean and young. Mushroom: red-tan/white pit bull,
-  white blaze/muzzle/chest, pink-brown nose. One guy, one dog.
+  white blaze/muzzle/chest, pink-brown nose.
 - Hero art leads, text sits on a dark gradient over it. Card art is a door
   face or a header — never a wall of thumbnails.
 - Reuse existing clean repo art before generating anything new.
