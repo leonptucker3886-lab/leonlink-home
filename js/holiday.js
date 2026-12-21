@@ -1,5 +1,6 @@
 /* LeonLink holiday decor — Christmas and New Year.
-   Adds: greeting bar with countdown, snow canvas, santa hats, lights, baubles.
+   Adds: countdown strip, snow canvas, santa hats, lights, baubles.
+   No holiday greeting text: the decorations speak for themselves.
    Runs in season (Nov 15 - Jan 7). Styling lives in css/holiday.css.
    Respects prefers-reduced-motion. Add ?holiday=0 to a URL to turn it off. */
 (function(){
@@ -30,8 +31,6 @@ try{
     if(h>0)return h+'h '+pad(m)+'m '+pad(s)+'s';
     return m+'m '+pad(s)+'s';
   }
-  var GREET='Merry Christmas from Leon, Mushroom & the crew';
-
   /* ---- snow ---- */
   var snowCanvas=null,snowRAF=0,snowOn=ssGet('llx-snow')!=='off';
   function lightPage(){
@@ -106,27 +105,26 @@ try{
     snowRAF=requestAnimationFrame(loop);
   }
 
-  /* ---- greeting bar + countdown ---- */
-  function tick(msg,cd){
+  /* ---- countdown strip (decor only, no greeting text) ---- */
+  function tick(cd){
     var n=new Date();
-    if(n>=newyear){msg.textContent='Happy New Year '+nyYear+' from LeonLink!';cd.textContent='';return false}
-    if(n<xmas){msg.textContent=GREET;cd.textContent='Christmas in '+parts(xmas-n);return true}
-    msg.textContent=GREET;cd.textContent='New Year in '+parts(newyear-n);return true;
+    if(n>=newyear){cd.textContent='';return false}
+    if(n<xmas){cd.textContent='Christmas in '+parts(xmas-n);return true}
+    cd.textContent='New Year in '+parts(newyear-n);return true;
   }
   function buildBar(){
     if(D.getElementById('llx-bar')||ssGet('llx-bar')==='off'||!D.body)return;
     var b=D.createElement('div');
-    b.id='llx-bar';b.setAttribute('role','region');b.setAttribute('aria-label','Holiday greeting');
+    b.id='llx-bar';b.setAttribute('role','region');b.setAttribute('aria-label','Holiday decorations');
     b.innerHTML='<div class="llx-in">'+
       '<span id="llx-holly" aria-hidden="true"></span>'+
-      '<span id="llx-msg"></span>'+
       '<span id="llx-cd" aria-hidden="true"></span>'+
       '<button type="button" class="llx-b" id="llx-snowbtn" aria-pressed="'+(snowOn?'true':'false')+'">Snow '+(snowOn?'on':'off')+'</button>'+
-      '<button type="button" class="llx-b" id="llx-close" aria-label="Hide holiday greeting">&times;</button>'+
+      '<button type="button" class="llx-b" id="llx-close" aria-label="Hide holiday decorations">&times;</button>'+
       '</div>';
     D.body.insertBefore(b,D.body.firstChild);
-    var msg=b.querySelector('#llx-msg'),cd=b.querySelector('#llx-cd');
-    if(tick(msg,cd)){var iv=setInterval(function(){if(!tick(msg,cd))clearInterval(iv)},1000)}
+    var cd=b.querySelector('#llx-cd');
+    if(tick(cd)){var iv=setInterval(function(){if(!tick(cd))clearInterval(iv)},1000)}
     b.querySelector('#llx-close').addEventListener('click',function(){
       if(b.parentNode)b.parentNode.removeChild(b);
       ssSet('llx-bar','off');

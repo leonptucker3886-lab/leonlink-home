@@ -6,8 +6,8 @@
 const W_NS='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const R_NS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const INK_LINE_CSS=`
-body{margin:0;background:#efe9db;color:#2a2114;font-family:Georgia,'Times New Roman',serif}
-.doc{max-width:760px;margin:32px auto;background:#fffdf7;padding:56px clamp(24px,7vw,84px);line-height:1.65;font-size:17px;box-shadow:0 10px 34px #0003}
+body{margin:0;background:#ffffff;color:#1f1f1f;font-family:Georgia,'Times New Roman',serif}
+.doc{max-width:760px;margin:32px auto;background:#ffffff;padding:56px clamp(24px,7vw,84px);line-height:1.65;font-size:17px;box-shadow:0 10px 34px #0003}
 .doc h1{font-size:34px;line-height:1.18;margin:0 0 .4em}
 .doc h2{font-size:25px;margin:.9em 0 .35em}
 .doc h3{font-size:19px;margin:.85em 0 .3em}
@@ -25,7 +25,7 @@ body{margin:0;background:#efe9db;color:#2a2114;font-family:Georgia,'Times New Ro
 .doc figcaption{font-size:.86em;font-style:italic;opacity:.8;margin-top:.4em}
 .doc .page-break{display:none}
 .doc a{color:#1d5fb0}
-.doc mark{background:#ffe58a;color:#2a2114}
+.doc mark{background:#ffe58a;color:#1f1f1f}
 .doc .toc-entry{margin:.25em 0}
 .doc .toc-2{padding-left:1.5em}.doc .toc-3{padding-left:3em}.doc .toc-4{padding-left:4.5em}
 @media print{body{background:#fff}.doc{box-shadow:none;margin:0;max-width:none;padding:0;background:#fff}}

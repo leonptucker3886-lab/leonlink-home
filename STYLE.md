@@ -1,6 +1,6 @@
 # LeonLink Style — the homepage is the example
 
-Set 2026-12-09, Leon's direction: "Make my homepage more me… do not show so
+Set 2026-12-09: "Make the homepage more personal… do not show so
 much stuff on the homepage. Let's just have it unfold. And let's make the
 homepage the example for the rest of the site."
 
@@ -9,15 +9,15 @@ belongs next to the homepage, fix the page, not the homepage.
 
 ## The idea
 
-LeonLink is the town square Leon built in Kentucky, with Mushroom at his side.
+LeonLink is a town square of games, apps, stories, and tools.
 A page invites people in. It does not dump inventory. Show a little, let it
 unfold — one thing at a time, best things first, the rest one tap deeper.
 
 ## Voice
 
-- Leon's words, me-ified: short sentences, plain words, a little rough, true.
+- Short sentences, plain words, a little rough, true.
 - Feelings over facts. No marketing polish, no feature-list cadence.
-- Public identity ceiling: Leon, Kentucky, Mushroom. Nothing more personal.
+- No personal details: no real names, no hometown, no pets, no staff. Just the work.
 - No emojis. Ever. Card art and words carry it.
 - Public email is info@leonlink.net only.
 
@@ -79,7 +79,7 @@ readable over art because of the dark gradient.
 - Buttons: gold pill = the main way in; outlined pill = the other way.
   "See all" is a gold-outline pill that fills on hover.
 - Cards/panels: 14px radius, 1px `--line` border, `--night2` ground.
-- Footer: Leon & Mushroom sign-off in Caveat, info@, plain link row,
+- Footer: “— Leon” sign-off in Caveat, info@, plain link row,
   All pages always there.
 
 ## Don'ts
