@@ -17,6 +17,7 @@ let screen = 'title';
 let briefOp = 0;
 let confirmCb = null;
 const isTouch = { value: (window.matchMedia && matchMedia('(pointer: coarse)').matches) || (navigator.maxTouchPoints || 0) > 0 };
+const ROLE_LABEL = { SF: 'Security Forces', CCT: 'Combat Controller', CRO: 'Combat Rescue Officer', SR: 'Special Reconnaissance' };
 
 /* =========================================================
    Sound: procedural ambience and effects, no audio files.
@@ -95,6 +96,16 @@ const Sound = (() => {
       case 'crash': noise(0.44, 'bandpass', 420, 0.65, 0.28); tone(80, 0.3, 'triangle', 0.12, 0, 45); break;
       case 'wave': noise(0.7, 'lowpass', 560, 0.5, 0.26, 0, 180); tone(130, 0.5, 'sine', 0.07, 0, 60); break;
       case 'zap': noise(0.16, 'highpass', 1800, 0.6, 0.3); tone(110, 0.4, 'sawtooth', 0.16, 0, 48); noise(0.3, 'lowpass', 300, 0.7, 0.22, 0.03); break;
+      case 'shot': noise(0.085, 'bandpass', 1500, 0.7, 0.2); noise(0.15, 'lowpass', 220, 0.8, 0.16, 0, 80); tone(150, 0.08, 'square', 0.05, 0, 70); break;
+      case 'allyShot': noise(0.07, 'bandpass', 1100, 0.8, 0.07); tone(130, 0.07, 'triangle', 0.025, 0, 70); break;
+      case 'enemyShot': noise(0.11, 'bandpass', 820, 0.85, 0.085); tone(105, 0.1, 'sawtooth', 0.028, 0, 55); break;
+      case 'whiz': noise(0.12, 'highpass', 2200, 0.9, 0.075, 0, 900); break;
+      case 'hit': tone(1150, 0.045, 'square', 0.035, 0, 800); noise(0.05, 'bandpass', 2600, 0.9, 0.07); break;
+      case 'kill': tone(520, 0.08, 'triangle', 0.055); tone(300, 0.16, 'sine', 0.05, 0.05, 150); break;
+      case 'reload': noise(0.05, 'bandpass', 1800, 1.2, 0.09); noise(0.055, 'bandpass', 1150, 1.2, 0.1, 0.55); tone(700, 0.04, 'square', 0.03, 0.55); break;
+      case 'empty': tone(220, 0.05, 'square', 0.035); break;
+      case 'care': tone(660, 0.09, 'sine', 0.06); tone(880, 0.12, 'triangle', 0.055, 0.07); noise(0.13, 'bandpass', 1500, 0.8, 0.045); break;
+      case 'swim': noise(0.24, 'lowpass', 520, 0.6, 0.055, 0, 170); break;
       default: tone(500, 0.06, 'triangle', 0.05);
     }
   }
@@ -220,8 +231,8 @@ function hubNextHtml() {
   if (save.rankIndex >= 9) {
     return `<div class="next-card"><div class="next-inner"><div class="next-num">09</div><div class="next-top"><span class="chip">Command Chief Master Sergeant</span><span class="chip cool">The top of the ladder</span></div><h3 class="next-title">The watch is yours.</h3><p class="next-teaser">You reached the top. Every deployment is open to replay below, and the team still follows the first one on the rope. Retire with honor when you are ready, or keep serving.</p><div class="next-actions"><button class="btn gold" data-ending="command" type="button">View the Ceremony</button><button class="btn ghost" data-retire-top type="button">Request Retirement</button></div></div></div>`;
   }
-  const idx = save.rankIndex, cfg = OPS[idx], n = cfg.survivors.length;
-  return `<div class="next-card"><div class="next-inner"><div class="next-num">${pad2(idx + 1)}</div><div class="next-top"><span class="chip">${cfg.kicker}</span><span class="chip cool">Next: ${RANKS[idx + 1].code} ${RANKS[idx + 1].title}</span></div><h3 class="next-title">${cfg.title}</h3><div class="next-loc">${cfg.location} · ${cfg.time} · ${cfg.weather}</div><p class="next-teaser">${cfg.teaser}</p><div class="next-meta"><span>${n} survivor${n === 1 ? '' : 's'}</span><span>${cfg.hazardName}</span><span>Par ${fmtTime(cfg.par)}</span><span>Earn 2–3 service points</span></div><div class="next-actions"><button class="btn gold" data-deploy="${idx}" type="button">Deploy · ${cfg.title}</button><button class="btn ghost" data-open-how type="button">How to Play</button></div></div></div>`;
+  const idx = save.rankIndex, cfg = OPS[idx], n = cfg.survivors.length, hosts = cfg.hostiles ? cfg.hostiles.length : 0, squadN = cfg.team ? cfg.team.length : 0, nSea = cfg.survivors.filter(s => s.water).length;
+  return `<div class="next-card"><div class="next-inner"><div class="next-num">${pad2(idx + 1)}</div><div class="next-top"><span class="chip">${cfg.kicker}</span><span class="chip cool">Next: ${RANKS[idx + 1].code} ${RANKS[idx + 1].title}</span></div><h3 class="next-title">${cfg.title}</h3><div class="next-loc">${cfg.location} · ${cfg.time} · ${cfg.weather}</div><p class="next-teaser">${cfg.teaser}</p><div class="next-meta"><span>${n} survivor${n === 1 ? '' : 's'}</span>${nSea ? `<span>${nSea} in the sea</span>` : ''}<span>${hosts} hostile${hosts === 1 ? '' : 's'}</span><span>${squadN} airmen with you</span><span>${cfg.hazardName}</span><span>Par ${fmtTime(cfg.par)}</span><span>Earn 2–3 service points</span></div><div class="next-actions"><button class="btn gold" data-deploy="${idx}" type="button">Deploy · ${cfg.title}</button><button class="btn ghost" data-open-how type="button">How to Play</button></div></div></div>`;
 }
 
 function renderHub() {
@@ -294,13 +305,16 @@ function openBriefing(idx) {
   briefOp = idx; const cfg = OPS[idx];
   const promoting = idx === save.rankIndex && save.rankIndex < 9 && !save.completed.includes(idx);
   const nextR = RANKS[Math.min(9, save.rankIndex + 1)];
-  const n = cfg.survivors.length;
+  const n = cfg.survivors.length, nSea = cfg.survivors.filter(s => s.water).length;
   $('brief-card').innerHTML = `<button class="modal-x" type="button" aria-label="Close briefing" data-close="modal-brief">×</button>
     <div class="kick">${cfg.kicker}</div>
     <h2 id="brief-title">${cfg.title}</h2>
     <div class="next-loc">${cfg.location} · ${cfg.time} · ${cfg.weather}</div>
-    <div class="brief-meta"><span>${n} survivor${n === 1 ? '' : 's'}</span><span class="hot">${cfg.hazardName}</span><span>Par ${fmtTime(cfg.par)}</span><span>${promoting ? '+2–3 service points' : 'Replay · no promotion'}</span></div>
+    <div class="brief-meta"><span>${n} survivor${n === 1 ? '' : 's'}</span>${nSea ? `<span>${nSea} in the sea</span>` : ''}<span class="hot">${cfg.hostiles.length} hostile${cfg.hostiles.length === 1 ? '' : 's'}</span><span>${cfg.team.length} airmen with you</span><span class="hot">${cfg.hazardName}</span><span>Par ${fmtTime(cfg.par)}</span><span>${promoting ? '+2–3 service points' : 'Replay · no promotion'}</span></div>
     ${cfg.story.map(p => `<p>${p}</p>`).join('')}
+    <div class="brief-team"><b>On the ground with you</b><div class="team-grid">${cfg.team.map(m => `<span class="tm tm-${m.role.toLowerCase()}"><i>${m.role}</i><span><strong>${shortName(m.name)}</strong>${ROLE_LABEL[m.role]}</span></span>`).join('')}</div></div>
+    <div class="brief-team brief-patients"><b>Who you are pulling out</b><div class="sv-list">${cfg.survivors.map(s => { const w = s.wound; return `<div class="sv-row"><span class="sv-name"><strong>${shortName(s.name)}</strong><small>${s.role}</small></span><span class="sv-wound"><b class="${s.water ? 'sea' : ''}">${s.water ? 'In the sea' : 'Wound'} · ${w ? w.label + ' — ' + w.where : ''}</b><small>${w ? w.steps.map(st => st.btn).join(' → ') : ''}</small></span></div>`; }).join('')}</div></div>
+    ${cfg.inspired ? `<div class="brief-real"><b>Inspired by real rescues</b>${cfg.inspired}</div>` : ''}
     <div class="brief-note">“${cfg.note}”</div>
     <div class="brief-radio"><b>Radio · ${cfg.radioIn.who}</b>${cfg.radioIn.text}</div>
     <div class="brief-count"><span><b>${n}</b> to bring home</span><span><b>${promoting ? nextR.code : 'Replay'}</b> ${promoting ? nextR.title : 'No promotion'}</span></div>
@@ -420,7 +434,7 @@ function applyRendererQuality() {
   if (world) world.setQuality(q);
 }
 
-const input = { keys: new Set(), moveX: 0, moveY: 0, joyId: null, joyOx: 0, joyOy: 0, lookId: null, lookX: 0, lookY: 0, actHold: false, pointerLock: false };
+const input = { keys: new Set(), moveX: 0, moveY: 0, joyId: null, joyOx: 0, joyOy: 0, lookId: null, lookX: 0, lookY: 0, actHold: false, fireHold: false, mouseDown: false, pointerLock: false };
 const touchLayer = $('touch-layer'), stickBase = $('stick-base'), stickKnob = $('stick-knob'), lookBase = $('look-base');
 function resetJoystick() {
   input.joyId = null; input.moveX = 0; input.moveY = 0;
@@ -429,8 +443,9 @@ function resetJoystick() {
 }
 function resetLook() { input.lookId = null; if (lookBase) lookBase.classList.remove('active'); }
 function resetInput() {
-  input.keys.clear(); input.actHold = false; resetJoystick(); resetLook();
+  input.keys.clear(); input.actHold = false; input.fireHold = false; input.mouseDown = false; resetJoystick(); resetLook();
   const ab = $('action-btn'); if (ab) ab.classList.remove('holding');
+  const fb = $('fire-btn'); if (fb) fb.classList.remove('holding');
 }
 function applyLook(dx, dy) {
   if (!game || (game.phase !== 'playing' && game.phase !== 'extracting')) return;
@@ -479,6 +494,8 @@ document.addEventListener('mousemove', e => { if (input.pointerLock && game && (
 document.addEventListener('pointerlockchange', () => { input.pointerLock = document.pointerLockElement === glCanvas; });
 glCanvas.addEventListener('contextmenu', e => e.preventDefault());
 touchLayer.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('mousedown', e => { if (e.button === 0 && input.pointerLock) input.mouseDown = true; });
+window.addEventListener('mouseup', e => { if (e.button === 0) input.mouseDown = false; });
 
 window.addEventListener('keydown', e => {
   if (e.code === 'Escape') {
@@ -491,13 +508,15 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (!game || screen !== 'game') return;
-  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyE', 'Space'].includes(e.code)) {
+  if (e.code === 'KeyR' && !e.repeat && (game.phase === 'playing' || game.phase === 'extracting')) { e.preventDefault(); startReload(); return; }
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyE', 'Space', 'KeyF'].includes(e.code)) {
     if (game.phase === 'playing' || game.phase === 'extracting') { e.preventDefault(); input.keys.add(e.code); Sound.ensure(); }
   }
 });
 window.addEventListener('keyup', e => { input.keys.delete(e.code); });
 window.addEventListener('blur', () => {
-  input.keys.clear(); input.actHold = false;
+  input.keys.clear(); input.actHold = false; input.fireHold = false; input.mouseDown = false;
+  const fb = $('fire-btn'); if (fb) fb.classList.remove('holding');
   if (game && screen === 'game' && (game.phase === 'playing' || game.phase === 'extracting')) pauseGame(); else { resetJoystick(); resetLook(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && game && screen === 'game' && (game.phase === 'playing' || game.phase === 'extracting')) pauseGame(); });
@@ -514,19 +533,41 @@ function buildCompass() {
   track.innerHTML = html;
 }
 const _mv = new THREE.Vector3(), _pv = new THREE.Vector3();
-function positionMarker(el, wx, wy, wz) {
+function positionMarker(el, wx, wy, wz, yOff = 0) {
   const w = window.innerWidth, h = window.innerHeight;
   _mv.set(wx, wy, wz).applyMatrix4(camera.matrixWorldInverse);
-  let px, py;
-  if (_mv.z < -0.2) {
-    _pv.set(wx, wy, wz).project(camera); px = (_pv.x * 0.5 + 0.5) * w; py = (-_pv.y * 0.5 + 0.5) * h;
-    if (Math.abs(_pv.x) > 0.94 || Math.abs(_pv.y) > 0.9) { const l = Math.hypot(_pv.x, _pv.y) || 1; px = (0.5 + (_pv.x / l) * 0.94) * w; py = (0.5 - (_pv.y / l) * 0.9) * h; }
-  } else {
-    const a = Math.atan2(_mv.x, -_mv.z); px = w * 0.5 + Math.sin(a) * w * 0.45; py = h * 0.5 - Math.cos(a) * h * 0.37;
-  }
-  px = clamp(px, 48, w - 48); py = clamp(py, 100, h - 148);
+  const dist = Math.hypot(wx - game.x, wz - game.z);
+  // Markers behind the player only clutter the controls; the compass arrow still points to them.
+  if (_mv.z > -0.25) { el.classList.add('behind'); return dist; }
+  el.classList.remove('behind');
+  _pv.set(wx, wy, wz).project(camera); let px = (_pv.x * 0.5 + 0.5) * w, py = (-_pv.y * 0.5 + 0.5) * h;
+  if (Math.abs(_pv.x) > 0.94 || Math.abs(_pv.y) > 0.9) { const l = Math.hypot(_pv.x, _pv.y) || 1; px = (0.5 + (_pv.x / l) * 0.94) * w; py = (0.5 - (_pv.y / l) * 0.9) * h; }
+  px = clamp(px, 48, w - 48); py = clamp(py + yOff, 100, h - 148);
+  el._mx = px; el._my = py;
   el.style.transform = `translate3d(${px.toFixed(1)}px,${py.toFixed(1)}px,0) translate(-50%,-50%)`;
-  return Math.hypot(wx - game.x, wz - game.z);
+  return dist;
+}
+// Nudge markers apart so labels never stack on top of each other on narrow screens.
+function packMarkers(list) {
+  const h = window.innerHeight, placed = [], items = [];
+  for (const el of list) {
+    if (!el || el.classList.contains('off') || el.classList.contains('behind') || el._mx == null) continue;
+    items.push({ el, x: el._mx, y: el._my, hw: (el.offsetWidth || 56) / 2, hh: (el.offsetHeight || 36) / 2 });
+  }
+  if (!items.length) return;
+  for (const it of items) {
+    let x = it.x, y = it.y;
+    for (let iter = 0; iter < 10; iter++) {
+      let hitB = null;
+      for (const b of placed) { if (Math.abs(x - b.x) < it.hw + b.hw - 3 && Math.abs(y - b.y) < it.hh + b.hh - 1) { hitB = b; break; } }
+      if (!hitB) break;
+      y = hitB.y + hitB.hh + it.hh + 2;
+      if (y > h - 148) y = hitB.y - hitB.hh - it.hh - 2;
+      y = clamp(y, 64, h - 148);
+    }
+    placed.push({ x, y, hw: it.hw, hh: it.hh });
+    it.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`;
+  }
 }
 function pendingNearest() {
   if (!game) return null; let best = null, bd = 1e9;
@@ -558,8 +599,26 @@ function updateCompassAndMarkers() {
     const s = game.survivors[m.dataset.i];
     const show = s && s.state === 'pending';
     m.classList.toggle('off', !show); if (!show) continue;
-    const dd = positionMarker(m, s.pos[0], world.terrainY(s.pos[0], s.pos[1]) + 1.4, s.pos[1]);
+    const wy = s.water ? (world.waterY || 0) + 0.72 : world.terrainY(s.pos[0], s.pos[1]) + 1.4;
+    const dd = positionMarker(m, s.pos[0], wy, s.pos[1]);
     const dist = m.querySelector('.m-dist'); if (dist) dist.textContent = Math.round(dd) + 'm';
+    const br = m.querySelector('.m-breath');
+    if (br && s.breath != null) { const p = Math.max(0, Math.min(1, s.breath / 110)); br.classList.toggle('low', p < 0.36); br.firstElementChild.style.width = Math.round(p * 100) + '%'; }
+  }
+  if (game.combat) {
+    for (const m of game.allyMarkers) {
+      const i = +m.dataset.i, a = game.combat.allies[i];
+      positionMarker(m, a.x, world.terrainY(a.x, a.z) + 2.9, a.z, i === 0 ? -16 : i === 1 ? 12 : i === 2 ? 0 : 18);
+    }
+    for (const m of game.enemyMarkers) {
+      const ei = +m.dataset.i, e = game.combat.enemies[ei];
+      const show = e && e.state === 'alive';
+      m.classList.toggle('off', !show); if (!show) continue;
+      const dd = positionMarker(m, e.x, e.y + 2.15, e.z, ei === 0 ? -26 : ei === 1 ? 26 : ei === 2 ? -42 : 42);
+      const bar = m.querySelector('.m-hp i'); if (bar) bar.style.width = Math.max(0, Math.round(e.hp / e.maxHp * 100)) + '%';
+      const dist = m.querySelector('.m-dist'); if (dist) dist.textContent = Math.round(dd) + 'm';
+    }
+    packMarkers([game.lzMarker, ...game.markers.filter(m => !m.classList.contains('off')), ...game.enemyMarkers.filter(m => !m.classList.contains('off')), ...game.allyMarkers]);
   }
 }
 function buildMarkers() {
@@ -568,10 +627,23 @@ function buildMarkers() {
   lz.innerHTML = '<div class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.4"/></svg></div><div class="m-lbl">LZ</div><div class="m-dist"></div>';
   box.appendChild(lz); game.lzMarker = lz; game.markers = [];
   game.survivors.forEach(s => {
-    const m = document.createElement('div'); m.className = 'marker victim'; m.dataset.i = s.i;
-    m.innerHTML = '<div class="m-ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div class="m-lbl"></div><div class="m-dist"></div>';
+    const m = document.createElement('div'); m.className = 'marker victim' + (s.water ? ' water' : ''); m.dataset.i = s.i;
+    const ico = s.water ? '<path d="M3 11c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 16c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>' : '<path d="M12 5v14M5 12h14"/>';
+    m.innerHTML = '<div class="m-ico"><svg viewBox="0 0 24 24">' + ico + '</svg></div><div class="m-lbl"></div>' + (s.water ? '<div class="m-breath"><i></i></div>' : '') + '<div class="m-dist"></div>';
     m.querySelector('.m-lbl').textContent = shortName(s.name);
     box.appendChild(m); game.markers.push(m);
+  });
+  game.allyMarkers = []; game.enemyMarkers = [];
+  (game.cfg.team || []).forEach((t, i) => {
+    const m = document.createElement('div'); m.className = 'marker ally role-' + t.role.toLowerCase(); m.dataset.i = i;
+    m.innerHTML = '<div class="m-ico"><span>' + t.role + '</span></div><div class="m-lbl"></div>';
+    m.querySelector('.m-lbl').textContent = t.role + ' ' + t.name.split(' ').pop();
+    box.appendChild(m); game.allyMarkers.push(m);
+  });
+  (game.cfg.hostiles || []).forEach((h, i) => {
+    const m = document.createElement('div'); m.className = 'marker hostile'; m.dataset.i = i;
+    m.innerHTML = '<div class="m-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></div><div class="m-hp"><i></i></div><div class="m-dist"></div>';
+    box.appendChild(m); game.enemyMarkers.push(m);
   });
 }
 
@@ -583,6 +655,10 @@ function showRadioNow(who, text, dur) {
 }
 function say(who, text, dur = 4.5) { radioQ = []; showRadioNow(who, text, dur); }
 function queueSay(who, text, dur = 4.5) { radioQ.push({ who, text, dur }); }
+function prioritySay(who, text, dur = 2.4) {
+  if (!$('radio').classList.contains('on')) { radioQ = []; showRadioNow(who, text, dur); }
+  else radioQ.unshift({ who, text, dur });
+}
 function clearRadio() { clearTimeout(radioTimer); radioQ = []; $('radio').classList.remove('on'); }
 function showBanner(text, kind = '', dur = 1.9) {
   const b = $('warning-banner'); b.textContent = text; b.className = 'on ' + kind; clearTimeout(bannerTimer);
@@ -603,6 +679,16 @@ actionBtn.addEventListener('pointerdown', e => {
 });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => actionBtn.addEventListener(ev, () => { input.actHold = false; actionBtn.classList.remove('holding'); }));
 
+const fireBtn = $('fire-btn');
+fireBtn.addEventListener('pointerdown', e => {
+  if (!game || game.phase !== 'playing') return;
+  e.preventDefault(); e.stopPropagation(); Sound.ensure();
+  if (game.carrying || game.targetIndex >= 0 || game.wantHold) { Sound.sfx('empty'); return; }
+  input.fireHold = true; fireBtn.classList.add('holding');
+  try { fireBtn.setPointerCapture(e.pointerId); } catch (_) {}
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => fireBtn.addEventListener(ev, () => { input.fireHold = false; fireBtn.classList.remove('holding'); }));
+
 function setAction(show, progress = 0, s = null) {
   const ab = actionBtn;
   if (show) {
@@ -610,21 +696,51 @@ function setAction(show, progress = 0, s = null) {
     const pct = Math.round(clamp(progress, 0, 1) * 100);
     ab.style.setProperty('--p', pct + '%');
     const lab = $('act-label'), sub = $('act-sub');
-    if (lab.textContent !== 'Stabilize') lab.textContent = 'Stabilize';
+    let label = 'Stabilize', aria = 'Hold to stabilize survivor';
+    if (s && s.wound && s.wound.steps && s.wound.steps[s.step]) {
+      const st = s.wound.steps[s.step];
+      label = (s.step + 1) + '/' + s.wound.steps.length + ' ' + st.btn;
+      aria = 'Hold to ' + st.full.toLowerCase() + ' for ' + shortName(s.name);
+    } else if (s) aria = 'Hold to stabilize ' + shortName(s.name);
+    if (lab.textContent !== label) lab.textContent = label;
     const txt = pct > 0 ? pct + '%' : 'Hold';
     if (sub.textContent !== txt) sub.textContent = txt;
-    ab.setAttribute('aria-label', s ? `Hold to stabilize ${shortName(s.name)}` : 'Hold to stabilize survivor');
+    ab.setAttribute('aria-label', aria);
   } else {
     ab.classList.remove('show', 'holding'); ab.style.setProperty('--p', '0%'); input.actHold = false;
   }
+}
+
+let _treatKey = '';
+function updateTreatCard() {
+  const g = game, card = $('treat-card'), hud = $('hud'); if (!card || !hud || !g) return;
+  const s = g.targetIndex >= 0 && g.survivors ? g.survivors[g.targetIndex] : null;
+  const show = !!(s && s.state === 'pending' && s.wound && s.wound.steps);
+  card.classList.toggle('on', show); hud.classList.toggle('treating', show);
+  if (!show) { _treatKey = ''; return; }
+  const key = s.i + ':' + s.step;
+  if (key !== _treatKey) {
+    _treatKey = key;
+    card.innerHTML = '<div class="tc-head"><span class="tc-name">' + shortName(s.name) + '</span><span class="tc-count">' + (s.water ? 'Sea rescue' : 'Care') + ' ' + (s.step + 1) + '/' + s.wound.steps.length + '</span></div>' +
+      '<div class="tc-wound"><i>' + (s.water ? 'Rescue' : 'Wound') + '</i> ' + s.wound.label + ' — ' + s.wound.where + '</div>' +
+      '<div class="tc-steps">' + s.wound.steps.map((st, k) => '<span class="tc-step' + (k < s.step ? ' done' : k === s.step ? ' cur' : '') + '">' + (k < s.step ? '✓ ' : '') + st.btn + '</span>').join('') + '</div>' +
+      '<div class="tc-now">' + s.wound.steps[s.step].full + '</div>' +
+      '<div class="tc-bar"><i></i></div>';
+  }
+  const bar = card.querySelector('.tc-bar i'); if (bar) bar.style.width = Math.round(clamp(g.progress, 0, 1) * 100) + '%';
 }
 
 function updateObjective() {
   if (!game) return;
   const g = game; let text = '';
   if (g.phase === 'extracting' || g.survivors.every(s => s.state === 'safe')) text = 'All survivors are aboard';
-  else if (g.carrying) text = `Carry ${shortName(g.carrying.name)} to the landing zone`;
-  else { const p = pendingNearest(); text = p ? `Reach ${shortName(p.name)} — stabilize, then carry to the LZ` : 'Reach the survivors'; }
+  else if (g.carrying) text = (g.carrying.water ? 'Tow ' : 'Carry ') + shortName(g.carrying.name) + ' to the landing zone';
+  else {
+    const near = g.targetIndex >= 0 ? g.survivors[g.targetIndex] : null, p = near || pendingNearest();
+    if (near && near.wound && near.wound.steps[near.step]) text = (near.water ? 'Hold ' : 'Treat ') + shortName(near.name) + ' — ' + near.wound.steps[near.step].full;
+    else if (p) text = p.water ? `Reach ${shortName(p.name)} in the water — keep them up` : `Reach ${shortName(p.name)} — treat the wound, then carry to the LZ`;
+    else text = 'Reach the survivors';
+  }
   const el = $('obj-text'); if (el.textContent !== text) el.textContent = text;
 }
 function setText(el, txt) { txt = String(txt); if (el.textContent !== txt) el.textContent = txt; }
@@ -635,19 +751,38 @@ function updateHudLive(dt) {
     g.hudT = 0.14; updateObjective();
     const distEl = $('obj-dist'); let dtxt = '';
     const tg = g.carrying ? { x: g.cfg.lz.x, z: g.cfg.lz.z } : pendingTarget();
-    if (tg) dtxt = (g.carrying ? 'Landing zone · ' : 'Beacon · ') + Math.round(Math.hypot(tg.x - g.x, tg.z - g.z)) + ' m';
+    if (tg) dtxt = (g.carrying ? 'Landing zone · ' : (tg.s && tg.s.water ? 'Swimmer · ' : 'Beacon · ')) + Math.round(Math.hypot(tg.x - g.x, tg.z - g.z)) + ' m';
     if (distEl.textContent !== dtxt) distEl.textContent = dtxt;
   }
   const hp = Math.max(0, g.health), hpp = Math.round(hp / g.maxHealth * 100);
   $('bar-health').style.width = hpp + '%'; setText($('val-health'), hpp);
   const spp = Math.round(clamp(g.stamina / g.maxStamina, 0, 1) * 100);
   $('bar-stamina').style.width = spp + '%'; setText($('val-stamina'), spp);
-  const chip = $('carry-chip'), ct = g.carrying ? 'Carrying: ' + shortName(g.carrying.name) : '';
+  const chip = $('carry-chip'), ct = g.carrying ? (g.carrying.water ? 'Towing: ' : 'Carrying: ') + shortName(g.carrying.name) : '';
   if (ct) { if (!chip.classList.contains('on')) chip.classList.add('on'); if (chip.textContent !== ct) chip.textContent = ct; } else chip.classList.remove('on');
   g.fxDamage = Math.max(0, (g.fxDamage || 0) - dt * 1.35); $('fx-damage').style.opacity = Math.min(0.9, g.fxDamage).toFixed(2);
   g.fxTint = Math.max(0, (g.fxTint || 0) - dt * 2.2);
   const tint = $('fx-tint'); tint.style.background = g.fxTintColor || '#ff9a4a'; tint.style.opacity = g.fxTint.toFixed(2);
   $('fx-flash').style.opacity = Math.min(0.55, (world.flash || 0) * 0.6).toFixed(2);
+  const cb = g.combat;
+  if (cb) {
+    const busy = !!g.carrying || g.targetIndex >= 0 || g.wantHold || g.phase !== 'playing';
+    const fb = $('fire-btn'); if (fb) fb.classList.toggle('off', busy && !g.carrying);
+    setText($('fire-sub'), cb.reload > 0 ? 'Reloading' : g.carrying ? 'Carrying' : (g.targetIndex >= 0 || g.wantHold) ? 'Hands busy' : cb.mag + ' rds');
+    setText($('val-ammo'), cb.reload > 0 ? '--' : cb.mag);
+    $('bar-ammo').style.width = Math.round((cb.reload > 0 ? clamp(1 - cb.reload / 1.45, 0, 1) : cb.mag / cb.magSize) * 100) + '%';
+    const ret = $('reticle'); ret.classList.toggle('on', !!g.aiming && !g.carrying); ret.classList.toggle('hit', cb.hitT > 0); ret.classList.toggle('off', !!g.carrying);
+    const hy = $('obj-hostile');
+    if (hy) {
+      const aliveN = cb.enemies.reduce((n, e) => n + (e.state === 'alive' ? 1 : 0), 0);
+      let ht = '', hc = '';
+      if (cb.air) { ht = 'Air support inbound'; hc = 'cool'; }
+      else if (aliveN > 0) { ht = 'Hostiles: ' + aliveN; hc = 'hot'; }
+      else if (cb.enemies.length) { ht = 'Area secure'; hc = 'good'; }
+      setText(hy, ht); hy.className = hc;
+    }
+  }
+  updateTreatCard();
 }
 
 function disposeScene() {
@@ -667,6 +802,9 @@ function cleanupMission() {
   if (document.pointerLockElement === glCanvas && document.exitPointerLock) { try { document.exitPointerLock(); } catch (e) {} }
   $('game-screen').classList.remove('playing'); $('touch-hint').classList.remove('on');
   const ab = actionBtn; ab.classList.remove('show', 'holding'); ab.style.setProperty('--p', '0%');
+  const tc = $('treat-card'); if (tc) tc.classList.remove('on'); $('hud').classList.remove('treating'); _treatKey = '';
+  const fb = $('fire-btn'); if (fb) fb.classList.remove('holding', 'off');
+  const ret = $('reticle'); if (ret) ret.classList.remove('on', 'hit', 'off');
   $('markers').innerHTML = '';
   disposeScene();
 }
@@ -693,12 +831,20 @@ function startMission(idx) {
     idx, cfg, phase: 'playing', time: 0, damageTaken: 0, health: eff.maxHealth, maxHealth: eff.maxHealth, stamina: eff.maxStamina, maxStamina: eff.maxStamina,
     x: sp.x, z: sp.z, y: world.terrainY(sp.x, sp.z), yaw: sp.yaw, pitch: -0.035, yawTarget: sp.yaw, pitchTarget: -0.035,
     vx: 0, vz: 0, bobPhase: 0, bobAmp: 0, stepT: 0, sprinting: false, exhausted: false, carrying: null, carryIndex: -1,
-    survivors: cfg.survivors.map((s, i) => ({ name: s.name, role: s.role, pos: s.pos, i, state: 'pending' })), rescued: 0,
+    survivors: cfg.survivors.map((s, i) => ({ name: s.name, role: s.role, pos: s.pos, i, state: 'pending', water: !!s.water, wound: s.wound || null, step: 0, breath: s.water ? 110 : 0, grabbed: false, woundSaid: false, shoutStage: 0 })), rescued: 0,
     targetIndex: -1, canAct: false, progress: 0, wantHold: false, tickSaid: -9,
     strikeTimer: Math.max(3.6, cfg.hazard.freq * 0.95), strikeIdx: 0, deliveryCooldown: 0, zoneTick: 0, inZone: -1, zoneMsgT: 0,
     lastHurt: -99, lastHurtSfx: 0, lastLowSay: -99, lowSaid: false, lastEdgeMsg: -99, shake: 0, fxDamage: 0, fxTint: 0, fxTintColor: '#ff9a4a',
-    hudT: 0, hintT: 0, extractTimer: 0, pausedFrom: null, score: 0, pendingRadio: { t: 0.8, who: cfg.radioIn.who, text: cfg.radioIn.text, dur: 7.2 }
+    hudT: 0, hintT: 0, extractTimer: 0, pausedFrom: null, score: 0, grabDip: 0, careSteps: 0, hoists: 0, carryWater: false, pendingRadio: { t: 0.8, who: cfg.radioIn.who, text: cfg.radioIn.text, dur: 7.2 }
   };
+  const cTeam = cfg.team || [], cHost = cfg.hostiles || [];
+  game.combat = {
+    enemies: cHost.map((h, i) => ({ i, homeX: h.pos[0], homeZ: h.pos[1], swA: 0.4 + i * 1.3, swx: Math.cos(i * 1.9 + 0.5), swz: Math.sin(i * 1.9 + 0.5), x: h.pos[0], z: h.pos[1], y: world.terrainY(h.pos[0], h.pos[1]), hp: h.hp || 100, maxHp: h.hp || 100, state: 'alive', fireT: 2.1 + i * 0.85, burst: 0, burstT: 0, pendingHit: false, hitApplied: false, hitT: 0 })),
+    allies: cTeam.map((m, i) => ({ i, role: m.role, name: m.name, x: m.pos[0], z: m.pos[1], fireT: 0.8 + i * 0.45 })),
+    mag: 24, magSize: 24, reload: 0, fireCd: 0, hitT: 0, airT: 12 + (idx % 3) * 2, air: null, kills: 0, killsPlayer: 0, shots: 0, hits: 0, chatterT: 0, cleared: false, contact: false, startBarkT: 8.6
+  };
+  game.rifleKick = 0; game.firing = false; game.aiming = false;
+  if (world.rigRifle) { world.setRigBusy(false); world.syncRig(); }
   buildMarkers(); updateObjective(); updateHudLive(0.2); updateCompassAndMarkers();
   $('hud-emblem').innerHTML = emblemSvg(save.rankIndex);
   $('hud-rank-code').textContent = RANKS[save.rankIndex].code + ' ' + RANKS[save.rankIndex].short;
@@ -727,13 +873,42 @@ function updatePlayer(dt) {
   const dz = 0.08, moveMag = mag <= dz ? 0 : (mag - dz) / (1 - dz);
   const hold = input.actHold || k.has('KeyE') || k.has('Space');
   g.wantHold = hold;
+  // While your hands are on a survivor the view settles onto them, so you see the wound and each dressing go on.
+  if (g.phase === 'playing' && !g.carrying && g.targetIndex >= 0) {
+    const s = g.survivors[g.targetIndex];
+    if (s) {
+      // Aim at the wounded spot itself so the wound and each dressing stay in frame.
+      let ax = s.pos[0], az = s.pos[1];
+      const grp = world.survivorGroups && world.survivorGroups[s.i];
+      if (!s.water && grp && s.wound) {
+        const off = { thigh: [-0.52, 0.13], leg: [-0.78, 0.1], arm: [0.24, -0.34], chest: [0.08, 0.02], head: [0.6, 0.05] }[s.wound.region];
+        if (off) { const ry = grp.rotation.y, c = Math.cos(ry), sn = Math.sin(ry); ax += off[0] * c + off[1] * sn; az += -off[0] * sn + off[1] * c; }
+      }
+      const dx = ax - g.x, dz = az - g.z, dd = Math.hypot(dx, dz) || 1;
+      const wantPitch = s.water ? -0.3 : -0.6;
+      g.pitchTarget += (wantPitch - g.pitchTarget) * Math.min(1, dt * 2.6);
+      if (hold) {
+        const wantYaw = Math.atan2(-dx / dd, -dz / dd);
+        const dyaw = ((wantYaw - g.yawTarget + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        g.yawTarget += dyaw * Math.min(1, dt * 3.0);
+      }
+    }
+  }
   const actNow = hold && g.targetIndex >= 0 && !g.carrying && g.phase === 'playing';
+  const waterY = world.waterY;
+  const depth = waterY != null ? Math.max(0, waterY - world.terrainY(g.x, g.z)) : 0;
+  const inWater = depth > 0.06;
+  g.waterCover = inWater && depth > 0.38;
   let speed = 0, sprint = false;
   if (g.phase === 'playing' && !actNow) {
     speed = g.carrying ? 2.35 * eff.carryMult : 3.15;
+    if (inWater) {
+      speed *= 1 - 0.42 * Math.min(1, depth / 0.9);
+      if (g.carrying) speed *= 0.8;
+    }
     const touchMove = Math.hypot(input.moveX, input.moveY) > 0.05;
     const shift = k.has('ShiftLeft') || k.has('ShiftRight');
-    if (!g.carrying && iy > 0.55 && mag > 0.86 && g.stamina > 1 && !g.exhausted && (touchMove || shift)) { sprint = true; speed = 5.0; }
+    if (!g.carrying && !inWater && iy > 0.55 && mag > 0.86 && g.stamina > 1 && !g.exhausted && (touchMove || shift)) { sprint = true; speed = 5.0; }
   }
   const walkScale = g.carrying ? (0.45 + 0.55 * moveMag) : (0.35 + 0.65 * moveMag);
   const sy = Math.sin(g.yaw), cy = Math.cos(g.yaw);
@@ -763,13 +938,20 @@ function updatePlayer(dt) {
   g.sprinting = sprint; const spd = Math.hypot(g.vx, g.vz); g.moving = moveMag > 0.12 && spd > 0.35;
   g.bobAmp += ((g.moving ? (sprint ? 0.085 : g.carrying ? 0.064 : 0.05) : 0) - g.bobAmp) * Math.min(1, dt * 8);
   g.bobPhase += dt * (sprint ? 11.2 : g.carrying ? 7.4 : 8.7) * (0.35 + 0.65 * Math.min(1, spd / 3.2));
-  if (g.moving) { g.stepT -= dt * Math.max(0.8, spd * 0.52); if (g.stepT <= 0) { g.stepT = 1; Sound.sfx('step'); } }
+  if (g.moving) {
+    g.stepT -= dt * Math.max(0.8, spd * 0.52) * (inWater ? 0.55 : 1);
+    if (g.stepT <= 0) { g.stepT = 1; Sound.sfx(inWater ? 'swim' : 'step'); }
+  }
   g.shake = Math.max(0, (g.shake || 0) - dt * 3.0);
   const sh = g.shake, shX = (Math.random() - 0.5) * sh * 0.26, shY = (Math.random() - 0.5) * sh * 0.2, shR = (Math.random() - 0.5) * sh * 0.045;
   const bobY = Math.sin(g.bobPhase * 2) * g.bobAmp, bobX = Math.cos(g.bobPhase) * g.bobAmp * 0.6;
   const eye = 1.72 + (g.carrying ? -0.035 : 0) + (sprint ? -0.025 : 0);
-  camera.position.set(g.x + bobX * 0.36 + shX, g.y + eye + bobY + shY, g.z);
-  camera.rotation.set(g.pitch + shR * 0.2, g.yaw, -ix * 0.016 + Math.sin(g.bobPhase) * g.bobAmp * 0.08 + shR + (g.carrying ? Math.sin(g.bobPhase) * 0.008 : 0));
+  g.grabDip = Math.max(0, (g.grabDip || 0) - dt * 1.7);
+  const dip = Math.sin(clamp(g.grabDip / 0.75, 0, 1) * Math.PI) * 0.3;
+  const swimY = waterY != null && g.y < waterY + 0.06 ? Math.max(g.y + eye, waterY + 0.38) + Math.sin(g.time * 2.1) * 0.035 : g.y + eye;
+  camera.position.set(g.x + bobX * 0.36 + shX, swimY + bobY * 0.8 + shY - dip, g.z);
+  camera.rotation.set(g.pitch + shR * 0.2 - dip * 0.25, g.yaw, -ix * 0.016 + Math.sin(g.bobPhase) * g.bobAmp * 0.08 + shR + (g.carrying ? Math.sin(g.bobPhase) * 0.008 : 0) + (inWater ? Math.sin(g.time * 1.7) * 0.018 + dip * 0.5 : 0));
+  world.setTowing(!!g.carrying && waterY != null && g.y < waterY - 0.32, g.carryIndex);
   const fovT = sprint ? 73 : g.carrying ? 66 : 69;
   if (Math.abs(camera.fov - fovT) > 0.03) { camera.fov += (fovT - camera.fov) * Math.min(1, dt * 5); camera.updateProjectionMatrix(); }
 }
@@ -779,15 +961,24 @@ function scheduleStrike() {
   const g = game, h = g.cfg.hazard; if (!h || !h.types || !h.types.length) return;
   const eff = skillEffects(save), type = h.types[g.strikeIdx % h.types.length], def = STRIKE_DEFS[type] || STRIKE_DEFS.ember;
   const late = g.idx >= 7 ? 1.08 : 1;
-  let x, z; const roll = Math.random(); const pending = g.survivors.filter(s => s.state === 'pending');
+  let x, z; const roll = Math.random(); const pending = g.survivors.filter(s => s.state === 'pending' && s.i !== g.targetIndex);
   if (pending.length && roll < 0.32) {
-    const s = pending[(Math.random() * pending.length) | 0]; x = s.pos[0] + (Math.random() - 0.5) * 4.2; z = s.pos[1] + (Math.random() - 0.5) * 4.2;
+    const s = pending[(Math.random() * pending.length) | 0]; const sc = s.water ? 6.5 : 4.2; x = s.pos[0] + (Math.random() - 0.5) * sc; z = s.pos[1] + (Math.random() - 0.5) * sc;
   } else {
-    const lead = Math.random() * 1.3; x = g.x + g.vx * lead + (Math.random() - 0.5) * 6.5; z = g.z + g.vz * lead + (Math.random() - 0.5) * 6.5;
+    const lead = g.waterCover ? 0 : Math.random() * 1.3; const sc = g.waterCover ? 8.5 : 6.5; x = g.x + g.vx * lead + (Math.random() - 0.5) * sc; z = g.z + g.vz * lead + (Math.random() - 0.5) * sc;
   }
   const lx = g.cfg.lz.x, lz = g.cfg.lz.z;
   if (Math.hypot(x - lx, z - lz) < 6.5) { const a = Math.atan2((x - lx) || 0.01, (z - lz) || 0.01); x = lx + Math.sin(a) * 8; z = lz + Math.cos(a) * 8; }
   const b = world.bounds - 1.6, r = Math.hypot(x, z); if (r > b) { x *= b / r; z *= b / r; }
+  // In the sea a slow swimmer cannot outrun a ring: keep it clear of the player and of the swimmer being held.
+  const wyS = world.waterY;
+  if (wyS != null && world.terrainY(x, z) < wyS - 0.2) {
+    const push = (cx, cz, minD) => { const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz) || 0.01; if (d < minD) { x = cx + (dx / d) * minD; z = cz + (dz / d) * minD; } };
+    push(g.x, g.z, g.carrying ? 4.8 : 3.6);
+    const cur = g.carrying || (g.targetIndex >= 0 ? g.survivors[g.targetIndex] : null);
+    if (cur) push(cur.pos[0], cur.pos[1], 3.4);
+    const rr = Math.hypot(x, z); if (rr > b) { x *= b / rr; z *= b / rr; }
+  }
   const warn = h.warn + eff.warnBonus;
   world.addStrike(x, z, type, warn, h.radius * late, h.damage);
   g.strikeIdx++;
@@ -840,29 +1031,245 @@ function updateHazards(dt) {
   } else g.inZone = -1;
 }
 
+/* ---------- combat: carbine, hostiles, and the airmen beside you ---------- */
+const ROLE_COLOR = { SF: 0x8fc4ff, CCT: 0x8ff0e0, CRO: 0xffdf9a, SR: 0xc7e6a0 };
+const _mz = new THREE.Vector3(), _mz2 = new THREE.Vector3();
+let _lastKillBark = -99;
+
+function primaryFireAllowed() {
+  const g = game; if (!g || !g.combat) return false;
+  return g.phase === 'playing' && !g.carrying && g.targetIndex < 0 && !g.wantHold;
+}
+function aimEnemy(assist) {
+  const g = game; if (!g || !g.combat) return null;
+  const cp = Math.cos(g.pitch), fx = -Math.sin(g.yaw) * cp, fy = Math.sin(g.pitch), fz = -Math.cos(g.yaw) * cp;
+  const ox = g.x, oy = g.y + 1.72, oz = g.z;
+  let best = null, bl = 1e9;
+  for (const e of g.combat.enemies) {
+    if (e.state !== 'alive') continue;
+    const tx = e.x - ox, ty = (e.y + 1.15) - oy, tz = e.z - oz, along = tx * fx + ty * fy + tz * fz;
+    if (along < 1.2) continue;
+    const lat = Math.hypot(tx - fx * along, ty - fy * along, tz - fz * along);
+    const tol = (assist ? 1.15 : 0.62) + along * 0.028;
+    if (lat < tol && lat < bl) { bl = lat; best = { e, along, lat }; }
+  }
+  return best;
+}
+function startReload() {
+  const g = game, c = g && g.combat; if (!c || c.reload > 0 || c.mag >= c.magSize || g.phase !== 'playing') return;
+  c.reload = 1.45; input.fireHold = false; input.mouseDown = false; Sound.sfx('reload');
+}
+function damageEnemy(e, dmg, by) {
+  if (!e || e.state !== 'alive') return;
+  e.hp -= dmg; e.hitT = 0.14;
+  const f = world.enemyGroups[e.i]; if (f) f.userData.hit = 0.14;
+  if (e.hp <= 0) killEnemy(e, by);
+}
+function killEnemy(e, by) {
+  const g = game, c = g.combat; if (e.state === 'dead') return;
+  e.state = 'dead'; e.hp = 0; e.burst = 0; e.hitT = 0;
+  const f = world.enemyGroups[e.i]; if (f) { f.userData.dead = true; f.userData.deadT = 0; }
+  c.kills++; if (by === 'player') c.killsPlayer++;
+  Sound.sfx('kill');
+  const left = c.enemies.reduce((n, x) => n + (x.state === 'alive' ? 1 : 0), 0);
+  if (left === 0) {
+    c.cleared = true; c.air = null;
+    showBanner('AREA SECURE', 'good', 2.2);
+    const cro = c.allies.find(a => a.role === 'CRO');
+    if (cro) queueSay(cro.name + ' · Combat Rescue Officer', 'All hostiles down. Finish the rescue. Everyone goes home.', 4.4);
+  } else if (by === 'player' && g.time - _lastKillBark > 11 && c.chatterT <= 0) {
+    _lastKillBark = g.time; c.chatterT = 6;
+    const pool = c.allies.filter(a => a.role === 'SF' || a.role === 'SR');
+    const a = pool.length ? pool[(Math.random() * pool.length) | 0] : c.allies[0];
+    if (a && g.phase === 'playing') queueSay(a.name + ' · ' + a.role, ['Good hit! Keep them off the wreck!', 'Got him! Stay on the rescue, we have your flanks.', 'Hostile down! Press the rescue!'][(Math.random() * 3) | 0], 3.2);
+  }
+}
+function fireShot() {
+  const g = game, c = g.combat;
+  if (c.reload > 0 || c.fireCd > 0 || !primaryFireAllowed()) return;
+  if (c.mag <= 0) { Sound.sfx('empty'); startReload(); return; }
+  c.mag--; c.fireCd = 0.115; c.shots++; g.rifleKick = 1; Sound.sfx('shot');
+  if (save.settings.haptics) { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+  g.pitchTarget = clamp(g.pitchTarget + 0.007 + Math.random() * 0.006, -1.05, 1.05);
+  g.yawTarget += (Math.random() - 0.5) * 0.008; g.shake = Math.max(g.shake, 0.07);
+  const assist = isTouch.value, aim = aimEnemy(assist);
+  const cp = Math.cos(g.pitch), fx = -Math.sin(g.yaw) * cp, fy = Math.sin(g.pitch), fz = -Math.cos(g.yaw) * cp;
+  world.getMuzzleWorld(_mz);
+  let ex, ey, ez;
+  if (aim) {
+    const e = aim.e; ex = e.x; ey = e.y + 1.15; ez = e.z;
+    c.hitT = 0.1; c.hits++; Sound.sfx('hit');
+    world.spawnSparks(ex, ey, ez, 0xffc070, 8);
+    world.spawnTracer(_mz.x, _mz.y, _mz.z, ex, ey, ez, 0xffe2a0, 0.014);
+    damageEnemy(e, 34, 'player');
+  } else {
+    const spread = assist ? 1.4 : 0.8;
+    ex = g.x + fx * 38 + (Math.random() - 0.5) * spread * 2;
+    ey = g.y + 1.72 + fy * 38 + (Math.random() - 0.7) * spread;
+    ez = g.z + fz * 38;
+    const gy = world.terrainY(ex, ez); if (ey < gy + 0.3) { ey = gy + 0.12; world.spawnSparks(ex, ey, ez, 0xd8c4a0, 4); }
+    world.spawnTracer(_mz.x, _mz.y, _mz.z, ex, ey, ez, 0xffe2a0, 0.014);
+  }
+  world.spawnFlash(_mz.x, _mz.y, _mz.z, 0xffd27a, 0.85, 0.085);
+}
+function enemyTracer(e) {
+  const g = game, c = g.combat;
+  world.fighterMuzzle('enemy', e.i, _mz2);
+  if (e.pendingHit && !e.hitApplied) {
+    e.hitApplied = true;
+    world.spawnTracer(_mz2.x, _mz2.y, _mz2.z, g.x, g.y + 1.28, g.z, 0xff9a5a, 0.02);
+    hurtPlayer(5 + g.idx * 0.45, 'bullet', { gate: true });
+  } else {
+    const a = Math.random() * 6.28, r = 0.7 + Math.random() * 1.2;
+    world.spawnTracer(_mz2.x, _mz2.y, _mz2.z, g.x + Math.cos(a) * r, g.y + 1.2 + (Math.random() - 0.3) * 1.1, g.z + Math.sin(a) * r, 0xff9a5a, 0.02);
+    if (Math.random() < 0.45) Sound.sfx('whiz');
+  }
+  world.spawnFlash(_mz2.x, _mz2.y, _mz2.z, 0xffb060, 0.75, 0.075);
+}
+function updateCombat(dt) {
+  const g = game, c = g && g.combat; if (!c) return;
+  if (c.fireCd > 0) c.fireCd -= dt;
+  if (c.hitT > 0) c.hitT -= dt;
+  if (c.chatterT > 0) c.chatterT -= dt;
+  g.rifleKick = Math.max(0, g.rifleKick - dt * 9);
+  if (c.reload > 0) { c.reload -= dt; if (c.reload <= 0) { c.reload = 0; c.mag = c.magSize; Sound.sfx('beep'); } }
+  const active = g.phase === 'playing' || g.phase === 'extracting';
+  if (!active) { g.firing = false; g.aiming = false; return; }
+  if (!c.contact && g.time > 1.7) { c.contact = true; showBanner('CONTACT — RETURN FIRE', 'warn', 2.3); Sound.sfx('warn'); buzz([30, 40, 30]); }
+  if (c.startBarkT > 0) {
+    c.startBarkT -= dt;
+    if (c.startBarkT <= 0) { const sf = c.allies.find(a => a.role === 'SF'); if (sf) queueSay(sf.name + ' · Security Forces', 'Contact front! Hostiles by the wreck. Lay down fire — we have your flanks!', 4.2); }
+  }
+  const wantFire = (input.fireHold || input.keys.has('KeyF') || input.mouseDown) && primaryFireAllowed();
+  g.firing = wantFire; if (wantFire) fireShot();
+  g.aiming = !g.carrying && !!aimEnemy(isTouch.value);
+  let alive = 0;
+  for (const e of c.enemies) {
+    if (e.state !== 'alive') continue; alive++;
+    const sway = Math.sin(g.time * 0.55 + e.swA) * 0.85;
+    e.x = e.homeX + e.swx * sway; e.z = e.homeZ + e.swz * sway; e.y = world.terrainY(e.x, e.z);
+    const f = world.enemyGroups[e.i];
+    if (f) { f.position.x = e.x; f.position.z = e.z; f.position.y = e.y; f.rotation.y = Math.atan2(-(g.x - e.x), -(g.z - e.z)); }
+    if (e.hitT > 0) e.hitT -= dt;
+    if (!c.contact) continue;
+    if (e.burst > 0) { e.burstT -= dt; if (e.burstT <= 0) { e.burstT = 0.085; e.burst--; enemyTracer(e); if (!game || game.phase === 'failed' || game.phase === 'done') return; } }
+    e.fireT -= dt;
+    if (e.fireT <= 0 && e.burst <= 0) {
+      const dist = Math.hypot(g.x - e.x, g.z - e.z);
+      e.fireT = 2.2 + Math.random() * 1.3 - (g.idx >= 6 ? 0.2 : 0);
+      if (dist < 44) {
+        e.burst = 3; e.burstT = 0; e.hitApplied = false;
+        let p = 0.34 - dist * 0.006 - (g.moving ? 0.10 : 0) - (g.sprinting ? 0.10 : 0) - (g.carrying ? 0.04 : 0) - (g.waterCover ? 0.11 : 0);
+        p = clamp(p, 0.05, 0.30);
+        e.pendingHit = Math.random() < p;
+        Sound.sfx('enemyShot');
+      } else e.pendingHit = false;
+    }
+  }
+  if (!c.contact) return;
+  for (const a of c.allies) {
+    a.fireT -= dt; if (a.fireT > 0) continue;
+    a.fireT = (a.role === 'SR' ? 2.2 : a.role === 'CCT' ? 3.2 : a.role === 'SF' ? 2.6 : 2.8) + Math.random() * 0.9;
+    let target = null, bd = 1e9;
+    for (const e of c.enemies) { if (e.state !== 'alive') continue; const d = Math.hypot(e.x - a.x, e.z - a.z); if (d < bd) { bd = d; target = e; } }
+    if (!target) continue;
+    const af = world.allyGroups[a.i];
+    if (af) af.rotation.y = Math.atan2(-(target.x - a.x), -(target.z - a.z));
+    world.fighterMuzzle('ally', a.i, _mz);
+    const col = ROLE_COLOR[a.role] || 0xffe2a0, chance = a.role === 'SR' ? 0.62 : a.role === 'CCT' ? 0.5 : 0.45;
+    world.spawnFlash(_mz.x, _mz.y, _mz.z, col, 0.55, 0.075);
+    Sound.sfx('allyShot');
+    for (let k = 0; k < 2; k++) {
+      if (target.state !== 'alive') break;
+      const hit = Math.random() < chance;
+      const tx = hit ? target.x : target.x + (Math.random() - 0.5) * 2.2, tz = hit ? target.z : target.z + (Math.random() - 0.5) * 2.2, ty = target.y + (hit ? 1.1 : 0.4 + Math.random());
+      world.spawnTracer(_mz.x, _mz.y, _mz.z, tx, ty, tz, col, 0.018);
+      if (hit) damageEnemy(target, a.role === 'SR' ? 20 : 12, 'ally');
+    }
+  }
+  const cct = c.allies.find(a => a.role === 'CCT');
+  if (cct) {
+    if (c.air) {
+      c.air.t -= dt;
+      if (c.air.t <= 0) {
+        const tgt = c.enemies.find(e => e.i === c.air.i && e.state === 'alive') || c.enemies.find(e => e.state === 'alive');
+        if (tgt) { world.airStrikeFx(tgt.x, tgt.z); Sound.sfx('boom'); g.shake = Math.max(g.shake, 0.5); damageEnemy(tgt, 999, 'air'); }
+        c.air = null; c.airT = 22 + Math.random() * 6;
+        queueSay('Viper 2-1', 'Rounds out. One hostile down.', 3.2); c.chatterT = 6;
+      }
+    } else if (alive > 0) {
+      c.airT -= dt;
+      if (c.airT <= 0) {
+        const tgt = c.enemies.filter(e => e.state === 'alive').sort((a, b) => b.hp - a.hp)[0];
+        if (tgt) {
+          c.air = { t: 2.6, i: tgt.i }; Sound.sfx('beep');
+          queueSay(cct.name + ' · Combat Controller', 'Viper 2-1, this is ' + cct.name.split(' ').pop() + '. Hostile position marked. Gun run, danger close.', 4.6);
+          showBanner('AIR SUPPORT — GUN RUN', 'cool', 2.2);
+        } else c.airT = 10;
+      }
+    }
+  }
+}
+
 /* ---------- interaction, carry, delivery ---------- */
 function updateInteraction(dt) {
   const g = game; if (!g) return;
-  if (g.phase !== 'playing') { setAction(false); return; }
+  if (g.phase !== 'playing') { setAction(false); world.setRigBusy(false); return; }
   if (g.deliveryCooldown > 0) g.deliveryCooldown -= dt;
   const eff = skillEffects(save);
   let best = -1, bd = 99;
   for (const s of g.survivors) { if (s.state !== 'pending') continue; const d = Math.hypot(g.x - s.pos[0], g.z - s.pos[1]); if (d < bd) { bd = d; best = s.i; } }
-  g.targetIndex = (!g.carrying && bd < 1.95) ? best : -1;
+  g.targetIndex = (!g.carrying && bd < 2.15) ? best : -1;
   const s = g.targetIndex >= 0 ? g.survivors[g.targetIndex] : null;
+  const cro = g.combat && g.combat.allies.find(a => a.role === 'CRO');
+  const croTag = cro ? cro.name + ' · Combat Rescue Officer' : 'Senior';
+  const stepT = Math.max(0.55, eff.stabilizeTime * 0.56);
+  // Scared swimmers lose strength and shout while nobody is holding them.
+  for (const w of g.survivors) {
+    if (!w.water || w.state !== 'pending' || w.i === g.targetIndex) continue;
+    w.breath = Math.max(0, w.breath - dt);
+    if (w.breath <= 0) { failMission('drown', w); return; }
+    const stage = w.breath < 20 ? 3 : w.breath < 44 ? 2 : w.breath < 75 ? 1 : 0;
+    if (stage > w.shoutStage) {
+      w.shoutStage = stage;
+      if (stage === 1) prioritySay(w.name, '"Help! I can\'t hold on—!"', 2.4);
+      else if (stage === 2) prioritySay(w.name, '"I\'m going under! Please—!"', 2.4);
+      else { prioritySay('Senior', 'They are slipping under. Get to them now!', 2.8); }
+    }
+  }
   if (s) {
-    const near = bd < 1.95;
-    if (g.wantHold && near) {
+    if (g.wantHold && !s.grabbed && s.water) {
+      // A panicked swimmer climbs on the rescuer and pulls them under (as in real surf rescues).
+      s.grabbed = true; g.shake = Math.max(g.shake, 0.32); g.grabDip = 0.75;
+      g.fxTint = Math.min(0.55, (g.fxTint || 0) + 0.3); g.fxTintColor = '#58c4d8';
+      world.splashFx(s.pos[0], s.pos[1], 1.5); Sound.sfx('wave'); buzz([24, 36, 24]);
+      say(s.name, '"Don\'t let me go—!"', 2.0);
+      queueSay(croTag, 'They are climbing on you. Get behind them, get an arm under their arms, and talk them down.', 4.4);
+    }
+    if (!s.woundSaid && s.wound) { s.woundSaid = true; if (!s.water) queueSay(croTag, s.wound.radio, 4.8); }
+    if (g.wantHold) {
       if (g.progress <= 0) Sound.sfx('beep');
-      g.progress += dt / Math.max(0.9, eff.stabilizeTime);
-      if (g.progress >= 1) { completeStabilize(); return; }
+      g.progress += dt / stepT;
+      if (g.progress >= 1) {
+        g.progress = 0; s.step++;
+        world.setTreatment(s.i, s.step);
+        const px = s.pos[0], pz = s.pos[1], py = s.water ? (world.waterY || 0) + 0.5 : world.terrainY(px, pz) + 0.75;
+        world.spawnFlash(px, py, pz, s.water ? 0x9fe8f4 : 0xd8efc2, 1.15, 0.28);
+        if (s.water && s.step === 2) world.splashFx(px, pz, 0.9);
+        g.careSteps++;
+        if (s.step < s.wound.steps.length) { Sound.sfx('care'); buzz([16, 26, 16]); g.hudT = 0; updateObjective(); }
+        else { completeStabilize(); return; }
+      }
       setAction(true, g.progress, s);
     } else {
-      if (g.wantHold && !near && g.time - g.tickSaid > 2.5) { g.tickSaid = g.time; queueSay('Senior', 'Closer. Kneel beside them, then hold.', 2.3); }
-      if (!g.wantHold) g.progress = Math.max(0, g.progress - dt * 0.5);
+      if (g.progress > 0) g.progress = Math.max(0, g.progress - dt * 0.5);
       setAction(true, g.progress, s);
     }
-  } else { if (g.progress > 0) g.progress = 0; setAction(false); }
+  } else {
+    if (g.progress > 0) g.progress = Math.max(0, g.progress - dt * 0.6);
+    setAction(false);
+  }
+  world.setRigBusy(!!(s && g.wantHold));
   if (g.carrying && g.deliveryCooldown <= 0) {
     const dl = Math.hypot(g.x - g.cfg.lz.x, g.z - g.cfg.lz.z);
     if (dl < 4.0) deliverSurvivor();
@@ -870,20 +1277,25 @@ function updateInteraction(dt) {
 }
 function completeStabilize() {
   const g = game, s = g.survivors[g.targetIndex]; if (!s) return;
-  s.state = 'carrying'; g.carrying = s; g.carryIndex = s.i; g.progress = 0; g.targetIndex = -1; g.wantHold = false;
+  s.state = 'carrying'; g.carrying = s; g.carryIndex = s.i; g.progress = 0; g.targetIndex = -1; g.wantHold = false; g.carryWater = !!s.water;
   resetInput(); setAction(false);
+  world.setTreatment(s.i, s.wound ? s.wound.steps.length : 0);
   world.hideSurvivor(s.i); world.setCarryRig(true, s.i);
   Sound.sfx('pickup'); buzz([18, 30, 24]); g.shake = Math.max(g.shake, 0.12);
+  if (s.water) { world.splashFx(s.pos[0], s.pos[1], 1.1); showBanner('STRAP ON — TOW TO SHORE', 'good', 1.9); }
   const ln = g.cfg.lines && g.cfg.lines.pickup; if (ln) say(ln.who, ln.text, 4.0);
   try { if (window.LLProfile) { window.LLProfile.unlock('ga_first_rescue'); window.LLProfile.score(25); } } catch (e) {}
   updateObjective(); g.hudT = 0;
 }
 function deliverSurvivor() {
   const g = game, s = g.survivors[g.carryIndex]; if (!s) { g.carrying = null; g.carryIndex = -1; return; }
-  s.state = 'safe'; g.carrying = null; g.carryIndex = -1; g.rescued++;
+  const wasWater = !!s.water;
+  s.state = 'safe'; g.carrying = null; g.carryIndex = -1; g.carryWater = false; g.rescued++;
   world.setCarryRig(false); world.dropDelivered(s.i, g.yaw + Math.PI * 0.5); world.lzActive = true;
+  world.setRigBusy(false); g.rifleKick = 0;
   g.deliveryCooldown = 0.7; g.shake = Math.max(g.shake, 0.1); g.health = Math.min(g.maxHealth, g.health + 8 + 2 * save.skills.endurance);
   Sound.sfx('deliver'); buzz([20, 30, 40]);
+  if (wasWater) { g.hoists++; showBanner('HOISTED — ABOARD', 'good', 1.8); Sound.sfx('wave'); }
   const lines = (g.cfg.lines && g.cfg.lines.deliver) || []; const ln = lines[s.i]; if (ln) say(ln.who, ln.text, 4.2);
   const allSafe = g.survivors.every(x => x.state === 'safe');
   if (allSafe) {
@@ -908,7 +1320,8 @@ function finishMission() {
     save.servicePoints += points;
   }
   const base = 100 + g.survivors.length * 150, healthBonus = Math.round(Math.max(0, g.health) / g.maxHealth * 80);
-  g.score = base + timeBonus * 60 + healthBonus + (firstClear ? 0 : 40);
+  const combatBonus = g.combat ? g.combat.kills * 35 : 0;
+  g.score = base + timeBonus * 60 + healthBonus + combatBonus + (firstClear ? 0 : 40);
   save.totalRescues += g.survivors.length; save.totalScore += g.score; save.totalTime += g.time;
   if (!save.bestTimes[idx] || g.time < save.bestTimes[idx]) save.bestTimes[idx] = Math.round(g.time);
   save.commandChief = save.rankIndex >= 9;
@@ -943,6 +1356,8 @@ function showResultModal(g, r) {
       <div class="result-stat"><b>${acc}%</b><small>Health left</small></div>
       <div class="result-stat"><b>${r.timeBonus ? 'Under' : 'Over'}</b><small>Par ${fmtTime(cfg.par)}</small></div>
     </div>`;
+  if (g.combat && g.combat.enemies.length) html += `<div class="result-combat"><b>${g.combat.kills}</b> hostile${g.combat.kills === 1 ? '' : 's'} neutralized · <b>${g.combat.killsPlayer}</b> by your carbine · <b>${g.combat.shots}</b> rounds fired</div>`;
+  if (g.careSteps || g.hoists) html += `<div class="result-combat result-care"><b>${g.careSteps}</b> care steps done${g.hoists ? ` · <b>${g.hoists}</b> pulled from the sea` : ''}</div>`;
   if (r.promoted) {
     const rk = RANKS[rankNow];
     html += `<div class="promo-box"><div class="emb">${emblemSvg(rankNow)}</div><div class="txt"><small>Effective immediately · +${r.points} service points</small><b>${rk.code} ${rk.title}</b><span>${rk.sub}</span></div></div>`;
@@ -955,23 +1370,24 @@ function showResultModal(g, r) {
   else html += `<div class="modal-actions"><button class="btn gold" type="button" data-res="record">Continue</button><button class="btn ghost" type="button" data-res="replay">Replay Operation</button></div>`;
   $('result-card').innerHTML = html; openModal('modal-result');
 }
-function failMission() {
+function failMission(reason = '', s = null) {
   const g = game; if (!g || g.phase === 'done' || g.phase === 'failed') return;
   g.phase = 'failed'; resetInput(); clearRadio(); hideBanner(); setAction(false);
   $('game-screen').classList.remove('playing');
   Sound.sfx('hurt');
   const n = g.survivors.length, home = g.survivors.filter(s => s.state === 'safe').length;
+  const drowned = reason === 'drown' && s;
   $('result-card').innerHTML = `<button class="modal-x" type="button" aria-label="Close result" data-res="record">×</button>
     <div class="kick">${g.cfg.kicker}</div>
-    <div class="result-stamp bad">Evacuated</div>
-    <h2 id="result-title">You went down.</h2>
+    <div class="result-stamp bad">${drowned ? 'Lost in the water' : 'Evacuated'}</div>
+    <h2 id="result-title">${drowned ? 'You were too late.' : 'You went down.'}</h2>
     <div class="result-sub">“${g.cfg.note}”</div>
     <div class="result-stats">
       <div class="result-stat"><b>${fmtTime(g.time)}</b><small>Time on scene</small></div>
       <div class="result-stat"><b>${home}/${n}</b><small>Brought home</small></div>
       <div class="result-stat"><b>${g.cfg.hazardName.split(' ')[0]}</b><small>Hazard</small></div>
     </div>
-    <p style="margin-top:11px;font-size:13.5px;line-height:1.6;color:#cbbda8">You were hurt before everyone was home. Nobody is left behind: your team pulled you out and finished the rescue. Rest, breathe, and go again. The next step is still there.</p>
+    <p style="margin-top:11px;font-size:13.5px;line-height:1.6;color:#cbbda8">${drowned ? `${shortName(s.name)} went under before you could reach them. The sea does not wait. Get in the water sooner, calm them first, and get flotation under their arms.` : 'You were hurt before everyone was home. Nobody is left behind: your team pulled you out and finished the rescue. Rest, breathe, and go again. The next step is still there.'}</p>
     <div class="modal-actions"><button class="btn gold" type="button" data-res="retry">Try Again</button><button class="btn ghost" type="button" data-res="record">Service Record</button></div>`;
   openModal('modal-result');
 }
@@ -997,8 +1413,11 @@ function stepGame(dt) {
   if (g.pendingRadio) { g.pendingRadio.t -= dt; if (g.pendingRadio.t <= 0) { const pr = g.pendingRadio; g.pendingRadio = null; say(pr.who, pr.text, pr.dur); } }
   if (g.hintT > 0) { g.hintT -= dt; if (g.hintT <= 0) $('touch-hint').classList.remove('on'); }
   if (g.phase === 'playing' || g.phase === 'extracting') {
-    updatePlayer(dt); updateHazards(dt);
-    if (g.phase === 'playing') updateInteraction(dt); else setAction(false);
+    updatePlayer(dt); updateCombat(dt);
+    if (game && (game.phase === 'playing' || game.phase === 'extracting')) {
+      updateHazards(dt);
+      if (game && game.phase === 'playing') updateInteraction(dt); else setAction(false);
+    }
   } else if (g.phase === 'clearing') {
     g.clearingT -= dt;
     g.vx *= Math.exp(-9 * dt); g.vz *= Math.exp(-9 * dt);
@@ -1006,7 +1425,10 @@ function stepGame(dt) {
     camera.position.set(g.x, g.y + 1.72, g.z); camera.rotation.set(g.pitch, g.yaw, 0);
     if (g.clearingT <= 0) finishMission();
   }
-  if (world) world.update(dt, g.time);
+  if (world) {
+    world.update(dt, g.time);
+    if (world.rigRifle) { const k = g.rifleKick || 0, rb = world.rifleBase; world.rigRifle.position.set(rb.x, rb.y - k * 0.012, rb.z + k * 0.055); world.rigRifle.rotation.x = rb.rx - k * 0.075; }
+  }
 }
 function frame(now) {
   requestAnimationFrame(frame);

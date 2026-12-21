@@ -91,6 +91,8 @@ export class World {
     this.qMul = this.quality === 'high' ? 1 : this.quality === 'medium' ? 0.82 : 0.5;
     this.rng = makeRng(cfg.terrain.seed * 7919 + 101);
     this.bounds = cfg.terrain.bounds;
+    this.waterY = cfg.theme.water != null ? (cfg.terrain.waterY != null ? cfg.terrain.waterY : 0) : null;
+    this._towing = false; this._carryOn = false;
     this.colliders = []; this.strikes = []; this.effects = []; this.zones = [];
     this.time = 0; this.flash = 0; this.lzActive = false; this.strikeCount = 0;
     this.onStrikeDetonate = null;
@@ -109,6 +111,7 @@ export class World {
     this.buildParticles();
     this.buildRig();
     this.buildSurvivors();
+    this.buildForces();
   }
 
   /* ---------------- terrain ---------------- */
@@ -683,7 +686,7 @@ export class World {
     const gyHere = gy;
     // A few stacked supply cases beside the LZ.
     const caseMat = std(0x4c5a63, { roughness: 0.7 }); const bandMat = std(0xe8a33d, { roughness: 0.55, emissive: 0x5a3c0c, emissiveIntensity: 0.3 });
-    const cx = cfg.lz.x + 2.7, cz = cfg.lz.z + 0.9, cy = this.terrainY(cx, cz);
+    const cx = cfg.lz.x + 4.3, cz = cfg.lz.z + 0.4, cy = this.terrainY(cx, cz);
     for (let i = 0; i < 2; i++) {
       const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.55, 0.6), caseMat); box.position.set(cx + i * 0.05, cy + 0.28 + i * 0.56, cz - i * 0.12); box.rotation.y = 0.3 + i * 0.4; this.addShadow(box, true, true); this.scene.add(box);
       const band = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.08, 0.64), bandMat); band.position.copy(box.position); band.rotation.copy(box.rotation); this.scene.add(band);
@@ -766,7 +769,35 @@ export class World {
     const scr = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.007, 0.13), screen); scr.position.set(0, 0.034, -0.008); dev.add(scr);
     const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.11, 5), device); ant.position.set(0.07, 0.05, -0.105); ant.rotation.x = 0.35; dev.add(ant);
     for (let i = 0; i < 4; i++) { const dot = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.002, 0.02), new THREE.MeshBasicMaterial({ color: i === 0 ? 0xffd88a : 0x2f7f76, toneMapped: false })); dot.position.set(0.052, 0.04, 0.015 + i * 0.025); dev.add(dot); }
-    this.rigLocator.visible = true;
+    this.rigLocator.visible = false;
+    /* carbine in the right hand */
+    const rifle = this.rigRifle = new THREE.Group(); rifle.position.set(0.105, -0.205, -0.3); rifle.rotation.set(0.02, 0.02, -0.025); root.add(rifle);
+    {
+      const gm = (c) => new THREE.MeshBasicMaterial({ color: c });
+      const metal = gm(0x262b2f), metal2 = gm(0x15181b), tanR = gm(0x7a6547), gloveR = gm(0x1d1b19), sleeve = gm(0x6e5c43);
+      const tealDot = new THREE.MeshBasicMaterial({ color: 0x7de6d2, toneMapped: false });
+      const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); rifle.add(m); return m; };
+      add(new THREE.BoxGeometry(0.052, 0.072, 0.3), metal, 0, 0, -0.06);
+      add(new THREE.BoxGeometry(0.03, 0.02, 0.34), metal2, 0, 0.052, -0.12);
+      add(new THREE.BoxGeometry(0.052, 0.06, 0.22), tanR, 0, 0.004, -0.31);
+      add(new THREE.CylinderGeometry(0.011, 0.011, 0.34, 6), metal2, 0, 0.012, -0.5, Math.PI / 2, 0, 0);
+      add(new THREE.CylinderGeometry(0.019, 0.019, 0.055, 6), metal, 0, 0.012, -0.68, Math.PI / 2, 0, 0);
+      add(new THREE.BoxGeometry(0.045, 0.085, 0.17), metal2, 0, -0.008, 0.17);
+      add(new THREE.BoxGeometry(0.052, 0.11, 0.026), tanR, 0, -0.014, 0.262);
+      add(new THREE.CylinderGeometry(0.017, 0.017, 0.14, 6), metal, 0, 0.02, 0.12, Math.PI / 2, 0, 0);
+      add(new THREE.BoxGeometry(0.036, 0.14, 0.068), metal2, 0, -0.105, -0.03, 0.22, 0, 0);
+      add(new THREE.BoxGeometry(0.034, 0.1, 0.048), metal2, 0, -0.078, 0.092, 0.32, 0, 0);
+      add(new THREE.BoxGeometry(0.024, 0.03, 0.02), metal2, 0, 0.078, 0.05);
+      add(new THREE.BoxGeometry(0.014, 0.046, 0.016), metal2, 0, 0.088, -0.39);
+      add(new THREE.BoxGeometry(0.012, 0.006, 0.004), tealDot, 0, 0.095, 0.062);
+      const rh = add(new THREE.SphereGeometry(0.048, 10, 8), gloveR, 0.012, -0.09, 0.108); rh.scale.set(1.05, 0.92, 1.28);
+      add(new THREE.CapsuleGeometry(0.046, 0.26, 4, 8), sleeve, 0.125, -0.25, 0.19, 1.0, -0.15, -0.34);
+      const lh = add(new THREE.SphereGeometry(0.05, 10, 8), gloveR, -0.016, -0.06, -0.31); lh.scale.set(1.12, 0.74, 1.4);
+      add(new THREE.CapsuleGeometry(0.045, 0.3, 4, 8), sleeve, -0.165, -0.235, -0.14, 1.12, 0.3, 1.02);
+      this.muzzleLocal = new THREE.Vector3(0.083, -0.193, -1.01);
+    }
+    this.rifleBase = { x: 0.105, y: -0.205, z: -0.3, rx: 0.02 };
+    this.rigBusy = false;
     const carry = this.rigCarry = new THREE.Group(); root.add(carry);
     carry.position.set(0.02, -0.24, -0.38); carry.scale.setScalar(0.92);
     // Flat, unlit materials keep the carried figure readable at arm's length,
@@ -787,11 +818,31 @@ export class World {
     const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.34, 4, 8), flat(0x6a5b46)); armL.position.set(-0.3, -0.64, -0.53); armL.rotation.set(1.1, 0.0, -0.85); carry.add(armL);
     const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.34, 4, 8), flat(0x6a5b46)); armR.position.set(0.42, -0.64, -0.53); armR.rotation.set(1.1, 0.0, 0.85); carry.add(armR);
     carry.visible = false;
+    // First-person tow: the survivor's collar, head, and one arm ride at the lower left while you swim.
+    const tow = this.rigTow = new THREE.Group(); root.add(tow);
+    tow.position.set(-0.24, -0.32, -0.92); tow.scale.setScalar(0.88);
+    const towCollar = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.075, 8, 20), flat(0xff8a2e)); towCollar.rotation.x = Math.PI / 2 - 0.35; tow.add(towCollar);
+    const towBand = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.026, 6, 20), flat(0xf4f0e4)); towBand.rotation.x = Math.PI / 2 - 0.35; towBand.position.y = 0.03; tow.add(towBand);
+    const towHead = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), flat(0x9a6f50)); towHead.position.set(0.02, 0.06, -0.02); tow.add(towHead);
+    const towCap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 8), this.towCapMat = flat(0x33443a)); towCap.position.set(0.03, 0.15, -0.02); towCap.scale.set(1.04, 0.56, 1.06); tow.add(towCap);
+    const towArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.3, 4, 8), this.towArmMat = flat(0x4f7a8a)); towArm.position.set(0.26, 0.05, 0.02); towArm.rotation.z = -0.85; tow.add(towArm);
+    tow.visible = false;
     root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; } });
   }
 
+  syncRig() {
+    if (this.rigRifle) this.rigRifle.visible = !this.rigCarry.visible && !this.rigBusy && !this._towing;
+    if (this.rigLocator) this.rigLocator.visible = false;
+  }
+  setRigBusy(on) {
+    on = !!on; if (this.rigBusy === on) return; this.rigBusy = on; this.syncRig();
+  }
+  getMuzzleWorld(out) {
+    this.camera.updateMatrixWorld(true);
+    return out.copy(this.muzzleLocal).applyMatrix4(this.camera.matrixWorld);
+  }
   setCarryRig(on, index = 0) {
-    this.rigCarry.visible = !!on; this.rigLocator.visible = !on;
+    this._carryOn = !!on; this.rigCarry.visible = !!on && !this._towing; this.syncRig();
     if (on) {
       const suits = [0x66553f, 0x46545c, 0x63503f, 0x4f4438], caps = [0x7c1f2c, 0x33443a, 0x1f3a55, 0x6a2d2a];
       this.carryTorsoMat.color.setHex(suits[index % suits.length]);
@@ -800,7 +851,7 @@ export class World {
   }
 
   /* ---------------- survivors ---------------- */
-  makeSurvivorGroup(index, delivered = false) {
+  makeSurvivorGroup(index, delivered = false, spec = null) {
     const g = new THREE.Group();
     const suits = [0x9a8460, 0x586b74, 0x8d6a4d, 0x6f5a49], caps = [0x7c1f2c, 0x33443a, 0x1f3a55, 0x6a2d2a];
     const suit = std(suits[index % suits.length], { roughness: 0.92, emissive: 0x241c12, emissiveIntensity: 0.28 });
@@ -829,21 +880,197 @@ export class World {
       put(new THREE.BoxGeometry(1.15, 0.1, 0.84), blanketMat, -0.1, 0.42, 0, 0.02, 0.04, 0.02);
       put(new THREE.BoxGeometry(0.22, 0.12, 0.78), blanketMat, 0.44, 0.4, 0, 0, 0, 0.1);
     }
+    if (!delivered) {
+      // The wound shows in red, then each care step adds a dressing in world space.
+      const w = spec && spec.wound;
+      const region = w ? w.region : 'leg';
+      const rpos = { thigh: [-0.52, 0.45, 0.13], leg: [-0.78, 0.4, 0.1], arm: [0.24, 0.6, -0.34], chest: [0.08, 0.53, 0.02], head: [0.6, 0.53, 0.05] }[region] || [-0.52, 0.45, 0.13];
+      const spot = put(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe0452f }), rpos[0], rpos[1], rpos[2]);
+      spot.scale.set(1.3, 0.55, 1.15);
+      g.userData.woundSpot = spot;
+      const bandages = [];
+      const stepN = w ? w.steps.length : 0;
+      const wrapCols = [0xf2ead6, 0xe2d7bd, 0xc9b790];
+      for (let k = 0; k < stepN; k++) {
+        const b = new THREE.Group();
+        const mat = std(wrapCols[k % 3], { roughness: 0.9, emissive: 0x3a3428, emissiveIntensity: 0.35 });
+        const blanket = (cx, cy, cz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.84), mat); m.position.set(cx, cy, cz); b.add(m); };
+        if (region === 'thigh' || region === 'leg') {
+          const cx = region === 'thigh' ? -0.52 : -0.78;
+          const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.165 + k * 0.015, 0.165 + k * 0.015, 0.17 + k * 0.04, 10), mat);
+          wrap.rotation.z = Math.PI / 2; wrap.position.set(cx - k * 0.02, 0.28, 0.12); b.add(wrap);
+          if (k === stepN - 1) blanket(-0.24, 0.54, 0);
+        } else if (region === 'arm') {
+          const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.105 + k * 0.012, 0.105 + k * 0.012, 0.2 + k * 0.05, 9), mat);
+          wrap.rotation.set(0.2, 0, 1.1); wrap.position.set(0.24, 0.72 - k * 0.02, -0.34); b.add(wrap);
+          if (k === stepN - 1) blanket(0.0, 0.57, 0.0);
+        } else if (region === 'chest') {
+          const pad = new THREE.Mesh(new THREE.BoxGeometry(0.28 + k * 0.05, 0.07, 0.3 + k * 0.06), mat);
+          pad.position.set(0.08, 0.555 + k * 0.008, 0.02); pad.rotation.x = 0.12; b.add(pad);
+          if (k === stepN - 1) blanket(-0.24, 0.54, 0);
+        } else {
+          const wrap = new THREE.Mesh(new THREE.SphereGeometry(0.175, 10, 8), mat);
+          wrap.position.set(0.62, 0.4, 0); wrap.scale.set(1.0, 0.62, 1.02); b.add(wrap);
+          if (k === stepN - 1) blanket(-0.24, 0.54, 0);
+        }
+        b.visible = false; g.add(b); bandages.push(b);
+      }
+      g.userData.bandages = bandages;
+    }
+    return g;
+  }
+
+  // A panicked swimmer: only head, shoulders, and arms show above the waterline.
+  makeSwimmerGroup(index, spec) {
+    const g = new THREE.Group();
+    const flat = (c) => new THREE.MeshBasicMaterial({ color: c });
+    const suits = [0xc27a3a, 0x4f7a8a, 0x8a6a4e, 0x6f5a49], caps = [0xe0a13a, 0x33443a, 0x3a6a8a, 0x6a2d2a];
+    const suit = flat(suits[index % suits.length]), skin = flat(0xc08a66), capM = flat(caps[index % caps.length]);
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.23, 0.34, 4, 10), suit); torso.position.y = -0.02; torso.scale.set(1.12, 1, 0.84); g.add(torso);
+    const vest = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.3), flat(index % 2 ? 0x2f3f48 : 0xd9822b)); vest.position.y = 0.03; g.add(vest);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.175, 12, 10), skin); head.position.set(0, 0.34, 0); g.add(head);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.195, 12, 8), capM); cap.position.set(0, 0.42, 0.01); cap.scale.set(1.04, 0.56, 1.06); cap.rotation.z = -0.1; g.add(cap);
+    const arms = [];
+    for (const sx of [-1, 1]) {
+      const arm = new THREE.Group(); arm.position.set(sx * 0.33, 0.26, 0);
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.32, 4, 8), suit); upper.position.y = 0.19; arm.add(upper);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), skin); hand.position.y = 0.38; arm.add(hand);
+      g.add(arm); arms.push(arm);
+    }
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.095, 8, 20), flat(0xff8a2e)); collar.rotation.x = Math.PI / 2; collar.position.y = 0.1; collar.visible = false; g.add(collar);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.445, 0.032, 6, 20), flat(0xf4f0e4)); band.rotation.x = Math.PI / 2; band.position.y = 0.15; band.visible = false; g.add(band);
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.03, 6, 20), flat(0xffe08a)); strap.rotation.x = Math.PI / 2; strap.position.y = 0.05; strap.visible = false; g.add(strap);
+    g.userData = { water: true, arms, collar, band, strap, calm: false, phase: index * 1.7, bandages: [], woundSpot: null };
     return g;
   }
 
   buildSurvivors() {
     this.survivorGroups = [];
     this.cfg.survivors.forEach((spec, i) => {
-      const g = this.makeSurvivorGroup(i, false);
-      const [x, z] = spec.pos, gy = this.terrainY(x, z);
-      g.position.set(x, gy + 0.02, z); g.rotation.y = 0.7 + i * 1.9;
+      const [x, z] = spec.pos;
+      let g;
+      if (spec.water) {
+        g = this.makeSwimmerGroup(i, spec);
+        g.position.set(x, this.waterY != null ? this.waterY : 0, z); g.rotation.y = 0.5 + i * 1.3;
+      } else {
+        g = this.makeSurvivorGroup(i, false, spec);
+        const gy = this.terrainY(x, z);
+        g.position.set(x, gy + 0.02, z); g.rotation.y = 0.7 + i * 1.9;
+      }
       this.scene.add(g); this.survivorGroups.push(g);
-      const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffc36a, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false }));
-      beacon.position.set(0, 0.95, 0); beacon.scale.set(2.4, 2.4, 1); g.add(beacon); g.userData.beacon = beacon;
+      const beacon = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: spec.water ? 0x9fe8f4 : 0xffc36a, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false }));
+      beacon.position.set(0, spec.water ? 0.78 : 0.95, 0); beacon.scale.set(2.4, 2.4, 1); g.add(beacon); g.userData.beacon = beacon;
+      g.userData.water = !!spec.water;
     });
   }
 
+  // done = number of care steps finished (0..steps). Drives bandages, collar, strap.
+  setTreatment(i, done) {
+    const g = this.survivorGroups && this.survivorGroups[i]; if (!g) return;
+    const u = g.userData; done = Math.max(0, done | 0);
+    if (u.water) {
+      u.calm = done >= 1;
+      if (u.collar) u.collar.visible = done >= 2;
+      if (u.band) u.band.visible = done >= 2;
+      if (u.strap) u.strap.visible = done >= 3;
+    } else {
+      if (u.woundSpot) u.woundSpot.visible = done < 1;
+      if (u.bandages) u.bandages.forEach((b, k) => { b.visible = k < done; });
+    }
+  }
+
+  splashFx(x, z, strength = 1) {
+    const y = this.waterY != null ? this.waterY : this.terrainY(x, z);
+    this.spawnBurst({ x, z, y, radius: 1.5 * strength, def: { particle: 'water', color: 0xcfefff } });
+  }
+
+  /* ---------------- allied airmen and hostile fighters ---------------- */
+  buildForces() {
+    this.allyGroups = []; this.enemyGroups = [];
+    const mk = (spec, isEnemy, i, list) => {
+      const f = this.makeFighter(spec, isEnemy, i);
+      const gy = this.terrainY(spec.pos[0], spec.pos[1]);
+      f.position.set(spec.pos[0], gy, spec.pos[1]);
+      f.rotation.y = isEnemy ? Math.PI : (i === 0 ? 0.22 : i === 1 ? -0.18 : i === 2 ? 0.04 : -0.3);
+      f.userData.groundY = gy;
+      const blob = new THREE.Mesh(new THREE.CircleGeometry(0.44, 14), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
+      blob.rotation.x = -Math.PI / 2; blob.position.set(spec.pos[0], gy + 0.035, spec.pos[1]); blob.renderOrder = 1; this.scene.add(blob); f.userData.blob = blob;
+      this.scene.add(f); list.push(f);
+    };
+    (this.cfg.team || []).forEach((m, i) => mk(m, false, i, this.allyGroups));
+    (this.cfg.hostiles || []).forEach((h, i) => mk(h, true, i, this.enemyGroups));
+  }
+
+  makeFighter(spec, isEnemy, index) {
+    const g = new THREE.Group(); g.rotation.order = 'YXZ';
+    const role = isEnemy ? 'HOSTILE' : spec.role;
+    const pal = {
+      CRO: { suit: 0x7a7250, pants: 0x5d5740, hat: 0x8c2634, band: 0xe8a33d },
+      CCT: { suit: 0x667a6e, pants: 0x4c5c54, hat: 0x74828e, band: 0x7dd8c7 },
+      SF: { suit: 0x445d7a, pants: 0x33465c, hat: 0x2a4c70, band: 0x6fa8e8 },
+      SR: { suit: 0x647549, pants: 0x4e5b3d, hat: 0x62754b, band: 0xa8c784 },
+      HOSTILE: { suit: 0x4c473a, pants: 0x36332b, hat: 0x3a3e32, band: 0xb13a2c }
+    }[role] || { suit: 0x555555, pants: 0x3a3a3a, hat: 0x333333, band: 0xcccccc };
+    // Flat, unlit colors keep the squad readable beside the task light.
+    const fm = (c) => new THREE.MeshBasicMaterial({ color: c });
+    const suit = fm(pal.suit), pants = fm(pal.pants), hat = fm(pal.hat), skin = fm(0xb98562), dark = fm(0x15171b);
+    const band = fm(pal.band), vestM = fm(isEnemy ? 0x34322a : 0x2f363f);
+    const put = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); g.add(m); return m; };
+    for (const sx of [-0.13, 0.13]) { put(new THREE.CapsuleGeometry(0.095, 0.6, 4, 8), pants, sx, 0.5, 0); put(new THREE.BoxGeometry(0.19, 0.12, 0.3), dark, sx, 0.06, -0.04); }
+    const torso = put(new THREE.CapsuleGeometry(0.21, 0.42, 5, 10), suit, 0, 1.16, 0); torso.scale.set(1.12, 1, 0.82);
+    put(new THREE.BoxGeometry(0.46, 0.4, 0.27), vestM, 0, 1.2, 0);
+    put(new THREE.BoxGeometry(0.12, 0.07, 0.06), band, 0, 1.36, -0.165);
+    put(new THREE.CylinderGeometry(0.078, 0.082, 0.07, 8), band, 0.3, 1.33, 0, 0, 0, 0.2); put(new THREE.CylinderGeometry(0.078, 0.082, 0.07, 8), band, -0.3, 1.33, 0, 0, 0, -0.2);
+    put(new THREE.SphereGeometry(0.145, 12, 10), skin, 0, 1.7, 0).scale.set(1, 1.02, 0.96);
+    if (isEnemy) {
+      const wrap = put(new THREE.SphereGeometry(0.15, 12, 8), fm(0x1c1a17, 0.2), 0, 1.66, -0.01); wrap.scale.set(1.02, 0.72, 1.0);
+      const helm = put(new THREE.SphereGeometry(0.175, 12, 8), hat, 0, 1.77, 0); helm.scale.set(1.04, 0.72, 1.08);
+    } else {
+      const beret = put(new THREE.SphereGeometry(0.165, 12, 8), hat, 0.01, 1.79, 0.01); beret.scale.set(1.04, 0.52, 1.06); beret.rotation.z = -0.14;
+      if (role === 'SR') { const hood = put(new THREE.SphereGeometry(0.19, 10, 8), fm(0x3f4a30, 0.22), 0, 1.74, 0.03); hood.scale.set(1.15, 0.8, 1.0); }
+    }
+    if (role === 'CCT') {
+      put(new THREE.BoxGeometry(0.3, 0.38, 0.16), fm(0x343c36, 0.22), 0, 1.22, 0.21);
+      put(new THREE.CylinderGeometry(0.012, 0.012, 0.78, 5), dark, 0.15, 1.7, 0.24);
+      put(new THREE.BoxGeometry(0.05, 0.03, 0.02), new THREE.MeshBasicMaterial({ color: 0x7de6d2, toneMapped: false }), 0.15, 1.98, 0.24);
+    }
+    for (const sx of [-1, 1]) {
+      put(new THREE.CapsuleGeometry(0.072, 0.3, 4, 8), suit, sx * 0.27, 1.2, -0.14, 1.32, sx * -0.28, 0);
+      put(new THREE.SphereGeometry(0.072, 8, 6), dark, sx * 0.12, 1.2, -0.36);
+    }
+    const rifle = new THREE.Group(); rifle.position.set(0.13, 1.21, -0.34); g.add(rifle);
+    const rmetal = fm(0x2c3237), rtan = fm(isEnemy ? 0x5a4a34 : 0x8a7350);
+    const rput = (geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; rifle.add(m); return m; };
+    rput(new THREE.BoxGeometry(0.05, 0.065, 0.34), rmetal, 0, 0, -0.08);
+    rput(new THREE.BoxGeometry(0.045, 0.052, 0.2), rtan, 0, 0.002, -0.33);
+    rput(new THREE.CylinderGeometry(0.013, 0.013, 0.34, 6), rmetal, 0, 0.012, -0.55, Math.PI / 2);
+    rput(new THREE.BoxGeometry(0.036, 0.12, 0.06), rmetal, 0, -0.09, -0.03, 0.2);
+    rput(new THREE.BoxGeometry(0.046, 0.085, 0.16), rmetal, 0, -0.006, 0.16);
+    if (role === 'SR') rput(new THREE.CylinderGeometry(0.022, 0.022, 0.3, 6), rmetal, 0.04, 0.07, -0.14, Math.PI / 2);
+    const muzzle = new THREE.Object3D(); muzzle.position.set(0, 0.012, -0.72); rifle.add(muzzle);
+    g.userData = { muzzle, role, isEnemy, dead: false, deadT: 0, hit: 0, fallSign: index % 2 ? 1 : -1 };
+    return g;
+  }
+
+  fighterMuzzle(kind, i, out) {
+    const f = (kind === 'enemy' ? this.enemyGroups : this.allyGroups)[i];
+    if (!f) return out;
+    return f.userData.muzzle.getWorldPosition(out);
+  }
+
+  // While towing a survivor through deep water the hands are on them, not in a carry rig.
+  setTowing(on, index = 0) {
+    on = !!on;
+    if (on) {
+      const suits = [0xc27a3a, 0x4f7a8a, 0x8a6a4e, 0x6f5a49], caps = [0xe0a13a, 0x33443a, 0x3a6a8a, 0x6a2d2a];
+      if (this.towCapMat) this.towCapMat.color.setHex(caps[index % caps.length]);
+      if (this.towArmMat) this.towArmMat.color.setHex(suits[index % suits.length]);
+    }
+    if (this._towing === on) return; this._towing = on;
+    if (this.rigCarry) this.rigCarry.visible = this._carryOn && !on;
+    if (this.rigTow) this.rigTow.visible = on;
+    this.syncRig();
+  }
   hideSurvivor(i) { const g = this.survivorGroups[i]; if (g) g.visible = false; }
   dropDelivered(i, rot) {
     const g = this.makeSurvivorGroup(i, true);
@@ -853,10 +1080,56 @@ export class World {
     this.scene.add(g); return g;
   }
 
+  /* ---------------- combat effects ---------------- */
+  spawnTracer(ax, ay, az, bx, by, bz, color = 0xffd58a, rad = 0.028) {
+    const dx = bx - ax, dy = by - ay, dz = bz - az, len = Math.hypot(dx, dy, dz);
+    if (len < 0.05) return;
+    if (!this._up) this._up = new THREE.Vector3(0, 1, 0);
+    const geo = new THREE.CylinderGeometry(rad, rad, len, 5, 1, true);
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const m = new THREE.Mesh(geo, mat); m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2);
+    m.quaternion.setFromUnitVectors(this._up, this._dir ? this._dir.set(dx / len, dy / len, dz / len) : (this._dir = new THREE.Vector3(dx / len, dy / len, dz / len)));
+    m.frustumCulled = false; this.scene.add(m);
+    this.effects.push({ kind: 'tracer', mesh: m, mat, life: 0, max: 0.085 });
+  }
+
+  spawnFlash(x, y, z, color = 0xffd27a, size = 0.6, life = 0.07) {
+    const mat = new THREE.SpriteMaterial({ map: this.glowTex, color, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false });
+    const sprite = new THREE.Sprite(mat); sprite.position.set(x, y, z); sprite.scale.setScalar(size); this.scene.add(sprite);
+    this.effects.push({ kind: 'muzzle', sprite, mat, life: 0, max: life, scale: size });
+  }
+
+  spawnSparks(x, y, z, color = 0xffc070, n = 8) {
+    n = Math.max(4, Math.round(n * this.qMul));
+    const arr = new Float32Array(n * 3), vel = new Float32Array(n * 3), rng = this.rng;
+    for (let i = 0; i < n; i++) {
+      const a = rng() * 6.28, sp = rng.range(1.2, 4.2);
+      vel[i * 3] = Math.cos(a) * sp; vel[i * 3 + 1] = rng.range(1.0, 4.5); vel[i * 3 + 2] = Math.sin(a) * sp;
+    }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    const mat = new THREE.PointsMaterial({ color, size: 0.12, map: this.glowTex, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+    const points = new THREE.Points(geo, mat); points.frustumCulled = false; points.position.set(x, y, z); this.scene.add(points);
+    this.effects.push({ kind: 'burst', points, geo, mat, arr, vel, count: n, life: 0, max: 0.38, gravity: 6 });
+  }
+
+  airStrikeFx(x, z) {
+    const y = Math.max(this.terrainY(x, z), this.waterY != null ? this.waterY : -999);
+    for (let i = 0; i < 3; i++) {
+      const ox = (i - 1) * 1.15, oz = i === 1 ? 0.5 : -0.45;
+      this.spawnBurst({ x: x + ox, z: z + oz, y, radius: 2.3, def: { particle: 'fire', color: 0xffb050 } });
+    }
+    for (let i = 0; i < 4; i++) {
+      const ox = (i - 1.5) * 0.5;
+      this.spawnTracer(x + ox + 2.2, 26 + i * 1.1, z + 8 + i * 0.9, x + ox, y + 0.55, z, 0xffe2a0, 0.085);
+    }
+    this.spawnFlash(x, y + 1.1, z, 0xffb050, 5.2, 0.3);
+    this.flash = Math.max(this.flash, 0.16);
+  }
+
   /* ---------------- strikes ---------------- */
   addStrike(x, z, type, warn, radius, dmg) {
     const def = STRIKE_DEFS[type] || STRIKE_DEFS.ember;
-    const y = this.terrainY(x, z) + 0.09;
+    const y = Math.max(this.terrainY(x, z), this.waterY != null ? this.waterY : -999) + 0.09;
     const ringMat = new THREE.MeshBasicMaterial({ color: def.ring, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false });
     const discMat = new THREE.MeshBasicMaterial({ color: def.ring, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false });
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.0, 64), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.set(x, y, z); ring.scale.setScalar(radius); ring.renderOrder = 3; this.scene.add(ring);
@@ -914,13 +1187,18 @@ export class World {
         e.mesh.scale.setScalar(e.radius * (0.35 + 1.3 * k)); e.mat.opacity = 0.85 * Math.pow(1 - k, 1.4);
       } else if (e.kind === 'sprite') {
         e.sprite.scale.setScalar(e.scale * (0.55 + 0.9 * k)); e.mat.opacity = 0.9 * Math.pow(1 - k, 2);
+      } else if (e.kind === 'tracer') {
+        e.mat.opacity = 0.95 * (1 - k);
+      } else if (e.kind === 'muzzle') {
+        e.sprite.scale.setScalar(e.scale * (1 + 0.5 * k)); e.mat.opacity = 1 - k;
       } else if (e.kind === 'light') {
         e.light.intensity = e.baseI * Math.pow(1 - k, 2);
       }
       if (k >= 1) {
         if (e.kind === 'burst') { this.scene.remove(e.points); e.geo.dispose(); e.mat.dispose(); }
         else if (e.kind === 'ring') { this.scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mat.dispose(); }
-        else if (e.kind === 'sprite') { this.scene.remove(e.sprite); e.mat.dispose(); }
+        else if (e.kind === 'tracer') { this.scene.remove(e.mesh); e.mesh.geometry.dispose(); e.mat.dispose(); }
+        else if (e.kind === 'sprite' || e.kind === 'muzzle') { this.scene.remove(e.sprite); e.mat.dispose(); }
         else if (e.kind === 'light') { this.scene.remove(e.light); }
         this.effects.splice(i, 1);
       }
@@ -946,11 +1224,40 @@ export class World {
     lp.flare.scale.setScalar(active ? 3.25 + 0.35 * pulse : 2.7 + 0.2 * pulse);
     lp.light.intensity = (active ? 16 + 3 * pulse : 8 + 2 * pulse) * lzMul;
 
-    // survivor beacons
+    // survivors: beacons, plus swimmer panic and bob
     if (this.survivorGroups) for (const g of this.survivorGroups) {
-      const b = g.userData.beacon;
-      if (g.visible && b) { const sc = 2.2 + 0.38 * Math.sin(t * 3.1 + g.position.x); b.scale.set(sc, sc, 1); b.material.opacity = 0.5 + 0.22 * Math.sin(t * 3.4 + g.position.z); }
-      if (g.visible && g.userData.arm) g.userData.arm.rotation.z = 0.34 + 0.18 * Math.sin(t * 4.6 + g.position.x);
+      if (!g.visible) continue;
+      const u = g.userData, b = u.beacon;
+      if (u.water) {
+        const panic = !u.calm, wy = this.waterY != null ? this.waterY : 0;
+        g.position.y = wy + Math.sin(t * 2.2 + u.phase) * 0.06 - (panic ? 0.03 : 0);
+        g.rotation.z = panic ? Math.sin(t * 7.5 + u.phase) * 0.1 : Math.sin(t * 2.0 + u.phase) * 0.04;
+        g.rotation.x = panic ? Math.sin(t * 5.1 + u.phase) * 0.05 : 0;
+        if (u.arms) {
+          // Panicked: both hands wave above the water. Calm: arms rest out on the collar.
+          const a = panic ? 0.55 + Math.sin(t * 8.5 + u.phase) * 0.32 : 1.12;
+          const b = panic ? 0.55 + Math.cos(t * 7.8 + u.phase + 0.6) * 0.32 : 1.12;
+          u.arms[0].rotation.z = a; u.arms[1].rotation.z = -b;
+          u.arms[0].rotation.x = 0; u.arms[1].rotation.x = 0;
+        }
+      } else if (u.arm) {
+        u.arm.rotation.z = 0.34 + 0.18 * Math.sin(t * 4.6 + g.position.x);
+      }
+      if (b) { const sc = (u.water ? 1.9 : 2.2) + 0.38 * Math.sin(t * 3.1 + g.position.x); b.scale.set(sc, sc, 1); b.material.opacity = 0.5 + 0.22 * Math.sin(t * 3.4 + g.position.z); }
+    }
+
+    // allied airmen and hostile fighters
+    if (this.allyGroups) for (const f of this.allyGroups) { f.rotation.z = Math.sin(t * 1.5 + f.position.x) * 0.01; f.position.y = f.userData.groundY + Math.sin(t * 1.9 + f.position.z) * 0.006; }
+    if (this.enemyGroups) for (const f of this.enemyGroups) {
+      const u = f.userData;
+      if (u.hit > 0) u.hit -= dt;
+      if (u.dead) {
+        u.deadT += dt; const k = Math.min(1, u.deadT / 0.55), e = 1 - (1 - k) * (1 - k);
+        f.rotation.x = -e * 1.42; f.rotation.z = Math.sin(k * 3.14) * 0.12 * (1 - k) * (u.fallSign || 1); f.position.y = (u.groundY || 0) - e * 0.04;
+        if (u.blob) u.blob.visible = false;
+      } else {
+        f.rotation.z = Math.sin(t * 1.8 + f.position.x) * 0.014 + (u.hit > 0 ? (Math.random() - 0.5) * 0.09 * u.hit * 8 : 0);
+      }
     }
 
     // static zones
@@ -1019,8 +1326,9 @@ export class World {
         am.geo.attributes.position.needsUpdate = true;
       }
     }
-    // handheld rig gentle sway
+    // handheld rig gentle sway, plus the towed survivor riding the swell
     if (this.rigRoot) { this.rigRoot.position.y = Math.sin(t * 1.25) * 0.004; this.rigRoot.rotation.z = Math.sin(t * 0.9) * 0.003; }
+    if (this.rigTow && this.rigTow.visible) { this.rigTow.position.y = -0.32 + Math.sin(t * 3.4) * 0.03; this.rigTow.rotation.z = Math.sin(t * 2.2) * 0.09; this.rigTow.rotation.x = Math.sin(t * 1.8) * 0.05; }
   }
 
   setQuality(q) {
