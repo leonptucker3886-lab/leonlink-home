@@ -116,7 +116,7 @@ body>.gacct{display:none!important}
 <p id="msg" role="status" aria-live="polite"></p>
 
 <h2>Your Avatar Card</h2>
-<p class="sub">Your avatar is an <b>achievement card</b> now — not a game card off a shelf. Every bronze, silver and gold you earn unlocks its own card: 126 to collect across all 42 games. Tap an unlocked card to wear it. Locked cards show exactly what earns them.</p>
+<p class="sub">Your avatar is an <b>achievement card</b> now — not a game card off a shelf. Every bronze, silver and gold you earn unlocks its own card: 129 to collect across all 43 games. Tap an unlocked card to wear it. Locked cards show exactly what earns them.</p>
 <div class="avfilters" id="avfilters" role="group" aria-label="Filter avatar cards"></div>
 <p class="avcount" id="avcount"></p>
 <div class="avwrap"><div class="avbig"><div id="avbigcard"></div><b id="avbigname"></b><span id="avbigcat"></span><p class="ac-desc" id="avbigdesc"></p><button class="btn" id="avwear" type="button">Wear this card</button><p id="avmsg" role="status" aria-live="polite" style="color:#ffd88a;min-height:24px"></p></div><div class="avgrid" id="avgrid"></div></div>
@@ -198,8 +198,8 @@ function buy(id){
   });
 }
 document.getElementById('signin').addEventListener('click',function(){if(window.LLGlow&&LLGlow.open)LLGlow.open();else location.href='/account.html?next='+encodeURIComponent('/games/profile.html');});
-/* Avatar = achievement cards. One card per achievement (42 games x
-   bronze/silver/gold = 126), unlocked only by earning that achievement.
+/* Avatar = achievement cards. One card per achievement (43 games x
+bronze/silver/gold = 129), unlocked only by earning that achievement.
    A plain Newcomer starter card is always available so the avatar is
    never empty; it is not a game card and nothing else is free. */
 var AAV=window.LLAchievements;
@@ -231,7 +231,7 @@ function avRender(){
   var cur=avCardById(avPreview)||avCardById(avSel)||AVCARDS[0];
   var unlockedCount=AVCARDS.filter(function(c){return c.unlocked&&c.id!=='newcomer'}).length;
   var ownerShelf=false;try{ownerShelf=localStorage.getItem('ll_owner_shelf_v1')==='1'}catch(e){}
-  document.getElementById('avcount').textContent=unlockedCount+' of 126 achievement cards unlocked'+
+  document.getElementById('avcount').textContent=unlockedCount+' of '+(AVCARDS.length-1)+' achievement cards unlocked'+
     (ownerShelf?' — owner shelf: every card is yours to wear, Leon.':
      unlockedCount?' — tap an unlocked card to wear it.':' — play any game from the lobby to earn your first bronze card.');
   document.getElementById('avfilters').innerHTML=AVFILTERS.map(function(f){
@@ -302,7 +302,7 @@ function avRender(){
 avRender();
 /* Leon's own profile: every card unlocked. When the signed-in Glow
    account is Leon's, mark this device as the owner shelf and unlock
-   all 126 achievements/cards; the flag keeps them unlocked on this
+   all 129 achievements/cards; the flag keeps them unlocked on this
    device from then on, signed in or not. */
 var OWNER_EMAILS=['leonptucker3886@gmail.com','info@leonlink.net'];
 function ownerCheck(){

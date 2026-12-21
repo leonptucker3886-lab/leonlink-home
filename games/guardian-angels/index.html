@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#060a10">
+<title>Guardian Angel — That Others May Live | LeonLink</title>
+<meta name="description" content="A first-person rescue RPG. Start as an Airman Basic, climb through the enlisted ranks, and retire as a Technical Sergeant or go all the way to Command Chief Master Sergeant. Carry the hurt home. No one left behind.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="canonical" href="https://www.leonlink.net/games/guardian-angels/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeonLink">
+<meta property="og:url" content="https://www.leonlink.net/games/guardian-angels/">
+<meta property="og:title" content="Guardian Angel — That Others May Live">
+<meta property="og:description" content="A first-person rescue RPG. Start at E-1. Climb to Command Chief Master Sergeant. Or retire with honor as a Technical Sergeant. No rank on the rope.">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/guardian-angels.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Guardian Angel — That Others May Live">
+<meta name="twitter:description" content="First-person rescue RPG. E-1 to Command Chief Master Sergeant. That others may live.">
+<meta name="twitter:image" content="https://www.leonlink.net/img/cards/guardian-angels.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Guardian Angel — That Others May Live","description":"A first-person rescue RPG following a pararescue airman from E-1 Airman Basic to Command Chief Master Sergeant. Rescue survivors in nine dangerous deployments, or retire with honor as a Technical Sergeant.","url":"https://www.leonlink.net/games/guardian-angels/","gamePlatform":"Web browser","isAccessibleForFree":true,"genre":["First-person RPG","Rescue","Story"],"publisher":{"@type":"Organization","name":"LeonLink"}}</script>
+<script src="/js/leonlink-splash.js" data-game="Guardian Angel" data-theme="rescue" data-spin="ring"></script>
+<link rel="preload" as="image" href="img/title-pj.jpg">
+<link rel="modulepreload" href="lib/three.module.js">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= TITLE ================= -->
+  <section id="title-screen" class="screen active" aria-label="Guardian Angel title screen">
+    <div class="title-bg" aria-hidden="true"></div>
+    <div class="title-shade" aria-hidden="true"></div>
+    <canvas id="title-fx" aria-hidden="true"></canvas>
+    <header class="title-top">
+      <a class="site-mark" href="/" aria-label="LeonLink home">LEON<b>LINK</b></a>
+      <nav aria-label="Site links">
+        <a href="/lobby/">Games</a>
+        <a class="hide-m" href="/games/profile.html">Your Shelf</a>
+        <button class="icon-btn js-toggle-sound" type="button" aria-label="Toggle sound" title="Sound">
+          <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.2 3a4.2 4.2 0 0 0-2.4-3.8v7.6a4.2 4.2 0 0 0 2.4-3.8zm-2.4-8.6v2.1a7 7 0 0 1 0 13v2.1a9 9 0 0 0 0-17.2z" fill="currentColor" stroke="none"/></svg>
+          <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.8 0-1.4 1.4 1.8 1.8-1.8 1.8 1.4 1.4 1.8-1.8 1.8 1.8 1.4-1.4-1.8-1.8 1.8-1.8-1.4-1.4-1.8 1.8-1.8-1.8z" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </nav>
+    </header>
+    <div class="title-content">
+      <div class="title-kicker kick">A LeonLink tribute · That Others May Live</div>
+      <h1 class="title-logo" aria-label="Guardian Angel"><span>GUARDIAN</span><span class="gold">ANGEL</span></h1>
+      <div class="title-sub">The Long Climb</div>
+      <p class="title-tag">You start as an Airman Basic with a rope, a med bag, and a promise.</p>
+      <p class="title-blurb">Nine dangerous deployments. Nine ranks. Walk into the fire, the flood, the whiteout and the dark. Stabilize the hurt. Carry them home. Reach Command Chief Master Sergeant — or retire with honor as a Technical Sergeant.</p>
+      <div class="title-actions">
+        <button id="btn-primary" class="btn gold primary" type="button">Begin Career</button>
+        <button id="btn-record" class="btn ghost" type="button" hidden>Service Record</button>
+        <button id="btn-how" class="btn ghost" type="button">How to Play</button>
+      </div>
+      <div class="title-meta"><span>First-person rescue RPG</span><span>Touch and keyboard</span><span>Plays free in your browser</span></div>
+      <p class="title-note">An original, fictional tribute to the United States Air Force Pararescue community. Not affiliated with, sponsored by, or endorsed by the U.S. Air Force or the Department of Defense. No official seals are used. <a href="/lobby/">More games</a></p>
+    </div>
+  </section>
+
+  <!-- ================= HUB ================= -->
+  <section id="hub-screen" class="screen scroll" aria-label="Service record">
+    <div class="hub-wrap">
+      <div class="hub-top">
+        <div class="left">
+          <button id="btn-hub-back" class="hub-back" type="button" aria-label="Back to title">‹ Title</button>
+          <a class="site-mark" href="/" aria-label="LeonLink home">LEON<b>LINK</b></a>
+        </div>
+        <div class="right">
+          <a class="hub-back" href="/games/profile.html">Your Shelf</a>
+          <button class="icon-btn js-toggle-sound" type="button" aria-label="Toggle sound" title="Sound">
+            <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.2 3a4.2 4.2 0 0 0-2.4-3.8v7.6a4.2 4.2 0 0 0 2.4-3.8zm-2.4-8.6v2.1a7 7 0 0 1 0 13v2.1a9 9 0 0 0 0-17.2z" fill="currentColor" stroke="none"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.8 0-1.4 1.4 1.8 1.8-1.8 1.8 1.4 1.4 1.8-1.8 1.8 1.8 1.4-1.4-1.8-1.8 1.8-1.8-1.4-1.4-1.8 1.8-1.8-1.8z" fill="currentColor" stroke="none"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hub-hero">
+        <div class="hub-emblem" id="hub-emblem" aria-hidden="true"></div>
+        <div>
+          <div class="kick" id="hub-kicker">Service record</div>
+          <div class="rank-title" id="hub-rank-title">E-1 Airman Basic</div>
+          <p class="rank-sub" id="hub-rank-sub">The first stripe is not given. It is carried.</p>
+          <div class="hub-stats" id="hub-stats"></div>
+        </div>
+      </div>
+
+      <div class="hub-sec" id="hub-next-sec">
+        <div class="hub-sec-head"><h2>Your next deployment</h2><span class="hub-sec-note">Every rescue is a choice to keep going.</span></div>
+        <div id="hub-next"></div>
+      </div>
+
+      <div class="hub-sec">
+        <div class="hub-sec-head"><h2>The ladder</h2><span class="hub-sec-note">E-1 to Command Chief Master Sergeant. Replay any deployment you have earned.</span></div>
+        <div class="ladder" id="hub-ladder"></div>
+      </div>
+
+      <div class="hub-cols">
+        <div class="card">
+          <div class="hub-sec-head"><div><h3>Your hands</h3><div class="card-sub">Spend service points to grow the skills a Guardian Angel leans on.</div></div><span class="points-pill"><b id="hub-points">0</b> points</span></div>
+          <div class="skill-grid" id="skill-grid"></div>
+        </div>
+        <div class="card">
+          <h3>Site achievements</h3>
+          <div class="card-sub">This game is tied into the LeonLink shelf. Your medals unlock here and on <a href="/games/profile.html">Your Shelf</a>.</div>
+          <div class="ach-list" id="ach-list"></div>
+          <div class="record-links">
+            <a class="btn ghost sm" href="/lobby/">All games</a>
+            <a class="btn ghost sm" href="/games/profile.html">Your Shelf &amp; avatar cards</a>
+          </div>
+          <div class="creed">“No rank on the rope. You pull, I pull. That is the whole rank structure out here.”</div>
+        </div>
+      </div>
+
+      <div class="retire-card" id="retire-card" hidden>
+        <div>
+          <b id="retire-title">Request retirement</b>
+          <p id="retire-text">You have reached Technical Sergeant. You may retire with honor now, or keep climbing toward Master, Senior Master, Chief, and Command Chief.</p>
+        </div>
+        <button id="btn-retire" class="btn danger" type="button">Request Retirement</button>
+      </div>
+
+      <div class="hub-sec">
+        <div class="card">
+          <h3>Settings</h3>
+          <div class="card-sub">Sound, touch, and visual detail. Changes save on this device.</div>
+          <div class="settings-grid">
+            <div class="setting">Sound
+              <div class="seg" role="group" aria-label="Sound"><button type="button" class="js-set-sound" data-v="1">On</button><button type="button" class="js-set-sound" data-v="0">Off</button></div>
+            </div>
+            <div class="setting">Haptics
+              <div class="seg" role="group" aria-label="Haptics"><button type="button" class="js-set-haptics" data-v="1">On</button><button type="button" class="js-set-haptics" data-v="0">Off</button></div>
+            </div>
+            <div class="setting">Look direction
+              <div class="seg" role="group" aria-label="Invert look"><button type="button" class="js-set-invert" data-v="0">Normal</button><button type="button" class="js-set-invert" data-v="1">Inverted</button></div>
+            </div>
+            <div class="setting">Detail
+              <div class="seg" role="group" aria-label="Visual detail"><button type="button" class="js-set-quality" data-v="auto">Auto</button><button type="button" class="js-set-quality" data-v="high">High</button><button type="button" class="js-set-quality" data-v="saver">Saver</button></div>
+            </div>
+            <div class="setting wide">Look sensitivity
+              <input class="sens js-sens" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Look sensitivity">
+              <span class="points-pill"><b class="js-sens-val">1.0</b>×</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hub-top" style="margin-top:20px;justify-content:flex-start;flex-wrap:wrap;gap:8px">
+        <button id="btn-hub-how" class="btn ghost sm" type="button">How to Play</button>
+        <button id="btn-new-career" class="btn ghost sm" type="button">New Career</button>
+      </div>
+
+      <div class="hub-foot">
+        <div class="links"><a href="/lobby/">LeonLink games</a><a href="/games/profile.html">Your Shelf</a><a href="/">LeonLink home</a></div>
+        <div>That Others May Live · An original tribute</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game-screen" class="screen" aria-label="Deployment">
+    <canvas id="gl" tabindex="-1" aria-label="First-person rescue scene"></canvas>
+    <div id="hud">
+      <div class="hud-shade" aria-hidden="true"></div>
+      <div id="fx-tint" aria-hidden="true"></div>
+      <div id="fx-damage" aria-hidden="true"></div>
+      <div id="fx-flash" aria-hidden="true"></div>
+
+      <div class="hud-top">
+        <div class="hud-rank"><div class="emb" id="hud-emblem" aria-hidden="true"></div><div><b id="hud-rank-code">E-1</b><small id="hud-op-name">First Light</small></div></div>
+        <div class="compass" aria-hidden="true">
+          <div class="compass-window"><div class="compass-track" id="compass-track"></div></div>
+          <div id="compass-goal"></div>
+          <div class="compass-needle"></div>
+        </div>
+        <div class="hud-btns">
+          <button id="btn-game-sound" class="icon-btn js-toggle-sound" type="button" aria-label="Toggle sound" title="Sound">
+            <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.2 3a4.2 4.2 0 0 0-2.4-3.8v7.6a4.2 4.2 0 0 0 2.4-3.8zm-2.4-8.6v2.1a7 7 0 0 1 0 13v2.1a9 9 0 0 0 0-17.2z" fill="currentColor" stroke="none"/></svg>
+            <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.8 0-1.4 1.4 1.8 1.8-1.8 1.8 1.4 1.4 1.8-1.8 1.8 1.8 1.4-1.4-1.8-1.8 1.8-1.8-1.4-1.4-1.8 1.8-1.8-1.8z" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button id="btn-pause" class="icon-btn" type="button" aria-label="Pause" title="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="objective-card">
+        <div class="kick">Objective</div>
+        <div id="obj-text">Reach the survivor</div>
+        <span id="obj-dist"></span>
+      </div>
+
+      <div id="warning-banner" role="status" aria-live="assertive"></div>
+      <div id="markers" aria-hidden="true"></div>
+
+      <div id="radio" role="status" aria-live="polite"><div class="radio-inner"><span class="radio-speaker" id="radio-speaker"></span><span class="radio-text" id="radio-text"></span></div></div>
+
+      <div id="vitals" aria-hidden="true">
+        <div class="vital-row"><span class="vlabel">Health</span><div class="vbar"><i id="bar-health"></i></div><span class="vnum" id="val-health">100</span></div>
+        <div class="vital-row"><span class="vlabel">Wind</span><div class="vbar"><i id="bar-stamina"></i></div><span class="vnum" id="val-stamina">100</span></div>
+        <div id="carry-chip">Carrying: —</div>
+      </div>
+
+      <div class="desktop-hint" id="desktop-hint"><span><kbd>W A S D</kbd>move</span><span><kbd>Mouse</kbd>look</span><span><kbd>Shift</kbd>run</span><span><kbd>Hold E</kbd>stabilize</span><span><kbd>Esc</kbd>pause</span></div>
+      <div class="touch-hint" id="touch-hint">Left thumb: move · Right thumb: look</div>
+
+      <div id="touch-layer" aria-hidden="true">
+        <div class="stick-base" id="stick-base"><div class="stick-arrow"></div><div class="stick-knob" id="stick-knob"></div></div>
+        <div class="look-base" id="look-base"></div>
+      </div>
+
+      <button id="action-btn" type="button" aria-label="Hold to stabilize survivor">
+        <span class="act-ring"></span>
+        <svg class="act-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="act-label" id="act-label">Stabilize</span>
+        <span class="act-sub" id="act-sub">Hold</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= ENDING ================= -->
+  <section id="ending-screen" class="screen" aria-label="Career ending">
+    <div class="ending-bg" aria-hidden="true"></div>
+    <div class="ending-shade" aria-hidden="true"></div>
+    <div class="ending-wrap">
+      <div class="ending-kicker" id="ending-kicker">The watch is yours</div>
+      <h2 class="ending-title" id="ending-title">Command Chief Master Sergeant</h2>
+      <div class="ending-copy" id="ending-copy"></div>
+      <p class="ending-quote" id="ending-quote"></p>
+      <div class="ending-stats" id="ending-stats"></div>
+      <div class="ending-btns" id="ending-btns"></div>
+      <div class="ending-links"><a href="/lobby/">LeonLink games</a><a href="/games/profile.html">Your Shelf</a><a href="/">LeonLink home</a></div>
+      <p class="ending-note">An original, fictional tribute to the United States Air Force Pararescue community. Not affiliated with or endorsed by the U.S. Air Force or the Department of Defense.</p>
+    </div>
+  </section>
+
+  <!-- ================= MODALS ================= -->
+  <div id="modal-how" class="modal" role="dialog" aria-modal="true" aria-labelledby="how-title">
+    <div class="modal-card wide">
+      <button class="modal-x" type="button" data-close="modal-how" aria-label="Close">×</button>
+      <div class="kick">The promise</div>
+      <h2 id="how-title">How to be a Guardian Angel</h2>
+      <p>You are a pararescue airman. You carry no weapon. Your job is to reach the hurt, hold them steady, and bring them home. Each deployment gives you one more chance to prove that <b>that others may live</b>.</p>
+      <div class="how-grid">
+        <div class="how-box"><b>On a phone or tablet</b><p><span class="touchword">Left thumb</span> moves. Push the stick all the way forward to run. <span class="touchword">Right thumb</span> drags anywhere on the right side to look. When the gold <b>Stabilize</b> button appears, hold it down. Walk into the glowing LZ to hand off a survivor.</p></div>
+        <div class="how-box"><b>On a keyboard</b><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move. <kbd>Shift</kbd> runs. Click the scene once to lock the mouse, or drag to look. Hold <kbd>E</kbd> or <kbd>Space</kbd> to stabilize. <kbd>Esc</kbd> pauses. Arrow keys also move.</p></div>
+        <div class="how-box"><b>Read the ground</b><p>Red and orange rings mean something is about to hit there. Move out. Glowing pools of fire, surf, or cold air hurt every second you stand in them. Gold markers point to survivors. Teal markers point to the landing zone.</p></div>
+        <div class="how-box"><b>Climb the ladder</b><p>Every first-time rescue promotes you one rank. Earn service points to sharpen your hands, lungs, nerve, and haul. At <b>Technical Sergeant (E-6)</b> you may retire with honor. Keep going to reach <b>Command Chief Master Sergeant</b>.</p></div>
+      </div>
+      <div class="how-grid">
+        <div class="how-box"><b>The creed</b><p>“It is my duty as a Pararescueman to save life and to aid the injured. I will be prepared at all times to perform my assigned duties quickly and efficiently, placing these duties before personal desires and comforts. These things I do, that others may live.”</p></div>
+        <div class="how-box"><b>No ego on the rope</b><p>You do not do this for a ribbon. You listen to the team. You carry the bag. You go back for the one still missing. Rank is only how many people you are trusted to bring home.</p></div>
+      </div>
+      <p class="legal">Fictional tribute. Not affiliated with, sponsored by, or endorsed by the U.S. Air Force or the Department of Defense. Ranks, operations, survivors, and events in this game are fictional. No official seals are used. The Pararescue Creed is quoted as a public statement of the rescue community's values.</p>
+      <div class="modal-actions"><button class="btn gold" type="button" data-close="modal-how">Understood</button></div>
+    </div>
+  </div>
+
+  <div id="modal-brief" class="modal" role="dialog" aria-modal="true" aria-labelledby="brief-title">
+    <div class="modal-card" id="brief-card"></div>
+  </div>
+
+  <div id="modal-result" class="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card" id="result-card"></div>
+  </div>
+
+  <div id="modal-confirm" class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <div class="kick" id="confirm-kicker">Confirm</div>
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="modal-actions">
+        <button class="btn gold" id="confirm-yes" type="button">Yes</button>
+        <button class="btn ghost" id="confirm-no" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-pause" class="modal" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-card pause-card">
+      <div class="kick">Hold fast</div>
+      <h2 id="pause-title">Paused</h2>
+      <p id="pause-sub">The mountain will wait. Breathe. Check your hands.</p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn gold" type="button">Resume Rescue</button>
+        <button id="btn-restart" class="btn ghost" type="button">Restart Deployment</button>
+        <button id="btn-abort" class="btn ghost" type="button">Return to Service Record</button>
+      </div>
+      <div class="pause-settings">
+        <div class="kick">Settings</div>
+        <div class="settings-grid">
+          <div class="setting">Sound
+            <div class="seg" role="group" aria-label="Sound"><button type="button" class="js-set-sound" data-v="1">On</button><button type="button" class="js-set-sound" data-v="0">Off</button></div>
+          </div>
+          <div class="setting">Look direction
+            <div class="seg" role="group" aria-label="Invert look"><button type="button" class="js-set-invert" data-v="0">Normal</button><button type="button" class="js-set-invert" data-v="1">Inverted</button></div>
+          </div>
+          <div class="setting wide">Look sensitivity
+            <input class="sens js-sens" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Look sensitivity">
+            <span class="points-pill"><b class="js-sens-val">1.0</b>×</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <div id="fatal" hidden>
+    <div class="inner">
+      <div class="kick">Guardian Angel</div>
+      <h2 id="fatal-title">The 3D scene could not start.</h2>
+      <p id="fatal-text">Your browser may have hardware acceleration turned off. Try a current version of Chrome, Safari, or Firefox with WebGL enabled.</p>
+      <a class="btn gold" href="/lobby/">Back to LeonLink games</a>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <div style="position:fixed;inset:0;z-index:9999;background:#060a10;color:#f4ecdc;display:grid;place-items:center;padding:24px;text-align:center;font-family:Georgia,serif">
+    <div><h1 style="color:#ffd88a">Guardian Angel</h1><p>This game needs JavaScript and WebGL to run. Please turn on JavaScript and reload.</p><p><a href="/lobby/" style="color:#e8a33d">Back to LeonLink games</a></p></div>
+  </div>
+</noscript>
+
+<script src="/js/ll-achievements.js"></script>
+<script src="/js/leonlink-profile.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
