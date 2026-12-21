@@ -4,6 +4,16 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'clydes-conundrum-stuck-fix',d:'2026-12-20',cat:'game',v:"Clyde's Conundrum",
+ t:"Clyde's Conundrum: stuck-on-loading fix",
+ s:'The county map, place buttons and notebook now render before the painted art finishes downloading, so a slow connection no longer leaves an empty map. Old saves are checked and repaired on load instead of breaking the page.',
+ details:['Game boots first, 21 paintings load after — map/buttons/notebook appear right away','Loading message with reload tap if the connection stalls','Save repair on load: damaged fields are fixed, progress kept','Boot recovery: if rendering fails, Clyde rebuilds from your clues and deductions'],
+ u:'/games/clydes-conundrum.html',ul:"Play Clyde's Conundrum"},
+{id:'ali-off-grid-boot-fix',d:'2026-12-20',cat:'game',v:"Ali's Off-Grid",
+ t:"Ali's Off-Grid: title and buttons load before the paintings",
+ s:'The title screen and camp buttons now come alive before the painted art finishes downloading, so a slow connection no longer leaves dead buttons.',
+ details:['Game boots first, 7 paintings load after','Same stuck-on-loading fix as Clyde\'s Conundrum'],
+ u:'/games/ali-off-grid.html',ul:"Play Ali's Off-Grid"},
 {id:'blog-redesign-visible-cachefix',d:'2026-12-20',cat:'site',v:'The Blog',
  t:'Blog redesign made visible — cache and override fix',
  s:'The 5 a.m. blog redesign was live but later neon styles in the page were overriding it, so it looked the same. A final LeonLink layer now wins: night-square hero, gold series cards, parchment chips, rounded ebooks pill — and the page assets carry a new version so phones fetch them fresh.',
