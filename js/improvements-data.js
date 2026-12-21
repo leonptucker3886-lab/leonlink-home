@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'polish-20261221-lantern-lanes',d:'2026-12-21',cat:'game',v:'Lantern Lanes',
+ t:'Lantern Lanes: bigger tap targets on phones',
+ s:'The in-game HUD buttons (Alley, Card, Sound, Menu) were shrinking to 31px tall on phone screens. Their tap area is now at least 45px tall with no visual change, small and quiet buttons are a full 44px, and keyboard focus gets a gold outline. The games lobby and Visiting Room picked up the same tap-target and share-card fixes in this release.',
+ details:['Lantern Lanes HUD tap area 31px -> 45px at phone width, visuals unchanged','Small/quiet buttons 40px/no-minimum -> 44px minimum','Gold focus-visible outline added','Lobby share card: absolute canonical, large-image Twitter card, current featured games','Visiting Room logo/footer/email links now 44px tap targets, reduced-motion respected'],
+ u:'/games/lantern-lanes.html',ul:'Play Lantern Lanes'},
 {id:'clydes-conundrum-stuck-fix',d:'2026-12-20',cat:'game',v:"Clyde's Conundrum",
  t:"Clyde's Conundrum: stuck-on-loading fix",
  s:'The county map, place buttons and notebook now render before the painted art finishes downloading, so a slow connection no longer leaves an empty map. Old saves are checked and repaired on load instead of breaking the page.',
