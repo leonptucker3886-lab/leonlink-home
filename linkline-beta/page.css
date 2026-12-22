@@ -1,0 +1,107 @@
+/* Linkline page renderer. Shared by the public page and the visual editor canvas. */
+.ll-page{
+  --bg:#0a0a0b;--glow:rgba(120,140,255,.18);--surface:rgba(255,255,255,.04);--line:rgba(255,255,255,.09);
+  --text:#f4f4f5;--muted:#a1a1aa;--accent:#e4e4e7;--btn:rgba(255,255,255,.04);--btnH:rgba(255,255,255,.08);
+  --r:16px;--head:'Inter',sans-serif;--body:'Inter',sans-serif;--hw:600;--track:-.02em;--case:none;--onAccent:#0a0a0b;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  position:relative;height:100%;min-height:100%;overflow-x:hidden;overflow-y:auto;color:var(--text);
+  font-family:var(--body);background-color:var(--bg);-webkit-font-smoothing:antialiased;scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.4) transparent;
+  transition:background-color .5s var(--ease),color .35s var(--ease);
+  background-image:radial-gradient(60% 50% at 50% 0%,var(--glow),transparent 70%),radial-gradient(40% 40% at 100% 100%,var(--glow),transparent 70%);
+}
+.ll-page *{box-sizing:border-box}
+.ll-page::-webkit-scrollbar{width:6px;height:6px}
+.ll-page::-webkit-scrollbar-track{background:transparent}
+.ll-page::-webkit-scrollbar-thumb{background:rgba(127,127,127,.4);border-radius:99px}
+.ll-page::-webkit-scrollbar-thumb:hover{background:rgba(127,127,127,.6)}
+.ll-page button{font-family:inherit}
+.ll-pattern{position:absolute;top:0;left:0;right:0;height:900px;pointer-events:none;z-index:0;color:var(--accent);opacity:.5;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000,transparent 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000,transparent 75%)}
+.ll-pattern svg{width:100%;height:100%;display:block}
+.ll-inner{position:relative;z-index:1;max-width:520px;min-height:100%;margin:0 auto;padding:72px 22px 112px}
+.ll-profile{text-align:center;margin-bottom:36px;animation:ll-rise .85s var(--ease) both}
+.ll-avatar{width:96px;height:96px;border-radius:50%;margin:0 auto 22px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);position:relative;
+  font-family:var(--head);font-size:34px;color:var(--accent);overflow:visible;user-select:none}
+.ll-avatar::before{content:"";position:absolute;inset:-4px;border-radius:50%;padding:1px;pointer-events:none;
+  background:conic-gradient(from var(--a,0deg),transparent 0 65%,var(--accent) 85%,transparent);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ll-spin 7s linear infinite}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes ll-spin{to{--a:360deg}}
+.ll-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.ll-name{font-family:var(--head);font-weight:var(--hw);letter-spacing:var(--track);text-transform:var(--case);font-size:clamp(30px,7vw,40px);line-height:1.08;margin:0 0 12px;text-wrap:balance}
+.ll-title{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 14px;font-weight:500;line-height:1.5}
+.ll-bio{color:var(--muted);font-size:15px;line-height:1.6;max-width:380px;margin:0 auto;white-space:pre-wrap}
+.ll-links{display:flex;flex-direction:column;gap:10px}
+.ll-link{position:relative;display:flex;align-items:center;gap:14px;width:100%;padding:15px 18px 15px 15px;border-radius:var(--r);background:var(--btn);
+  border:1px solid var(--line);color:var(--text);text-decoration:none;text-align:left;font-weight:500;font-size:15px;line-height:1.35;overflow:hidden;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transition:transform .35s var(--ease),background .3s,border-color .3s,box-shadow .35s var(--ease),opacity .3s;
+  opacity:0;animation:ll-rise .7s var(--ease) forwards;animation-delay:var(--d,0s)}
+.ll-page:not(.ll-editing) .ll-link:hover{background:var(--btnH);border-color:color-mix(in srgb,var(--accent) 45%,transparent);transform:translateY(-2px);box-shadow:0 14px 40px -14px var(--glow)}
+.ll-page:not(.ll-editing) .ll-link:active{transform:scale(.985)}
+.ll-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ll-link::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.09) 50%,transparent 60%);transform:translateX(-100%);transition:transform .9s var(--ease)}
+.ll-page:not(.ll-editing) .ll-link:hover::after{transform:translateX(100%)}
+.ll-ic{width:38px;height:38px;flex:none;border-radius:calc(var(--r) * .65);display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--accent);overflow:hidden}
+.ll-ic svg{width:18px;height:18px;display:block}
+.ll-ic.ll-thumb{padding:0}
+.ll-ic.ll-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ll-body{flex:1;min-width:0;display:block}
+.ll-link-title{display:block;overflow-wrap:anywhere}
+.ll-link-sub{display:block;color:var(--muted);font-weight:400;font-size:12.5px;margin-top:2px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ll-arrow{color:var(--muted);transition:transform .35s var(--ease),color .3s;width:16px;height:16px;flex:none;display:grid;place-items:center}
+.ll-arrow svg{width:16px;height:16px;display:block}
+.ll-page:not(.ll-editing) .ll-link:hover .ll-arrow{transform:translate(2px,-2px);color:var(--accent)}
+.ll-link.ll-feat{padding:20px 20px 20px 16px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 15%,transparent),var(--btn) 70%);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.ll-link.ll-feat .ll-body{font-size:16px;font-weight:600}
+@keyframes ll-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.ll-sec{font-family:var(--head);font-weight:var(--hw);letter-spacing:.18em;text-transform:uppercase;font-size:11.5px;color:var(--muted);margin:22px 4px 2px;display:flex;align-items:center;gap:12px;opacity:0;animation:ll-rise .7s var(--ease) forwards;animation-delay:var(--d,0s);line-height:1.5}
+.ll-sec::after{content:"";flex:1;height:1px;background:var(--line);min-width:20px}
+.ll-block{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface);opacity:0;animation:ll-rise .7s var(--ease) forwards;animation-delay:var(--d,0s)}
+.ll-block iframe{display:block;width:100%;border:0}
+.ll-block.ll-yt iframe{aspect-ratio:16/9;height:auto}
+.ll-block.ll-map iframe{height:220px;filter:saturate(.85)}
+.ll-cap{padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.45}
+.ll-miss{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:28px 16px;color:var(--muted);font-size:12px;line-height:1.45}
+.ll-miss svg{width:22px;height:22px;color:var(--accent);margin-bottom:3px}
+.ll-miss b{color:var(--text);font-size:13px;font-weight:600}
+.ll-gal{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px;scrollbar-width:none}
+.ll-gal::-webkit-scrollbar{display:none}
+.ll-gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:calc(var(--r) * .6);scroll-snap-align:center;display:block}
+.ll-gal.ll-one{grid-auto-columns:100%}
+.ll-page.fill-filled .ll-link{background:var(--accent);color:var(--onAccent);border-color:transparent}
+.ll-page.fill-filled .ll-link .ll-ic{background:rgba(0,0,0,.12);border-color:transparent;color:var(--onAccent)}
+.ll-page.fill-filled .ll-link .ll-link-sub,.ll-page.fill-filled .ll-link .ll-arrow{color:var(--onAccent);opacity:.8}
+.ll-page.fill-filled .ll-link.ll-feat{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 82%,#000))}
+.ll-page.fill-filled .ll-link:hover{background:var(--accent);filter:brightness(1.08)}
+.ll-page.fill-outline .ll-link{background:transparent;border-color:var(--accent);backdrop-filter:none;-webkit-backdrop-filter:none}
+.ll-page.fill-outline .ll-link .ll-ic{background:transparent}
+.ll-page.fill-outline .ll-link.ll-feat{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ll-actions{text-align:center;margin-top:26px}
+.ll-save{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:500 13px var(--body);cursor:pointer;transition:.3s var(--ease)}
+.ll-save:hover{border-color:var(--accent)}
+.ll-save svg{width:15px;height:15px;display:block}
+.ll-built{display:flex;align-items:center;gap:8px;width:max-content;margin:44px auto 0;padding:8px 14px 8px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--muted);font:500 12px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;
+  transition:color .3s,border-color .3s,transform .3s var(--ease)}
+.ll-built b{color:var(--text);font-weight:600}
+.ll-built i{width:14px;height:14px;border-radius:4px;background:conic-gradient(from 200deg,var(--accent),transparent 60%,var(--accent));display:block}
+.ll-built:hover{color:var(--text);border-color:var(--accent);transform:translateY(-1px)}
+.ll-built.off{display:none}
+
+/* Editor canvas mode: no entrance animation, but keep the real page look. */
+.ll-page.ll-editing .ll-profile,.ll-page.ll-editing .ll-link,.ll-page.ll-editing .ll-sec,.ll-page.ll-editing .ll-block,.ll-page.ll-editing .ll-built{animation:none!important;opacity:1}
+.ll-page.ll-editing .ll-link{transition:background .2s,border-color .2s}
+.ll-page.ll-editing .ll-link:hover{transform:none;box-shadow:none}
+.ll-page.ll-editing .ll-link::after{display:none}
+.ll-editing [contenteditable]{outline:1.5px dashed transparent;outline-offset:4px;border-radius:4px;transition:outline-color .15s;cursor:text;-webkit-user-modify:read-write-plaintext-only;min-width:16px}
+.ll-editing [contenteditable]:hover{outline-color:rgba(138,180,255,.45)}
+.ll-editing [contenteditable]:focus{outline:2px solid var(--accent)}
+.ll-editing [contenteditable]:empty::before{content:attr(data-ph);opacity:.45;pointer-events:none}
+.ll-editing .ll-link-sub:empty{display:none}
+.ll-editing .ed-block.selected .ll-link-sub:empty{display:block}
+.ll-editing .ll-link-sub{white-space:normal}
+.ll-editing .ll-cap:empty::before{display:inline-block}
+.ll-editing .ll-sec{display:flex;flex-wrap:wrap}
+.ll-editing .ll-sec[contenteditable]{flex:1;margin-right:0}
+@media(prefers-reduced-motion:reduce){.ll-page *,.ll-page *::before,.ll-page *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

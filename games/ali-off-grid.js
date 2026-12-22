@@ -9,6 +9,7 @@
   var HQ = { x: 1160, y: 350, c: 28, r: 8, w: 2, h: 2, maxHp: 100 };
   var CORRAL = { c0: 22, c1: 24, r0: 12, r1: 14, x0: 880, y0: 480, x1: 1000, y1: 600, cx: 940, cy: 540 };
   var DEPOSIT = { x: 1092, y: 426 };
+  var POND = { x: 185, y: 630, rx: 172, ry: 98 }; /* far pond: a real walk from camp */
   var PACK_CAP = 55, FLASH_CD = 16, FLASH_RADIUS = 148, GUN = D.GUN;
   var SAVE_KEY = 'aog_save_v1', SET_KEY = 'aog_settings_v1';
   var BUILD_MAP = {};
@@ -60,7 +61,7 @@
       bunny: { x: 1012, y: 470, hp: 160, maxHp: 160, down: 0, atkT: 0, swing: 0, face: 1, chatT: 10, say: '', sayT: 0, stuck: 0 },
       cam: { x: 1060, y: 450, scale: 1 }, buildSel: null, hover: null, nightAlpha: 0, flashVfx: 0, flashRed: 0, shake: 0,
       accS: 0, accW: 0, night: null, gridDirty: true, tick: 0, boss: null, uid: 1, warnedFull: 0,
-      hoverTile: null, lastTs: 0, paused: false, modalOpen: 0, soundMode: 'off'
+      hoverTile: null, prepT: 0, fmUsed: false, grit: 0, combo: 0, comboT: 0, bestCombo: 0, weather: 'clear', abCd: {hammer:0,whistle:0,surge:0,repair:0}, surgeT:0, whistleT:0, upgrades:{dogs:0,towers:0,walls:0}, lastTs: 0, paused: false, modalOpen: 0, soundMode: 'off'
     };
   }
   G = freshRun();
@@ -179,7 +180,7 @@
   }
   function isHqTile(c, r) { return c >= HQ.c && c < HQ.c + HQ.w && r >= HQ.r && r < HQ.r + HQ.h; }
   function isCorralTile(c, r) { return c >= CORRAL.c0 && c <= CORRAL.c1 && r >= CORRAL.r0 && r <= CORRAL.r1; }
-  function isPondPixel(x, y) { var dx = (x - 270) / 214, dy = (y - 590) / 116; return dx * dx + dy * dy < 0.92; }
+  function isPondPixel(x, y) { var dx = (x - POND.x) / (POND.rx + 4), dy = (y - POND.y) / (POND.ry + 4); return dx * dx + dy * dy < 0.92; }
   function isPondTile(c, r) { return isPondPixel(c * T + 20, r * T + 20); }
   function isStaticBlock(c, r) {
     if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return true;
@@ -208,6 +209,17 @@
   }
   function isHqAdj(c, r) {
     return c >= HQ.c - 1 && c <= HQ.c + HQ.w && r >= HQ.r - 1 && r <= HQ.r + HQ.h && !isHqTile(c, r);
+  }
+  function freeSpotNear(x, y, r) {
+    if (!collides(x, y, r, false)) return { x: x, y: y };
+    for (var rad = 6; rad <= 48; rad += 6) {
+      for (var a = 0; a < 12; a++) {
+        var ang = a * Math.PI / 6, px = x + Math.cos(ang) * rad, py = y + Math.sin(ang) * rad;
+        if (px < 18 || py < 18 || px > WW - 18 || py > WH - 18) continue;
+        if (!collides(px, py, r, false)) return { x: px, y: py };
+      }
+    }
+    return null;
   }
   function bfsPath(sc, sr, allowBuildings) {
     if (sc < 0 || sr < 0 || sc >= COLS || sr >= ROWS) return null;
@@ -274,21 +286,10 @@
     for (var i = 0; i < G.creeps.length; i++) { var e = G.creeps[i]; if (!e.dead && Math.hypot(e.x - x, e.y - y) < rad) return true; }
     return false;
   }
-  function freeSpotNear(x, y, r) {
-    if (!collides(x, y, r, false)) return { x: x, y: y };
-    for (var rad = 6; rad <= 48; rad += 6) {
-      for (var a = 0; a < 12; a++) {
-        var ang = a * Math.PI / 6, px = x + Math.cos(ang) * rad, py = y + Math.sin(ang) * rad;
-        if (px < 18 || py < 18 || px > WW - 18 || py > WH - 18) continue;
-        if (!collides(px, py, r, false)) return { x: px, y: py };
-      }
-    }
-    return null;
-  }
 
   /* ---------------- world objects ---------------- */
   var CACHE_SPOTS = [[792, 462], [688, 250], [506, 204], [360, 346], [432, 492], [142, 348], [630, 652], [764, 172]];
-  var BUFF_SPOTS = [[432, 498], [334, 472], [522, 520], [178, 466], [590, 566], [246, 728]];
+  var BUFF_SPOTS = [[405, 505], [360, 690], [120, 485], [78, 762], [455, 620], [250, 778]];
   function spawnCaches() {
     G.caches = [];
     var R = rng(9000 + G.day * 131);
@@ -376,20 +377,20 @@
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
   }
   function drawPond(c) {
-    c.save();
-    ell(c, 270, 590, 228, 127, '#75694a'); ell(c, 270, 591, 219, 120, '#63583e');
-    var g = c.createLinearGradient(60, 486, 470, 704); g.addColorStop(0, '#3f9c94'); g.addColorStop(0.45, '#1f6e74'); g.addColorStop(1, '#0f3f50');
-    c.fillStyle = g; c.beginPath(); c.ellipse(270, 590, 210, 112, 0, 0, TAU); c.fill();
-    c.fillStyle = 'rgba(6,26,40,.28)'; c.beginPath(); c.ellipse(292, 626, 150, 52, 0.06, 0, TAU); c.fill();
-    c.strokeStyle = 'rgba(190,244,232,.3)'; c.lineWidth = 3; c.beginPath(); c.ellipse(240, 556, 128, 42, -0.1, 3.4, 5.9); c.stroke();
-    c.strokeStyle = 'rgba(190,244,232,.18)'; c.lineWidth = 2; c.beginPath(); c.ellipse(320, 614, 104, 34, 0.05, 0.1, 2.6); c.stroke();
-    c.strokeStyle = 'rgba(210,250,240,.2)'; c.lineWidth = 2; c.beginPath(); c.ellipse(210, 590, 70, 22, -0.15, 3.5, 5.8); c.stroke();
-    var pads = [[132, 566, 13], [172, 640, 10], [380, 652, 15], [430, 604, 11], [318, 544, 9], [250, 680, 12]];
+    c.save(); c.translate(POND.x, POND.y);
+    ell(c, 0, 0, POND.rx + 18, POND.ry + 15, '#75694a'); ell(c, 0, 1, POND.rx + 9, POND.ry + 8, '#63583e');
+    var g = c.createLinearGradient(-POND.rx, -POND.ry, POND.rx, POND.ry); g.addColorStop(0, '#3f9c94'); g.addColorStop(0.45, '#1f6e74'); g.addColorStop(1, '#0f3f50');
+    c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, POND.rx, POND.ry, 0, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(6,26,40,.28)'; c.beginPath(); c.ellipse(18, 30, POND.rx * 0.72, POND.ry * 0.46, 0.06, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(190,244,232,.3)'; c.lineWidth = 3; c.beginPath(); c.ellipse(-24, -30, POND.rx * 0.6, POND.ry * 0.38, -0.1, 3.4, 5.9); c.stroke();
+    c.strokeStyle = 'rgba(190,244,232,.18)'; c.lineWidth = 2; c.beginPath(); c.ellipse(42, 20, POND.rx * 0.5, POND.ry * 0.3, 0.05, 0.1, 2.6); c.stroke();
+    c.strokeStyle = 'rgba(210,250,240,.2)'; c.lineWidth = 2; c.beginPath(); c.ellipse(-48, 0, POND.rx * 0.34, POND.ry * 0.2, -0.15, 3.5, 5.8); c.stroke();
+    var pads = [[-110, -20, 13], [-78, 42, 10], [88, 50, 15], [128, 10, 11], [38, -40, 9], [-16, 72, 12]];
     pads.forEach(function (p, i) {
       var e = i === 2 ? '#4f8a48' : '#3e7d48'; c.fillStyle = e; c.strokeStyle = '#173b24'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(p[0], p[1], p[2], p[2] * 0.62, 0.1, 0.3, TAU - 0.2); c.lineTo(p[0], p[1]); c.closePath(); c.fill(); c.stroke();
       if (i === 0 || i === 2) { c.fillStyle = '#f6e3b4'; c.beginPath(); c.arc(p[0] + 3, p[1] - 2, 2.4, 0, TAU); c.fill(); }
     });
-    var reeds = [[78, 548], [92, 578], [120, 500], [196, 482], [310, 477], [408, 508], [466, 566], [448, 666], [378, 696], [210, 698], [120, 652]];
+    var reeds = [[-164, -38], [-152, -8], [-128, -78], [-58, -94], [48, -96], [136, -72], [176, -18], [160, 66], [96, 94], [-52, 98], [-138, 58]];
     reeds.forEach(function (p, i) {
       c.strokeStyle = '#3d5a2a'; c.lineWidth = 2; for (var k = 0; k < 3; k++) { var dx = (k - 1) * 4; c.beginPath(); c.moveTo(p[0] + dx, p[1] + 6); c.quadraticCurveTo(p[0] + dx - 2, p[1] - 10, p[0] + dx + (k - 1) * 3, p[1] - 24 - (i % 3) * 4); c.stroke(); }
       c.fillStyle = '#6a4525'; c.beginPath(); c.ellipse(p[0], p[1] - 27, 2.3, 6, 0.1, 0, TAU); c.fill();
@@ -764,25 +765,61 @@
   }
 
   function drawBuffalo(c, w, t, sc) {
+    /* Actual water buffalo: slate-grey hide, no hump, long face, drooping ears,
+       huge crescent horns sweeping back, cream "stockings", thin tufted tail. */
     c.save(); c.translate(w.x, w.y); if (sc && sc !== 1) c.scale(sc, sc);
-    ell(c, 2, 4, 25, 7.5, 'rgba(6,14,10,.32)');
-    var bob = w.moving ? Math.abs(Math.sin(w.walkT * 7)) * 1.8 : Math.sin(t * 1.7 + (w.seed || 0)) * 0.7;
+    ell(c, 2, 4, 27, 7.5, 'rgba(6,14,10,.32)');
+    var bob = w.moving ? Math.abs(Math.sin(w.walkT * 7)) * 1.6 : Math.sin(t * 1.7 + (w.seed || 0)) * 0.7;
     c.translate(0, -bob); c.scale(w.dir < 0 ? -1 : 1, 1); c.lineCap = 'round';
+    /* legs: grey upper, cream stockings below the knee, dark hooves */
     for (var l = 0; l < 4; l++) {
-      var lx = [-14, -5, 8, 15][l], stride = w.moving ? Math.sin(w.walkT * 7 + l * 1.8) * 3.4 : 0;
-      seg(c, lx, -10, lx + stride, 1, '#161b1e', 6.8); seg(c, lx, -10, lx + stride, 1, '#394347', 4.2); ell(c, lx + stride, 2, 3.6, 2.4, '#1b1f20', '#0d1011', 1.2);
+      var lx = [-15, -6, 8, 16][l], stride = w.moving ? Math.sin(w.walkT * 7 + l * 1.8) * 3.4 : 0;
+      seg(c, lx, -11, lx + stride * 0.6, -5, '#232a2e', 6.6); seg(c, lx, -11, lx + stride * 0.6, -5, '#454f54', 4.2);
+      seg(c, lx + stride * 0.6, -5, lx + stride, 1, '#232a2e', 5.6); seg(c, lx + stride * 0.6, -5, lx + stride, 1, '#cfc4a8', 3.4);
+      ell(c, lx + stride, 2, 3.8, 2.4, '#1b1f20', '#0d1011', 1.2);
     }
-    c.strokeStyle = '#11161a'; c.lineWidth = 4.6; c.beginPath(); c.moveTo(-20, -20); c.quadraticCurveTo(-29, -24 - Math.sin(t * 4) * 2, -27, -11); c.stroke(); c.strokeStyle = '#394347'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-20, -20); c.quadraticCurveTo(-29, -24 - Math.sin(t * 4) * 2, -27, -11); c.stroke();
-    ell(c, 5, -31, 12, 7.5, '#465155', '#11161a', 2.2);
-    var g = c.createLinearGradient(0, -32, 0, 2); g.addColorStop(0, '#4d585c'); g.addColorStop(0.55, '#374145'); g.addColorStop(1, '#242b2f'); c.fillStyle = g; c.strokeStyle = '#0f1417'; c.lineWidth = 2.4; c.beginPath(); c.ellipse(-2, -17, 22, 14, 0, 0, TAU); c.fill(); c.stroke();
-    c.strokeStyle = 'rgba(205,220,222,.16)'; c.lineWidth = 2; c.beginPath(); c.ellipse(-4, -20, 14, 7, -0.1, 3.4, 5.8); c.stroke();
-    c.strokeStyle = '#0d1114'; c.lineWidth = 6; c.beginPath(); c.moveTo(16, -30); c.quadraticCurveTo(6, -43, 0, -35); c.stroke(); c.strokeStyle = '#e8dcb9'; c.lineWidth = 3.6; c.beginPath(); c.moveTo(16, -30); c.quadraticCurveTo(6, -43, 0, -35); c.stroke();
-    c.strokeStyle = '#0d1114'; c.lineWidth = 6; c.beginPath(); c.moveTo(19, -31); c.quadraticCurveTo(30, -44, 36, -35); c.stroke(); c.strokeStyle = '#e8dcb9'; c.lineWidth = 3.6; c.beginPath(); c.moveTo(19, -31); c.quadraticCurveTo(30, -44, 36, -35); c.stroke();
-    ell(c, 19, -22, 11.5, 10.5, '#3c464b', '#0f1417', 2.2);
-    ell(c, 28, -18, 7.4, 6, '#566167', '#0f1417', 2);
-    c.fillStyle = '#101416'; c.beginPath(); c.ellipse(32, -19.5, 1.2, 1.6, 0.2, 0, TAU); c.fill(); c.beginPath(); c.arc(22, -24.5, 1.6, 0, TAU); c.fill(); c.fillStyle = '#f6efd9'; c.beginPath(); c.arc(22.6, -25, 0.65, 0, TAU); c.fill();
-    c.fillStyle = '#2b3337'; c.beginPath(); c.ellipse(14.5, -25, 4, 6, -0.5, 0, TAU); c.fill();
-    c.strokeStyle = 'rgba(240,230,205,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(24, -17); c.quadraticCurveTo(26, -13, 25, -10); c.stroke();
+    /* thin tail, tuft at the end, swishing */
+    var sw = Math.sin(t * 4 + (w.seed || 0)) * 3;
+    c.strokeStyle = '#1c2225'; c.lineWidth = 3; c.beginPath(); c.moveTo(-21, -22); c.quadraticCurveTo(-27, -14, -26 + sw, -4); c.stroke();
+    ell(c, -26 + sw, -2, 3, 5, '#14181a');
+    /* body: flat back, slight dip, wet slate hide (darker low, sheen high) */
+    var g = c.createLinearGradient(0, -34, 0, 2); g.addColorStop(0, '#5a666c'); g.addColorStop(0.5, '#414c51'); g.addColorStop(1, '#2b3338');
+    c.fillStyle = g; c.strokeStyle = '#12181b'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(-21, -24); c.quadraticCurveTo(-20, -33, -8, -33); c.quadraticCurveTo(4, -34.5, 14, -31);
+    c.quadraticCurveTo(23, -28, 22, -18); c.quadraticCurveTo(21, -7, 12, -5); c.lineTo(-13, -5);
+    c.quadraticCurveTo(-21, -7, -21, -24); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(215,232,234,.22)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-16, -29); c.quadraticCurveTo(0, -32, 15, -28); c.stroke();
+    /* sparse hair + mud/water sheen low on the flank */
+    c.strokeStyle = 'rgba(20,26,29,.5)'; c.lineWidth = 1.1;
+    for (var hI = 0; hI < 5; hI++) { var hx = -14 + hI * 7; c.beginPath(); c.moveTo(hx, -13); c.lineTo(hx + 2, -8); c.stroke(); }
+    c.fillStyle = 'rgba(84,70,48,.35)'; c.beginPath(); c.ellipse(-4, -7, 15, 3.6, 0, 0, TAU); c.fill();
+    /* dewlap fold under the neck */
+    c.fillStyle = '#39444a'; c.strokeStyle = '#12181b'; c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(14, -20); c.quadraticCurveTo(22, -12, 20, -4); c.quadraticCurveTo(15, -6, 13, -13); c.closePath(); c.fill(); c.stroke();
+    /* far crescent horn (behind head): sweeps back over the neck */
+    c.strokeStyle = '#141a1d'; c.lineWidth = 6.4; c.beginPath(); c.moveTo(24, -33); c.quadraticCurveTo(10, -46, -4, -42); c.stroke();
+    c.strokeStyle = '#8d8272'; c.lineWidth = 4; c.beginPath(); c.moveTo(24, -33); c.quadraticCurveTo(10, -46, -4, -42); c.stroke();
+    /* long head, held low */
+    ell(c, 25, -22, 10, 11, '#465258', '#12181b', 2.2);
+    c.fillStyle = '#4d595f'; c.strokeStyle = '#12181b'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(20, -30); c.quadraticCurveTo(34, -28, 37, -19); c.quadraticCurveTo(38, -11, 31, -9);
+    c.quadraticCurveTo(23, -8, 20, -15); c.closePath(); c.fill(); c.stroke();
+    /* broad grey-pink muzzle, nostrils, mouth */
+    ell(c, 34, -13, 5.6, 4.6, '#7d7378', '#12181b', 1.8);
+    c.fillStyle = '#1c1a1c'; c.beginPath(); c.ellipse(36.5, -14.5, 1.3, 1.7, 0.3, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(20,16,16,.65)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(31, -9.5); c.quadraticCurveTo(34, -8, 37, -9.5); c.stroke();
+    /* drooping ear below the horn */
+    c.fillStyle = '#39444a'; c.strokeStyle = '#12181b'; c.lineWidth = 1.7;
+    c.beginPath(); c.ellipse(19, -24, 3.6, 6.4, -0.55, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(190,150,140,.5)'; c.beginPath(); c.ellipse(19.5, -23, 1.7, 3.8, -0.55, 0, TAU); c.fill();
+    /* near crescent horn: the water-buffalo signature */
+    c.strokeStyle = '#141a1d'; c.lineWidth = 7.4; c.beginPath(); c.moveTo(27, -31); c.quadraticCurveTo(14, -49, -6, -45); c.stroke();
+    c.strokeStyle = '#a2987f'; c.lineWidth = 4.8; c.beginPath(); c.moveTo(27, -31); c.quadraticCurveTo(14, -49, -6, -45); c.stroke();
+    c.strokeStyle = 'rgba(60,54,44,.55)'; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(21, -38); c.lineTo(23, -35); c.moveTo(14, -43); c.lineTo(16, -40); c.moveTo(6, -45.5); c.lineTo(8, -42.5); c.stroke();
+    /* eye */
+    c.fillStyle = '#101314'; c.beginPath(); c.arc(28, -23, 1.7, 0, TAU); c.fill();
+    c.fillStyle = '#f6efd9'; c.beginPath(); c.arc(28.6, -23.6, 0.65, 0, TAU); c.fill();
     c.restore();
   }
 
@@ -865,16 +902,16 @@
   }
   function drawBubble(c, x, bottomY, txt) {
     if (!txt) return;
-    var lines = bubbleLines(txt, 168, '700 12px Barlow Condensed, Arial, sans-serif');
-    c.save(); c.font = '700 12px Barlow Condensed, Arial, sans-serif'; var w = 0;
+    var lines = bubbleLines(txt, 212, '700 15.5px Barlow Condensed, Arial, sans-serif');
+    c.save(); c.font = '700 15.5px Barlow Condensed, Arial, sans-serif'; var w = 0;
     lines.forEach(function (l) { w = Math.max(w, c.measureText(l).width); });
-    w = Math.max(54, w + 20); var lh = 14, h = lines.length * lh + 11;
+    w = Math.max(64, w + 24); var lh = 18, h = lines.length * lh + 13;
     var bx = x - w / 2, by = bottomY - h;
     c.fillStyle = '#f7e8c8'; c.strokeStyle = '#3a2512'; c.lineWidth = 2; rr(c, bx, by, w, h, 8); c.fill(); c.stroke();
     c.beginPath(); c.moveTo(x - 6, by + h - 1); c.lineTo(x, by + h + 6); c.lineTo(x + 6, by + h - 1); c.closePath(); c.fill(); c.strokeStyle = '#3a2512'; c.lineWidth = 2; c.stroke();
     c.fillStyle = '#f7e8c8'; c.fillRect(x - 5, by + h - 3, 10, 4);
     c.fillStyle = '#2b1c0e'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    lines.forEach(function (l, i) { c.fillText(l, x, by + 8 + i * lh); });
+    lines.forEach(function (l, i) { c.fillText(l, x, by + 10 + i * lh); });
     c.restore();
   }
   function drawPlacementGround(c, t) {
@@ -910,7 +947,7 @@
     var g = mctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#4d5d3c'); g.addColorStop(1, '#2c4231'); mctx.fillStyle = g; mctx.fillRect(0, 0, W, H);
     mctx.fillStyle = 'rgba(154,131,92,.95)'; mctx.fillRect(846 * sx, 118 * sy, 494 * sx, 588 * sy);
     mctx.lineCap = 'round'; mctx.strokeStyle = '#a78759'; mctx.lineWidth = 7; mctx.beginPath(); mctx.moveTo(0, 388 * sy); mctx.quadraticCurveTo(440 * sx, 420 * sy, 880 * sx, 402 * sy); mctx.stroke();
-    mctx.fillStyle = '#2a8488'; mctx.beginPath(); mctx.ellipse(270 * sx, 590 * sy, 210 * sx, 112 * sy, 0, 0, TAU); mctx.fill();
+    mctx.fillStyle = '#2a8488'; mctx.beginPath(); mctx.ellipse(POND.x * sx, POND.y * sy, POND.rx * sx, POND.ry * sy, 0, 0, TAU); mctx.fill();
     mctx.fillStyle = 'rgba(139,121,84,.95)'; mctx.fillRect(880 * sx, 480 * sy, 120 * sx, 120 * sy);
     mctx.strokeStyle = 'rgba(244,189,76,.55)'; mctx.lineWidth = 2; mctx.strokeRect(860 * sx, 140 * sy, (1340 - 860) * sx, (700 - 140) * sy);
     var i;
@@ -933,7 +970,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, cw, ch);
     var shx = 0, shy = 0; if (G.shake > 0.05) { shx = (Math.random() * 2 - 1) * G.shake; shy = (Math.random() * 2 - 1) * G.shake; }
     ctx.save(); ctx.translate(cw / 2 + shx, ch / 2 + shy); ctx.scale(sc, sc); ctx.translate(-G.cam.x, -G.cam.y); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.drawImage(BG, 0, 0, WW, WH);
+    ctx.drawImage(BG, 0, 0, WW, WH); drawAtmosphere(ctx,t);
     drawDepositPad(ctx, t);
     drawPlacementGround(ctx, t);
     var lights = [], i, o, b;
@@ -1120,14 +1157,16 @@
     if (!list || !list.length) { if (onDone) onDone(); return; }
     if (dlg.open) return;
     dlg.list = list; dlg.i = 0; dlg.done = onDone || null; dlg.open = true; G.modalOpen++;
+    for (var pi = 0; pi < list.length; pi++) { var psp = D.SPEAKERS[list[pi].w]; if (psp && psp.img) { var pre = new Image(); pre.src = psp.img; } }
     E.dialogue.classList.remove('hidden'); renderDlgLine(); Sound.play('open'); updateHUD();
   }
   function renderDlgLine() {
     var line = dlg.list[dlg.i], sp = D.SPEAKERS[line.w] || D.SPEAKERS.narr, isNarr = line.w === 'narr';
     E.dlgInner.classList.toggle('narr', isNarr); E.dlgBox.classList.toggle('narrbox', isNarr);
     E.dlgName.style.display = isNarr ? 'none' : ''; E.dlgName.textContent = sp.name || '';
-    if (!isNarr && sp.img) { E.dlgPortrait.src = sp.img; E.dlgPortrait.alt = sp.name + ' portrait'; E.dlgPortrait.classList.remove('hide'); }
-    else { E.dlgPortrait.classList.add('hide'); E.dlgPortrait.removeAttribute('src'); }
+    E.dlgPortrait.onerror = function () { E.dlgPortrait.classList.add('hide'); };
+    if (!isNarr && sp.img) { if (E.dlgPortrait.getAttribute('src') !== sp.img) E.dlgPortrait.src = sp.img; E.dlgPortrait.alt = sp.name + ' portrait'; E.dlgPortrait.classList.remove('hide'); }
+    else { E.dlgPortrait.classList.add('hide'); }
     if (line.img) { E.dlgImg.src = line.img; E.dlgImg.alt = line.alt || 'Case evidence'; E.dlgImgWrap.classList.remove('hidden'); }
     else { E.dlgImgWrap.classList.add('hidden'); E.dlgImg.removeAttribute('src'); }
     E.dlgText.classList.toggle('narr', isNarr); E.dlgText.textContent = '';
@@ -1189,7 +1228,7 @@
     return { day: G.day, diff: G.diff, supplies: Math.floor(G.supplies), water: Math.floor(G.water), pack: Math.floor(G.pack), buffalo: G.buffalo, hqHp: G.hq.hp,
       clues: G.clues.slice(), stats: { kills: G.stats.kills, hauled: G.stats.hauled, built: G.stats.built, nights: G.stats.nights },
       buildings: G.buildings.map(function (b) { return { type: b.type, c: b.c, r: b.r, hp: b.hp }; }),
-      tutorialSeen: !!G.tutorialSeen, claimed: !!G.claimed, completed: !!G.completed };
+      tutorialSeen: !!G.tutorialSeen, fmUsed: !!G.fmUsed, grit: Math.floor(G.grit||0), upgrades: G.upgrades, bestCombo: G.bestCombo||0, claimed: !!G.claimed, completed: !!G.completed };
   }
   function readSave() {
     try { var s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (s && s.day >= 1 && s.day <= 5 && s.hqHp > 0) return s; } catch (err) {}
@@ -1206,7 +1245,7 @@
     G.day = s.day; G.supplies = s.supplies || 0; G.water = s.water || 0; G.pack = Math.min(s.pack || 0, PACK_CAP); G.buffalo = clamp(s.buffalo || 0, 0, 99);
     G.hq.hp = clamp(s.hqHp, 1, G.hq.maxHp); G.clues = (s.clues || []).filter(function (n) { return n >= 0 && n < CLUES.length; });
     G.stats = { kills: 0, hauled: 0, built: 0, nights: 0 }; if (s.stats) { for (var k in G.stats) if (typeof s.stats[k] === 'number') G.stats[k] = s.stats[k]; }
-    G.tutorialSeen = !!s.tutorialSeen; G.claimed = !!s.claimed; G.completed = !!s.completed;
+    G.tutorialSeen = !!s.tutorialSeen; G.fmUsed = !!s.fmUsed; G.grit = s.grit||0; if(s.upgrades) G.upgrades=s.upgrades; G.bestCombo=s.bestCombo||0; G.claimed = !!s.claimed; G.completed = !!s.completed;
     (s.buildings || []).forEach(function (b) { if (BUILD_MAP[b.type]) { var nb = createBuilding(b.type, b.c, b.r, b.hp, true); if (nb) nb.hp = clamp(b.hp, 1, nb.maxHp); } });
     updateSoundUI();
   }
@@ -1244,7 +1283,7 @@
   function startDay(day, opts) {
     opts = opts || {};
     G.supplies = Math.min(9999, G.supplies); if (G.water > 9999) G.water = 9999;
-    G.day = clamp(day, 1, 5); G.mode = 'prep'; G.paused = false; G.modalOpen = 0; G.night = null; G.boss = null;
+    G.day = clamp(day, 1, 5); G.mode = 'prep'; G.prepT = 0; G.duskWarned = false; G.paused = false; G.modalOpen = 0; G.night = null; G.boss = null;
     G.creeps = []; G.shots = []; G.tracers = []; G.floats = []; G.particles = []; G.buildSel = null; G.hoverTile = null;
     G.dawnT = 0; G.flashVfx = 0; G.flashRed = 0; G.shake = 0; G.tick = 0; G.hudT = 0; G.goalT = 0; G.lowWarned = false;
     G.accS = G.accS || 0; G.accW = G.accW || 0; G.warnedFull = 0; G.clickFx = null; G.dustT = 0; G.smokeT = 0; G.afterTut = null; G.daySnap = null; G.nightSnap = null;
@@ -1287,7 +1326,7 @@
   function startNight() {
     if (!G || G.mode !== 'prep' || G.modalOpen > 0 || dlg.open) return;
     deselectBuild(); Sound.unlock();
-    G.mode = 'night'; G.lowWarned = false; G.creeps = []; G.shots = []; G.tracers = []; G.boss = null;
+    G.mode = 'night'; G.lowWarned = false; G.weather=['clear','rain','fog','clear'][Math.floor(Math.random()*4)]; G.combo=0; G.comboT=0; setTimeout(function(){toast(G.weather==='rain'?'Rain tonight — creeps slog slower.':G.weather==='fog'?'Fog tonight — towers see shorter.':'Clear night — bonus Grit for holding.','warn');},600); G.creeps = []; G.shots = []; G.tracers = []; G.boss = null;
     var waves = DAYS[G.day - 1].waves;
     G.night = { t: 0, wi: 0, nextWaveAt: 1.5, spawnQ: [], totalWaves: waves.length, cleared: 0, bossSpawned: false, bossDead: false };
     Sound.setMode('night'); Sound.play('wave');
@@ -1299,7 +1338,7 @@
   function winNight() {
     if (G.mode !== 'night') return;
     G.mode = 'dawn'; G.dawnT = 1.8; G.stats.nights++; G.night = null; G.creeps = []; G.shots = []; G.tracers = []; G.boss = null; deselectBuild();
-    var cb = D.CLEAR_BONUS(G.day); G.supplies = Math.min(9999, G.supplies + cb.s); if (G.water < 9999) G.water = Math.min(9999, G.water + cb.w);
+    if(G.weather==='clear'){G.grit=(G.grit||0)+8; toast('Clear-night bonus: +8 Grit.','good');} var cb = D.CLEAR_BONUS(G.day); G.supplies = Math.min(9999, G.supplies + cb.s); if (G.water < 9999) G.water = Math.min(9999, G.water + cb.w);
     addFloat(G.hq.x, G.hq.y - 74, 'Night bonus +' + cb.s + ' scrap · +' + cb.w + ' water', '#ffe6a8'); toast('Night ' + G.day + ' held! Bonus: +' + cb.s + ' scrap, +' + cb.w + ' water.', 'good');
     E.bossBar.classList.add('hidden'); Sound.setMode('off'); Sound.play('win');
     banner('SUNRISE', G.day >= 5 ? 'The fifth night is over' : 'Night ' + G.day + ' held', 'The fence is still standing');
@@ -1310,7 +1349,7 @@
     playDialogue(DAYS[day - 1].post, function () {
       unlockDayClues(day);
       if (day >= 5) { ending(); return; }
-      G.hq.hp = Math.min(G.hq.maxHp, G.hq.hp + 10); G.claimed = false;
+      G.hq.hp = Math.min(G.hq.maxHp, G.hq.hp + 10); G.buildings.forEach(function(b){ b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.4); if (b.dog) b.dog.hp = Math.min(b.dog.maxHp || b.dog.hp, b.dog.hp + 30); }); toast('Morning repairs: camp patched up.', 'good'); G.claimed = false;
       startDay(day + 1, { skipPre: false });
     });
   }
@@ -1600,6 +1639,7 @@
     }
   }
   function updateProduction(dt) {
+    if (G.mode === 'prep') { G.prepT = (G.prepT || 0) + dt; if (G.prepT > 300) { if (!G.duskWarned) { G.duskWarned = true; toast('Dusk. Campers, solar and buffalo rest — build, gather, or start the night.', 'warn'); } return; } }
     var i, b;
     for (i = 0; i < G.buildings.length; i++) {
       b = G.buildings[i];
@@ -1663,7 +1703,7 @@
   }
   function hurtCreep(e, dmg, src) {
     if (!e || e.dead) return;
-    e.hp -= dmg; e.flash = src === 'gun' ? 0.3 : 0.16;
+    if(src==='dog')dmg*=((G.upgrades&&G.upgrades.dogs)?1.15:1)*(G.whistleT>0?1.6:1); if(src==='tower')dmg*=((G.upgrades&&G.upgrades.towers)?1.15:1)*(G.surgeT>0?1.35:1); if(!e.def.boss && Math.random()<0.10){ dmg*=1.8; addFloat(e.x,e.y-58,'CRIT!','#ffd166'); }     e.hp -= dmg; e.flash = src === 'gun' ? 0.3 : 0.16;
     if (e.def.boss && !e.enraged && e.hp < e.maxHp * 0.45 && e.hp > 0) {
       e.enraged = true; e.speed *= 1.22; Sound.play('roar'); toast('The Long Weirdo is enraged! Keep FLASH ready.', 'warn'); banner('ENRAGED', 'The Long Weirdo', 'He is faster now'); G.shake = Math.max(G.shake, 5);
     }
@@ -1671,7 +1711,7 @@
   }
   function killCreep(e, src) {
     if (e.dead) return;
-    e.dead = true; G.stats.kills++;
+    e.dead = true; G.stats.kills++; G.combo=(G.comboT>0?G.combo+1:1); G.comboT=4; G.bestCombo=Math.max(G.bestCombo||0,G.combo); var gg=e.def.boss?25:(G.combo>=10?3:G.combo>=5?2:1); G.grit=(G.grit||0)+gg; if(G.combo>0&&G.combo%10===0){addFloat(e.x,e.y-70,G.combo+' COMBO +'+gg+' GRIT','#ffd166'); toast(G.combo+'-kill combo! Grit banked.','good');}
     addParticles(e.x, e.y - 16, e.def.boss ? 26 : 8, e.def.boss ? '#ffd7b0' : '#cfe0d2', e.def.boss ? 190 : 90);
     addFloat(e.x, e.y - (e.def.boss ? 84 : 34), e.def.boss ? 'DOWN!' : 'poof', '#ffe6a8');
     if (e.def.boss) {
@@ -1693,6 +1733,7 @@
     if (G.mode !== 'night') return;
     G.hq.hp -= dmg; G.flashRed = Math.min(1, G.flashRed + 0.5); G.shake = Math.max(G.shake, 3.2);
     if (G.hq.hp > 0 && G.hq.hp / G.hq.maxHp < 0.35 && !G.lowWarned) { G.lowWarned = true; toast('The trailer is taking heavy damage!', 'warn'); }
+    if (G.hq.hp > 0 && G.hq.hp <= 25 && !G.fmUsed) { G.fmUsed = true; G.hq.hp = Math.min(G.hq.maxHp, G.hq.hp + 15); G.creeps.forEach(function(e){ e.stun = Math.max(e.stun, e.def.boss ? 1.6 : 2.9); }); banner('FIELD MARSHALL', 'Coffee can wait', 'Moss, gold stars, one steady hand on the fence'); toast('Field Marshall steadies the fence. +15 rig, creeps stunned. Once a run.', 'good'); Sound.play('flash'); }
     if (G.hq.hp <= 0) { G.hq.hp = 0; failNight(); }
   }
   function hurtAli(dmg) {
@@ -1853,7 +1894,7 @@
     if (N.wi >= N.totalWaves && N.spawnQ.length === 0 && G.creeps.length === 0) winNight();
   }
   function update(dt) {
-    updateVfx(dt);
+    updateVfx(dt); overhaulTick(dt);
     if (G.mode === 'prep' || G.mode === 'night') {
       updateAli(dt); updateCaches(dt); updateBunny(dt); updateBuffalo(dt); updateDogs(dt); updateTowers(dt); updateShots(dt); updateProduction(dt);
       if (G.mode === 'night') { updateCreeps(dt); if (G.mode === 'night') updateNight(dt); }
@@ -1867,6 +1908,74 @@
     }
     G.hudT -= dt; if (G.hudT <= 0) { G.hudT = 0.12; updateHUD(); }
   }
+
+
+  /* ===== v2 OVERHAUL: grit, combo, abilities, weather, upgrades, atmosphere ===== */
+  var ABILITIES=[
+    {id:'hammer',name:'Hammer Time',short:'Hammer',icon:'🔨',cost:10,cd:18,desc:'Ali slams creeps around her'},
+    {id:'whistle',name:'Dog Whistle',short:'Whistle',icon:'🐕',cost:8,cd:24,desc:'Dogs rally + bite harder 12s'},
+    {id:'surge',name:'Lantern Surge',short:'Surge',icon:'🏮',cost:12,cd:26,desc:'Towers fire fast 10s'},
+    {id:'repair',name:'Field Repairs',short:'Repairs',icon:'🧰',cost:14,cd:20,desc:'Patch buildings + rig'}
+  ];
+  var UPGRADES=[
+    {id:'dogs',name:'Sharper Dogs',short:'Dogs +15%',cost:35,desc:'+15% dog bite forever'},
+    {id:'towers',name:'Brighter Lanterns',short:'Towers +15%',cost:35,desc:'+15% tower damage forever'},
+    {id:'walls',name:'Reinforced Camp',short:'Rig +25',cost:35,desc:'+25 rig max, heal 25'}
+  ];
+  function overhaulTick(dt){
+    if(!G) return;
+    if(G.comboT>0){G.comboT-=dt; if(G.comboT<=0)G.combo=0;}
+    for(var k in G.abCd) if(G.abCd[k]>0)G.abCd[k]=Math.max(0,G.abCd[k]-dt);
+    if(G.surgeT>0)G.surgeT-=dt; if(G.whistleT>0)G.whistleT-=dt;
+    if(G.mode==='night'&&G.weather==='rain') G.creeps.forEach(function(e){ if(!e.dead&&e.stun<=0){e.x-=Math.sin(e.anim)*dt*2;} });
+    refreshAbilityBar();
+  }
+  function drawAtmosphere(c,t){
+    c.save();
+    // drifting fog bands + fireflies, painterly overlay
+    for(var i=0;i<5;i++){var y=90+i*150+Math.sin(t*.18+i)*18;var g=c.createLinearGradient(0,y-36,0,y+36);g.addColorStop(0,'rgba(220,235,225,0)');g.addColorStop(.5,'rgba(220,235,225,'+(G.weather==='fog'?.20:.07)+')');g.addColorStop(1,'rgba(220,235,225,0)');c.fillStyle=g;c.fillRect(0,y-36,WW,72);}
+    for(var j=0;j<42;j++){var fx=(j*173+Math.sin(t*.7+j)*26)%WW, fy=(j*97+Math.cos(t*.5+j*1.3)*20)%WH;c.globalAlpha=.35+.35*Math.sin(t*2+j);c.fillStyle='#ffe9a3';c.beginPath();c.arc(fx,fy,1.8,0,TAU);c.fill();}
+    c.globalAlpha=1;
+    if(G.mode==='night'&&G.weather==='rain'){c.strokeStyle='rgba(180,220,255,.35)';c.lineWidth=1.4;for(var r=0;r<70;r++){var rx=(r*211+t*420)%WW,ry=(r*131+t*620)%WH;c.beginPath();c.moveTo(rx,ry);c.lineTo(rx-5,ry+16);c.stroke();}}
+    c.restore();
+  }
+  function useAbility(id){
+    var ab=null; ABILITIES.forEach(function(a){if(a.id===id)ab=a;}); if(!ab||!G)return;
+    if(G.mode!=='night'){toast('Abilities are for nightfall.','warn');return;}
+    if(G.abCd[id]>0){toast(ab.name+' recharging…','warn');return;}
+    if((G.grit||0)<ab.cost){toast('Need '+ab.cost+' Grit — kills earn it.','warn');return;}
+    G.grit-=ab.cost; G.abCd[id]=ab.cd; Sound.unlock();
+    if(id==='hammer'){G.shake=Math.max(G.shake,5);addParticles(G.ali.x,G.ali.y-10,26,'#ffd166',240,'spark');var hit=0;G.creeps.slice().forEach(function(e){if(!e.dead&&Math.hypot(e.x-G.ali.x,e.y-G.ali.y)<=150){hit++;e.stun=Math.max(e.stun,e.def.boss?.8:1.4);hurtCreep(e,e.def.boss?45:34,'hammer');}});toast('Hammer Time! '+hit+' creeps slammed.','good');}
+    if(id==='whistle'){G.whistleT=12;toast('Dog Whistle! Every good dog rallies.','good');G.buildings.forEach(function(b){if(b.type==='dog'&&b.dog)addFloat(b.x,b.y-56,'RALLY!','#ffe6a8');});}
+    if(id==='surge'){G.surgeT=10;toast('Lantern Surge! Towers blaze.','good');}
+    if(id==='repair'){G.hq.hp=Math.min(G.hq.maxHp,G.hq.hp+18);G.buildings.forEach(function(b){b.hp=Math.min(b.maxHp,b.hp+b.maxHp*.35);if(b.dog)b.dog.hp=Math.min(b.dog.maxHp||b.dog.hp,(b.dog.hp||0)+20);});addFloat(G.hq.x,G.hq.y-80,'PATCHED +18','#7be0d2');toast('Field Repairs done.','good');}
+    Sound.play('reward'); refreshAbilityBar(true); updateHUD();
+  }
+  function buyUpgrade(id){
+    var up=null;UPGRADES.forEach(function(u){if(u.id===id)up=u;});if(!up)return;
+    if(G.mode!=='prep'){toast('Upgrades are bought in prep, by daylight.','warn');return;}
+    if(G.upgrades[id]){toast(up.name+' already bought.','warn');return;}
+    if((G.grit||0)<up.cost){toast('Need '+up.cost+' Grit.','warn');return;}
+    G.grit-=up.cost;G.upgrades[id]=1;
+    if(id==='walls'){G.hq.maxHp+=25;G.hq.hp=Math.min(G.hq.maxHp,G.hq.hp+25);}
+    toast(up.name+' — permanent.','good');Sound.play('reward');saveGame();refreshAbilityBar(true);updateHUD();
+  }
+  var abBarBuilt=false, abRefreshT=0;
+  function refreshAbilityBar(force){
+    var bar=document.getElementById('abilityBar'), hud=document.getElementById('gritHud'); if(!bar||!G)return;
+    var now=performance.now(); if(!force&&now-abRefreshT<300)return; abRefreshT=now;
+    if(!abBarBuilt){abBarBuilt=true;
+      ABILITIES.forEach(function(ab){var b=document.createElement('button');b.type='button';b.className='ab-btn';b.id='ab-'+ab.id;b.title=ab.desc;b.addEventListener('click',function(){useAbility(ab.id);});bar.appendChild(b);});
+      UPGRADES.forEach(function(up){var b=document.createElement('button');b.type='button';b.className='ab-btn up';b.id='up-'+up.id;b.title=up.desc;b.addEventListener('click',function(){buyUpgrade(up.id);});bar.appendChild(b);});
+    }
+    var small=mqSmall&&mqSmall.matches;
+    ABILITIES.forEach(function(ab){var b=document.getElementById('ab-'+ab.id);if(!b)return;var cd=G.abCd[ab.id]||0;b.innerHTML='<span>'+ab.icon+' '+(small&&ab.short?ab.short:ab.name)+'</span><small>'+(cd>0?Math.ceil(cd)+'s':ab.cost+' grit')+'</small>';b.disabled=G.mode!=='night'||cd>0||(G.grit||0)<ab.cost;b.classList.toggle('ready',!b.disabled);});
+    UPGRADES.forEach(function(up){var b=document.getElementById('up-'+up.id);if(!b)return;b.style.display=G.mode==='prep'?'':'none';b.innerHTML='<span>⬆ '+(small&&up.short?up.short:up.name)+'</span><small>'+(G.upgrades[up.id]?'owned':up.cost+' grit')+'</small>';b.disabled=!!G.upgrades[up.id]||(G.grit||0)<up.cost;});
+    hud.textContent='GRIT '+(G.grit||0)+(G.combo>1?' · '+G.combo+' COMBO':'')+(G.mode==='night'?' · '+String(G.weather||'clear').toUpperCase():'');
+    hud.style.display=(G.mode==='prep'||G.mode==='night')?'':'none';
+    bar.style.display=(G.mode==='prep'||G.mode==='night')?'flex':'none';
+  }
+  document.addEventListener('keydown',function(ev){var k=ev.key.toLowerCase();if(k==='q')useAbility('hammer');if(k==='e')useAbility('whistle');if(k==='r')useAbility('surge');if(k==='t')useAbility('repair');});
 
   /* ---------------- input, building placement, boot ---------------- */
   function screenToWorld(ev) {
@@ -1932,8 +2041,22 @@
     if (code === 'KeyM') { openMenu(); return; }
     if (/^Digit[1-6]$/.test(code)) { var def = D.BUILD[parseInt(code.slice(5), 10) - 1]; if (def) selectBuild(def.id); return; }
   }
-  function onResize() { resizeCanvas(); }
+  var mqSmall = window.matchMedia ? window.matchMedia('(max-width:760px)') : null;
+  function layoutControls() {
+    var small = mqSmall && mqSmall.matches;
+    var bar = $('abilityBar'), hud = $('gritHud'), ctrl = $('dockCtrl'), actions = document.querySelector('.dock-actions');
+    if (!bar || !hud || !ctrl || !actions) return;
+    if (small) {
+      if (bar.parentNode !== ctrl) ctrl.appendChild(bar);
+      if (hud.parentNode !== actions) actions.insertBefore(hud, E.startBtn);
+    } else {
+      if (bar.parentNode !== E.stage) E.stage.appendChild(bar);
+      if (hud.parentNode !== E.stage) E.stage.appendChild(hud);
+    }
+  }
+  function onResize() { layoutControls(); resizeCanvas(); }
   function bindEvents() {
+    if (mqSmall) { if (mqSmall.addEventListener) mqSmall.addEventListener('change', layoutControls); else if (mqSmall.addListener) mqSmall.addListener(layoutControls); }
     E.btnContinue.addEventListener('click', continueGame);
     E.btnNew.addEventListener('click', startNewRun);
     E.btnHow.addEventListener('click', function () { Sound.unlock(); openHow(); });
@@ -1984,11 +2107,11 @@
     render(anim);
   }
   function boot() {
-    resizeCanvas(); buildBackground(); initBuildBar(); E.placeHint.classList.add('hidden'); bindEvents(); updateSoundUI();
+    layoutControls(); resizeCanvas(); buildBackground(); initBuildBar(); E.placeHint.classList.add('hidden'); bindEvents(); updateSoundUI();
     goTitle();
     if (/[?&]debug/.test(location.search)) {
       window.__AOG = {
-        get G() { return G; }, startNewRun: startNewRun, continueGame: continueGame, startNight: startNight, winNight: winNight, doFlash: doFlash, ending: ending,
+        get G() { return G; }, startNewRun: startNewRun, continueGame: continueGame, startNight: startNight, winNight: winNight, doFlash: doFlash, doShoot: doShoot, ending: ending,
         startDay: function (d) { startDay(d, { skipPre: true, noStipend: true }); }, enterPrep: enterPrep, skipDialogue: skipDialogue, closeTutorial: closeTutorial,
         grant: function (s, w) { G.supplies += s || 0; G.water += w || 0; updateHUD(); }, refresh: function () { G.daySnap = snapshot(); saveGame(); G.nightSnap = snapshot(); },
         addBuilding: function (type, c, r) { var b = createBuilding(type, c, r, null, false); updateHUD(); return !!b; },

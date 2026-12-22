@@ -13,6 +13,7 @@
     parch:{bg:'radial-gradient(circle at 50% 40%,#3d2b1a,#120b05 75%)',a:'#e8c27a',b:'#f6e7c1',f:'"Palatino Linotype",Georgia,serif'},
     noir:{bg:'radial-gradient(circle at 50% 40%,#2b2b2b,#050505 75%)',a:'#e6e6e6',b:'#c0392b',f:'"Courier New",monospace'},
     mystic:{bg:'radial-gradient(circle at 50% 40%,#3a1460,#0a0314 75%)',a:'#c9a2ff',b:'#ffd98a',f:'"Palatino Linotype",Georgia,serif'},
+    rescue:{bg:'radial-gradient(circle at 50% 42%,#123b40,#050c11 76%)',a:'#e8a33d',b:'#f3ead8',f:'Georgia,serif'},
     retro:{bg:'linear-gradient(#1b0f3b,#000)',a:'#39ff14',b:'#ffea00',f:'"Courier New",monospace'}
   }[th]||{}; if(!T.a) T={bg:'#000',a:'#fff',b:'#888',f:'sans-serif'};
   var st=document.createElement('style');

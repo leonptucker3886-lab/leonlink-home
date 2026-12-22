@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Glow Challenge — One question a day | LeonLink</title>
+<link rel="canonical" href="https://www.leonlink.net/daily.html">
+<meta name="description" content="One free question a day. Keep your streak, earn 10 Glow when signed in, and share your daily card. Same challenge for everyone.">
+<meta name="theme-color" content="#070a10">
+<link rel="icon" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeonLink">
+<meta property="og:title" content="Daily Glow Challenge — LeonLink">
+<meta property="og:description" content="One free question a day. Keep your streak, earn Glow when signed in, and share your card.">
+<meta property="og:url" content="https://www.leonlink.net/daily.html">
+<meta property="og:image" content="https://www.leonlink.net/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Daily Glow Challenge — one question a day on LeonLink">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Daily Glow Challenge — LeonLink">
+<meta name="twitter:description" content="One free question a day. Keep your streak, earn Glow when signed in, and share your card.">
+<meta name="twitter:image" content="https://www.leonlink.net/og.png">
+<meta name="twitter:image:alt" content="Daily Glow Challenge — one question a day on LeonLink">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--night:#070a10;--night2:#0e1520;--panel:#111a26;--line:#26334a;--ink:#f3ead8;--dim:#c9bfa8;--gold:#e8a33d;--gold-ink:#241503;--green:#39ff88;--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--cinzel:'Cinzel',Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -80px,rgba(232,163,61,.18),transparent 60%),var(--night);color:var(--ink);font:17px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--gold)}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:rgba(7,10,16,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:10}
+.logo{font:700 22px var(--serif);letter-spacing:.06em;color:var(--ink);text-decoration:none}
+.logo b{color:var(--gold)}
+header.top nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+header.top nav a{color:var(--dim);text-decoration:none;font-weight:600}
+header.top nav a:hover{color:var(--ink)}
+.hero{text-align:center;padding:42px 0 10px}
+.kick{font:700 12px var(--sans);letter-spacing:.24em;color:var(--gold);margin:0 0 10px}
+h1{font:700 clamp(30px,7vw,46px)/1.15 var(--serif);margin:0 0 12px}
+.lede{color:var(--dim);max-width:34em;margin:0 auto}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:24px;margin:22px 0;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.small{font-size:14px;color:var(--dim)}
+#dateLine{margin:0 0 10px;font-weight:700;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+#qText{font:600 clamp(22px,4.6vw,30px)/1.3 var(--serif);margin:0 0 18px}
+.opts{display:grid;gap:10px;margin:0 0 16px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(10,15,22,.55);color:var(--ink);font:600 16px var(--sans);cursor:pointer;min-height:52px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--gold)}
+.opt.sel{border-color:var(--gold);background:rgba(232,163,61,.14)}
+.opt b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);font-size:13px;color:var(--gold)}
+.opt.correct{border-color:var(--green);background:rgba(57,255,136,.1)}
+.opt.wrong{border-color:#ff6b6b;background:rgba(255,107,107,.1)}
+.opt:disabled{cursor:default;opacity:.9}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:14px 24px;font:700 16px var(--sans);cursor:pointer;min-height:48px;text-decoration:none}
+.btn.gold{background:var(--gold);color:var(--gold-ink)}
+.btn.gold:hover{background:#f2b355}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(243,234,216,.45)}
+.btn.ghost:hover{border-color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+#answerBox{margin-top:14px;border-top:1px solid var(--line);padding-top:16px}
+#answerLine{font-weight:700;margin:0 0 6px}
+#explain{margin:0 0 10px}
+#rewardLine{margin:10px 0 0}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
+.stat b{display:block;font:700 28px/1.2 var(--serif);color:var(--gold)}
+.stat span{font-size:12.5px;color:var(--dim);letter-spacing:.04em}
+.share{text-align:center}
+.share h2{font:700 22px var(--serif);margin:0 0 8px}
+.preview{font:600 17px var(--serif);color:var(--ink);background:rgba(232,163,61,.12);border:1px dashed rgba(232,163,61,.55);border-radius:14px;padding:12px 14px;margin:10px 0 16px;overflow-wrap:anywhere}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.foot{text-align:center;padding:26px 16px 40px;font-size:14px;color:var(--dim)}
+.foot a{color:var(--dim)}
+@media(max-width:560px){.wrap{padding:0 14px}.card{padding:18px 16px}.row{grid-template-columns:1fr 1fr}.btn{width:100%}.cta{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/">LEON<b>LINK</b></a>
+  <nav aria-label="Site"><a href="/lobby/">Play</a><a href="/quizzes/">Quizzes</a><a href="/all-pages.html">All pages</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <p class="kick">DAILY GLOW CHALLENGE</p>
+    <h1>One question. Every day.</h1>
+    <p class="lede">The same challenge for everyone. Keep your streak, earn 10 Glow when signed in, and share your card.</p>
+  </section>
+
+  <section class="card" id="challenge" aria-live="polite">
+    <p id="dateLine"></p>
+    <h2 id="qText">Loading today&rsquo;s challenge&hellip;</h2>
+    <div class="opts" id="opts" role="group" aria-label="Answers"></div>
+    <button id="submit" class="btn gold" type="button" disabled>Lock in my answer</button>
+    <div id="answerBox" hidden>
+      <p id="answerLine"></p>
+      <p id="explain" class="small"></p>
+      <p id="rewardLine" class="small"></p>
+      <button id="signin" class="btn ghost" type="button" hidden>Sign in to add Glow</button>
+    </div>
+  </section>
+
+  <section class="row" aria-label="Your stats">
+    <div class="stat"><b id="streakNum">0</b><span>Day streak</span></div>
+    <div class="stat"><b id="bestNum">0</b><span>Best streak</span></div>
+    <div class="stat"><b id="glowNum">&mdash;</b><span>Glow balance</span></div>
+  </section>
+
+  <section class="card share">
+    <h2>Share your streak</h2>
+    <p class="preview" id="sharePreview">Play today&rsquo;s challenge to make your card.</p>
+    <div class="cta">
+      <button id="shareBtn" class="btn gold" type="button">Share result</button>
+      <button id="cardBtn" class="btn ghost" type="button">Make share card</button>
+    </div>
+    <p id="shareNote" class="small"></p>
+  </section>
+</main>
+<footer class="foot"><a href="/">The Square</a> &middot; <a href="/lobby/">Play</a> &middot; <a href="/quizzes/">Quizzes</a> &middot; &copy; LeonLink &middot; <a href="mailto:info@leonlink.net">info@leonlink.net</a></footer>
+<canvas id="cardCanvas" width="1080" height="1350" hidden></canvas>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="/js/glow-account.js?v=6"></script>
+<script src="/js/daily-glow.js?v=1" defer></script>
+</body>
+</html>

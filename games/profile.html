@@ -7,8 +7,8 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="canonical" href="https://www.leonlink.net/games/profile.html">
 <meta property="og:title" content="Your Shelf — LeonLink Game Profile">
-<meta property="og:description" content="Trophies, the collection, and Glow upgrades. One guy, one dog, one shelf.">
-<meta property="og:image" content="https://www.leonlink.net/img/cards/live-or-let-die.jpg">
+<meta property="og:description" content="Trophies, the collection, and Glow upgrades.">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/live-or-let-die.jpg"><meta property="og:image:alt" content="Your Shelf — LeonLink Game Profile"><meta property="og:image:height" content="675"><meta property="og:image:width" content="900">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Lora:ital,wght@0,400;0,600;1,400&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
@@ -51,11 +51,62 @@ footer{margin-top:50px;color:#8a7c5f;font-size:14px;text-align:center;letter-spa
 /* This page has its own Sign in for Glow button; the fixed account pill
    would float over avatar controls while scrolling, so hide it here. */
 .avwrap{display:grid;grid-template-columns:240px 1fr;gap:18px;align-items:start}.avbig{position:sticky;top:14px;background:#141a28;border:2px solid #e8a33d;border-radius:18px;padding:12px;text-align:center}.avbig img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;display:block}.avbig b{display:block;font:800 24px "Barlow Condensed";letter-spacing:.08em;text-transform:uppercase;margin-top:10px;color:#ffd88a}.avbig span{color:#a99a7d;font-size:14px}.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.avcard{padding:0;border:2px solid #2c3550;border-radius:14px;overflow:hidden;background:#141a28;color:#f6ecd8;cursor:pointer;text-align:left;min-height:48px}.avcard img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}.avcard span{display:block;padding:7px 8px;font:700 14px "Barlow Condensed";letter-spacing:.05em;text-transform:uppercase}.avcard.sel{border-color:#ffd88a;box-shadow:0 0 0 2px #e8a33d,0 10px 24px rgba(0,0,0,.4)}.avcard:focus-visible{outline:3px solid #ffd88a;outline-offset:2px}@media(max-width:640px){.avwrap{grid-template-columns:1fr}.avbig{position:static;max-width:280px;margin:0 auto;width:100%}.avgrid{grid-template-columns:repeat(3,1fr)}}
+.achgame{background:#141a28;border:1px solid #2c3550;border-radius:14px;padding:14px}
+.achgame.trophy{border-color:#e8a33d;background:linear-gradient(180deg,#241c10,#141a28)}
+.achgame .ghead{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.achgame .ghead b{font:800 19px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f6ecd8}
+.achgame .ghead a{font:800 14px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
+.achgame .cup{font-size:22px;filter:grayscale(1);opacity:.35}.achgame.trophy .cup{filter:none;opacity:1}
+.achgame .bar{height:8px;border-radius:99px;background:#232c44;margin:10px 0;overflow:hidden}
+.achgame .bar i{display:block;height:100%;background:linear-gradient(90deg,#b87333,#c0c0c0,#ffd25a)}
+.achrow{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #232c44}
+.achrow .medal{flex:0 0 26px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 13px "Barlow Condensed",sans-serif;background:#232c44;color:#8fa0c4}
+.achrow.got .medal.bronze{background:#b87333;color:#1a1206}.achrow.got .medal.silver{background:#c0c0c0;color:#1a1206}.achrow.got .medal.gold{background:#ffd25a;color:#1a1206}
+.achrow b{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f6ecd8;display:block}
+.achrow span{font-size:13px;color:#a99a7d}.achrow.locked{opacity:.55}
+.achstats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.achstats div{background:#141a28;border:1px solid #2c3550;border-radius:12px;padding:10px 14px;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cdb894}
+.achstats b{color:#ffd88a;font-size:20px}
+.achfilters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.achfilters button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #39466e;background:#141a28;color:#cdb894;font:800 14px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.achfilters button.on{background:#e8a33d;color:#1a1206;border-color:#ffd88a}
 body>.gacct{display:none!important}
-</style></head><body><div class="wrap">
-<nav><a href="/square.html">The Square</a><a href="/games/live-or-let-die/">Live or Let Die</a><a href="/lobby/">Play</a><a href="/account.html">Account</a></nav>
+
+/* Achievement avatar cards: earned, not picked off a shelf */
+.avfilters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.avfilters button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #39466e;background:#141a28;color:#cdb894;font:800 14px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.avfilters button.on{background:#e8a33d;color:#1a1206;border-color:#ffd88a}
+.avcount{color:#a99a7d;font-size:14px;margin:0 0 10px}
+.achcard{position:relative}
+.ac-art{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:4/5;padding:10px 6px;text-align:center;
+ background:radial-gradient(circle at 50% 32%,hsl(var(--h) 65% 42%),hsl(var(--h) 55% 18%) 62%,#10141f 100%)}
+.ac-art:before{content:"";position:absolute;inset:7px;border:1px solid hsla(var(--h),80%,75%,.55);border-radius:70px 70px 10px 10px;pointer-events:none}
+.ac-medal{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 15px "Barlow Condensed",sans-serif;color:#1a1206;border:2px solid rgba(255,255,255,.65);z-index:1}
+.bronze .ac-medal{background:linear-gradient(145deg,#e0a06a,#b87333)}
+.silver .ac-medal{background:linear-gradient(145deg,#f2f2f2,#aeb6c2)}
+.gold .ac-medal{background:linear-gradient(145deg,#ffe89a,#e8a33d)}
+.starter .ac-medal{background:linear-gradient(145deg,#d8c9a3,#8a7c5f)}
+.ac-emblem{font:800 34px "Barlow Condensed",sans-serif;letter-spacing:.06em;color:#fff7e0;text-shadow:0 2px 10px rgba(0,0,0,.6);z-index:1;line-height:1}
+.ac-tier{font:800 12px "Barlow Condensed",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#ffd88a;z-index:1}
+.ac-name{display:block;padding:7px 8px 0;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f6ecd8}
+.ac-sub{display:block;padding:0 8px 8px;font-size:12px;color:#a99a7d;line-height:1.35}
+.achcard.locked .ac-art{filter:grayscale(1) brightness(.55)}
+.achcard.locked{opacity:.78}
+.achcard .ac-lock{position:absolute;top:8px;right:8px;z-index:2;background:rgba(8,10,16,.82);border:1px solid #39466e;color:#cdb894;border-radius:999px;padding:3px 8px;font:800 11px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.achcard.bronze{border-color:#8a5a2e}.achcard.silver{border-color:#8f99a8}.achcard.gold{border-color:#e8a33d}
+.achcard.sel{border-color:#ffd88a;box-shadow:0 0 0 2px #e8a33d,0 10px 24px rgba(0,0,0,.4)}
+.avbig .ac-art{border-radius:12px}
+.avbig .ac-emblem{font-size:64px}.avbig .ac-medal{width:44px;height:44px;font-size:20px}.avbig .ac-tier{font-size:14px}
+.avbig .ac-desc{color:#cdb894;font-size:14.5px;margin:8px 4px 0}
+#avwear{margin-top:12px}
+#avwear:disabled{opacity:.45;cursor:default}
+</style><link rel="stylesheet" href="/css/holiday.css?v=2"><script src="/js/holiday.js?v=2" defer></script>
+<meta property="og:url" content="https://www.leonlink.net/games/profile.html">
+<meta property="og:site_name" content="LeonLink">
+</head><body><div class="wrap">
+<nav><a href="/">The Square</a><a href="/games/live-or-let-die/">Live or Let Die</a><a href="/lobby/">Play</a><a href="/account.html">Account</a></nav>
 <h1>Your <em>Shelf</em></h1>
-<p class="lede">One guy, one dog, one shelf. Trophies and collectables from Live or Let Die, achievements that pay Glow, and upgrades you buy with it. The collection lives on this device; Glow itself is your shared LeonLink balance.</p>
+<p class="lede">Achievement cards you earn and wear as your avatar, a trophy for every game in the lobby, the Live or Let Die collection, and Glow upgrades. The collection lives on this device; Glow itself is your shared LeonLink balance.</p>
 
 <div class="card glowrow">
   <div><div class="glowbal" id="glowbal">— <small>GLOW</small></div>
@@ -68,16 +119,24 @@ body>.gacct{display:none!important}
 <p id="msg" role="status" aria-live="polite"></p>
 
 <h2>Your Avatar Card</h2>
-<p class="sub">Pick a LeonLink card. Tap to preview and save — free, no Glow, change it any time. Your pick saves on this device.</p>
-<div class="avwrap"><div class="avbig"><img id="avbigimg" alt="Your avatar card"><b id="avbigname"></b><span id="avbigcat"></span><p id="avmsg" role="status" aria-live="polite" style="color:#ffd88a;min-height:24px"></p></div><div class="avgrid" id="avgrid"></div></div>
+<p class="sub">Your avatar is an <b>achievement card</b> now — not a game card off a shelf. Every bronze, silver and gold you earn unlocks its own card: 129 to collect across all 43 games. Tap an unlocked card to wear it. Locked cards show exactly what earns them.</p>
+<div class="avfilters" id="avfilters" role="group" aria-label="Filter avatar cards"></div>
+<p class="avcount" id="avcount"></p>
+<div class="avwrap"><div class="avbig"><div id="avbigcard"></div><b id="avbigname"></b><span id="avbigcat"></span><p class="ac-desc" id="avbigdesc"></p><button class="btn" id="avwear" type="button">Wear this card</button><p id="avmsg" role="status" aria-live="polite" style="color:#ffd88a;min-height:24px"></p></div><div class="avgrid" id="avgrid"></div></div>
 
-<h2>Trophies</h2><p class="sub" id="trophysub"></p><div class="grid" id="trophies"></div>
+<h2>All Games — Achievements &amp; Trophies</h2>
+<p class="sub" id="allachsub">Every game in the lobby: bronze for playing, silver for contending, gold for mastering it. Earn all three and the game's trophy is yours. Progress saves on this device; wins already in your saves count.</p>
+<div class="achstats" id="achstats"></div>
+<div class="achfilters" id="achfilters" role="group" aria-label="Filter achievements"></div>
+<div class="ach" id="allach"></div>
+
+<h2>Live or Let Die Trophies</h2><p class="sub" id="trophysub"></p><div class="grid" id="trophies"></div>
 
 <h2>The Collection</h2>
 <p class="sub">Eighteen pieces from six nights. Win a chapter for the first, win under a random event for the second, and the rare third drops on a lucky win — guaranteed by your fourth win of that chapter.</p>
 <div id="collection"></div>
 
-<h2>Achievements</h2><p class="sub">Each pays Glow once per account, signed in, in full. Repeat-win Glow caps at 2,500 a day — about one Daily Glow Wheel spin (average 2,348) — so the rabbit stays honest.</p>
+<h2>Live or Let Die Achievements</h2><p class="sub">Each pays Glow once per account, signed in, in full. Repeat-win Glow caps at 2,500 a day — about one Daily Glow Wheel spin (average 2,348) — so the rabbit stays honest.</p>
 <div class="ach" id="achievements"></div>
 
 <h2>Glow Upgrades</h2>
@@ -92,14 +151,15 @@ body>.gacct{display:none!important}
   <a class="game" href="/games/lantern-lake.html"><b>Lantern Lake Fishing</b><span>Four waters, legendaries in the deep</span></a>
   <a class="game" href="/games/lantern-lanes.html"><b>Lantern Lanes Bowling</b><span>Four alleys, relics on the shelf</span></a>
   <a class="game" href="/casino/games/mushroom.html"><b>Mushroom &amp; Friends Slots</b><span>The dog runs the machine</span></a>
-  <a class="game" href="/games/bail-money.html"><b>Bail Money</b><span>Get Clyde out before morning</span></a>
+  <a class="game" href="/games/bail-money.html"><b>April's Quest: Bail Money</b><span>Get Leon out before morning</span></a>
   <a class="game" href="/games/trailer-house-rules.html"><b>Trailer House Rules</b><span>Cards for Glow at Clyde\u2019s table</span></a>
 </div>
 
-<footer>ONE GUY · ONE DOG · ONE BOT</footer>
+<footer>&copy; LeonLink</footer>
 </div>
 <script src="/js/glow-account.js"></script>
 <script src="/js/ll-collection.js"></script>
+<script src="/js/ll-achievements.js"></script>
 <script>
 (function(){
 var C=window.LLCollection,S=C.state();
@@ -140,13 +200,124 @@ function buy(id){
     render();
   });
 }
-document.getElementById('signin').addEventListener('click',function(){if(window.LLGlow)LLGlow.open()});
-var AVCARDS=[["Live or Let Die", "/img/cards/live-or-let-die.jpg", "Games"], ["Redquiver", "/img/cards/redquiver.jpg", "Games"], ["Huntline", "/img/cards/huntline.jpg", "Games"], ["Tarots+", "/img/cards/tarots-plus.jpg", "Know Thyself"], ["Mystical Joker", "/img/cards/mystical-joker.jpg", "Know Thyself"], ["Borrowed Fire", "/img/cards/borrowed-fire.jpg", "Blogs"], ["How to Winter", "/img/cards/howto-winter.jpg", "Blogs"], ["Mushroom & Friends", "/img/cards/mushroom-and-friends.jpg", "Games"], ["Courtney", "/img/sun-n-fun/courtney.jpg", "Games"], ["Lantern Lake", "/img/cards/lantern-lake.jpg", "Games"], ["Lantern Lanes", "/img/cards/lantern-lanes.jpg", "Games"], ["Trailer House Rules", "/img/cards/trailer-house-rules.jpg", "Games"], ["Bail Money", "/img/bail/card.jpg", "Games"], ["Primordia", "/img/cards/primordia.jpg", "Games"], ["Threadglow", "/img/cards/threadglow.svg", "Games"], ["Mushroom Pop", "/img/cards/mushroom-pop.svg", "Games"], ["Ashfall", "/img/cards/ashfall.svg", "Games"], ["Sootfather", "/img/cards/sootfather.jpg", "Games"], ["Syntax of Excision", "/img/cards/syntax-of-excision.jpg", "Games"], ["LifeSim", "/img/cards/lifesim.jpg", "Games"], ["Game Night", "/img/cards/sun-n-fun-game-night.jpg", "Games"], ["Lantern Park", "/img/cards/lantern-park.jpg", "Games"], ["Diamond Fever", "/img/cards/diamond-fever.svg", "Casino"], ["Neon Mini Golf", "/img/cards/neon-mini-golf.svg", "Games"], ["Storm of Olympus", "/img/cards/storm-of-olympus.svg", "Games"], ["Thunder Herd", "/img/cards/thunder-herd.svg", "Games"], ["Torcs and Thrones", "/img/cards/torcs-and-thrones.svg", "Games"], ["Orbitfall", "/img/cards/orbitfall.svg", "Games"], ["Liftoff", "/img/cards/liftoff.svg", "Games"], ["Fireball Fury", "/img/cards/fireball-fury.svg", "Games"], ["Heads or Tails", "/img/cards/heads-or-tails.svg", "Casino"], ["Jack or Better", "/img/cards/jack-or-better.svg", "Casino"], ["Lucky Lure", "/img/cards/lucky-lure.svg", "Games"], ["Neon Flush", "/img/cards/neon-flush.svg", "Casino"], ["Neon Roulette", "/img/cards/neon-roulette.svg", "Casino"], ["Starfall Plinko", "/img/cards/starfall-plinko.svg", "Casino"]];
-
-var avSel=localStorage.getItem('ll_avatar_card_v1')||AVCARDS[0][1];
-function avRender(){var cur=AVCARDS.filter(function(c){return c[1]===avSel})[0]||AVCARDS[0];avSel=cur[1];document.getElementById('avbigimg').src=cur[1];document.getElementById('avbigimg').alt=cur[0]+' avatar card';document.getElementById('avbigname').textContent=cur[0];document.getElementById('avbigcat').textContent=cur[2]+' · Your card';document.getElementById('avgrid').innerHTML=AVCARDS.map(function(c){return '<button type="button" class="avcard'+(c[1]===avSel?' sel':'')+'" data-av="'+c[1]+'" aria-pressed="'+(c[1]===avSel)+'"><img loading="lazy" src="'+c[1]+'" alt=""><span>'+c[0]+'</span></button>'}).join('');document.querySelectorAll('[data-av]').forEach(function(b){b.addEventListener('click',function(){avSel=b.dataset.av;localStorage.setItem('ll_avatar_card_v1',avSel);avRender();document.getElementById('avmsg').textContent='Saved. That is your card.'})})}
+document.getElementById('signin').addEventListener('click',function(){if(window.LLGlow&&LLGlow.open)LLGlow.open();else location.href='/account.html?next='+encodeURIComponent('/games/profile.html');});
+/* Avatar = achievement cards. One card per achievement (43 games x
+bronze/silver/gold = 129), unlocked only by earning that achievement.
+   A plain Newcomer starter card is always available so the avatar is
+   never empty; it is not a game card and nothing else is free. */
+var AAV=window.LLAchievements;
+function avHue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function avInitials(name){var w=name.replace(/['’]/g,'').split(/[^A-Za-z0-9]+/).filter(function(x){return x&&['the','of','and','a'].indexOf(x.toLowerCase())<0});
+  return ((w[0]||'L')[0]+((w[1]||'')[0]||'')).toUpperCase()}
+var AVCARDS=[{id:'newcomer',game:'LeonLink',name:'Newcomer',tier:'starter',pts:0,href:'/lobby/',
+  desc:'Everyone starts somewhere. Earn any bronze achievement to unlock your first real card.',unlocked:true}];
+if(AAV)AAV.GAMES.forEach(function(g){g.ach.forEach(function(a){
+  AVCARDS.push({id:g.id+':'+a.tier,game:g.name,name:a.name,tier:a.tier,pts:a.pts,desc:a.desc,
+    href:g.href,cat:g.cat,unlocked:AAV.has(g.id,a.tier)});});});
+function avCardById(id){return AVCARDS.filter(function(c){return c.id===id})[0]||null}
+var avSel=localStorage.getItem('ll_avatar_ach_card_v1')||'newcomer';
+if(!avCardById(avSel)||!avCardById(avSel).unlocked)avSel='newcomer';
+var avPreview=avSel,avFilter='all';
+var AVFILTERS=[['all','All cards'],['unlocked','Unlocked'],['bronze','Bronze'],['silver','Silver'],['gold','Gold']];
+function avArt(c,big){
+  var medal=c.tier==='bronze'?'B':c.tier==='silver'?'S':c.tier==='gold'?'G':'★';
+  return '<span class="ac-art" style="--h:'+avHue(c.id)+'"><span class="ac-medal">'+medal+'</span>'+
+    '<span class="ac-emblem">'+esc(avInitials(c.game))+'</span>'+
+    '<span class="ac-tier">'+esc(c.tier)+'</span></span>';}
+function avWear(c){
+  avSel=c.id;avPreview=c.id;
+  try{localStorage.setItem('ll_avatar_ach_card_v1',avSel)}catch(e){}
+  avRender();
+  document.getElementById('avmsg').textContent='Saved. That is your card — earned, not picked.';
+}
+function avRender(){
+  var cur=avCardById(avPreview)||avCardById(avSel)||AVCARDS[0];
+  var unlockedCount=AVCARDS.filter(function(c){return c.unlocked&&c.id!=='newcomer'}).length;
+  var ownerShelf=false;try{ownerShelf=localStorage.getItem('ll_owner_shelf_v1')==='1'}catch(e){}
+  document.getElementById('avcount').textContent=unlockedCount+' of '+(AVCARDS.length-1)+' achievement cards unlocked'+
+    (ownerShelf?' — owner shelf: every card is yours to wear, Leon.':
+     unlockedCount?' — tap an unlocked card to wear it.':' — play any game from the lobby to earn your first bronze card.');
+  document.getElementById('avfilters').innerHTML=AVFILTERS.map(function(f){
+    return '<button type="button" data-avf="'+f[0]+'" class="'+(avFilter===f[0]?'on':'')+'" aria-pressed="'+(avFilter===f[0])+'">'+f[1]+'</button>'}).join('');
+  document.querySelectorAll('[data-avf]').forEach(function(b){b.addEventListener('click',function(){avFilter=b.dataset.avf;avRender()})});
+  var big=document.getElementById('avbigcard');
+  big.className='achcard '+cur.tier+(cur.unlocked?'':' locked');
+  big.innerHTML=avArt(cur,true)+(cur.unlocked?'':'<span class="ac-lock">Locked</span>');
+  document.getElementById('avbigname').textContent=cur.game;
+  document.getElementById('avbigcat').textContent=cur.name+' · '+cur.tier+(cur.pts?' · '+cur.pts+' pts':'')+
+    (cur.id===avSel?' · Your card':cur.unlocked?' · Unlocked':' · Locked');
+  document.getElementById('avbigdesc').textContent=cur.unlocked?cur.desc:('Earn it: '+cur.desc);
+  var wear=document.getElementById('avwear');
+  wear.disabled=!cur.unlocked||cur.id===avSel;
+  wear.textContent=cur.id===avSel?'Wearing this card':cur.unlocked?'Wear this card':'Locked — earn it first';
+  wear.onclick=function(){if(cur.unlocked)avWear(cur)};
+  var shown=AVCARDS.filter(function(c){
+    if(avFilter==='all')return true;
+    if(avFilter==='unlocked')return c.unlocked;
+    return c.tier===avFilter;});
+  document.getElementById('avgrid').innerHTML=shown.length?shown.map(function(c){
+    return '<button type="button" class="avcard achcard '+c.tier+(c.unlocked?'':' locked')+(c.id===avSel?' sel':'')+
+      '" data-av="'+c.id+'" aria-pressed="'+(c.id===avSel)+'" aria-label="'+esc(c.game+' '+c.tier+' card, '+c.name+(c.unlocked?', unlocked':', locked. '+c.desc))+'">'+
+      (c.unlocked?'':'<span class="ac-lock">Locked</span>')+avArt(c)+
+      '<span class="ac-name">'+esc(c.game)+'</span>'+
+      '<span class="ac-sub">'+esc(c.name)+(c.pts?' · '+c.pts+' pts':'')+(c.id===avSel?' · Your card':c.unlocked?'':' · Locked')+'</span></button>'}).join('')
+    :'<p class="sub">No cards here yet — earn an achievement and its card lands here, ready to wear.</p>';
+  document.querySelectorAll('[data-av]').forEach(function(b){b.addEventListener('click',function(){
+    var c=avCardById(b.dataset.av);if(!c)return;
+    if(c.unlocked){avWear(c)}
+    else{avPreview=c.id;avRender();
+      document.getElementById('avmsg').innerHTML='Locked. Earn it: '+esc(c.desc)+' <a href="'+c.href+'">Play '+esc(c.game)+' →</a>';}
+  })});
+}
+/* All-games achievements + trophies */
+(function(){
+  var A=window.LLAchievements;if(!A)return;
+  var filter='all';
+  var FILTERS=[['all','All'],['story','Story'],['arcade','Arcade'],['casino','Casino'],['earned','Earned'],['trophy','Trophies']];
+  function medal(t){return t==='bronze'?'B':t==='silver'?'S':'G'}
+  function draw(){
+    var pr=A.progress();
+    document.getElementById('achstats').innerHTML=
+      '<div><b>'+pr.earned+'/'+pr.total+'</b> achievements</div>'+
+      '<div><b>'+pr.trophies+'/'+pr.games+'</b> trophies</div>'+
+      '<div><b>'+pr.played+'/'+pr.games+'</b> games played</div>'+
+      '<div><b>'+pr.pts+'</b> points</div>';
+    document.getElementById('achfilters').innerHTML=FILTERS.map(function(f){
+      return '<button type="button" data-af="'+f[0]+'" class="'+(filter===f[0]?'on':'')+'" aria-pressed="'+(filter===f[0])+'">'+f[1]+'</button>'}).join('');
+    document.querySelectorAll('[data-af]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.af;draw()})});
+    var games=A.GAMES.filter(function(g){
+      if(filter==='all')return true;
+      if(filter==='earned')return A.gameProgress(g).earned>0;
+      if(filter==='trophy')return A.gameProgress(g).trophy;
+      return g.cat===filter});
+    document.getElementById('allach').innerHTML=games.length?games.map(function(g){
+      var gp=A.gameProgress(g);
+      return '<div class="achgame'+(gp.trophy?' trophy':'')+'"><div class="ghead"><b>'+esc(g.name)+'</b>'+
+        '<span class="cup" title="'+(gp.trophy?'Trophy earned':'Trophy locked — earn all three')+'">🏆</span>'+
+        '<a href="'+g.href+'">Play →</a></div>'+
+        '<div class="bar" role="progressbar" aria-valuenow="'+gp.earned+'" aria-valuemin="0" aria-valuemax="3" aria-label="'+esc(g.name)+' progress"><i style="width:'+(gp.earned/3*100)+'%"></i></div>'+
+        g.ach.map(function(a){var got=A.has(g.id,a.tier);
+          return '<div class="achrow'+(got?' got':' locked')+'"><span class="medal '+a.tier+'">'+medal(a.tier)+'</span><span><b>'+esc(a.name)+' · '+a.pts+' pts</b><span>'+esc(a.desc)+'</span></span></div>'}).join('')+
+        '</div>'}).join(''):'<p class="sub">Nothing here yet — play a game and its bronze lands.</p>';
+  }
+  draw();
+})();
 avRender();
-if(window.LLGlow){LLGlow.on(function(){render()});LLGlow.ready.then(render)}
+/* Leon's own profile: every card unlocked. When the signed-in Glow
+   account is Leon's, mark this device as the owner shelf and unlock
+   all 129 achievements/cards; the flag keeps them unlocked on this
+   device from then on, signed in or not. */
+var OWNER_EMAILS=['leonptucker3886@gmail.com','info@leonlink.net'];
+function ownerCheck(){
+  var u=window.LLGlow?LLGlow.user():null;
+  if(!u||!u.email||OWNER_EMAILS.indexOf(String(u.email).toLowerCase())<0)return;
+  var already=false;try{already=localStorage.getItem('ll_owner_shelf_v1')==='1'}catch(e){}
+  try{localStorage.setItem('ll_owner_shelf_v1','1')}catch(e){}
+  if(window.LLAchievements)window.LLAchievements.unlockAll();
+  if(!already)location.reload();
+}
+if(window.LLGlow){window.LLGlow.on(function(){render();ownerCheck()});window.LLGlow.ready.then(function(){render();ownerCheck()})}
 render();
 })();
-</script></body></html>
+</script><script src="/js/nav.js?v=2" defer></script>
+</body></html>

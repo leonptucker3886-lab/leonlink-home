@@ -6,9 +6,9 @@
 <title>Huntline — a LeonLink game</title>
 <meta name="description" content="Huntline: weapon choices, scope aim, truck-bed round, and the Bunny Man as the last hunt — he shoots back. Free.">
 <link rel="canonical" href="https://www.leonlink.net/huntline.html">
-<meta property="og:title" content="Huntline — a LeonLink game">
-<meta property="og:description" content="Pick your weapon. Scope in. Last hunt: Bunny Man shoots back. Free.">
-<meta property="og:image" content="https://www.leonlink.net/img/cards/huntline.jpg">
+<meta property="og:title" content="Huntline">
+<meta property="og:description" content="Weapon choices, scope aim, truck-bed round — and the Bunny Man shoots back.">
+<meta property="og:image" content="https://www.leonlink.net/img/og/huntline.jpg">
 <meta name="theme-color" content="#0a0f14">
 <link rel="icon" href="/favicon.png">
 <style>h2.h1x{font-size:2em;margin:.67em 0;font-weight:bold}
@@ -47,13 +47,34 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef;user-s
 #deck{flex:0 0 auto;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0d141b;border-top:1px solid #1f2a36}
 #deck button{flex:1;border-radius:18px;border:2px solid #2b3a4b;background:#182230;color:#eef;font-weight:800;cursor:pointer;touch-action:none}
 #deck button:active{transform:scale(.96)}
-#deck2{display:flex;gap:10px;padding:8px 12px 0;background:#0d141b}#deck2 button{flex:1;min-height:48px;border-radius:14px;border:2px solid #2b3a4b;background:#141d27;color:#ffd970;font-weight:800;font-size:14px;cursor:pointer;touch-action:none}#deck2 button:active{transform:scale(.96)}#wpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;width:100%}.wbtn{background:#141d27;border:2px solid #2b3a4b;color:#eef;border-radius:14px;padding:10px 6px;font-weight:800;cursor:pointer}.wbtn small{display:block;color:#8fa3b8;font-weight:600;margin-top:3px;line-height:1.35}.wbtn.sel{border-color:#f2c14e;color:#ffd970}
+#loadout{display:flex;gap:8px;padding:8px 12px;background:#0d141b;border-bottom:1px solid #1f2a36;flex:0 0 auto;z-index:8}
+#loadout button{min-height:44px;border-radius:12px;border:2px solid #2b3a4b;background:#141d27;color:#ffd970;font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation;padding:0 12px;white-space:nowrap}
+#loadout button:active{transform:scale(.97)}
+#scopebtn{flex:0 0 auto}
+#weaponbtn{flex:1 1 auto;min-width:0;max-width:320px;overflow:hidden;text-overflow:ellipsis;color:#eef;border-color:#3a4a5e}
+#wpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;width:100%}
+.wbtn{background:#141d27;border:2px solid #2b3a4b;color:#eef;border-radius:14px;padding:9px 10px;font-weight:800;cursor:pointer;text-align:left}
+.wname{display:block;font-weight:800;font-size:14px;letter-spacing:.02em;color:#eef}
+.wbtn.sel .wname{color:#ffd970}
+.wmeta{display:flex;align-items:center;gap:6px;margin-top:4px}
+.wmeta b{font-size:11.5px;color:#9fd8ff;font-weight:800;white-space:nowrap}
+.wxp{flex:1;height:5px;border-radius:99px;background:#0b1118;overflow:hidden;display:block}
+.wxp u{display:block;height:100%;background:linear-gradient(90deg,#37a6d6,#9fd8ff);border-radius:99px}
+.wbtn.sel .wxp u{background:linear-gradient(90deg,#e8a33d,#ffd970)}
+.wbtn small{display:block;color:#8fa3b8;font-weight:600;margin-top:5px;line-height:1.3;font-size:12.5px}
+.wbtn.sel{border-color:#f2c14e;color:#ffd970}
 #steady{min-height:76px;font-size:17px;letter-spacing:.08em}
 #steady.held{background:#12352a;border-color:#37d67a;color:#b8f36b}
 #fire{flex:1.5;min-height:88px;font-size:22px;letter-spacing:.1em;background:#3a1416;border-color:#e5484d;color:#ffd9d9}
 #fire:active{background:#5a1d20}
 /* overlays: menu + summary */
-.screen{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(6,9,13,.92);padding:24px;text-align:center}
+.screen{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;background:rgba(6,9,13,.92);padding:24px;text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a4a5e transparent}
+.screen::-webkit-scrollbar{width:6px}.screen::-webkit-scrollbar-thumb{background:#3a4a5e;border-radius:99px}.screen::-webkit-scrollbar-track{background:transparent}
+.screen>*{flex:0 0 auto}
+.screen>:first-child{margin-top:auto}
+.screen>:last-child{margin-bottom:auto}
+#menu{gap:10px;padding:14px 20px 20px}
+#menu .rules{font-size:13px;line-height:1.55;max-width:346px}
 .screen h1,
 .screen h2.h1x{font-size:clamp(38px,11vw,64px);font-weight:800;letter-spacing:.1em;color:#f2c14e}
 .screen h1 em,
@@ -62,18 +83,23 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef;user-s
 .screen .rules{font-size:13.5px;color:#8fa3b8;max-width:330px;line-height:1.7}
 .bigbtn{background:#f2c14e;color:#191104;border:none;border-radius:18px;min-height:64px;min-width:220px;font-size:20px;font-weight:800;letter-spacing:.06em;cursor:pointer}
 .bigbtn:active{transform:scale(.96)}
+#summary{gap:10px;padding:14px 20px 18px}
+#summary .tcard{padding:7px 10px}
 #trophies{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;width:100%}
 .tcard{background:#141d27;border:1px solid #2b3a4b;border-radius:14px;padding:10px}
 .tcard b{display:block;font-size:13px;color:#9fd8ff;letter-spacing:.06em}
 .tcard span{font-size:20px;font-weight:800;color:#ffd970}
 #sumscore{font-size:52px;font-weight:800;color:#ffd970}
 #sumbest{font-size:14px;color:#8fa3b8}
+#sumguns{font-size:13px;line-height:1.55;color:#9fd8ff;max-width:340px;display:none}
 .hidden{display:none!important}
 /* landscape phones: controls float over the field in thumb corners */
 @media (orientation:landscape) and (max-height:520px){
 #topbar{padding:4px max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left))}
 #topbar .wordmark{font-size:13px}
 #deck{position:fixed;left:0;right:0;bottom:0;z-index:30;justify-content:space-between;align-items:flex-end;background:none;border:0;pointer-events:none;padding:0 max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#loadout{padding:4px 12px}
+#loadout button{min-height:44px}
 #deck button{pointer-events:auto;flex:0 0 auto;width:118px;opacity:.86}
 #steady{min-height:64px;font-size:15px}
 #fire{min-height:88px;width:88px!important;flex:0 0 88px!important;border-radius:50%!important;font-size:17px}
@@ -93,18 +119,26 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef;user-s
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LeonLink">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Huntline — a LeonLink game">
-<meta name="twitter:description" content="Steady your breath. Read the wind. Clean harvests only. Free.">
-<meta name="twitter:image" content="https://www.leonlink.net/img/cards/huntline.jpg">
+<meta name="twitter:title" content="Huntline">
+<meta name="twitter:description" content="Weapon choices, scope aim, truck-bed round — and the Bunny Man shoots back.">
+<meta name="twitter:image" content="https://www.leonlink.net/img/og/huntline.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Huntline — a LeonLink game", "description": "Steady your breath. Read the wind. Clean harvests only. Free.", "url": "https://www.leonlink.net/huntline.html", "image": "https://www.leonlink.net/img/cards/huntline.jpg", "publisher": {"@type": "Organization", "name": "LeonLink", "url": "https://www.leonlink.net/"}}</script>
-<style>/* nav scroll safety */.lln .dd ul{max-height:calc(100dvh - 70px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}@media(max-width:860px){.lln .mn{max-height:calc(100dvh - 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Permanent+Marker&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/leon-style.css?v=1"></head>
-<body><div style="background:#0a0f16;color:#e8ddc4;text-align:center;padding:7px 12px;font:600 13px system-ui,-apple-system,Segoe UI,sans-serif;border-bottom:1px solid #2c3a52;position:relative;z-index:999"><a href="/sun-n-fun-canon.html" style="color:#ffd25a;text-decoration:none">Sun N Fun canon — the story in order →</a></div><!--llnav--><header class="ll-nav"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/#know-thyself">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llnav-->
+<style>/* nav scroll safety */.lln .dd ul{max-height:calc(100dvh - 70px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}@media(max-width:860px){.lln .mn{max-height:calc(100dvh - 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Permanent+Marker&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/leon-style.css?v=1"><link rel="stylesheet" href="/css/holiday.css?v=2"><script src="/js/holiday.js?v=2" defer></script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Huntline">
+<meta name="twitter:image:alt" content="Huntline">
+</head>
+<body><div style="background:#0a0f16;color:#e8ddc4;text-align:center;padding:7px 12px;font:600 13px system-ui,-apple-system,Segoe UI,sans-serif;border-bottom:1px solid #2c3a52;position:relative;z-index:999"><a href="/sun-n-fun-canon.html" style="color:#ffd25a;text-decoration:none">Sun N Fun canon — the story in order →</a></div><!--llnav--><header class="ll-nav"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/" style="color:#e8a33d;font-weight:800">The Square</a></li><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/quizzes/">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llnav-->
 <script src="/ll-beats.js" defer></script><script src="/ll-intro.js" data-cat="regular" defer></script>
 <header id="topbar">
   <a class="back" href="/lobby/">&larr; Games</a>
   <span class="wordmark">HUNTLINE</span>
   <span id="scorepill">0</span>
 </header>
+<div id="loadout" class="hidden"><button id="scopebtn">SCOPE 1x</button><button id="weaponbtn">.30-06 RIFLE</button></div>
 
 <div id="play">
   <canvas id="cv"></canvas>
@@ -122,7 +156,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef;user-s
   <div class="screen" id="menu">
     <h1>HUNT<em>LINE</em></h1>
     <p>Steady your breath. Read the wind.<br>Brutal kills earn the trophy wall.</p>
-    <div class="rules">Drag to aim &middot; hold STEADY &middot; FIRE. Heart = brutal kill.<br>Pick a weapon below. SCOPE zooms 1x/2x/4x, hold STEADY to settle.<br>Round 7: truck bed. Round 8 — LAST HUNT: Bunny Man, and he shoots back.<br>When his eyes glint, move your aim or FIRE to throw him off.<br>Field Marshall spots for you — once a season, if you've already hurt him bad (half health), the shot that would end the Last Hunt doesn't.</div>
+    <div class="rules">Drag to aim &middot; hold STEADY &middot; FIRE. Heart = brutal kill.<br>Each gun has its own level: higher levels mean faster, warier game — and a bigger score.<br>One target at a time. Smaller kill zones. A shot spooks the rest of the game.<br>Round 7: truck bed. Round 8 LAST HUNT: Bunny Man fires back. Glint means move or FIRE.</div>
     <div id="wpick"></div><button class="bigbtn" id="startbtn">START SEASON</button>
     <div id="trophies"></div>
   </div>
@@ -131,13 +165,13 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#eef;user-s
     <h2 class="h1x" style="font-size:34px">SEASON <em>DONE</em></h2>
     <div id="sumscore">0</div>
     <div id="sumbest"></div>
+    <div id="sumguns"></div>
     <div id="trophies2" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:340px;width:100%"></div>
     <button class="bigbtn" id="againbtn">HUNT AGAIN</button>
   </div>
 </div>
 
-<div id="deck2"><button id="scopebtn">SCOPE 1x</button><button id="weaponbtn">WEAPON</button></div>
-<div id="deck">
+<div id="deck" class="hidden">
   <button id="steady">STEADY</button>
   <button id="fire">FIRE</button>
 </div>
@@ -175,15 +209,16 @@ var RANGES=[
   {name:'DUSK', sky:['#1c1440','#7a3f6e','#e0704f'],sun:'#ff9a5c',ground:'#33302e',far:'#54455a'}
 ];
 /* season: 6 rounds across 3 ranges, escalating */
+/* one clean target at a time; the truck bed adds a second target */
 var ROUNDS=[
-  {range:0,spd:1.00,wind:6, spawn:1.6,dist:1.00,time:60},
-  {range:0,spd:1.12,wind:8, spawn:1.5,dist:1.06,time:60},
-  {range:1,spd:1.25,wind:10,spawn:1.3,dist:1.14,time:60},
-  {range:1,spd:1.38,wind:12,spawn:1.2,dist:1.20,time:60},
-  {range:2,spd:1.52,wind:15,spawn:1.0,dist:1.30,time:60},
-  {range:2,spd:1.66,wind:18,spawn:0.9,dist:1.36,time:60},
-  {range:2,spd:1.48,wind:10,spawn:0.85,dist:1.12,time:60,vehicle:true,name:'TRUCK BED'},
-  {range:2,spd:1.0,wind:8,spawn:99,dist:1.05,time:75,final:true,name:'LAST HUNT'}
+  {range:0,spd:1.00,wind:8, spawn:2.4,dist:1.06,time:60,max:1},
+  {range:0,spd:1.12,wind:10,spawn:2.2,dist:1.12,time:60,max:1},
+  {range:1,spd:1.25,wind:12,spawn:1.9,dist:1.18,time:60,max:1},
+  {range:1,spd:1.38,wind:14,spawn:1.7,dist:1.24,time:60,max:1},
+  {range:2,spd:1.52,wind:17,spawn:1.5,dist:1.30,time:60,max:1},
+  {range:2,spd:1.66,wind:20,spawn:1.3,dist:1.36,time:60,max:1},
+  {range:2,spd:1.52,wind:13,spawn:1.35,dist:1.16,time:60,vehicle:true,max:2,name:'TRUCK BED'},
+  {range:2,spd:1.0,wind:9,spawn:99,dist:1.08,time:75,final:true,max:1,name:'LAST HUNT'}
 ];
 var WEAPONS=[
  {id:'plinker',name:'.22 PLINKER',desc:'Fast · 10 shots · light hit',mag:10,cd:0.36,reload:1.4,dmg:0.4,pellets:1,spread:3,sway:0.7,score:1.15,breath:16},
@@ -193,15 +228,46 @@ var WEAPONS=[
 var SCOPES=[1,2,4];
 var MAG=5, RELOAD_T=2.0, FIRE_CD=0.90; /* defaults; live values come from weapon */
 function weaponOf(g){return WEAPONS[(g&&g.weapon)||0]}
-var PAR_SEASON=24000; /* re-simmed: human ~22.9k mean/~37% clear, expert ~31.3k */
+/* every gun has its own level: XP comes only from using that gun */
+var GUN_XP=[0,1500,4000,8000,13000,20000,30000,43000,60000,80000];
+function gunProgress(xp){
+  xp=Math.max(0,Math.round(+xp||0));
+  var lv=1,i;
+  for(i=GUN_XP.length-1;i>=0;i--){if(xp>=GUN_XP[i]){lv=i+1;break}}
+  var prev=GUN_XP[lv-1],next=lv<GUN_XP.length?GUN_XP[lv]:null;
+  return {lv:lv,xp:xp,prev:prev,next:next,into:xp-prev,need:next?next-prev:0,pct:next?Math.min(1,(xp-prev)/(next-prev)):1,max:!next};
+}
+function ensureGuns(t){
+  if(!t.guns||typeof t.guns!=='object')t.guns={};
+  for(var i=0;i<WEAPONS.length;i++){
+    var id=WEAPONS[i].id,g=t.guns[id];
+    if(!g||typeof g!=='object')g=t.guns[id]={xp:0,kills:0};
+    if(typeof g.xp!=='number'||!isFinite(g.xp)||g.xp<0)g.xp=0;
+    if(typeof g.kills!=='number'||!isFinite(g.kills)||g.kills<0)g.kills=0;
+  }
+  return t;
+}
+function gunXp(t,id){return (t&&t.guns&&t.guns[id]&&t.guns[id].xp)||0}
+function gunTier(g){try{return gunProgress(gunXp(loadT(),weaponOf(g).id)).lv-1}catch(e){return 0}}
+function gunBonus(g){return 1+0.04*gunTier(g)} /* each level: harder hunt, bigger score */
+function awardGun(id,xp,killed){
+  var t=loadT(),before=gunProgress(gunXp(t,id)).lv;
+  t.guns[id].xp+=Math.max(0,Math.round(xp||0));
+  if(killed)t.guns[id].kills++;
+  saveT(t);
+  var after=gunProgress(gunXp(t,id)).lv;
+  return {lv:after,up:after>before};
+}
+function fmtXP(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+var PAR_SEASON=14000; /* re-simmed after the difficulty pass */
 /* hit zones (px at size 1, dist 1) — heart ellipse + body ellipse */
 var ZONES={
-  deer:  {body:[34,20],heart:[9,7,14,-2]},
-  boar:  {body:[26,16],heart:[7,6,10,-1]},
-  rabbit:{body:[16,10],heart:[4.5,4,6,0]},
-  duck:  {body:[18,10],heart:[5,4.5,7,-1]},
-  stag:  {body:[36,21],heart:[9,7,15,-2]},
-  bunny: {body:[28,38],heart:[11,10,10,-12]}
+  deer:  {body:[30,17],heart:[8,6.5,13,-2]},
+  boar:  {body:[24,14],heart:[6.5,5.5,9,-1]},
+  rabbit:{body:[15,9.5],heart:[4.2,3.8,6,0]},
+  duck:  {body:[16,9],heart:[4.5,4.2,6.5,-1]},
+  stag:  {body:[32,18.5],heart:[8,6.5,13,-2]},
+  bunny: {body:[26,35],heart:[10,9.5,9,-11]}
 };
 
 /* ============================== state ============================== */
@@ -212,12 +278,12 @@ function newSeason(){
   return {round:0,score:0,streak:0,animals:[],shots:[],popups:[],parts:[],fx:[],
     aim:{x:W/2,y:H*0.55},swayT:0,wind:{x:0,y:0,spd:0,ang:0},
     breath:{m:100,holding:false,locked:false},weapon:2,scope:0,playerHp:3,fmLifeline:true,enemyShots:[],aimMoved:0,ammo:WEAPONS[2].mag,reloading:0,fireCd:0,
-    timeLeft:ROUNDS[0].time,spawnT:1.0,zoom:1,recoil:0,heat:0,over:false,hits:0,fired:0};
+    timeLeft:ROUNDS[0].time,spawnT:1.0,zoom:1,recoil:0,heat:0,over:false,hits:0,fired:0,gunXp:{}};
 }
 function startRound(g,i){
   var r=ROUNDS[i];g.round=i;g.timeLeft=r.time;g.animals=[];g.shots=[];g.popups=[];
   g.ammo=weaponOf(g).mag;g.reloading=0;g.streak=0;g.heat=0;g.spawnT=ROUNDS[i].final?0.8:0.6;g.enemyShots=[];
-  var a=r.wind*(0.6+Math.random()*0.4);
+  var a=r.wind*(0.6+Math.random()*0.4)*(1+0.045*gunTier(g));
   g.wind={spd:a,ang:Math.random()*Math.PI*2,x:0,y:0};
   g.wind.x=Math.cos(g.wind.ang)*a;g.wind.y=Math.sin(g.wind.ang)*a*0.4;
 }
@@ -236,15 +302,15 @@ function spawnAnimal(g,rng){
   var dir=pickR(rng);
   var band=c.band;
   var y=H*(band[0]+rng()*(band[1]-band[0]));
-  var dist=r.dist*(1+rng()*0.4); /* 1.0 near .. ~1.9 far */
-  var spd=(c.spd[0]+rng()*(c.spd[1]-c.spd[0]))*r.spd;
+  var dist=r.dist*(1.05+rng()*0.45); /* farther out: 1.05x .. 1.5x round distance */
+  var spd=(c.spd[0]+rng()*(c.spd[1]-c.spd[0]))*r.spd*(1+0.035*gunTier(g));
   var fin=ROUNDS[g.round].final;
   return {sp:sp,dir:dir,x:fin?W/2:(dir>0?-60:W+60),y:y,baseY:y,shootT:3.2,glint:0,
     vx:spd,dist:dist,state:'calm',tState:0,alertN:0,hp:c.hp||1,maxhp:c.hp||1,
     deadT:0,wounded:false,ph:rng()*6.28,sz:c.size};
 }
 function updateAnimals(g,dt){
-  var r=ROUNDS[g.round];
+  var r=ROUNDS[g.round],tier=gunTier(g),pAlert=0.10+0.012*tier;
   for(var i=g.animals.length-1;i>=0;i--){
     var a=g.animals[i],c=SPECIES[a.sp];
     a.ph+=dt*6;a.tState+=dt;
@@ -256,12 +322,12 @@ function updateAnimals(g,dt){
       /* graze pauses */
       a.graze=(a.graze||0)-dt;
       /* time pressure: calm animals may go alert on their own */
-      if(Math.random()<dt*0.06){a.state='alert';a.tState=0}
+      if(Math.random()<dt*pAlert){a.state='alert';a.tState=0}
     }else if(a.state==='alert'){
-      a.x+=a.dir*a.vx*dt*0.75; /* alert = head up, still moving — a deliberate near-miss buys no slow-mo */
-      if(a.tState>0.9){a.state='calm';a.tState=0}
+      a.x+=a.dir*a.vx*dt*0.85; /* alert = head up, still moving — a deliberate near-miss buys no slow-mo */
+      if(a.tState>0.7){a.state='calm';a.tState=0}
     }else{ /* flee */
-      a.x+=a.dir*a.vx*dt*(SPECIES[a.sp].big?1.6:2.3);
+      a.x+=a.dir*a.vx*dt*(SPECIES[a.sp].big?1.8:2.5);
     }
     if(ROUNDS[g.round].final&&a.sp==='bunny'&&a.state!=='dead'){
       /* LAST HUNT: he strafes, pauses, glints, shoots back */
@@ -269,7 +335,7 @@ function updateAnimals(g,dt){
       if(a.shootT<0.75&&a.shootT>0)a.glint=1;else a.glint=0;
       if(a.shootT<=0){a.shootT=2.1+Math.random()*0.9;a.glint=0;
         var dodge=clamp((g.aimMoved||0)/260,0,0.55);
-        var hitP=0.62-dodge-(g.fireCd>0.25?0.18:0);
+        var hitP=Math.min(0.82,0.62-dodge-(g.fireCd>0.25?0.18:0)+0.02*tier);
         g.enemyShots.push({x:a.x,y:a.y-30,t:0.32,hit:Math.random()<hitP});
         g.popups.push({x:a.x,y:a.y-95,txt:'HE SHOOTS BACK!',age:0,big:true});}
       if(a.x<W*0.16)a.dir=1;if(a.x>W*0.84)a.dir=-1;
@@ -283,7 +349,7 @@ function updateAnimals(g,dt){
   }
   /* spawner */
   g.spawnT-=dt;
-  if(g.spawnT<=0&&g.animals.length<(r.final?1:(r.vehicle?5:4))){g.animals.push(spawnAnimal(g));g.spawnT=r.spawn*(0.7+Math.random()*0.6)}
+  if(g.spawnT<=0&&g.animals.length<(r.max||2)){g.animals.push(spawnAnimal(g));g.spawnT=r.spawn*(0.7+Math.random()*0.6)}
 }
 
 /* ============================== aim / sway / breath ============================== */
@@ -366,6 +432,15 @@ function startReload(g){
   if(g.reloading>0||g.ammo===MAG)return;
   g.reloading=weaponOf(g).reload;
 }
+function spookNear(g,x,y,radius,exclude){
+  for(var i=0;i<g.animals.length;i++){
+    var a=g.animals[i];if(a.state==='dead'||a===exclude)continue;
+    if(Math.hypot(a.x-x,a.y-y)<radius){
+      if(a.state==='alert'||a.alertN>0){a.state='flee';a.tState=0}
+      else {a.state='alert';a.tState=0;a.alertN++}
+    }
+  }
+}
 function resolveShot(g,s){
   var best=null,bestZone=null;
   for(var i=0;i<g.animals.length;i++){
@@ -378,9 +453,12 @@ function resolveShot(g,s){
     best.hp-=dmg;best.hitFlash=1;
     var killed=best.hp<=0;
     var wasWounded=best.wounded;
-    var pts=killed?Math.round(scoreShot(best.sp,bestZone,best.dist,g.streak)*(s.score||1)*(wasWounded?0.6:1))
+    var basePts=killed?Math.round(scoreShot(best.sp,bestZone,best.dist,g.streak)*(s.score||1)*(wasWounded?0.6:1))
                    :(wasWounded?0:Math.round(SPECIES[best.sp].base*0.2*best.dist)); /* wound points pay once — no farming a big animal hit by hit */
+    var pts=basePts>0?Math.round(basePts*gunBonus(g)):0;
     g.score+=pts;g.streak++;g.hits++;
+    var gx=null;
+    if(pts>0){var _gid=weaponOf(g).id;g.gunXp[_gid]=(g.gunXp[_gid]||0)+pts;gx=awardGun(_gid,pts,killed);}
     bloodBurst(g,s.x,s.y,killed?42:24);
     burst(g,s.x,s.y,best.sp==='stag'||best.sp==='bunny'?'#ffd970':'#fff');
     var furc={deer:'#b8946c',stag:'#ffe08a',boar:'#6e5a48',rabbit:'#d8cec6',duck:'#8fa3b8',bunny:'#e8ded2'}[best.sp];
@@ -399,17 +477,13 @@ function resolveShot(g,s){
       g.popups.push({x:s.x,y:s.y-26,txt:(pts>0?'WOUNDED +'+pts:'HIT')+'  HP '+Math.ceil(best.hp),age:0,big:true});
       g.shake=Math.max(g.shake||0,6);
     }
+    spookNear(g,s.x,s.y,9999,best); /* a loud shot spooks the rest of the game — no free chain kills */
+    if(gx&&gx.up)g.popups.push({x:W/2,y:H*0.30,txt:'GUN LEVEL UP · '+weaponOf(g).name+' LV '+gx.lv,age:0,big:true});
     return {hit:true,zone:bestZone,pts:pts,killed:killed};
   }
-  /* miss: spook nearby animals */
+  /* miss: a loud shot spooks nearby animals */
   g.streak=0;
-  for(var j=0;j<g.animals.length;j++){
-    var a=g.animals[j];if(a.state==='dead')continue;var d=Math.hypot(a.x-s.x,a.y-s.y);
-    if(d<110){
-      if(a.state==='alert'||a.alertN>0){a.state='flee'}
-      else{a.state='alert';a.tState=0;a.alertN++}
-    }
-  }
+  spookNear(g,s.x,s.y,9999,null);
   g.popups.push({x:s.x,y:s.y-20,txt:'MISS',age:0,miss:true});
   if(g.fx.length<32)g.fx.push({t:'dust',x:s.x,y:s.y,age:0,life:0.7});
   return {hit:false};
@@ -430,8 +504,8 @@ function loadT(){
   try{var t=JSON.parse(localStorage.getItem(TKEY)||'null');
     if(t&&t.tr){for(var k in d.tr){if(t.tr[k]==null)t.tr[k]=0}
       t.counts=t.counts||d.counts;for(var c in d.counts){if(t.counts[c]==null)t.counts[c]=0}
-      t.brutal=t.brutal||0;t.vehicleKills=t.vehicleKills||0;return t}}catch(e){}
-  return d;
+      t.brutal=t.brutal||0;t.vehicleKills=t.vehicleKills||0;t.best=t.best||0;t.plays=t.plays||0;return ensureGuns(t)}}catch(e){}
+  return ensureGuns(d);
 }
 function saveT(t){try{localStorage.setItem(TKEY,JSON.stringify(t))}catch(e){}}
 function trophyHit(sp,pts,opts){
@@ -467,6 +541,7 @@ function policySeason(s){
 var HUNT={
   SPECIES:SPECIES,ROUNDS:ROUNDS,RANGES:RANGES,ZONES:ZONES,
   PAR_SEASON:PAR_SEASON,WEAPONS:WEAPONS,SCOPES:SCOPES,weaponOf:weaponOf,MAG:MAG,RELOAD_T:RELOAD_T,STAG_P:STAG_P,BUNNY_P:BUNNY_P,bloodBurst:bloodBurst,
+  GUN_XP:GUN_XP,gunProgress:gunProgress,gunXp:gunXp,gunTier:gunTier,gunBonus:gunBonus,ensureGuns:ensureGuns,awardGun:awardGun,spookNear:spookNear,
   newSeason:newSeason,startRound:startRound,spawnAnimal:spawnAnimal,rollSpecies:rollSpecies,
   updateAnimals:updateAnimals,aimDelta:aimDelta,effPoint:effPoint,swayAmp:swayAmp,
   breathTick:breathTick,fire:fire,startReload:startReload,resolveShot:resolveShot,
@@ -1085,7 +1160,8 @@ function updHUD(){
   else reloadbar.classList.remove('on');
   var hp=document.getElementById('heartpill');if(ROUNDS[G.round].final){hp.classList.remove('hidden');hp.textContent='♥'.repeat(Math.max(0,G.playerHp))+'♡'.repeat(Math.max(0,3-G.playerHp))}else hp.classList.add('hidden');
   document.getElementById('scopebtn').textContent='SCOPE '+SCOPES[G.scope||0]+'x';
-  document.getElementById('weaponbtn').textContent=weaponOf(G).name;
+  var _wp=weaponOf(G),_gx=gunProgress(gunXp(HUNT.loadT(),_wp.id));
+  document.getElementById('weaponbtn').textContent=_wp.name+' · LV '+_gx.lv;
 }
 
 /* ---------- loop ---------- */
@@ -1134,7 +1210,15 @@ function endSeason(g){
   try{LLProfile.score(g.score);var tot=0;for(var _k in t.tr)tot+=t.tr[_k]||0;if(tot>=1)LLProfile.unlock('first_hunt');if(tot>=25)LLProfile.unlock('hunt_25');}catch(e){}
   document.getElementById('sumscore').textContent=g.score;
   document.getElementById('sumbest').textContent='Personal best: '+t.best+' · Seasons: '+t.plays+(g.score>=PAR_SEASON?' · PAR CLEARED':' · Par '+PAR_SEASON);
+  var gs=[],sEl=document.getElementById('sumguns');
+  for(var _w=0;_w<WEAPONS.length;_w++){
+    var w=WEAPONS[_w],gain=(g.gunXp&&g.gunXp[w.id])||0;
+    if(gain>0){var gp=gunProgress(gunXp(t,w.id));gs.push(w.name+' → LV '+gp.lv+' (+'+fmtXP(gain)+' XP)');}
+  }
+  if(sEl){sEl.textContent=gs.length?'GUN LEVELS  '+gs.join(' · '):'';sEl.style.display=gs.length?'block':'none';}
   renderTrophies(document.getElementById('trophies2'),t);
+  document.getElementById('loadout').classList.add('hidden');
+  document.getElementById('deck').classList.add('hidden');
   document.getElementById('summary').classList.remove('hidden');
 }
 function renderTrophies(el,t){
@@ -1147,18 +1231,26 @@ function renderTrophies(el,t){
   el.innerHTML=h;
 }
 var selWeapon=2;try{selWeapon=clamp(parseInt(localStorage.getItem('hl_weapon')||'2',10)||0,0,3)}catch(e){}
-function renderWeapons(){var el=document.getElementById('wpick');el.innerHTML=WEAPONS.map(function(w,i){return '<button class="wbtn'+(i===selWeapon?' sel':'')+'" data-w="'+i+'">'+w.name+'<small>'+w.desc+'</small></button>'}).join('');
+function renderWeapons(){
+  var el=document.getElementById('wpick'),t=HUNT.loadT();
+  el.innerHTML=WEAPONS.map(function(w,i){
+    var p=HUNT.gunProgress(HUNT.gunXp(t,w.id));
+    var lbl=p.max?'LV '+p.lv+' · MAX':'LV '+p.lv+' · '+fmtXP(p.into)+' / '+fmtXP(p.need)+' XP';
+    return '<button class="wbtn'+(i===selWeapon?' sel':'')+'" data-w="'+i+'" aria-pressed="'+(i===selWeapon)+'"><span class="wname">'+w.name+'</span><span class="wmeta"><b>'+lbl+'</b><i class="wxp"><u style="width:'+Math.round(p.pct*100)+'%"></u></i></span><small>'+w.desc+'</small></button>';
+  }).join('');
   el.querySelectorAll('.wbtn').forEach(function(b){b.addEventListener('click',function(){selWeapon=+b.dataset.w;try{localStorage.setItem('hl_weapon',selWeapon)}catch(e){}renderWeapons()})})}
 renderWeapons();
 document.getElementById('scopebtn').addEventListener('pointerdown',function(e){e.preventDefault();G.scope=((G.scope||0)+1)%3;updHUD()});
-document.getElementById('weaponbtn').addEventListener('pointerdown',function(e){e.preventDefault();if(G.reloading>0)return;G.weapon=(G.weapon+1)%WEAPONS.length;selWeapon=G.weapon;G.ammo=Math.min(G.ammo,weaponOf(G).mag);G.fireCd=Math.max(G.fireCd,0.9); /* switching is not a free reload */showBanner(weaponOf(G).name,weaponOf(G).desc,1.2);updHUD()});
+document.getElementById('weaponbtn').addEventListener('pointerdown',function(e){e.preventDefault();if(G.reloading>0)return;if(!playing)return;G.weapon=(G.weapon+1)%WEAPONS.length;selWeapon=G.weapon;try{localStorage.setItem('hl_weapon',selWeapon)}catch(e){}G.ammo=Math.min(G.ammo,weaponOf(G).mag);G.fireCd=Math.max(G.fireCd,0.9); /* switching is not a free reload */showBanner(weaponOf(G).name,weaponOf(G).desc,1.2);updHUD()});
 function startGame(){
   try{SFX.unlock();SFX.round()}catch(e){}
-  fit();
   G=HUNT.newSeason();G.weapon=selWeapon;G.ammo=weaponOf(G).mag;HUNT.startRound(G,0);
   playing=true;G.over=false;
   document.getElementById('menu').classList.add('hidden');
   document.getElementById('summary').classList.add('hidden');
+  document.getElementById('loadout').classList.remove('hidden');
+  document.getElementById('deck').classList.remove('hidden');
+  fit();
   showBanner('ROUND 1',RANGES[0].name+' — steady... breathe...',2.4);
   updHUD();lastT=performance.now();
 }
@@ -1184,6 +1276,6 @@ document.addEventListener('visibilitychange',function(){lastT=performance.now()}
   <nav class="llfoot" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-bottom:8px"><a href="/" style="color:inherit;text-decoration:none">Home</a><a href="/lobby/" style="color:inherit;text-decoration:none">Games</a><a href="/lobby/" style="color:inherit;text-decoration:none">Afterglow Casino and Arcade</a><a href="/blog.html" style="color:inherit;text-decoration:none">Blog</a><a href="/scenario-survival/" style="color:inherit;text-decoration:none">Scenario Survival</a><a href="/software.html" style="color:inherit;text-decoration:none">Software</a></nav>
   <div>&copy; 2026 LeonLink</div>
 </footer>
-<script src="/js/glow-account.js?v=4" defer></script>
+<script src="/js/glow-account.js?v=6" defer></script>
 </body>
 </html>

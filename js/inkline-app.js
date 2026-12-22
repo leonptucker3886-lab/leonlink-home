@@ -19,8 +19,8 @@ const SANS_FONTS=new Set(['Inter','Roboto','Open Sans','Lato','Montserrat','Popp
 const MONO_FONTS=new Set(['IBM Plex Mono','Courier New','Consolas']);
 const FONT_SIZES=[8,9,10,11,12,14,16,18,20,24,28,32,36,48,72];
 const THEMES=[
+  {id:'white',name:'White',cat:'Work',desc:'Clean white page, Google Docs style — the default'},
   {id:'parchment',name:'Parchment',cat:'Classic',desc:'Warm paper, dark ink for letters and drafts'},
-  {id:'white',name:'White',cat:'Work',desc:'Clean white page for reports and review'},
   {id:'executive',name:'Executive',cat:'Work',desc:'Ivory page, navy sans headings for business'},
   {id:'legalpad',name:'Legal pad',cat:'Work',desc:'Yellow ruled paper for notes and legal work'},
   {id:'blueprint',name:'Blueprint',cat:'Study',desc:'Pale blue graph paper for plans and diagrams'},
@@ -89,7 +89,7 @@ const Store=(()=>{
 let docs=[], curId=null, doc=null, ready=false;
 let savedRange=null, selectedImg=null, layoutSnapshot=null;
 let zoomPref=localStorage.getItem('inkline-zoom')||'fit';
-let themePref=localStorage.getItem('inkline-theme')||'parchment';
+let themePref=localStorage.getItem('inkline-theme')||'white';
 let spellOn=localStorage.getItem('inkline-spell')!=='0';
 let mobilePages=localStorage.getItem('inkline-mobile-pages')==='1';
 let selectedCode=null, outlineOpen=false, activeSheet=null, formatTab='text', printMode=false;
@@ -2095,7 +2095,7 @@ function openTemplates(){
 /* ---------- themes ---------- */
 function setTheme(id){
   id=THEME_ALIASES[id]||id;
-  if(!THEMES.find(t=>t.id===id)) id='parchment';
+  if(!THEMES.find(t=>t.id===id)) id='white';
   themePref=id; document.body.dataset.theme=id;
   try{ localStorage.setItem('inkline-theme',id); }catch(e){}
 }
@@ -2394,7 +2394,7 @@ async function showInstallHelp(){
     }catch(e){}
   }
   openModal({title:'Install Inkline app',narrow:true,focus:'.modal-x',
-    body:'<p class="sub">Inkline works offline once it is open. Install it as an app for a full-screen window and a home screen icon.</p><div class="keys"><kbd>iPhone · iPad</kbd><span>Open this page in Safari. Tap Share, then “Add to Home Screen”.</span><kbd>Android</kbd><span>Open this page in Chrome. Tap the three-dot menu, then “Install app” or “Add to Home screen”.</span><kbd>Computer</kbd><span>Open in Chrome or Edge. Click the install icon in the address bar, or choose “Install app” from the browser menu.</span></div><p class="note">Your documents stay on this device. Export or back them up from File.</p>'});
+    body:'<p class="sub">Inkline works offline once it is open. Install it as an app for a full-screen window and a home screen icon.</p><p><a class="apk-dl" href="/downloads/inkline.apk" download>Download for Android (.apk)</a></p><p class="apk-note">Android phone or tablet: download the Inkline app file, open it, and allow install from this source when Android asks. Free, same Inkline, no account.</p><div class="keys"><kbd>iPhone · iPad</kbd><span>Open this page in Safari. Tap Share, then “Add to Home Screen”.</span><kbd>Android browser</kbd><span>Open this page in Chrome. Tap the three-dot menu, then “Install app” or “Add to Home screen”.</span><kbd>Computer</kbd><span>Open in Chrome or Edge. Click the install icon in the address bar, or choose “Install app” from the browser menu.</span></div><p class="note">Your documents stay on this device. Export or back them up from File.</p>'});
 }
 function syncViewport(){
   const vv=window.visualViewport;
@@ -2881,7 +2881,7 @@ function bindEvents(){
 /* ---------- boot ---------- */
 async function boot(){
   themePref=THEME_ALIASES[themePref]||themePref;
-  if(!THEMES.find(t=>t.id===themePref)) themePref='parchment';
+  if(!THEMES.find(t=>t.id===themePref)) themePref='white';
   document.body.dataset.theme=themePref;
   $('fontSel').innerHTML=FONTS.map(f=>'<option value="'+escAttr(f)+'">'+esc(f)+'</option>').join('');
   $('sizeSel').innerHTML=FONT_SIZES.map(s=>'<option value="'+s+'">'+s+' pt</option>').join('');

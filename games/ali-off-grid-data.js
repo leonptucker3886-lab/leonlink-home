@@ -61,21 +61,12 @@
   var CLEAR_BONUS = function (day) { return { s: 10 + day * 3, w: 3 }; };
 
   var INTRO = [
-    { w: 'narr', t: 'Sun N Fun, Kentucky. Four nights after the war.' },
-    { w: 'narr', t: 'The smoke is gone. The flags are down. The purple hearts are still on the mailboxes.' },
-    { w: 'narr', t: 'Ali bought six acres on the far side of Ponderosa Road. No meter. No landlord. Just a pond, a trailer, and a fence line that needs building before dark.' },
-    { w: 'ali', t: "Grid's down. Water's low. And something's been walking my tree line since midnight." },
-    { w: 'narr', t: 'A knock at the porch. Not a polite one. A bunny-shaped one.' },
-    { w: 'bunny', t: 'Dude. I brought a hammer. And an extension cord. And... okay, I brought a hammer.' },
-    { w: 'ali', t: 'You here to help, or you here to hide?' },
-    { w: 'bunny', t: "Both. I'm real good at both." },
+    { w: 'narr', t: 'Sun N Fun, Kentucky. Four nights after the war. Ali bought six acres past Ponderosa Road — no meter, no landlord, just a trailer and a fence to build before dark.' },
+    { w: 'ali', t: "Grid's down. Water's low. Something's been walking my tree line since midnight." },
+    { w: 'bunny', t: 'Dude. I brought a hammer. You here to hide? No — I am. Both. I\'m good at both.' },
     { w: 'ali', t: "Rule one: you work, you eat. Rule two: don't touch my tools." },
-    { w: 'bunny', t: "Rule three: we need water. There's water buffalo down by the pond. Walk up slow, calm one, lead it back to that corral. They make water. Don't ask how I know." },
-    { w: 'ali', t: 'They make water.' },
-    { w: 'bunny', t: "They're very generous animals." },
-    { w: 'ali', t: 'And the weirdos?' },
-    { w: 'bunny', t: "Weirdos, creeps, porch peekers. They smell a lit window from three miles out. Build campers. Get some watchdogs. Put up lantern towers. I'll be right here. I ain't going anywhere." },
-    { w: 'narr', t: 'He picks up a post. He actually helps. All day, every time a truck rolls past, he stops and watches the road.' }
+    { w: 'bunny', t: "Rule three: water. There's water buffalo way down at the far pond. Walk up slow, calm one, lead it back to the corral. They make water. Don't ask how I know." },
+    { w: 'bunny', t: "Weirdos smell a lit window three miles out. Build campers, get watchdogs, raise lantern towers. I'll be right here. I ain't going anywhere." }
   ];
 
   window.AOG_DATA = {

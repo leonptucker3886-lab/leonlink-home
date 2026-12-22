@@ -23,17 +23,28 @@ body{touch-action:none;user-select:none;-webkit-user-select:none}
 </style><meta name="description" content="Blast the centipede as it winds through the mushrooms. Every hit splits it in">
 <link rel="canonical" href="https://www.leonlink.net/arcadeline/neon-centipede.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Neon Centipede - Arcadeline">
-<meta property="og:description" content="Blast the centipede as it winds through the mushrooms. Every hit splits it in">
+<meta property="og:title" content="Neon Centipede">
+<meta property="og:description" content="Blast the centipede as it winds through the mushrooms. Every hit splits it.">
 <meta property="og:url" content="https://www.leonlink.net/arcadeline/neon-centipede.html">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Neon Centipede - Arcadeline", "description": "Blast the centipede as it winds through the mushrooms. Every hit splits it in", "url": "https://www.leonlink.net/arcadeline/neon-centipede.html", "publisher": {"@type": "Organization", "name": "LeonLink", "url": "https://www.leonlink.net/"}}</script>
-<meta property="og:image" content="https://www.leonlink.net/og.png">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Permanent+Marker&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/leon-style.css?v=1"></head><body><!--llpill--><header class="ll-nav ll-nav--slim"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/#know-thyself">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llpill-->
+<meta property="og:image" content="https://www.leonlink.net/img/og/neon-centipede.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Permanent+Marker&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/leon-style.css?v=1"><meta name="twitter:image" content="https://www.leonlink.net/img/og/neon-centipede.jpg">
+<meta property="og:site_name" content="LeonLink">
+<meta name="twitter:title" content="Neon Centipede">
+<meta name="twitter:description" content="Blast the centipede as it winds through the mushrooms. Every hit splits it.">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Neon Centipede">
+<meta name="twitter:image:alt" content="Neon Centipede">
+</head><body><!--llpill--><header class="ll-nav ll-nav--slim"><div class="ll-in"><a class="ll-logo" href="/">LEON<b>LINK</b></a><input type="checkbox" id="llnt"><label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label><ul><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/#know-thyself">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul></div></header><!--/llpill-->
+<script src="/js/ll-send.js"></script>
 <script src="/ll-beats.js" defer></script><script src="/ll-intro.js" data-cat="arcade" defer></script>
 <div id="hud"><span id="sc">Score 0</span><span id="lv">Wave 1</span><span id="lf">Lives 3</span><span id="hi">Best 0</span></div>
 <canvas id="c"></canvas>
-<div id="ov" style="display:none"><h2 id="ot">NEON CENTIPEDE</h2><p id="op">Blast the centipede as it winds through the mushrooms.<br>Every hit splits it in two!</p><p>Drag to move (auto-fire) &middot; Arrows/WASD + Space &middot; P to pause</p><button id="go">PLAY</button></div>
+<div id="ov" style="display:none"><h2 id="ot">NEON CENTIPEDE</h2><p id="op">Blast the centipede as it winds through the mushrooms.<br>Every hit splits it in two!</p><p>Drag to move (auto-fire) &middot; Arrows/WASD + Space &middot; P to pause</p><button id="go">PLAY</button><button id="send" style="display:none;margin-left:8px">Send to a friend</button></div>
 <div id="s"><div class="p">LEONLINK PRESENTS</div><h1>AFTERGLOW</h1><div class="t">Start small. Roll big.</div><div class="b"><i></i></div><div class="ball"></div></div>
 <script>
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
@@ -50,7 +61,7 @@ function isM(x,y){return mush[y*W+x]>0}
 function moveSegs(){for(const s of segs){const nx=s.x+s.dx;
  if(nx<0||nx>=W||isM(nx,s.y)){let ny=s.y+s.dy;if(ny>=H){s.dy=-1;ny=H-2}else if(s.dy<0&&ny<ZONE){s.dy=1;ny=s.y+1}s.y=ny;s.dx=-s.dx}else s.x=nx}}
 function hitSeg(i){const s=segs[i];mush[s.y*W+s.x]=4;score+=s.head?100:10;segs.splice(i,1);if(segs[i])segs[i].head=true;upd()}
-function ov(t,p,b){$('ot').innerHTML=t;$('op').innerHTML=p;$('go').textContent=b;$('ov').style.display='flex'}
+function ov(t,p,b){$('ot').innerHTML=t;$('op').innerHTML=p;$('go').textContent=b;$('ov').style.display='flex';var sn=$('send');if(sn)sn.style.display=(t==='GAME OVER')?'inline-block':'none'}
 function die(){lives--;upd();if(lives<=0){st='over';ov('GAME OVER','Score '+score+' &middot; Best '+best,'AGAIN')}else resetWave()}
 function update(dt){tick+=dt;const sp=Math.max(.035,.09-wave*.006);segTimer+=dt;while(segTimer>sp){segTimer-=sp;moveSegs()}
  let vx=0,vy=0;if(keys.arrowleft||keys.a)vx--;if(keys.arrowright||keys.d)vx++;if(keys.arrowup||keys.w)vy--;if(keys.arrowdown||keys.s)vy++;
@@ -93,5 +104,8 @@ cv.addEventListener('touchend',e=>{if(!e.touches.length)touch=null});
 cv.addEventListener('mousedown',e=>{touch=tp(e)});addEventListener('mousemove',e=>{if(touch)touch=tp(e)});addEventListener('mouseup',()=>touch=null);
 $('go').onclick=()=>{$('ov').style.display='none';newGame();st='play'};
 newGame();setTimeout(()=>{$('s').style.opacity=0;setTimeout(()=>{$('s').remove();st='menu';$('ov').style.display='flex'},800)},4200);
-</script><script src="/js/bottom-nav.js" defer></script>
+</script><script>
+(function(){var b=document.getElementById('send');if(!b||!window.LLSendAttach)return;LLSendAttach(b,function(){var p=document.getElementById('op');return 'Neon Centipede — Game Over · '+p.textContent.replace(/\s+/g,' ').trim()+'. Can you beat my score?';});})();
+</script>
+<script src="/js/bottom-nav.js" defer></script>
 </body></html>

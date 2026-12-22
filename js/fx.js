@@ -10,7 +10,7 @@ var css=".lfx-r{opacity:0;transform:translateY(22px);transition:opacity .6s ease
 ".lfx-sf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.7}.lfx-host{position:relative}.lfx-host>*:not(.lfx-sf){position:relative;z-index:1}"+
 ".lfx-cur::after{content:'|';margin-left:2px;color:#22f0ff;animation:lfxbl 1s steps(1) infinite}@keyframes lfxbl{50%{opacity:0}}#lfx-cf{position:fixed;inset:0;pointer-events:none;z-index:10002}";
 var s=D.createElement("style");s.textContent=css;D.head.appendChild(s);
-var ART=/\/blog\/|\/lineup\/.+|\/news/.test(P)||(!!D.querySelector("article")&&!/blog\.html$|^\/$|index\.html$/.test(P));
+var ART=/\/blog\/|\/lineup\/.+/.test(P)||(!!D.querySelector("article")&&!/blog\.html$|^\/$|index\.html$/.test(P));
 function big(el){return el.closest("article")||el.offsetHeight>520}
 var CARDS=".sc,.spc,.card,.gc,.post,.tile,.nc,.hbar,.tdc,.grid>a";
 function $$(q){return Array.prototype.slice.call(D.querySelectorAll(q))}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linkline Beta</title><meta name="description" content="Linkline Beta public page: a fast link-in-bio page with links, video, images and contact buttons."><meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>html,body{margin:0;height:100%;background:#07090d}#page{height:100%}</style>
+<link rel="stylesheet" href="../page.css">
+</head><body>
+<main id="page" class="ll-page"></main>
+<script src="../shared.js"></script>
+<script>
+(function(){
+  var S=window.LLShared;
+  function boot(){
+    var page=document.getElementById('page');
+    var st=null,has=false;
+    if(window.__LL){st=S.norm(window.__LL);has=true}
+    else if(location.hash.length>1){try{st=S.norm(S.dec(location.hash.slice(1)));has=true}catch(e){}}
+    if(!has){
+      page.style.setProperty('--bg','#07090d');page.style.setProperty('--text','#f4f4f5');page.style.setProperty('--muted','#9a9aa3');page.style.setProperty('--accent','#8ab4ff');
+      page.innerHTML='<div class="ll-inner" style="display:grid;place-items:center;text-align:center;padding-top:0;min-height:100%"><div><p style="color:var(--muted);font-size:15px;line-height:1.6;margin:0 0 16px">This link has no page data yet.</p><a href="../edit/" style="display:inline-flex;align-items:center;height:42px;padding:0 18px;border-radius:999px;background:#f4f4f5;color:#0b0b0d;text-decoration:none;font-weight:600;font-size:14px">Create your page</a></div></div>';
+      return;
+    }
+    var mounted=S.mountPublic(page,st);
+    document.title=(mounted.name||'Linkline Beta')+' — Links';
+    var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=S.resolve(mounted).bg;
+    if(/[?&]preview/.test(location.search)){
+      window.addEventListener('message',function(e){
+        if(e.origin!==location.origin&&location.protocol!=='file:')return;
+        if(e.data&&e.data.ll){var n=S.mountPublic(page,e.data.ll);document.title=(n.name||'Linkline')+' — Links'}
+      });
+      try{window.parent.postMessage({llReady:1},'*')}catch(e){}
+    }
+    window.addEventListener('hashchange',function(){if(window.__LL)return;try{var n=S.mountPublic(page,S.dec(location.hash.slice(1)));document.title=(n.name||'Linkline')+' — Links'}catch(e){}});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<script src="/js/nav.js?v=2" defer></script>
+</body></html>

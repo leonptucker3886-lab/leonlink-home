@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linkline Beta Editor</title><meta name="description" content="Linkline Beta editor: add links, text, video, images and contact buttons to your link-in-bio page. Changes save automatically."><meta name="theme-color" content="#090b10"><meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../page.css">
+<link rel="stylesheet" href="editor.css">
+</head><body class="device-phone">
+<header class="topbar">
+  <a class="brand" href="../" title="Linkline Beta home"><i></i><span>Linkline Beta</span></a>
+  <span class="save-state" id="saveState" role="status" aria-live="polite"><i></i><span id="saveLabel">Saved</span></span>
+  <div class="tb-group">
+    <button class="icon-btn tbl" id="btnUndo" type="button" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><span data-ui="undo"></span></button>
+    <button class="icon-btn tbl" id="btnRedo" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><span data-ui="redo"></span></button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="device-switch" role="group" aria-label="Canvas size">
+    <button id="devPhone" type="button" title="Phone view" aria-label="Phone view" class="on"><span data-ui="phoneDevice"></span></button>
+    <button id="devDesktop" type="button" title="Desktop view" aria-label="Desktop view"><span data-ui="desktop"></span></button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button class="icon-btn tbl" id="btnTheme" type="button" title="Theme and style" aria-label="Theme and style"><span data-ui="theme"></span><span class="hide-sm">Theme</span></button>
+    <button class="icon-btn tbl" id="btnOpen" type="button" title="Open live page in a new tab" aria-label="Open live page"><span data-ui="external"></span></button>
+    <button class="icon-btn primary tbl" id="btnShare" type="button" title="Share, export and backup" aria-label="Share"><span data-ui="share"></span><span class="hide-sm">Share</span></button>
+  </div>
+</header>
+
+<div class="stage" id="stage">
+  <div class="stage-bar">
+    <span class="live"><i></i>Live page</span>
+    <span class="tip">Click any text to edit &middot; drag blocks to reorder &middot; changes save automatically</span>
+  </div>
+  <div class="phone-shell">
+    <div class="phone-notch"></div>
+    <div class="phone-screen"><main id="page" class="ll-page ll-editing"></main></div>
+  </div>
+</div>
+
+<aside class="panel" id="panel" aria-hidden="true" aria-label="Settings">
+  <div class="panel-grip"></div>
+  <div id="panelBody"></div>
+</aside>
+
+<div class="scrim" id="scrim"></div>
+<div class="add-dock" id="addDock" role="dialog" aria-label="Add a block" aria-hidden="true">
+  <div class="add-head"><b>Add a block</b><button type="button" data-close-add aria-label="Close"><span data-ui="close"></span></button></div>
+  <div class="add-grid">
+    <button type="button" data-addtype="link"><span class="ai" data-ui="link"></span><span><b>Link</b><small>Title, URL, icon</small></span></button>
+    <button type="button" data-addtype="header"><span class="ai" data-ui="head"></span><span><b>Section header</b><small>Break up the page</small></span></button>
+    <button type="button" data-addtype="embed"><span class="ai" data-ui="play"></span><span><b>Video / audio</b><small>YouTube or Spotify</small></span></button>
+    <button type="button" data-addtype="gallery"><span class="ai" data-ui="img"></span><span><b>Image gallery</b><small>Up to 8 photos</small></span></button>
+    <button type="button" data-addtype="map"><span class="ai" data-ui="pin"></span><span><b>Map</b><small>Address</small></span></button>
+    <button type="button" data-addtype="contact"><span class="ai" data-ui="user"></span><span><b>Save contact</b><small>Email or phone button</small></span></button>
+  </div>
+</div>
+
+<div class="modal" id="shareModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="panel-head">
+      <div><span class="panel-kicker">Publish</span><h2 id="shareTitle">Share your page</h2></div>
+      <button class="panel-x" type="button" data-close-share aria-label="Close"><span data-ui="close"></span></button>
+    </div>
+    <div class="share-link-row">
+      <input id="shareUrl" type="text" readonly aria-label="Page link">
+      <button class="btn primary" id="copyLink" type="button"><span data-ui="copy"></span><span>Copy</span></button>
+    </div>
+    <p class="panel-sub">Your whole page lives in this link. No account needed.</p>
+    <div class="qr-wrap">
+      <canvas id="qrc" width="220" height="220" aria-label="QR code for your page"></canvas>
+      <div class="qr-side">
+        <p id="qrmsg">Scan to open your page.</p>
+        <button class="btn" id="qrDl" type="button"><span data-ui="dl"></span><span>Download QR</span></button>
+      </div>
+    </div>
+    <div class="share-actions">
+      <button id="openPage" type="button"><span data-ui="external"></span><span><b>Open page</b><small>See the live version</small></span></button>
+      <button id="copyNfc" type="button"><span data-ui="nfc"></span><span><b>Copy for NFC</b><small>Write to a card or tag</small></span></button>
+      <button id="exportHtml" type="button"><span data-ui="dl"></span><span><b>Export HTML</b><small>One file for your own site</small></span></button>
+      <button id="downloadBackup" type="button"><span data-ui="copy"></span><span><b>Download backup</b><small>JSON file</small></span></button>
+      <button id="restoreBackup" type="button"><span data-ui="undo"></span><span><b>Restore backup</b><small>Load a JSON file</small></span></button>
+      <button id="startOver" type="button" class="danger"><span data-ui="trash"></span><span><b>Start over</b><small>Blank page, undoable</small></span></button>
+    </div>
+    <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    <div class="premium-box">
+      <div class="premium-head"><span class="prob">Premium</span><a href="../#pricing" target="_blank" rel="noopener">Get Premium &mdash; $9.99 once</a></div>
+      <label class="toggle"><input type="checkbox" id="badgeToggle"><span>Remove &ldquo;Built with Linkline Beta&rdquo; badge</span></label>
+      <div id="proFields">
+        <label class="field"><span>Premium key</span><input id="proKey" type="text" placeholder="LL-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></label>
+        <p class="panel-sub" id="proMsg">Enter your key to unlock.</p>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close-share>Done</button></div>
+  </div>
+</div>
+
+<input type="file" id="avatarFile" accept="image/*" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../shared.js"></script>
+<script src="editor.js"></script>
+</body></html>

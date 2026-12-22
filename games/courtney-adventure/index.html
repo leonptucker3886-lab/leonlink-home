@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0f16">
-<title>Courtney's Big Adventure | LeonLink</title>
-<meta name="description" content="The war over Bunny Man is over. The flamingos are not. Play Courtney's Big Adventure, a free top-down story adventure starring Courtney.">
+<title>Courtney's Big Adventure — Free Story Game | LeonLink</title>
+<meta name="description" content="The war over Bunny Man is over. The flamingos are not. A free top-down adventure: run, aim and rescue 18 pink flamingos.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="canonical" href="https://www.leonlink.net/games/courtney-adventure/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Courtney's Big Adventure">
 <meta property="og:description" content="The war over Bunny Man is over. The flamingos are not. Run, aim, and rescue eighteen pink flamingos across the county.">
 <meta property="og:url" content="https://www.leonlink.net/games/courtney-adventure/">
-<meta property="og:image" content="https://www.leonlink.net/img/sun-n-fun/courtney.jpg">
+<meta property="og:image" content="https://www.leonlink.net/img/sun-n-fun/courtney.jpg"><meta property="og:image:alt" content="Courtney&#x27;s Big Adventure"><meta property="og:image:height" content="1184"><meta property="og:image:width" content="880">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,6 +20,11 @@
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Courtney's Big Adventure","description":"A top-down story adventure starring Courtney. Rescue eighteen pink flamingos across six chapters, find eighteen yard-sale treasures, and face Bunny Man twice.","url":"https://www.leonlink.net/games/courtney-adventure/","gamePlatform":"Web browser","isAccessibleForFree":true,"genre":"Adventure"}</script>
+<meta property="og:site_name" content="LeonLink">
+<meta name="twitter:title" content="Courtney&#x27;s Big Adventure">
+<meta name="twitter:description" content="The war over Bunny Man is over. The flamingos are not. Run, aim, and rescue eighteen pink flamingos across the county.">
+<meta name="twitter:image" content="https://www.leonlink.net/img/sun-n-fun/courtney.jpg">
+<meta name="twitter:image:alt" content="Courtney&#x27;s Big Adventure">
 </head>
 <body><div style="background:#0a0f16;color:#e8ddc4;text-align:center;padding:7px 12px;font:600 13px system-ui,-apple-system,Segoe UI,sans-serif;border-bottom:1px solid #2c3a52;position:relative;z-index:999"><a href="/sun-n-fun-canon.html" style="color:#ffd25a;text-decoration:none">Sun N Fun canon — the story in order →</a></div>
 <div id="app">
@@ -150,6 +155,7 @@
       <p class="panel-sub">She dusts herself off. The flamingos are still out there. So is the Bunny Man.</p>
       <div class="panel-btns">
         <button id="btnRevive" class="btn gold" type="button">GET BACK UP</button>
+        <button id="btnDeadSend" class="btn ghost" type="button">Send to a friend</button>
         <button id="btnDeadQuit" class="btn ghost" type="button">BACK TO TITLE</button>
       </div>
     </div>
@@ -165,6 +171,7 @@
       <div class="end-rank"><span>RANK</span><b id="endRank">A</b><small id="endRankNote"></small></div>
       <div class="panel-btns">
         <button id="btnExplore" class="btn dark" type="button">KEEP EXPLORING</button>
+        <button id="btnSend" class="btn ghost dark-ghost" type="button">Send to a friend</button>
         <button id="btnLoop" class="btn dark" type="button">COUNTY LOOP (NG+)</button>
         <button id="btnAgain" class="btn ghost dark-ghost" type="button">PLAY AGAIN</button>
         <button id="btnEndQuit" class="btn ghost dark-ghost" type="button">TITLE</button>
@@ -174,6 +181,15 @@
 </div>
 <script src="/js/glow-account.js"></script>
 <script src="/js/ll-collection.js"></script>
+<script src="/js/ll-send.js"></script>
 <script src="game.js"></script>
+<script>
+(function(){
+  if(!window.LLSendAttach)return;
+  LLSendAttach(document.getElementById('btnSend'),function(){var s=document.getElementById('endStats'),r=document.getElementById('endRank');return "Courtney's Big Adventure — "+(s&&s.textContent.replace(/\s+/g,' ').trim()||'Chapter complete')+(r?' · Rank '+r.textContent.trim():'')+". Can you beat it?"});
+  LLSendAttach(document.getElementById('btnDeadSend'),function(){return "Courtney's Big Adventure — the flamingos got me. Can you beat them?"});
+})();
+</script>
+<script src="/js/nav.js?v=2" defer></script>
 </body>
 </html>
