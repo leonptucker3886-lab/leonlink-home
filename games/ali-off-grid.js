@@ -1824,15 +1824,15 @@
 
   /* ===== v2 OVERHAUL: grit, combo, abilities, weather, upgrades, atmosphere ===== */
   var ABILITIES=[
-    {id:'hammer',name:'Hammer Time',icon:'🔨',cost:10,cd:18,desc:'Ali slams creeps around her'},
-    {id:'whistle',name:'Dog Whistle',icon:'🐕',cost:8,cd:24,desc:'Dogs rally + bite harder 12s'},
-    {id:'surge',name:'Lantern Surge',icon:'🏮',cost:12,cd:26,desc:'Towers fire fast 10s'},
-    {id:'repair',name:'Field Repairs',icon:'🧰',cost:14,cd:20,desc:'Patch buildings + rig'}
+    {id:'hammer',name:'Hammer Time',short:'Hammer',icon:'🔨',cost:10,cd:18,desc:'Ali slams creeps around her'},
+    {id:'whistle',name:'Dog Whistle',short:'Whistle',icon:'🐕',cost:8,cd:24,desc:'Dogs rally + bite harder 12s'},
+    {id:'surge',name:'Lantern Surge',short:'Surge',icon:'🏮',cost:12,cd:26,desc:'Towers fire fast 10s'},
+    {id:'repair',name:'Field Repairs',short:'Repairs',icon:'🧰',cost:14,cd:20,desc:'Patch buildings + rig'}
   ];
   var UPGRADES=[
-    {id:'dogs',name:'Sharper Dogs',cost:35,desc:'+15% dog bite forever'},
-    {id:'towers',name:'Brighter Lanterns',cost:35,desc:'+15% tower damage forever'},
-    {id:'walls',name:'Reinforced Camp',cost:35,desc:'+25 rig max, heal 25'}
+    {id:'dogs',name:'Sharper Dogs',short:'Dogs +15%',cost:35,desc:'+15% dog bite forever'},
+    {id:'towers',name:'Brighter Lanterns',short:'Towers +15%',cost:35,desc:'+15% tower damage forever'},
+    {id:'walls',name:'Reinforced Camp',short:'Rig +25',cost:35,desc:'+25 rig max, heal 25'}
   ];
   function overhaulTick(dt){
     if(!G) return;
@@ -1880,8 +1880,9 @@
       ABILITIES.forEach(function(ab){var b=document.createElement('button');b.type='button';b.className='ab-btn';b.id='ab-'+ab.id;b.title=ab.desc;b.addEventListener('click',function(){useAbility(ab.id);});bar.appendChild(b);});
       UPGRADES.forEach(function(up){var b=document.createElement('button');b.type='button';b.className='ab-btn up';b.id='up-'+up.id;b.title=up.desc;b.addEventListener('click',function(){buyUpgrade(up.id);});bar.appendChild(b);});
     }
-    ABILITIES.forEach(function(ab){var b=document.getElementById('ab-'+ab.id);if(!b)return;var cd=G.abCd[ab.id]||0;b.innerHTML='<span>'+ab.icon+' '+ab.name+'</span><small>'+(cd>0?Math.ceil(cd)+'s':ab.cost+' grit')+'</small>';b.disabled=G.mode!=='night'||cd>0||(G.grit||0)<ab.cost;b.classList.toggle('ready',!b.disabled);});
-    UPGRADES.forEach(function(up){var b=document.getElementById('up-'+up.id);if(!b)return;b.style.display=G.mode==='prep'?'':'none';b.innerHTML='<span>⬆ '+up.name+'</span><small>'+(G.upgrades[up.id]?'owned':up.cost+' grit')+'</small>';b.disabled=!!G.upgrades[up.id]||(G.grit||0)<up.cost;});
+    var small=mqSmall&&mqSmall.matches;
+    ABILITIES.forEach(function(ab){var b=document.getElementById('ab-'+ab.id);if(!b)return;var cd=G.abCd[ab.id]||0;b.innerHTML='<span>'+ab.icon+' '+(small&&ab.short?ab.short:ab.name)+'</span><small>'+(cd>0?Math.ceil(cd)+'s':ab.cost+' grit')+'</small>';b.disabled=G.mode!=='night'||cd>0||(G.grit||0)<ab.cost;b.classList.toggle('ready',!b.disabled);});
+    UPGRADES.forEach(function(up){var b=document.getElementById('up-'+up.id);if(!b)return;b.style.display=G.mode==='prep'?'':'none';b.innerHTML='<span>⬆ '+(small&&up.short?up.short:up.name)+'</span><small>'+(G.upgrades[up.id]?'owned':up.cost+' grit')+'</small>';b.disabled=!!G.upgrades[up.id]||(G.grit||0)<up.cost;});
     hud.textContent='GRIT '+(G.grit||0)+(G.combo>1?' · '+G.combo+' COMBO':'')+(G.mode==='night'?' · '+String(G.weather||'clear').toUpperCase():'');
     hud.style.display=(G.mode==='prep'||G.mode==='night')?'':'none';
     bar.style.display=(G.mode==='prep'||G.mode==='night')?'flex':'none';
@@ -1951,8 +1952,22 @@
     if (code === 'KeyM') { openMenu(); return; }
     if (/^Digit[1-6]$/.test(code)) { var def = D.BUILD[parseInt(code.slice(5), 10) - 1]; if (def) selectBuild(def.id); return; }
   }
-  function onResize() { resizeCanvas(); }
+  var mqSmall = window.matchMedia ? window.matchMedia('(max-width:760px)') : null;
+  function layoutControls() {
+    var small = mqSmall && mqSmall.matches;
+    var bar = $('abilityBar'), hud = $('gritHud'), ctrl = $('dockCtrl'), actions = document.querySelector('.dock-actions');
+    if (!bar || !hud || !ctrl || !actions) return;
+    if (small) {
+      if (bar.parentNode !== ctrl) ctrl.appendChild(bar);
+      if (hud.parentNode !== actions) actions.insertBefore(hud, E.startBtn);
+    } else {
+      if (bar.parentNode !== E.stage) E.stage.appendChild(bar);
+      if (hud.parentNode !== E.stage) E.stage.appendChild(hud);
+    }
+  }
+  function onResize() { layoutControls(); resizeCanvas(); }
   function bindEvents() {
+    if (mqSmall) { if (mqSmall.addEventListener) mqSmall.addEventListener('change', layoutControls); else if (mqSmall.addListener) mqSmall.addListener(layoutControls); }
     E.btnContinue.addEventListener('click', continueGame);
     E.btnNew.addEventListener('click', startNewRun);
     E.btnHow.addEventListener('click', function () { Sound.unlock(); openHow(); });
@@ -2002,7 +2017,7 @@
     render(anim);
   }
   function boot() {
-    resizeCanvas(); buildBackground(); initBuildBar(); E.placeHint.classList.add('hidden'); bindEvents(); updateSoundUI();
+    layoutControls(); resizeCanvas(); buildBackground(); initBuildBar(); E.placeHint.classList.add('hidden'); bindEvents(); updateSoundUI();
     goTitle();
     if (/[?&]debug/.test(location.search)) {
       window.__AOG = {
