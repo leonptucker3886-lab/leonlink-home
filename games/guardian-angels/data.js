@@ -234,7 +234,7 @@ OPS.push({
     all: { who: 'Senior', text: 'Both above the waterline. High Water, you are done.' }, low: { who: 'Senior', text: 'You are banged up. Get out of the wash and get your wind back.' }
   },
   hazard: { types: [], freq: 999, warn: 2.0, damage: 0, radius: 0 },
-  flood: { start: -0.3, rate: 0.016, max: 0.78, dmg: 8 },
+  flood: { start: -0.3, rate: 0.006, max: 0.78, dmg: 8 },
   zones: [{ x: 10, z: -8, r: 2.8, kind: 'surf' }, { x: -8, z: -10, r: 2.6, kind: 'surf' }, { x: 1, z: 9, r: 2.2, kind: 'surf' }],
   theme: {
     skyTop: 0x0a1a28, skyHorizon: 0x3b6a78, skyBottom: 0x13262f, sun: 0x9fd7dd, sunDir: [0.3, 0.36, -0.82], sunPower: 70, sunGlow: 0.22,
@@ -267,7 +267,7 @@ OPS.push({
     all: { who: 'Senior', text: 'Both firefighters out of the black. That is the standard.' }, low: { who: 'Senior', text: 'You are overheating. Get clear of the smoke. I need you upright.' }
   },
   hazard: { types: [], freq: 999, warn: 2.0, damage: 0, radius: 0 },
-  fireFront: { start: -46, speed: 0.52, maxZ: 17, dmg: 34, warnAt: 8 },
+  fireFront: { start: -50, speed: 0.32, maxZ: 14, dmg: 20, warnAt: 10 },
   zones: [{ x: -8, z: -15.5, r: 3.2, kind: 'fire' }, { x: -0.5, z: -15.5, r: 2.6, kind: 'fire' }, { x: 9, z: -5, r: 2.4, kind: 'fire' }, { x: -14, z: 3, r: 2.2, kind: 'fire' }],
   theme: {
     skyTop: 0x1b1210, skyHorizon: 0xd4541e, skyBottom: 0x2a150d, sun: 0xff7a2c, sunDir: [0.45, 0.12, -0.72], sunPower: 220, sunGlow: 0.85,

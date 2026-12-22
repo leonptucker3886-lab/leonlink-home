@@ -44,6 +44,7 @@
     <symbol id="i-solar" viewBox="0 0 24 24"><path d="M4 15.8 6.2 5.4h13.6l2 10.4H4Z"/><path d="M5.2 10.6h14.3M8.2 5.4 7 15.8M13.2 5.4l-.2 10.4M17.6 5.4l.6 10.4M9 15.8v3.4M15 15.8v3.4M7.4 19.2h9.2"/></symbol>
     <symbol id="i-trough" viewBox="0 0 24 24"><path d="M3.6 10h16.8l-1.8 7.2H5.4L3.6 10Z"/><path d="M6.6 17.2 5.8 20M17.4 17.2l.8 2.8"/><path d="M12 3.4c1.8 2.1 3 3.5 3 5.2a3 3 0 0 1-6 0c0-1.7 1.2-3.1 3-5.2Z"/></symbol>
     <symbol id="i-flash" viewBox="0 0 24 24"><path d="m13.2 2.8-7.4 10h5.4l-1 8.4 7.8-10.6h-5.6l.8-7.8Z"/></symbol>
+    <symbol id="i-gun" viewBox="0 0 24 24"><path d="M2.4 10.4 6.6 7.9l3.2 2.4 11.5-2.2.6 2.7-11.4 2.2-1.4 3.7-2.8-.8.7-3.6-2.7-1.5Z"/><path d="M9.8 12.3 9.1 15.3"/><path d="M12.4 10.6h4"/></symbol>
   </defs>
 </svg>
 
@@ -94,6 +95,11 @@
     <div id="banner" class="banner" aria-live="polite"><span class="bn-k"></span><b class="bn-t"></b><span class="bn-s"></span></div>
     <div id="toasts" aria-live="polite"></div>
     <div id="placeHint" class="place-hint" hidden><span id="placeHintTxt"></span><button id="placeCancel" type="button">Cancel</button></div>
+    <button id="shootBtn" class="flash-fab shoot-fab" type="button" disabled title="Ali's shotgun: one tap fires at the nearest creep in range. (Space)">
+      <span class="fl-ic"><svg class="ico"><use href="#i-gun"/></svg></span>
+      <span class="fl-txt">SHOOT</span>
+      <span class="fl-cd" id="shootCd">NIGHT</span>
+    </button>
     <button id="flashBtn" class="flash-fab" type="button" disabled title="Camera flash: stuns creeps around Ali. (F)">
       <span class="fl-ic"><svg class="ico"><use href="#i-flash"/></svg></span>
       <span class="fl-txt">FLASH</span>
@@ -108,6 +114,7 @@
         <button id="startBtn" class="start-btn" type="button" disabled>START NIGHT</button>
       </div>
     </div>
+    <div id="dockCtrl" aria-label="Grit and camp abilities"></div>
     <div id="tipLine" class="tip-line">Tap the ground to move Ali. Grab scrap, unload it at the trailer, and get ready for dark.</div>
   </footer>
 </div>
@@ -154,7 +161,7 @@
     <div class="tut-grid">
       <div class="tut-step"><div class="tut-ic"><svg class="ico"><use href="#i-gear"/></svg></div><h3>Move &amp; haul</h3><p>Tap the ground to walk Ali. Collect scrap caches in the wilds. She carries them in her pack, so walk back to the trailer to unload.</p></div>
       <div class="tut-step"><div class="tut-ic"><svg class="ico"><use href="#i-buffalo"/></svg></div><h3>Wrangle buffalo</h3><p>Stand next to a wild water buffalo to calm it. Lead it back to the corral. Each buffalo makes water for your camp.</p></div>
-      <div class="tut-step"><div class="tut-ic"><svg class="ico"><use href="#i-camper"/></svg></div><h3>Build &amp; hold</h3><p>Tap a build card, then a glowing square. Dogs bite. Lantern Towers shoot. Walls block. Tap FLASH at night to stun creeps around Ali.</p></div>
+      <div class="tut-step"><div class="tut-ic"><svg class="ico"><use href="#i-camper"/></svg></div><h3>Build &amp; hold</h3><p>Tap a build card, then a glowing square. Dogs bite. Lantern Towers shoot. Walls block. At night, tap SHOOT to fire Ali's shotgun, and FLASH to stun creeps around her.</p></div>
     </div>
     <div class="tut-foot"><button id="btnTutGo" class="btn" type="button">Let's Build</button><span>Read this again from Menu → How to Play.</span></div>
   </div>
@@ -175,7 +182,7 @@
       <li><b>Solar Rig</b> · 26 scrap · finds 1 scrap every 5s</li>
       <li><b>Water Trough</b> · 16 scrap + 6 water · +3 corral space, +20% water, stronger dogs nearby</li>
     </ul>
-    <h3>4 · Night</h3><p>Tap START NIGHT when you are ready. Creeps come from the road, the woods, and the creek. They head for your trailer and chew through anything in the way. Tap FLASH (or press F) to stun every creep around Ali. It takes 16 seconds to recharge.</p>
+    <h3>4 · Night</h3><p>Tap START NIGHT when you are ready. Creeps come from the road, the woods, and the creek. They head for your trailer and chew through anything in the way. Tap SHOOT (or press Space) to fire Ali's shotgun at the nearest creep in range. The blast hits hard and splashes nearby creeps. It needs about a second to reload. Tap FLASH (or press F) to stun every creep around Ali. It takes 16 seconds to recharge.</p>
     <h3>5 · Grit, combo &amp; abilities</h3><p>Kills build a combo and earn <b>Grit</b>. Spend it on the ability bar: <b>Hammer Time</b> (Ali slams nearby creeps), <b>Dog Whistle</b> (dogs rally, bite harder), <b>Lantern Surge</b> (towers fire fast), and <b>Field Repairs</b> (patch every building and the rig). Weather rolls in each night — rain slows creeps, fog shortens tower range, clear nights pay bonus Grit. Between nights, Grit also buys permanent camp upgrades from the ability bar in prep.</p><h3>6 · Camp goals</h3><p>Each day lists camp goals. Finish all of them during the day to earn bonus scrap and water. You can start the night whenever you want, but the bonus is free.</p>
     <div class="modal-actions"><button class="btn small" id="btnHowDone" type="button">Back to Camp</button></div>
   </div>

@@ -10,8 +10,8 @@
     goals: [{ type: 'campers', n: 2 }, { type: 'dogs', n: 1 }, { type: 'buffalo', n: 1 }],
     reward: { s: 20, w: 10 },
     waves: [
-      [ { type: 'peeper', count: 3, lane: 'road', interval: 1.3 } ],
-      [ { type: 'peeper', count: 4, lane: 'road', interval: 1.15, delay: 0.4 }, { type: 'weirdo', count: 1, lane: 'woods', delay: 2.4 } ]
+      [ { type: 'peeper', count: 4, lane: 'road', interval: 1.05 } ],
+      [ { type: 'peeper', count: 5, lane: 'road', interval: 0.9, delay: 0.4 }, { type: 'weirdo', count: 2, lane: 'woods', interval: 1.5, delay: 2.0 } ]
     ],
     pre: [],
     clues: [0],
@@ -35,9 +35,9 @@
     goals: [{ type: 'campers', n: 3 }, { type: 'dogs', n: 2 }, { type: 'lanterns', n: 1 }, { type: 'buffalo', n: 2 }],
     reward: { s: 25, w: 12 },
     waves: [
-      [ { type: 'peeper', count: 4, lane: 'road', interval: 1.2 }, { type: 'lurker', count: 1, lane: 'creek', delay: 1.8 } ],
-      [ { type: 'weirdo', count: 3, lane: 'woods', interval: 1.5 }, { type: 'peeper', count: 2, lane: 'road', delay: 1.2 } ],
-      [ { type: 'scrapper', count: 1, lane: 'road', delay: 0.4 }, { type: 'peeper', count: 3, lane: 'road', interval: 1.2, delay: 1.2 }, { type: 'lurker', count: 2, lane: 'creek', interval: 1.4, delay: 0.8 } ]
+      [ { type: 'peeper', count: 6, lane: 'road', interval: 0.9 }, { type: 'lurker', count: 2, lane: 'creek', interval: 1.3, delay: 1.8 } ],
+      [ { type: 'weirdo', count: 4, lane: 'woods', interval: 1.05 }, { type: 'peeper', count: 4, lane: 'road', interval: 0.85, delay: 1.2 } ],
+      [ { type: 'scrapper', count: 2, lane: 'road', interval: 1.6, delay: 0.4 }, { type: 'peeper', count: 5, lane: 'road', interval: 0.85, delay: 1.6 }, { type: 'lurker', count: 3, lane: 'creek', interval: 1.0, delay: 0.8 } ]
     ],
     clues: [1],
     pre: [
@@ -82,10 +82,10 @@
     goals: [{ type: 'campers', n: 4 }, { type: 'dogs', n: 2 }, { type: 'lanterns', n: 2 }, { type: 'buffalo', n: 3 }],
     reward: { s: 30, w: 15 },
     waves: [
-      [ { type: 'lurker', count: 2, lane: 'woods', interval: 1.3 }, { type: 'peeper', count: 4, lane: 'road', interval: 1.1, delay: 1.0 } ],
-      [ { type: 'scrapper', count: 2, lane: 'road', interval: 2.0 }, { type: 'weirdo', count: 3, lane: 'creek', interval: 1.4, delay: 1.2 } ],
-      [ { type: 'lurker', count: 4, lane: 'creek', interval: 1.0 }, { type: 'weirdo', count: 2, lane: 'woods', interval: 1.6, delay: 1.6 } ],
-      [ { type: 'scrapper', count: 1, lane: 'road', delay: 0.4 }, { type: 'weirdo', count: 4, lane: 'road', interval: 1.3, delay: 1.2 }, { type: 'peeper', count: 2, lane: 'woods', delay: 2.0 } ]
+      [ { type: 'lurker', count: 4, lane: 'woods', interval: 0.95 }, { type: 'peeper', count: 6, lane: 'road', interval: 0.85, delay: 1.0 } ],
+      [ { type: 'scrapper', count: 3, lane: 'road', interval: 1.3 }, { type: 'weirdo', count: 5, lane: 'creek', interval: 1.0, delay: 1.2 } ],
+      [ { type: 'lurker', count: 6, lane: 'creek', interval: 0.72 }, { type: 'weirdo', count: 4, lane: 'woods', interval: 1.0, delay: 1.6 } ],
+      [ { type: 'scrapper', count: 3, lane: 'road', interval: 1.35, delay: 0.4 }, { type: 'weirdo', count: 6, lane: 'road', interval: 0.9, delay: 1.4 }, { type: 'peeper', count: 4, lane: 'woods', interval: 0.85, delay: 2.2 } ]
     ],
     clues: [2],
     pre: [
@@ -115,10 +115,10 @@
     goals: [{ type: 'campers', n: 5 }, { type: 'dogs', n: 3 }, { type: 'lanterns', n: 2 }, { type: 'buffalo', n: 4 }, { type: 'troughs', n: 1 }],
     reward: { s: 40, w: 18 },
     waves: [
-      [ { type: 'weirdo', count: 4, lane: 'woods', interval: 1.3 }, { type: 'peeper', count: 3, lane: 'road', interval: 1.1, delay: 1.0 } ],
-      [ { type: 'scrapper', count: 2, lane: 'road', interval: 1.8 }, { type: 'lurker', count: 4, lane: 'creek', interval: 0.95, delay: 1.2 } ],
-      [ { type: 'weirdo', count: 3, lane: 'creek', interval: 1.3 }, { type: 'scrapper', count: 2, lane: 'woods', interval: 1.8, delay: 1.0 }, { type: 'peeper', count: 3, lane: 'road', delay: 1.6 } ],
-      [ { type: 'scrapper', count: 2, lane: 'road', interval: 1.7 }, { type: 'weirdo', count: 4, lane: 'woods', interval: 1.2, delay: 1.0 }, { type: 'lurker', count: 3, lane: 'creek', delay: 2.0 }, { type: 'peeper', count: 4, lane: 'road', delay: 2.4 } ]
+      [ { type: 'weirdo', count: 6, lane: 'woods', interval: 0.9 }, { type: 'peeper', count: 5, lane: 'road', interval: 0.8, delay: 1.0 } ],
+      [ { type: 'scrapper', count: 4, lane: 'road', interval: 1.2 }, { type: 'lurker', count: 6, lane: 'creek', interval: 0.7, delay: 1.2 } ],
+      [ { type: 'weirdo', count: 5, lane: 'creek', interval: 0.9 }, { type: 'scrapper', count: 3, lane: 'woods', interval: 1.3, delay: 1.0 }, { type: 'peeper', count: 5, lane: 'road', interval: 0.75, delay: 1.6 } ],
+      [ { type: 'scrapper', count: 4, lane: 'road', interval: 1.15 }, { type: 'weirdo', count: 6, lane: 'woods', interval: 0.85, delay: 1.0 }, { type: 'lurker', count: 5, lane: 'creek', interval: 0.7, delay: 2.0 }, { type: 'peeper', count: 5, lane: 'road', interval: 0.75, delay: 2.4 } ]
     ],
     clues: [],
     pre: [
@@ -147,10 +147,10 @@
     goals: [{ type: 'campers', n: 6 }, { type: 'dogs', n: 3 }, { type: 'lanterns', n: 3 }, { type: 'buffalo', n: 5 }, { type: 'troughs', n: 1 }],
     reward: { s: 50, w: 25 },
     waves: [
-      [ { type: 'lurker', count: 4, lane: 'creek', interval: 1.0 }, { type: 'peeper', count: 3, lane: 'road', interval: 1.1, delay: 1.2 } ],
-      [ { type: 'scrapper', count: 3, lane: 'road', interval: 1.7 }, { type: 'weirdo', count: 3, lane: 'woods', interval: 1.3, delay: 1.2 } ],
-      [ { type: 'lurker', count: 4, lane: 'woods', interval: 0.95 }, { type: 'peeper', count: 4, lane: 'creek', interval: 1.0, delay: 1.0 }, { type: 'weirdo', count: 2, lane: 'road', delay: 1.8 } ],
-      [ { type: 'long', count: 1, lane: 'road', delay: 0.8 }, { type: 'weirdo', count: 4, lane: 'road', interval: 1.6, delay: 3.2 }, { type: 'scrapper', count: 2, lane: 'woods', interval: 1.8, delay: 3.8 } ]
+      [ { type: 'lurker', count: 6, lane: 'creek', interval: 0.72 }, { type: 'peeper', count: 5, lane: 'road', interval: 0.85, delay: 1.2 } ],
+      [ { type: 'scrapper', count: 4, lane: 'road', interval: 1.15 }, { type: 'weirdo', count: 5, lane: 'woods', interval: 0.9, delay: 1.2 } ],
+      [ { type: 'lurker', count: 6, lane: 'woods', interval: 0.65 }, { type: 'peeper', count: 5, lane: 'creek', interval: 0.75, delay: 1.0 }, { type: 'weirdo', count: 4, lane: 'road', interval: 0.95, delay: 1.8 } ],
+      [ { type: 'long', count: 1, lane: 'road', delay: 0.8 }, { type: 'weirdo', count: 6, lane: 'road', interval: 0.9, delay: 2.8 }, { type: 'scrapper', count: 4, lane: 'woods', interval: 1.2, delay: 3.4 }, { type: 'lurker', count: 3, lane: 'creek', interval: 0.9, delay: 4.0 } ]
     ],
     clues: [3, 4],
     pre: [

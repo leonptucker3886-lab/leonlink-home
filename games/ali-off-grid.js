@@ -10,7 +10,7 @@
   var CORRAL = { c0: 22, c1: 24, r0: 12, r1: 14, x0: 880, y0: 480, x1: 1000, y1: 600, cx: 940, cy: 540 };
   var DEPOSIT = { x: 1092, y: 426 };
   var POND = { x: 185, y: 630, rx: 172, ry: 98 }; /* far pond: a real walk from camp */
-  var PACK_CAP = 55, FLASH_CD = 16, FLASH_RADIUS = 148;
+  var PACK_CAP = 55, FLASH_CD = 16, FLASH_RADIUS = 148, GUN = D.GUN;
   var SAVE_KEY = 'aog_save_v1', SET_KEY = 'aog_settings_v1';
   var BUILD_MAP = {};
   D.BUILD.forEach(function (b) { BUILD_MAP[b.id] = b; });
@@ -27,7 +27,7 @@
 
   var E = {};
   ['game','minimap','objective','objKick','objTitle','objGoals','objHint','banner','toasts','placeHint','placeHintTxt',
-   'placeCancel','bossBar','bossFill','flashBtn','flashCd','startBtn','tipLine','buildBar','phasePill','hudScrap',
+   'placeCancel','bossBar','bossFill','flashBtn','flashCd','shootBtn','shootCd','startBtn','tipLine','buildBar','phasePill','hudScrap',
    'hudPack','hudWater','hudBuffalo','hudCampers','hudHQ','hudHQBar','chipPack','chipBuffalo','chipHQ','chipScrap',
    'chipWater','chipCampers','notesBtn','notesBadge','soundBtn','menuBtn','title','btnContinue','btnNew','btnHow',
    'btnTitleNotes','titleNotesCount','btnTitleSound','dialogue','dlgInner','dlgPortrait','dlgName','dlgText','dlgImgWrap',
@@ -56,8 +56,8 @@
       supplies: D.START.supplies + diff.startBonus, water: D.START.water, pack: 0, packCap: PACK_CAP, buffalo: 0,
       buildings: [], occ: new Map(), hq: { x: HQ.x, y: HQ.y, hp: D.START.hqHp, maxHp: D.START.hqHp },
       claimed: false, clues: [], stats: { kills: 0, hauled: 0, built: 0, nights: 0 }, completed: false, tutorialSeen: false,
-      caches: [], wild: [], pens: [], followers: [], creeps: [], shots: [], particles: [], floats: [],
-      ali: { x: 1062, y: 452, tx: null, ty: null, hp: 100, maxHp: 100, face: 1, walkT: 0, moving: false, down: 0, inv: 0, lastHurt: 99, flashCd: 0, stuck: 0 },
+      caches: [], wild: [], pens: [], followers: [], creeps: [], shots: [], tracers: [], particles: [], floats: [],
+      ali: { x: 1062, y: 452, tx: null, ty: null, hp: 100, maxHp: 100, face: 1, walkT: 0, moving: false, down: 0, inv: 0, lastHurt: 99, flashCd: 0, shotCd: 0, gunKick: 0, muzzle: 0, stuck: 0 },
       bunny: { x: 1012, y: 470, hp: 160, maxHp: 160, down: 0, atkT: 0, swing: 0, face: 1, chatT: 10, say: '', sayT: 0, stuck: 0 },
       cam: { x: 1060, y: 450, scale: 1 }, buildSel: null, hover: null, nightAlpha: 0, flashVfx: 0, flashRed: 0, shake: 0,
       accS: 0, accW: 0, night: null, gridDirty: true, tick: 0, boss: null, uid: 1, warnedFull: 0,
@@ -128,6 +128,7 @@
         case 'bite': this.noise(0.06, 0.1, 1400, 'bandpass', t); this.tone(170, 0.07, 0.1, 'square', t, 90); break;
         case 'tower': this.tone(760, 0.08, 0.045, 'sine', t, 1040); break;
         case 'flash': this.noise(0.3, 0.22, 4200, 'highpass', t); this.tone(1500, 0.55, 0.09, 'sine', t, 900); this.tone(920, 0.45, 0.06, 'triangle', t + 0.03); break;
+        case 'shotgun': this.noise(0.18, 0.3, 900, 'lowpass', t); this.noise(0.08, 0.2, 3600, 'highpass', t); this.tone(150, 0.14, 0.18, 'square', t, 55); this.tone(72, 0.26, 0.2, 'triangle', t, 36); break;
         case 'hurt': this.tone(120, 0.14, 0.15, 'square', t, 70); this.noise(0.08, 0.11, 620, 'lowpass', t); break;
         case 'creepdie': this.noise(0.1, 0.13, 1200, 'bandpass', t); this.tone(200, 0.2, 0.11, 'sawtooth', t, 75); break;
         case 'dogdown': this.tone(540, 0.12, 0.09, 'triangle', t, 320); this.tone(360, 0.2, 0.08, 'triangle', t + 0.1, 210); break;
@@ -208,6 +209,17 @@
   }
   function isHqAdj(c, r) {
     return c >= HQ.c - 1 && c <= HQ.c + HQ.w && r >= HQ.r - 1 && r <= HQ.r + HQ.h && !isHqTile(c, r);
+  }
+  function freeSpotNear(x, y, r) {
+    if (!collides(x, y, r, false)) return { x: x, y: y };
+    for (var rad = 6; rad <= 48; rad += 6) {
+      for (var a = 0; a < 12; a++) {
+        var ang = a * Math.PI / 6, px = x + Math.cos(ang) * rad, py = y + Math.sin(ang) * rad;
+        if (px < 18 || py < 18 || px > WW - 18 || py > WH - 18) continue;
+        if (!collides(px, py, r, false)) return { x: px, y: py };
+      }
+    }
+    return null;
   }
   function bfsPath(sc, sr, allowBuildings) {
     if (sc < 0 || sr < 0 || sc >= COLS || sr >= ROWS) return null;
@@ -645,9 +657,26 @@
       if (G.pack >= G.packCap) { c.fillStyle = '#e9564e'; c.beginPath(); c.arc(-10.5, -37, 2.2, 0, TAU); c.fill(); }
     }
     c.fillStyle = '#1d1a1a'; c.strokeStyle = '#0c0a0a'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-8, -36); c.quadraticCurveTo(0, -39, 8, -36); c.lineTo(7, -14); c.lineTo(-7, -14); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle = '#24150d'; c.lineWidth = 7.2; c.beginPath(); c.moveTo(-8, -33); c.lineTo(-12, -22); c.lineTo(-10, -15); c.moveTo(8, -33); c.lineTo(12, -25); c.lineTo(11, -18); c.stroke();
-    c.strokeStyle = '#c58a5c'; c.lineWidth = 4.6; c.beginPath(); c.moveTo(-8, -33); c.lineTo(-12, -22); c.lineTo(-10, -15); c.moveTo(8, -33); c.lineTo(12, -25); c.lineTo(11, -18); c.stroke();
-    ell(c, -10, -14, 3.4, 3.4, '#d9a13d', '#3b2a10', 1.4); ell(c, 11, -17, 3.4, 3.4, '#d9a13d', '#3b2a10', 1.4);
+    /* back arm hangs at her side */
+    c.strokeStyle = '#24150d'; c.lineWidth = 7.2; c.beginPath(); c.moveTo(-8, -33); c.lineTo(-12, -22); c.lineTo(-10, -15); c.stroke();
+    c.strokeStyle = '#c58a5c'; c.lineWidth = 4.6; c.beginPath(); c.moveTo(-8, -33); c.lineTo(-12, -22); c.lineTo(-10, -15); c.stroke();
+    ell(c, -10, -14, 3.4, 3.4, '#d9a13d', '#3b2a10', 1.4);
+    /* front arm reaches for the shotgun */
+    c.strokeStyle = '#24150d'; c.lineWidth = 7.2; c.beginPath(); c.moveTo(8, -33); c.lineTo(11, -24); c.lineTo(14, -29.5); c.stroke();
+    c.strokeStyle = '#c58a5c'; c.lineWidth = 4.6; c.beginPath(); c.moveTo(8, -33); c.lineTo(11, -24); c.lineTo(14, -29.5); c.stroke();
+    /* Ali's shotgun, held across her chest and pointing ahead */
+    c.save();
+    var kick = a.gunKick > 0 ? clamp(a.gunKick / 0.24, 0, 1) : 0;
+    c.translate(-kick * 3.5, kick * 1.1);
+    c.fillStyle = '#b0703a'; c.strokeStyle = '#2b1a0c'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-13, -24); c.lineTo(-4, -30); c.lineTo(2, -27.6); c.lineTo(-5, -20.4); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,220,160,.32)'; c.beginPath(); c.moveTo(-10, -24.4); c.lineTo(-4, -29); c.lineTo(-1, -27.2); c.lineTo(-6.4, -22.4); c.closePath(); c.fill();
+    seg(c, 2, -28.4, 34, -36.6, '#1b1a18', 5.2); seg(c, 2, -28.4, 34, -36.6, '#9aa19d', 2.8);
+    seg(c, 2, -25.8, 34, -34.0, '#1b1a18', 5.2); seg(c, 2, -25.8, 34, -34.0, '#7d8480', 2.8);
+    seg(c, 9, -31.6, 33.4, -36.5, 'rgba(255,246,216,.55)', 1.2);
+    seg(c, 6, -27.9, 19, -31.2, '#a86a38', 5.8); seg(c, 6, -27.9, 19, -31.2, 'rgba(255,220,160,.34)', 1.8);
+    seg(c, 32.5, -38.2, 33.4, -31.6, '#3a3a36', 2.6);
+    c.restore();
+    ell(c, 15, -30, 3.4, 3.4, '#d9a13d', '#3b2a10', 1.4);
     c.fillStyle = '#7a4d24'; c.strokeStyle = '#2a1a0c'; c.lineWidth = 1.4; rr(c, -8, -17, 16, 4.5, 1.6); c.fill(); c.stroke(); c.fillStyle = '#9b6a36'; rr(c, -11, -16, 5, 8, 1.6); c.fill(); c.stroke(); rr(c, 5.5, -16, 6, 7, 1.6); c.fill(); c.stroke();
     c.fillStyle = '#c58a5c'; c.fillRect(-2.6, -41, 5.2, 5);
     c.fillStyle = '#141313'; c.strokeStyle = '#070707'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-11, -44); c.quadraticCurveTo(-17, -33, -12, -22); c.quadraticCurveTo(-8, -24, -8, -32); c.lineTo(8, -32); c.quadraticCurveTo(8, -24, 13, -22); c.quadraticCurveTo(17, -33, 11, -44); c.quadraticCurveTo(0, -52, -11, -44); c.closePath(); c.fill(); c.stroke();
@@ -658,6 +687,13 @@
     c.fillStyle = '#2a1a10'; c.beginPath(); c.arc(6.4, -41, 0.75, 0, TAU); c.fill();
     c.strokeStyle = '#6d3526'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-2.6, -39.2); c.quadraticCurveTo(0, -37.6, 2.8, -39.2); c.stroke();
     c.fillStyle = '#f4bd4c'; c.beginPath(); c.arc(-8.4, -42.5, 1, 0, TAU); c.arc(8.4, -42.5, 1, 0, TAU); c.fill();
+    if (a.muzzle > 0) {
+      var mk = clamp(a.muzzle / 0.1, 0, 1);
+      c.save(); c.translate(35, -35.6); c.globalAlpha = mk;
+      c.fillStyle = '#fff6d8'; c.beginPath(); c.moveTo(0, -1); c.lineTo(15, -6.5); c.lineTo(7.5, -0.6); c.lineTo(17, 3.6); c.lineTo(6.4, 2.4); c.lineTo(9.5, 8); c.lineTo(1.6, 3.4); c.lineTo(-2, 6.2); c.closePath(); c.fill();
+      ell(c, 1, 0.4, 6, 4.2, '#ffd76a'); ell(c, 2.2, 0.6, 3.6, 2.4, '#fffdf0');
+      c.restore();
+    }
     if (a.inv > 0) { c.strokeStyle = 'rgba(123,224,210,' + (0.45 + 0.3 * Math.sin(t * 12)).toFixed(2) + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, -25, 18, 28, 0, 0, TAU); c.stroke(); }
     c.restore();
   }
@@ -941,6 +977,7 @@
     addLight(lights, G.hq.x - 32, G.hq.y - 10, 175, 0.95); addLight(lights, G.hq.x + 28, G.hq.y - 10, 155, 0.9);
     addLight(lights, 860, 430, 150, 0.75); addLight(lights, 860, 284, 105, 0.55);
     if (G.mode === 'prep' || G.mode === 'night' || G.mode === 'dawn') addLight(lights, G.ali.x, G.ali.y - 16, 112, 0.72, '255,224,160');
+    if (G.ali.muzzle > 0) addLight(lights, G.ali.x + G.ali.face * 32, G.ali.y - 33, 170, 1.0, '255,218,150');
     var L = [];
     for (i = 0; i < G.caches.length; i++) { o = G.caches[i]; if (o.amt > 0) (function (o) { L.push({ y: o.y + 2, f: function () { drawCache(ctx, o); var sp = 0.5 + 0.5 * Math.sin(t * 3 + o.seed * 1.7); ctx.save(); ctx.globalAlpha = 0.55 + 0.4 * sp; ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 1.5; seg(ctx, o.x + 8, o.y - 18 - sp * 2, o.x + 8, o.y - 11 - sp * 2, '#fff3c4', 1.5); seg(ctx, o.x + 4.5, o.y - 14.5 - sp * 2, o.x + 11.5, o.y - 14.5 - sp * 2, '#fff3c4', 1.5); ctx.restore(); } }); })(o); }
     for (i = 0; i < G.buildings.length; i++) { b = G.buildings[i];
@@ -996,6 +1033,7 @@
 
     /* world-space overlays (dim them slightly at night: still readable) */
     ctx.save(); ctx.translate(cw / 2 + shx, ch / 2 + shy); ctx.scale(sc, sc); ctx.translate(-G.cam.x, -G.cam.y);
+    for (i = 0; i < G.tracers.length; i++) { var trc = G.tracers[i], tfa = clamp(trc.t / trc.max, 0, 1); ctx.save(); ctx.globalAlpha = tfa * 0.85; seg(ctx, trc.x1, trc.y1, trc.x2, trc.y2, '#ffd98a', 4.2, 'round'); ctx.globalAlpha = tfa; seg(ctx, trc.x1, trc.y1, trc.x2, trc.y2, '#fffbe6', 1.6, 'round'); ctx.restore(); }
     if (G.flashVfx > 0) {
       var pr2 = FLASH_RADIUS * (0.55 + 0.45 * G.flashVfx / 0.55), pa = clamp(G.flashVfx / 0.55, 0, 1);
       ctx.save(); ctx.globalAlpha = pa; ctx.strokeStyle = '#fff3c0'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(G.ali.x, G.ali.y - 10, pr2, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(255,220,140,.45)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(G.ali.x, G.ali.y - 10, pr2 * 0.86, 0, TAU); ctx.stroke(); ctx.restore();
@@ -1095,6 +1133,10 @@
     fb.disabled = !(night && G.ali.flashCd <= 0 && G.ali.down <= 0);
     fb.classList.toggle('cooling', night && (G.ali.flashCd > 0 || G.ali.down > 0)); fb.classList.toggle('ready', night && G.ali.flashCd <= 0 && G.ali.down <= 0);
     E.flashCd.textContent = !night ? (G.mode === 'prep' ? 'NIGHT' : '—') : (G.ali.down > 0 ? 'DOWN' : G.ali.flashCd > 0 ? Math.ceil(G.ali.flashCd) + 's' : 'READY');
+    var sb2 = E.shootBtn, canShoot = night && G.ali.shotCd <= 0 && G.ali.down <= 0;
+    sb2.disabled = !canShoot;
+    sb2.classList.toggle('cooling', night && (G.ali.shotCd > 0 || G.ali.down > 0)); sb2.classList.toggle('ready', canShoot);
+    E.shootCd.textContent = !night ? (G.mode === 'prep' ? 'NIGHT' : '—') : (G.ali.down > 0 ? 'DOWN' : G.ali.shotCd > 0 ? (Math.ceil(G.ali.shotCd * 10) / 10).toFixed(1) + 's' : 'READY');
     var sb = E.startBtn; sb.disabled = G.mode !== 'prep' || G.modalOpen > 0;
     sb.textContent = G.mode === 'prep' ? 'START NIGHT' : G.mode === 'night' ? 'HOLD THE LINE' : G.mode === 'dawn' ? 'SUNRISE' : G.mode === 'fail' ? 'NIGHT LOST' : G.mode === 'ending' ? 'THE END' : 'START NIGHT';
     E.notesBadge.textContent = G.clues.length; E.titleNotesCount.textContent = '(' + G.clues.length + '/5)';
@@ -1242,12 +1284,12 @@
     opts = opts || {};
     G.supplies = Math.min(9999, G.supplies); if (G.water > 9999) G.water = 9999;
     G.day = clamp(day, 1, 5); G.mode = 'prep'; G.prepT = 0; G.duskWarned = false; G.paused = false; G.modalOpen = 0; G.night = null; G.boss = null;
-    G.creeps = []; G.shots = []; G.floats = []; G.particles = []; G.buildSel = null; G.hoverTile = null;
+    G.creeps = []; G.shots = []; G.tracers = []; G.floats = []; G.particles = []; G.buildSel = null; G.hoverTile = null;
     G.dawnT = 0; G.flashVfx = 0; G.flashRed = 0; G.shake = 0; G.tick = 0; G.hudT = 0; G.goalT = 0; G.lowWarned = false;
     G.accS = G.accS || 0; G.accW = G.accW || 0; G.warnedFull = 0; G.clickFx = null; G.dustT = 0; G.smokeT = 0; G.afterTut = null; G.daySnap = null; G.nightSnap = null;
     G.hq.x = HQ.x; G.hq.y = HQ.y; G.hq.maxHp = HQ.maxHp;
     var a = G.ali; a.x = 1094; a.y = 444; var ap = snapSpot(a.x, a.y, 11); a.x = ap.x; a.y = ap.y;
-    a.tx = null; a.ty = null; a.path = null; a.pi = 0; a.hp = a.maxHp; a.down = 0; a.inv = 1.2; a.flashCd = 0; a.face = 1; a.moving = false; a.stuck = 0; a.lastHurt = 99; a.walkT = 0;
+    a.tx = null; a.ty = null; a.path = null; a.pi = 0; a.hp = a.maxHp; a.down = 0; a.inv = 1.2; a.flashCd = 0; a.shotCd = 0; a.gunKick = 0; a.muzzle = 0; a.face = 1; a.moving = false; a.stuck = 0; a.lastHurt = 99; a.walkT = 0;
     var bn = G.bunny; var bp = snapSpot(1016, 474, 11); bn.x = bp.x; bn.y = bp.y; bn.hp = bn.maxHp; bn.down = 0; bn.atkT = 0; bn.swing = 0; bn.chatT = 1.2; bn.say = ''; bn.sayT = 0; bn.stuck = 0; bn.face = 1; bn.moving = false; bn.hx = bn.x; bn.hy = bn.y;
     G.followers = []; spawnCaches(); spawnWildBuffalo(); syncPens();
     E.bossBar.classList.add('hidden'); E.stage.classList.remove('placing'); E.placeHint.classList.add('hidden');
@@ -1284,18 +1326,18 @@
   function startNight() {
     if (!G || G.mode !== 'prep' || G.modalOpen > 0 || dlg.open) return;
     deselectBuild(); Sound.unlock();
-    G.mode = 'night'; G.lowWarned = false; G.weather=['clear','rain','fog','clear'][Math.floor(Math.random()*4)]; G.combo=0; G.comboT=0; setTimeout(function(){toast(G.weather==='rain'?'Rain tonight — creeps slog slower.':G.weather==='fog'?'Fog tonight — towers see shorter.':'Clear night — bonus Grit for holding.','warn');},600); G.creeps = []; G.shots = []; G.boss = null;
+    G.mode = 'night'; G.lowWarned = false; G.weather=['clear','rain','fog','clear'][Math.floor(Math.random()*4)]; G.combo=0; G.comboT=0; setTimeout(function(){toast(G.weather==='rain'?'Rain tonight — creeps slog slower.':G.weather==='fog'?'Fog tonight — towers see shorter.':'Clear night — bonus Grit for holding.','warn');},600); G.creeps = []; G.shots = []; G.tracers = []; G.boss = null;
     var waves = DAYS[G.day - 1].waves;
     G.night = { t: 0, wi: 0, nextWaveAt: 1.5, spawnQ: [], totalWaves: waves.length, cleared: 0, bossSpawned: false, bossDead: false };
     Sound.setMode('night'); Sound.play('wave');
     banner('NIGHT ' + G.day, 'Hold the fence', 'They come from the road, the woods, and the creek');
     updateObjective(); updateHUD(); saveGame(); G.nightSnap = snapshot();
-    setTip('Creeps are coming. Tap FLASH (or press F) to stun creeps around Ali. Tap a build card to add more.');
+    setTip('Tap SHOOT (or press Space) to fire the shotgun. Tap FLASH (or press F) to stun creeps around Ali.');
     toast('Night ' + G.day + ' begins. Hold until sunrise.', 'warn');
   }
   function winNight() {
     if (G.mode !== 'night') return;
-    G.mode = 'dawn'; G.dawnT = 1.8; G.stats.nights++; G.night = null; G.creeps = []; G.shots = []; G.boss = null; deselectBuild();
+    G.mode = 'dawn'; G.dawnT = 1.8; G.stats.nights++; G.night = null; G.creeps = []; G.shots = []; G.tracers = []; G.boss = null; deselectBuild();
     if(G.weather==='clear'){G.grit=(G.grit||0)+8; toast('Clear-night bonus: +8 Grit.','good');} var cb = D.CLEAR_BONUS(G.day); G.supplies = Math.min(9999, G.supplies + cb.s); if (G.water < 9999) G.water = Math.min(9999, G.water + cb.w);
     addFloat(G.hq.x, G.hq.y - 74, 'Night bonus +' + cb.s + ' scrap · +' + cb.w + ' water', '#ffe6a8'); toast('Night ' + G.day + ' held! Bonus: +' + cb.s + ' scrap, +' + cb.w + ' water.', 'good');
     E.bossBar.classList.add('hidden'); Sound.setMode('off'); Sound.play('win');
@@ -1333,7 +1375,7 @@
   function endingToTitle() { hideOverlay(E.ending); goTitle(); }
   function failNight() {
     if (G.mode !== 'night') return;
-    G.mode = 'fail'; G.creeps = []; G.boss = null; G.shots = []; E.bossBar.classList.add('hidden'); deselectBuild();
+    G.mode = 'fail'; G.creeps = []; G.boss = null; G.shots = []; G.tracers = []; E.bossBar.classList.add('hidden'); deselectBuild();
     Sound.setMode('off'); Sound.play('hurt'); updateHUD();
     E.failStats.innerHTML = '<div class="stat"><b>Day ' + G.day + '</b>Night lost</div><div class="stat"><b>' + G.stats.kills + '</b>Creeps sent packing</div><div class="stat"><b>' + countType('camper') + '</b>Campers</div><div class="stat"><b>' + countType('dog') + '</b>Watchdogs</div>';
     if (E.fail.classList.contains('hidden')) showOverlay(E.fail);
@@ -1368,6 +1410,7 @@
     for (i = G.particles.length - 1; i >= 0; i--) { var p = G.particles[i]; p.life -= dt; if (p.life <= 0) { G.particles.splice(i, 1); continue; } p.x += p.vx * dt; p.y += p.vy * dt; if (p.type === 'smoke') { p.vx += 4 * dt; p.vy -= 2 * dt; } else { p.vy += 90 * dt; p.vx *= 0.985; } }
     for (i = G.floats.length - 1; i >= 0; i--) { var f = G.floats[i]; f.t -= dt; f.y -= 26 * dt; if (f.t <= 0) G.floats.splice(i, 1); }
     if (G.clickFx) { G.clickFx.t -= dt; if (G.clickFx.t <= 0) G.clickFx = null; }
+    for (i = G.tracers.length - 1; i >= 0; i--) { G.tracers[i].t -= dt; if (G.tracers[i].t <= 0) G.tracers.splice(i, 1); }
     if (G.flashVfx > 0) G.flashVfx = Math.max(0, G.flashVfx - dt);
     if (G.flashRed > 0) G.flashRed = Math.max(0, G.flashRed - dt * 1.6);
     if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 14);
@@ -1378,6 +1421,9 @@
   function updateAli(dt) {
     var a = G.ali;
     if (a.flashCd > 0) a.flashCd = Math.max(0, a.flashCd - dt);
+    if (a.shotCd > 0) a.shotCd = Math.max(0, a.shotCd - dt);
+    if (a.gunKick > 0) a.gunKick = Math.max(0, a.gunKick - dt);
+    if (a.muzzle > 0) a.muzzle = Math.max(0, a.muzzle - dt);
     if (a.inv > 0) a.inv = Math.max(0, a.inv - dt);
     if (a.down > 0) {
       a.down -= dt; a.moving = false; a.tx = null; a.ty = null;
@@ -1444,7 +1490,7 @@
     ["I don't sleep much. Never did, after that night.", "Something long is coming. I can feel it in my teeth.", "Ali. If you know something...", "Big one tonight. Bigger than the others."],
     ["Last night. Then we settle it.", "The rabbit was the only thing that stayed still.", "I ain't going anywhere. Yet.", "Three lantern towers. Three dogs. Keep FLASH ready."]
   ];
-  var NIGHT_CHAT = ["They're coming! Hold the line!", "Flash the big one! Stun him!", "I got your left side, Ali!", "They don't like the dogs!", "Keep that porch light burning!"];
+  var NIGHT_CHAT = ["They're coming! Hold the line!", "Flash the big one! Stun him!", "I got your left side, Ali!", "Give it both barrels, Ali!", "They don't like the dogs!", "Keep that porch light burning!"];
   function updateBunny(dt) {
     var b = G.bunny; if (!b) return;
     b.swing = Math.max(0, b.swing - dt); if (b.sayT > 0) b.sayT -= dt; b.atkT = Math.max(0, b.atkT - dt);
@@ -1657,7 +1703,7 @@
   }
   function hurtCreep(e, dmg, src) {
     if (!e || e.dead) return;
-    if(src==='dog')dmg*=((G.upgrades&&G.upgrades.dogs)?1.15:1)*(G.whistleT>0?1.6:1); if(src==='tower')dmg*=((G.upgrades&&G.upgrades.towers)?1.15:1)*(G.surgeT>0?1.35:1); if(!e.def.boss && Math.random()<0.10){ dmg*=1.8; addFloat(e.x,e.y-58,'CRIT!','#ffd166'); } e.hp -= dmg; e.flash = 0.16;
+    if(src==='dog')dmg*=((G.upgrades&&G.upgrades.dogs)?1.15:1)*(G.whistleT>0?1.6:1); if(src==='tower')dmg*=((G.upgrades&&G.upgrades.towers)?1.15:1)*(G.surgeT>0?1.35:1); if(!e.def.boss && Math.random()<0.10){ dmg*=1.8; addFloat(e.x,e.y-58,'CRIT!','#ffd166'); }     e.hp -= dmg; e.flash = src === 'gun' ? 0.3 : 0.16;
     if (e.def.boss && !e.enraged && e.hp < e.maxHp * 0.45 && e.hp > 0) {
       e.enraged = true; e.speed *= 1.22; Sound.play('roar'); toast('The Long Weirdo is enraged! Keep FLASH ready.', 'warn'); banner('ENRAGED', 'The Long Weirdo', 'He is faster now'); G.shake = Math.max(G.shake, 5);
     }
@@ -1712,6 +1758,36 @@
     if (hit) toast('Flash! ' + hit + ' creep' + (hit > 1 ? 's' : '') + ' stunned.', 'good'); else toast('Flash! No creeps in range.', 'warn');
     updateHUD();
   }
+  function doShoot() {
+    if (!G || G.mode !== 'night' || G.ali.shotCd > 0 || G.ali.down > 0 || G.modalOpen > 0) return;
+    var a = G.ali, i, e, best = null, bd = 1e9;
+    for (i = 0; i < G.creeps.length; i++) { e = G.creeps[i]; if (e.dead) continue; var d = Math.hypot(e.x - a.x, e.y - a.y); if (d <= GUN.range && d < bd) { bd = d; best = e; } }
+    if (!best) { sfx('nope', 0.35); addFloat(a.x, a.y - 64, 'No creep in range', '#ffd2c8'); return; }
+    Sound.unlock();
+    a.shotCd = GUN.cd; a.gunKick = 0.24; a.muzzle = 0.1;
+    var dx = best.x - a.x, dy = best.y - a.y, dd = Math.hypot(dx, dy) || 1, ux = dx / dd, uy = dy / dd;
+    if (Math.abs(dx) > 2) a.face = dx < 0 ? -1 : 1;
+    var dmg = Math.round(GUN.dmg + G.day * GUN.perDay);
+    var bx0 = best.x, by0 = best.y, tx = bx0, ty = by0 - 14, mx = a.x + a.face * 32, my = a.y - 33, k, perpX = -uy, perpY = ux;
+    for (k = 0; k < 7; k++) {
+      var off = (Math.random() * 2 - 1) * 26;
+      G.tracers.push({ x1: mx, y1: my, x2: tx + perpX * off, y2: ty + perpY * off, t: 0.13, max: 0.13 });
+    }
+    addParticles(tx, ty, 7, '#fff0c0', 150, 'spark'); addParticles(mx, my, 3, '#e6e2d8', 46, 'smoke');
+    Sound.play('shotgun'); G.shake = Math.max(G.shake, 2.2);
+    hurtCreep(best, dmg, 'gun'); best.flash = 0.3;
+    if (!best.dead) { var kn = best.def.boss ? GUN.bossKnock : GUN.knock; moveCircle(best, ux * kn, uy * kn, best.r, false); }
+    addFloat(bx0 + (Math.random() * 10 - 5), by0 - (best.def.boss ? 86 : 44), '-' + dmg, '#fff3c0');
+    for (i = 0; i < G.creeps.length; i++) {
+      e = G.creeps[i]; if (e.dead || e === best) continue;
+      if (Math.hypot(e.x - bx0, e.y - by0) <= GUN.splash) {
+        var sd = Math.round(dmg * GUN.splashMul);
+        hurtCreep(e, sd, 'gun'); e.flash = 0.24;
+        addFloat(e.x + (Math.random() * 8 - 4), e.y - (e.def.boss ? 86 : 44), '-' + sd, '#ffe2a2');
+      }
+    }
+    updateHUD();
+  }
   function creepAttackHq(e, dt) {
     e.moving = false;
     if (e.atkCd <= 0) {
@@ -1737,6 +1813,8 @@
       e.anim += dt;
       if (e.stun > 0) { e.stun -= dt; e.moving = false; continue; }
       if (e.flash > 0) e.flash = Math.max(0, e.flash - dt * 1.8);
+      /* if a crowd push wedged a creep into a blocked tile, pop it back out so it can never get stuck */
+      if (collides(e.x, e.y, e.r, false)) { var ufp = freeSpotNear(e.x, e.y, e.r); if (ufp) { e.x = ufp.x; e.y = ufp.y; e.repath = true; } }
       e.atkCd = Math.max(0, e.atkCd - dt); e.aliCd = Math.max(0, e.aliCd - dt); e.bnCd = Math.max(0, e.bnCd - dt);
       if (e.attackT > 0) e.attackT = Math.max(0, e.attackT - dt);
       if (e.repath) repathCreep(e);
@@ -1764,7 +1842,11 @@
         continue;
       }
       var cx = wp.c * T + 20, cy = wp.r * T + 20, dx = cx - e.x, dy = cy - e.y, dd = Math.hypot(dx, dy);
-      if (dd < 5) { e.pi++; e.snagT = 0; e.moving = true; continue; }
+      if (dd < 12) { e.pi++; e.snagT = 0; e.moving = true; continue; }
+      /* watchdog: if a creep stops making progress in a crowd, step it forward instead of jamming forever */
+      if (e.ax == null) { e.ax = e.x; e.ay = e.y; e.stallT = 0; }
+      if (Math.hypot(e.x - e.ax, e.y - e.ay) > 9) { e.ax = e.x; e.ay = e.y; e.stallT = 0; }
+      else { e.stallT += dt; if (e.stallT > 1.1) { e.stallT = 0; e.ax = e.x; e.ay = e.y; if (e.pi + 1 < e.path.length) { e.pi++; e.snagT = 0; } else repathCreep(e); continue; } }
       var sp = Math.min(dd, e.speed * dt), mv = moveCircle(e, dx / dd * sp, dy / dd * sp, cr, false);
       e.moving = mv > sp * 0.2;
       if (e.moving) { e.snagT = 0; if (Math.abs(dx) > 1.2) e.face = dx < 0 ? -1 : 1; }
@@ -1775,7 +1857,13 @@
       for (j = i + 1; j < G.creeps.length; j++) {
         var b = G.creeps[j]; if (b.dead || b.stun > 0) continue;
         var ddx = b.x - a.x, ddy = b.y - a.y, ddd = Math.hypot(ddx, ddy), mn = (a.r + b.r) * 0.8;
-        if (ddd > 0.01 && ddd < mn) { var push = (mn - ddd) * 0.22, ux = ddx / ddd, uy = ddy / ddd; a.x = clamp(a.x - ux * push, 20, WW - 20); a.y = clamp(a.y - uy * push, 20, WH - 20); b.x = clamp(b.x + ux * push, 20, WW - 20); b.y = clamp(b.y + uy * push, 20, WH - 20); }
+        if (ddd > 0.01 && ddd < mn) {
+          var push = (mn - ddd) * 0.22, ux = ddx / ddd, uy = ddy / ddd;
+          var ax2 = clamp(a.x - ux * push, 20, WW - 20), ay2 = clamp(a.y - uy * push, 20, WH - 20);
+          if (!collides(ax2, a.y, a.r, false)) a.x = ax2; if (!collides(a.x, ay2, a.r, false)) a.y = ay2;
+          var bx2 = clamp(b.x + ux * push, 20, WW - 20), by2 = clamp(b.y + uy * push, 20, WH - 20);
+          if (!collides(bx2, b.y, b.r, false)) b.x = bx2; if (!collides(b.x, by2, b.r, false)) b.y = by2;
+        }
       }
     }
     if (G.creeps.length) G.creeps = G.creeps.filter(function (c) { return !c.dead; });
@@ -1824,15 +1912,15 @@
 
   /* ===== v2 OVERHAUL: grit, combo, abilities, weather, upgrades, atmosphere ===== */
   var ABILITIES=[
-    {id:'hammer',name:'Hammer Time',icon:'🔨',cost:10,cd:18,desc:'Ali slams creeps around her'},
-    {id:'whistle',name:'Dog Whistle',icon:'🐕',cost:8,cd:24,desc:'Dogs rally + bite harder 12s'},
-    {id:'surge',name:'Lantern Surge',icon:'🏮',cost:12,cd:26,desc:'Towers fire fast 10s'},
-    {id:'repair',name:'Field Repairs',icon:'🧰',cost:14,cd:20,desc:'Patch buildings + rig'}
+    {id:'hammer',name:'Hammer Time',short:'Hammer',icon:'🔨',cost:10,cd:18,desc:'Ali slams creeps around her'},
+    {id:'whistle',name:'Dog Whistle',short:'Whistle',icon:'🐕',cost:8,cd:24,desc:'Dogs rally + bite harder 12s'},
+    {id:'surge',name:'Lantern Surge',short:'Surge',icon:'🏮',cost:12,cd:26,desc:'Towers fire fast 10s'},
+    {id:'repair',name:'Field Repairs',short:'Repairs',icon:'🧰',cost:14,cd:20,desc:'Patch buildings + rig'}
   ];
   var UPGRADES=[
-    {id:'dogs',name:'Sharper Dogs',cost:35,desc:'+15% dog bite forever'},
-    {id:'towers',name:'Brighter Lanterns',cost:35,desc:'+15% tower damage forever'},
-    {id:'walls',name:'Reinforced Camp',cost:35,desc:'+25 rig max, heal 25'}
+    {id:'dogs',name:'Sharper Dogs',short:'Dogs +15%',cost:35,desc:'+15% dog bite forever'},
+    {id:'towers',name:'Brighter Lanterns',short:'Towers +15%',cost:35,desc:'+15% tower damage forever'},
+    {id:'walls',name:'Reinforced Camp',short:'Rig +25',cost:35,desc:'+25 rig max, heal 25'}
   ];
   function overhaulTick(dt){
     if(!G) return;
@@ -1880,8 +1968,9 @@
       ABILITIES.forEach(function(ab){var b=document.createElement('button');b.type='button';b.className='ab-btn';b.id='ab-'+ab.id;b.title=ab.desc;b.addEventListener('click',function(){useAbility(ab.id);});bar.appendChild(b);});
       UPGRADES.forEach(function(up){var b=document.createElement('button');b.type='button';b.className='ab-btn up';b.id='up-'+up.id;b.title=up.desc;b.addEventListener('click',function(){buyUpgrade(up.id);});bar.appendChild(b);});
     }
-    ABILITIES.forEach(function(ab){var b=document.getElementById('ab-'+ab.id);if(!b)return;var cd=G.abCd[ab.id]||0;b.innerHTML='<span>'+ab.icon+' '+ab.name+'</span><small>'+(cd>0?Math.ceil(cd)+'s':ab.cost+' grit')+'</small>';b.disabled=G.mode!=='night'||cd>0||(G.grit||0)<ab.cost;b.classList.toggle('ready',!b.disabled);});
-    UPGRADES.forEach(function(up){var b=document.getElementById('up-'+up.id);if(!b)return;b.style.display=G.mode==='prep'?'':'none';b.innerHTML='<span>⬆ '+up.name+'</span><small>'+(G.upgrades[up.id]?'owned':up.cost+' grit')+'</small>';b.disabled=!!G.upgrades[up.id]||(G.grit||0)<up.cost;});
+    var small=mqSmall&&mqSmall.matches;
+    ABILITIES.forEach(function(ab){var b=document.getElementById('ab-'+ab.id);if(!b)return;var cd=G.abCd[ab.id]||0;b.innerHTML='<span>'+ab.icon+' '+(small&&ab.short?ab.short:ab.name)+'</span><small>'+(cd>0?Math.ceil(cd)+'s':ab.cost+' grit')+'</small>';b.disabled=G.mode!=='night'||cd>0||(G.grit||0)<ab.cost;b.classList.toggle('ready',!b.disabled);});
+    UPGRADES.forEach(function(up){var b=document.getElementById('up-'+up.id);if(!b)return;b.style.display=G.mode==='prep'?'':'none';b.innerHTML='<span>⬆ '+(small&&up.short?up.short:up.name)+'</span><small>'+(G.upgrades[up.id]?'owned':up.cost+' grit')+'</small>';b.disabled=!!G.upgrades[up.id]||(G.grit||0)<up.cost;});
     hud.textContent='GRIT '+(G.grit||0)+(G.combo>1?' · '+G.combo+' COMBO':'')+(G.mode==='night'?' · '+String(G.weather||'clear').toUpperCase():'');
     hud.style.display=(G.mode==='prep'||G.mode==='night')?'':'none';
     bar.style.display=(G.mode==='prep'||G.mode==='night')?'flex':'none';
@@ -1947,12 +2036,27 @@
     if (code.indexOf('Arrow') === 0 || code === 'Space') ev.preventDefault();
     if (code === 'Escape') { ev.preventDefault(); if (G.buildSel) deselectBuild(); else openMenu(); return; }
     if (code === 'KeyF') { doFlash(); return; }
+    if (code === 'Space') { doShoot(); return; }
     if (code === 'KeyC') { openNotes(); return; }
     if (code === 'KeyM') { openMenu(); return; }
     if (/^Digit[1-6]$/.test(code)) { var def = D.BUILD[parseInt(code.slice(5), 10) - 1]; if (def) selectBuild(def.id); return; }
   }
-  function onResize() { resizeCanvas(); }
+  var mqSmall = window.matchMedia ? window.matchMedia('(max-width:760px)') : null;
+  function layoutControls() {
+    var small = mqSmall && mqSmall.matches;
+    var bar = $('abilityBar'), hud = $('gritHud'), ctrl = $('dockCtrl'), actions = document.querySelector('.dock-actions');
+    if (!bar || !hud || !ctrl || !actions) return;
+    if (small) {
+      if (bar.parentNode !== ctrl) ctrl.appendChild(bar);
+      if (hud.parentNode !== actions) actions.insertBefore(hud, E.startBtn);
+    } else {
+      if (bar.parentNode !== E.stage) E.stage.appendChild(bar);
+      if (hud.parentNode !== E.stage) E.stage.appendChild(hud);
+    }
+  }
+  function onResize() { layoutControls(); resizeCanvas(); }
   function bindEvents() {
+    if (mqSmall) { if (mqSmall.addEventListener) mqSmall.addEventListener('change', layoutControls); else if (mqSmall.addListener) mqSmall.addListener(layoutControls); }
     E.btnContinue.addEventListener('click', continueGame);
     E.btnNew.addEventListener('click', startNewRun);
     E.btnHow.addEventListener('click', function () { Sound.unlock(); openHow(); });
@@ -1972,6 +2076,7 @@
     E.btnEndAgain.addEventListener('click', playAgain); E.btnEndTitle.addEventListener('click', endingToTitle);
     E.startBtn.addEventListener('click', function () { Sound.unlock(); startNight(); });
     E.flashBtn.addEventListener('click', function () { doFlash(); });
+    E.shootBtn.addEventListener('click', function () { doShoot(); });
     E.placeCancel.addEventListener('click', function () { deselectBuild(); Sound.play('click'); });
     E.dlgSkip.addEventListener('click', function (ev) { ev.stopPropagation(); skipDialogue(); });
     E.dialogue.addEventListener('click', function () { dlgAdvance(); });
@@ -2002,11 +2107,11 @@
     render(anim);
   }
   function boot() {
-    resizeCanvas(); buildBackground(); initBuildBar(); E.placeHint.classList.add('hidden'); bindEvents(); updateSoundUI();
+    layoutControls(); resizeCanvas(); buildBackground(); initBuildBar(); E.placeHint.classList.add('hidden'); bindEvents(); updateSoundUI();
     goTitle();
     if (/[?&]debug/.test(location.search)) {
       window.__AOG = {
-        get G() { return G; }, startNewRun: startNewRun, continueGame: continueGame, startNight: startNight, winNight: winNight, doFlash: doFlash, ending: ending,
+        get G() { return G; }, startNewRun: startNewRun, continueGame: continueGame, startNight: startNight, winNight: winNight, doFlash: doFlash, doShoot: doShoot, ending: ending,
         startDay: function (d) { startDay(d, { skipPre: true, noStipend: true }); }, enterPrep: enterPrep, skipDialogue: skipDialogue, closeTutorial: closeTutorial,
         grant: function (s, w) { G.supplies += s || 0; G.water += w || 0; updateHUD(); }, refresh: function () { G.daySnap = snapshot(); saveGame(); G.nightSnap = snapshot(); },
         addBuilding: function (type, c, r) { var b = createBuilding(type, c, r, null, false); updateHUD(); return !!b; },

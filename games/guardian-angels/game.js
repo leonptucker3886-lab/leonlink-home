@@ -1213,12 +1213,15 @@ function updateCombat(dt) {
   const wantFire = (input.fireHold || input.keys.has('KeyF') || input.mouseDown) && primaryFireAllowed();
   g.firing = wantFire; if (wantFire) fireShot();
   g.aiming = !g.carrying && !!aimEnemy(isTouch.value);
+  const ff = g.cfg.fireFront, fzNow = world.fireFrontZ;
   for (const e of c.enemies) {
     if (e.state !== 'alive') continue;
     const sway = Math.sin(g.time * 0.55 + e.swA) * 0.85;
     e.x = e.homeX + e.swx * sway; e.z = e.homeZ + e.swz * sway; e.y = world.terrainY(e.x, e.z);
     const f = world.enemyGroups[e.i];
     if (f) { f.position.x = e.x; f.position.z = e.z; f.position.y = e.y; f.rotation.y = Math.atan2(-(g.x - e.x), -(g.z - e.z)); }
+    // The fire front does not spare the shooters. Once the flames pass them, they are out of the fight.
+    if (ff && fzNow != null && e.z < fzNow - 0.4) { world.spawnFlash(e.x, e.y + 1.0, e.z, 0xff8a3c, 2.4, 0.32); killEnemy(e, 'fire'); continue; }
     if (e.hitT > 0) e.hitT -= dt;
     if (!c.contact) continue;
     if (e.burst > 0) { e.burstT -= dt; if (e.burstT <= 0) { e.burstT = 0.085; e.burst--; enemyTracer(e); if (!game || game.phase === 'failed' || game.phase === 'done') return; } }
@@ -1348,7 +1351,9 @@ function updateInteraction(dt) {
 function completeStabilize() {
   const g = game, s = g.survivors[g.targetIndex]; if (!s) return;
   s.state = 'carrying'; g.carrying = s; g.carryIndex = s.i; g.progress = 0; g.targetIndex = -1; g.wantHold = false; g.carryWater = !!s.water; g.act = null;
-  resetInput(); setAction(false);
+  // Let go of the care button only. Keep the thumb stick and look finger live so the player can walk straight away.
+  input.actHold = false; input.wrapLast = null; input.wrapAcc = 0; actionBtn.classList.remove('holding');
+  setAction(false);
   world.setTreatment(s.i, s.wound ? s.wound.steps.length : 0);
   world.hideSurvivor(s.i); world.setCarryRig(true, s.i);
   Sound.sfx('pickup'); buzz([18, 30, 24]); g.shake = Math.max(g.shake, 0.12);
@@ -1451,7 +1456,7 @@ function showResultModal(g, r) {
       <div class="result-stat"><b>${acc}%</b><small>Health left</small></div>
       <div class="result-stat"><b>${r.timeBonus ? 'Under' : 'Over'}</b><small>Par ${fmtTime(cfg.par)}</small></div>
     </div>
-    <div class="result-grade g-${grade}"><b>${grade}</b><span><strong>Mission grade${r.newBest && r.firstClear ? ' · New best' : r.newBest ? ' · New best' : ''}</strong><small>${g.careMax ? 'Care accuracy ' + careAcc + '%' : 'No care steps'}${g.bestCombo > 1 ? ' · Best streak ×' + g.bestCombo : ''} · ${r.timeBonus ? 'under' : 'over'} par</small></span></div>`;
+    <div class="result-grade g-${grade}"><b>${grade}</b><span><strong>Mission grade${r.newBest && r.firstClear ? ' · New best' : r.newBest ? ' · New best' : ''}</strong><small>Health ${acc}%${g.careMax ? ' · Care accuracy ' + careAcc + '%' : ''}${g.bestCombo > 1 ? ' · Best streak ×' + g.bestCombo : ''} · ${r.timeBonus ? 'under' : 'over'} par</small></span></div>`;
   if (g.combat && g.combat.enemies.length) html += `<div class="result-combat"><b>${g.combat.kills}</b> hostile${g.combat.kills === 1 ? '' : 's'} neutralized · <b>${g.combat.killsPlayer}</b> by your carbine · <b>${g.combat.shots}</b> rounds fired</div>`;
   if (g.careSteps || g.hoists || g.digs) html += `<div class="result-combat result-care"><b>${g.careSteps}</b> care steps done${g.careMax ? ` · <b>${careAcc}%</b> care accuracy` : ''}${g.bestCombo > 1 ? ` · best streak ×<b>${g.bestCombo}</b>` : ''}${g.digs ? ` · <b>${g.digs}</b> dug out` : ''}${g.hoists ? ` · <b>${g.hoists}</b> pulled from the sea` : ''}</div>`;
   if (r.promoted) {

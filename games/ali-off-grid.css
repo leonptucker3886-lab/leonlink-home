@@ -99,6 +99,10 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .flash-fab.cooling{background:radial-gradient(circle at 35% 28%,#7a8b8c,#3e4d52 60%,#1d2a2e 100%);color:#d9e5e3;border-color:rgba(160,200,200,.45);box-shadow:0 4px 0 #111c1f,0 8px 18px #000a}
 .flash-fab.ready{animation:flashReady 2.1s ease-in-out infinite}
 @keyframes flashReady{0%,100%{box-shadow:0 5px 0 #57300c,0 10px 24px #000b,inset 0 2px 0 #fff8,0 0 0 0 rgba(255,215,112,.0)}50%{box-shadow:0 5px 0 #57300c,0 10px 24px #000b,inset 0 2px 0 #fff8,0 0 0 7px rgba(255,215,112,.18)}}
+.shoot-fab{right:94px;background:radial-gradient(circle at 35% 28%,#ffd0a0 0%,#d86a34 55%,#7d3415 100%);color:#2a0f04;border-color:rgba(255,230,200,.85);box-shadow:0 5px 0 #4a200c,0 10px 24px #000b,inset 0 2px 0 #fff8}
+.shoot-fab.ready{animation:shootReady 2.1s ease-in-out infinite}
+.shoot-fab.cooling{background:radial-gradient(circle at 35% 28%,#8a7f7a,#4d4441 60%,#2a2422 100%);color:#e5ddd9;border-color:rgba(220,200,190,.45);box-shadow:0 4px 0 #171210,0 8px 18px #000a}
+@keyframes shootReady{0%,100%{box-shadow:0 5px 0 #4a200c,0 10px 24px #000b,inset 0 2px 0 #fff8,0 0 0 0 rgba(255,150,90,0)}50%{box-shadow:0 5px 0 #4a200c,0 10px 24px #000b,inset 0 2px 0 #fff8,0 0 0 7px rgba(255,150,90,.2)}}
 
 /* ---------- Dock ---------- */
 #dock{flex:none;background:linear-gradient(180deg,#0f2025f7,#081316);border-top:2px solid rgba(244,189,76,.32);padding:7px 10px calc(7px + env(safe-area-inset-bottom));z-index:25;box-shadow:0 -6px 20px #0007}
@@ -142,11 +146,13 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
   .mini-wrap{right:8px;top:8px}
   #minimap{width:106px;height:66px}
   .mini-label{display:none}
-  .boss-bar{top:auto;bottom:8px;left:10px;right:88px;width:auto;transform:none;align-items:flex-start}
+  .boss-bar{top:auto;bottom:8px;left:10px;right:156px;width:auto;transform:none;align-items:flex-start}
+  #toasts{left:8px;right:156px;transform:none;width:auto;bottom:12px}
   #stage.has-boss #toasts{bottom:46px}
   #stage.has-boss.placing #toasts{bottom:96px}
-  .place-hint{bottom:66px;max-width:calc(100% - 100px);font-size:13px}
+  .place-hint{bottom:10px;left:8px;right:156px;transform:none;max-width:none;font-size:13px}
   .flash-fab{width:64px;height:64px;right:10px;bottom:10px}
+  .shoot-fab{right:82px}
   .flash-fab .fl-txt{font-size:12px}
   .flash-fab .fl-cd{font-size:9px}
   #dock{padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -176,6 +182,7 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
   .obj-card{padding:6px 8px}
   .bcard{min-height:42px;padding:4px 6px}
   .flash-fab{width:56px;height:56px;bottom:8px}
+  .shoot-fab{right:72px}
   .flash-fab .fl-txt{display:none}
   .flash-fab .fl-ic .ico{width:22px;height:22px}
   .place-hint{bottom:8px}
@@ -185,7 +192,7 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
 }
 @media (prefers-reduced-motion:reduce){
   .banner.show{animation-duration:.01s;opacity:1}
-  .chip.carry.full,.flash-fab.ready{animation:none}
+  .chip.carry.full,.flash-fab.ready,.shoot-fab.ready{animation:none}
 }
 
 /* ---------- Shared buttons & overlays ---------- */
@@ -369,12 +376,26 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .painted-strip img{width:15%;aspect-ratio:3/4;object-fit:cover;border-radius:10px 10px 4px 4px;border:2px solid rgba(255,209,102,.75);box-shadow:0 10px 24px rgba(0,0,0,.45)}
 #abilityBar{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;display:flex;gap:7px;z-index:30;max-width:98vw;overflow-x:auto;padding:4px}
 .ab-btn{min-width:104px;min-height:52px;border-radius:14px;border:2px solid rgba(255,209,102,.65);background:linear-gradient(180deg,rgba(20,42,44,.94),rgba(8,22,24,.96));color:#fff3d6;font:800 14px 'Barlow Condensed',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer}
+.ab-btn span{white-space:nowrap}
 .ab-btn small{color:#ffd166;font-size:12px;letter-spacing:.06em}
 .ab-btn.ready{box-shadow:0 0 16px rgba(255,209,102,.55)}
 .ab-btn:disabled{opacity:.48}
 .ab-btn.up{border-color:rgba(123,224,210,.7)}
-#gritHud{position:absolute;top:64px;right:10px;z-index:30;background:rgba(8,22,24,.88);border:1.5px solid rgba(255,209,102,.7);color:#ffd166;border-radius:999px;padding:7px 13px;font:800 15px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.08em}
+#gritHud{position:absolute;top:134px;right:10px;z-index:30;background:rgba(8,22,24,.88);border:1.5px solid rgba(255,209,102,.7);color:#ffd166;border-radius:999px;padding:7px 13px;font:800 15px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.08em;white-space:nowrap}
+#dockCtrl{display:none}
 .bcard{border-radius:16px 16px 8px 8px!important}
 .chip,.hbtn{backdrop-filter:blur(6px)}
-@media(max-width:760px){.ab-btn{min-width:82px;min-height:56px;font-size:13px}#abilityBar{bottom:4px;left:4px;right:4px;transform:none;justify-content:flex-start}.painted-strip img{width:15.5%}#gritHud{top:auto;bottom:72px;right:8px}}
+@media(max-width:760px){
+  /* On phones the grit pill and ability bar move into the dock so they stop covering the camp */
+  #dockCtrl{display:flex;width:100%;margin-top:6px}
+  #dockCtrl #abilityBar{position:static;transform:none;left:auto;right:auto;bottom:auto;max-width:none;width:100%;padding:0;gap:5px;overflow-x:auto;justify-content:flex-start}
+  .ab-btn{flex:0 0 calc(25% - 4px);min-width:0;min-height:44px;font-size:11.5px;padding:4px 2px;border-radius:11px;gap:0;overflow:hidden}
+  .ab-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .ab-btn small{font-size:10px}
+  #gritHud{position:static;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:6px 10px;font-size:12px;letter-spacing:.04em;align-self:center}
+  .dock-actions{align-items:center;gap:6px}
+  .dock-actions .start-btn{flex:1 1 auto;font-size:15px;padding:8px 8px;letter-spacing:.05em}
+  #dockCtrl #abilityBar{display:flex}
+  .painted-strip img{width:15.5%}
+}
 @media(prefers-reduced-motion:reduce){.title-bg{animation:none}}
