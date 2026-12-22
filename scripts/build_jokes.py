@@ -18,7 +18,7 @@ DATA_DIR = os.path.join(ROOT, "jokes", "data")
 OUT = os.path.join(ROOT, "jokes.html")
 CATS = ["dad", "pickup", "dirty"]
 TAB_NAMES = {"dad": "dad jokes", "pickup": "pickup lines", "dirty": "dirty jokes"}
-VER = "2"
+VER = "3"
 
 ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>\n'
              '<script defer src="/_vercel/insights/script.js"></script>')
@@ -110,6 +110,16 @@ PAGE = """<!doctype html>
     </div>
   </section>
 
+  <section class="jk-picker" id="jk-picker" aria-label="Pick a kind of joke">
+    <p class="jk-picker-label">Pick your kind</p>
+    <div class="jk-tabs" role="tablist" aria-label="Joke drawers">
+      <button type="button" role="tab" data-t="dad" class="on" aria-selected="true">Dad jokes <span class="jk-n" data-n="dad">{{DAD}}</span></button>
+      <button type="button" role="tab" data-t="pickup" aria-selected="false">Pickup lines <span class="jk-n" data-n="pickup">{{PICKUP}}</span></button>
+      <button type="button" role="tab" data-t="dirty" aria-selected="false">Dirty · 18+ <span class="jk-n" data-n="dirty">{{DIRTY}}</span></button>
+      <button type="button" role="tab" data-t="fav" aria-selected="false">Saved <span class="jk-n" data-n="fav">0</span></button>
+    </div>
+  </section>
+
   <section class="jk-featured" aria-label="Joke of the day">
     <div class="jk-feat-head">
       <p class="jk-kicker">Joke of the day · <span id="jk-feat-date"></span></p>
@@ -125,13 +135,7 @@ PAGE = """<!doctype html>
     <span><b>Save</b> keeps your favorites in this drawer.</span>
   </div>
 
-  <section class="jk-drawer" aria-label="The drawer">
-    <div class="jk-tabs" role="tablist" aria-label="Joke drawers">
-      <button type="button" role="tab" data-t="dad" class="on" aria-selected="true">Dad jokes <span class="jk-n" data-n="dad">{{DAD}}</span></button>
-      <button type="button" role="tab" data-t="pickup" aria-selected="false">Pickup lines <span class="jk-n" data-n="pickup">{{PICKUP}}</span></button>
-      <button type="button" role="tab" data-t="dirty" aria-selected="false">Dirty · 18+ <span class="jk-n" data-n="dirty">{{DIRTY}}</span></button>
-      <button type="button" role="tab" data-t="fav" aria-selected="false">Saved <span class="jk-n" data-n="fav">0</span></button>
-    </div>
+  <section class="jk-drawer" id="jk-drawer" aria-label="The drawer">
     <div class="jk-tools">
       <div class="jk-q-wrap">
         <input id="jk-q" type="search" placeholder="Search jokes… try: coffee, moon, pizza" aria-label="Search jokes" autocomplete="off">

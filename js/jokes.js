@@ -25,6 +25,17 @@
   });
   var TOTAL = ALL.length;
   var PAGE = 30;
+  function shuffle(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var k = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[k]; a[k] = t;
+    }
+    return a;
+  }
+  // Shuffle the display order on every visit. IDs stay tied to the data, so deep links and saved jokes still work.
+  var ORDER = {};
+  CATS.forEach(function (c) { ORDER[c] = shuffle(ALL.filter(function (j) { return j.cat === c; })); });
 
   function load(key, dflt) {
     try { var v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? dflt : v; } catch (e) { return dflt; }
@@ -119,7 +130,7 @@
     var gate = $("jk-gate"), list = $("jk-list"), empty = $("jk-empty"), more = $("jk-more"), count = $("jk-count");
     gate.hidden = !locked;
     if (locked) { list.innerHTML = ""; empty.hidden = true; more.hidden = true; count.textContent = ""; return; }
-    var pool = tab === "fav" ? ALL.filter(function (j) { return saved.indexOf(j.id) >= 0; }) : ALL.filter(function (j) { return j.cat === tab; });
+    var pool = tab === "fav" ? ALL.filter(function (j) { return saved.indexOf(j.id) >= 0; }) : (ORDER[tab] || []);
     if (tab === "fav" && !pool.length) {
       list.innerHTML = ""; count.textContent = ""; more.hidden = true;
       empty.hidden = false; empty.innerHTML = "<b>Nothing saved yet</b>Tap Save on any joke and it lands here for next time.";
@@ -406,7 +417,12 @@
     }
     if (e.target.closest("[data-close]")) closeModal();
     var tb = e.target.closest(".jk-tabs button");
-    if (tb) { setTab(tb.dataset.t); llEvt("joke_tab", { tab: tab, locked: tab === "dirty" && !adultOK }); }
+    if (tb) {
+      setTab(tb.dataset.t);
+      var drawer = $("jk-drawer");
+      if (drawer) { try { drawer.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { drawer.scrollIntoView(); } }
+      llEvt("joke_tab", { tab: tab, locked: tab === "dirty" && !adultOK });
+    }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !$("jk-modal").hidden) closeModal();

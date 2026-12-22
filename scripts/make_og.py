@@ -303,7 +303,7 @@ MANIFEST = [
          sub="Thrillers, self-improvement, money, sci-fi and military history — by mood.",
          art="img/ebook-art.jpg", page="ebooks.html"),
     dict(slug="jokes", path="/jokes.html", kicker="The Joke Drawer · free", title="Dad jokes. Dirty jokes. Pickup lines.",
-         sub="412 jokes in three drawers. Make a share card and make a friend groan. Free, no account.",
+         sub="565 jokes in three drawers. Make a share card and make a friend groan. Free, no account.",
          page="jokes.html"),
     dict(slug="quotes", path="/quotes.html", kicker="The Human Condition · free", title="Quotes from the people who shaped history.",
          sub="64 sharp quotes. 34 people. Eight types. Painted cards and share cards for every one.",

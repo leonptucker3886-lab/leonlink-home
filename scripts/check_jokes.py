@@ -28,7 +28,7 @@ class Ids(HTMLParser):
 
 
 REQUIRED_IDS = ["jk-feat-date", "jk-feat-cat", "jk-feat-paper", "jk-feat-text", "jk-feat-acts",
-                "jk-q", "jk-random", "jk-gate", "jk-adult", "jk-leave", "jk-count", "jk-list",
+                "jk-picker", "jk-drawer", "jk-q", "jk-random", "jk-gate", "jk-adult", "jk-leave", "jk-count", "jk-list",
                 "jk-empty", "jk-more", "jk-modal", "jk-modal-kicker", "jk-close", "jk-modal-paper",
                 "jk-modal-acts", "jk-again", "jk-sent-note", "jk-drawer-link"]
 
@@ -52,6 +52,7 @@ def main():
     s = open(path, encoding="utf-8").read()
     if re.search(r"\{\{[A-Za-z_]+\}\}", s): fail("jokes.html has leftover template tokens")
     p = Ids(); p.feed(s)
+    if 'class="jk-picker"' not in s: fail("jokes.html missing kind picker")
     for i in REQUIRED_IDS:
         if i not in p.ids: fail("jokes.html missing #" + i)
     m = re.search(r"window\.JOKES = (.*?);</script>", s, re.S)
@@ -64,7 +65,7 @@ def main():
                  str(total) + " jokes", "share card"]:
         if need not in s: fail("jokes.html missing " + need)
     js_src = open(os.path.join(ROOT, "js/jokes.js"), encoding="utf-8").read()
-    for need in ["jokes.html?j=", "buildCard", "ll_jokes_saved", "ll_adult",
+    for need in ["jokes.html?j=", "buildCard", "ll_jokes_saved", "ll_adult", "function shuffle", "ORDER[tab]",
                  "https://www.facebook.com/sharer/sharer.php?u=", "joke_share_fb", 'data-act="fb"']:
         if need not in js_src: fail("js/jokes.js missing " + need)
     for src in p.srcs:
