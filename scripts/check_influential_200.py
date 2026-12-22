@@ -40,7 +40,7 @@ def main():
     prev_impact = 11
     for p in people:
         tag = f"#{p.get('rank')} {p.get('name')}"
-        for k in ("rank", "name", "tags", "impact", "intent", "desc"):
+        for k in ("rank", "name", "dates", "tags", "impact", "intent", "desc"):
             check(k in p and p[k] not in ("", None), f"{tag}: missing {k}")
         check(1 <= p["impact"] <= 10 and 1 <= p["intent"] <= 10, f"{tag}: score out of range")
         check(p["impact"] <= prev_impact, f"{tag}: impact rises above the previous rank")
@@ -85,6 +85,7 @@ def main():
     check(h.count('<article class="card person"') == 100, f"card count {h.count('<article class=\"card person\"')} != 100")
     for p in people:
         check(f'#{p["rank"]} {html.escape(p["name"], quote=True)} <span' in h, f"card missing for #{p['rank']} {p['name']}")
+        check(f'<span class="dates">{html.escape(p["dates"], quote=True)}</span>' in h, f"dates missing for #{p['rank']} {p['name']}")
         check(f'data-f="{html.escape(p["tags"], quote=True)}"' in h, f"tags missing for {p['name']}")
         check(f'width:{p["impact"] * 10}%' in h, f"impact bar missing for {p['name']}")
         check(f'width:{p["intent"] * 10}%' in h, f"intent bar missing for {p['name']}")
@@ -106,6 +107,8 @@ def main():
     check("The Next 100 Most Influential People in History" in blog, "blog.html missing Part 2 title")
     sm = open(os.path.join(ROOT, "sitemap.xml"), encoding="utf-8").read()
     check(f'<loc>https://www.leonlink.net{URL}</loc><lastmod>2026-12-22</lastmod>' in sm, "sitemap entry missing")
+
+    check(p1.count('class="dates"') == 100, f"Part 1 dates count {p1.count('class=\"dates\"')} != 100")
 
     if errs:
         print("INFLUENTIAL-200 CHECK FAILED:")

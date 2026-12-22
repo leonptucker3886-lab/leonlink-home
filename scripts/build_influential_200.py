@@ -33,7 +33,8 @@ STYLE = ("*{box-sizing:border-box}body{margin:0;background:#0a0d12;color:#e8e2d4
          ".chips button{padding:9px 13px;border-radius:999px;border:1px solid #e8a33d;background:transparent;color:#e8e2d4;font:700 .85rem system-ui;cursor:pointer}"
          ".chips button.on{background:#e8a33d;color:#171006}"
          "a{color:#5ec8d8}.src{font-size:.9rem;color:#a8a294}"
-         "details{margin:8px 0}summary{cursor:pointer;color:#e8a33d}")
+         "details{margin:8px 0}summary{cursor:pointer;color:#e8a33d}"
+         ".dates{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid #2a2f3a;border-radius:999px;font:600 .78rem system-ui;color:#e8a33d;white-space:nowrap}")
 
 CHIPS = [("", "All 100"), ("State", "Leaders"), ("Science", "Science"), ("Medicine", "Medicine"),
          ("Philosophy", "Thinkers"), ("Technology", "Technology"), ("Religion", "Religion"),
@@ -67,7 +68,7 @@ def main():
         imp, intent = p["impact"], p["intent"]
         cards.append(
             f'<article class="card person" data-f="{e(p["tags"])}">'
-            f'<h3 style="margin:.2em 0">#{p["rank"]} {e(p["name"])} <span class="mut" style="font-size:.85rem">· {e(p["tags"])}</span></h3>'
+            f'<h3 style="margin:.2em 0">#{p["rank"]} {e(p["name"])} <span class="mut" style="font-size:.85rem">· {e(p["tags"])}</span><span class="dates">{e(p["dates"])}</span></h3>'
             f'<p>{e(p["desc"])}</p>'
             f'<label>Impact on society {imp}/10</label><div class="bar"><i style="width:{imp * 10}%"></i></div>'
             f'<label>How much they meant to do it {intent}/10</label><div class="bar b"><i style="width:{intent * 10}%"></i></div>'
