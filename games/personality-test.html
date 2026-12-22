@@ -235,12 +235,12 @@ return `<div class="card" id="cmpCard"><h3>Compare with a friend</h3>
 <div class="row"><select id="cmpCode" style="flex:1;padding:10px;font-size:18px">${codes.map(c=>`<option ${pf.c===c?"selected":""}>${c}</option>`).join('')}</select>
 <select id="cmpArch" style="flex:2;padding:10px;font-size:18px">${Object.entries(ARCH).map(([k,a])=>`<option value="${k}" ${pf.a===k?"selected":""}>${a.name}</option>`).join('')}</select></div>
 <button class="bigbtn" id="cmpBtn">Read the match</button><div id="cmpOut"></div>
-<button class="ghostbtn" id="cmpLink" style="width:100%">Copy my result link — send it to a friend</button></div>`;}
+<button class="ghostbtn" id="cmpLink" style="width:100%">Send to a friend to compare</button></div>`;}
 function runCompare(r,c2,a2){const m=compat(r.code,r.archKey,c2,a2);
 $('cmpOut').innerHTML=`<div class="code" style="font-size:44px">${m.sc}%</div><p class="center"><b style="font-family:Cinzel,serif">${m.v}</b></p>
 <p class="center small">${r.code} ${ARCH[r.archKey].name} + ${c2} ${ARCH[a2].name}</p>${m.notes.map(n=>`<p>${n}</p>`).join('')}<p><b>Watch for.</b> ${m.watch}</p>`;}
 function wireCompare(r){const b=$('cmpBtn');if(!b)return;b.onclick=()=>runCompare(r,$('cmpCode').value,$('cmpArch').value);
-$('cmpLink').onclick=async()=>{const u=`https://www.leonlink.net/games/personality-test.html?c=${r.code}&a=${r.archKey}`;llEvt('compare_link');try{await navigator.clipboard.writeText(u);$('cmpLink').textContent="Link copied — send it to a friend";}catch(e){$('cmpLink').textContent=u;}};
+$('cmpLink').onclick=async()=>{const u=`https://www.leonlink.net/games/personality-test.html?c=${r.code}&a=${r.archKey}`,txt=challengeText(r),b=$('cmpLink'),idle="Send to a friend to compare";llEvt('compare_link');if(navigator.share){try{await navigator.share({title:'After Dark — Personality Test',text:txt,url:u});b.textContent="Shared";setTimeout(()=>{if(b.isConnected)b.textContent=idle},2200);return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(u+" "+txt);b.textContent="Link copied — send it to a friend";setTimeout(()=>{if(b.isConnected)b.textContent=idle},2400)}catch(e){b.textContent=u}};
 const pf=window.__friend;if(pf&&T16[pf.c]&&ARCH[pf.a])runCompare(r,pf.c,pf.a);}
 try{const p=new URLSearchParams(location.search);if(p.get('c'))window.__friend={c:p.get('c').toUpperCase(),a:p.get('a')};}catch(e){}
 const FUNC={Ni:"Introverted Intuition — sees the pattern and where it's heading, all at once.",Ne:"Extraverted Intuition — sparks possibilities, connects far-apart things.",Si:"Introverted Sensing — memory, detail, what worked before.",Se:"Extraverted Sensing — right here, right now, senses wide open.",Ti:"Introverted Thinking — builds the model until it's airtight.",Te:"Extraverted Thinking — organizes the outside world to get it done.",Fi:"Introverted Feeling — inner compass, values that don't bend.",Fe:"Extraverted Feeling — reads the room, keeps people in harmony."};

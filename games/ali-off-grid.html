@@ -215,7 +215,7 @@
     <h2 id="failTitle">The camp got overrun.</h2>
     <p class="modal-lede">They got past the dogs and through the fence. Ali is okay. The trailer is not.</p>
     <div id="failStats" class="fail-stats"></div>
-    <div class="modal-actions"><button id="btnRetry" class="btn" type="button">Retry Night</button><button id="btnFailTitle" class="btn ghost" type="button">Back to Title</button></div>
+    <div class="modal-actions"><button id="btnRetry" class="btn" type="button">Retry Night</button><button id="btnFailSend" class="btn ghost" type="button">Send to a friend</button><button id="btnFailTitle" class="btn ghost" type="button">Back to Title</button></div>
   </div>
 </div>
 
@@ -232,6 +232,7 @@
     <div id="endStats" class="end-stats"></div>
     <div class="modal-actions end-actions">
       <a class="btn" id="btnEndNext" href="/games/live-or-let-die/">Next: Live or Let Die</a>
+      <button id="btnEndSend" class="btn ghost" type="button">Send to a friend</button>
       <button id="btnEndAgain" class="btn ghost" type="button">Play Again</button>
       <button id="btnEndTitle" class="btn ghost" type="button">Back to Title</button>
     </div>
@@ -239,6 +240,15 @@
   </div>
 </div>
 
+<script src="/js/ll-send.js"></script>
+<script>
+(function(){
+  function txt(id){var el=document.getElementById(id);return el?el.textContent.replace(/\s+/g,' ').trim():''}
+  if(!window.LLSendAttach)return;
+  LLSendAttach(document.getElementById('btnFailSend'),function(){return "Ali's Off-Grid — "+(txt('failStats')||'I played a night')+". Can you hold the camp?"});
+  LLSendAttach(document.getElementById('btnEndSend'),function(){return "Ali's Off-Grid — "+(txt('endStats')||'I finished chapter one')+". Can you hold the camp?"});
+})();
+</script>
 <script src="/games/ali-off-grid-data.js"></script>
 <script src="/games/ali-off-grid-story.js"></script>
 <script src="/games/ali-off-grid.js"></script>

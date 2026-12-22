@@ -75,7 +75,7 @@ h2{font-family:Georgia,serif;font-size:24px;margin-bottom:8px;color:#fbbf24}
 4. <b>Diplomacy:</b> gifts, alliances and marriages. Allies won't attack you.<br>
 5. <b>Dynasty:</b> rulers age and die. Marry to have heirs. No heir means game over.<br>
 6. Rome gets stronger every year. Survive, expand and score high. Hold every land to win.</div><button onclick="show('sMenu')">Got it</button></div>
-<div class="screen off" id="sOver"><div class="emo" style="font-size:56px" id="oEmo">💀</div><h1 id="oTitle">Dynasty Fallen</h1><p class="sub" id="oText"></p><div class="chip" id="oScore" style="font-size:18px;margin-bottom:8px"></div><div class="chip" id="oLeg" style="margin-bottom:18px"></div><div class="col"><button onclick="openPick()">⚔️ Play again</button><button class="ghost" onclick="openShop()">✨ Legacy Shop</button><button class="ghost" onclick="show('sMenu')">Main menu</button></div></div>
+<div class="screen off" id="sOver"><div class="emo" style="font-size:56px" id="oEmo">💀</div><h1 id="oTitle">Dynasty Fallen</h1><p class="sub" id="oText"></p><div class="chip" id="oScore" style="font-size:18px;margin-bottom:8px"></div><div class="chip" id="oLeg" style="margin-bottom:18px"></div><div class="col"><button onclick="openPick()">⚔️ Play again</button><button class="ghost" id="btnSend" type="button">Send to a friend</button><button class="ghost" onclick="openShop()">✨ Legacy Shop</button><button class="ghost" onclick="show('sMenu')">Main menu</button></div></div>
 <div class="modal off" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
 <script>
 "use strict";
@@ -443,4 +443,8 @@ $('bDyn').onclick=openDyn;$('bDip').onclick=openDip;$('bEnd').onclick=endYear;
 window.addEventListener('resize',resize);
 buildRaster();resize();draw();bgLoop();
 refreshMenu();applyMute();
-</script><script src="../shared/afterglow-polish.js" data-title="Torcs &amp; Thrones" data-mode="intro"></script></body></html>
+</script><script src="../shared/afterglow-polish.js" data-title="Torcs &amp; Thrones" data-mode="intro"></script>
+<script src="/js/ll-send.js"></script>
+<script>
+(function(){var b=document.getElementById('btnSend');if(!b||!window.LLSendAttach)return;LLSendAttach(b,function(){var t=document.getElementById('oTitle'),sc=document.getElementById('oScore'),lg=document.getElementById('oLeg');function clean(s){return (s||'').replace(/[^\x20-\x7E]/g,'').replace(/\s+/g,' ').trim()}return 'Torcs & Thrones — '+(t?clean(t.textContent):'Dynasty')+'. '+clean(sc&&sc.textContent)+(lg?' · '+clean(lg.textContent):'')+'. Can you outlast Rome?';});})();
+</script></body></html>

@@ -165,7 +165,7 @@
           '<a id="q-x" target="_blank" rel="noopener">Post on X</a>' +
           '<a id="q-fb" target="_blank" rel="noopener">Facebook</a>' +
           '<a id="q-wa" target="_blank" rel="noopener">WhatsApp</a>' +
-          '<button type="button" id="q-link">Copy result link</button>' +
+          '<button type="button" id="q-link">Send to a friend to compare</button>' +
         "</div>" +
         '<div class="q-row">' +
           '<button class="q-ghost" id="q-retake">' + (Q.slug === "spirit-animal" ? "Take it again" : "Retake the quiz") + "</button>" +
@@ -192,7 +192,20 @@
       wa.href = "https://wa.me/?text=" + encodeURIComponent(text);
       wa.onclick = function () { llEvt("quiz_share_whatsapp", { quiz: Q.slug, result: r.id }); };
     }
-    if (linkBtn) linkBtn.onclick = function () { copyText(link, linkBtn, "Copy result link", "Link copied — send it to a friend", "quiz_result_link", r); };
+    if (linkBtn) linkBtn.onclick = function () {
+      var idle = "Send to a friend to compare";
+      if (navigator.share) {
+        navigator.share({ title: Q.shareTitle || document.title, text: resultText(r), url: link }).then(function () {
+          linkBtn.textContent = "Shared"; setTimeout(function () { if (linkBtn.isConnected) linkBtn.textContent = idle; }, 2200);
+          try { llEvt("quiz_result_link", { quiz: Q.slug, result: r.id }); } catch (e) {}
+        }).catch(function (e) {
+          if (e && e.name === "AbortError") return;
+          copyText(link, linkBtn, idle, "Link copied — send it to a friend", "quiz_result_link", r);
+        });
+      } else {
+        copyText(link, linkBtn, idle, "Link copied — send it to a friend", "quiz_result_link", r);
+      }
+    };
     var sb = $("q-share-card"); if (sb) sb.onclick = function () { shareCard(r); };
     var st = $("q-share-text"); if (st) st.onclick = function () { shareText(r); };
     var rt = $("q-retake"); if (rt) rt.onclick = start;
