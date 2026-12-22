@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/js/leonlink-splash.js" data-game="Marcus' Mayham" data-theme="fire" data-spin="sun" data-icon="🔨"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0705">
+<title>Marcus' Mayham — A Sun N Fun Musou Game | LeonLink</title>
+<meta name="description" content="Marcus' Mayham is a free mobile-first musou action RPG. Fight rabbit-masked hordes across seven battles, take outposts, level up, and let Leon forge your hammer. About 35 minutes.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://www.leonlink.net/games/marcus-mayham.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeonLink">
+<meta property="og:title" content="Marcus' Mayham — A Sun N Fun Musou">
+<meta property="og:description" content="Seven battles. One sledgehammer. Zero rabbits left standing. A mobile-first musou action RPG with levels, crew assists, and Leon's forge. About 35 minutes.">
+<meta property="og:url" content="https://www.leonlink.net/games/marcus-mayham.html">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/marcus-mayham.jpg">
+<meta property="og:image:width" content="1392">
+<meta property="og:image:height" content="752">
+<meta property="og:image:alt" content="Marcus grips a glowing sledgehammer in front of a garage while rabbit-masked raiders charge across a trailer park at sunset.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Marcus' Mayham — A Sun N Fun Musou">
+<meta name="twitter:description" content="Fight rabbit-masked hordes across seven battles, level up, and let Leon forge your hammer. About 35 minutes. Free in your browser.">
+<meta name="twitter:image" content="https://www.leonlink.net/img/cards/marcus-mayham.jpg">
+<meta name="twitter:image:alt" content="Marcus grips a glowing sledgehammer in front of a garage while rabbit-masked raiders charge across a trailer park at sunset.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Marcus' Mayham","description":"A mobile-first musou action RPG inspired by Dynasty Warriors. Play as Marcus from War Over Bunny Man, rout rabbit-masked hordes, capture outposts, level up, and let Leon the blacksmith forge your weapon across seven battles. About 35 minutes.","url":"https://www.leonlink.net/games/marcus-mayham.html","image":"https://www.leonlink.net/img/cards/marcus-mayham.jpg","gamePlatform":"Web browser","genre":"Musou action RPG","isAccessibleForFree":true,"partOfSeries":{"@type":"CreativeWorkSeries","name":"Sun N Fun saga"},"publisher":{"@type":"Organization","name":"LeonLink"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="marcus-mayham.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:24px;font-family:Georgia,serif">Marcus' Mayham needs JavaScript to run. Turn it on and reload.</p></noscript>
+
+<div id="app">
+  <canvas id="game" aria-label="Marcus' Mayham battlefield"></canvas>
+  <div id="lowHp" aria-hidden="true"></div>
+  <div id="hitFlash" aria-hidden="true"></div>
+
+  <!-- ============ BATTLE HUD ============ -->
+  <div id="battleUI" class="hidden">
+    <header class="hud-top">
+      <div class="hud-id">
+        <div class="hud-face"><img src="/img/sun-n-fun/marcus.jpg" alt=""></div>
+        <div class="hud-bars">
+          <div class="idline"><b>MARCUS</b><span id="hudLevel">LV 1</span></div>
+          <div class="bar hp"><i id="hpFill"></i><span id="hpText">120 / 120</span></div>
+          <div class="bar musou" id="musouBar"><i id="musouFill"></i><span id="musouText">MAYHAM</span></div>
+        </div>
+      </div>
+      <div class="hud-obj">
+        <span class="k" id="objKicker">ROUT THE RAIDERS</span>
+        <b id="objText">Defeat the Warren raiders</b>
+        <div class="obj-track"><i id="objProgFill"></i></div>
+        <em id="objProg">0 / 45</em>
+      </div>
+      <div class="hud-right">
+        <div class="ko-chip"><span>KO</span><b id="koNum">0</b></div>
+        <div class="time-chip"><span>TIME</span><b id="timeNum">0:00</b></div>
+        <button id="btnBattlePause" class="hud-btn" type="button" aria-label="Pause">❚❚</button>
+      </div>
+    </header>
+
+    <div id="minimapWrap"><canvas id="minimap" width="300" height="200" aria-label="Battlefield map"></canvas><span>MAP</span></div>
+
+    <div id="bossBar" class="hidden" aria-live="polite">
+      <div class="boss-top"><b id="bossName">BUNNY MAN</b><span id="bossTitle">THE WARREN</span><em id="bossState">PHASE 1</em></div>
+      <div class="boss-track"><i id="bossFill"></i></div>
+    </div>
+
+    <div id="combo" aria-live="polite"><b id="comboNum">0</b><span>COMBO</span></div>
+
+    <div id="banner" role="status" aria-live="polite"><span id="bannerK"></span><b id="bannerT"></b><small id="bannerS"></small></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="radio" role="status" aria-live="polite"><b id="radioWho"></b><span id="radioText"></span></div>
+    <div id="battleHint" class="hidden">Move with the stick. Hold <b>ATTACK</b>. Follow the gold arrow. Take the rings.</div>
+    <div id="keyHints"><span><b>WASD</b> MOVE</span><span><b>J / SPACE</b> ATTACK</span><span><b>K / SHIFT</b> DODGE</span><span><b>Q</b> ROUGHHOUSE</span><span><b>E</b> GARAGE SLAM</span><span><b>R</b> MAYHAM</span><span><b>ESC</b> PAUSE</span></div>
+
+    <div id="touch" aria-label="Touch controls">
+      <div id="stick" aria-label="Move joystick"><div id="knob"></div><small>MOVE</small></div>
+      <div class="pad">
+        <button id="btnSkill2" class="tbtn skill2" type="button" aria-label="Garage Slam">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 18.5c2.4 1.6 5 2.4 8 2.4s5.6-.8 8-2.4"/></svg>
+          <span class="tl">SLAM</span><span class="sub" id="lockSkill2">LV 3</span><i class="cd" id="cdSkill2"></i>
+        </button>
+        <button id="btnMusou" class="tbtn musou" type="button" aria-label="Mayham Mode">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.2c.8 3.2-.4 5-2.2 6.9-1.9 2-3.9 3.9-3.9 7.2a5.1 5.1 0 0 0 5.1 5.2 5.4 5.4 0 0 0 5.4-5.5c0-2.1-.9-3.9-2-5.3.2 1.6-.5 2.9-1.6 3.7.2-3.7-.8-8-2.8-12.2Z"/></svg>
+          <span class="tl">MAYHAM</span><i class="cd" id="cdMusou"></i>
+        </button>
+        <button id="btnSkill1" class="tbtn skill1" type="button" aria-label="Roughhouse">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 3.5v4.8h-4.8"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>
+          <span class="tl">ROUT</span><i class="cd" id="cdSkill1"></i>
+        </button>
+        <button id="btnDodge" class="tbtn dodge" type="button" aria-label="Dodge">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5 10 12l-5 5.5M12.5 6.5 17.5 12l-5 5.5"/></svg>
+          <span class="tl">DODGE</span><i class="cd" id="cdDodge"></i>
+        </button>
+        <button id="btnAtk" class="tbtn atk" type="button" aria-label="Attack">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.3 3.2 20.8 9.7 18.7 11.8 12.2 5.3Z"/><path d="m10.6 7.3 6.1 6.1"/><path d="M11.4 11.2 3.6 19c-.6.6-.6 1.5 0 2.1s1.5.6 2.1 0l7.8-7.8"/></svg>
+          <span class="tl">ATTACK</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STAGE TITLE CARD ============ -->
+  <div id="stageCard" class="hidden" aria-hidden="true"><span id="scKicker"></span><b id="scTitle"></b><small id="scSub"></small></div>
+
+  <!-- ============ TITLE ============ -->
+  <section id="title" class="overlay screen title" aria-label="Marcus' Mayham title screen">
+    <img class="title-bg" src="/img/marcus-mayham/hero.jpg" alt="Painted cover art: Marcus grips a glowing sledgehammer in front of a garage while rabbit-masked raiders charge across a trailer park at sunset.">
+    <div class="title-shade" aria-hidden="true"></div>
+    <div class="title-inner">
+      <header class="title-top">
+        <a class="back-link" href="/lobby/">‹ All games</a>
+        <span class="tk">A SUN N FUN MUSOU</span>
+        <button id="btnSoundTitle" class="sound-pill" type="button" aria-label="Toggle sound">SOUND: ON</button>
+      </header>
+      <div class="title-main">
+        <p class="title-pre">SUN N FUN PRESENTS</p>
+        <h1 class="title-logo"><span class="logo-marcus">MARCUS'</span><span class="logo-mayham">MAYHAM</span></h1>
+        <p class="title-tag">Seven battles. One sledgehammer. Zero rabbits left standing.</p>
+        <p class="title-blurb">The war over Bunny Man is over — until his raiders torch Marcus's garage. Take back Sun N Fun outpost by outpost. Level up. Let Leon forge your weapon into a legend.</p>
+        <div class="title-actions">
+          <button id="btnContinue" class="btn gold hidden" type="button">CONTINUE CAMPAIGN</button>
+          <button id="btnNew" class="btn gold" type="button">START CAMPAIGN</button>
+          <button id="btnHow" class="btn ghost" type="button">HOW TO PLAY</button>
+        </div>
+        <div class="title-meta"><span>7 battles</span><span>About 35 minutes</span><span>Mobile-first</span><span>RPG levels &amp; forge</span><span>Crew assists</span></div>
+        <div class="title-cast" aria-label="Cast from War Over Bunny Man">
+          <div class="cast-chip"><img src="/img/sun-n-fun/marcus.jpg" alt=""><span><b>MARCUS</b><small>The Heavy</small></span></div>
+          <div class="cast-chip"><img src="/img/sun-n-fun/leon.jpg" alt=""><span><b>LEON</b><small>Blacksmith</small></span></div>
+          <div class="cast-chip"><img src="/img/sun-n-fun/april.jpg" alt=""><span><b>APRIL</b><small>Medic</small></span></div>
+          <div class="cast-chip"><img src="/img/sun-n-fun/courtney.jpg" alt=""><span><b>COURTNEY</b><small>Overwatch</small></span></div>
+          <div class="cast-chip"><img src="/img/sun-n-fun/ali.jpg" alt=""><span><b>ALI</b><small>Supply drop</small></span></div>
+          <div class="cast-chip"><img src="/img/sun-n-fun/clyde.jpg" alt=""><span><b>CLYDE</b><small>Tailgate</small></span></div>
+          <div class="cast-chip villain"><img src="/img/sun-n-fun/bunny-man.jpg" alt=""><span><b>BUNNY MAN</b><small>The problem</small></span></div>
+        </div>
+      </div>
+      <footer class="title-foot">Free in your browser · <a href="/lobby/">More LeonLink games</a> · <a href="/games/sun-n-fun.html">War Over Bunny Man</a></footer>
+    </div>
+  </section>
+
+  <!-- ============ CUTSCENE ============ -->
+  <section id="cutscene" class="overlay cut hidden" role="dialog" aria-modal="true" aria-label="Story scene">
+    <div class="cut-bg" aria-hidden="true"></div>
+    <div class="cut-top"><span id="cutCount">1 / 5</span><button id="cutSkip" type="button">SKIP SCENE ▸▸</button></div>
+    <div class="cut-box" id="cutBox">
+      <div class="cut-face"><img id="cutImg" src="/img/sun-n-fun/marcus.jpg" alt=""></div>
+      <div class="cut-copy">
+        <span class="cut-role" id="cutRole">THE HEAVY</span>
+        <b class="cut-who" id="cutWho">MARCUS</b>
+        <p class="cut-text" id="cutText"></p>
+        <div class="cut-foot"><span>Tap anywhere to continue</span><button id="cutNext" class="btn gold small" type="button">NEXT ▸</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAMP ============ -->
+  <section id="camp" class="overlay screen camp hidden" aria-label="Camp between battles">
+    <div class="camp-wrap">
+      <header class="camp-top">
+        <div class="camp-heading">
+          <span class="k" id="campKicker">CAMP · SUN N FUN</span>
+          <h2 id="campHeading">Between Battles</h2>
+        </div>
+        <div class="camp-res">
+          <span class="res-pill lvl"><i>LV</i><b id="campLevel">1</b></span>
+          <span class="res-pill scrap"><i>SCRAP</i><b id="campScrap">0</b></span>
+          <span class="res-pill steel"><i>STEEL</i><b id="campSteel">0</b></span>
+          <button id="campSound" class="sound-pill" type="button" aria-label="Toggle sound">♪ ON</button>
+          <button id="btnCampTitle" class="sound-pill" type="button">TITLE</button>
+        </div>
+      </header>
+
+      <div class="camp-grid">
+        <div class="camp-main">
+          <!-- BRIEF -->
+          <article class="card brief-card" id="briefCard">
+            <span class="k" id="briefKicker">BATTLE 01 OF 07</span>
+            <h3 id="briefTitle">The Garage Job</h3>
+            <p class="loc" id="briefLoc">Sun N Fun · Garage Row</p>
+            <p class="brief-desc" id="briefDesc"></p>
+            <div class="brief-objs" id="briefObjs"></div>
+            <div class="brief-meta">
+              <div><span class="k">TOP THREAT</span><b id="briefThreat"></b></div>
+              <div><span class="k">CLEAR REWARD</span><b id="briefReward"></b></div>
+            </div>
+            <div class="camp-talk" id="campTalk"></div>
+            <div id="briefActions" class="complete-actions"></div>
+          </article>
+
+          <!-- LEON'S FORGE -->
+          <article class="card forge-card" id="forgeCard">
+            <div class="forge-hero">
+              <div class="leon-face"><img src="/img/sun-n-fun/leon.jpg" alt="Leon, blacksmith of Sun N Fun"></div>
+              <div class="forge-hero-copy">
+                <span class="k">LEON'S FORGE · BLACKSMITH</span>
+                <h3>Leon's got the fire hot.</h3>
+                <p id="leonLine">"Bring me scrap and rabbit steel. I'll make that hammer mean something."</p>
+              </div>
+            </div>
+            <div class="forge-body">
+              <div class="weapon-head">
+                <div><span class="k">MARCUS'S WEAPON</span><h4 id="weaponName">Trusty Pipe Wrench</h4><p id="weaponTag">It has seen things.</p></div>
+                <div class="weapon-lv"><span>LV</span><b id="weaponLv">1</b></div>
+              </div>
+              <div class="weapon-track"><i id="weaponFill"></i></div>
+              <div class="pips" id="weaponPips" aria-hidden="true"></div>
+              <div class="weapon-stats"><div><span>ATTACK NOW</span><b id="weaponNow">18</b></div><div><span>AFTER UPGRADE</span><b id="weaponNext">20</b></div><div><span>NEXT BONUS</span><b id="forgeBonus">+11% attack</b></div></div>
+              <button id="btnForge" class="btn forge-btn" type="button"><span id="btnForgeLabel">UPGRADE WEAPON</span><small id="btnForgeCost">60 scrap</small></button>
+              <p class="forge-note" id="forgeNote">Every level adds +11% attack. Higher tiers look better and hit wider at Lv 7.</p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="camp-side">
+          <!-- MARCUS RPG -->
+          <article class="card rpg-card">
+            <div class="rpg-head">
+              <div class="rpg-face"><img src="/img/sun-n-fun/marcus.jpg" alt="Marcus, the Heavy"></div>
+              <div><span class="k">MARCUS · THE HEAVY</span><h3>Level <span id="rpgLevel">1</span></h3></div>
+              <span class="points-pill"><b id="pointsLeft">0</b> pts</span>
+            </div>
+            <div class="xp-row"><div class="xp-track"><i id="xpFill"></i></div><span id="xpText">0 / 115 XP</span></div>
+            <div class="stat-grid" id="statGrid"></div>
+            <div class="attr-head"><span class="k">TRAINING POINTS</span><small>1 point per level. Spend them here. No take-backs.</small></div>
+            <div class="attr-list" id="attrList"></div>
+          </article>
+          <!-- SKILLS -->
+          <article class="card skills-card">
+            <span class="k">MOVES &amp; PASSIVES</span>
+            <h3>What Marcus brings</h3>
+            <div class="skill-list" id="skillList"></div>
+          </article>
+        </aside>
+      </div>
+
+      <!-- CREW -->
+      <section class="crew-card">
+        <div class="crew-head"><div><span class="k">THE CREW</span><h3>Small roles. Big mouths.</h3></div><p>Marcus does the swinging. The War Over Bunny Man crew chips in once per battle.</p></div>
+        <div class="crew-grid" id="crewList"></div>
+        <p class="crew-villain" id="crewVillain"></p>
+      </section>
+
+      <footer class="camp-foot"><a href="/lobby/">‹ All LeonLink games</a> · <a href="/games/sun-n-fun.html">War Over Bunny Man</a> · <a href="/games/profile.html">Your Shelf</a><span>Autosaves on this device.</span></footer>
+    </div>
+  </section>
+
+  <!-- ============ HOW TO PLAY ============ -->
+  <section id="howto" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="modal-card how-card">
+      <button class="modal-x" id="btnHowX" type="button" aria-label="Close">×</button>
+      <span class="k">FIELD GUIDE</span>
+      <h2 id="howTitle">How to raise Mayham</h2>
+      <p class="modal-lede">You are Marcus. Bunny Man's raiders took your garage. Leon is your blacksmith. April, Courtney, Ali and Clyde each help once per battle. Seven battles take about 35 minutes.</p>
+      <div class="how-grid">
+        <div class="how-block">
+          <h4>1 · Move &amp; swing</h4>
+          <p><b>Phone:</b> use the left stick. Hold <b>ATTACK</b> to chain up to four hits. <b>DODGE</b> gives a quick dash with a moment of safety. <b>ROUT</b> spins through a crowd. <b>SLAM</b> unlocks at Lv 3 and drops a shockwave. Press <b>MAYHAM</b> when the gauge is full to go berserk for six seconds.</p>
+          <p class="keys-line"><b>Keyboard:</b> WASD or arrows move. J or Space attacks. K or Shift dodges. Q is Roughhouse. E is Garage Slam. R is Mayham. Esc pauses.</p>
+        </div>
+        <div class="how-block">
+          <h4>2 · Win each battle</h4>
+          <p><b>Rout</b> enough raiders. Then <b>take the outposts</b>: clear the guards and any captain, stand in the ring, and hold it until it turns gold. A captured ring heals you and refills some Mayham. Then <b>beat the captain</b> — or Bunny Man himself. Follow the gold arrow.</p>
+        </div>
+        <div class="how-block">
+          <h4>3 · Grow stronger</h4>
+          <p>KOs and battle wins give XP and levels. Each level gives <b>1 training point</b>: Might adds attack, Grit adds health and armor, Fury adds Mayham gain and skill damage. At camp, <b>Leon</b> upgrades your weapon with scrap and rabbit steel. Higher weapon levels add attack; Lv 7 adds reach.</p>
+        </div>
+        <div class="how-block">
+          <h4>4 · Crew assists</h4>
+          <p><b>Courtney</b> fires an opening volley. <b>Ali</b> drops a supply crate after 24 seconds. <b>Clyde</b> throws up a tailgate shield when you first drop below 55% health. <b>April</b> patches you up when you first drop below 35% health. Each one triggers once per battle.</p>
+        </div>
+      </div>
+      <div class="modal-actions"><button id="btnHowClose" class="btn gold" type="button">GOT IT</button></div>
+    </div>
+  </section>
+
+  <!-- ============ PAUSE ============ -->
+  <section id="pause" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="modal-card pause-card">
+      <span class="k">TAKE A BREATHER</span>
+      <h2 id="pauseTitle">Paused</h2>
+      <p class="modal-lede" id="pauseSub">The rabbits can wait. They're not going anywhere.</p>
+      <div class="pause-actions">
+        <button id="btnResume" class="btn gold" type="button">RESUME ▸</button>
+        <button id="btnPauseHow" class="btn ghost" type="button">HOW TO PLAY</button>
+        <button id="btnPauseSound" class="btn ghost" type="button">SOUND: ON</button>
+        <button id="btnRestart" class="btn ghost" type="button">RESTART BATTLE</button>
+        <button id="btnQuitCamp" class="btn ghost" type="button">QUIT TO CAMP</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="result" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="modal-card result-card">
+      <span class="k" id="resKicker">BATTLE CLEARED</span>
+      <h2 id="resTitle">The Garage Job</h2>
+      <div class="res-top">
+        <div class="rank-box"><span>RANK</span><b id="resRank">A</b><small id="resRankNote">Clean work.</small></div>
+        <div class="res-stats" id="resStats"></div>
+      </div>
+      <div class="res-rewards" id="resRewards"></div>
+      <div class="res-levels" id="resLevels"></div>
+      <div class="modal-actions">
+        <button id="btnResContinue" class="btn gold" type="button">RETURN TO CAMP ▸</button>
+        <button id="btnResReplay" class="btn ghost" type="button">REPLAY BATTLE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEFEAT ============ -->
+  <section id="defeat" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="defeatTitle">
+    <div class="modal-card defeat-card">
+      <span class="k">MARCUS IS DOWN</span>
+      <h2 id="defeatTitle">The rabbits got the drop on you.</h2>
+      <p class="modal-lede">Shake it off. Leon's already stoking the fire. No penalty for getting back up.</p>
+      <div class="def-stats" id="defStats"></div>
+      <div class="modal-actions">
+        <button id="btnRetry" class="btn gold" type="button">GET BACK UP ▸</button>
+        <button id="btnDefeatCamp" class="btn ghost" type="button">BACK TO CAMP</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENDING ============ -->
+  <section id="ending" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="modal-card ending-card">
+      <span class="k">THE END · FOR NOW</span>
+      <h2 id="endTitle">The garage stands.</h2>
+      <p class="modal-lede">Seven battles later, Sun N Fun is quiet again. Marcus leans on his hammer. Leon hangs a new sign over the bay door: <b>MARCUS'S GARAGE — NO RABBITS.</b></p>
+      <div class="end-grid">
+        <div><b>LEON</b><span>Forged the hammer. Hung the sign. Went right back to not fighting.</span></div>
+        <div><b>APRIL</b><span>Patched the cuts and charged Marcus double for the house call.</span></div>
+        <div><b>COURTNEY</b><span>Kept watch from the roof. Never missed. Never once stopped talking about it.</span></div>
+        <div><b>ALI</b><span>Towed the stolen engine home with a chain and a grin.</span></div>
+        <div><b>CLYDE</b><span>Swears he had Marcus's back the whole time. He did. Once.</span></div>
+        <div><b>BUNNY MAN</b><span>Claims it was all a joke. He is rebuilding the garage. Mostly. Under supervision.</span></div>
+      </div>
+      <div class="end-stats" id="endStats"></div>
+      <p class="end-line">Marcus: "The rabbit can keep the ears. I got my garage back."</p>
+      <div class="modal-actions">
+        <button id="btnEndAgain" class="btn gold" type="button">PLAY AGAIN</button>
+        <button id="btnEndTitle" class="btn ghost" type="button">BACK TO TITLE</button>
+      </div>
+      <p class="end-fine"><a href="/games/sun-n-fun.html">War Over Bunny Man</a> · <a href="/games/ali-off-grid.html">Ali's Off-Grid</a> · <a href="/games/courtney-adventure/">Courtney's Big Adventure</a> · <a href="/lobby/">All LeonLink games</a></p>
+    </div>
+  </section>
+</div>
+
+<script src="/js/ll-send.js"></script>
+<script src="marcus-mayham.js"></script>
+</body>
+</html>
