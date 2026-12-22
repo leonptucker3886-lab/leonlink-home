@@ -13,7 +13,7 @@ HTML = os.path.join(ROOT, "quotes.html")
 ART = os.path.join(ROOT, "img/quotes")
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]")
 REQUIRED = ["mattis", "newton", "tesla", "musk", "gates", "trump", "clinton", "julius-caesar",
-            "morgan", "louis", "charlamagne", "kobe", "tyson", "hubble", "darwin"]
+            "morgan", "louis", "charlemagne", "kobe", "tyson", "hubble", "darwin"]
 OLD_PHRASES = ["the good, the great", "the bad and the ugly", "The Good", "The Great", "The Bad", "The Ugly"]
 
 errs = []
@@ -86,7 +86,9 @@ def main():
     for slug in sorted(people_with_quotes):
         check(f'src="/img/quotes/{slug}.jpg"' in h, f"html missing art for {slug}")
         check(os.path.exists(os.path.join(ART, slug + ".jpg")), f"art missing for {slug}")
-    for needle in ['/css/quotes.css?v=4', '/js/quotes.js?v=4', '/css/leon-style.css', '/css/holiday.css',
+    check("Before you read" not in h, "disclaimer section should be removed")
+    check("charlamagne" not in h.lower(), "old radio host still in quotes.html")
+    for needle in ['/css/quotes.css?v=5', '/js/quotes.js?v=4', '/css/leon-style.css', '/css/holiday.css',
                    'id="share-dialog"', 'id="share-x"', 'id="share-fb"', 'id="share-wa"', 'id="share-again"',
                    'id="share-kicker"', 'id="q-live"', 'id="random-quote"', 'id="quote-count"',
                    'property="og:image:width" content="1200"', 'property="og:image:height" content="630"',

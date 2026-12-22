@@ -306,7 +306,7 @@ MANIFEST = [
          sub="565 jokes in three drawers. Make a share card and make a friend groan. Free, no account.",
          page="jokes.html"),
     dict(slug="quotes", path="/quotes.html", kicker="The Human Condition · free", title="Quotes from the people who shaped history.",
-         sub="64 sharp quotes. 34 people. Eight types. Painted cards and share cards for every one.",
+         sub="80 sharp quotes. 46 people. Eight types. Painted cards and share cards for every one.",
          art="img/quotes-night.jpg", page="quotes.html"),
     dict(slug="poetry-corner", path="/poetry-corner.html", kicker="The Poetry Corner", title="The quiet page of the paper.",
          sub="Readers bring poems. Stonewall curates the ones that bleed true.",
