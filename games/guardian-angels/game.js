@@ -1213,12 +1213,15 @@ function updateCombat(dt) {
   const wantFire = (input.fireHold || input.keys.has('KeyF') || input.mouseDown) && primaryFireAllowed();
   g.firing = wantFire; if (wantFire) fireShot();
   g.aiming = !g.carrying && !!aimEnemy(isTouch.value);
+  const ff = g.cfg.fireFront, fzNow = world.fireFrontZ;
   for (const e of c.enemies) {
     if (e.state !== 'alive') continue;
     const sway = Math.sin(g.time * 0.55 + e.swA) * 0.85;
     e.x = e.homeX + e.swx * sway; e.z = e.homeZ + e.swz * sway; e.y = world.terrainY(e.x, e.z);
     const f = world.enemyGroups[e.i];
     if (f) { f.position.x = e.x; f.position.z = e.z; f.position.y = e.y; f.rotation.y = Math.atan2(-(g.x - e.x), -(g.z - e.z)); }
+    // The fire front does not spare the shooters. Once the flames pass them, they are out of the fight.
+    if (ff && fzNow != null && e.z < fzNow - 0.4) { world.spawnFlash(e.x, e.y + 1.0, e.z, 0xff8a3c, 2.4, 0.32); killEnemy(e, 'fire'); continue; }
     if (e.hitT > 0) e.hitT -= dt;
     if (!c.contact) continue;
     if (e.burst > 0) { e.burstT -= dt; if (e.burstT <= 0) { e.burstT = 0.085; e.burst--; enemyTracer(e); if (!game || game.phase === 'failed' || game.phase === 'done') return; } }
