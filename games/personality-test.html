@@ -4,7 +4,7 @@
 <title>After Dark — Personality Test | LeonLink Presents</title><link rel="canonical" href="https://www.leonlink.net/games/personality-test.html">
 <meta name="description" content="Free personality test. 32 story questions. Get your 16-type code — INTJ, ENFP and the rest — plus your painted archetype. No account. Stays on your phone.">
 <meta name="theme-color" content="#07060a">
-<meta name="version" content="1.0.1">
+<meta name="version" content="1.0.2">
 <link rel="manifest" href="/games/personality-test.webmanifest">
 <link rel="icon" href="/img/personality/crossroads.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,12 +85,24 @@ button{font-family:Cinzel,serif;cursor:pointer}
 #intro .marker{font-family:"Permanent Marker",cursive;font-size:52px;color:#f0e4c8;text-shadow:3px 3px 0 #7a1420}
 #intro img{width:min(62vw,260px);height:min(78vw,340px);object-fit:cover;object-position:center 25%;border-radius:18px;border:2px solid rgba(232,163,61,.8);box-shadow:0 0 44px rgba(232,163,61,.4);animation:bob 3.4s ease-in-out infinite;margin:14px 0}
 #intro .load{width:min(70vw,280px);height:8px;border-radius:99px;background:#241a30;overflow:hidden}
-#intro .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a1420,#e8a33d);animation:load 5s linear forwards}
+#intro .load i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a1420,#e8a33d);animation:load 1.6s linear forwards}
 @keyframes load{to{width:100%}}
 #banner{display:none;position:sticky;top:64px;z-index:19;margin:10px 14px;padding:12px 16px;border-radius:14px;background:linear-gradient(180deg,#f4bc5e,#d98a24);color:#241300;font-family:Cinzel,serif;font-weight:700;text-align:center;cursor:pointer}
 .small{font-size:17px;color:#cbb98d}.center{text-align:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><link rel="stylesheet" href="/css/leon-style.css?v=1"><link rel="stylesheet" href="/css/holiday.css?v=2"><script src="/js/holiday.js?v=2" defer></script>
+<meta property="og:image" content="https://www.leonlink.net/img/og/personality-test.jpg">
+<meta name="twitter:image" content="https://www.leonlink.net/img/og/personality-test.jpg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeonLink">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Who are you after dark?">
+<meta property="og:description" content="32 story choices. One honest code. A painted card to match. No account, no ads.">
+<meta property="og:url" content="https://www.leonlink.net/games/personality-test.html">
+<meta name="twitter:title" content="Who are you after dark?">
+<meta name="twitter:description" content="32 story choices. One honest code. A painted card to match. No account, no ads.">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </head><body>
 <div id="intro" role="button" aria-label="Skip intro">
  <div class="marker">LEONLINK</div><div class="eyebrow">PRESENTS</div>
@@ -154,8 +166,9 @@ button{font-family:Cinzel,serif;cursor:pointer}
 </nav>
 <script>
 "use strict";
-const VERSION="1.0.1";document.getElementById('ver').textContent="v"+VERSION;
+const VERSION="1.0.2";document.getElementById('ver').textContent="v"+VERSION;
 const $=id=>document.getElementById(id);
+function llEvt(n,p){try{if(typeof window.va==='function')window.va('event',Object.assign({name:n},p||{}))}catch(e){}}
 const ARCH={
 lantern:{name:"The Lantern Keeper",img:"lantern-keeper",line:"You carry light into dark places. Quietly.",strength:"People find you when it's bad. You don't panic, you don't preach, you just show up with the lantern and stay till the road makes sense again.",shadow:"You carry everybody's dark and call it nothing. Then one night you're empty and nobody knows, because you never said.",seen:"Steady. A little mysterious. The one they'd call at 2 a.m.",work:"Best where trust matters more than noise. Worst in a job that wants you loud and selling.",love:"Slow to open, loyal past reason once you do. You love by staying.",friend:"Few, deep, for life. You'd rather have two real ones than twenty loud ones.",next:"Tell one person one true thing about your own dark this week. Let somebody carry the lantern for you once.",click:["watchdog","moonwatcher","hearthkeeper"],rub:["storm","trailblazer"]},
 watchdog:{name:"The Watchdog",img:"watchdog",line:"Loyal past reason. Watching the door.",strength:"Your people are safe and they know it. You notice the shift in a room before anybody says a word, and you remember everything.",shadow:"You guard so hard you forget to live inside the house. Suspicion can turn into a leash you put on yourself.",seen:"Solid. Protective. Maybe a little intense until they know you.",work:"You finish what you start and you don't cut corners where it counts. Give you a post and it holds.",love:"All in or not at all. Betrayal doesn't get a second act with you.",friend:"You show up. Moving day, bad day, court day — you're there before they finish asking.",next:"Let one small thing go unguarded this week. The porch will still be standing.",click:["lantern","hearthkeeper","fixer"],rub:["storm","ridge"]},
@@ -213,12 +226,12 @@ return `<div class="card" id="cmpCard"><h3>Compare with a friend</h3>
 <div class="row"><select id="cmpCode" style="flex:1;padding:10px;font-size:18px">${codes.map(c=>`<option ${pf.c===c?"selected":""}>${c}</option>`).join('')}</select>
 <select id="cmpArch" style="flex:2;padding:10px;font-size:18px">${Object.entries(ARCH).map(([k,a])=>`<option value="${k}" ${pf.a===k?"selected":""}>${a.name}</option>`).join('')}</select></div>
 <button class="bigbtn" id="cmpBtn">Read the match</button><div id="cmpOut"></div>
-<button class="ghostbtn" id="cmpLink" style="width:100%">Copy my compare link</button></div>`;}
+<button class="ghostbtn" id="cmpLink" style="width:100%">Copy my result link — send it to a friend</button></div>`;}
 function runCompare(r,c2,a2){const m=compat(r.code,r.archKey,c2,a2);
 $('cmpOut').innerHTML=`<div class="code" style="font-size:44px">${m.sc}%</div><p class="center"><b style="font-family:Cinzel,serif">${m.v}</b></p>
 <p class="center small">${r.code} ${ARCH[r.archKey].name} + ${c2} ${ARCH[a2].name}</p>${m.notes.map(n=>`<p>${n}</p>`).join('')}<p><b>Watch for.</b> ${m.watch}</p>`;}
 function wireCompare(r){const b=$('cmpBtn');if(!b)return;b.onclick=()=>runCompare(r,$('cmpCode').value,$('cmpArch').value);
-$('cmpLink').onclick=async()=>{const u=`https://www.leonlink.net/games/personality-test.html?c=${r.code}&a=${r.archKey}`;try{await navigator.clipboard.writeText(u);$('cmpLink').textContent="Link copied";}catch(e){$('cmpLink').textContent=u;}};
+$('cmpLink').onclick=async()=>{const u=`https://www.leonlink.net/games/personality-test.html?c=${r.code}&a=${r.archKey}`;llEvt('compare_link');try{await navigator.clipboard.writeText(u);$('cmpLink').textContent="Link copied — send it to a friend";}catch(e){$('cmpLink').textContent=u;}};
 const pf=window.__friend;if(pf&&T16[pf.c]&&ARCH[pf.a])runCompare(r,pf.c,pf.a);}
 try{const p=new URLSearchParams(location.search);if(p.get('c'))window.__friend={c:p.get('c').toUpperCase(),a:p.get('a')};}catch(e){}
 const FUNC={Ni:"Introverted Intuition — sees the pattern and where it's heading, all at once.",Ne:"Extraverted Intuition — sparks possibilities, connects far-apart things.",Si:"Introverted Sensing — memory, detail, what worked before.",Se:"Extraverted Sensing — right here, right now, senses wide open.",Ti:"Introverted Thinking — builds the model until it's airtight.",Te:"Extraverted Thinking — organizes the outside world to get it done.",Fi:"Introverted Feeling — inner compass, values that don't bend.",Fe:"Extraverted Feeling — reads the room, keeps people in harmony."};
@@ -261,7 +274,7 @@ function go(name){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===name));window.scrollTo(0,0);
 if(name==='saved')renderSaved();}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-function start(){answers=[];idx=0;finishing=false;$('testHome').style.display='none';$('quiz').style.display='block';showQ();}
+function start(){answers=[];idx=0;finishing=false;llEvt('test_start');$('testHome').style.display='none';$('quiz').style.display='block';showQ();}
 $('startBtn').onclick=start;
 function showQ(){const[axis,q,choices]=Q[idx];
 $('qmeta').textContent="QUESTION "+(idx+1)+" OF "+Q.length+" · ANSWER STRAIGHT";
@@ -321,22 +334,127 @@ ${archCard(r.archKey)}
 <p><b>Rubs:</b> ${a.rub.map(k=>ARCH[k].name).join(" · ")}</p>
 <p class="small">Rub isn't enemy. Rub is friction that teaches — if both of you can stand the heat.</p></div>
 ${compareHTML(r)}
-<button class="bigbtn" id="shareBtn">Share my result</button>
+<button class="bigbtn" id="shareBtn">Share my card</button>
+<button class="ghostbtn" id="shareTextBtn" style="width:100%">Copy my result as text</button>
 <div class="row"><button class="ghostbtn" id="retakeBtn">Retake the test</button><button class="ghostbtn" data-go2="types">See all ten cards</button></div>
 <p class="small center">Same four-letter system as INTJ / ENFP. Not the official MBTI test — no test on a phone is. This one just refuses to bore you.</p>`;}
 function finish(){if(finishing)return;finishing=true;const r=score(answers);lastResult=r;
 try{const saved=loadSaved();
 saved.unshift({code:r.code,archKey:r.archKey,axisPct:r.axisPct,traits:r.traits,date:new Date().toISOString()});
 localStorage.setItem('ad-results',JSON.stringify(saved.slice(0,30)));}catch(e){}
-$('resultBox').innerHTML=resultHTML(r,new Date().toLocaleDateString());wireResult();go('result');
+$('resultBox').innerHTML=resultHTML(r,new Date().toLocaleDateString());wireResult();go('result');llEvt('test_complete',{code:r.code,card:r.archKey});
 $('quiz').style.display='none';$('testHome').style.display='block';}
-function wireResult(){const s=$('shareBtn');if(s)s.onclick=async()=>{const a=ARCH[lastResult.archKey];
-const text=`I'm ${lastResult.code} — ${T16[lastResult.code][0]} — and my card is ${a.name}. "${a.line}" Take the After Dark personality test: https://www.leonlink.net/games/personality-test.html`;
-try{if(navigator.share)await navigator.share({title:"After Dark — Personality Test",text});
-else{await navigator.clipboard.writeText(text);s.textContent="Copied — paste it anywhere";}}
-catch(e){if(e&&e.name==='AbortError')return;
-try{await navigator.clipboard.writeText(text);s.textContent="Copied — paste it anywhere";}
-catch(e2){s.textContent="Couldn't share — screenshot your card";}}};
+const SHARE_URL="leonlink.net/games/personality-test.html";
+function resultText(){const a=ARCH[lastResult.archKey];
+return `I'm ${lastResult.code} — ${T16[lastResult.code][0]} — and my card is ${a.name}. "${a.line}" Take the After Dark personality test: https://www.leonlink.net/games/personality-test.html`;}
+function saveBlob(blob,name){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true;}catch(e){return false;}}
+const _artCache={};
+function loadArt(src){if(_artCache[src])return _artCache[src];return _artCache[src]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{delete _artCache[src];rej(new Error('art'));};im.src=src;});}
+function waitFonts(){const p=[];try{if(document.fonts&&document.fonts.ready)p.push(document.fonts.ready);
+if(document.fonts&&document.fonts.load){
+p.push(document.fonts.load('900 140px "Cinzel Decorative"','INTJ'));
+p.push(document.fonts.load('700 54px Cinzel','The Lantern Keeper'));
+p.push(document.fonts.load('italic 400 37px "EB Garamond"','You carry light into dark places. Quietly.'));
+p.push(document.fonts.load('700 26px Cinzel','LEONLINK PRESENTS'));}}catch(e){}
+return Promise.race([Promise.all(p).catch(()=>{}),new Promise(r=>setTimeout(r,1800))]);}
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function coverArt(c,img,x,y,w,h,fy){const iw=img.naturalWidth||360,ih=img.naturalHeight||725;
+const sc=Math.max(w/iw,h/ih),sw=w/sc,sh=h/sc,sx=(iw-sw)/2,sy=(ih-sh)*Math.min(1,Math.max(0,fy));
+c.drawImage(img,sx,sy,sw,sh,x,y,w,h);}
+function wrapLines(c,text,maxW){const words=String(text).split(/\s+/),lines=[];let cur='';
+for(const w of words){const t=cur?cur+' '+w:w;if(cur&&c.measureText(t).width>maxW){lines.push(cur);cur=w;}else cur=t;}
+if(cur)lines.push(cur);return lines;}
+async function buildShareCard(r){
+await waitFonts();
+const img=await Promise.race([loadArt('/img/personality/'+ARCH[r.archKey].img+'.svg').catch(()=>null),new Promise(res=>setTimeout(()=>res(null),3500))]);
+const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#07060a');g.addColorStop(.55,'#0b0710');g.addColorStop(1,'#140910');c.fillStyle=g;c.fillRect(0,0,W,H);
+g=c.createRadialGradient(W*.5,H*.1,10,W*.5,H*.1,W*.75);g.addColorStop(0,'rgba(122,20,32,.42)');g.addColorStop(1,'rgba(122,20,32,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+g=c.createRadialGradient(W*.5,H*1.02,10,W*.5,H*1.02,W*.7);g.addColorStop(0,'rgba(232,163,61,.22)');g.addColorStop(1,'rgba(232,163,61,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
+g=c.createRadialGradient(W/2,H/2,H*.36,W/2,H/2,H*.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');c.fillStyle=g;c.fillRect(0,0,W,H);
+/* double gold frame */
+c.strokeStyle='rgba(232,163,61,.85)';c.lineWidth=4;rrect(c,34,34,W-68,H-68,30);c.stroke();
+c.strokeStyle='rgba(232,163,61,.3)';c.lineWidth=1.5;rrect(c,48,48,W-96,H-96,22);c.stroke();
+/* corner marks */
+c.fillStyle='#e8a33d';[[48,48],[W-48,48],[48,H-48],[W-48,H-48]].forEach(([x,y])=>{c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillRect(-6,-6,12,12);c.restore();});
+c.textAlign='center';c.textBaseline='middle';
+/* kicker */
+try{c.letterSpacing='9px';}catch(e){}
+c.font='700 26px Cinzel, Georgia, serif';c.fillStyle='#e8a33d';c.fillText('LEONLINK PRESENTS',W/2,100);
+try{c.letterSpacing='0px';}catch(e){}
+/* art panel */
+const ax=110,ay=136,aw=860,ah=646;
+c.save();rrect(c,ax+6,ay+10,aw,ah,30);c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=40;c.fillStyle='#120d1a';c.fill();c.restore();
+c.save();rrect(c,ax,ay,aw,ah,30);c.clip();
+if(img){coverArt(c,img,ax,ay,aw,ah,.2);}
+g=c.createLinearGradient(0,ay+ah*.5,0,ay+ah);g.addColorStop(0,'rgba(7,6,10,0)');g.addColorStop(1,'rgba(7,6,10,.88)');c.fillStyle=g;c.fillRect(ax,ay+ah*.5,aw,ah*.5);
+c.restore();
+c.strokeStyle='rgba(232,163,61,.85)';c.lineWidth=4;rrect(c,ax,ay,aw,ah,30);c.stroke();
+/* code */
+const a=ARCH[r.archKey];
+c.fillStyle='#ffd98a';c.font='900 142px "Cinzel Decorative", Cinzel, Georgia, serif';
+c.shadowColor='rgba(232,163,61,.5)';c.shadowBlur=34;c.fillText(r.code,W/2,884);c.shadowBlur=0;c.shadowColor='transparent';
+/* archetype name */
+c.fillStyle='#f0e4c8';c.font='700 54px Cinzel, Georgia, serif';c.fillText(a.name,W/2,988);
+/* motto, wrapped and shrunk to fit two lines */
+let lines=(()=>{c.font='italic 400 37px "EB Garamond", Georgia, serif';let L=wrapLines(c,a.line,900);if(L.length>2){c.font='italic 400 31px "EB Garamond", Georgia, serif';L=wrapLines(c,a.line,920);}return L;})();
+c.fillStyle='#ffd98a';
+const step=lines.length>2?36:46, startY=1046-(lines.length-1)*step/2;
+lines.slice(0,3).forEach((ln,i)=>c.fillText(ln,W/2,startY+i*step));
+/* divider ornament */
+const dy=1130;
+c.strokeStyle='rgba(232,163,61,.55)';c.lineWidth=2;
+c.beginPath();c.moveTo(W/2-150,dy);c.lineTo(W/2-24,dy);c.moveTo(W/2+24,dy);c.lineTo(W/2+150,dy);c.stroke();
+c.save();c.translate(W/2,dy);c.rotate(Math.PI/4);c.fillStyle='#e8a33d';c.fillRect(-7,-7,14,14);c.restore();
+/* footer */
+c.fillStyle='#e8a33d';c.font='700 25px Cinzel, Georgia, serif';
+try{c.letterSpacing='3px';}catch(e){}
+c.fillText('AFTER DARK · FREE PERSONALITY TEST',W/2,1190);
+try{c.letterSpacing='1px';}catch(e){}
+c.fillStyle='#f0e4c8';c.font='600 30px Cinzel, Georgia, serif';c.fillText(SHARE_URL,W/2,1240);
+try{c.letterSpacing='0px';}catch(e){}
+return cv;}
+async function shareCardNow(){
+const s=$('shareBtn');if(!s||!lastResult||s.dataset.busy)return;
+const r=lastResult,fname='after-dark-'+r.code+'.png',text=resultText();
+clearTimeout(shareCardNow._t);s.dataset.busy='1';s.disabled=true;s.textContent='Making your card…';llEvt('share_card');
+let keep='Share my card';
+try{
+const cv=await buildShareCard(r);
+const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+if(!blob)throw new Error('no blob');
+const file=typeof File==='function'?new File([blob],fname,{type:'image/png'}):null;
+const canFile=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));
+if(canFile){
+try{await navigator.share({files:[file],title:'After Dark — Personality Test',text});keep='Card shared';llEvt('share_card_sent');}
+catch(e){if(e&&e.name==='AbortError'){s.dataset.busy='';s.disabled=false;s.textContent='Share my card';return;}}
+}
+if(keep==='Share my card'){
+if(saveBlob(blob,fname)){keep='Card saved — attach it to your post';llEvt('share_card_saved');}
+else throw new Error('save failed');
+}
+}catch(e){
+/* last resort: the old share-text path */
+try{if(navigator.share)await navigator.share({title:'After Dark — Personality Test',text});
+else{await navigator.clipboard.writeText(text);keep='Copied — paste it anywhere';}llEvt('share_text');}
+catch(e2){if(e2&&e2.name==='AbortError'){keep='Share my card';}else keep="Couldn't make the card — try Copy my result as text";}
+}
+s.dataset.busy='';s.disabled=false;s.textContent=keep;
+shareCardNow._t=setTimeout(()=>{const el=$('shareBtn');if(el){el.textContent='Share my card';el.disabled=false;el.dataset.busy='';}},5200);
+}
+async function shareTextNow(){
+const b=$('shareTextBtn');if(!b||!lastResult)return;
+const text=resultText();llEvt('share_text');let msg='Copy my result as text';
+try{
+if(navigator.share){await navigator.share({title:'After Dark — Personality Test',text});msg='Shared';}
+else{await navigator.clipboard.writeText(text);msg='Copied — paste it anywhere';}
+}catch(e){if(e&&e.name==='AbortError')return;
+try{await navigator.clipboard.writeText(text);msg='Copied — paste it anywhere';}catch(e2){msg="Couldn't copy — select the text above";}}
+b.textContent=msg;clearTimeout(shareTextNow._t);
+shareTextNow._t=setTimeout(()=>{const el=$('shareTextBtn');if(el)el.textContent='Copy my result as text';},3500);
+}
+function wireResult(){const s=$('shareBtn');if(s)s.onclick=shareCardNow;
+const st=$('shareTextBtn');if(st)st.onclick=shareTextNow;
 wireCompare(lastResult);const rt=$('retakeBtn');if(rt)rt.onclick=()=>{go('test');start();};
 document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));}
 $('resultBox').innerHTML=`<div class="card" style="margin-top:22px"><h3>No result yet</h3><p>The mirror's waiting. 32 questions, four minutes, one honest code.</p><button class="bigbtn" onclick="go('test');start()">Start the test</button></div>`;
@@ -351,7 +469,7 @@ document.querySelectorAll('[data-saved]').forEach(b=>b.onclick=()=>{const r=save
 $('resultBox').innerHTML=resultHTML(r,new Date(r.date).toLocaleDateString());wireResult();go('result');});}
 /* intro */
 const intro=$('intro');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-setTimeout(()=>intro.classList.add('gone'),reduced?1200:5000);
+setTimeout(()=>intro.classList.add('gone'),reduced?900:1600);
 intro.onclick=()=>intro.classList.add('gone');
 /* install */
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
