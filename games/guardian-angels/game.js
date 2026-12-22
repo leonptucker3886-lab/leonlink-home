@@ -1456,7 +1456,7 @@ function showResultModal(g, r) {
       <div class="result-stat"><b>${acc}%</b><small>Health left</small></div>
       <div class="result-stat"><b>${r.timeBonus ? 'Under' : 'Over'}</b><small>Par ${fmtTime(cfg.par)}</small></div>
     </div>
-    <div class="result-grade g-${grade}"><b>${grade}</b><span><strong>Mission grade${r.newBest && r.firstClear ? ' · New best' : r.newBest ? ' · New best' : ''}</strong><small>${g.careMax ? 'Care accuracy ' + careAcc + '%' : 'No care steps'}${g.bestCombo > 1 ? ' · Best streak ×' + g.bestCombo : ''} · ${r.timeBonus ? 'under' : 'over'} par</small></span></div>`;
+    <div class="result-grade g-${grade}"><b>${grade}</b><span><strong>Mission grade${r.newBest && r.firstClear ? ' · New best' : r.newBest ? ' · New best' : ''}</strong><small>Health ${acc}%${g.careMax ? ' · Care accuracy ' + careAcc + '%' : ''}${g.bestCombo > 1 ? ' · Best streak ×' + g.bestCombo : ''} · ${r.timeBonus ? 'under' : 'over'} par</small></span></div>`;
   if (g.combat && g.combat.enemies.length) html += `<div class="result-combat"><b>${g.combat.kills}</b> hostile${g.combat.kills === 1 ? '' : 's'} neutralized · <b>${g.combat.killsPlayer}</b> by your carbine · <b>${g.combat.shots}</b> rounds fired</div>`;
   if (g.careSteps || g.hoists || g.digs) html += `<div class="result-combat result-care"><b>${g.careSteps}</b> care steps done${g.careMax ? ` · <b>${careAcc}%</b> care accuracy` : ''}${g.bestCombo > 1 ? ` · best streak ×<b>${g.bestCombo}</b>` : ''}${g.digs ? ` · <b>${g.digs}</b> dug out` : ''}${g.hoists ? ` · <b>${g.hoists}</b> pulled from the sea` : ''}</div>`;
   if (r.promoted) {
