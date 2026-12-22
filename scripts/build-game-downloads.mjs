@@ -26,9 +26,9 @@ const TEXT_EXTS = new Set(['.html', '.htm', '.css', '.js', '.mjs', '.json', '.we
 const SKIP_EXTS = new Set(['.md']);
 
 const SLUG_OVERRIDE = {
-  'https://threadglow.vercel.app': 'threadglow',
-  'https://sugar-fiends-holiday-2026.vercel.app': 'mushroom-pop',
-  'https://loudspeaker-gold.vercel.app/source/neon-flush/pp.html': 'neon-flush',
+  'https://threadglow.leonlink.net': 'threadglow',
+  'https://mushroompop.leonlink.net': 'mushroom-pop',
+  'https://arcade.leonlink.net/source/neon-flush/pp.html': 'neon-flush',
   'https://ashfall.leonlink.net/': 'ashfall'
 };
 
