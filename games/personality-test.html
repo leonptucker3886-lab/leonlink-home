@@ -4,7 +4,7 @@
 <title>After Dark — Personality Test | LeonLink Presents</title><link rel="canonical" href="https://www.leonlink.net/games/personality-test.html">
 <meta name="description" content="Free personality test. 32 story questions. Get your 16-type code — INTJ, ENFP and the rest — plus your painted archetype. No account. Stays on your phone.">
 <meta name="theme-color" content="#07060a">
-<meta name="version" content="1.0.2">
+<meta name="version" content="1.1.0">
 <link rel="manifest" href="/games/personality-test.webmanifest">
 <link rel="icon" href="/img/personality/crossroads.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,6 +44,10 @@ button{font-family:Cinzel,serif;cursor:pointer}
 .bigbtn{display:block;width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(180deg,#f4bc5e,#d98a24);color:#241300;font-size:17px;font-weight:700;letter-spacing:.1em;box-shadow:0 0 22px rgba(232,163,61,.45);margin:12px 0}
 .ghostbtn{display:block;width:100%;padding:13px;border-radius:16px;background:rgba(16,12,24,.85);color:#f0e4c8;border:1px solid rgba(232,163,61,.65);font-size:15px;letter-spacing:.08em;margin:10px 0}
 .row{display:flex;gap:10px}.row>*{flex:1}
+.sharerow{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sharerow a{flex:1;min-width:130px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;border:1px solid rgba(232,163,61,.65);border-radius:16px;padding:12px;color:#e8a33d;background:rgba(16,12,24,.85);text-decoration:none;font-family:Cinzel,serif;font-weight:700;font-size:14px;letter-spacing:.08em}
+.sharerow a:hover,.sharerow a:active{border-color:#e8a33d;color:#fff}
+.rarity{font-size:16px;color:#cbb98d;text-align:center;margin:6px 0 2px}
 .guide{display:flex;gap:14px;align-items:center}
 .guide .wiz{position:relative;width:118px;flex:0 0 118px}
 .guide .wiz img{width:118px;height:150px;object-fit:cover;object-position:center 18%;border-radius:60px 60px 14px 14px;border:2px solid rgba(232,163,61,.7);animation:bob 3.2s ease-in-out infinite}
@@ -121,13 +125,14 @@ button{font-family:Cinzel,serif;cursor:pointer}
  <div class="hero"><img class="bg" src="/img/personality/wizard.svg" alt="Painted wizard casting lightning over the night square, dog at his feet">
   <div class="in"><div class="eyebrow">PERSONALITY TEST · FREE</div>
   <h1>Who are you<br>after <span>dark?</span></h1>
-  <p>32 story choices. No agree-or-disagree grid. Get your code — INTJ, ENFP, whichever one is actually you — and the painted card that goes with it.</p></div></div>
+  <p>32 story choices — or 16 in a quick read. No agree-or-disagree grid. Get your code — INTJ, ENFP, whichever one is actually you — and the painted card that goes with it.</p></div></div>
  <div id="testHome">
   <div class="card guide"><div class="wiz"><img src="/img/personality/fortune.svg" alt="Painted fortune teller with lightning crystal ball"><span class="bolt">⚡</span></div>
    <div><h2 style="margin-top:0">Answer like nobody's watching.</h2>
    <p style="margin:4px 0">First instinct. That's the honest one. The wizard can tell when you're performing.</p>
-   <p class="hand" style="margin:2px">— takes about four minutes</p></div></div>
-  <button class="bigbtn" id="startBtn">Start the test</button>
+   <p class="hand" style="margin:2px">— full read: about four minutes · quick read: about two</p></div></div>
+  <button class="bigbtn" id="startBtn">Start the full test</button>
+  <button class="ghostbtn" id="quickBtn">Quick read — 16 questions, about 2 minutes</button>
   <div class="row"><button class="ghostbtn" data-go="types">See the 10 cards</button><button class="ghostbtn" data-go="saved">My saved results</button></div>
   <p class="small center">No account. No ads. Nothing leaves this phone.<br>Built on the same four-letter system as INTJ / ENFP — not the official MBTI test, and it won't pretend to be.</p>
  </div>
@@ -153,7 +158,7 @@ button{font-family:Cinzel,serif;cursor:pointer}
  <button class="ghostbtn" id="checkBtn">Check for updates</button>
  <p class="small" id="updMsg"></p></div>
  <div class="card"><h3>How the code works</h3>
- <p>Four axes, eight story questions each: where your energy goes (E/I), how you take in the world (S/N), how you decide (T/F), and how you live in time (J/P). Your percentages show how hard each letter leans. Close to 50 means you swing both ways — that's real, not a broken result.</p>
+ <p>Four axes, eight story questions each (four in the quick read): where your energy goes (E/I), how you take in the world (S/N), how you decide (T/F), and how you live in time (J/P). Your percentages show how hard each letter leans. Close to 50 means you swing both ways — that's real, not a broken result.</p>
  <p>Under the code sits your function stack: the four tools your mind reaches for, in order. That's the advanced part most tests hide.</p></div>
 </section>
 </main>
@@ -166,7 +171,7 @@ button{font-family:Cinzel,serif;cursor:pointer}
 </nav>
 <script>
 "use strict";
-const VERSION="1.0.2";document.getElementById('ver').textContent="v"+VERSION;
+const VERSION="1.1.0";document.getElementById('ver').textContent="v"+VERSION;
 const $=id=>document.getElementById(id);
 function llEvt(n,p){try{if(typeof window.va==='function')window.va('event',Object.assign({name:n},p||{}))}catch(e){}}
 const ARCH={
@@ -268,51 +273,71 @@ const Q=[
 ["JP","Your to-do list is…",[["Written, checked off, satisfying.","J",2,"hearthkeeper"],["In my head, but it's handled.","J",1,"fixer"],["A suggestion. The day decides.","P",2,"moonwatcher"],["What list?","P",1,"ridge"]]],
 ["JP","Finishing a project feels better than starting one.",[["Yes. Closed loops let me breathe.","J",2,"watchdog"],["Mostly — done is a good feeling.","J",1,"fixer"],["No — starting is the alive part.","P",2,"trailblazer"],["Finishing is fine. Starting is electric.","P",1,"storm"]]],
 ["JP","Pick your road-trip style:",[["Route planned, stops picked, tank full.","J",2,"fixer"],["Loose plan, firm destination.","J",1,"lantern"],["Point the truck and see.","P",2,"ridge"],["Detours are the whole point.","P",1,"trailblazer"]]]];
-let answers=[],idx=0,lastResult=null,finishing=false;
+let answers={},active=[],step=0,mode='full',lastResult=null,finishing=false;
 function loadSaved(){try{const v=JSON.parse(localStorage.getItem('ad-results')||'[]');return Array.isArray(v)?v.filter(r=>r&&T16[r.code]&&ARCH[r.archKey]&&Array.isArray(r.axisPct)&&Array.isArray(r.traits)):[];}catch(e){return[];}}
 function go(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('scr-'+name).classList.add('on');
 document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.go===name));window.scrollTo(0,0);
 if(name==='saved')renderSaved();}
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
-function start(){answers=[];idx=0;finishing=false;llEvt('test_start');$('testHome').style.display='none';$('quiz').style.display='block';showQ();}
-$('startBtn').onclick=start;
-function showQ(){const[axis,q,choices]=Q[idx];
-$('qmeta').textContent="QUESTION "+(idx+1)+" OF "+Q.length+" · ANSWER STRAIGHT";
-$('qbar').style.width=((idx)/Q.length*100)+"%";$('qtext').textContent=q;
-$('backBtn').style.visibility=idx?"visible":"hidden";
-const order=[0,1,2,3].map(k=>(idx%4+k)%4);
-$('choices').innerHTML=order.map((i,pos)=>`<button class="choice${answers[idx]===i?' sel':''}" data-i="${i}"><b>${"ABCD"[pos]}</b>${choices[i][0]}</button>`).join('');
-document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{answers[idx]=+b.dataset.i;idx++;if(idx<Q.length)showQ();else finish();});}
-$('backBtn').onclick=()=>{if(idx>0){idx--;showQ();}};
-const ARCH_SLOTS={};Q.forEach(q=>q[2].forEach(c=>ARCH_SLOTS[c[3]]=(ARCH_SLOTS[c[3]]||0)+1));
-function score(ans){const pole={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0},cnt={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0},arch={},archW={},archFirst={},firstPole={};
-ans.forEach((a,i)=>{const c=Q[i][2][a];pole[c[1]]+=c[2];cnt[c[1]]++;
+const AXIS_IDX={};Q.forEach((q,i)=>{const a=q[0];(AXIS_IDX[a]=AXIS_IDX[a]||[]).push(i);});
+const QUICK_OFFSETS=[0,2,5,7];
+function activeIndices(m){if(m!=='quick')return Q.map((_,i)=>i);const out=[];Object.keys(AXIS_IDX).forEach(a=>{const arr=AXIS_IDX[a];QUICK_OFFSETS.forEach(o=>{if(arr[o]!==undefined)out.push(arr[o]);});});return out;}
+function modeLabel(m){return m==='quick'?'Quick read · 16 questions':'Full read · 32 questions';}
+function slotsFor(list){const s={};list.forEach(qi=>Q[qi][2].forEach(c=>s[c[3]]=(s[c[3]]||0)+1));return s;}
+function start(which){mode=which==='quick'?'quick':'full';active=activeIndices(mode);answers={};step=0;finishing=false;llEvt('test_start',{mode});$('testHome').style.display='none';$('quiz').style.display='block';showQ();}
+$('startBtn').onclick=()=>start('full');
+$('quickBtn').onclick=()=>start('quick');
+function showQ(){const qi=active[step],[axis,q,choices]=Q[qi];
+$('qmeta').textContent="QUESTION "+(step+1)+" OF "+active.length+" · ANSWER STRAIGHT";
+$('qbar').style.width=((step)/active.length*100)+"%";$('qtext').textContent=q;
+$('backBtn').style.visibility=step?"visible":"hidden";
+const order=[0,1,2,3].map(k=>(qi%4+k)%4);
+$('choices').innerHTML=order.map((i,pos)=>`<button class="choice${answers[qi]===i?' sel':''}" data-i="${i}"><b>${"ABCD"[pos]}</b>${choices[i][0]}</button>`).join('');
+document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{answers[qi]=+b.dataset.i;step++;if(step<active.length)showQ();else finish();});}
+$('backBtn').onclick=()=>{if(step>0){step--;showQ();}};
+function score(ans,list){
+list=list&&list.length?list:active;
+const pole={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0},cnt={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0},arch={},archW={},archFirst={},firstPole={},maxPts={};
+let order=0;
+list.forEach(qi=>{const a=ans[qi];if(a===undefined)return;const q=Q[qi],c=q[2][a];pole[c[1]]+=c[2];cnt[c[1]]++;
 arch[c[3]]=(arch[c[3]]||0)+1;archW[c[3]]=(archW[c[3]]||0)+c[2];
-if(!(c[3] in archFirst))archFirst[c[3]]=i;
-if(!(Q[i][0] in firstPole))firstPole[Q[i][0]]=c[1];});
+if(!(c[3] in archFirst))archFirst[c[3]]=order;
+if(!(q[0] in firstPole))firstPole[q[0]]=c[1];
+maxPts[q[0]]=(maxPts[q[0]]||0)+Math.max.apply(null,q[2].map(x=>x[2]));
+order++;});
 const axes=[["EI","E","I","Extraverted","Introverted"],["SN","S","N","Sensing","Intuitive"],["TF","T","F","Thinking","Feeling"],["JP","J","P","Judging","Perceiving"]];
 let code="",axisPct=[];
 axes.forEach(([k,a,b,an,bn])=>{
 /* Signed percent: 50 = dead even, 75 = every answer leaned this way gently,
-   100 = every answer leaned this way hard. (Share-of-points called gentle 100.) */
-const pa=Math.round(50+(pole[a]-pole[b])*100/32);
+   100 = every answer leaned this way hard. (Share-of-points called gentle 100.)
+   Divisor = 2x the most points an axis can earn with the questions asked
+   (32 for the full test, 16 for the quick read). */
+const div=2*(maxPts[k]||16);
+const pa=Math.round(50+(pole[a]-pole[b])*100/div);
 /* Exact tie: more answers leaning that way wins; still tied, first instinct wins.
    (Ties used to always go to E/S/T/J, making ESTJ twice as likely as INFP.) */
 const win=pole[a]!==pole[b]?(pole[a]>pole[b]?a:b):cnt[a]!==cnt[b]?(cnt[a]>cnt[b]?a:b):firstPole[k];
 code+=win;axisPct.push({a,b,an,bn,pa,pb:100-pa,win,winPct:Math.max(pa,100-pa)});});
-/* Card score = share of its chances you took. Cards get unequal chances
-   (Fixer 18 options, Trailblazer 9), so raw votes buried the rare cards. */
+/* Card score = share of its chances you took, measured only over the questions asked. */
+const slots=slotsFor(list);
 const archKey=Object.keys(arch).sort((x,y)=>
-(arch[y]/ARCH_SLOTS[y]-arch[x]/ARCH_SLOTS[x])||(archW[y]-archW[x])||(arch[y]-arch[x])||(archFirst[x]-archFirst[y]))[0];
+(arch[y]/slots[y]-arch[x]/slots[x])||(archW[y]-archW[x])||(arch[y]-arch[x])||(archFirst[x]-archFirst[y]))[0];
 const traits=[["Spark",axisPct[0].pa],["Wonder",axisPct[1].pb],["Heart",axisPct[2].pb],["Grit",axisPct[3].pa],["Wild",axisPct[3].pb]];
-return{code,axisPct,archKey,traits};}
+return{code,axisPct,archKey,traits,mode:list.length===Q.length?'full':'quick',asked:list.length};}
 function archCard(key,sub){const a=ARCH[key];return `<div class="archcard"><img src="/img/personality/${a.img}.svg" alt="Painted card: ${a.name}"><div class="plate"><h2>${a.name}</h2><p>${sub||a.line}</p></div></div>`;}
+const RARITY={INTJ:"2-4",INTP:"3-5",ENTJ:"2-5",ENTP:"3-4",INFJ:"1-3",INFP:"4-5",ENFJ:"2-5",ENFP:"6-8",ISTJ:"11-14",ISFJ:"9-14",ESTJ:"8-12",ESFJ:"9-13",ISTP:"5",ISFP:"5-9",ESTP:"4",ESFP:"4-9"};
+function cmpUrl(r){return `https://www.leonlink.net/games/personality-test.html?c=${r.code}&a=${r.archKey}`;}
+function challengeText(r){const a=ARCH[r.archKey];return `I'm ${r.code} — ${T16[r.code][0]} — and my card is ${a.name}. "${a.line}" What's your code?`;}
+function shareRowHTML(r){const u=cmpUrl(r),t=challengeText(r);
+return `<div class="sharerow" aria-label="Share your result"><a id="shareX" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(t)}&url=${encodeURIComponent(u)}" target="_blank" rel="noopener">Post on X</a><a id="shareWA" href="https://wa.me/?text=${encodeURIComponent(t+" "+u)}" target="_blank" rel="noopener">WhatsApp</a></div>`;}
 function resultHTML(r,dateStr){const a=ARCH[r.archKey],t=T16[r.code];
 const stack=t[1].split(" ");
 return `<h2 class="center" style="margin-top:18px;font-size:26px">The cards have spoken</h2>
+<p class="small center" style="margin:0">${modeLabel(r.mode)}</p>
 <div class="code">${r.code}</div>
 <p class="center" style="margin:2px"><b style="font-family:Cinzel,serif">${t[0]}</b> · ${dateStr||""}</p>
 <p style="font-size:21px">${t[2]}</p>
+<p class="rarity">About ${RARITY[r.code]}% of people share this code. Rough estimate from published samples.</p>
 ${archCard(r.archKey)}
 <div class="card"><h3>Your four axes</h3>${r.axisPct.map(x=>`<div class="axis"><div class="lab"><span>${x.a} · ${x.an} ${x.pa}%</span><span>${x.pb}% ${x.bn} · ${x.b}</span></div><div class="bar"><i style="width:${x.pa}%"></i><em></em></div></div>`).join('')}
 <p class="small">Close to the middle line means you swing both ways. That's not a broken result — that's a person.</p></div>
@@ -336,17 +361,18 @@ ${archCard(r.archKey)}
 ${compareHTML(r)}
 <button class="bigbtn" id="shareBtn">Share my card</button>
 <button class="ghostbtn" id="shareTextBtn" style="width:100%">Copy my result as text</button>
+${shareRowHTML(r)}
 <div class="row"><button class="ghostbtn" id="retakeBtn">Retake the test</button><button class="ghostbtn" data-go2="types">See all ten cards</button></div>
 <p class="small center">Same four-letter system as INTJ / ENFP. Not the official MBTI test — no test on a phone is. This one just refuses to bore you.</p>`;}
-function finish(){if(finishing)return;finishing=true;const r=score(answers);lastResult=r;
+function finish(){if(finishing)return;finishing=true;const r=score(answers,active);r.mode=mode;r.asked=active.length;lastResult=r;
 try{const saved=loadSaved();
-saved.unshift({code:r.code,archKey:r.archKey,axisPct:r.axisPct,traits:r.traits,date:new Date().toISOString()});
+saved.unshift({code:r.code,archKey:r.archKey,axisPct:r.axisPct,traits:r.traits,mode:r.mode,date:new Date().toISOString()});
 localStorage.setItem('ad-results',JSON.stringify(saved.slice(0,30)));}catch(e){}
-$('resultBox').innerHTML=resultHTML(r,new Date().toLocaleDateString());wireResult();go('result');llEvt('test_complete',{code:r.code,card:r.archKey});
+$('resultBox').innerHTML=resultHTML(r,new Date().toLocaleDateString());wireResult();go('result');llEvt('test_complete',{code:r.code,card:r.archKey,mode:r.mode});
 $('quiz').style.display='none';$('testHome').style.display='block';}
 const SHARE_URL="leonlink.net/games/personality-test.html";
 function resultText(){const a=ARCH[lastResult.archKey];
-return `I'm ${lastResult.code} — ${T16[lastResult.code][0]} — and my card is ${a.name}. "${a.line}" Take the After Dark personality test: https://www.leonlink.net/games/personality-test.html`;}
+return `I'm ${lastResult.code} — ${T16[lastResult.code][0]} — and my card is ${a.name}. "${a.line}" What's your code? Take the free After Dark test: https://www.leonlink.net/games/personality-test.html`;}
 function saveBlob(blob,name){try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true;}catch(e){return false;}}
 const _artCache={};
 function loadArt(src){if(_artCache[src])return _artCache[src];return _artCache[src]=new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>{delete _artCache[src];rej(new Error('art'));};im.src=src;});}
@@ -407,11 +433,13 @@ c.strokeStyle='rgba(232,163,61,.55)';c.lineWidth=2;
 c.beginPath();c.moveTo(W/2-150,dy);c.lineTo(W/2-24,dy);c.moveTo(W/2+24,dy);c.lineTo(W/2+150,dy);c.stroke();
 c.save();c.translate(W/2,dy);c.rotate(Math.PI/4);c.fillStyle='#e8a33d';c.fillRect(-7,-7,14,14);c.restore();
 /* footer */
-c.fillStyle='#e8a33d';c.font='700 25px Cinzel, Georgia, serif';
+c.fillStyle='#f0e4c8';c.font='700 38px Cinzel, Georgia, serif';
+c.fillText("What's your code?",W/2,1178);
+c.fillStyle='#e8a33d';c.font='700 23px Cinzel, Georgia, serif';
 try{c.letterSpacing='3px';}catch(e){}
-c.fillText('AFTER DARK · FREE PERSONALITY TEST',W/2,1190);
+c.fillText('AFTER DARK · FREE PERSONALITY TEST',W/2,1228);
 try{c.letterSpacing='1px';}catch(e){}
-c.fillStyle='#f0e4c8';c.font='600 30px Cinzel, Georgia, serif';c.fillText(SHARE_URL,W/2,1240);
+c.fillStyle='#f0e4c8';c.font='600 29px Cinzel, Georgia, serif';c.fillText(SHARE_URL,W/2,1270);
 try{c.letterSpacing='0px';}catch(e){}
 return cv;}
 async function shareCardNow(){
@@ -455,15 +483,17 @@ shareTextNow._t=setTimeout(()=>{const el=$('shareTextBtn');if(el)el.textContent=
 }
 function wireResult(){const s=$('shareBtn');if(s)s.onclick=shareCardNow;
 const st=$('shareTextBtn');if(st)st.onclick=shareTextNow;
-wireCompare(lastResult);const rt=$('retakeBtn');if(rt)rt.onclick=()=>{go('test');start();};
+const sx=$('shareX');if(sx)sx.addEventListener('click',()=>llEvt('share_x',{mode:lastResult.mode}));
+const sw=$('shareWA');if(sw)sw.addEventListener('click',()=>llEvt('share_whatsapp',{mode:lastResult.mode}));
+wireCompare(lastResult);const rt=$('retakeBtn');if(rt)rt.onclick=()=>{go('test');start(mode);};
 document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));}
-$('resultBox').innerHTML=`<div class="card" style="margin-top:22px"><h3>No result yet</h3><p>The mirror's waiting. 32 questions, four minutes, one honest code.</p><button class="bigbtn" onclick="go('test');start()">Start the test</button></div>`;
+$('resultBox').innerHTML=`<div class="card" style="margin-top:22px"><h3>No result yet</h3><p>The mirror's waiting. 32 questions, or a 16-question quick read. One honest code.</p><button class="bigbtn" onclick="go('test');start()">Start the test</button></div>`;
 $('typeGrid').innerHTML=Object.entries(ARCH).map(([k,a])=>`<button class="typecell" data-arch="${k}"><img loading="lazy" src="/img/personality/${a.img}.svg" alt="Painted card: ${a.name}"><div><b>${a.name}</b><span>${a.line}</span></div></button>`).join('');
 document.querySelectorAll('[data-arch]').forEach(b=>b.onclick=()=>{const a=ARCH[b.dataset.arch];
 $('typeDetail').innerHTML=archCard(b.dataset.arch)+`<div class="card"><p><b>Strength.</b> ${a.strength}</p><p><b>Shadow.</b> ${a.shadow}</p><p><b>Love.</b> ${a.love}</p><p class="hand">Next move: ${a.next}</p><button class="bigbtn" onclick="go('test');start()">Which one am I?</button></div>`;
 $('typeDetail').scrollIntoView({behavior:'smooth'});});
 function renderSaved(){const saved=loadSaved();
-$('savedList').innerHTML=saved.length?saved.map((r,i)=>`<button class="saveditem" data-saved="${i}"><img src="/img/personality/${ARCH[r.archKey].img}.svg" alt=""><span><b style="font-family:Cinzel,serif">${r.code}</b> · ${ARCH[r.archKey].name}<br><span class="small">${new Date(r.date).toLocaleDateString()}</span></span></button>`).join('')
+$('savedList').innerHTML=saved.length?saved.map((r,i)=>`<button class="saveditem" data-saved="${i}"><img src="/img/personality/${ARCH[r.archKey].img}.svg" alt=""><span><b style="font-family:Cinzel,serif">${r.code}</b> · ${ARCH[r.archKey].name}<br><span class="small">${new Date(r.date).toLocaleDateString()} · ${r.mode==='quick'?'Quick read':'Full read'}</span></span></button>`).join('')
 :`<div class="card"><p>Nothing saved yet. Your first result lands here on its own.</p></div>`;
 document.querySelectorAll('[data-saved]').forEach(b=>b.onclick=()=>{const r=saved[+b.dataset.saved];lastResult=r;
 $('resultBox').innerHTML=resultHTML(r,new Date(r.date).toLocaleDateString());wireResult();go('result');});}
