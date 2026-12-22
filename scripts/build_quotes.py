@@ -87,7 +87,9 @@ def main():
         filters.append(f'      <a class="q-filter" href="#{esc(s["id"])}" data-filter="{esc(s["id"])}">{esc(s["name"])} <span>{len(sec_quotes[s["id"]])}</span></a>')
 
     desc = (f"{total} sharp quotes from {n_people} people — military leaders, politicians, rulers, scientists, founders, "
-            f"writers, athletes and artists. Every quote has its own painted card you can share. Including a quote is not agreement.")
+            f"writers, athletes and artists. Every quote has its own painted card you can share.")
+    meta_desc = (f"{total} quotes from {n_people} leaders, scientists, founders, writers and artists, "
+                 f"each with its own painted share card.")
     og_title = "Quotes from the people who shaped history."
     og_desc = f"{total} sharp quotes. {n_people} people. Eight types. Painted cards and share cards for every one."
     ld = json.dumps({
@@ -105,7 +107,7 @@ def main():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Human Condition — Quotes by Type of Person | LeonLink</title>
-<meta name="description" content="{esc(desc)}">
+<meta name="description" content="{esc(meta_desc)}">
 <link rel="canonical" href="{CANON}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LeonLink">
@@ -127,7 +129,7 @@ def main():
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/leon-style.css?v=1">
-<link rel="stylesheet" href="/css/quotes.css?v=4">
+<link rel="stylesheet" href="/css/quotes.css?v=5">
 <link rel="stylesheet" href="/css/holiday.css?v=2">
 <script src="/js/holiday.js?v=2" defer></script>
 <script type="application/ld+json">{ld}</script>
@@ -141,7 +143,7 @@ def main():
     <a class="ll-logo" href="/">LEON<b>LINK</b></a>
     <input type="checkbox" id="llnt">
     <label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label>
-    <ul><li><a href="/" style="color:#e8a33d;font-weight:800">The Square</a></li><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/quizzes/">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/news/">News</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul>
+    <ul><li><a href="/" style="color:#e8a33d;font-weight:800">The Square</a></li><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/quizzes/">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul>
   </div>
 </header>
 
@@ -161,16 +163,6 @@ def main():
     <div class="q-cta">
       <a class="q-btn primary" href="#collection">Read the quotes</a>
       <a class="q-btn ghost" href="#collection" id="random-quote">Deal a quote</a>
-    </div>
-  </div>
-</section>
-
-<section class="q-note" aria-labelledby="disclaimer-title">
-  <div class="q-wrap">
-    <div class="q-disclaimer">
-      <p class="q-kicker">Before you read</p>
-      <h2 id="disclaimer-title">LeonLink collects these quotes. That is not agreement.</h2>
-      <p><strong>Some people here are heroes. Some are tyrants. A few are both.</strong> They sit side by side on purpose: the record includes all of them. Every quote names its source. Lines that are attributed, reported or remembered say so.</p>
     </div>
   </div>
 </section>
