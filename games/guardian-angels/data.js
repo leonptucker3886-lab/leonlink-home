@@ -32,7 +32,7 @@ export const SITE_GAME_ID = 'guardian-angels';
 export function defaultSave() {
   return {
     v: 1, started: false, rankIndex: 0, completed: [], servicePoints: 0,
-    totalRescues: 0, totalTime: 0, totalScore: 0, damaged: 0, bestTimes: {},
+    totalRescues: 0, totalTime: 0, totalScore: 0, damaged: 0, bestTimes: {}, bestGrades: {},
     skills: { rescue: 0, endurance: 0, nerve: 0, carry: 0 },
     settings: { sound: true, haptics: true, invertY: false, sensitivity: 1, quality: 'auto' },
     retired: false, retiredRank: null, commandChief: false, endingSeen: false,
@@ -55,6 +55,7 @@ export function normalizeSave(raw) {
   s.damaged = Math.max(0, Number(s.damaged) || 0);
   s.completed = Array.isArray(s.completed) ? [...new Set(s.completed.map(Number).filter(n => n >= 0 && n <= 8))].sort((a, b) => a - b) : [];
   if (!s.bestTimes || typeof s.bestTimes !== 'object') s.bestTimes = {};
+  if (!s.bestGrades || typeof s.bestGrades !== 'object') s.bestGrades = {};
   for (const sk of SKILLS) s.skills[sk.id] = Math.max(0, Math.min(sk.max, parseInt(s.skills[sk.id], 10) || 0));
   s.settings.sensitivity = Math.max(0.5, Math.min(2, Number(s.settings.sensitivity) || 1));
   if (!['auto', 'high', 'saver'].includes(s.settings.quality)) s.settings.quality = 'auto';
@@ -154,20 +155,21 @@ export const OPS = [];
 // 01 — E-1 Airman Basic → E-2 Airman
 OPS.push({
   id: 'first-light', title: 'First Light', location: 'Desert training range · Nevada', time: '1840 local', weather: 'Dust and fading light',
-  kicker: 'Operation 01 · E-1 Airman Basic', hazardName: 'Fuel-fed fireballs', par: 115,
+  kicker: 'Operation 01 · E-1 Airman Basic', hazardName: 'Hot landing zone', task: 'Clear the LZ', hotLz: true, par: 115,
   teaser: 'A training helicopter is down on the ridge during a live-fire exercise, with a real injury aboard. An OPFOR team never got the ceasefire. You are an Airman Basic. Your hands are shaking. Go anyway.',
   story: [
     'You have been in the pipeline for months. Tonight the call is not a drill. A range helicopter clipped the ridge and slid into the wash during a live-fire exercise. The range is still hot: an opposing-force team on the far ridge never got the ceasefire call, and their rounds are cracking over the wreck. One pilot is hurt and cannot walk out.',
-    'A senior PJ walks with you to the edge of the dust. Behind you, a Combat Rescue Officer, a Combat Controller, and a Security Forces defender take their positions. “I will be on the radio,” he says. “The rope is yours. They will keep heads down. You keep her alive.” Then he steps back and lets you go first.'
+    'A senior PJ walks with you to the edge of the dust. “I will be on the radio,” he says. “The gun is yours. The rope is yours. I will talk you through the rest.” Then he steps back and lets you go first.'
   ],
   note: 'Courage is not loud. It is a shaking hand that reaches out anyway.',
-  radioIn: { who: 'Senior', text: 'First Light, this is Senior. I have you on the scope. Hostiles are firing from the wreck and the pilot is hurt but talking. Return fire. Let your team work. She has a bad bleed in her right thigh. Get to her, treat the wound, and bring her to the LZ.' },
+  radioIn: { who: 'Senior', text: 'First Light, this is Senior. No backup on this ridge. Two hostiles have the range. You are the trigger. She has a bad bleed in her right thigh. Treat her, carry her to the LZ, then clear those hostiles so Dustoff can land.' },
   lines: {
     pickup: { who: 'Senior', text: 'Good. Tourniquet is holding. Bag stays low, back straight. Bring her home.' },
+    hot: { who: 'Senior', text: 'She is aboard. LZ is still hot. Drop those shooters so Dustoff can come in.' },
     deliver: [{ who: 'Capt. Marsh', text: 'You never let go. Thank you.' }],
     all: { who: 'Senior', text: 'First Light, you are clear. That is a rescue.' }, low: { who: 'Senior', text: 'You are hurt. Step out of the fire and breathe. Then go again.' }
   },
-  hazard: { types: ['ember'], freq: 6.4, warn: 2.2, damage: 24, radius: 2.8 },
+  hazard: { types: [], freq: 999, warn: 2.0, damage: 0, radius: 0 },
   zones: [{ x: -9.5, z: -12.5, r: 3.0, kind: 'fire' }, { x: -4.2, z: -14.0, r: 2.2, kind: 'fire' }],
   theme: {
     skyTop: 0x172b4c, skyHorizon: 0xf09a58, skyBottom: 0x3a2417, sun: 0xffd08a, sunDir: [-0.5, 0.16, -0.78], sunPower: 420, sunGlow: 0.6,
@@ -186,52 +188,53 @@ OPS.push({
 // 02 — E-2 Airman → E-3 Airman First Class
 OPS.push({
   id: 'white-edge', title: 'The White Edge', location: 'Alpine ridge · Cascade Range', time: '0510 local', weather: 'Dawn snow, hard crust',
-  kicker: 'Operation 02 · E-2 Airman', hazardName: 'Icefall and avalanche', par: 170,
+  kicker: 'Operation 02 · E-2 Airman', hazardName: 'Icefall and avalanche', task: 'Avalanche slope', par: 170,
   teaser: 'Two climbers are stranded above the tree line after a cornice broke. The ice is moving, and armed fighters are climbing toward them. You have one litter and two names.',
   story: [
     'A climbing pair radioed from the north face when the snow gave way. One is bruised and shocked. The other has a badly hurt leg. The helicopter can hold a hover for only a few minutes at this altitude. An armed patrol has spotted the wreck and is moving up through the rocks toward the climbers.',
-    'Your squad is on the snow with you: a Combat Rescue Officer on the net, a Combat Controller calling the air, a Security Forces defender, and a Special Reconnaissance sniper on the flank. The first rule on ice is simple: do not become the second casualty. The second rule is harder. Go slowly enough to come back.'
+    'No one else is on this face. The first rule on ice is simple: do not become the second casualty. The second rule is harder. Go slowly enough to come back. On the radio, Senior keeps you honest: dig first, treat second, carry third.'
   ],
   note: 'Strength is not refusing to feel the cold. It is feeling it and still kneeling down beside someone else.',
-  radioIn: { who: 'Senior', text: 'White Edge, weather is closing. Two climbers on the ridge and armed hostiles moving up the rocks. Your CRO, a Combat Controller, Security Forces, and an SR sniper are on the ground with you. Watch the blue-white rings on the snow. When the slope talks, move. I need both of them.' },
+  radioIn: { who: 'Senior', text: 'White Edge, weather is closing. Maya is hurt on the ridge. Jonah is buried under the slide. Armed hostiles are moving up the rocks. Watch the blue-white rings, clear the shooters, and dig Jonah out before the cold takes him.' },
   lines: {
     pickup: { who: 'Senior', text: 'Chest sealed. You have got them. Slow is smooth, smooth is fast.' },
     deliver: [{ who: 'Maya Chen', text: 'I thought the mountain had us.' }, { who: 'Jonah Pike', text: 'You came back for me too. I heard you coming.' }],
     all: { who: 'Senior', text: 'Both souls accounted for. White Edge, come home.' }, low: { who: 'Senior', text: 'Your lips are blue. Keep moving and get warm. I am not losing you too.' }
   },
-  hazard: { types: ['avalanche'], freq: 4.9, warn: 2.35, damage: 26, radius: 3.0 },
+  hazard: { types: ['avalanche'], freq: 12.5, warn: 2.4, damage: 20, radius: 2.7 },
   zones: [{ x: -22, z: -11, r: 2.6, kind: 'ice' }, { x: 15, z: -15, r: 2.4, kind: 'ice' }, { x: -8, z: -2, r: 2.2, kind: 'ice' }],
   theme: {
     skyTop: 0x0e2440, skyHorizon: 0xd8b4aa, skyBottom: 0x5a6b80, sun: 0xffe1b8, sunDir: [-0.36, 0.28, -0.86], sunPower: 520, sunGlow: 0.5,
     fog: 0xa7bfd2, fogDensity: 0.011, ambient: 0x71869c, ambientI: 0.85, hemiSky: 0xe6d5cd, hemiGround: 0x6f879c, hemiI: 0.95,
     dir: 0xffdfbe, dirI: 2.1, stars: 0.12, cloud: 0.5, exposure: 1.0,
-    ground: [0xdde8f1, 0xb9cee0, 0x91acc4], rock: 0x5c7082, rock2: 0x44566a, accent: 0x9edbe8, backdrop: 'alpine', snowcap: true, lamp: 46,
+    ground: [0xbfcfdd, 0x9cb3c8, 0x7d98b2], rock: 0x5c7082, rock2: 0x44566a, accent: 0x9edbe8, backdrop: 'alpine', snowcap: true, lamp: 40,
     particles: { kind: 'snow', count: 760, color: 0xffffff, size: 0.075, speed: 1.6, wind: [-0.9, -1.3, 0.3], opacity: 0.86, additive: false }
   },
   terrain: { seed: 23, base: 0.85, amp: 0.68, sx: 0.004, sz: -0.003, bounds: 42 },
   scatter: { count: 54, kinds: ['pine', 'pine', 'rock', 'ice', 'rock'], trees: 26 },
   setPiece: { type: 'heli', x: -5, z: -15, rot: -0.42, scale: 0.95 },
-  survivors: [{ name: 'Maya Chen', role: 'Climber', pos: [-17, -7], wound: { label: 'Sucking chest wound', where: 'left chest', region: 'chest', steps: [{ btn: 'Chest seal', full: 'Press a chest seal over the wound' }, { btn: 'Check air', full: 'Check breathing and seal the edges' }, { btn: 'Keep warm', full: 'Wrap them warm against the cold' }], radio: 'Maya has a sucking chest wound. Chest seal first, then check her breathing.' } }, { name: 'Jonah Pike', role: 'Climber', pos: [10, -24.5], wound: { label: 'Open leg fracture', where: 'left shin', region: 'leg', steps: [{ btn: 'Splint', full: 'Splint the shin above and below' }, { btn: 'Dressing', full: 'Cover the open wound' }, { btn: 'Pad boot', full: 'Pad the boot and check the toes' }], radio: 'Jonah has an open fracture in his left shin. Splint it, then cover the wound.' } }],
+  survivors: [{ name: 'Maya Chen', role: 'Climber', pos: [-17, -7], wound: { label: 'Sucking chest wound', where: 'left chest', region: 'chest', steps: [{ btn: 'Chest seal', full: 'Press a chest seal over the wound' }, { btn: 'Check air', full: 'Check breathing and seal the edges' }, { btn: 'Keep warm', full: 'Wrap them warm against the cold' }], radio: 'Maya has a sucking chest wound. Chest seal first, then check her breathing.' } }, { name: 'Jonah Pike', role: 'Climber', pos: [10, -24.5], buried: 'snow', wound: { label: 'Open leg fracture', where: 'left shin', region: 'leg', steps: [{ btn: 'Splint', full: 'Splint the shin above and below' }, { btn: 'Dressing', full: 'Cover the open wound' }, { btn: 'Pad boot', full: 'Pad the boot and check the toes' }], radio: 'Jonah has an open fracture in his left shin. Splint it, then cover the wound.' } }],
   lz: { x: 0, z: 21 }, spawn: { x: 0, z: 27, yaw: 0 }
 });
 
 // 03 — E-3 Airman First Class → E-4 Senior Airman
 OPS.push({
   id: 'high-water', title: 'High Water', location: 'Redrock Wash · Utah', time: '2245 local', weather: 'Thunderstorm and flash flooding',
-  kicker: 'Operation 03 · E-3 Airman First Class', hazardName: 'Flash flood surges', par: 185,
+  kicker: 'Operation 03 · E-3 Airman First Class', hazardName: 'Rising floodwater', task: 'Beat the flood', par: 185,
   teaser: 'A storm turned the canyon wash into a river in twelve minutes. A stranded truck. Two hikers. Armed looters are wading toward the truck, and the water is coming back in waves.',
   story: [
     'The hikers climbed onto the roof of their truck when the wash rose. Now the truck is tilted on a sandbar and the next surge is already building upstream. Armed men with rifles are crossing the wash toward the stranded pair.',
-    'Your team is already on the bank: a Combat Rescue Officer running the rescue, a Combat Controller calling the net, and a Security Forces defender with a rifle. Fast water does not care how strong you are. It cares whether you respect it. Read the ground. Move between the waves. Bring them both to high ground.'
+    'The wash is still rising and nobody else is on the bank. Fast water does not care how strong you are. It cares whether you respect it. Read the ground, stay on the high sand, and watch how fast the channel climbs. Bring them both to high ground.'
   ],
   note: 'The river does not negotiate. You do not argue with it. You listen, you time it, and you carry your people through.',
-  radioIn: { who: 'Senior', text: 'High Water, I have two warm bodies on the truck roof. Armed hostiles are crossing the wash toward them. Blue-green rings are a surge. Your CRO, Combat Controller, and Security Forces defender are on the bank. Get in, get them steady, get out.' },
+  radioIn: { who: 'Senior', text: 'High Water, the wash is still rising. Ruben and Maya are stranded on the sandbars. The low ground is flooding fast. Move over the high ground, get them steady, and carry them out before the water takes the sandbar.' },
   lines: {
     pickup: { who: 'Senior', text: 'Hold them tight. The wash is pulling at your boots. Do not rush the crossing.' },
     deliver: [{ who: 'Ruben Ortiz', text: 'My sister is still out there. Please do not stop.' }, { who: 'Maya Ortiz', text: 'You came back through that water for both of us.' }],
     all: { who: 'Senior', text: 'Both above the waterline. High Water, you are done.' }, low: { who: 'Senior', text: 'You are banged up. Get out of the wash and get your wind back.' }
   },
-  hazard: { types: ['surge'], freq: 4.6, warn: 1.95, damage: 26, radius: 3.2 },
+  hazard: { types: [], freq: 999, warn: 2.0, damage: 0, radius: 0 },
+  flood: { start: -0.3, rate: 0.016, max: 0.78, dmg: 8 },
   zones: [{ x: 10, z: -8, r: 2.8, kind: 'surf' }, { x: -8, z: -10, r: 2.6, kind: 'surf' }, { x: 1, z: 9, r: 2.2, kind: 'surf' }],
   theme: {
     skyTop: 0x0a1a28, skyHorizon: 0x3b6a78, skyBottom: 0x13262f, sun: 0x9fd7dd, sunDir: [0.3, 0.36, -0.82], sunPower: 70, sunGlow: 0.22,
@@ -250,20 +253,21 @@ OPS.push({
 // 04 — E-4 Senior Airman → E-5 Staff Sergeant
 OPS.push({
   id: 'smoke-line', title: 'Smoke Line', location: 'Pine Ridge · Wildfire sector 7', time: '1630 local', weather: 'Wind-driven smoke, 40 C',
-  kicker: 'Operation 04 · E-4 Senior Airman', hazardName: 'Blowups and firestorm', par: 190,
+  kicker: 'Operation 04 · E-4 Senior Airman', hazardName: 'Wind-driven fire front', task: 'Outrun the fire front', par: 190,
   teaser: 'A fireline crew is cut off below the ridge. The wind just shifted. Armed fighters are moving through the smoke toward the engine. Two people are still inside the black.',
   story: [
     'The fire jumped the line at 1540 and ran uphill faster than anyone could walk. Two firefighters are pinned below the ridge near their engine. The rest of the crew got out on foot. A militia fireteam is using the smoke as cover and closing on the engine.',
-    'A CRO, a Combat Controller, a Security Forces defender, and an SR sniper are with you in the smoke. Heat does not make you brave. It only shows you what you already are. Keep low. Read the wind. Do not stand where the fire wants to go.'
+    'Nobody is beside you in the smoke. Heat does not make you brave. It only shows you what you already are. Keep low, stay ahead of the flame front, and drag the two firefighters south to the landing zone.'
   ],
   note: 'Nobody remembers who had the loudest voice on the smoke line. They remember who stayed and who carried the bag.',
-  radioIn: { who: 'Senior', text: 'Smoke Line, I have two firefighters pinned near the engine. Armed hostiles are moving through the smoke toward them. Orange rings are flare-ups. Your team is in the smoke with you. Return fire and keep your head on a swivel.' },
+  radioIn: { who: 'Senior', text: 'Smoke Line, a fire front is pushing south through the trees. Dana and Luis are pinned near the engine. Do not stop in the black. Stay ahead of the flames, get them both, and bring them south.' },
   lines: {
     pickup: { who: 'Senior', text: 'Low and steady. The smoke will lie to you. Trust your feet.' },
     deliver: [{ who: 'Dana Whitfield', text: 'Luis is still down there. I would not leave him.' }, { who: 'Luis Romero', text: 'You walked into that black without a second thought.' }],
     all: { who: 'Senior', text: 'Both firefighters out of the black. That is the standard.' }, low: { who: 'Senior', text: 'You are overheating. Get clear of the smoke. I need you upright.' }
   },
-  hazard: { types: ['firestorm'], freq: 4.3, warn: 1.95, damage: 28, radius: 3.1 },
+  hazard: { types: [], freq: 999, warn: 2.0, damage: 0, radius: 0 },
+  fireFront: { start: -46, speed: 0.52, maxZ: 17, dmg: 34, warnAt: 8 },
   zones: [{ x: -8, z: -15.5, r: 3.2, kind: 'fire' }, { x: -0.5, z: -15.5, r: 2.6, kind: 'fire' }, { x: 9, z: -5, r: 2.4, kind: 'fire' }, { x: -14, z: 3, r: 2.2, kind: 'fire' }],
   theme: {
     skyTop: 0x1b1210, skyHorizon: 0xd4541e, skyBottom: 0x2a150d, sun: 0xff7a2c, sunDir: [0.45, 0.12, -0.72], sunPower: 220, sunGlow: 0.85,
@@ -282,21 +286,21 @@ OPS.push({
 // 05 — E-5 Staff Sergeant → E-6 Technical Sergeant
 OPS.push({
   id: 'long-night', title: 'The Long Night', location: 'St. Anne Clinic · Earthquake zone', time: '0315 local', weather: 'Dust, darkness, aftershocks',
-  kicker: 'Operation 05 · E-5 Staff Sergeant', hazardName: 'Falling debris', par: 195,
+  kicker: 'Operation 05 · E-5 Staff Sergeant', hazardName: 'Aftershock debris', task: 'Search the rubble', par: 195,
   teaser: 'The clinic folded in on itself at 0250. Two people are alive inside the rubble. Armed looters are moving through the broken streets toward the clinic. The power is gone. Every aftershock brings more concrete down.',
   story: [
     'You were off duty when the quake hit. You put on your boots before the shaking stopped. The clinic night staff and one patient are somewhere in the west wing. The fire department cannot get a heavy rig down the street. Armed looters are walking toward the rubble with flashlights and rifles.',
-    'A Combat Rescue Officer is on the net with you. A Combat Controller is beside the rubble calling the air. A Security Forces defender is holding the street. Your flashlight shows only a few feet ahead. That is enough. Take the next few feet.'
+    'Your flashlight shows only a few feet ahead. Senior is on the radio, calm and steady. That is enough. Dig the buried survivor out, treat the hurt, and keep moving before the next aftershock.'
   ],
   note: 'When you cannot see the whole staircase, you take the first step. That is faith with boots on.',
   inspired: 'Drawn from published accounts of PJ urban search and rescue after earthquakes, including the 2010 Haiti earthquake response.',
-  radioIn: { who: 'Senior', text: 'Long Night, I have two life signs in the rubble. Hostiles are moving up the street toward you. Your CRO, Combat Controller, and Security Forces defender are on the cordon. Use your light. Orange rings are falling debris. When the dust drops, you move.' },
+  radioIn: { who: 'Senior', text: 'Long Night, I have two life signs in the rubble. One is buried under the collapse. Hostiles are moving up the street toward you. Use your light. Orange rings are falling debris. When the dust drops, dig and move.' },
   lines: {
     pickup: { who: 'Senior', text: 'Splint is set. Easy. Watch your back. That whole wall is leaning.' },
     deliver: [{ who: 'Nora Alvarez', text: 'Samir is still in there. He was calling for help.' }, { who: 'Samir Patel', text: 'I counted the aftershocks. I knew someone would come.' }],
     all: { who: 'Senior', text: 'Both out of the rubble. Long Night, stand down.' }, low: { who: 'Senior', text: 'You are bleeding. Back out of the rubble and catch your breath.' }
   },
-  hazard: { types: ['debris'], freq: 4.0, warn: 2.05, damage: 30, radius: 2.9 },
+  hazard: { types: ['debris'], freq: 8.5, warn: 2.2, damage: 24, radius: 2.8 },
   zones: [{ x: -5, z: -13.5, r: 2.8, kind: 'dust' }, { x: 6, z: -14.5, r: 2.4, kind: 'dust' }, { x: -1, z: -3, r: 2.0, kind: 'dust' }],
   theme: {
     skyTop: 0x050b16, skyHorizon: 0x1e3046, skyBottom: 0x090c12, sun: 0x9fb9e0, sunDir: [0.35, 0.5, -0.78], sunPower: 700, sunGlow: 0.24,
@@ -308,28 +312,28 @@ OPS.push({
   terrain: { seed: 53, base: 0.5, amp: 0.34, sx: 0.002, sz: 0.002, bounds: 40 },
   scatter: { count: 42, kinds: ['rubble', 'rock', 'rubble', 'shrub'], trees: 0 },
   setPiece: { type: 'clinic', x: 0, z: -12, rot: 0.1, scale: 1.0 },
-  survivors: [{ name: 'Nora Alvarez', role: 'Clinic nurse', pos: [-15, -3], wound: { label: 'Crush injury', where: 'left leg', region: 'leg', steps: [{ btn: 'Splint', full: 'Splint the leg and pad the knee' }, { btn: 'Check pulse', full: 'Check the pulse in her foot' }, { btn: 'Keep still', full: 'Keep the leg still and watch for shock' }], radio: 'Nora has a crush injury in her left leg. Splint it, check the pulse, and keep her still.' } }, { name: 'Samir Patel', role: 'Patient', pos: [13, -17.5], wound: { label: 'Head injury', where: 'neck pain', region: 'head', steps: [{ btn: 'C-spine', full: 'Hold the head and neck still' }, { btn: 'Bandage', full: 'Bandage the scalp wound' }, { btn: 'Pupils', full: 'Check the pupils and keep them awake' }], radio: 'Samir has a head injury and neck pain. Hold his head still, bandage the scalp, and check his pupils.' } }],
+  survivors: [{ name: 'Nora Alvarez', role: 'Clinic nurse', pos: [-15, -3], wound: { label: 'Crush injury', where: 'left leg', region: 'leg', steps: [{ btn: 'Splint', full: 'Splint the leg and pad the knee' }, { btn: 'Check pulse', full: 'Check the pulse in her foot' }, { btn: 'Keep still', full: 'Keep the leg still and watch for shock' }], radio: 'Nora has a crush injury in her left leg. Splint it, check the pulse, and keep her still.' } }, { name: 'Samir Patel', role: 'Patient', pos: [13, -17.5], buried: 'rubble', wound: { label: 'Head injury', where: 'neck pain', region: 'head', steps: [{ btn: 'C-spine', full: 'Hold the head and neck still' }, { btn: 'Bandage', full: 'Bandage the scalp wound' }, { btn: 'Pupils', full: 'Check the pupils and keep them awake' }], radio: 'Samir has a head injury and neck pain. Hold his head still, bandage the scalp, and check his pupils.' } }],
   lz: { x: -1, z: 21 }, spawn: { x: 0, z: 27, yaw: 0 }
 });
 
 // 06 — E-6 Technical Sergeant → E-7 Master Sergeant
 OPS.push({
   id: 'riptide', title: 'Riptide', location: 'Blackrock Point · North Pacific', time: '0140 local', weather: 'Storm, lightning, heavy surf',
-  kicker: 'Operation 06 · E-6 Technical Sergeant', hazardName: 'Lightning and breaking surf', par: 215,
+  kicker: 'Operation 06 · E-6 Technical Sergeant', hazardName: 'Lightning and breaking surf', task: 'Ocean rescue', par: 215,
   teaser: 'A trawler broke apart on the reef in a night storm. Two deckhands are in the sea beyond the breakwater, scared and going under. Armed smugglers are landing to reach the wreck. Swim out, calm them, and pull them from the water while rounds crack over the surf.',
   story: [
     'The boat lost power in the storm and drove onto the reef at Blackrock Point. The hull broke up. The deckhand and the captain were swept through the breakwater into the black water behind you, where the waves break over their heads. One is thrashing and shouting. The other has gone quiet and is slipping under. Armed smugglers are landing through the surf to strip the wreck, and they are shooting at anything that moves.',
-    'A CRO leads the ground team. A Combat Controller owns the radio. A Security Forces defender and an SR sniper cover the shore. You have trained for this in cold water: get behind a panicked swimmer, talk them down, get flotation under their arms, and hold them up. You have been in this job long enough to know that luck is not a plan. Watch the sky. Bring them back one at a time.'
+    'You have trained for this in cold water: get behind a panicked swimmer, talk them down, get flotation under their arms, and hold them up. You have been in this job long enough to know that luck is not a plan. Watch the surf, keep them above water, and bring them back one at a time.'
   ],
   note: 'Experience does not make you fearless. It makes you useful while you are afraid.',
   inspired: 'Drawn from published accounts of Air Force PJ water rescues: the 2007 Daytona Beach ocean hoist by the 920th Rescue Wing, the 2026 Atlantic sailor rescue by the 106th Rescue Wing, and the Hurricane Harvey flood hoists of 2017.',
-  radioIn: { who: 'Senior', text: 'Riptide, two people are in the sea beyond the breakwater. One is panicking, one is going under. Armed smugglers are landing on the shore. Your CRO, Combat Controller, Security Forces, and SR are on the beach. Get in the water, calm them, get flotation on them, and tow them to the LZ. Blue rings are surf. Do not let them drown.' },
+  radioIn: { who: 'Senior', text: 'Riptide, two people are in the sea beyond the breakwater. One is panicking, one is going under. Armed smugglers are landing on the shore. Get in the water, calm them, get flotation on them, and tow them to the LZ. Blue rings are surf. Do not let them drown.' },
   lines: {
     pickup: { who: 'Senior', text: 'Collar and strap are on. Keep their head up and swim for the shore. I have got the sky.' },
     deliver: [{ who: 'Casey Boone', text: 'I grabbed on to you and we both went under. You just held on and told me to breathe.' }, { who: 'Mara Voss', text: 'Twenty years at sea and I have never been so glad to see a stranger.' }],
     all: { who: 'Senior', text: 'Both souls out of the water. Riptide, that is a good night in a bad storm.' }, low: { who: 'Senior', text: 'You are hurt. Get to the shallows and take a breath. I still need your hands.' }
   },
-  hazard: { types: ['lightning'], freq: 4.6, warn: 2.1, damage: 22, radius: 2.4 },
+  hazard: { types: [], freq: 999, warn: 2.0, damage: 0, radius: 0 },
   zones: [{ x: 11, z: 31, r: 2.6, kind: 'surf' }, { x: -12, z: 31, r: 2.4, kind: 'surf' }, { x: 0, z: 26.5, r: 2.0, kind: 'surf' }],
   theme: {
     skyTop: 0x061019, skyHorizon: 0x1f4854, skyBottom: 0x0c1d24, sun: 0x8fd3d1, sunDir: [0.4, 0.28, -0.78], sunPower: 90, sunGlow: 0.2,
@@ -351,21 +355,22 @@ OPS.push({
 // 07 — E-7 Master Sergeant → E-8 Senior Master Sergeant
 OPS.push({
   id: 'under-fire', title: 'Under Fire', location: 'Kestrel Pass · Night extraction', time: '2340 local', weather: 'Cold, smoke, incoming fire',
-  kicker: 'Operation 07 · E-7 Master Sergeant', hazardName: 'Mortar and rocket fire', par: 200,
+  kicker: 'Operation 07 · E-7 Master Sergeant', hazardName: 'Mortar and rocket fire', task: 'Hot extraction', hotLz: true, par: 200,
   teaser: 'A rescue helicopter went down under fire. The crew is alive in the wreck. The rounds are still falling. Your carbine is up and your team is beside you. The fight is not the mission. The two people in the wreck are.',
   story: [
     'The crew was pulling a wounded team out of the pass when a mortar found them on the slope. The aircraft is wrecked. The pilot and loadmaster are alive in the rocks with shrapnel wounds. Enemy fighters are pushing down the pass toward the wreck.',
-    'A Combat Rescue Officer runs the ground team. A Combat Controller is calling air. A Security Forces defender and an SR sniper are holding the high ground. You have trained for this since the day you earned your beret. Keep your head down. Keep your hands steady. The mission is not the fight. The mission is the two people in the wreck.'
+    'You have trained for this since the day you earned your beret. Keep your head down. Keep your hands steady. The mission is not the fight. The mission is the two people in the wreck — and then the LZ has to go cold before Dustoff will come in.'
   ],
   note: 'They will ask if you were afraid. Tell them the truth. Then tell them you went anyway.',
   inspired: 'Drawn from published accounts of the fight at Takur Ghar (Roberts Ridge) in March 2002, where a PJ gave trauma care and moved wounded airmen out of a burning helicopter while under fire.',
-  radioIn: { who: 'Senior', text: 'Under Fire, two aircrew alive in the wreck. Red rings are incoming. Enemy fighters are working down the pass toward you. Return fire and keep moving. Your CRO, Combat Controller, Security Forces, and SR are with you. Do not stay in one place. Get them out.' },
+  radioIn: { who: 'Senior', text: 'Under Fire, two aircrew alive in the wreck. Red rings are incoming. Enemy fighters are working down the pass toward you. Return fire and keep moving. Do not stay in one place. Get them out, then clear the LZ so Dustoff can land.' },
   lines: {
     pickup: { who: 'Senior', text: 'Dressing is holding. Keep low. I am watching the impacts. Move as soon as you have them.' },
+    hot: { who: 'Senior', text: 'Both crew are aboard, but the pass is still hot. Finish the shooters. Then Dustoff comes in.' },
     deliver: [{ who: '1st Lt. Aaron Cole', text: 'You came into the open for us. I will not forget it.' }, { who: 'Sgt. Maya Brooks', text: 'You did not even flinch. You just kept working.' }],
     all: { who: 'Senior', text: 'Both crew out. The bird is inbound. Under Fire, you held the line and brought them home.' }, low: { who: 'Senior', text: 'You are hit. Find the low ground and breathe. I still need your hands.' }
   },
-  hazard: { types: ['mortar'], freq: 3.35, warn: 1.8, damage: 34, radius: 3.1 },
+  hazard: { types: ['mortar'], freq: 7.5, warn: 2.0, damage: 28, radius: 2.9 },
   zones: [{ x: -10, z: -13, r: 3.0, kind: 'fire' }, { x: -3.5, z: -15, r: 2.3, kind: 'fire' }, { x: 11, z: -7, r: 2.2, kind: 'fire' }],
   theme: {
     skyTop: 0x050914, skyHorizon: 0x1d2a3c, skyBottom: 0x090c12, sun: 0x8aa3cd, sunDir: [-0.3, 0.48, -0.82], sunPower: 650, sunGlow: 0.2,
@@ -384,52 +389,53 @@ OPS.push({
 // 08 — E-8 Senior Master Sergeant → E-9 Chief Master Sergeant
 OPS.push({
   id: 'whiteout', title: 'The Whiteout', location: 'Glacier Four · 3,400 meters', time: '1420 local', weather: 'Whiteout, -28 C, wind 45 knots',
-  kicker: 'Operation 08 · E-8 Senior Master Sergeant', hazardName: 'Avalanche and deep cold', par: 240,
+  kicker: 'Operation 08 · E-8 Senior Master Sergeant', hazardName: 'Whiteout and deep cold', task: 'Dig out the missing', par: 240,
   teaser: 'A jet went down on the glacier with three people aboard. The wind is erasing the wreck. Armed fighters from a polar camp are closing on the crash site. You can see twenty meters. You have to find all three.',
   story: [
     'The aircraft came down on the ice during a medical flight. The beacon is weak and the weather is taking the wreck apart. Three survivors are scattered around the fuselage, and armed men are moving toward the crash site across the ice.',
-    'Your CRO and Combat Controller have the net. A Security Forces defender and an SR sniper are holding the flank. You have led teams through worse. Now you carry the weight of every junior airman watching you. Show them what calm looks like. Find all three. Do not leave one for later.'
+    'You have led teams through worse. Now you carry the weight of every junior airman watching you. Show them what calm looks like. Follow the three buried beacons, dig each one out before the cold takes them, and clear the hostiles from the LZ.'
   ],
   note: 'Leadership is not standing at the front. It is being the calmest voice in the worst weather and the last one to leave.',
-  radioIn: { who: 'Senior', text: 'Whiteout, three beacons near the wreck and armed hostiles closing on the crash site. Visibility is almost nothing. Your CRO, Combat Controller, Security Forces, and SR are on the ice with you. Blue-white zones are cold pockets and the rings are avalanches. Find all three.' },
+  radioIn: { who: 'Senior', text: 'Whiteout, three beacons are buried under the snow near the wreck. Visibility is almost nothing and armed hostiles are closing on the crash site. Dig them out, treat them, and get all three to the LZ.' },
   lines: {
     pickup: { who: 'Senior', text: 'That is one. Keep your eyes up. The snow is hiding the next one.' },
     deliver: [{ who: 'Capt. June Park', text: 'There are two more. I can hear Dr. Ward on the radio.' }, { who: 'A1C Theo Grant', text: 'I kept the beacon on. I knew you would come.' }, { who: 'Dr. Eli Ward', text: 'You found all of us in that white. Every one.' }],
     all: { who: 'Senior', text: 'Three for three in a whiteout. There is not a person on this glacier who does not know your name now.' }, low: { who: 'Senior', text: 'You are freezing and hurt. Get to the LZ and get warm. Then finish it.' }
   },
-  hazard: { types: ['avalanche'], freq: 3.8, warn: 2.3, damage: 32, radius: 3.4 },
+  hazard: { types: [], freq: 999, warn: 2.0, damage: 0, radius: 0 },
   zones: [{ x: -9, z: -3, r: 2.8, kind: 'ice' }, { x: 12, z: -19, r: 2.5, kind: 'ice' }, { x: -13, z: -19, r: 2.3, kind: 'ice' }],
   theme: {
     skyTop: 0x101d2d, skyHorizon: 0xb9cad8, skyBottom: 0x6e8294, sun: 0xe8f1fa, sunDir: [0.2, 0.33, -0.82], sunPower: 90, sunGlow: 0.18,
     fog: 0xc4d3df, fogDensity: 0.023, ambient: 0x8b9dad, ambientI: 0.95, hemiSky: 0xd7e6f2, hemiGround: 0x6e8194, hemiI: 0.95,
     dir: 0xdce9f5, dirI: 1.9, stars: 0, cloud: 1.0, exposure: 0.98,
-    ground: [0xe4edf5, 0xc2d4e3, 0x99b2c8], rock: 0x5f7387, rock2: 0x485a6e, accent: 0x9edbe8, backdrop: 'alpine', snowcap: true, lamp: 58,
+    ground: [0xc6d4e1, 0xa4bacd, 0x829db6], rock: 0x5f7387, rock2: 0x485a6e, accent: 0x9edbe8, backdrop: 'alpine', snowcap: true, lamp: 48,
     particles: { kind: 'snow', count: 900, color: 0xffffff, size: 0.085, speed: 3.2, wind: [-2.5, -3.1, -1.0], opacity: 0.92, additive: false }
   },
   terrain: { seed: 83, base: 1.0, amp: 0.82, sx: 0.006, sz: -0.004, bounds: 42 },
   scatter: { count: 48, kinds: ['ice', 'pine', 'rock', 'ice', 'pine'], trees: 22 },
   setPiece: { type: 'jet', x: 0, z: -14, rot: 0.12, scale: 1.05 },
-  survivors: [{ name: 'Capt. June Park', role: 'Pilot', pos: [-19, -13], wound: { label: 'Frostbite', where: 'fingers and toes', region: 'arm', steps: [{ btn: 'Warm hands', full: 'Warm the hands against the chest' }, { btn: 'Dry wrap', full: 'Dry and wrap them in loose gauze' }, { btn: 'Insulate', full: 'Wrap them in the thermal blanket' }], radio: 'Park has frostbite in her fingers and toes. Warm the hands, dry wrap, then insulate her.' } }, { name: 'A1C Theo Grant', role: 'Flight medic', pos: [8, -25.5], wound: { label: 'Sucking chest wound', where: 'right chest', region: 'chest', steps: [{ btn: 'Chest seal', full: 'Press a chest seal over the wound' }, { btn: 'Check air', full: 'Check breathing and seal the edges' }, { btn: 'Keep warm', full: 'Wrap them warm against the cold' }], radio: 'Grant has a sucking chest wound. Chest seal, then check his breathing.' } }, { name: 'Dr. Eli Ward', role: 'Flight surgeon', pos: [20, -7], wound: { label: 'Open leg fracture', where: 'right shin', region: 'leg', steps: [{ btn: 'Splint', full: 'Splint the shin above and below' }, { btn: 'Dressing', full: 'Cover the open wound' }, { btn: 'Pad boot', full: 'Pad the boot and check the toes' }], radio: 'Dr. Ward has an open fracture in his right shin. Splint it, then dress the wound.' } }],
+  survivors: [{ name: 'Capt. June Park', role: 'Pilot', pos: [-19, -13], buried: 'snow', wound: { label: 'Frostbite', where: 'fingers and toes', region: 'arm', steps: [{ btn: 'Warm hands', full: 'Warm the hands against the chest' }, { btn: 'Dry wrap', full: 'Dry and wrap them in loose gauze' }, { btn: 'Insulate', full: 'Wrap them in the thermal blanket' }], radio: 'Park has frostbite in her fingers and toes. Warm the hands, dry wrap, then insulate her.' } }, { name: 'A1C Theo Grant', role: 'Flight medic', pos: [8, -25.5], buried: 'snow', wound: { label: 'Sucking chest wound', where: 'right chest', region: 'chest', steps: [{ btn: 'Chest seal', full: 'Press a chest seal over the wound' }, { btn: 'Check air', full: 'Check breathing and seal the edges' }, { btn: 'Keep warm', full: 'Wrap them warm against the cold' }], radio: 'Grant has a sucking chest wound. Chest seal, then check his breathing.' } }, { name: 'Dr. Eli Ward', role: 'Flight surgeon', pos: [20, -7], buried: 'snow', wound: { label: 'Open leg fracture', where: 'right shin', region: 'leg', steps: [{ btn: 'Splint', full: 'Splint the shin above and below' }, { btn: 'Dressing', full: 'Cover the open wound' }, { btn: 'Pad boot', full: 'Pad the boot and check the toes' }], radio: 'Dr. Ward has an open fracture in his right shin. Splint it, then dress the wound.' } }],
   lz: { x: 0, z: 23 }, spawn: { x: 0, z: 28, yaw: 0 }
 });
 
 // 09 — E-9 Chief Master Sergeant → E-9 Command Chief Master Sergeant
 OPS.push({
   id: 'the-promise', title: 'The Promise', location: 'Breakwater Nine · Final storm', time: '0210 local', weather: 'Supercell, lightning, fire, storm surge',
-  kicker: 'Operation 09 · E-9 Chief Master Sergeant', hazardName: 'Lightning, fire, and surge', par: 250,
+  kicker: 'Operation 09 · E-9 Chief Master Sergeant', hazardName: 'Lightning, fire, and surge', task: 'Final storm', hotLz: true, par: 250,
   teaser: 'A medical jet broke apart on the causeway in the worst storm in a decade. Three people are alive. Armed fighters are closing in on the wreck. Every hazard on earth seems to be on that rock. You are the senior Guardian Angel now.',
   story: [
     'The jet was carrying a transplant team home when lightning knocked out its instruments. It broke apart on the old causeway. A fire is spreading through the wing. The sea is coming over the wall in surges. Armed fighters are crossing the causeway from the north, using the storm as cover.',
-    'Your CRO leads the ground team. A Combat Controller owns the air net. A Security Forces defender and an SR sniper hold the perimeter. You have climbed every rung. Tonight nobody would blame you for directing from the command post. But the team is watching. The first one on the rope is still you.'
+    'You have climbed every rung. Tonight nobody would blame you for directing from the command post. But the first one on the rope is still you. Lightning is falling, the wing is burning, and the causeway is full of hostiles. Bring all three home, then clear the rock so Dustoff can land.'
   ],
   note: 'The top of the ladder is not a throne. It is the first rung, held steady so the next person can climb.',
-  radioIn: { who: 'Senior', text: 'The Promise, this is Senior. Three survivors around the wreck and armed hostiles crossing the causeway. Your CRO, Combat Controller, Security Forces, and SR are on the rock with you. Lightning and fire share the same sky. You are the senior voice on this net. Bring all three home.' },
+  radioIn: { who: 'Senior', text: 'The Promise, this is Senior. Three survivors around the wreck and armed hostiles crossing the causeway. Lightning and fire share the same sky. You are the senior voice on this net. Bring all three home — and clear the rock before Dustoff lands.' },
   lines: {
     pickup: { who: 'Senior', text: 'I have got your back. Move between the strikes. One at a time.' },
+    hot: { who: 'Senior', text: 'All three are aboard. The causeway is still hot. Clear the last shooters and bring the bird in, Chief.' },
     deliver: [{ who: 'Lt. Cmdr. Ada Reyes', text: 'You are the calmest person on this causeway.' }, { who: 'Mateo Cruz', text: 'I saw the fire and I thought it was over. Then I saw your light.' }, { who: 'Iris Bell', text: 'Go back for the others. We will be here.' }],
     all: { who: 'Senior', text: 'All three souls safe. The Promise, the net is yours. Come home, Chief.' }, low: { who: 'Senior', text: 'You are down. Get up. Not for the rank. For the ones still waiting.' }
   },
-  hazard: { types: ['lightning', 'firestorm'], freq: 3.15, warn: 1.8, damage: 34, radius: 3.1 },
+  hazard: { types: ['lightning', 'firestorm'], freq: 7.0, warn: 2.0, damage: 28, radius: 2.9 },
   zones: [{ x: -5, z: -15.5, r: 2.8, kind: 'fire' }, { x: 5, z: -15.5, r: 2.1, kind: 'fire' }, { x: -12, z: 3, r: 2.6, kind: 'surf' }, { x: 10, z: 5, r: 2.4, kind: 'surf' }],
   theme: {
     skyTop: 0x070b16, skyHorizon: 0x5a3a35, skyBottom: 0x0d121b, sun: 0xff9860, sunDir: [0.15, 0.13, -0.86], sunPower: 160, sunGlow: 0.5,
