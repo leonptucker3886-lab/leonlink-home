@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#060a10">
 <title>Guardian Angel — That Others May Live | LeonLink</title>
-<meta name="description" content="A first-person rescue RPG. Treat specific wounds step by step and pull drowning survivors from the sea while under fire, beside Security Forces, Combat Controllers, Combat Rescue Officers, and Special Reconnaissance. Start as an Airman Basic, climb to Command Chief Master Sergeant, or retire as a Technical Sergeant.">
+<meta name="description" content="A first-person combat rescue RPG. Clear hostiles yourself, dig survivors out of snow and rubble, treat real wounds with four care gestures, beat flood and fire fronts, pull drowning sailors from the sea, and chase an S grade. Start as an Airman Basic and climb to Command Chief Master Sergeant.">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="canonical" href="https://www.leonlink.net/games/guardian-angels/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LeonLink">
 <meta property="og:url" content="https://www.leonlink.net/games/guardian-angels/">
 <meta property="og:title" content="Guardian Angel — That Others May Live">
-<meta property="og:description" content="A first-person rescue RPG. Treat specific wounds step by step and pull drowning survivors from the sea while under fire, beside Security Forces, Combat Controllers, Combat Rescue Officers, and SR snipers. Start at E-1. Climb to Command Chief Master Sergeant. Or retire with honor as a Technical Sergeant.">
+<meta property="og:description" content="A first-person combat rescue RPG. Clear hostiles yourself, dig survivors out, treat wounds with four care gestures, outrun flood and fire, tow swimmers from the sea, and chase an S grade from E-1 to Command Chief Master Sergeant.">
 <meta property="og:image" content="https://www.leonlink.net/img/cards/guardian-angels.jpg"><meta property="og:image:alt" content="Guardian Angel — That Others May Live"><meta property="og:image:height" content="880"><meta property="og:image:width" content="1184">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Guardian Angel — That Others May Live">
 <meta name="twitter:description" content="First-person rescue RPG. E-1 to Command Chief Master Sergeant. That others may live.">
 <meta name="twitter:image" content="https://www.leonlink.net/img/cards/guardian-angels.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Guardian Angel — That Others May Live","description":"A first-person rescue RPG following a pararescue airman from E-1 Airman Basic to Command Chief Master Sergeant. Treat specific wounds step by step, pull drowning survivors from the sea under fire, and fight beside Security Forces, Combat Controllers, Combat Rescue Officers, and Special Reconnaissance airmen across nine dangerous deployments.","url":"https://www.leonlink.net/games/guardian-angels/","gamePlatform":"Web browser","isAccessibleForFree":true,"genre":["First-person RPG","Rescue","Action","Story"],"publisher":{"@type":"Organization","name":"LeonLink"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Guardian Angel — That Others May Live","description":"A first-person combat rescue RPG following a pararescue airman from E-1 Airman Basic to Command Chief Master Sergeant. Clear hostiles yourself, dig survivors out of snow and rubble, treat real wounds with four care gestures, outrun flood and fire fronts, pull drowning swimmers from the sea, and earn mission grades across nine distinct deployments.","url":"https://www.leonlink.net/games/guardian-angels/","gamePlatform":"Web browser","isAccessibleForFree":true,"genre":["First-person RPG","Rescue","Action","Story"],"publisher":{"@type":"Organization","name":"LeonLink"}}</script>
 <script src="/js/leonlink-splash.js" data-game="Guardian Angel" data-theme="rescue" data-spin="ring"></script>
 <link rel="preload" as="image" href="img/title-pj.jpg">
 <link rel="modulepreload" href="lib/three.module.js">
@@ -49,13 +49,13 @@
       <h1 class="title-logo" aria-label="Guardian Angel"><span>GUARDIAN</span><span class="gold">ANGEL</span></h1>
       <div class="title-sub">The Long Climb</div>
       <p class="title-tag">You start as an Airman Basic with a rope, a med bag, and a promise.</p>
-      <p class="title-blurb">Nine dangerous deployments. Nine ranks. Fight beside Security Forces defenders, Combat Controllers, Combat Rescue Officers, and SR snipers. Treat real wounds step by step. Swim out for drowning survivors in a night storm. Walk into fire, flood, whiteout, and the dark. Carry them home. Reach Command Chief Master Sergeant — or retire with honor as a Technical Sergeant.</p>
+      <p class="title-blurb">Nine deployments. Nine ranks. You are the whole rescue team: clear the hostiles yourself, dig survivors out of snow and rubble, treat real wounds with four different care gestures, stay ahead of a rising flood and an advancing fire front, and tow drowning swimmers out of a night sea. Every mission grades your care, speed, and health. Reach Command Chief Master Sergeant — or retire with honor as a Technical Sergeant.</p>
       <div class="title-actions">
         <button id="btn-primary" class="btn gold primary" type="button">Begin Career</button>
         <button id="btn-record" class="btn ghost" type="button" hidden>Service Record</button>
         <button id="btn-how" class="btn ghost" type="button">How to Play</button>
       </div>
-      <div class="title-meta"><span>First-person rescue RPG</span><span>Combat and rescue</span><span>Touch and keyboard</span><span>Plays free in your browser</span></div>
+      <div class="title-meta"><span>First-person rescue RPG</span><span>Four care gestures</span><span>Mission grades S–B</span><span>Touch and keyboard</span><span>Plays free in your browser</span></div>
       <p class="title-note">An original, fictional tribute to the United States Air Force Pararescue community. Not affiliated with, sponsored by, or endorsed by the U.S. Air Force or the Department of Defense. No official seals are used. <a href="/lobby/">More games</a></p>
     </div>
   </section>
@@ -205,10 +205,12 @@
         <div class="vital-row"><span class="vlabel">Wind</span><div class="vbar"><i id="bar-stamina"></i></div><span class="vnum" id="val-stamina">100</span></div>
         <div class="vital-row"><span class="vlabel">Carbine</span><div class="vbar"><i id="bar-ammo"></i></div><span class="vnum" id="val-ammo">24</span></div>
         <div id="carry-chip">Carrying: —</div>
+        <div id="care-chip"></div>
       </div>
+      <div id="care-pop" aria-hidden="true"></div>
 
       <div class="desktop-hint" id="desktop-hint"><span><kbd>W A S D</kbd>move</span><span><kbd>Mouse</kbd>look</span><span><kbd>Shift</kbd>run</span><span><kbd>F / Click</kbd>fire</span><span><kbd>R</kbd>reload</span><span><kbd>Hold E</kbd>stabilize</span><span><kbd>Esc</kbd>pause</span></div>
-      <div class="touch-hint" id="touch-hint">Left thumb: move · Right thumb: look · FIRE to shoot</div>
+      <div class="touch-hint" id="touch-hint">Move · Look · Fire to shoot · Gold button: follow the gesture</div>
 
       <div id="touch-layer" aria-hidden="true">
         <div class="stick-base" id="stick-base"><div class="stick-arrow"></div><div class="stick-knob" id="stick-knob"></div></div>
@@ -216,6 +218,8 @@
       </div>
 
       <button id="action-btn" type="button" aria-label="Hold to stabilize survivor">
+        <span class="act-zone"></span>
+        <span class="act-sweep"></span>
         <span class="act-ring"></span>
         <svg class="act-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         <span class="act-label" id="act-label">Stabilize</span>
@@ -251,18 +255,14 @@
       <button class="modal-x" type="button" data-close="modal-how" aria-label="Close">×</button>
       <div class="kick">The promise</div>
       <h2 id="how-title">How to be a Guardian Angel</h2>
-      <p>You are a pararescue airman. You carry a carbine, but you are not an assault troop. You fight only so you can reach the hurt, hold them steady, and bring them home. You stand beside Security Forces defenders, Combat Controllers, Combat Rescue Officers, and Special Reconnaissance snipers. Each deployment gives you one more chance to prove that <b>that others may live</b>.</p>
+      <p>Save the injured and bring them home. You are the whole rescue team.</p>
       <div class="how-grid">
-        <div class="how-box"><b>On a phone or tablet</b><p><span class="touchword">Left thumb</span> moves. Push the stick all the way forward to run on land. <span class="touchword">Right thumb</span> drags anywhere on the right side to look. Hold the red <b>Fire</b> button to shoot. The reticle turns red when a hostile is in your sights. When the gold care button appears, hold it down for each step. Walk into the glowing LZ to hand off a survivor.</p></div>
-        <div class="how-box"><b>On a keyboard</b><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move. <kbd>Shift</kbd> runs. Click the scene once to lock the mouse, then hold the left mouse button or <kbd>F</kbd> to fire. <kbd>R</kbd> reloads. Hold <kbd>E</kbd> or <kbd>Space</kbd> for each care step. <kbd>Esc</kbd> pauses.</p></div>
-        <div class="how-box"><b>Treat the wound</b><p>Every survivor has a specific wound and its own care steps: tourniquet, chest seal, splint, burn dressing, oxygen. Hold the gold button through each step. A card shows the wound and the plan, and you see each dressing go on. You cannot fire while your hands are on a survivor. Step out of danger first, then work.</p></div>
-        <div class="how-box"><b>Sea rescue</b><p>In <b>Riptide</b> two survivors are in the sea beyond the breakwater. Wade and swim out. Hold to calm a panicked swimmer, fit the flotation collar, clip the rescue strap, then tow them to the LZ. A scared swimmer grabs on and can pull you under. A teal bar under their marker is their strength. If it runs out, they go under. Do not leave them waiting.</p></div>
-        <div class="how-box"><b>Your team and your carbine</b><p><b>Security Forces</b> hold the perimeter. Your <b>Combat Controller</b> calls gun runs from Viper 2-1. Your <b>Combat Rescue Officer</b> runs the rescue. <b>Special Reconnaissance</b> cover the flank. They fire with you. Your carbine drops a hostile in three or four hits, works in the shallows, and reloads with <b>R</b>.</p></div>
-        <div class="how-box"><b>Read the ground</b><p>Red and orange rings mean something is about to hit there. Move out. Glowing pools of fire, surf, or cold air hurt every second you stand in them. Gold plus or wave markers point to survivors. Red crosshairs mark hostiles. Blue markers are your team. Teal marks the landing zone.</p></div>
-        <div class="how-box"><b>Climb the ladder</b><p>Every first-time rescue promotes you one rank. Earn service points to sharpen your hands, lungs, nerve, and haul. At <b>Technical Sergeant (E-6)</b> you may retire with honor. Keep going to reach <b>Command Chief Master Sergeant</b>.</p></div>
-        <div class="how-box"><b>The creed</b><p>“It is my duty as a Pararescueman to save life and to aid the injured. I will be prepared at all times to perform my assigned duties quickly and efficiently, placing these duties before personal desires and comforts. These things I do, that others may live.”</p></div>
+        <div class="how-box"><b>On a phone</b><p>Left thumb moves. Right thumb looks. Hold <b>Fire</b> to shoot. At a survivor, the gold button shows the gesture: <b>Hold</b>, <b>Tap fast</b>, <b>Circle</b> the button, or <b>Tap on gold</b>.</p></div>
+        <div class="how-box"><b>On a keyboard</b><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · <kbd>Shift</kbd> run · Mouse looks · <kbd>F</kbd> or click fires · <kbd>R</kbd> reloads · <kbd>E</kbd> / <kbd>Space</kbd> for care · <kbd>Esc</kbd> pauses.</p></div>
+        <div class="how-box"><b>Rescue</b><p>Dig out the buried, treat the wound, then carry or tow the survivor to the teal LZ. You cannot fire while your hands are busy. On a hot LZ, clear the remaining hostiles before Dustoff lands.</p></div>
+        <div class="how-box"><b>Grade and rank</b><p>Clean care with no missed taps, high health, and a time under par earn an <b>S</b>. Every first clear promotes you. Spend service points to sharpen your skills.</p></div>
       </div>
-      <p class="legal">Fictional tribute. Not affiliated with, sponsored by, or endorsed by the U.S. Air Force or the Department of Defense. Ranks, operations, survivors, and events in this game are fictional. No official seals are used. The Pararescue Creed is quoted as a public statement of the rescue community's values.</p>
+      <p class="legal">Fictional tribute. Not affiliated with, sponsored by, or endorsed by the U.S. Air Force or the Department of Defense. Ranks, operations, survivors, and events in this game are fictional. No official seals are used.</p>
       <div class="modal-actions"><button class="btn gold" type="button" data-close="modal-how">Understood</button></div>
     </div>
   </div>
