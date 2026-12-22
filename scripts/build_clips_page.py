@@ -101,9 +101,9 @@ footer a:hover{{color:var(--ink)}}
 </head>
 <body>
 <header><div class="nav">
-  <a class="logo" href="/square.html">LEON<b>LINK</b></a>
+  <a class="logo" href="/">LEON<b>LINK</b></a>
   <nav>
-    <a href="/square.html">The Square</a>
+    <a href="/">The Square</a>
     <a class="on" href="/visiting-room.html">The Visiting Room</a>
     <a href="/visiting-room/clips.html" aria-current="page">Short clips</a>
     <a href="/blog.html">Read</a>

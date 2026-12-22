@@ -45,6 +45,7 @@
     return "https://twitter.com/intent/tweet?text=" + encodeURIComponent(j.text + " — one from The Joke Drawer:") + "&url=" + encodeURIComponent(linkOf(j));
   }
   function waHref(j) { return "https://wa.me/?text=" + encodeURIComponent(shareMessage(j)); }
+  function fbHref(j) { return "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(linkOf(j)); }
   function tagOf(j) { return j.cat === "dirty" ? "Dirty Joke · 18+" : LABEL[j.cat]; }
   function shortTag(j) { return j.cat === "dirty" ? "18+" : j.cat === "pickup" ? "Pickup line" : "Dad joke"; }
 
@@ -58,6 +59,7 @@
       '<button type="button" class="jk-pill" data-act="copy" data-id="' + j.id + '">Copy</button>' +
       '<a class="jk-pill" target="_blank" rel="noopener" data-act="x" data-id="' + j.id + '" href="' + esc(xHref(j)) + '">X</a>' +
       '<a class="jk-pill" target="_blank" rel="noopener" data-act="wa" data-id="' + j.id + '" href="' + esc(waHref(j)) + '">WhatsApp</a>' +
+      '<a class="jk-pill" target="_blank" rel="noopener" data-act="fb" data-id="' + j.id + '" href="' + esc(fbHref(j)) + '">Facebook</a>' +
       '<button type="button" class="jk-pill jk-save' + (isSaved ? " on" : "") + '" data-act="save" data-id="' + j.id + '" aria-pressed="' + isSaved + '">' + (isSaved ? "Saved" : "Save") + '</button>' +
       '</div>';
   }
@@ -397,6 +399,8 @@
         llEvt("joke_share_x", { joke: j.id, cat: j.cat });
       } else if (act === "wa") {
         llEvt("joke_share_wa", { joke: j.id, cat: j.cat });
+      } else if (act === "fb") {
+        llEvt("joke_share_fb", { joke: j.id, cat: j.cat });
       }
       return;
     }

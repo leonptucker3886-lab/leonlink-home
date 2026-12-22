@@ -1,6 +1,6 @@
 /* The Human Condition — type filters, deal, copy, share links and custom quote cards.
    Quotes live in the HTML (data-* attributes), so they work without JS.
-   This file adds filters, deal, copy, X/WhatsApp links and the 1080x1350 PNG card. */
+   This file adds filters, deal, copy, X/Facebook/WhatsApp links and the 1080x1350 PNG card. */
 (function(){
 'use strict';
 var doc=document;
@@ -22,6 +22,7 @@ var dShare=doc.getElementById('share-native');
 var dDownload=doc.getElementById('share-download');
 var dCopy=doc.getElementById('share-copy');
 var dX=doc.getElementById('share-x');
+var dFB=doc.getElementById('share-fb');
 var dWA=doc.getElementById('share-wa');
 var dAgain=doc.getElementById('share-again');
 var dStatus=doc.getElementById('share-status');
@@ -62,6 +63,9 @@ function xHref(d){
 }
 function waHref(d){
   return 'https://wa.me/?text='+encodeURIComponent('\u201C'+d.text+'\u201D\n\u2014 '+d.author+'\n'+quoteUrl(d));
+}
+function fbHref(d){
+  return 'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(quoteUrl(d));
 }
 
 /* ---- copy (with a fallback for older browsers) ---- */
@@ -467,6 +471,7 @@ function setModalButtons(on){
 }
 function setDialogLinks(d){
   if(dX)dX.href=xHref(d);
+  if(dFB)dFB.href=fbHref(d);
   if(dWA)dWA.href=waHref(d);
 }
 function openShare(card,viaLink){
@@ -571,6 +576,7 @@ if(dShare)dShare.addEventListener('click',function(){
   }
 });
 if(dX)dX.addEventListener('click',function(){if(currentCard)llEvt('quote_share_x',{id:quoteData(currentCard).id});});
+if(dFB)dFB.addEventListener('click',function(){if(currentCard)llEvt('quote_share_fb',{id:quoteData(currentCard).id});});
 if(dWA)dWA.addEventListener('click',function(){if(currentCard)llEvt('quote_share_wa',{id:quoteData(currentCard).id});});
 if(dAgain)dAgain.addEventListener('click',function(){
   var c=pickRandom();

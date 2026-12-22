@@ -67,6 +67,21 @@ def main():
     check("The Next 100 Most Influential People in History (#101–200) | LeonLink Blog" in h, "title wrong")
     check('<link rel="canonical" href="https://www.leonlink.net/journal/top-200-influential-people.html">' in h, "canonical wrong")
     check('property="og:title"' in h and 'name="twitter:card"' in h and 'property="og:image"' in h, "social meta missing")
+    for needle in ['property="og:image" content="https://www.leonlink.net/img/og/influential-200.jpg"',
+                   'property="og:image:width" content="1200"', 'property="og:image:height" content="630"',
+                   'property="og:image:alt"', 'property="og:site_name" content="LeonLink"',
+                   'property="og:url" content="https://www.leonlink.net/journal/top-200-influential-people.html"',
+                   'name="twitter:image" content="https://www.leonlink.net/img/og/influential-200.jpg"',
+                   '<script id="ll-pt" src="/js/post-tools.js?v=2" defer></script>', 'id="real-talk"']:
+        check(needle in h, f"page missing {needle}")
+    pt = open(os.path.join(ROOT, "js/post-tools.js"), encoding="utf-8").read()
+    check('https://www.facebook.com/sharer/sharer.php?u=' in pt, "post-tools.js missing Facebook share")
+    check('/journal/top-200-influential-people.html' in pt, "post-tools.js POSTS missing Part 2")
+    check('/journal/top-50-influential-people.html' in pt, "post-tools.js POSTS missing Part 1")
+    for needle in ['property="og:image" content="https://www.leonlink.net/img/og/influential-100.jpg"',
+                   'property="og:image:width" content="1200"', 'property="og:image:height" content="630"',
+                   'name="twitter:card"', 'id="real-talk"', 'src="/js/post-tools.js?v=2"']:
+        check(needle in p1, f"Part 1 missing {needle}")
     check(h.count('<article class="card person"') == 100, f"card count {h.count('<article class=\"card person\"')} != 100")
     for p in people:
         check(f'#{p["rank"]} {html.escape(p["name"], quote=True)} <span' in h, f"card missing for #{p['rank']} {p['name']}")

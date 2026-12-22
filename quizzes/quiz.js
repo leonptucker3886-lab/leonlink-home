@@ -163,6 +163,7 @@
         '<button class="q-ghost" id="q-share-text">Copy my result as text</button>' +
         '<div class="q-share-row">' +
           '<a id="q-x" target="_blank" rel="noopener">Post on X</a>' +
+          '<a id="q-fb" target="_blank" rel="noopener">Facebook</a>' +
           '<a id="q-wa" target="_blank" rel="noopener">WhatsApp</a>' +
           '<button type="button" id="q-link">Copy result link</button>' +
         "</div>" +
@@ -178,10 +179,14 @@
   }
   function wireResult(r, link) {
     var text = resultText(r);
-    var x = $("q-x"), wa = $("q-wa"), linkBtn = $("q-link");
+    var x = $("q-x"), fb = $("q-fb"), wa = $("q-wa"), linkBtn = $("q-link");
     if (x) {
       x.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(Q.shareTextPrefix + " " + r.name + '. "' + r.tagline + '" ' + Q.shareQuestion) + "&url=" + encodeURIComponent(link);
       x.onclick = function () { llEvt("quiz_share_x", { quiz: Q.slug, result: r.id }); };
+    }
+    if (fb) {
+      fb.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link);
+      fb.onclick = function () { llEvt("quiz_share_facebook", { quiz: Q.slug, result: r.id }); };
     }
     if (wa) {
       wa.href = "https://wa.me/?text=" + encodeURIComponent(text);

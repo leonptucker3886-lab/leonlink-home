@@ -64,7 +64,8 @@ def main():
                  str(total) + " jokes", "share card"]:
         if need not in s: fail("jokes.html missing " + need)
     js_src = open(os.path.join(ROOT, "js/jokes.js"), encoding="utf-8").read()
-    for need in ["jokes.html?j=", "buildCard", "ll_jokes_saved", "ll_adult"]:
+    for need in ["jokes.html?j=", "buildCard", "ll_jokes_saved", "ll_adult",
+                 "https://www.facebook.com/sharer/sharer.php?u=", "joke_share_fb", 'data-act="fb"']:
         if need not in js_src: fail("js/jokes.js missing " + need)
     for src in p.srcs:
         if src.startswith("/") and not src.startswith("/_vercel/"):

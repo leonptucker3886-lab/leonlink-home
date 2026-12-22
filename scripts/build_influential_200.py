@@ -12,6 +12,10 @@ OUT = os.path.join(ROOT, "journal/top-200-influential-200.html")  # replaced bel
 OUT = os.path.join(ROOT, "journal/top-200-influential-people.html")
 PART1 = "/journal/top-50-influential-people.html"
 CANON = "https://www.leonlink.net/journal/top-200-influential-people.html"
+OG_IMG = "https://www.leonlink.net/img/og/influential-200.jpg"
+ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>\n'
+             '<script defer src="/_vercel/insights/script.js"></script>')
+SHARE_JS = '<script id="ll-pt" src="/js/post-tools.js?v=2" defer></script>'
 
 STYLE = ("*{box-sizing:border-box}body{margin:0;background:#0a0d12;color:#e8e2d4;font:17px/1.65 Georgia,serif}"
          "header{position:sticky;top:0;background:#0a0d12ee;border-bottom:1px solid #2a2f3a;padding:12px 16px;font:600 .9rem system-ui}"
@@ -94,8 +98,7 @@ def main():
         'Oxford Dictionary of National Biography; Stanford Encyclopedia of Philosophy; UNESCO and museum collections. '
         'Dates, membership counts and other figures are current estimates. As in Part 1, inclusion is not agreement: '
         'some people here are admired, some are warned about, and a few are both.</p>\n'
-        '<p><a href="' + PART1 + '">← Back to Part 1: #1–100</a> · <a href="/blog.html">More on the blog</a></p>\n'
-        '<p class="mut">— Leon</p>'
+        '<p><a href="' + PART1 + '">← Back to Part 1: #1–100</a> · <a href="/blog.html">More on the blog</a></p>'
     )
 
     body = f'''<!DOCTYPE html>
@@ -107,18 +110,27 @@ def main():
 <meta name="description" content="The long list continues: conquerors, scientists, writers, athletes and moguls ranked 101 to 200 by impact — and by how much of it they actually planned. Searchable, arguable, sourced.">
 <link rel="canonical" href="{CANON}">
 <meta property="og:type" content="article">
+<meta property="og:site_name" content="LeonLink">
 <meta property="og:title" content="The Next 100 Most Influential People in History (#101–200)">
 <meta property="og:description" content="Ranks 101 to 200: the specialists, the resisters and the builders — ranked by impact and by how much of it they planned. Searchable, arguable, sourced.">
 <meta property="og:url" content="{CANON}">
-<meta property="og:image" content="https://www.leonlink.net/img/og.png">
+<meta property="og:image" content="{OG_IMG}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Next 100 Most Influential People in History — LeonLink Blog">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Next 100 Most Influential People in History (#101–200)">
+<meta name="twitter:description" content="Ranks 101 to 200: the specialists, the resisters and the builders — ranked by impact and by how much of it they planned. Searchable, arguable, sourced.">
+<meta name="twitter:image" content="{OG_IMG}">
+<meta name="twitter:image:alt" content="The Next 100 Most Influential People in History — LeonLink Blog">
+{ANALYTICS}
 <link rel="icon" href="/favicon.png">
 <style>{STYLE}</style>
 <link rel="stylesheet" href="/css/holiday.css?v=2">
 <script src="/js/holiday.js?v=2" defer></script>
 </head>
 <body>
-<header><a href="/square.html">LeonLink</a><a href="/blog.html">Blog</a><a href="/lobby/">Games</a><a href="{PART1}">Part 1: #1–100</a></header>
+<header><a href="/">LeonLink</a><a href="/blog.html">Blog</a><a href="/lobby/">Games</a><a href="{PART1}">Part 1: #1–100</a></header>
 <main>
 <p class="kick">Blog · History · The Long List · Part 2</p>
 <h1>{html.escape(d["title"])}</h1>
@@ -129,12 +141,15 @@ def main():
 <div class="chips" id="chips">{chips}</div>
 <div id="list">{''.join(cards)}</div>
 {after}
+<div id="real-talk"></div>
+<p class="mut">— Leon</p>
 <script>
 const q=document.getElementById('q'),cards=[...document.querySelectorAll('.person')];let f='';
 function run(){{const s=q.value.toLowerCase();cards.forEach(c=>c.style.display=(c.textContent.toLowerCase().includes(s)&&(!f||c.dataset.f.includes(f)))?'':'none')}}
 q.oninput=run;document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('#chips button').forEach(x=>x.classList.remove('on'));b.classList.add('on');f=b.dataset.f;run()}});
 </script>
 </main>
+{SHARE_JS}
 </body>
 </html>
 '''

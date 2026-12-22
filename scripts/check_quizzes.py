@@ -123,10 +123,14 @@ def check_page(slug, d):
     for r in d["results"]:
         if "/img/quizzes/%s/%s" % (slug, r["art"]) not in s:
             fail("%s.html: card art for %s not in static HTML" % (slug, r["id"]))
-    for needle in ["og:image", "twitter:card", "_vercel/insights/script.js", "/quizzes/quiz.js?v=", "/quizzes/quiz.css?v=",
-                   "quiz-%s.jpg" % slug]:
+    for needle in ["og:image", "og:image:width", "og:image:height", "twitter:card", "_vercel/insights/script.js",
+                   "/quizzes/quiz.js?v=", "/quizzes/quiz.css?v=", "quiz-%s.jpg" % slug]:
         if needle not in s:
             fail("%s.html missing %s" % (slug, needle))
+    qjs = open(os.path.join(QUIZ, "quiz.js"), encoding="utf-8").read()
+    for needle in ['id="q-fb"', "https://www.facebook.com/sharer/sharer.php?u=", "quiz_share_facebook"]:
+        if needle not in qjs:
+            fail("quizzes/quiz.js missing %s" % needle)
     print("  page ok: %d ids, %d assets checked" % (len(p.ids), len(p.srcs)))
 
 

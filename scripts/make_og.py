@@ -303,7 +303,7 @@ MANIFEST = [
          sub="Thrillers, self-improvement, money, sci-fi and military history — by mood.",
          art="img/ebook-art.jpg", page="ebooks.html"),
     dict(slug="jokes", path="/jokes.html", kicker="The Joke Drawer · free", title="Dad jokes. Dirty jokes. Pickup lines.",
-         sub="484 jokes in three drawers. Make a share card and make a friend groan. Free, no account.",
+         sub="412 jokes in three drawers. Make a share card and make a friend groan. Free, no account.",
          page="jokes.html"),
     dict(slug="quotes", path="/quotes.html", kicker="The Human Condition · free", title="Quotes from the people who shaped history.",
          sub="64 sharp quotes. 34 people. Eight types. Painted cards and share cards for every one.",
@@ -334,6 +334,18 @@ MANIFEST = [
          title="Free QR Code Generator",
          sub="Any link, text, Wi-Fi or phone number. Download PNG or SVG.",
          page="qr-code-generator.html"),
+    dict(slug="influential-100", path="/journal/top-50-influential-people.html", kicker="Blog · History · The Long List",
+         title="The 100 Most Influential People in History.",
+         sub="Ranked by impact — and by how much of it they actually planned. Searchable, arguable, sourced.",
+         art="img/cards/borrowed-fire.jpg", page="journal/top-50-influential-people.html"),
+    dict(slug="influential-200", path="/journal/top-200-influential-people.html", kicker="Blog · History · The Long List · Part 2",
+         title="The Next 100 Most Influential People in History.",
+         sub="Ranks 101 to 200: the specialists, the resisters and the builders. Searchable, arguable, sourced.",
+         art="img/cards/abrahamic.jpg", page="journal/top-200-influential-people.html"),
+    dict(slug="pocketforge", path="/pocketforge/", kicker="Free tool · no account",
+         title="PocketForge — build real apps on your phone.",
+         sub="Build real apps on your phone, fully offline. 17 templates, design studio, editor and live preview.",
+         art="img/hero-square-night.jpg", page="pocketforge/index.html"),
 ]
 
 CRIME = [

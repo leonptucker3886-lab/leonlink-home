@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUIZ_DIR = os.path.join(ROOT, "quizzes")
 DATA_DIR = os.path.join(QUIZ_DIR, "data")
 BASE = "https://www.leonlink.net"
-VER = "1"
+VER = "2"
 
 ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>\n'
              '<script defer src="/_vercel/insights/script.js"></script>')
@@ -139,7 +139,7 @@ PAGE = """<!DOCTYPE html>
 <body>
 <header class="q-top"><div class="q-top-in">
   <a class="q-logo" href="/">LEON<b>LINK</b></a>
-  <nav aria-label="Quizzes"><a href="/quizzes/">All tests</a><a href="/games/personality-test.html">After Dark</a></nav>
+  <nav aria-label="Site"><a href="/">The Square</a><a href="/lobby/">Play</a><a href="/quizzes/">All tests</a><a href="/games/personality-test.html">After Dark</a><a href="/blog.html">Read</a></nav>
 </div></header>
 <main class="q-wrap">
   <section class="q-screen on" id="q-intro">
@@ -281,7 +281,7 @@ HUB = """<!DOCTYPE html>
 <body>
 <header class="q-top"><div class="q-top-in">
   <a class="q-logo" href="/">LEON<b>LINK</b></a>
-  <nav aria-label="Quizzes"><a class="on" href="/quizzes/">All tests</a><a href="/games/personality-test.html">After Dark</a></nav>
+  <nav aria-label="Site"><a href="/">The Square</a><a href="/lobby/">Play</a><a class="on" aria-current="page" href="/quizzes/">All tests</a><a href="/games/personality-test.html">After Dark</a><a href="/blog.html">Read</a></nav>
 </div></header>
 <main class="q-wrap">
   <section class="hub-hero">

@@ -86,18 +86,22 @@ def main():
     for slug in sorted(people_with_quotes):
         check(f'src="/img/quotes/{slug}.jpg"' in h, f"html missing art for {slug}")
         check(os.path.exists(os.path.join(ART, slug + ".jpg")), f"art missing for {slug}")
-    for needle in ['/css/quotes.css?v=4', '/js/quotes.js?v=3', '/css/leon-style.css', '/css/holiday.css',
-                   'id="share-dialog"', 'id="share-x"', 'id="share-wa"', 'id="share-again"',
+    for needle in ['/css/quotes.css?v=4', '/js/quotes.js?v=4', '/css/leon-style.css', '/css/holiday.css',
+                   'id="share-dialog"', 'id="share-x"', 'id="share-fb"', 'id="share-wa"', 'id="share-again"',
                    'id="share-kicker"', 'id="q-live"', 'id="random-quote"', 'id="quote-count"',
+                   'property="og:image:width" content="1200"', 'property="og:image:height" content="630"',
+                   'property="og:image:alt"', 'property="og:site_name" content="LeonLink"',
                    'href="https://www.leonlink.net/quotes.html"', 'property="og:image" content="https://www.leonlink.net/img/og/quotes.jpg"']:
         check(needle in h, f"html missing {needle}")
     check(h.count('target="_blank" rel="noopener" data-act="x"') == total, "x links count")
     check(h.count('target="_blank" rel="noopener" data-act="wa"') == total, "wa links count")
+    check(h.count('target="_blank" rel="noopener" data-act="fb"') == total, "fb links count")
+    check(h.count('href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.leonlink.net%2Fquotes.html%3Fq%3D') == total, "fb hrefs encoded wrong")
     # no leftover inline style/handlers
     check("onclick=" not in h, "inline onclick found")
 
     # ---------- other pages + sitemap
-    for name, needle in (("index.html", "/quotes.html"), ("square.html", "/quotes.html"), ("all-pages.html", "/quotes.html")):
+    for name, needle in (("index.html", "/quotes.html"), ("all-pages.html", "/quotes.html")):
         p = os.path.join(ROOT, name)
         if os.path.exists(p):
             t = open(p, encoding="utf-8").read()

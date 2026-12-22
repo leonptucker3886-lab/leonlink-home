@@ -96,7 +96,11 @@ button{font-family:Cinzel,serif;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><link rel="stylesheet" href="/css/leon-style.css?v=1"><link rel="stylesheet" href="/css/holiday.css?v=2"><script src="/js/holiday.js?v=2" defer></script>
 <meta property="og:image" content="https://www.leonlink.net/img/og/personality-test.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who are you after dark?">
 <meta name="twitter:image" content="https://www.leonlink.net/img/og/personality-test.jpg">
+<meta name="twitter:image:alt" content="Who are you after dark?">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="LeonLink">
 <meta name="twitter:card" content="summary_large_image">
@@ -329,7 +333,7 @@ const RARITY={INTJ:"2-4",INTP:"3-5",ENTJ:"2-5",ENTP:"3-4",INFJ:"1-3",INFP:"4-5",
 function cmpUrl(r){return `https://www.leonlink.net/games/personality-test.html?c=${r.code}&a=${r.archKey}`;}
 function challengeText(r){const a=ARCH[r.archKey];return `I'm ${r.code} — ${T16[r.code][0]} — and my card is ${a.name}. "${a.line}" What's your code?`;}
 function shareRowHTML(r){const u=cmpUrl(r),t=challengeText(r);
-return `<div class="sharerow" aria-label="Share your result"><a id="shareX" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(t)}&url=${encodeURIComponent(u)}" target="_blank" rel="noopener">Post on X</a><a id="shareWA" href="https://wa.me/?text=${encodeURIComponent(t+" "+u)}" target="_blank" rel="noopener">WhatsApp</a></div>`;}
+return `<div class="sharerow" aria-label="Share your result"><a id="shareX" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(t)}&url=${encodeURIComponent(u)}" target="_blank" rel="noopener">Post on X</a><a id="shareWA" href="https://wa.me/?text=${encodeURIComponent(t+" "+u)}" target="_blank" rel="noopener">WhatsApp</a><a id="shareFB" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}" target="_blank" rel="noopener">Facebook</a></div>`;}
 function resultHTML(r,dateStr){const a=ARCH[r.archKey],t=T16[r.code];
 const stack=t[1].split(" ");
 return `<h2 class="center" style="margin-top:18px;font-size:26px">The cards have spoken</h2>
@@ -485,6 +489,7 @@ function wireResult(){const s=$('shareBtn');if(s)s.onclick=shareCardNow;
 const st=$('shareTextBtn');if(st)st.onclick=shareTextNow;
 const sx=$('shareX');if(sx)sx.addEventListener('click',()=>llEvt('share_x',{mode:lastResult.mode}));
 const sw=$('shareWA');if(sw)sw.addEventListener('click',()=>llEvt('share_whatsapp',{mode:lastResult.mode}));
+const sf=$('shareFB');if(sf)sf.addEventListener('click',()=>llEvt('share_facebook',{mode:lastResult.mode}));
 wireCompare(lastResult);const rt=$('retakeBtn');if(rt)rt.onclick=()=>{go('test');start(mode);};
 document.querySelectorAll('[data-go2]').forEach(b=>b.onclick=()=>go(b.dataset.go2));}
 $('resultBox').innerHTML=`<div class="card" style="margin-top:22px"><h3>No result yet</h3><p>The mirror's waiting. 32 questions, or a 16-question quick read. One honest code.</p><button class="bigbtn" onclick="go('test');start()">Start the test</button></div>`;

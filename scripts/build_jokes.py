@@ -18,7 +18,7 @@ DATA_DIR = os.path.join(ROOT, "jokes", "data")
 OUT = os.path.join(ROOT, "jokes.html")
 CATS = ["dad", "pickup", "dirty"]
 TAB_NAMES = {"dad": "dad jokes", "pickup": "pickup lines", "dirty": "dirty jokes"}
-VER = "1"
+VER = "2"
 
 ANALYTICS = ('<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};</script>\n'
              '<script defer src="/_vercel/insights/script.js"></script>')
@@ -90,9 +90,11 @@ PAGE = """<!doctype html>
 <header class="jk-top"><div class="jk-top-in">
   <a class="jk-logo" href="/">LEON<b>LINK</b></a>
   <nav aria-label="Site">
-    <a href="/square.html">The Square</a>
+    <a href="/">The Square</a>
+    <a href="/lobby/">Play</a>
+    <a href="/quizzes/">Know Thyself</a>
     <a href="/blog.html">Read</a>
-    <a class="on" aria-current="page" href="/jokes.html">The Joke Drawer</a>
+    <a class="on" aria-current="page" href="/jokes.html">Joke Drawer</a>
   </nav>
 </div></header>
 <main class="jk-wrap">
@@ -162,7 +164,7 @@ PAGE = """<!doctype html>
 <footer class="jk-foot"><div class="jk-foot-in">
   <span class="sig">&mdash; Leon</span>
   <nav aria-label="Footer">
-    <a href="/square.html">The Square</a>
+    <a href="/">The Square</a>
     <a href="/blog.html">Read</a>
     <a href="/visiting-room.html">The Visiting Room</a>
     <a href="/games.html">Games</a>

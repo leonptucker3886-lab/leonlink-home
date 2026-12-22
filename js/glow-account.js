@@ -42,5 +42,3 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* Mobile menu scroll fix: the open .lln menu was taller than the screen and could not scroll */
 ;(function(){try{if(document.getElementById("lln-scroll"))return;var s=document.createElement("style");s.id="lln-scroll";s.textContent="@media(max-width:860px){.lln .mn{max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}";document.head.appendChild(s)}catch(e){}})();
 
-/* The Square in unified nav site-wide */
-;(function(){function add(){try{document.querySelectorAll(".ll-nav ul,.lln .mn").forEach(function(ul){if(ul.querySelector('a[href="/square.html"]'))return;var li=document.createElement("li");var a=document.createElement("a");a.href="/square.html";a.textContent="The Square";a.style.color="#e8a33d";a.style.fontWeight="800";li.appendChild(a);ul.insertBefore(li,ul.firstChild)});}catch(e){}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",add);else add();setTimeout(add,600)})();

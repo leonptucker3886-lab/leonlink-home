@@ -3,6 +3,7 @@
 Run after scripts/make_og.py. Safe to run again.
 """
 import os, re, sys, html
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
@@ -54,6 +55,16 @@ for spec in MANIFEST:
 
     s = ensure_meta(s, "property", "og:image", img)
     s = ensure_meta(s, "name", "twitter:image", img)
+    og_path = os.path.join(ROOT, "img/og", spec["slug"] + ".jpg")
+    try:
+        w, h = Image.open(og_path).size
+    except Exception:
+        w, h = 1200, 630
+    alt = spec.get("title") or title_of(s)
+    s = ensure_meta(s, "property", "og:image:width", str(w))
+    s = ensure_meta(s, "property", "og:image:height", str(h))
+    s = ensure_meta(s, "property", "og:image:alt", alt)
+    s = ensure_meta(s, "name", "twitter:image:alt", alt)
     s = ensure_meta(s, "property", "og:type", "website")
     s = ensure_meta(s, "property", "og:site_name", "LeonLink")
     s = ensure_meta(s, "name", "twitter:card", "summary_large_image")

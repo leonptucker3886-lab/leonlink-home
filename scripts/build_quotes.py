@@ -27,6 +27,10 @@ def wa_href(q, name):
     return "https://wa.me/?text=" + urlq(txt, safe="")
 
 
+def fb_href(q):
+    return "https://www.facebook.com/sharer/sharer.php?u=" + urlq(CANON + "?q=" + q["id"], safe="")
+
+
 def main():
     data = json.load(open(DATA, encoding="utf-8"))
     sections = data["sections"]
@@ -61,6 +65,7 @@ def main():
           <div class="q-actions">
             <a class="q-pill" target="_blank" rel="noopener" data-act="x" href="{esc(x_href(q, name))}">X</a>
             <a class="q-pill" target="_blank" rel="noopener" data-act="wa" href="{esc(wa_href(q, name))}">WhatsApp</a>
+            <a class="q-pill" target="_blank" rel="noopener" data-act="fb" href="{esc(fb_href(q))}">Facebook</a>
           </div>
         </article>''')
         sec_html.append(f'''
@@ -108,10 +113,14 @@ def main():
 <meta property="og:title" content="{esc(og_title)}">
 <meta property="og:description" content="{esc(og_desc)}">
 <meta property="og:image" content="https://www.leonlink.net/img/og/quotes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(og_title)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(og_title)}">
 <meta name="twitter:description" content="{esc(og_desc)}">
 <meta name="twitter:image" content="https://www.leonlink.net/img/og/quotes.jpg">
+<meta name="twitter:image:alt" content="{esc(og_title)}">
 <meta name="theme-color" content="#0a0f16">
 <link rel="icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,15 +141,7 @@ def main():
     <a class="ll-logo" href="/">LEON<b>LINK</b></a>
     <input type="checkbox" id="llnt">
     <label class="ll-burger" for="llnt" aria-label="Menu">&#9776;</label>
-    <ul>
-      <li><a href="/software.html">Work</a></li>
-      <li><a href="/lobby/">Play</a></li>
-      <li><a href="/#know-thyself">Know Thyself</a></li>
-      <li><a href="/scenario-survival/">Survive</a></li>
-      <li><a href="/blog.html">Read</a></li>
-      <li><a href="/all-pages.html">All pages</a></li>
-      <li><a class="ll-si" href="/account.html">Sign in</a></li>
-    </ul>
+    <ul><li><a href="/" style="color:#e8a33d;font-weight:800">The Square</a></li><li><a href="/software.html">Work</a></li><li><a href="/lobby/">Play</a></li><li><a href="/quizzes/">Know Thyself</a></li><li><a href="/scenario-survival/">Survive</a></li><li><a href="/blog.html">Read</a></li><li><a href="/news/">News</a></li><li><a href="/all-pages.html">All pages</a></li><li><a class="ll-si" href="/account.html">Sign in</a></li></ul>
   </div>
 </header>
 
@@ -228,6 +229,7 @@ def main():
     </div>
     <div class="q-dialog-links">
       <a class="q-btn q-sm" id="share-x" target="_blank" rel="noopener">Share on X</a>
+      <a class="q-btn q-sm" id="share-fb" target="_blank" rel="noopener">Facebook</a>
       <a class="q-btn q-sm" id="share-wa" target="_blank" rel="noopener">WhatsApp</a>
       <button type="button" class="q-btn q-sm" id="share-again">Deal another quote</button>
     </div>
@@ -237,7 +239,7 @@ def main():
 </dialog>
 <p id="q-live" class="sr-only" role="status" aria-live="polite"></p>
 
-<script src="/js/quotes.js?v=3" defer></script>
+<script src="/js/quotes.js?v=4" defer></script>
 </body>
 </html>
 '''

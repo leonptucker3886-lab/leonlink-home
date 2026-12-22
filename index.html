@@ -224,8 +224,25 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
   *,*:before,*:after{animation:none!important;transition:none!important}
   .js .rv{opacity:1;transform:none}
 }
+
+/* start-here quick links + finder */
+.quick{padding:34px 0 6px}
+.quick .mini{margin-top:10px}
+.quick .finder{margin-top:20px;position:relative;max-width:640px}
+.finder label{display:block;font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.finder input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:16px inherit}
+.finder input:focus{outline:none;border-color:var(--gold)}
+.finder-list{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.finder-list a{display:block;padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15.5px}
+.finder-list a:last-child{border-bottom:0}
+.finder-list a:hover{background:rgba(232,163,61,.12);color:#fff}
+.finder-list .none{padding:11px 14px;color:var(--ink-dim);font-size:15px}
 </style>
 <link rel="stylesheet" href="/css/leon-style.css?v=1"><link rel="stylesheet" href="/css/holiday.css?v=2"><script src="/js/holiday.js?v=2" defer></script>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who are you after dark?">
+<meta name="twitter:image:alt" content="Who are you after dark?">
 </head>
 <body data-no-signin>
 <header>
@@ -238,7 +255,10 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
       <li><a href="/blog.html">Read</a></li>
       <li><a href="/lobby/">Play</a></li>
       <li><a href="/#know-thyself">Know Thyself</a></li>
+      <li><a href="/quizzes/">Quizzes</a></li>
       <li><a href="/visiting-room.html">Visiting Room</a></li>
+      <li><a href="/news/">News</a></li>
+      <li><a href="/all-pages.html">All pages</a></li>
       <li><a href="/improvements.html">Improvements</a></li>
     </ul>
   </div>
@@ -253,6 +273,7 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
     <p class="line">Free games, the After Dark personality test, and the stories people send to each other.</p>
     <div class="cta">
       <a class="btn p" href="/games/personality-test.html">Take the 4-minute personality test</a>
+      <a class="btn" href="/lobby/">Play a free game</a>
       <a class="btn" href="#doors">See what&rsquo;s inside</a>
     </div>
   </div>
@@ -265,6 +286,27 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
     <button type="button" id="ticker-next" aria-label="Next story">&#8250;</button>
   </div>
 </div>
+
+<section class="quick" id="start" aria-label="Start here">
+  <div class="wrap rv">
+    <p class="kicker">Start here</p>
+    <div class="mini quick-links">
+      <a href="/games/personality-test.html">After Dark personality test</a>
+      <a href="/quizzes/">Quizzes &amp; tests</a>
+      <a href="/jokes.html">The Joke Drawer &mdash; 412 jokes</a>
+      <a href="/quotes.html">Quotes &mdash; The Human Condition</a>
+      <a href="/visiting-room.html">The Visiting Room</a>
+      <a href="/blog.html">The Blog</a>
+      <a href="/lobby/">Play a game</a>
+      <a href="/all-pages.html">All pages</a>
+    </div>
+    <div class="finder">
+      <label for="home-q">Find something on LeonLink</label>
+      <input id="home-q" type="search" placeholder="Search games, tests, stories and tools&hellip;" autocomplete="off">
+      <div class="finder-list" id="home-q-list" hidden></div>
+    </div>
+  </div>
+</section>
 
 <!-- Letter hidden for now (restore by removing this comment wrapper)
 <!~~ The letter unfolds ~~>
@@ -295,7 +337,7 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
   </div>
   <div class="wrap" style="max-width:1100px">
     <div class="doors">
-      <details class="door rv" id="read">
+      <details class="door rv" open id="read">
         <summary><span class="face"><img src="/img/cards/borrowed-fire.jpg" alt="Borrowed Fire card art: figures around a fire by ancient ruins at night" loading="lazy" decoding="async"><span class="t"><b>Read</b><small>Blogs, series &amp; books</small></span><span class="plus" aria-hidden="true">+</span></span></summary>
         <div class="inside">
           <p class="lede" style="margin-top:10px">Essays, series, and stories.</p>
@@ -310,7 +352,7 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
           <a class="all" href="/ebooks.html">Free ebooks &rarr;</a>
         </div>
       </details>
-      <details class="door rv" id="play">
+      <details class="door rv" open id="play">
         <summary><span class="face"><img src="/img/cards/sunnfun.jpg" alt="War Over Bunny Man card art: a small town street at night, watercolor and ink" loading="lazy" decoding="async"><span class="t"><b>Play</b><small>Casino, arcade, my games &amp; kids</small></span><span class="plus" aria-hidden="true">+</span></span></summary>
         <div class="inside">
           <p class="lede" style="margin-top:10px">For after work. Or instead of it. We won&rsquo;t tell.</p>
@@ -321,7 +363,7 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
           <a class="all" href="/games.html">All games &rarr;</a>
         </div>
       </details>
-      <details class="door rv" id="know-thyself">
+      <details class="door rv" open id="know-thyself">
         <summary><span class="face"><img src="/img/cards/tarots-plus.jpg" alt="Tarots+ painted card art: fortune teller and crystal ball under a night sky, watercolor and ink" loading="lazy" decoding="async"><span class="t"><b>Know Thyself</b><small>Quizzes, Personality Test, Tarot Cards, Astrology+</small></span><span class="plus" aria-hidden="true">+</span></span></summary>
         <div class="inside">
           <p class="lede" style="margin-top:10px">Know thyself. Not games &mdash; mirrors.</p>
@@ -340,10 +382,12 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
     <p class="kicker">Lately</p>
     <h2>What&rsquo;s new</h2>
     <div class="feed" id="wn-items">
-      <a href="https://mushroompop.leonlink.net">Mushroom Pop &mdash; holiday match-3<span>Dec 11</span></a>
+      <a href="/jokes.html">The Joke Drawer &mdash; 412 jokes with share cards<span>Dec 22</span></a>
+      <a href="/quotes.html">The Human Condition &mdash; 64 quotes by type of person<span>Dec 22</span></a>
+      <a href="/quizzes/">Quizzes &amp; tests &mdash; four free quizzes<span>Dec 22</span></a>
+      <a href="/journal/top-200-influential-people.html">The Next 100 Most Influential People (#101&ndash;200)<span>Dec 22</span></a>
+      <a href="/journal/top-50-influential-people.html">The 100 Most Influential People in History<span>Dec 22</span></a>
       <a href="/games/personality-test.html">After Dark &mdash; personality test: INTJ or ENFP?<span>Dec 10</span></a>
-      <a href="/games/tarots-plus.html">Tarots+ &mdash; rebuilt: ask the cards<span>Dec 10</span></a>
-      <a href="/journal/gaming-since-atari.html">From Atari to Everything: How Gaming Grew Up<span>Dec 9</span></a>
     </div>
 
     <div id="improvements" style="margin-top:44px">
@@ -389,7 +433,12 @@ footer .sig{font-family:var(--hand);font-size:21px;color:var(--ink)}
       <a href="/#know-thyself">Know Thyself</a>
       <a href="/blog.html#series-scenario-survival">Scenario Survival series</a>
       <a href="/blog.html">Blog</a>
+      <a href="/news/">News</a>
+      <a href="/quizzes/">Quizzes</a>
+      <a href="/jokes.html">The Joke Drawer</a>
+      <a href="/quotes.html">Quotes</a>
       <a href="/visiting-room.html">The Visiting Room</a>
+      <a href="/all-pages.html">All pages</a>
       <a href="/series.html">Series</a>
       <a href="/improvements.html">Improvements Log</a>
       <a href="/terms.html">Terms</a>
@@ -446,6 +495,30 @@ fetch('/blog.html',{cache:'no-store'}).then(function(r){return r.text()}).then(f
   }).join('');
 }).catch(function(){});
 </script>
-<script src="/js/glow-account.js?v=5" defer></script>
+<script>
+// Homepage finder: search every link inside the three doors.
+(function(){
+  var q=document.getElementById('home-q'),list=document.getElementById('home-q-list');
+  if(!q||!list)return;
+  var seen={},items=[];
+  document.querySelectorAll('#doors a[href]').forEach(function(a){
+    var h=a.getAttribute('href');
+    if(!h||seen[h]||h.charAt(0)==='#')return;
+    var t=(a.textContent||'').replace(/\s+/g,' ').trim();
+    if(!t)return;seen[h]=1;items.push({h:h,t:t});
+  });
+  function run(){
+    var v=q.value.toLowerCase().trim();list.innerHTML='';
+    if(!v){list.hidden=true;return;}
+    var hits=items.filter(function(x){return x.t.toLowerCase().indexOf(v)>-1;});
+    list.hidden=false;
+    if(!hits.length){list.innerHTML='<div class="none">Nothing matches that. Try &ldquo;game&rdquo;, &ldquo;test&rdquo;, &ldquo;quote&rdquo; or &ldquo;story&rdquo;.</div>';return;}
+    list.innerHTML=hits.slice(0,14).map(function(x){var d=document.createElement('a');d.href=x.h;d.textContent=x.t;return d.outerHTML;}).join('');
+  }
+  q.addEventListener('input',run);
+  q.addEventListener('keydown',function(e){if(e.key==='Escape'){q.value='';run();}});
+})();
+</script>
+<script src="/js/glow-account.js?v=6" defer></script>
 </body>
 </html>
