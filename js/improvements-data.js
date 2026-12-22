@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'polish-20261222-ledgerline-page',d:'2026-12-22',cat:'site',v:'Ledgerline',
+ t:'Ledgerline page: 44px tap targets, stale copy cleaned',
+ s:'The Ledgerline page at onetruck.leonlink.net/ledgerline/ had nav, trade-list, card and footer links only about 25px tall on a phone. They are now a full 44px, keyboard focus gets a gold outline, the share card declares its 1200x630 image, and stale copy that said NOW LIVE (it is a coming-soon preview) plus a duplicated $15 price line were cleaned up. Price unchanged: $15/month paid at signup, small crews.',
+ details:['Nav/trade/card/footer/coming-soon links ~25px -> 44px minimum tap height','Gold focus-visible outline; aria-current on the Ledgerline nav link','og:image type/1200/630/alt added for the share card','Removed NOW LIVE tag contradicting the coming-soon banner; duplicate $15 lines deduped'],
+ u:'https://onetruck.leonlink.net/ledgerline/',ul:'See the Ledgerline page'},
 {id:'polish-20261221-lantern-lanes',d:'2026-12-21',cat:'game',v:'Lantern Lanes',
  t:'Lantern Lanes: bigger tap targets on phones',
  s:'The in-game HUD buttons (Alley, Card, Sound, Menu) were shrinking to 31px tall on phone screens. Their tap area is now at least 45px tall with no visual change, small and quiet buttons are a full 44px, and keyboard focus gets a gold outline. The games lobby and Visiting Room picked up the same tap-target and share-card fixes in this release.',
