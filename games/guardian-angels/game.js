@@ -1348,7 +1348,9 @@ function updateInteraction(dt) {
 function completeStabilize() {
   const g = game, s = g.survivors[g.targetIndex]; if (!s) return;
   s.state = 'carrying'; g.carrying = s; g.carryIndex = s.i; g.progress = 0; g.targetIndex = -1; g.wantHold = false; g.carryWater = !!s.water; g.act = null;
-  resetInput(); setAction(false);
+  // Let go of the care button only. Keep the thumb stick and look finger live so the player can walk straight away.
+  input.actHold = false; input.wrapLast = null; input.wrapAcc = 0; actionBtn.classList.remove('holding');
+  setAction(false);
   world.setTreatment(s.i, s.wound ? s.wound.steps.length : 0);
   world.hideSurvivor(s.i); world.setCarryRig(true, s.i);
   Sound.sfx('pickup'); buzz([18, 30, 24]); g.shake = Math.max(g.shake, 0.12);
