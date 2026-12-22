@@ -99,6 +99,10 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .flash-fab.cooling{background:radial-gradient(circle at 35% 28%,#7a8b8c,#3e4d52 60%,#1d2a2e 100%);color:#d9e5e3;border-color:rgba(160,200,200,.45);box-shadow:0 4px 0 #111c1f,0 8px 18px #000a}
 .flash-fab.ready{animation:flashReady 2.1s ease-in-out infinite}
 @keyframes flashReady{0%,100%{box-shadow:0 5px 0 #57300c,0 10px 24px #000b,inset 0 2px 0 #fff8,0 0 0 0 rgba(255,215,112,.0)}50%{box-shadow:0 5px 0 #57300c,0 10px 24px #000b,inset 0 2px 0 #fff8,0 0 0 7px rgba(255,215,112,.18)}}
+.shoot-fab{right:94px;background:radial-gradient(circle at 35% 28%,#ffd0a0 0%,#d86a34 55%,#7d3415 100%);color:#2a0f04;border-color:rgba(255,230,200,.85);box-shadow:0 5px 0 #4a200c,0 10px 24px #000b,inset 0 2px 0 #fff8}
+.shoot-fab.ready{animation:shootReady 2.1s ease-in-out infinite}
+.shoot-fab.cooling{background:radial-gradient(circle at 35% 28%,#8a7f7a,#4d4441 60%,#2a2422 100%);color:#e5ddd9;border-color:rgba(220,200,190,.45);box-shadow:0 4px 0 #171210,0 8px 18px #000a}
+@keyframes shootReady{0%,100%{box-shadow:0 5px 0 #4a200c,0 10px 24px #000b,inset 0 2px 0 #fff8,0 0 0 0 rgba(255,150,90,0)}50%{box-shadow:0 5px 0 #4a200c,0 10px 24px #000b,inset 0 2px 0 #fff8,0 0 0 7px rgba(255,150,90,.2)}}
 
 /* ---------- Dock ---------- */
 #dock{flex:none;background:linear-gradient(180deg,#0f2025f7,#081316);border-top:2px solid rgba(244,189,76,.32);padding:7px 10px calc(7px + env(safe-area-inset-bottom));z-index:25;box-shadow:0 -6px 20px #0007}
@@ -142,11 +146,14 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
   .mini-wrap{right:8px;top:8px}
   #minimap{width:106px;height:66px}
   .mini-label{display:none}
-  .boss-bar{top:auto;bottom:8px;left:10px;right:88px;width:auto;transform:none;align-items:flex-start}
-  #stage.has-boss #toasts{bottom:46px}
+  .boss-bar{top:auto;bottom:8px;left:10px;right:156px;width:auto;transform:none;align-items:flex-start}
+  #toasts{bottom:84px}
+  #stage.has-boss #toasts{bottom:56px}
+  #stage.placing #toasts{bottom:84px}
   #stage.has-boss.placing #toasts{bottom:96px}
-  .place-hint{bottom:66px;max-width:calc(100% - 100px);font-size:13px}
+  .place-hint{bottom:66px;max-width:calc(100% - 166px);font-size:13px}
   .flash-fab{width:64px;height:64px;right:10px;bottom:10px}
+  .shoot-fab{right:82px}
   .flash-fab .fl-txt{font-size:12px}
   .flash-fab .fl-cd{font-size:9px}
   #dock{padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
@@ -176,6 +183,7 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
   .obj-card{padding:6px 8px}
   .bcard{min-height:42px;padding:4px 6px}
   .flash-fab{width:56px;height:56px;bottom:8px}
+  .shoot-fab{right:72px}
   .flash-fab .fl-txt{display:none}
   .flash-fab .fl-ic .ico{width:22px;height:22px}
   .place-hint{bottom:8px}
@@ -185,7 +193,7 @@ svg.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stro
 }
 @media (prefers-reduced-motion:reduce){
   .banner.show{animation-duration:.01s;opacity:1}
-  .chip.carry.full,.flash-fab.ready{animation:none}
+  .chip.carry.full,.flash-fab.ready,.shoot-fab.ready{animation:none}
 }
 
 /* ---------- Shared buttons & overlays ---------- */

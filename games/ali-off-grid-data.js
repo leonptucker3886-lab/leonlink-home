@@ -29,14 +29,17 @@
       desc: '+3 corral space. +20% water. Dogs within 160px bite 25% harder.' }
   ];
 
-  /* Creep types. atk = seconds between hits. */
+    /* Creep types. atk = seconds between hits. */
   var CREEP = {
-    peeper:  { name: 'Porch Peeper',  hp: 22, speed: 40, dmg: 4,  atk: 1.00, r: 12 },
-    weirdo:  { name: 'Backroad Weirdo', hp: 40, speed: 34, dmg: 6, atk: 1.00, r: 13 },
-    lurker:  { name: 'Mud Lurker',     hp: 32, speed: 54, dmg: 5, atk: 0.85, r: 12 },
-    scrapper:{ name: 'Junk Scrapper',  hp: 74, speed: 26, dmg: 8, atk: 1.15, r: 15 },
-    long:    { name: 'The Long Weirdo', hp: 560, speed: 23, dmg: 18, atk: 1.35, r: 24, boss: true }
+    peeper:  { name: 'Porch Peeper',  hp: 42, speed: 44, dmg: 7,  atk: 0.80, r: 12 },
+    weirdo:  { name: 'Backroad Weirdo', hp: 82, speed: 40, dmg: 11, atk: 0.80, r: 13 },
+    lurker:  { name: 'Mud Lurker',     hp: 62, speed: 60, dmg: 8,  atk: 0.65, r: 12 },
+    scrapper:{ name: 'Junk Scrapper',  hp: 160, speed: 32, dmg: 14, atk: 0.85, r: 15 },
+    long:    { name: 'The Long Weirdo', hp: 1700, speed: 25, dmg: 24, atk: 1.30, r: 24, boss: true }
   };
+
+  /* Ali's shotgun. One tap fires at the nearest creep in range. */
+  var GUN = { dmg: 30, perDay: 1.5, cd: 0.95, range: 330, splash: 58, splashMul: 0.5, knock: 16, bossKnock: 5 };
 
   /* Where creeps come from. */
   var LANES = {
@@ -46,15 +49,15 @@
   };
 
   var DIFFS = {
-    cozy:   { label: 'Cozy',   hp: 0.78, dmg: 0.72, startBonus: 15, blurb: 'Smaller waves. Extra starting scrap.' },
-    normal: { label: 'Normal', hp: 1.00, dmg: 1.00, startBonus: 0,  blurb: 'The camp as written.' },
-    hard:   { label: 'Hard',   hp: 1.28, dmg: 1.15, startBonus: 0,  blurb: 'Bigger, meaner creeps. No mercy.' }
+    cozy:   { label: 'Cozy',   hp: 0.75, dmg: 0.68, startBonus: 20, blurb: 'Smaller, softer waves. Extra starting scrap.' },
+    normal: { label: 'Normal', hp: 1.00, dmg: 1.00, startBonus: 0,  blurb: 'A real fight. Ali keeps her shotgun loaded.' },
+    hard:   { label: 'Hard',   hp: 1.30, dmg: 1.20, startBonus: 0,  blurb: 'Bigger, meaner creeps. No mercy.' }
   };
 
   var START = { supplies: 55, water: 10, packCap: 55, buffaloCap: 4, hqHp: 100 };
   var STIPEND = { s: 28, w: 6 };
-  var HP_MUL = [1, 1.12, 1.25, 1.4, 1.55];
-  var DMG_MUL = [1, 1.03, 1.06, 1.10, 1.14];
+  var HP_MUL = [1, 1.15, 1.32, 1.50, 1.70];
+  var DMG_MUL = [1, 1.05, 1.10, 1.16, 1.23];
   var CLEAR_BONUS = function (day) { return { s: 10 + day * 3, w: 3 }; };
 
   var INTRO = [
@@ -76,7 +79,7 @@
   ];
 
   window.AOG_DATA = {
-    SPEAKERS: SPEAKERS, BUILD: BUILD, CREEP: CREEP, LANES: LANES, DIFFS: DIFFS,
+    SPEAKERS: SPEAKERS, BUILD: BUILD, CREEP: CREEP, GUN: GUN, LANES: LANES, DIFFS: DIFFS,
     START: START, STIPEND: STIPEND, HP_MUL: HP_MUL, DMG_MUL: DMG_MUL,
     CLEAR_BONUS: CLEAR_BONUS, INTRO: INTRO
   };
