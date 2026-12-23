@@ -24,7 +24,13 @@ block = "<!-- JSONLD:START -->\n<script type=\"application/ld+json\">" + _json.d
 s = re.sub(r"<!-- JSONLD:START -->.*?<!-- JSONLD:END -->", block, s, flags=re.S)
 
 def card_html(g):
-    return ('<a class="card" data-cat="' + g["category"] + '" data-name="' + g["search"] + '" href="' + g["href"] + '"><span class="art"><img src="' + g["image"] + '" alt="' + g["alt"] + '" loading="lazy" decoding="async"></span><span class="meta"><b>' + g["name"] + '</b><small>' + g["description"] + '</small><span class="play">Play →</span></span></a>')
+    img = g["image"]
+    if img.endswith('.webp'):
+        fallback = img[:-5] + '.jpg'
+        art = '<span class="art"><picture><source srcset="' + img + '" type="image/webp"><img src="' + fallback + '" alt="' + g["alt"] + '" loading="lazy" decoding="async"></picture></span>'
+    else:
+        art = '<span class="art"><img src="' + img + '" alt="' + g["alt"] + '" loading="lazy" decoding="async"></span>'
+    return ('<a class="card" data-cat="' + g["category"] + '" data-name="' + g["search"] + '" href="' + g["href"] + '">' + art + '<span class="meta"><b>' + g["name"] + '</b><small>' + g["description"] + '</small><span class="play">Play →</span></span></a>')
 
 def replace_grid(text, grid_id, items):
     start = text.find('<div class="grid" id="' + grid_id + '">')
