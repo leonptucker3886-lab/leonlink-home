@@ -4,6 +4,20 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'canon-order-judgement-schism-20261223',d:'2026-12-23',cat:'site',v:'Sun N Fun Canon',
+ t:'Canon order set: Judgement Day before Live or Let Die, Ride the Schism last',
+ s:'Leon set the tail of the canon: Courtney, then Bunny Man Judgement Day, then Live or Let Die, then Ride the Schism. The canon page and the lobby Ethos section now run in that order.',
+ details:['Judgement Day moved onto the main canon timeline at step 6','Live or Let Die is step 7; Ride the Schism closes the canon at step 8, coming soon','Lobby Bunny Man: Ethos cards reordered to canon order'],
+ u:'/sun-n-fun-canon.html',ul:'See the canon'},
+{id:'trailer-house-ethos-20261223',d:'2026-12-23',cat:'site',v:'Games lobby',
+ t:'Trailer House Rules joins Bunny Man: Ethos',
+ s:'Trailer House Rules moved out of the Casino floor into the Bunny Man: Ethos section of the games lobby, where Clyde and the Sun N Fun crew live.',
+ details:['Card moved from Casino · Glow to Bunny Man: Ethos','Ethos count corrected to ten games; casino floor now 14'],
+ u:'/lobby/',ul:'Open the games lobby'},
+{id:'canon-fix-20261223',d:'2026-12-23',cat:'site',v:'Sun N Fun Canon',
+ t:'Canon page fixed: Danny first, April the star',
+ s:'The canon page had the order wrong. It now runs The Silly Rabbit, War Over Bunny Man, Ali, Clyde, Courtney, Live or Let Die, with April appearances called out.',
+ details:['Order corrected to Danny / The Silly Rabbit first','April appearances listed: War, Courtney Ch.6, Live or Let Die, April Quest, Judgement Day','Judgement Day moved to Around the park']},
 {id:'polish-20261222-ledgerline-page',d:'2026-12-22',cat:'site',v:'Ledgerline',
  t:'Ledgerline page: 44px tap targets, stale copy cleaned',
  s:'The Ledgerline page at onetruck.leonlink.net/ledgerline/ had nav, trade-list, card and footer links only about 25px tall on a phone. They are now a full 44px, keyboard focus gets a gold outline, the share card declares its 1200x630 image, and stale copy that said NOW LIVE (it is a coming-soon preview) plus a duplicated $15 price line were cleaned up. Price unchanged: $15/month paid at signup, small crews.',
