@@ -1,0 +1,28 @@
+name: Sync JoustLine OG
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/sync-joustline-og2.yml"]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and extract
+        run: |
+          set -euo pipefail
+          curl -fsSL https://joustline-hccdty-preview.freebuff.site/joustline-og.tar.gz -o /tmp/joustline-og.tar.gz
+          tar -xzf /tmp/joustline-og.tar.gz -C .
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm --ignore-unmatch .github/workflows/sync-joustline-og.yml
+          git rm --ignore-unmatch .github/workflows/sync-joustline-og2.yml
+          git add games/joustline/index.html
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add Open Graph and Twitter tags to JoustLine game page"
+          git push
