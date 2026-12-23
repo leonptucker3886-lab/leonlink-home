@@ -2,7 +2,7 @@
 // from a home-screen icon. Everything is network-first while online, so a
 // deploy is picked up on the next load, and falls back to the cache offline.
 
-const VERSION = 'joustline-v17';
+const VERSION = 'joustline-v18';
 
 const PRECACHE = [
   './',
@@ -18,6 +18,7 @@ const PRECACHE = [
   './js/audio.js',
   './js/crest.js',
   './manifest.webmanifest',
+  '/js/game-version.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
