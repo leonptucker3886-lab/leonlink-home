@@ -117,6 +117,35 @@ img{display:block}
 }
 
 /* ============================================================
+   FIGHTER SELECT (new campaign, before the story)
+   ============================================================ */
+.hero-select{background:radial-gradient(ellipse at 18% 0%,#3a2010 0%,transparent 48%),radial-gradient(ellipse at 95% 8%,#26150e 0%,transparent 50%),linear-gradient(180deg,#110b08 0%,#0b0705 60%)}
+.hs-bg{position:absolute;inset:0;background:url('/img/marcus-mayham/hero.jpg') 30% 30%/cover no-repeat;opacity:.16;filter:saturate(1.05) contrast(1.05);pointer-events:none}
+.hs-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,7,5,.55),#0b0705 92%)}
+.hs-wrap{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:calc(12px + var(--safe-t)) calc(14px + var(--safe-r)) calc(28px + var(--safe-b)) calc(14px + var(--safe-l))}
+.hs-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px}
+.hs-head{max-width:720px;margin-bottom:14px}
+.hs-head .k{color:var(--amber);letter-spacing:.28em}
+.hs-head h2{font-family:var(--display);font-weight:400;font-size:clamp(32px,7vw,52px);line-height:1;letter-spacing:.02em;color:#fff2d8;margin:4px 0 8px;text-shadow:0 3px 0 #2a1005}
+.hs-head p{font-family:var(--ui);font-weight:500;font-size:16px;line-height:1.45;color:#d5c3a6}
+.hero-select .hs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hero-select .hs-pick{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:9px;text-align:left;padding:11px;border-radius:14px;border:1px solid rgba(255,220,165,.18);background:linear-gradient(180deg,rgba(26,17,12,.94),rgba(13,9,7,.96));color:inherit;font:inherit;min-width:0;cursor:pointer;transition:transform .12s ease,border-color .12s ease,background .12s ease}
+.hero-select .hs-pick:hover,.hero-select .hs-pick:focus-visible{border-color:var(--gold);background:linear-gradient(180deg,rgba(48,29,15,.96),rgba(21,14,9,.97));transform:translateY(-2px);outline:none}
+.hero-select .hs-pick:active{transform:translateY(1px)}
+.hero-select .hs-pick .hs-face{display:flex;align-items:center;gap:10px;min-width:0}
+.hero-select .hs-pick .hs-face img{flex:none;width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--gold);background:#2a1a10;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.hero-select .hs-pick .hs-who{display:block;min-width:0}
+.hero-select .hs-pick .hs-who b{display:block;font-family:var(--display);font-weight:400;font-size:23px;line-height:1;letter-spacing:.03em;color:#fff1d6;text-transform:uppercase;text-shadow:0 2px 0 #2a1005}
+.hero-select .hs-pick .hs-who i{display:block;font-style:normal;font-weight:800;font-size:10.5px;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;margin-top:3px}
+.hero-select .hs-pick .hs-weapon{display:block;font-family:var(--ui);font-weight:800;font-size:14px;letter-spacing:.03em;color:#ffe1b0;line-height:1.2}
+.hero-select .hs-pick .hs-kit{display:block;font-family:var(--ui);font-weight:500;font-size:12.5px;line-height:1.35;color:#b7a68d}
+.hero-select .hs-pick .hs-moves{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.hero-select .hs-pick .hs-moves span{font-family:var(--ui);font-weight:700;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffe1aa;padding:4px 8px 3px;border:1px solid rgba(255,190,95,.3);border-radius:999px;background:rgba(60,36,10,.35)}
+.hs-hint{margin-top:14px;font-family:var(--ui);font-weight:600;font-size:13px;letter-spacing:.05em;color:#bfa886;text-align:center}
+@media(max-width:860px){.hero-select .hs-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.hero-select .hs-grid{grid-template-columns:1fr}.hero-select .hs-pick{padding:10px}.hero-select .hs-pick .hs-face img{width:50px;height:50px}}
+
+/* ============================================================
    CUTSCENE
    ============================================================ */
 .cut{z-index:86;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#060403;overflow:hidden;padding:16px 14px calc(20px + var(--safe-b))}

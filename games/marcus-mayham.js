@@ -110,31 +110,67 @@ var HEROES = [
   { id: 'marcus', name: 'Marcus', role: 'The Heavy', img: '/img/sun-n-fun/marcus.jpg',
     weapon: 'Fire Axe', q: 'Roughhouse', e: 'Woods Slam', musouWord: 'MAYHAM',
     kit: 'Wide axe swings and the hardest hits in the crew. +15% attack.',
+    open: {
+      lead: 'Tonight, Marcus lifts his fire axe and takes back the Woods Trail.',
+      night: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>",
+      reply: 'Fine. Just keep the forge hot and the beer cold.',
+      camp: "\"Keep the forge hot, Leon. I'll bring the scrap.\""
+    },
     look: { shirt: '#17141a', shirt2: '#0c0a0e', skin: '#cf9868', hair: '#3c2616', beard: true, emblem: true, pants: '#221e24', axe: true, band: '#ffb347' },
     mods: { atk: 1.15, hp: 1.0, speed: 1.0, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0 } },
   { id: 'leon', name: 'Leon', role: 'Blacksmith', img: '/img/sun-n-fun/leon.jpg',
     weapon: 'Forge Hammer', q: 'Anvil Spin', e: 'Quench Drop', musouWord: 'LACERATE',
     kit: 'Built like a forge. SLAM hits 25% harder and both moves recharge 10% faster.',
+    open: {
+      lead: 'Tonight, Leon takes his forge hammer off the wall and heads for the Woods Trail.',
+      night: "Every night, something makes bird sounds in the trees. Every morning, my anvil is cold and my tools have moved. I keep telling everybody: <b>they're out to get me.</b>",
+      reply: "Fine. I'll keep the fire hot. Somebody else keeps the beer cold.",
+      camp: "\"I'll keep the fire hot myself. I'll bring the scrap.\""
+    },
     look: { shirt: '#3b2a1c', shirt2: '#22160d', skin: '#c08a5e', hair: '#2b1c11', beard: true, emblem: false, pants: '#241d18', axe: false, band: '#ff8a2a' },
     mods: { atk: 1.02, hp: 1.1, speed: 0.96, crit: 0, musou: 1.0, skillCd: 0.9, spinDmg: 1.05, spinR: 1.0, slamDmg: 1.25 } },
   { id: 'april', name: 'April', role: 'Field Medic', img: '/img/sun-n-fun/april.jpg',
     weapon: 'Medic Crowbar', q: 'Triage Spin', e: 'Shock Pad', musouWord: 'TRIAGE',
     kit: 'Field medic. Triage Spin also patches 20% of her health.',
+    open: {
+      lead: 'Tonight, April grabs her medic crowbar and walks the Woods Trail.',
+      night: "Every night, something makes bird sounds in the trees. Every morning, my medic bag is open and my bandages are gone. I keep telling everybody: <b>they're out to get me.</b>",
+      reply: "Fine. I'll patch the wounds. You keep the beer cold.",
+      camp: "\"I'll bring the bandages. You keep the scrap coming.\""
+    },
     look: { shirt: '#5a2c33', shirt2: '#361a20', skin: '#d7a67c', hair: '#5a3520', beard: false, emblem: false, pants: '#241c20', axe: false, band: '#ff6f91' },
     mods: { atk: 0.94, hp: 1.0, speed: 1.04, crit: 0, musou: 1.1, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, healOnQ: 0.2 } },
   { id: 'courtney', name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg',
     weapon: 'Scoped Rifle', q: 'Cover Sweep', e: 'Overwatch Drop', musouWord: 'CRUSADE',
     kit: 'Overwatch. Faster on her feet, a wider ROUT ring and +8% critical hit chance.',
+    open: {
+      lead: 'Tonight, Courtney slings her scoped rifle and takes the high ground on the Woods Trail.',
+      night: "Every night, something makes bird sounds in the trees. Every morning, my scope is smudged and my ammo is missing. I keep telling everybody: <b>they're out to get me.</b>",
+      reply: "Fine. I'll take the high ground. Somebody keep the beer cold.",
+      camp: "\"I'll bring the ammo. You keep the scrap coming.\""
+    },
     look: { shirt: '#2f4a44', shirt2: '#1c2e2a', skin: '#d2a177', hair: '#8a5a2c', beard: false, emblem: false, pants: '#1e2324', axe: false, band: '#58c9c2' },
     mods: { atk: 1.0, hp: 0.95, speed: 1.1, crit: 0.08, musou: 1.0, skillCd: 1.0, spinDmg: 1.1, spinR: 1.28, slamDmg: 0.95 } },
   { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
     weapon: 'Cargo Hook', q: 'Crate Swing', e: 'Drop Zone', musouWord: 'ANNIHILATE',
     kit: 'Supply drop. Gains Mayham 25% faster. Crate Swing adds 20 Mayham.',
+    open: {
+      lead: 'Tonight, Ali hooks her cargo hook and heads out to the Woods Trail.',
+      night: "Every night, something makes bird sounds in the trees. Every morning, my supply crates are picked clean. I keep telling everybody: <b>they're out to get me.</b>",
+      reply: "Fine. I'll pack the crates. Just keep the beer cold.",
+      camp: "\"I'll bring the crates. You keep the scrap coming.\""
+    },
     look: { shirt: '#6b4a22', shirt2: '#412c13', skin: '#d2a177', hair: '#3a2517', beard: false, emblem: false, pants: '#25201c', axe: false, band: '#9ff0b5' },
     mods: { atk: 0.98, hp: 1.05, speed: 1.0, crit: 0, musou: 1.25, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, musouOnQ: 20 } },
   { id: 'clyde', name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg',
     weapon: 'Tailgate Iron', q: 'Tailgate Spin', e: 'Bumper Slam', musouWord: 'CALAMITY',
     kit: 'The wall. +18% health. Tailgate Spin raises a damage shield for 3 seconds.',
+    open: {
+      lead: 'Tonight, Clyde picks up his tailgate iron and rolls out to the Woods Trail.',
+      night: "Every night, something makes bird sounds in the trees. Every morning, my tailgate is dented and my cooler is empty. I keep telling everybody: <b>they're out to get me.</b>",
+      reply: "Fine. I'll bring the tailgate. Somebody keep the beer cold.",
+      camp: "\"I'll bring the tailgate. You keep the scrap coming.\""
+    },
     look: { shirt: '#4a3a2b', shirt2: '#2f241b', skin: '#c08a5e', hair: '#4a3320', beard: true, emblem: false, pants: '#26201c', axe: false, band: '#6fe3d2' },
     mods: { atk: 0.96, hp: 1.18, speed: 0.98, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.08, slamDmg: 1.0, shieldOnQ: 3.2 } }
 ];
@@ -207,7 +243,7 @@ var CAPTAINS = {
 var STAGES = [
   {
     id: 'nightwoods', num: 1, title: 'Bird Sounds at Night', sub: 'Sun N Fun · The Woods Trail', est: '~3 min', theme: 'woods', mode: 'circles',
-    desc: "Something has been making bird sounds in the dark woods at night and messing with Marcus's stuff. It was 'they' all along: Bunny Man. He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into his rabbit cult. Every one of them wears a rabbit mask now. Rocco Rye is holding the trail. Take it back.",
+    desc: "Something has been making bird sounds in the dark woods at night and messing with the crew's stuff. It was 'they' all along: Bunny Man. He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into his rabbit cult. Every one of them wears a rabbit mask now. Rocco Rye is holding the trail. Take it back.",
     routGoal: 80, routCaptain: null,
     keeps: [{ x: 1090, y: 560, name: 'Night Trail', cap: 'rocco' }],
     finalCaptain: null, boss: null, finalAt: { x: 1090, y: 500 },
@@ -216,7 +252,7 @@ var STAGES = [
     scrap: 90, steel: 1, xp: 160,
     talks: [
       { who: 'leon', text: '"Rocco Rye is holding the woods trail. Big fella. Slow. Hit him anyway."' },
-      { who: 'marcus', text: '"Keep the forge hot, Leon. I\'ll bring the scrap."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You broke Rocco. He was my best torch guy. The cult is only getting started. — B."'
   },
@@ -583,6 +619,7 @@ function updateTitle() {
 }
 function openTitle() {
   hideAllModals();
+  openingHeroPick = false;
   if (battle) { battle.active = false; battle.paused = false; clearInputs(); }
   setScreen('title');
   Sound.music('camp');
@@ -591,7 +628,7 @@ function openTitle() {
 }
 function setScreen(name) {
   screen = name;
-  ['title', 'camp', 'cutscene'].forEach(function (id) { $(id).classList.toggle('hidden', id !== name); });
+  ['title', 'heroSelect', 'camp', 'cutscene'].forEach(function (id) { $(id).classList.toggle('hidden', id !== name); });
   var inBattle = name === 'battle';
   $('battleUI').classList.toggle('hidden', !inBattle);
   if (!inBattle) {
@@ -639,9 +676,53 @@ function startNewCampaign(force) {
   save = freshSave();
   persist();
   Sound.resume();
+  openHeroSelect();
+}
+function renderHeroPicker() {
+  var html = '';
+  HEROES.forEach(function (h) {
+    html += '<button class="hero-pick hs-pick" type="button" data-hero="' + h.id + '">' +
+      '<span class="hs-face"><img src="' + h.img + '" alt="' + esc(h.name) + '"><span class="hs-who"><b>' + esc(h.name) + '</b><i>' + esc(h.role) + '</i></span></span>' +
+      '<span class="hs-weapon">' + esc(h.weapon) + '</span>' +
+      '<span class="hs-kit">' + esc(h.kit) + '</span>' +
+      '<span class="hs-moves"><span>' + esc(h.q) + '</span><span>' + esc(h.e) + '</span><span>' + esc(h.musouWord) + '</span></span>' +
+      '</button>';
+  });
+  $('heroPickList').innerHTML = html;
+}
+function openHeroSelect() {
+  hideAllModals();
+  if (battle) { battle.active = false; battle.paused = false; clearInputs(); }
   openingHeroPick = true;
-  openCamp();
-  campNote('Pick your fighter first. Then the story plays.');
+  renderHeroPicker();
+  setScreen('heroSelect');
+  Sound.music('camp');
+  var c = $('heroSelect'); if (c) c.scrollTop = 0;
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function openingCutscene(hero) {
+  var open = hero.open || HEROES[0].open;
+  return [
+    { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. <b>Until now.</b> He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into a rabbit cult. Every one of them wears a rabbit mask. " + open.lead },
+    { who: hero.id, text: open.night },
+    { who: 'note', text: 'A note on the porch: <b>"THE CULT WANTS YOU, ' + hero.name.toUpperCase() + '. JUDGEMENT DAY IS COMING. — B."</b> Under it, a map of Sun N Fun with seven rabbit-eared pins.' },
+    { who: 'leon', text: "You don't have to go alone. The whole crew will fight with you. Every one of us has a weapon and two moves." },
+    { who: hero.id, text: open.reply },
+    { who: 'leon', text: "Wouldn't dream of it. <b>Now go pass judgement.</b>" }
+  ];
+}
+function pickOpeningHero(id) {
+  if (!openingHeroPick) return;
+  var h = null;
+  for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === id) h = HEROES[i];
+  if (!h) return;
+  save.hero = id; persist();
+  openingHeroPick = false;
+  Sound.resume(); Sound.play('ui');
+  playCutscene(openingCutscene(h), function () {
+    save.started = true; save.chapter = 0; persist();
+    openCamp();
+  });
 }
 
 /* ---------------- camp ---------------- */
@@ -677,6 +758,7 @@ function renderCamp() {
   var complete = save.chapter >= STAGES.length;
   var stage = complete ? null : STAGES[save.chapter];
   var st = deriveStats();
+  var hi = heroInfo();
   $('campLevel').textContent = save.level;
   $('campScrap').textContent = fmt(save.scrap);
   $('campSteel').textContent = fmt(save.steel);
@@ -726,26 +808,14 @@ function renderCamp() {
     $('briefReward').textContent = fmt(stage.xp) + ' XP · ' + fmt(stage.scrap) + ' scrap · ' + fmt(stage.steel) + ' steel';
     var talks = [];
     if (save.chapter > 0) talks.push(pressCut('note', STAGES[save.chapter - 1].afterNote));
-    (stage.talks || []).forEach(function (t) { talks.push(t); });
+    (stage.talks || []).forEach(function (t) {
+      if (t.who === 'hero') talks.push(pressCut(hi.id, t.text || hi.open.camp || hi.open.reply));
+      else talks.push(t);
+    });
     $('campTalk').innerHTML = campTalkHTML(talks);
     actions.innerHTML = '<button id="btnMarch" class="btn gold march" type="button">MARCH OUT — BATTLE ' + (stage.num < 10 ? '0' : '') + stage.num + ' ▸</button>';
     $('btnMarch').onclick = function () {
       Sound.resume(); Sound.play('ui');
-      if (openingHeroPick) {
-        openingHeroPick = false;
-        playCutscene([
-          { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. <b>Until now.</b> He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into a rabbit cult. Every one of them wears a rabbit mask." },
-          { who: 'marcus', text: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>" },
-          { who: 'note', text: "A note on the porch: <b>\"THE CULT WANTS YOU, MARCUS. JUDGEMENT DAY IS COMING. — B.\"</b> Under it, a map of Sun N Fun with seven rabbit-eared pins." },
-          { who: 'leon', text: "You don't have to go alone. The whole crew will fight. You picked your fighter. Every one of us has a weapon and two moves." },
-          { who: 'marcus', text: "Fine. Just keep the forge hot and the beer cold." },
-          { who: 'leon', text: "Wouldn't dream of it. <b>Now go pass judgement.</b>" }
-        ], function () {
-          save.started = true; save.chapter = 0; persist();
-          startBattle(save.chapter);
-        });
-        return;
-      }
       startBattle(save.chapter);
     };
   }
@@ -771,24 +841,9 @@ function doHero(id) {
   var h = null;
   for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === id) h = HEROES[i];
   if (!h) return;
-  if (save.hero === id && !openingHeroPick) return;
+  if (save.hero === id) return;
   save.hero = id; persist();
   Sound.resume(); Sound.play('ui');
-  if (openingHeroPick) {
-    openingHeroPick = false;
-    playCutscene([
-      { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. <b>Until now.</b> He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into a rabbit cult. Every one of them wears a rabbit mask." },
-      { who: 'marcus', text: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>" },
-      { who: 'note', text: "A note on the porch: <b>\"THE CULT WANTS YOU, MARCUS. JUDGEMENT DAY IS COMING. — B.\"</b> Under it, a map of Sun N Fun with seven rabbit-eared pins." },
-      { who: 'leon', text: "You don't have to go alone. The whole crew will fight. You picked your fighter. Every one of us has a weapon and two moves." },
-      { who: 'marcus', text: "Fine. Just keep the forge hot and the beer cold." },
-      { who: 'leon', text: "Wouldn't dream of it. <b>Now go pass judgement.</b>" }
-    ], function () {
-      save.started = true; save.chapter = 0; persist();
-      openCamp();
-    });
-    return;
-  }
   renderCamp();
   campNote('Fighter: ' + h.name + ' · ' + h.weapon + ' · ' + h.q + ' & ' + h.e);
 }
@@ -1367,6 +1422,7 @@ function syncHUD() {
   $('musouBar').classList.toggle('full', ready);
   var mw = (hero.musouWord || 'MAYHAM');
   $('musouText').textContent = isMayham ? (mw + ' MODE!') : (ready ? (mw + ' READY!') : (mw + ' ' + Math.floor(p.musou) + '%'));
+  if ($('keyMusouHint')) $('keyMusouHint').innerHTML = '<b>R</b> ' + esc(mw);
   $('koNum').textContent = fmt(battle.kos);
   $('timeNum').textContent = fmtTime(battle.time);
   updateObjectiveUI();
@@ -3519,7 +3575,7 @@ function playEnding() {
 
 function showEnding() {
   endingPlaying = false;
-  ['title', 'camp', 'cutscene'].forEach(function (id) { $(id).classList.add('hidden'); });
+  ['title', 'heroSelect', 'camp', 'cutscene'].forEach(function (id) { $(id).classList.add('hidden'); });
   $('battleUI').classList.add('hidden');
   $('stageCard').classList.add('hidden'); $('stageCard').classList.remove('on');
   screen = 'ending';
@@ -3580,6 +3636,13 @@ function bindEvents() {
   $('btnContinue').addEventListener('click', function () { Sound.resume(); Sound.play('ui'); openCamp(); });
   $('btnNew').addEventListener('click', function () { Sound.resume(); Sound.play('ui'); startNewCampaign(); });
   $('btnHow').addEventListener('click', function () { openHow(false); });
+  /* fighter select (new campaign, before the story) */
+  $('btnHeroBack').addEventListener('click', function () { Sound.play('ui'); openTitle(); });
+  $('heroPickList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-hero]') : null;
+    if (!btn) return;
+    pickOpeningHero(btn.getAttribute('data-hero'));
+  });
   /* cutscene */
   $('cutNext').addEventListener('click', function (e) { e.stopPropagation(); nextCutscene(); });
   $('cutSkip').addEventListener('click', function (e) { e.stopPropagation(); Sound.play('ui'); finishCutscene(); });
