@@ -88,7 +88,7 @@ var CAST = {
   clyde: { name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg' },
   bunny: { name: 'Bunny Man', role: 'Cult Leader', img: '/img/sun-n-fun/bunny-man.jpg' },
   note: { name: 'A Note', role: 'From Bunny Man', img: '/img/sun-n-fun/bunny-man.jpg' },
-  narr: { name: 'Sun N Fun', role: 'Night', img: '/img/cards/marcus-mayham.jpg' }
+  narr: { name: 'Sun N Fun', role: 'Night', img: '/img/marcus-mayham/hero.jpg' }
 };
 
 var CREW = [
