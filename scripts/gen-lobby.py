@@ -23,5 +23,23 @@ import json as _json
 block = "<!-- JSONLD:START -->\n<script type=\"application/ld+json\">" + _json.dumps(ld, ensure_ascii=False) + "</script>\n<!-- JSONLD:END -->"
 s = re.sub(r"<!-- JSONLD:START -->.*?<!-- JSONLD:END -->", block, s, flags=re.S)
 
+def card_html(g):
+    return ('<a class="card" data-cat="' + g["category"] + '" data-name="' + g["search"] + '" href="' + g["href"] + '"><span class="art"><img src="' + g["image"] + '" alt="' + g["alt"] + '" loading="lazy" decoding="async"></span><span class="meta"><b>' + g["name"] + '</b><small>' + g["description"] + '</small><span class="play">Play →</span></span></a>')
+
+def replace_grid(text, grid_id, items):
+    start = text.find('<div class="grid" id="' + grid_id + '">')
+    if start == -1:
+        raise RuntimeError(grid_id + ' not found')
+    end = text.find('</div>', start)
+    if end == -1:
+        raise RuntimeError('closing div not found for ' + grid_id)
+    prefix = text[:start + len('<div class="grid" id="' + grid_id + '">')]
+    return prefix + ''.join(card_html(g) for g in items) + text[end:]
+
+non_casino = [g for g in games if g["category"] != "casino"]
+casino = [g for g in games if g["category"] == "casino"]
+s = replace_grid(s, "all", non_casino)
+s = replace_grid(s, "casino-grid", casino)
+
 lobby.write_text(s, encoding="utf-8")
 print(f"Updated lobby for {n} games")
