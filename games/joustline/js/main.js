@@ -404,28 +404,6 @@ function renderBarding() {
 
 /* --------------------------------------------------------------- story */
 
-let storyRun = null;
-
-function renderStory() {
-  const { panels, i } = storyRun;
-  const panel = panels[i];
-  $('story-kicker').textContent = panel.kicker || '';
-  $('story-title').textContent = panel.title || '';
-  $('story-text').textContent = panel.text;
-  $('story-progress').textContent = i + 1 + ' / ' + panels.length;
-  $('btn-story-next').textContent = i === panels.length - 1 ? 'Continue' : 'Next';
-}
-
-function showStory(panels, done) {
-  storyRun = { panels, i: 0, done };
-  renderStory();
-  hideScreens();
-  show('scr-story');
-  // The prologue is Chapter One, so the ring shortcut is offered there too —
-  // otherwise a new player has to sit through the whole cold open to reach it.
-  $('btn-story-skip').hidden = panels !== PROLOGUE || chNow().n !== 1;
-}
-
 /** First meeting with a rival gets its story panels; later meetings go straight in. */
 function beginRival(rival) {
   save.story = save.story || {};
@@ -1165,19 +1143,6 @@ $('btn-retinue-done').addEventListener('click', () => {
 
 $('btn-knot').addEventListener('click', rubKnot);
 
-$('btn-story-next').addEventListener('click', () => {
-  Sfx.ui();
-  if (!storyRun) return;
-  if (storyRun.i < storyRun.panels.length - 1) {
-    storyRun.i += 1;
-    renderStory();
-    return;
-  }
-  const done = storyRun.done;
-  storyRun = null;
-  if (done) done();
-});
-
 $('btn-ladder-armory').addEventListener('click', () => {
   Sfx.ui();
   armoryReturn = 'scr-ladder';
@@ -1313,7 +1278,6 @@ function requestSkipToChapterTwo() {
 }
 
 $('btn-skip').addEventListener('click', requestSkipToChapterTwo);
-$('btn-story-skip').addEventListener('click', requestSkipToChapterTwo);
 
 $('btn-champ-next').addEventListener('click', () => {
   unlock();
