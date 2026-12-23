@@ -628,6 +628,29 @@ function paintBackdrop(W, H, dpr) {
   /* ---------- a bored monk's margin doodles, in brown ink */
   drawMarginalia(g, W, H);
 
+  /* ---------- loose watercolor blooms and dry-brush edges */
+  g.save();
+  const bloomCols = ['#d98b8f', '#b9799a', '#f0a478', '#737d4b', '#d9a441', '#8f8a9e'];
+  for (let i = 0; i < 16; i++) {
+    const x = rnd(0, W);
+    const y = rnd(H * 0.05, H * 0.95);
+    const r = rnd(W * 0.045, W * 0.14);
+    wash(g, x, y, r, r * rnd(0.35, 0.7), bloomCols[(Math.random() * bloomCols.length) | 0], rnd(0.035, 0.1), rnd(4, 13), rnd(-0.8, 0.8));
+  }
+  g.lineCap = 'round';
+  for (let i = 0; i < 28; i++) {
+    const y = rnd(H * 0.1, H * 0.92);
+    const x = rnd(-W * 0.1, W);
+    const len = rnd(W * 0.07, W * 0.22);
+    g.strokeStyle = `rgba(255,246,220,${rnd(0.035, 0.11)})`;
+    g.lineWidth = rnd(1, 4);
+    g.beginPath();
+    g.moveTo(x, y);
+    g.quadraticCurveTo(x + len * 0.5, y + rnd(-7, 7), x + len, y + rnd(-5, 5));
+    g.stroke();
+  }
+  g.restore();
+
   /* ---------- paper tooth over everything */
   grain(g, W, H, 0.5);
 

@@ -15,11 +15,12 @@ import {
   storyFor,
   storyKey,
 } from './story.js';
-import { playScene, SCENES } from './scenes.js';
+import { playScene, SCENES, storyScene, resultScene, trainingScene } from './scenes.js';
 import {
   CHAPTERS,
   UPGRADES,
   MAX_LEVEL,
+  TRAINING_RIVAL,
   KNIGHTS,
   SQUIRES,
   LADIES,
@@ -61,6 +62,16 @@ let armoryReturn = 'scr-ladder';
 let W = 1;
 let H = 1;
 let idleT = 0;
+let practiceMode = false;
+let trainingReturn = 'scr-title';
+
+// Training drill state.
+let drillRaf = 0;
+let drillPos = 0;
+let drillDir = 1;
+let drillHits = 0;
+let drillLast = 0;
+let drillLive = false;
 
 /* ------------------------------------------------------------- chapter */
 
@@ -428,7 +439,7 @@ function beginRival(rival) {
   if (arc && !save.story[key]) {
     save.story[key] = true;
     saveGame(save);
-    showStory(arc.intro, enter);
+    playScene(storyScene(arc.intro, ch.n, 'intro'), enter);
     return;
   }
   enter();
@@ -496,6 +507,112 @@ function endKnot(worked) {
   }, 1500);
 }
 
+/* ------------------------------------------------------------ training */
+
+function openTraining(from) {
+  trainingReturn = from || 'scr-title';
+  const n = chNow().n;
+  save.trainingSeen = save.trainingSeen || {};
+  const showYard = () => {
+    renderTraining();
+    show('scr-training');
+  };
+  if (!save.trainingSeen[n]) {
+    save.trainingSeen[n] = true;
+    saveGame(save);
+    playScene(trainingScene(), showYard);
+    return;
+  }
+  showYard();
+}
+
+function renderTraining() {
+  $('training-gold').textContent = save.gold;
+  $('training-level').textContent = (save.training || 0) + ' / ' + CHAPTERS.length;
+  const done = !!(save.trained && save.trained[chNow().n]);
+  const maxed = (save.training || 0) >= CHAPTERS.length;
+  $('btn-drill').disabled = done || maxed;
+  $('btn-drill').textContent = done ? 'Drill complete' : maxed ? 'All drills done' : 'Start the drill';
+  $('training-drill-note').textContent = done
+    ? 'You have done this chapter\u2019s drill. Come back in the next chapter.'
+    : maxed
+      ? 'Six chapters, six drills. The master has nothing left to teach.'
+      : 'Three good taps finish the drill and add +1 permanent training.';
+}
+
+function stopDrill() {
+  drillLive = false;
+  cancelAnimationFrame(drillRaf);
+}
+
+function startDrill() {
+  if (!save.trained) save.trained = {};
+  if (save.trained[chNow().n] || (save.training || 0) >= CHAPTERS.length) return;
+  unlock();
+  Sfx.ui();
+  drillHits = 0;
+  drillPos = 0;
+  drillDir = 1;
+  drillLast = 0;
+  drillLive = true;
+  $('drill-score').textContent = '0 / 3';
+  $('drill-note').textContent = 'Tap when the marker crosses the gold band. Three good taps finish the drill.';
+  show('scr-drill');
+  cancelAnimationFrame(drillRaf);
+  drillRaf = requestAnimationFrame(drillTick);
+}
+
+function drillTick(now) {
+  if (!drillLive) return;
+  const dt = Math.min(0.05, drillLast ? (now - drillLast) / 1000 : 0.016);
+  drillLast = now;
+  drillPos += drillDir * dt * 0.9;
+  if (drillPos > 1) {
+    drillPos = 1;
+    drillDir = -1;
+  }
+  if (drillPos < 0) {
+    drillPos = 0;
+    drillDir = 1;
+  }
+  const m = $('drill-marker');
+  if (m) m.style.left = (drillPos * 100).toFixed(2) + '%';
+  drillRaf = requestAnimationFrame(drillTick);
+}
+
+function drillTap() {
+  if (!drillLive) return;
+  const good = Math.abs(drillPos - 0.5) <= 0.09;
+  if (good) {
+    drillHits += 1;
+    Sfx.good();
+    vibrate(10);
+    $('drill-note').textContent = drillHits >= 3 ? 'Three clean taps.' : 'Good tap. ' + (3 - drillHits) + ' to go.';
+  } else {
+    Sfx.poor();
+    $('drill-note').textContent = 'Too ' + (drillPos < 0.5 ? 'early' : 'late') + '. Wait for the gold band.';
+  }
+  $('drill-score').textContent = drillHits + ' / 3';
+  if (drillHits >= 3) finishDrill();
+}
+
+function finishDrill() {
+  stopDrill();
+  save.trained = save.trained || {};
+  save.trained[chNow().n] = true;
+  save.training = Math.min(CHAPTERS.length, (save.training || 0) + 1);
+  saveGame(save);
+  Sfx.perfect();
+  Sfx.upgrade();
+  updateTitle();
+  $('drill-note').textContent = 'The master nods. +1 training.';
+  setTimeout(() => {
+    renderTraining();
+    $('training-drill-note').textContent = 'The master nods. +1 training. Your hands remember longer than your purse.';
+    show('scr-training');
+  }, 900);
+}
+
 /* --------------------------------------------------------------- match */
 
 function startMatch(rival) {
@@ -508,7 +625,14 @@ function startMatch(rival) {
   launch(rival);
 }
 
-function launch(rival) {
+function startPractice() {
+  unlock();
+  Sfx.ui();
+  launch(TRAINING_RIVAL, { practice: true });
+}
+
+function launch(rival, opts = {}) {
+  practiceMode = !!opts.practice;
   currentRival = rival;
   pendingRival = null;
   unlock();
@@ -524,20 +648,60 @@ function launch(rival) {
     foeStats,
     ui,
     onFinish: endMatch,
-    rules: chNow().rules,
+    rules: practiceMode ? undefined : chNow().rules,
   });
   match.layout(W, H);
   match.start();
 
-  $('foe-who').textContent = rival.name;
+  $('foe-who').textContent = practiceMode ? 'THE PELL' : rival.name;
   $('hp-you').dataset.k = '';
   $('hp-foe').dataset.k = '';
   syncHUD();
 }
 
+function showResultScreen(res, gold, tokens) {
+  $('res-kicker').textContent = res.win ? 'PASS ' + res.rival.name.split(' ').slice(-1)[0] : 'THE SAND';
+  $('res-title').textContent = res.win ? 'Victory' : 'Unhorsed';
+  $('res-sub').textContent = res.win
+    ? 'You put ' + res.rival.name + ' in the dirt.'
+    : 'You hit the sand. ' + res.rival.name + ' rides on.';
+  $('res-gold').textContent = '+' + gold;
+  $('res-tokens').textContent = '+' + tokens;
+  $('res-passes').textContent = res.passes;
+  $('res-hp').textContent = Math.max(0, Math.round(res.youHP));
+  $('res-story').textContent = '';
+  $('btn-res-again').textContent = 'Ride again';
+  $('btn-res-armory').hidden = false;
+  $('btn-res-ladder').textContent = 'Back to the lists';
+  document.querySelector('.result-card').classList.toggle('lose', !res.win);
+  show('scr-result');
+}
+
+function showPracticeResult(res) {
+  $('res-kicker').textContent = 'PRACTICE';
+  $('res-title').textContent = res.win ? 'Clean pass' : 'Pell wins';
+  $('res-sub').textContent = res.win
+    ? 'Three taps felt like one. The pell is still standing.'
+    : 'The pell does not move. Try the drill, then ride again.';
+  $('res-story').textContent = 'No purse, no Glow, no rival beaten. Practice keeps only the habit.';
+  $('res-gold').textContent = '0';
+  $('res-tokens').textContent = '0';
+  $('res-passes').textContent = res.passes;
+  $('res-hp').textContent = Math.max(0, Math.round(res.youHP));
+  $('btn-res-again').textContent = 'Ride again';
+  $('btn-res-armory').hidden = true;
+  $('btn-res-ladder').textContent = 'Back to the training yard';
+  document.querySelector('.result-card').classList.toggle('lose', !res.win);
+  show('scr-result');
+}
+
 function endMatch(res) {
   match = null;
   document.body.classList.remove('in-match');
+  if (practiceMode) {
+    showPracticeResult(res);
+    return;
+  }
   const ps = playerStats(save.up, save);
   const list = rivalsNow();
   const isFinal = !!chNow().final && res.rival.id === list[list.length - 1].id;
@@ -575,19 +739,13 @@ function endMatch(res) {
     return;
   }
 
-  $('res-kicker').textContent = res.win ? 'PASS ' + res.rival.name.split(' ').slice(-1)[0] : 'THE SAND';
-  $('res-title').textContent = res.win ? 'Victory' : 'Unhorsed';
-  $('res-sub').textContent = res.win
-    ? 'You put ' + res.rival.name + ' in the dirt.'
-    : 'You hit the sand. ' + res.rival.name + ' rides on.';
-  $('res-gold').textContent = '+' + gold;
-  $('res-tokens').textContent = '+' + tokens;
-  $('res-passes').textContent = res.passes;
-  $('res-hp').textContent = Math.max(0, Math.round(res.youHP));
+  // Between jousts: a painted interlude, then the result card. No text-card
+  // stack to click through.
   const arc = storyFor(chNow().n, res.rival.id);
-  $('res-story').textContent = arc ? (res.win ? arc.win : arc.loss) : '';
-  document.querySelector('.result-card').classList.toggle('lose', !res.win);
-  show('scr-result');
+  const text = arc ? (res.win ? arc.win : arc.loss) : '';
+  playScene(resultScene({ chapterN: chNow().n, rival: res.rival, win: res.win, text }), () =>
+    showResultScreen(res, gold, tokens)
+  );
 }
 
 /* ---------------------------------------------------------- chapters */
@@ -619,7 +777,7 @@ function finalCard() {
 
 // Gear a skipped house starts with: roughly what a player who had ridden that
 // far would plausibly own.
-const OPENING_LEVEL = { 2: 1, 3: 3, 4: 4, 5: 5, 6: 5 };
+const OPENING_LEVEL = { 2: 2, 3: 4, 4: 5, 5: 7, 6: 8 };
 
 /**
  * A shortcut for anyone who wants a later chapter without the ride there: it
@@ -680,7 +838,7 @@ function finishChapter(n) {
     $('champ-gold').textContent = save.gold;
     $('champ-tokens').textContent = save.tokens;
     $('champ-runs').textContent = save.runs;
-    showStory(FINALE_BEATS, () => show('scr-champion'));
+    playScene(storyScene(FINALE_BEATS, 1, 'finale'), () => show('scr-champion'));
     return;
   }
   const card = () => showEndCard(n);
@@ -959,6 +1117,40 @@ $('btn-retinue').addEventListener('click', () => {
   show('scr-retinue');
 });
 
+$('btn-training').addEventListener('click', () => {
+  unlock();
+  Sfx.ui();
+  openTraining('scr-title');
+});
+
+$('btn-ladder-training').addEventListener('click', () => {
+  unlock();
+  Sfx.ui();
+  openTraining('scr-ladder');
+});
+
+$('btn-training-back').addEventListener('click', () => {
+  Sfx.ui();
+  if (trainingReturn === 'scr-ladder') {
+    renderLadder();
+    show('scr-ladder');
+  } else {
+    updateTitle();
+    show('scr-title');
+  }
+});
+
+$('btn-practice').addEventListener('click', startPractice);
+
+$('btn-drill').addEventListener('click', startDrill);
+$('btn-drill-tap').addEventListener('click', drillTap);
+$('btn-drill-back').addEventListener('click', () => {
+  Sfx.ui();
+  stopDrill();
+  renderTraining();
+  show('scr-training');
+});
+
 $('btn-retinue-back').addEventListener('click', () => {
   Sfx.ui();
   updateTitle();
@@ -1080,13 +1272,17 @@ $('btn-forfeit').addEventListener('click', () => {
   Sfx.ui();
   match = null;
   document.body.classList.remove('in-match');
+  if (practiceMode) {
+    openTraining('scr-title');
+    return;
+  }
   renderLadder();
   show('scr-ladder');
 });
 
 $('btn-res-again').addEventListener('click', () => {
   Sfx.ui();
-  if (currentRival) launch(currentRival);
+  if (currentRival) launch(currentRival, { practice: practiceMode });
 });
 
 $('btn-res-armory').addEventListener('click', () => {
@@ -1098,6 +1294,10 @@ $('btn-res-armory').addEventListener('click', () => {
 
 $('btn-res-ladder').addEventListener('click', () => {
   Sfx.ui();
+  if (practiceMode) {
+    openTraining('scr-title');
+    return;
+  }
   renderLadder();
   show('scr-ladder');
 });
@@ -1365,7 +1565,7 @@ const boot = () => {
   if (!save.seenPrologue) {
     save.seenPrologue = true;
     saveGame(save);
-    showStory(PROLOGUE, startChapter);
+    playScene(storyScene(PROLOGUE, 1, 'prologue'), startChapter);
     return;
   }
   startChapter();

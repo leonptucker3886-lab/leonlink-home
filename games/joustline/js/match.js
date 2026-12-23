@@ -9,7 +9,7 @@ import {
   drawKnight,
   drawCrowdCheer,
 } from './art.js';
-import { ZONES, STRIKE_LABEL, CH1_RULES, computeDamage, applyHit, rollRivalPass } from './data.js';
+import { ZONES, STRIKE_LABEL, CH1_RULES, COMBAT_STYLES, computeDamage, applyHit, rollRivalPass } from './data.js';
 import { Sfx, vibrate } from './audio.js';
 
 const TAU = Math.PI * 2;
@@ -38,9 +38,11 @@ export class Match {
 
     // Chapter Two hands in a tighter ruleset; Chapter One keeps its own.
     this.rules = rules || CH1_RULES;
+    this.style = COMBAT_STYLES[rival.style] || COMBAT_STYLES.classic;
     this.perfectW = stats.perfectWindow * (this.rules.perfectScale || 1);
-    this.aimTime = this.rules.aimTime || AIM_TIME;
-    this.strikeTime = this.rules.strikeTime || STRIKE_TIME;
+    this.aimTime = (this.rules.aimTime || AIM_TIME) * (this.style.aimScale || 1);
+    this.strikeTime = (this.rules.strikeTime || STRIKE_TIME) * (this.style.strikeScale || 1);
+    this.heavyPass = false;
     // A rival learns the plate you keep hitting, so no single line carries a tilt.
     this.zoneHits = { helm: 0, chest: 0, shield: 0 };
     this.guarded = {};
@@ -152,10 +154,15 @@ export class Match {
     this.foeRoll = this.rollFoe();
     this.ui.setPass?.(this.pass);
     // A rival's style is the only read the player gets, so it stays up long
-    // enough to take in before the first gallop.
+    // enough to take in before the first gallop. Heavy-lance rivals telegraph
+    // every third pass: a full-speed run with extra force behind the point.
+    this.heavyPass = this.style.special === 'heavy' && this.pass % 3 === 0;
     const tell = this.pass === 1 && this.rival.tell;
     this.readyHold = tell ? 2.8 : 0.62;
-    this.ui.prompt('MAKE READY', tell || 'Ready your lance');
+    let sub = tell || 'Ready your lance';
+    if (this.pass === 1 && this.style.label) sub = this.style.label + ' \u2014 ' + sub;
+    if (this.heavyPass) sub = 'HEAVY LANCE INCOMING \u2014 brace!';
+    this.ui.prompt('MAKE READY', sub);
     if (this.pass === 1) Sfx.whoosh();
     Sfx.crowdMurmur(2.4);
   }
@@ -247,7 +254,14 @@ export class Match {
   }
 
   rollFoe() {
-    return rollRivalPass(this.rival);
+    const roll = rollRivalPass(this.rival);
+    if (this.heavyPass) {
+      roll.speed = 1;
+      roll.aimQ = Math.max(roll.aimQ, 1.08);
+      if (roll.strikeQ === 'poor') roll.strikeQ = 'good';
+    }
+    if (this.style.special === 'feint' && Math.random() < 0.24) roll.strikeQ = 'perfect';
+    return roll;
   }
 
   /* ------------------------------------------------------------ resolve */
@@ -262,7 +276,7 @@ export class Match {
     const zFoe = ZONES.find((z) => z.id === this.foeRoll.zone) || ZONES[1];
 
     const youDeflect = this.you.plates.shield > 0 ? this.stats.deflect : 0;
-    const foeDeflect = this.foe.plates.shield > 0 ? this.foeStats.deflect : 0;
+    const foeDeflect = (this.foe.plates.shield > 0 ? this.foeStats.deflect : 0) + (this.style.deflect || 0);
 
     const youStrikeQ = this.strikeQ;
     const foeStrikeQ = this.foeRoll.strikeQ;
@@ -283,7 +297,7 @@ export class Match {
       deflect: foeDeflect + guardDeflect,
     }) * guardCut;
     const foeDmg = computeDamage({
-      lance: this.rival.lance,
+      lance: this.rival.lance * (this.style.lanceMul || 1) * (this.heavyPass ? 1.25 : 1),
       speed: this.foeRoll.speed,
       zoneMult: zFoe.mult,
       aimQ: this.foeRoll.aimQ,
@@ -291,14 +305,24 @@ export class Match {
       deflect: youDeflect,
     });
 
-    const foeHit = applyHit(this.foe, zYou.id, youDmg, guardedNow ? this.rules.guardAbsorb : 0.55);
+    const guardAbsorb = guardedNow ? (this.style.guardAbsorb ?? this.rules.guardAbsorb) : 0.55;
+    const foeHit = applyHit(this.foe, zYou.id, youDmg, guardAbsorb);
     const youHit = applyHit(this.you, zFoe.id, foeDmg);
 
     this.lastHit = { foeHit, youHit, youDmg, foeDmg, zYou, zFoe, youStrikeQ, foeStrikeQ, guardedNow };
 
     this.zoneHits[zYou.id] = (this.zoneHits[zYou.id] || 0) + 1;
-    const learnAfter = this.rival.learn != null ? this.rival.learn : this.rules.learn || 0;
-    if (learnAfter && this.zoneHits[zYou.id] >= learnAfter) this.guarded[zYou.id] = true;
+    const baseLearn = this.rival.learn != null ? this.rival.learn : this.rules.learn || 0;
+    const learnAfter = baseLearn ? Math.max(1, baseLearn + (this.style.learnShift || 0)) : 0;
+    // A perfect hit on a guarded plate breaks the guard and resets the read.
+    let brokeGuard = false;
+    if (guardedNow && youStrikeQ === 'perfect') {
+      this.guarded[zYou.id] = false;
+      this.zoneHits[zYou.id] = 0;
+      brokeGuard = true;
+    } else if (learnAfter && this.zoneHits[zYou.id] >= learnAfter) {
+      this.guarded[zYou.id] = true;
+    }
 
     const cx = this.W * 0.5;
     const cy = this.groundY - this.k * 96;
@@ -341,7 +365,9 @@ export class Match {
     this.foe.lean = foeStrikeQ === 'perfect' ? 0.1 : 0.16;
     this.you.lean = youStrikeQ === 'perfect' ? 0.1 : 0.16;
 
-    if (!guardedNow && this.guarded[zYou.id]) {
+    if (brokeGuard) {
+      this.ui.toast('GUARD BROKEN');
+    } else if (!guardedNow && this.guarded[zYou.id]) {
       this.ui.toast('HE GUARDS THE ' + zYou.label);
     }
     if (foeHit.broke) {
