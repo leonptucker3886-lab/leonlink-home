@@ -97,13 +97,13 @@ var CREW = [
     line: '"Hold still. You bleed on my boots, I charge extra."' },
   { id: 'courtney', name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg',
     assist: 'Fires an opening volley 2 seconds into every battle. Three raiders eat a round before you swing.',
-    line: '"I\'ll cover your opening. After that, you\'re on your own, big man."' },
+    line: '"I\'ll cover your opening. After that, you\'re on your own."' },
   { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
     assist: 'Drops a supply crate 24 seconds into every battle. Restores 22% health and 35 Mayham.',
     line: '"Crate\'s on the way. Try to be standing under it."' },
   { id: 'clyde', name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg',
     assist: 'Throws up a tailgate shield the first time you drop below 55% health. Cuts damage for 5 seconds.',
-    line: '"I got your back, Marcus. Once. Don\'t waste it."' }
+    line: '"I got your back. Once. Don\'t waste it."' }
 ];
 
 var HEROES = [
@@ -112,7 +112,7 @@ var HEROES = [
     kit: 'Wide axe swings and the hardest hits in the crew. +15% attack.',
     open: {
       lead: 'Tonight, Marcus lifts his fire axe and takes back the Woods Trail.',
-      night: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>",
+      night: "Every night, birds make sounds in the dark trees. Every morning, people have messed with my stuff. Birds and people are out to get me. Now they have joined Bunny Man's cult. <b>They are all out to get me.</b>",
       reply: 'Fine. Just keep the forge hot and the beer cold.',
       camp: "\"Keep the forge hot, Leon. I'll bring the scrap.\"",
       replies: {
@@ -125,11 +125,11 @@ var HEROES = [
     look: { shirt: '#17141a', shirt2: '#0c0a0e', skin: '#cf9868', hair: '#3c2616', beard: true, emblem: true, pants: '#221e24', axe: true, band: '#ffb347' },
     mods: { atk: 1.15, hp: 1.0, speed: 1.0, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0 } },
   { id: 'leon', name: 'Leon', role: 'Blacksmith', img: '/img/sun-n-fun/leon.jpg',
-    weapon: 'Forge Hammer', q: 'Anvil Spin', e: 'Quench Drop', musouWord: 'LACERATE',
-    kit: 'Built like a forge. SLAM hits 25% harder and both moves recharge 10% faster.',
+    weapon: 'Twin Forge Hammers', q: 'Anvil Spin', e: 'Quench Drop', musouWord: 'LACERATE',
+    kit: 'Fastest in the crew. Swings two forge hammers and strikes 25% faster.',
     open: {
-      lead: 'Tonight, Leon takes his forge hammer off the wall and heads for the Woods Trail.',
-      night: "Every night, something makes bird sounds in the trees. Every morning, my anvil is cold and my tools have moved. I keep telling everybody: <b>they're out to get me.</b>",
+      lead: 'Tonight, Leon takes both forge hammers off the wall and heads for the Woods Trail.',
+      night: "My rivals are cutting me out of chimney work. They took my jobs, then they joined Bunny Man's cult to run me out of Sun N Fun. <b>They want me out of chimney work for good.</b>",
       reply: "Fine. I'll keep the fire hot. Somebody else keeps the beer cold.",
       camp: "\"I'll keep the fire hot myself. I'll bring the scrap.\"",
       replies: {
@@ -139,14 +139,14 @@ var HEROES = [
         5: "\"I'll try to keep it to one bruise.\""
       }
     },
-    look: { shirt: '#3b2a1c', shirt2: '#22160d', skin: '#c08a5e', hair: '#2b1c11', beard: true, emblem: false, pants: '#241d18', axe: false, band: '#ff8a2a' },
-    mods: { atk: 1.02, hp: 1.1, speed: 0.96, crit: 0, musou: 1.0, skillCd: 0.9, spinDmg: 1.05, spinR: 1.0, slamDmg: 1.25 } },
+    look: { shirt: '#3b2a1c', shirt2: '#22160d', skin: '#c08a5e', hair: '#2b1c11', beard: true, emblem: false, pants: '#241d18', axe: false, dual: true, band: '#ff8a2a' },
+    mods: { atk: 0.82, hp: 1.06, speed: 1.28, crit: 0, musou: 1.0, skillCd: 0.85, spinDmg: 1.05, spinR: 1.0, slamDmg: 1.18, atkCd: 0.74 } },
   { id: 'april', name: 'April', role: 'Field Medic', img: '/img/sun-n-fun/april.jpg',
     weapon: 'Medic Crowbar', q: 'Triage Spin', e: 'Shock Pad', musouWord: 'TRIAGE',
-    kit: 'Field medic. Triage Spin also patches 20% of her health.',
+    kit: 'Field medic. Triage Spin heals 30% of her health, Shock Pad heals 12%, and she slowly heals when nobody hits her.',
     open: {
       lead: 'Tonight, April grabs her medic crowbar and walks the Woods Trail.',
-      night: "Every night, something makes bird sounds in the trees. Every morning, my medic bag is open and my bandages are gone. I keep telling everybody: <b>they're out to get me.</b>",
+      night: "People keep coming to my clinic. They want me in Bunny Man's cult. They leave rabbit masks on my cot and say the cult will not take no. <b>They are trying to get me in the cult.</b>",
       reply: "Fine. I'll patch the wounds. You keep the beer cold.",
       camp: "\"I'll bring the bandages. You keep the scrap coming.\"",
       replies: {
@@ -157,13 +157,13 @@ var HEROES = [
       }
     },
     look: { shirt: '#5a2c33', shirt2: '#361a20', skin: '#d7a67c', hair: '#5a3520', beard: false, emblem: false, pants: '#241c20', axe: false, band: '#ff6f91' },
-    mods: { atk: 0.94, hp: 1.0, speed: 1.04, crit: 0, musou: 1.1, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, healOnQ: 0.2 } },
+    mods: { atk: 0.94, hp: 1.0, speed: 1.04, crit: 0, musou: 1.1, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, healOnQ: 0.3, healOnE: 0.12, regen: 0.016 } },
   { id: 'courtney', name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg',
     weapon: 'Scoped Rifle', q: 'Cover Sweep', e: 'Overwatch Drop', musouWord: 'CRUSADE',
-    kit: 'Overwatch. Faster on her feet, a wider ROUT ring and +8% critical hit chance.',
+    kit: 'Overwatch. Shoots from far away. Faster on her feet, a wider ROUT ring and +8% critical hit chance.',
     open: {
       lead: 'Tonight, Courtney slings her scoped rifle and takes the high ground on the Woods Trail.',
-      night: "Every night, something makes bird sounds in the trees. Every morning, my scope is smudged and my ammo is missing. I keep telling everybody: <b>they're out to get me.</b>",
+      night: "I have haters. They want me gone. They joined Bunny Man's cult and now they wear rabbit masks and keep my name on a list. <b>My haters are out to get me.</b>",
       reply: "Fine. I'll take the high ground. Somebody keep the beer cold.",
       camp: "\"I'll bring the ammo. You keep the scrap coming.\"",
       replies: {
@@ -174,13 +174,13 @@ var HEROES = [
       }
     },
     look: { shirt: '#2f4a44', shirt2: '#1c2e2a', skin: '#d2a177', hair: '#8a5a2c', beard: false, emblem: false, pants: '#1e2324', axe: false, band: '#58c9c2' },
-    mods: { atk: 1.0, hp: 0.95, speed: 1.1, crit: 0.08, musou: 1.0, skillCd: 1.0, spinDmg: 1.1, spinR: 1.28, slamDmg: 0.95 } },
+    mods: { atk: 1.0, hp: 0.95, speed: 1.1, crit: 0.08, musou: 1.0, skillCd: 1.0, spinDmg: 1.1, spinR: 1.28, slamDmg: 0.95, ranged: true, atkCd: 1.05 } },
   { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
     weapon: 'Cargo Hook', q: 'Crate Swing', e: 'Drop Zone', musouWord: 'ANNIHILATE',
     kit: 'Supply drop. Gains Mayham 25% faster. Crate Swing adds 20 Mayham.',
     open: {
       lead: 'Tonight, Ali hooks her cargo hook and heads out to the Woods Trail.',
-      night: "Every night, something makes bird sounds in the trees. Every morning, my supply crates are picked clean. I keep telling everybody: <b>they're out to get me.</b>",
+      night: "Creeps keep showing up at my drop zone. They enlisted in Bunny Man's cult just to get at my crates. Now they wear rabbit masks and they are coming for me. <b>The creeps enlisted in the cult.</b>",
       reply: "Fine. I'll pack the crates. Just keep the beer cold.",
       camp: "\"I'll bring the crates. You keep the scrap coming.\"",
       replies: {
@@ -197,7 +197,7 @@ var HEROES = [
     kit: 'The wall. +18% health. Tailgate Spin raises a damage shield for 3 seconds.',
     open: {
       lead: 'Tonight, Clyde picks up his tailgate iron and rolls out to the Woods Trail.',
-      night: "Every night, something makes bird sounds in the trees. Every morning, my tailgate is dented and my cooler is empty. I keep telling everybody: <b>they're out to get me.</b>",
+      night: "I have rivals. They want my spot, my truck and my tailgate. They joined Bunny Man's cult to take it all. <b>My rivals are out to get me.</b>",
       reply: "Fine. I'll bring the tailgate. Somebody keep the beer cold.",
       camp: "\"I'll bring the tailgate. You keep the scrap coming.\"",
       replies: {
@@ -220,11 +220,11 @@ function heroInfo() {
 
 var CAPTAINS = {
   rocco: { name: 'Rocco Rye', title: 'The Torch of the Night Woods', special: 'slam', color: '#ff7a2e', scale: 1.3, hpMul: 0.92, dmgMul: 1.0,
-    line: '"The woods look better burning, Marcus!"' },
+    line: '"The woods look better burning!"' },
   dustdevil: { name: 'Dust Devil', title: 'Outrider of Ponderosa Road', special: 'sweep', color: '#ffb35a', scale: 1.18, hpMul: 0.82, dmgMul: 0.9,
-    line: '"You\'ll never catch me, big man!"' },
+    line: '"You\'ll never catch me!"' },
   mudflap: { name: 'Mudflap', title: 'Road Boss of the Clubhouse', special: 'slam', color: '#c98b4a', scale: 1.4, hpMul: 1.0, dmgMul: 1.05,
-    line: '"Club\'s closed, grease monkey."' },
+    line: '"Club\'s closed."' },
   gill: { name: 'Gill Gaff', title: 'Dock Rat', special: 'volley', color: '#58c9c2', scale: 1.16, hpMul: 0.82, dmgMul: 0.95,
     line: '"Get off my dock!"' },
   trixie: { name: 'Trixie Longears', title: 'Pond Shark', special: 'sweep', color: '#ff6f91', scale: 1.22, hpMul: 0.95, dmgMul: 1.0,
@@ -232,17 +232,17 @@ var CAPTAINS = {
   sinker: { name: "Ol' Sinker", title: 'The Anchor', special: 'slam', color: '#8fa9c2', scale: 1.5, hpMul: 1.12, dmgMul: 1.1,
     line: '"Heavy things sink. So do you."' },
   backspin: { name: 'Backspin', title: 'Clown Mouth Guard', special: 'volley', color: '#8fe05f', scale: 1.2, hpMul: 0.95, dmgMul: 1.0,
-    line: '"Fore! Heads up, hammer guy."' },
+    line: '"Fore! Heads up!"' },
   cueball: { name: 'Cue Ball', title: 'Kingpin of Arcade Alley', special: 'slam', color: '#c79bff', scale: 1.34, hpMul: 1.0, dmgMul: 1.02,
     line: '"Eight ball says you\'re going down."' },
   windmill: { name: 'The Windmill', title: 'Hole 3 Final Boss', special: 'sweep', color: '#ffd45c', scale: 1.42, hpMul: 1.08, dmgMul: 1.05,
-    line: '"Round and round you go, Marcus."' },
+    line: '"Round and round you go."' },
   amp: { name: 'Amp', title: 'Feedback Fiend', special: 'volley', color: '#ff8c42', scale: 1.2, hpMul: 0.9, dmgMul: 1.0,
     line: '"Let\'s turn it up to eleven!"' },
   feedback: { name: 'Feedback', title: 'Stage Front Boss', special: 'sweep', color: '#ff5e9c', scale: 1.28, hpMul: 1.02, dmgMul: 1.02,
     line: '"You\'re not on the set list, pal."' },
   stagehand: { name: 'Stagehand', title: 'Rigger of the Light Rig', special: 'slam', color: '#77d5ff', scale: 1.38, hpMul: 1.05, dmgMul: 1.05,
-    line: '"Watch the lights, tough guy."' },
+    line: '"Watch the lights."' },
   encore: { name: 'Encore', title: 'The Showstopper', special: 'volley', color: '#ffb03b', scale: 1.42, hpMul: 1.18, dmgMul: 1.12,
     line: '"One more song. One more beating."' },
   bramble: { name: 'Bramble', title: 'Thorn of the Old Woods', special: 'sweep', color: '#8fd06a', scale: 1.22, hpMul: 0.95, dmgMul: 1.02,
@@ -274,14 +274,14 @@ var CAPTAINS = {
   'iknoitsridiculous': { name: 'iknoItsRidiculous', title: 'Cult Captain', special: 'sweep', color: '#79c08a', scale: 1.26, hpMul: 0.96, dmgMul: 1.0, line: '"I know. It is."' },
   'knockemout': { name: 'knockEmout', title: 'Cult Captain', special: 'slam', color: '#e5a05a', scale: 1.32, hpMul: 1.02, dmgMul: 1.02, line: '"One punch. That is all it takes."' },
   'meluvuwongtime': { name: 'meluvuwong time', title: 'Cult Captain', special: 'volley', color: '#9aa9ff', scale: 1.24, hpMul: 0.95, dmgMul: 0.98, line: '"Love you long time."' },
-  bunny: { name: 'Bunny Man', title: 'Cult Leader', special: 'boss', color: '#ff4a2e', scale: 1.9, hpMul: 3.9, dmgMul: 1.22, boss: true,
+  bunny: { name: 'Bunny Man', title: 'Cult Leader', special: 'boss', color: '#ff4a2e', scale: 1.9, hpMul: 4.2, dmgMul: 1.3, boss: true,
     line: '"Dude. You brought a weapon to a rabbit fight?"' }
 };
 
 var STAGES = [
   {
     id: 'nightwoods', num: 1, title: 'Bird Sounds at Night', sub: 'Sun N Fun · The Woods Trail', est: '~3 min', theme: 'woods', mode: 'circles',
-    desc: "Something has been making bird sounds in the dark woods at night and messing with the crew's stuff. It was 'they' all along: Bunny Man. He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into his rabbit cult. Every one of them wears a rabbit mask now. Rocco Rye is holding the trail. Take it back.",
+    desc: "Bunny Man's rabbit cult took the Woods Trail. He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks and gave every one of them a rabbit mask. Rocco Rye is holding the trail. Take it back.",
     routGoal: 80, routCaptain: null,
     keeps: [{ x: 1090, y: 560, name: 'Night Trail', cap: 'rocco' }],
     finalCaptain: null, boss: null, finalAt: { x: 1090, y: 500 },
@@ -334,7 +334,7 @@ var STAGES = [
     spawns: [{ x: 900, y: 240 }, { x: 1580, y: 320 }, { x: 1600, y: 1180 }, { x: 850, y: 1250 }, { x: 480, y: 300 }],
     scrap: 330, steel: 2, xp: 430,
     talks: [
-      { who: 'clyde', text: '"I got your back, big man. Tailgate\'s loaded. Use it once and we\'re even."' },
+      { who: 'clyde', text: '"I got your back. Tailgate\'s loaded. Use it once and we\'re even."' },
       { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You broke the windmill. The windmill! That thing was my cult shrine. — B."'
@@ -399,9 +399,9 @@ var CUSTOM_MODES = {
     objs: function () { return 'Rout raiders and beat the captain'; } }
 };
 var CUSTOM_DIFFS = {
-  easy: { id: 'easy', name: 'Easy', idx: 1, hp: 0.82, dmg: 0.82, carrierT: 6.5, desc: 'Slower, softer rabbits.' },
-  normal: { id: 'normal', name: 'Normal', idx: 3, hp: 1.0, dmg: 1.0, carrierT: 5.0, desc: 'A fair fight.' },
-  hard: { id: 'hard', name: 'Hard', idx: 5, hp: 1.2, dmg: 1.2, carrierT: 4.0, desc: 'Fast, mean rabbits.' }
+  easy: { id: 'easy', name: 'Easy', idx: 1, hp: 0.92, dmg: 0.9, carrierT: 6.0, desc: 'A real fight, with slower rabbits.' },
+  normal: { id: 'normal', name: 'Normal', idx: 3, hp: 1.14, dmg: 1.1, carrierT: 4.6, desc: 'Harder rabbits. No slack.' },
+  hard: { id: 'hard', name: 'Hard', idx: 5, hp: 1.42, dmg: 1.34, carrierT: 3.6, desc: 'Brutal rabbits. Watch your health.' }
 };
 var CUSTOM_FIELDS = {
   woods: { id: 'woods', name: 'The Woods Trail', sub: 'Sun N Fun · The Woods Trail', theme: 'woods',
@@ -447,7 +447,7 @@ function buildCustomStage(cfg) {
     stage.bases = [{ x: f.home.x, y: f.home.y, name: 'Sun N Fun Flag' }, { x: f.away.x, y: f.away.y, name: 'Cult Flag' }];
     stage.ctf = { home: { x: f.home.x, y: f.home.y }, away: { x: f.away.x, y: f.away.y }, captures: target };
   } else {
-    stage.routGoal = 60 + d.idx * 20;
+    stage.routGoal = 70 + d.idx * 20;
     stage.routCaptain = mode === 'annihilate' ? f.cap1 : null;
     stage.keeps = mode === 'outposts' ? [
       { x: f.mid.x, y: f.mid.y, name: f.midName, cap: f.cap1 },
@@ -1267,20 +1267,20 @@ function makeEnemy(kind, x, y, opts) {
     bossPhase: 1, invulnT: 0, enraged: false, summoned: 0, hitFlash: 0
   };
   if (kind === 'grunt') {
-    e.hp = 40 + s * 18; e.dmg = 8 + s * 1.6; e.speed = 92 + s * 4; e.r = 14; e.h = 40; e.reach = 54; e.windMax = 0.56; e.atkT = rnd(0.35, 1.5);
+    e.hp = 46 + s * 22; e.dmg = 9 + s * 1.9; e.speed = 96 + s * 5; e.r = 14; e.h = 40; e.reach = 54; e.windMax = 0.52; e.atkT = rnd(0.3, 1.3);
   } else if (kind === 'runner') {
-    e.hp = 28 + s * 12; e.dmg = 7 + s * 1.4; e.speed = 150 + s * 5; e.r = 12; e.h = 35; e.reach = 48; e.windMax = 0.4; e.atkT = rnd(0.3, 1.1);
+    e.hp = 32 + s * 14; e.dmg = 8 + s * 1.6; e.speed = 158 + s * 6; e.r = 12; e.h = 35; e.reach = 48; e.windMax = 0.38; e.atkT = rnd(0.25, 1.0);
   } else if (kind === 'slinger') {
-    e.hp = 34 + s * 16; e.dmg = 8 + s * 1.6; e.speed = 76 + s * 2; e.r = 13; e.h = 40; e.reach = 260; e.windMax = 0.82; e.atkT = rnd(1.0, 2.2); e.superArmor = false;
+    e.hp = 38 + s * 18; e.dmg = 9 + s * 1.8; e.speed = 80 + s * 2.5; e.r = 13; e.h = 40; e.reach = 260; e.windMax = 0.76; e.atkT = rnd(0.8, 1.9); e.superArmor = false;
   } else if (kind === 'brute') {
-    e.hp = 120 + s * 48; e.dmg = 14 + s * 2.4; e.speed = 68 + s * 2; e.r = 22; e.h = 57; e.reach = 66; e.windMax = 0.8; e.atkT = rnd(0.6, 1.6); e.superArmor = true;
+    e.hp = 140 + s * 56; e.dmg = 16 + s * 2.7; e.speed = 72 + s * 2.5; e.r = 22; e.h = 57; e.reach = 66; e.windMax = 0.74; e.atkT = rnd(0.5, 1.4); e.superArmor = true;
   } else if (kind === 'captain' || kind === 'boss') {
     var cfg = CAPTAINS[opts.capKey] || CAPTAINS.rocco;
-    var baseCap = 250 + s * 100;
+    var baseCap = 300 + s * 120;
     e.cfg = cfg; e.kind = cfg.boss ? 'boss' : 'captain'; e.capKey = opts.capKey; e.superArmor = true;
     e.hp = Math.round(baseCap * cfg.hpMul); e.maxHp = e.hp;
-    e.dmg = (12 + s * 2.0) * cfg.dmgMul; e.speed = (cfg.boss ? 86 : 94) + s * 3;
-    e.r = cfg.boss ? 31 : 23; e.h = 58 * cfg.scale; e.reach = cfg.boss ? 104 : 76; e.windMax = 0.62; e.atkT = rnd(0.4, 1.1); e.specialT = rnd(2.6, 4.2);
+    e.dmg = (14 + s * 2.3) * cfg.dmgMul; e.speed = (cfg.boss ? 92 : 100) + s * 3.5;
+    e.r = cfg.boss ? 31 : 23; e.h = 58 * cfg.scale; e.reach = cfg.boss ? 104 : 76; e.windMax = 0.58; e.atkT = rnd(0.35, 1.0); e.specialT = rnd(2.2, 3.8);
     e.scale = cfg.scale; e.name = cfg.name; e.title = cfg.title; e.special = cfg.special; e.color = cfg.color;
   }
   if (!e.cfg) e.maxHp = e.hp;
@@ -1329,7 +1329,7 @@ function rollKind() {
 function spawnInitialWave() {
   var pts = battle.stage.spawns;
   for (var i = 0; i < pts.length; i++) {
-    var n = i === 0 ? 5 : 3;
+    var n = i === 0 ? 6 : 4;
     for (var j = 0; j < n; j++) {
       var e = spawnAt(i === 0 ? 'grunt' : rollKind(), pts[i].x + rnd(-45, 45), pts[i].y + rnd(-45, 45));
     }
@@ -1349,13 +1349,13 @@ function spawnWaveLogic(dt) {
       officerBanner(cap);
       return;
     }
-    var target = Math.min(30 + s * 2, 40);
+    var target = Math.min(36 + s * 3, 52);
     battle.spawnT -= dt;
     if (battle.spawnT <= 0) {
-      battle.spawnT = 0.5;
+      battle.spawnT = 0.44;
       var regs = aliveRegularCount();
-      if (regs < target && aliveCount() < 62) {
-        var batch = Math.min(5, target - regs);
+      if (regs < target && aliveCount() < 70) {
+        var batch = Math.min(6, target - regs);
         var pt = farSpawnPoint(360);
         for (var i = 0; i < batch; i++) {
           var a = Math.random() * TAU, rr = rnd(10, 54);
@@ -1366,30 +1366,30 @@ function spawnWaveLogic(dt) {
   } else if (battle.phase === 'keeps') {
     battle.spawnT -= dt;
     if (battle.spawnT <= 0) {
-      battle.spawnT = 2.8;
-      if (aliveRegularCount() < 7 && aliveCount() < 56) {
+      battle.spawnT = 2.4;
+      if (aliveRegularCount() < 8 && aliveCount() < 62) {
         var pt2 = farSpawnPoint(420);
-        var n2 = rndInt(1, 2);
+        var n2 = rndInt(2, 3);
         for (var j = 0; j < n2; j++) spawnAt(rollKind(), pt2.x + rnd(-36, 36), pt2.y + rnd(-36, 36));
       }
     }
   } else if (battle.phase === 'ctf') {
     battle.spawnT -= dt;
     if (battle.spawnT <= 0) {
-      battle.spawnT = 2.7;
-      if (aliveRegularCount() < 8 && aliveCount() < 42) {
+      battle.spawnT = 2.4;
+      if (aliveRegularCount() < 9 && aliveCount() < 48) {
         var pt2c = farSpawnPoint(420);
-        var n2c = rndInt(1, 2);
+        var n2c = rndInt(1, 3);
         for (var jc = 0; jc < n2c; jc++) spawnAt(rollKind(), pt2c.x + rnd(-36, 36), pt2c.y + rnd(-36, 36));
       }
     }
   } else if (battle.phase === 'finish') {
     battle.spawnT -= dt;
     if (battle.spawnT <= 0) {
-      battle.spawnT = 2.4;
-      if (aliveRegularCount() < 7 && aliveCount() < 22) {
+      battle.spawnT = 2.1;
+      if (aliveRegularCount() < 8 && aliveCount() < 26) {
         var pt3 = farSpawnPoint(380);
-        for (var k = 0; k < 2; k++) spawnAt(rollKind(), pt3.x + rnd(-30, 30), pt3.y + rnd(-30, 30));
+        for (var k = 0; k < 3; k++) spawnAt(rollKind(), pt3.x + rnd(-30, 30), pt3.y + rnd(-30, 30));
       }
     }
   }
@@ -1413,7 +1413,7 @@ function beginKeeps() {
   battle.keeps.forEach(function (k) {
     if (k.guards) return;
     k.guards = true;
-    var count = 5 + Math.min(2, s);
+    var count = 6 + Math.min(2, s);
     for (var i = 0; i < count; i++) {
       var a = Math.random() * TAU, rr = rnd(30, 106);
       spawnAt('grunt', k.x + Math.cos(a) * rr, k.y + Math.sin(a) * rr, { keepIdx: k.idx, guard: true });
@@ -1469,7 +1469,7 @@ function captureKeep(k) {
   battle.rings.push({ x: k.x, y: k.y, r: 78, life: 0.9, max: 0.9, color: '#ffd76a', type: 'capture' });
   floater(k.x, k.y - 50, 'OUTPOST SECURED', '#ffe08a', 1.5, true);
   showToast('OUTPOST SECURED · ' + k.name + '  +25 SCRAP', 'good');
-  radio(heroInfo().id, pick(['Outpost is ours.', 'Night Trail? No. Marcus Trail.', 'One more ring for the rabbits to cry about.']));
+  radio(heroInfo().id, pick(['Outpost is ours.', 'One more ring for the rabbits to cry about.', 'That ring is ours now.']));
   Sound.play('capture');
   if (battle.keeps.every(function (x) { return x.captured; })) {
     setTimeout(function () { if (battle && battle.active && !battle.over && battle.phase === 'keeps') beginFinish(); }, 650);
@@ -2067,8 +2067,10 @@ function updatePlayer(dt) {
   p.spinT = tick(p.spinT); p.shieldT = tick(p.shieldT);
   if (p.chainT > 0) { p.chainT -= dt; if (p.chainT <= 0) { p.chainStep = -1; p.chain = 0; } }
   if (p.dead) return;
-  var iv = inputVec(), st = battle.stats, speed = 214 * (p.musouT > 0 ? 1.16 : 1) * heroInfo().mods.speed;
+  var hm = heroInfo().mods;
+  var iv = inputVec(), st = battle.stats, speed = 214 * (p.musouT > 0 ? 1.16 : 1) * hm.speed;
   if (battle.ctf && battle.ctf.playerHasAway) speed *= 0.86;
+  if (hm.regen && p.hp > 0 && p.hp < p.maxHp && p.hurtT <= 0) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * hm.regen * dt);
 
   if (p.musouT > 0) {
     p.musouT -= dt;
@@ -2127,6 +2129,8 @@ function gainMusou(v) {
 
 function doBasicAttack() {
   var p = battle.player, st = battle.stats, es = battle.enemies, i;
+  var hm = heroInfo().mods;
+  if (hm.ranged) { doRangedAttack(hm); return; }
   var tgt = autoFace(185);
   if (!tgt) {
     var iv = inputVec();
@@ -2141,7 +2145,7 @@ function doBasicAttack() {
   var range = (isFin ? 116 : 95) + st.reach * (isFin ? 1 : 0.6) + (isFin ? 12 : 0);
   var half = isFin ? Math.PI : 1.02;
   p.chainT = 0.95;
-  p.attackCd = isFin ? 0.4 : 0.265;
+  p.attackCd = (isFin ? 0.4 : 0.265) * (hm.atkCd || 1);
   if (isFin) p.spinT = 0.32;
   battle.slashes.push({ x: p.x, y: p.y, ang: p.facing, range: range, half: half, life: isFin ? 0.26 : 0.17, max: isFin ? 0.26 : 0.17, step: isFin ? 3 : step, dir: (p.chain % 2 ? 1 : -1) });
   p.chain++;
@@ -2160,6 +2164,35 @@ function doBasicAttack() {
   if (isFin) { Sound.play('heavy'); shakeCam(5, 0.16); spawnDust(p.x, p.y + 8, '#d7b98a', 3); }
   else Sound.play('swing');
   if (hitAny && Math.random() < 0.75) Sound.play('hit');
+}
+
+function doRangedAttack(hm) {
+  var p = battle.player, st = battle.stats;
+  var tgt = autoFace(560);
+  if (!tgt) {
+    var iv = inputVec();
+    if (iv.len > 0.2) p.facing = Math.atan2(iv.y, iv.x);
+  }
+  if (p.chainT <= 0) { p.chainStep = -1; p.chain = 0; }
+  p.chainStep++;
+  var maxStep = save.level >= 2 ? 3 : 2;
+  if (p.chainStep > maxStep) p.chainStep = 0;
+  var step = p.chainStep, isFin = (maxStep === 3 && step === 3);
+  var mult = isFin ? 1.75 : [0.86, 0.96, 1.1][step];
+  var ang = p.facing;
+  var sx = p.x + Math.cos(ang) * 24, sy = p.y - 34 + Math.sin(ang) * 24;
+  var speed = isFin ? 1010 : 940;
+  battle.projectiles.push({
+    x: sx, y: sy, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+    r: isFin ? 8 : 6, dmg: st.atk * mult * (isFin ? st.skillMul : 1), life: isFin ? 0.72 : 0.62, max: 0.62,
+    color: isFin ? '#fff0b0' : '#ffd76a', ang: ang, spin: 0, dead: false, friendly: true,
+    pierce: isFin ? 3 : 1, hits: [], heavy: isFin, kb: isFin ? 360 : 150, stun: isFin ? 0.25 : 0
+  });
+  battle.slashes.push({ x: p.x, y: p.y, ang: ang, range: 58, half: 0.14, life: 0.1, max: 0.1, step: 9, dir: 1 });
+  p.chainT = 0.95;
+  p.attackCd = (isFin ? 0.44 : 0.29) * (hm.atkCd || 1);
+  spawnSpark(sx, sy, '#ffe08a', isFin ? 4 : 2, -20);
+  if (isFin) { Sound.play('heavy'); shakeCam(4, 0.12); } else Sound.play('swing');
 }
 
 function tryDodge() {
@@ -2181,7 +2214,7 @@ function trySkill1() {
   autoFace(235);
   p.skill1Cd = 7 * (save.level >= 11 ? 0.8 : 1) * hm.skillCd;
   p.spinT = 0.42; p.attackCd = Math.max(p.attackCd, 0.34); p.chainT = 0; p.chainStep = -1;
-  var radius = (134 + (st.reach > 0 ? 6 : 0)) * hm.spinR;
+  var radius = hm.ranged ? 300 * hm.spinR : (134 + (st.reach > 0 ? 6 : 0)) * hm.spinR;
   battle.slashes.push({ x: p.x, y: p.y, ang: p.facing, range: radius, half: Math.PI, life: 0.36, max: 0.36, step: 9, dir: 1 });
   battle.rings.push({ x: p.x, y: p.y, r: radius, life: 0.38, max: 0.38, color: '#ffd76a', type: 'spin' });
   var any = 0, dmg = st.atk * 1.65 * st.skillMul * hm.spinDmg;
@@ -2210,7 +2243,7 @@ function trySkill2() {
   if (p.dead || p.slamT > 0 || p.musouT > 0) return;
   if (save.level < 3) { showToast(hero.e.toUpperCase() + ' UNLOCKS AT LV 3', 'red'); Sound.play('ui'); return; }
   if (p.skill2Cd > 0) return;
-  var tgt = autoFace(250);
+  var tgt = autoFace(hm.ranged ? 520 : 250);
   var tx, ty;
   if (tgt) { tx = clamp(tgt.x, WORLD_PAD, WORLD_W - WORLD_PAD); ty = clamp(tgt.y, WORLD_PAD, WORLD_H - WORLD_PAD); }
   else {
@@ -2218,13 +2251,23 @@ function trySkill2() {
     if (iv.len > 0.2) p.facing = Math.atan2(iv.y, iv.x);
     tx = p.x + Math.cos(p.facing) * 112; ty = p.y + Math.sin(p.facing) * 112;
   }
-  var dx = tx - p.x, dy = ty - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, maxD = 175;
+  var dx = tx - p.x, dy = ty - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, maxD = hm.ranged ? 480 : 175;
   if (d > maxD) { tx = p.x + dx / d * maxD; ty = p.y + dy / d * maxD; }
   tx = clamp(tx, WORLD_PAD, WORLD_W - WORLD_PAD); ty = clamp(ty, WORLD_PAD, WORLD_H - WORLD_PAD);
   p.facing = Math.atan2(ty - p.y, tx - p.x);
-  p.slamSx = p.x; p.slamSy = p.y; p.slamX = tx; p.slamY = ty; p.slamDur = 0.24; p.slamT = 0.24;
   p.skill2Cd = 11 * (save.level >= 11 ? 0.8 : 1) * hm.skillCd; p.chainT = 0; p.chainStep = -1;
-  battle.queued.push({ type: 'slam', x: tx, y: ty, r: 130, t: 0.24, dur: 0.24, dmg: st.atk * 2.3 * st.skillMul * hm.slamDmg, stun: 1.25 });
+  if (hm.ranged) {
+    battle.queued.push({ type: 'slam', x: tx, y: ty, r: 150, t: 0.3, dur: 0.3, dmg: st.atk * 2.3 * st.skillMul * hm.slamDmg, stun: 1.25 });
+    battle.rings.push({ x: tx, y: ty, r: 150, life: 0.3, max: 0.3, color: '#ffd76a', type: 'capture' });
+  } else {
+    p.slamSx = p.x; p.slamSy = p.y; p.slamX = tx; p.slamY = ty; p.slamDur = 0.24; p.slamT = 0.24;
+    battle.queued.push({ type: 'slam', x: tx, y: ty, r: 130, t: 0.24, dur: 0.24, dmg: st.atk * 2.3 * st.skillMul * hm.slamDmg, stun: 1.25 });
+  }
+  if (hm.healOnE) {
+    var healE = Math.round(p.maxHp * hm.healOnE);
+    p.hp = Math.min(p.maxHp, p.hp + healE);
+    floater(p.x, p.y - 82, '+' + healE + ' PATCHED UP', '#9ff0b5', 1.1, true);
+  }
   Sound.play('skill');
 }
 
@@ -2363,7 +2406,7 @@ function checkAllies() {
   if (p.dead || p.hp <= 0) return;
   if (!a.clyde && p.hp < max * 0.55 && heroInfo().id !== 'clyde') {
     a.clyde = true; p.shieldT = 5;
-    radio('clyde', pick(['Tailgate\'s up! Get behind me!', 'I got you, Marcus! Shield\'s live!']));
+    radio('clyde', pick(['Tailgate\'s up! Get behind me!', 'I got you! Shield\'s live!']));
     Sound.play('skill');
     floater(p.x, p.y - 84, 'CLYDE\'S TAILGATE SHIELD', '#9fe0ff', 1.3, true);
     battle.rings.push({ x: p.x, y: p.y, r: 74, life: 0.55, max: 0.55, color: '#9fe0ff', type: 'shield' });
@@ -2372,7 +2415,7 @@ function checkAllies() {
     a.april = true;
     var heal = Math.round(max * 0.35);
     p.hp = Math.min(max, p.hp + heal);
-    radio('april', pick(['Hold still, big man. Patching you up.', 'Medkit, now. Don\'t make me chase you.']));
+    radio('april', pick(['Hold still. Patching you up.', 'Medkit, now. Don\'t make me chase you.']));
     Sound.play('heal');
     floater(p.x, p.y - 84, '+' + heal + ' · APRIL\'S MEDKIT', '#9ff0b5', 1.45, true);
     battle.rings.push({ x: p.x, y: p.y, r: 66, life: 0.55, max: 0.55, color: '#9ff0b5', type: 'shield' });
@@ -2412,7 +2455,7 @@ function updateAssists(dt) {
     if (a.ali <= 0) {
       a.ali = 0;
       battle.queued.push({ type: 'crate', x: p.x, y: p.y, t: 0.7, dur: 0.7, r: 46 });
-      radio('ali', pick(['Crate inbound! Try to be under it.', 'Supply drop, big man. Don\'t waste it.', 'I rigged a little pick-me-up. Catch.']));
+      radio('ali', pick(['Crate inbound! Try to be under it.', 'Supply drop. Don\'t waste it.', 'I rigged a little pick-me-up. Catch.']));
     }
   }
 }
@@ -2513,7 +2556,7 @@ function executeSpecial(e) {
   }
   e.state = 'recover';
   e.t = e.kind === 'boss' ? (e.bossPhase === 3 ? 0.55 : 0.72) : 0.82;
-  e.specialT = e.kind === 'boss' ? (e.bossPhase === 1 ? 4.7 : (e.bossPhase === 2 ? 3.9 : 3.1)) : rnd(5.0, 6.8);
+  e.specialT = e.kind === 'boss' ? (e.bossPhase === 1 ? 4.1 : (e.bossPhase === 2 ? 3.4 : 2.7)) : rnd(4.2, 5.8);
   e.spName = null;
 }
 
@@ -2611,7 +2654,7 @@ function updateEnemies(dt) {
       if (e.t <= 0) {
         if (e.attackKind === 'shot') {
           spawnProjectile(e, e.aimAng, e.dmg * 0.9, e.kind === 'captain' ? 330 : 305, e.kind === 'captain');
-          e.state = 'recover'; e.t = 0.5; e.atkT = e.kind === 'captain' ? rnd(1.9, 2.9) : rnd(1.7, 2.7); e.spName = null;
+          e.state = 'recover'; e.t = 0.44; e.atkT = e.kind === 'captain' ? rnd(1.5, 2.4) : rnd(1.3, 2.1); e.spName = null;
           Sound.play('swing');
         } else {
           var reach = e.reach + p.r + 6;
@@ -2621,7 +2664,7 @@ function updateEnemies(dt) {
           }
           e.state = 'recover';
           e.t = (e.kind === 'captain' || e.kind === 'boss') ? 0.62 : (e.kind === 'runner' ? 0.36 : 0.52);
-          e.atkT = (e.kind === 'captain' || e.kind === 'boss') ? rnd(1.1, 1.8) : rnd(1.1, 2.0);
+          e.atkT = (e.kind === 'captain' || e.kind === 'boss') ? rnd(0.85, 1.5) : rnd(0.9, 1.7);
           e.spName = null;
           Sound.play('swing');
         }
@@ -2665,15 +2708,30 @@ function updateEnemies(dt) {
 }
 
 function updateProjectiles(dt) {
-  var prs = battle.projectiles, p = battle.player;
+  var prs = battle.projectiles, p = battle.player, es = battle.enemies;
   if (!prs.length) return;
   for (var i = 0; i < prs.length; i++) {
     var pr = prs[i]; if (pr.dead) continue;
     pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt; pr.spin += dt * 9;
-    if (Math.random() < dt * 26) spawnSpark(pr.x, pr.y, pr.color, 1, 0);
-    if (!p.dead && !battle.over && dist2(pr.x, pr.y, p.x, p.y) < (pr.r + p.r - 5) * (pr.r + p.r - 5)) {
-      hurtPlayer(pr.dmg, pr.x - pr.vx * 0.08, pr.y - pr.vy * 0.08, { dodgeMsg: true });
-      pr.dead = true;
+    if (pr.friendly) {
+      for (var e = 0; e < es.length; e++) {
+        var en = es[e]; if (en.dead) continue;
+        if (pr.hits && pr.hits.indexOf(en) !== -1) continue;
+        if (dist2(pr.x, pr.y, en.x, en.y - en.h * 0.42) < (pr.r + en.r + 10) * (pr.r + en.r + 10)) {
+          hurtEnemy(en, pr.dmg, { heavy: pr.heavy, kb: pr.kb, src: 'basic', stun: pr.stun || 0 });
+          if (pr.hits) pr.hits.push(en);
+          spawnSpark(pr.x, pr.y, '#ffe08a', 3);
+          Sound.play('hit');
+          pr.pierce = (pr.pierce || 1) - 1;
+          if (pr.pierce <= 0) { pr.dead = true; break; }
+        }
+      }
+    } else {
+      if (Math.random() < dt * 26) spawnSpark(pr.x, pr.y, pr.color, 1, 0);
+      if (!p.dead && !battle.over && dist2(pr.x, pr.y, p.x, p.y) < (pr.r + p.r - 5) * (pr.r + p.r - 5)) {
+        hurtPlayer(pr.dmg, pr.x - pr.vx * 0.08, pr.y - pr.vy * 0.08, { dodgeMsg: true });
+        pr.dead = true;
+      }
     }
     if (pr.life <= 0 || pr.x < 20 || pr.x > WORLD_W - 20 || pr.y < 20 || pr.y > WORLD_H - 20) pr.dead = true;
   }
@@ -2733,7 +2791,7 @@ function playerDown() {
   p.dead = true; p.hp = 0; p.musouT = 0;
   battle.over = true; battle.won = false; battle.endT = 1.3; battle.endShown = false;
   battle.combo = 0; clearInputs();
-  showBanner('DOWN', heroInfo().name.toUpperCase() + ' IS DOWN', 'The rabbits got him. This time.', 1600, true);
+  showBanner('DOWN', heroInfo().name.toUpperCase() + ' IS DOWN', 'The rabbits got you. This time.', 1600, true);
   Sound.play('lose'); Sound.music('none'); shakeCam(9, 0.3);
 }
 function loseBattle(kicker, title, sub) {
@@ -3433,9 +3491,21 @@ function drawMarcus(c, p) {
   else hamAng = p.facing + 0.62;
   var handX = fdir * 9 + Math.cos(hamAng) * 8, handY = -36 + Math.sin(hamAng) * 8;
 
+  var dual = !!LK.dual;
+  var offAng = 0;
+  if (dual) {
+    if (p.musouT > 0) offAng = hamAng + Math.PI;
+    else if (p.spinT > 0) offAng = hamAng + Math.PI * 0.9;
+    else if (p.chainT > 0.65) offAng = p.facing + ((p.chain % 2) ? -1 : 1) * (((p.chainT - 0.65) / 0.3) - 0.5) * 2.3;
+    else if (p.slamT > 0) offAng = hamAng + Math.PI * 0.9;
+    else offAng = p.facing + 0.62 + Math.PI * 0.8;
+  }
+  var lhx = dual ? (-fdir * 9 + Math.cos(offAng) * 8) : -17;
+  var lhy = dual ? (-36 + Math.sin(offAng) * 8) : -21;
+
   /* left arm */
-  c.strokeStyle = '#080506'; c.lineWidth = 10; c.beginPath(); c.moveTo(-13, -47); c.lineTo(-19, -31); c.lineTo(-17, -21); c.stroke();
-  c.strokeStyle = LK.skin; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-14, -46); c.lineTo(-19, -31); c.lineTo(-17, -21); c.stroke();
+  c.strokeStyle = '#080506'; c.lineWidth = 10; c.beginPath(); c.moveTo(-13, -47); c.lineTo((-13 + lhx) / 2 - 3, (-47 + lhy) / 2); c.lineTo(lhx, lhy); c.stroke();
+  c.strokeStyle = LK.skin; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-14, -46); c.lineTo((-14 + lhx) / 2 - 3, (-46 + lhy) / 2); c.lineTo(lhx, lhy); c.stroke();
   c.strokeStyle = LK.shirt; c.lineWidth = 8; c.beginPath(); c.moveTo(-13, -47); c.lineTo(-16, -40); c.stroke();
 
   /* right arm to weapon hand */
@@ -3456,32 +3526,36 @@ function drawMarcus(c, p) {
   gEll(c, fdir * 2 - 2.8, -64, 1.35, 1.7, '#120b08', null, 0); gEll(c, fdir * 2 + 2.8, -64, 1.35, 1.7, '#120b08', null, 0);
   c.strokeStyle = '#2a1a10'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(fdir * 2 - 4.6, -66.4); c.lineTo(fdir * 2 - 1, -65.6); c.moveTo(fdir * 2 + 1, -65.6); c.lineTo(fdir * 2 + 4.6, -66.4); c.stroke();
 
-  /* hammer */
-  c.save(); c.translate(handX, handY); c.rotate(hamAng);
-  c.lineCap = 'round';
-  c.strokeStyle = '#080506'; c.lineWidth = 7; c.beginPath(); c.moveTo(-12, 0); c.lineTo(44, 0); c.stroke();
-  c.strokeStyle = '#8a5a2b'; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, 0); c.lineTo(42, 0); c.stroke();
-  c.strokeStyle = '#d9c9a8'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, 0); c.stroke();
-  var swinging = p.chainT > 0.65 || p.spinT > 0 || p.musouT > 0 || p.slamT > 0;
-  if (swinging) {
-    c.save(); c.globalCompositeOperation = 'lighter';
-    gGlow(c, 42, 0, 38, T.glow, 0.65);
+  /* hammer(s) */
+  var drawFighterWeapon = function (hx, hy, ang) {
+    c.save(); c.translate(hx, hy); c.rotate(ang);
+    c.lineCap = 'round';
+    c.strokeStyle = '#080506'; c.lineWidth = 7; c.beginPath(); c.moveTo(-12, 0); c.lineTo(44, 0); c.stroke();
+    c.strokeStyle = '#8a5a2b'; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, 0); c.lineTo(42, 0); c.stroke();
+    c.strokeStyle = '#d9c9a8'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, 0); c.stroke();
+    var swinging = p.chainT > 0.65 || p.spinT > 0 || p.musouT > 0 || p.slamT > 0;
+    if (swinging) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      gGlow(c, 42, 0, 38, T.glow, 0.65);
+      c.restore();
+    }
+    if (LK.axe) {
+      /* fire axe blade */
+      c.beginPath(); c.moveTo(32, -7); c.lineTo(50, -20); c.quadraticCurveTo(62, -14, 60, 0); c.quadraticCurveTo(62, 14, 50, 20); c.lineTo(32, 7); c.closePath();
+      c.fillStyle = T.head; c.fill(); c.strokeStyle = '#080506'; c.lineWidth = 2.8; c.lineJoin = 'round'; c.stroke();
+      c.strokeStyle = T.edge; c.lineWidth = 3; c.beginPath(); c.moveTo(56, -14); c.quadraticCurveTo(61.5, 0, 56, 14); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(36, -5); c.lineTo(49, -14); c.stroke();
+      gRR(c, 34, -5, 8, 10, 2, '#2a2018', '#080506', 1.4);
+    } else {
+      gRR(c, 34, -16, 23, 32, 5.5, T.head, '#080506', 2.8);
+      gRR(c, 49, -12.5, 5, 25, 2, T.edge, null, 0);
+      gRR(c, 34, -16, 23, 6, 3, 'rgba(255,255,255,.22)', null, 0);
+      gEll(c, 45.5, 0, 3.2, 3.2, '#2a2018', '#080506', 1.4);
+    }
     c.restore();
-  }
-  if (LK.axe) {
-    /* fire axe blade */
-    c.beginPath(); c.moveTo(32, -7); c.lineTo(50, -20); c.quadraticCurveTo(62, -14, 60, 0); c.quadraticCurveTo(62, 14, 50, 20); c.lineTo(32, 7); c.closePath();
-    c.fillStyle = T.head; c.fill(); c.strokeStyle = '#080506'; c.lineWidth = 2.8; c.lineJoin = 'round'; c.stroke();
-    c.strokeStyle = T.edge; c.lineWidth = 3; c.beginPath(); c.moveTo(56, -14); c.quadraticCurveTo(61.5, 0, 56, 14); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(36, -5); c.lineTo(49, -14); c.stroke();
-    gRR(c, 34, -5, 8, 10, 2, '#2a2018', '#080506', 1.4);
-  } else {
-    gRR(c, 34, -16, 23, 32, 5.5, T.head, '#080506', 2.8);
-    gRR(c, 49, -12.5, 5, 25, 2, T.edge, null, 0);
-    gRR(c, 34, -16, 23, 6, 3, 'rgba(255,255,255,.22)', null, 0);
-    gEll(c, 45.5, 0, 3.2, 3.2, '#2a2018', '#080506', 1.4);
-  }
-  c.restore();
+  };
+  drawFighterWeapon(handX, handY, hamAng);
+  if (dual) drawFighterWeapon(lhx, lhy, offAng);
 
   c.restore();
 
@@ -3729,6 +3803,15 @@ function drawProjectiles() {
   var c = ctx, arr = battle.projectiles;
   for (var i = 0; i < arr.length; i++) {
     var pr = arr[i]; if (pr.dead) continue;
+    if (pr.friendly) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = hexA(pr.color, 0.75); c.lineWidth = pr.r * 0.75; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(pr.x, pr.y); c.lineTo(pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05); c.stroke();
+      gGlow(c, pr.x, pr.y, pr.r * 4.2, pr.color, 0.65);
+      c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(pr.x, pr.y, pr.r * 0.6, 0, TAU); c.fill();
+      c.restore();
+      continue;
+    }
     c.save(); c.globalCompositeOperation = 'lighter';
     /* trail */
     c.strokeStyle = hexA(pr.color, 0.4); c.lineWidth = pr.r * 1.1; c.lineCap = 'round';

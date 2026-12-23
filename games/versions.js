@@ -28,7 +28,7 @@ window.LL_GAME_VERSIONS = {
     "/games/guardian-angels/": "1.0.0",
     "/games/joustline/": "1.0.0",
     "/games/live-or-let-die/": "1.0.0",
-    "/games/marcus-mayham.html": "1.2.0",
+    "/games/marcus-mayham.html": "1.3.0",
     "/games/mushroom-good-boy.html": "1.0.0",
     "/games/paper-cabinet.html": "1.0.0",
     "/games/park-game-night.html": "1.0.0",
