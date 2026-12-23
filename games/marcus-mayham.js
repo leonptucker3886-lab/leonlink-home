@@ -4127,7 +4127,18 @@ function playEnding() {
     { who: 'ali', text: "Not today, Satan." },
     { who: 'marcus', text: "Ahh, come on." },
     { who: 'narr', text: "Everyone just looks at him. <b>The end.</b>" }
-  ], function () { endingPlaying = false; showEnding(); });
+  ], function () {
+    playCutscene([
+      { who: 'narr', text: "Later that night. Marcus is alone. The park is quiet. Then he sees him — himself, in a cracked white rabbit mask, across a moonlit trailer park." },
+      { who: 'marcus', text: "Who are you?" },
+      { who: 'bunny', text: "I am you, Marcus. The part of you that never put the mask down." },
+      { who: 'narr', text: "Sheep with glowing eyes watch from the fence line. The double holds a beer and does not blink." },
+      { who: 'marcus', text: "You are not me. You are the rabbit." },
+      { who: 'bunny', text: "Maybe. Maybe the rabbit is just you in a mask, the same as Danny." },
+      { who: 'narr', text: "Marcus wakes up. The beer is warm. The mask is on the table. He puts it in the drawer and goes to work." },
+      { who: 'narr', text: "<b>Marcus vs Marcus. The end.</b>" }
+    ], function () { endingPlaying = false; showEnding(); });
+  });
 }
 
 function showEnding() {
