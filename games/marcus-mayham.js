@@ -1,5 +1,5 @@
 /* ============================================================
-   MARCUS' MAYHAM — A Sun N Fun Musou
+   BUNNY MAN JUDGEMENT DAY — A Sun N Fun Musou
    Mobile-first musou action RPG · LeonLink
    ============================================================ */
 (function () {
@@ -41,16 +41,20 @@ function isTouchUI() {
 var WORLD_W = 1900, WORLD_H = 1500, WORLD_PAD = 48;
 
 var WEAPON_TIERS = [
-  { min: 1, name: 'Trusty Pipe Wrench', tag: 'It has seen things.', tier: 0 },
-  { min: 3, name: 'Rebar Maul', tag: 'Leon welded a little hate into it.', tier: 1 },
-  { min: 5, name: 'Chrome Buster', tag: 'Shiny. Mean. Mostly legal.', tier: 2 },
+  { min: 1, name: 'Trusty', tag: 'It has seen things.', tier: 0 },
+  { min: 3, name: 'Rebar-Bound', tag: 'Leon welded a little hate into it.', tier: 1 },
+  { min: 5, name: 'Chrome-Plated', tag: 'Shiny. Mean. Mostly legal.', tier: 2 },
   { min: 7, name: 'Rabbitbane', tag: 'The rabbits know its name.', tier: 3 },
-  { min: 9, name: 'Sun N Fun Slayer', tag: "Leon's masterpiece. Smells like victory and motor oil.", tier: 4 }
+  { min: 9, name: 'Judgement-Forged', tag: "Leon's masterpiece. Smells like victory and motor oil.", tier: 4 }
 ];
 function weaponInfo(lv) {
   var out = WEAPON_TIERS[0];
   for (var i = 0; i < WEAPON_TIERS.length; i++) if (lv >= WEAPON_TIERS[i].min) out = WEAPON_TIERS[i];
   return out;
+}
+function weaponDisplay(lv, hero) {
+  hero = hero || heroInfo();
+  return weaponInfo(lv).name + ' ' + hero.weapon;
 }
 /* index = current weapon level; cost to go from level L to L+1 */
 var FORGE_SCRAP = [0, 60, 120, 190, 280, 390, 520, 670, 840, 1030, 0];
@@ -64,13 +68,13 @@ var ATTR_INFO = [
 ];
 
 var PASSIVES = [
-  { lv: 1, name: 'Wrench Work', desc: 'Wrench combo (3 hits) and ROUGHHOUSE spin.' },
+  { lv: 1, name: 'Opening Moves', desc: 'Three-hit combo and ROUT: a spin that clears a crowd.' },
   { lv: 2, name: 'Finisher', desc: 'Adds a fourth, full-circle spin to the basic combo.' },
-  { lv: 3, name: 'Garage Slam', desc: 'Unlocks SLAM: a leaping shockwave that stuns a crowd.' },
+  { lv: 3, name: 'Slam', desc: 'Unlocks SLAM: a leaping shockwave that stuns a crowd.' },
   { lv: 5, name: 'Thick Skin', desc: '+15% maximum health.' },
   { lv: 7, name: 'Heavy Hands', desc: '+20% damage to captains and Bunny Man. Weapon gains reach.' },
   { lv: 9, name: 'Mayham Mastery', desc: 'Mayham Mode lasts 2 extra seconds and heals 25% when triggered.' },
-  { lv: 11, name: 'Old-School Swing', desc: 'ROUGHHOUSE and SLAM recharge 20% faster.' },
+  { lv: 11, name: 'Old-School Swing', desc: 'ROUT and SLAM recharge 20% faster.' },
   { lv: 13, name: 'Scrap Sense', desc: '+25% scrap from battle wins and +10% critical hit chance.' },
   { lv: 15, name: 'Sun N Fun Legend', desc: '+15% attack. The whole park knows your name.' }
 ];
@@ -82,9 +86,9 @@ var CAST = {
   courtney: { name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg' },
   ali: { name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg' },
   clyde: { name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg' },
-  bunny: { name: 'Bunny Man', role: 'The Problem', img: '/img/sun-n-fun/bunny-man.jpg' },
+  bunny: { name: 'Bunny Man', role: 'Cult Leader', img: '/img/sun-n-fun/bunny-man.jpg' },
   note: { name: 'A Note', role: 'From Bunny Man', img: '/img/sun-n-fun/bunny-man.jpg' },
-  narr: { name: 'Sun N Fun', role: 'Dusk', img: '/img/marcus-mayham/hero.jpg' }
+  narr: { name: 'Sun N Fun', role: 'Night', img: '/img/marcus-mayham/hero.jpg' }
 };
 
 var CREW = [
@@ -102,9 +106,47 @@ var CREW = [
     line: '"I got your back, Marcus. Once. Don\'t waste it."' }
 ];
 
+var HEROES = [
+  { id: 'marcus', name: 'Marcus', role: 'The Heavy', img: '/img/sun-n-fun/marcus.jpg',
+    weapon: 'Fire Axe', q: 'Roughhouse', e: 'Woods Slam', musouWord: 'MAYHAM',
+    kit: 'Wide axe swings and the hardest hits in the crew. +15% attack.',
+    look: { shirt: '#17141a', shirt2: '#0c0a0e', skin: '#cf9868', hair: '#3c2616', beard: true, emblem: true, pants: '#221e24', axe: true, band: '#ffb347' },
+    mods: { atk: 1.15, hp: 1.0, speed: 1.0, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0 } },
+  { id: 'leon', name: 'Leon', role: 'Blacksmith', img: '/img/sun-n-fun/leon.jpg',
+    weapon: 'Forge Hammer', q: 'Anvil Spin', e: 'Quench Drop', musouWord: 'LACERATE',
+    kit: 'Built like a forge. SLAM hits 25% harder and both moves recharge 10% faster.',
+    look: { shirt: '#3b2a1c', shirt2: '#22160d', skin: '#c08a5e', hair: '#2b1c11', beard: true, emblem: false, pants: '#241d18', axe: false, band: '#ff8a2a' },
+    mods: { atk: 1.02, hp: 1.1, speed: 0.96, crit: 0, musou: 1.0, skillCd: 0.9, spinDmg: 1.05, spinR: 1.0, slamDmg: 1.25 } },
+  { id: 'april', name: 'April', role: 'Field Medic', img: '/img/sun-n-fun/april.jpg',
+    weapon: 'Medic Crowbar', q: 'Triage Spin', e: 'Shock Pad', musouWord: 'TRIAGE',
+    kit: 'Field medic. Triage Spin also patches 20% of her health.',
+    look: { shirt: '#5a2c33', shirt2: '#361a20', skin: '#d7a67c', hair: '#5a3520', beard: false, emblem: false, pants: '#241c20', axe: false, band: '#ff6f91' },
+    mods: { atk: 0.94, hp: 1.0, speed: 1.04, crit: 0, musou: 1.1, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, healOnQ: 0.2 } },
+  { id: 'courtney', name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg',
+    weapon: 'Scoped Rifle', q: 'Cover Sweep', e: 'Overwatch Drop', musouWord: 'CRUSADE',
+    kit: 'Overwatch. Faster on her feet, a wider ROUT ring and +8% critical hit chance.',
+    look: { shirt: '#2f4a44', shirt2: '#1c2e2a', skin: '#d2a177', hair: '#8a5a2c', beard: false, emblem: false, pants: '#1e2324', axe: false, band: '#58c9c2' },
+    mods: { atk: 1.0, hp: 0.95, speed: 1.1, crit: 0.08, musou: 1.0, skillCd: 1.0, spinDmg: 1.1, spinR: 1.28, slamDmg: 0.95 } },
+  { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
+    weapon: 'Cargo Hook', q: 'Crate Swing', e: 'Drop Zone', musouWord: 'ANNIHILATE',
+    kit: 'Supply drop. Gains Mayham 25% faster. Crate Swing adds 20 Mayham.',
+    look: { shirt: '#6b4a22', shirt2: '#412c13', skin: '#d2a177', hair: '#3a2517', beard: false, emblem: false, pants: '#25201c', axe: false, band: '#9ff0b5' },
+    mods: { atk: 0.98, hp: 1.05, speed: 1.0, crit: 0, musou: 1.25, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, musouOnQ: 20 } },
+  { id: 'clyde', name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg',
+    weapon: 'Tailgate Iron', q: 'Tailgate Spin', e: 'Bumper Slam', musouWord: 'CALAMITY',
+    kit: 'The wall. +18% health. Tailgate Spin raises a damage shield for 3 seconds.',
+    look: { shirt: '#4a3a2b', shirt2: '#2f241b', skin: '#c08a5e', hair: '#4a3320', beard: true, emblem: false, pants: '#26201c', axe: false, band: '#6fe3d2' },
+    mods: { atk: 0.96, hp: 1.18, speed: 0.98, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.08, slamDmg: 1.0, shieldOnQ: 3.2 } }
+];
+function heroInfo() {
+  var id = save && save.hero;
+  for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === id) return HEROES[i];
+  return HEROES[0];
+}
+
 var CAPTAINS = {
-  rocco: { name: 'Rocco Rye', title: 'The Torch of Garage Row', special: 'slam', color: '#ff7a2e', scale: 1.3, hpMul: 0.92, dmgMul: 1.0,
-    line: '"Garage looks better burned, Marcus!"' },
+  rocco: { name: 'Rocco Rye', title: 'The Torch of the Night Woods', special: 'slam', color: '#ff7a2e', scale: 1.3, hpMul: 0.92, dmgMul: 1.0,
+    line: '"The woods look better burning, Marcus!"' },
   dustdevil: { name: 'Dust Devil', title: 'Outrider of Ponderosa Road', special: 'sweep', color: '#ffb35a', scale: 1.18, hpMul: 0.82, dmgMul: 0.9,
     line: '"You\'ll never catch me, big man!"' },
   mudflap: { name: 'Mudflap', title: 'Road Boss of the Clubhouse', special: 'slam', color: '#c98b4a', scale: 1.4, hpMul: 1.0, dmgMul: 1.05,
@@ -137,37 +179,52 @@ var CAPTAINS = {
     line: '"Mama\'s gonna teach you some manners."' },
   timber: { name: 'Timber', title: 'The Fallen Giant', special: 'slam', color: '#c79156', scale: 1.58, hpMul: 1.24, dmgMul: 1.16,
     line: '"Timberrrr!"' },
-  bigthumper: { name: 'Big Thumper', title: 'Warren Enforcer', special: 'slam', color: '#ff6a3d', scale: 1.52, hpMul: 1.16, dmgMul: 1.15,
+  bigthumper: { name: 'Big Thumper', title: 'Cult Enforcer', special: 'slam', color: '#ff6a3d', scale: 1.52, hpMul: 1.16, dmgMul: 1.15,
     line: '"Boss says hi."' },
-  flop: { name: 'Flop', title: 'Court Jester of the Warren', special: 'sweep', color: '#ff9ad5', scale: 1.28, hpMul: 1.06, dmgMul: 1.08,
+  flop: { name: 'Flop', title: 'Court Jester of the Cult', special: 'sweep', color: '#ff9ad5', scale: 1.28, hpMul: 1.06, dmgMul: 1.08,
     line: '"Watch me pull a hammer out of my—"' },
   longshadow: { name: 'Longshadow', title: 'Keeper of the Longhouse', special: 'volley', color: '#9aa9ff', scale: 1.34, hpMul: 1.12, dmgMul: 1.12,
-    line: '"You\'re a long way from your garage."' },
-  bunny: { name: 'Bunny Man', title: 'King of the Warren', special: 'boss', color: '#ff4a2e', scale: 1.9, hpMul: 3.9, dmgMul: 1.22, boss: true,
-    line: '"Dude. You brought a hammer to a rabbit fight?"' }
+    line: '"You\'re a long way from your trailer."' },
+  'itsgayassrichie': { name: "it'sGayassRichie", title: 'Cult Captain', special: 'slam', color: '#ff7a9a', scale: 1.28, hpMul: 0.95, dmgMul: 1.0, line: '"You heard me. Run it back."' },
+  'iammeowmeow': { name: 'IAm Meowmeow', title: 'Cult Captain', special: 'sweep', color: '#ffb35a', scale: 1.22, hpMul: 0.9, dmgMul: 0.95, line: '"Meow means no."' },
+  'taskforce': { name: 'TaskForce', title: 'Cult Captain', special: 'volley', color: '#58c9c2', scale: 1.3, hpMul: 1.0, dmgMul: 1.02, line: '"Task force? More like task failed."' },
+  'debts': { name: 'Debts', title: 'Cult Captain', special: 'slam', color: '#c98b4a', scale: 1.34, hpMul: 1.05, dmgMul: 1.05, line: '"You owe me."' },
+  'urex': { name: 'urEx', title: 'Cult Captain', special: 'sweep', color: '#ff6f91', scale: 1.2, hpMul: 0.88, dmgMul: 0.92, line: '"We are not getting back together."' },
+  'twistedclown': { name: 'TwistedClown', title: 'Cult Captain', special: 'volley', color: '#8fe05f', scale: 1.26, hpMul: 0.96, dmgMul: 1.0, line: '"Honk."' },
+  'juggarnaught': { name: 'Juggarnaught', title: 'Cult Captain', special: 'slam', color: '#c79bff', scale: 1.5, hpMul: 1.15, dmgMul: 1.12, line: '"Nothing stops this."' },
+  'benzsogay': { name: 'BenzsoGay', title: 'Cult Captain', special: 'sweep', color: '#ffd45c', scale: 1.24, hpMul: 0.92, dmgMul: 0.98, line: '"Nice car. Mine is better."' },
+  'ilovetits': { name: 'ILoveTits', title: 'Cult Captain', special: 'volley', color: '#ff8c42', scale: 1.18, hpMul: 0.9, dmgMul: 0.95, line: '"Eyes up here, champ."' },
+  'smurfmeoften': { name: 'SmurfmeOften', title: 'Cult Captain', special: 'sweep', color: '#77d5ff', scale: 1.2, hpMul: 0.9, dmgMul: 0.95, line: '"Blue and bruised."' },
+  'toottoot': { name: 'tootToot', title: 'Cult Captain', special: 'volley', color: '#ffb03b', scale: 1.22, hpMul: 0.94, dmgMul: 0.98, line: '"All aboard."' },
+  'ugotnething': { name: 'ugotneThing', title: 'Cult Captain', special: 'slam', color: '#8fd06a', scale: 1.3, hpMul: 1.0, dmgMul: 1.0, line: '"You got nothing."' },
+  'iknoitsridiculous': { name: 'iknoItsRidiculous', title: 'Cult Captain', special: 'sweep', color: '#79c08a', scale: 1.26, hpMul: 0.96, dmgMul: 1.0, line: '"I know. It is."' },
+  'knockemout': { name: 'knockEmout', title: 'Cult Captain', special: 'slam', color: '#e5a05a', scale: 1.32, hpMul: 1.02, dmgMul: 1.02, line: '"One punch. That is all it takes."' },
+  'meluvuwongtime': { name: 'meluvuwong time', title: 'Cult Captain', special: 'volley', color: '#9aa9ff', scale: 1.24, hpMul: 0.95, dmgMul: 0.98, line: '"Love you long time."' },
+  bunny: { name: 'Bunny Man', title: 'Cult Leader', special: 'boss', color: '#ff4a2e', scale: 1.9, hpMul: 3.9, dmgMul: 1.22, boss: true,
+    line: '"Dude. You brought a weapon to a rabbit fight?"' }
 };
 
 var STAGES = [
   {
-    id: 'garage', num: 1, title: 'The Garage Job', sub: 'Sun N Fun · Garage Row', est: '~3 min', theme: 'garage',
-    desc: "Rabbit-masked raiders torched Marcus's garage and hung a pair of ears on the bay door. Rocco Rye is holding the gate. Take it back.",
-    routGoal: 45, routCaptain: null,
-    keeps: [{ x: 1090, y: 560, name: 'Garage Gate', cap: 'rocco' }],
+    id: 'nightwoods', num: 1, title: 'Bird Sounds at Night', sub: 'Sun N Fun · The Woods Trail', est: '~3 min', theme: 'woods', mode: 'circles',
+    desc: "Something has been making bird sounds in the dark woods at night and messing with Marcus's stuff. It was 'they' all along: Bunny Man. He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into his rabbit cult. Every one of them wears a rabbit mask now. Rocco Rye is holding the trail. Take it back.",
+    routGoal: 80, routCaptain: null,
+    keeps: [{ x: 1090, y: 560, name: 'Night Trail', cap: 'rocco' }],
     finalCaptain: null, boss: null, finalAt: { x: 1090, y: 500 },
     start: { x: 330, y: 1040 },
     spawns: [{ x: 1440, y: 270 }, { x: 800, y: 220 }, { x: 1520, y: 930 }, { x: 420, y: 310 }],
     scrap: 90, steel: 1, xp: 160,
     talks: [
-      { who: 'leon', text: '"Rocco Rye is holding your garage. Big fella. Slow. Hit him anyway."' },
+      { who: 'leon', text: '"Rocco Rye is holding the woods trail. Big fella. Slow. Hit him anyway."' },
       { who: 'marcus', text: '"Keep the forge hot, Leon. I\'ll bring the scrap."' }
     ],
-    afterNote: '"Dude. You broke Rocco. He was my best torch guy. — B."'
+    afterNote: '"Dude. You broke Rocco. He was my best torch guy. The cult is only getting started. — B."'
   },
   {
-    id: 'ponderosa', num: 2, title: 'Ponderosa Rumble', sub: 'Ponderosa · Trailer Row', est: '~4.5 min', theme: 'ponderosa',
-    desc: 'The Warren crew moved into the Ponderosa clubhouse and started charging tolls on Sun N Fun Road. Dust Devil runs fast. Mudflap hits like a tow truck.',
-    routGoal: 75, routCaptain: 'dustdevil',
-    keeps: [{ x: 1180, y: 480, name: 'Clubhouse Door', cap: 'mudflap' }, { x: 1530, y: 1010, name: 'Trailer Row', cap: null }],
+    id: 'ponderosa', num: 2, title: 'Ponderosa Rabbits', sub: 'Ponderosa Trailer Park · Cult Recruits', est: '~4.5 min', theme: 'ponderosa', mode: 'annihilate',
+    desc: 'Bunny Man enlisted the raiders of Ponderosa Trailer Park and gave every one of them a rabbit mask. They took the clubhouse and started charging tolls on Sun N Fun Road. Dust Devil runs fast. Mudflap hits like a tow truck.',
+    routGoal: 130, routCaptain: 'dustdevil',
+    keeps: [{ x: 1180, y: 480, name: 'Ponderosa Clubhouse', cap: 'mudflap' }, { x: 1530, y: 1010, name: 'Ponderosa Trailer Row', cap: null }],
     finalCaptain: null, boss: null, finalAt: { x: 1180, y: 480 },
     start: { x: 330, y: 1190 },
     spawns: [{ x: 920, y: 250 }, { x: 1560, y: 300 }, { x: 1600, y: 1160 }, { x: 500, y: 300 }],
@@ -176,13 +233,13 @@ var STAGES = [
       { who: 'courtney', text: '"I\'ll drop three of them before you swing. Don\'t make me carry the whole fight."' },
       { who: 'marcus', text: '"Wouldn\'t dream of it."' }
     ],
-    afterNote: '"Dude. Mudflap says you fight dirty. I\'m almost proud. — B."'
+    afterNote: '"Dude. Mudflap says you fight dirty. Ponderosa was my best chapter. — B."'
   },
   {
-    id: 'pond', num: 3, title: 'Cold Water Raid', sub: 'Sun N Fun · The Pond', est: '~4.5 min', theme: 'pond',
-    desc: 'Trixie Longears and her dock rats are pulling folks off the pier and charging for the privilege. Clear the dock house and the old pier.',
-    routGoal: 95, routCaptain: 'gill',
-    keeps: [{ x: 1420, y: 980, name: 'Dock House', cap: 'trixie' }, { x: 800, y: 470, name: 'Old Pier', cap: 'sinker' }],
+    id: 'woodland', num: 3, title: 'Woodland Rabbits', sub: 'Woodland Trailer Park · Cult Recruits', est: '~4.5 min', theme: 'woods', mode: 'circles',
+    desc: 'Next stop: Woodland Trailer Park. Trixie Longears and her back-lot rats joined the rabbit cult and turned the trailers into a warren. They all wear rabbit masks now. Clear the Woodland gate and the back lots.',
+    routGoal: 260, routCaptain: 'gill',
+    keeps: [{ x: 1420, y: 980, name: 'Woodland Gate', cap: 'trixie' }, { x: 800, y: 470, name: 'Woodland Back Lots', cap: 'sinker' }],
     finalCaptain: null, boss: null, finalAt: { x: 1420, y: 980 },
     start: { x: 330, y: 1210 },
     spawns: [{ x: 1540, y: 300 }, { x: 420, y: 320 }, { x: 1620, y: 720 }, { x: 1080, y: 1260 }],
@@ -191,13 +248,13 @@ var STAGES = [
       { who: 'ali', text: '"Watch the water. I\'ll drop a crate when I can get the truck through."' },
       { who: 'marcus', text: '"Appreciate it. Keep it off the fish."' }
     ],
-    afterNote: '"Dude. You sank my favorite dock. I mean, it\'s still there. But emotionally, sunk. — B."'
+    afterNote: '"Dude. You wrecked my Woodland chapter. I mean, it\'s still there. But emotionally, wrecked. — B."'
   },
   {
-    id: 'funzone', num: 4, title: 'Fun Zone Lockdown', sub: 'Sun N Fun · Neon Mini Golf', est: '~5 min', theme: 'funzone',
-    desc: 'The neon mini-golf course is crawling with Warren muscle. Cue Ball holds Arcade Alley, The Windmill guards Hole 3, and Backspin is laughing at Clown Mouth.',
-    routGoal: 115, routCaptain: null,
-    keeps: [{ x: 1250, y: 430, name: 'Hole 3 · Windmill', cap: 'windmill' }, { x: 560, y: 470, name: 'Arcade Alley', cap: 'cueball' }, { x: 1480, y: 1060, name: 'Clown Mouth', cap: 'backspin' }],
+    id: 'blackburn', num: 4, title: 'Blackburn Rabbits', sub: 'Blackburn Trailer Park · Cult Recruits', est: '~5 min', theme: 'ponderosa', mode: 'annihilate',
+    desc: 'The Blackburn Trailer Park recruits are the meanest rabbits in the cult. Cue Ball holds the clubhouse, The Windmill guards the cult gate, and Backspin is laughing at the back row. Every one of them wears a rabbit mask.',
+    routGoal: 195, routCaptain: null,
+    keeps: [{ x: 1250, y: 430, name: 'Blackburn Cult Gate', cap: 'windmill' }, { x: 560, y: 470, name: 'Blackburn Clubhouse', cap: 'cueball' }, { x: 1480, y: 1060, name: 'Blackburn Back Row', cap: 'backspin' }],
     finalCaptain: null, boss: null, finalAt: { x: 1250, y: 430 },
     start: { x: 330, y: 1220 },
     spawns: [{ x: 900, y: 240 }, { x: 1580, y: 320 }, { x: 1600, y: 1180 }, { x: 850, y: 1250 }, { x: 480, y: 300 }],
@@ -206,12 +263,12 @@ var STAGES = [
       { who: 'clyde', text: '"I got your back, big man. Tailgate\'s loaded. Use it once and we\'re even."' },
       { who: 'marcus', text: '"We were never even, Clyde."' }
     ],
-    afterNote: '"Dude. You broke the windmill. The windmill! That thing was vintage. — B."'
+    afterNote: '"Dude. You broke the windmill. The windmill! That thing was my cult shrine. — B."'
   },
   {
-    id: 'stage', num: 5, title: 'Stage Fright', sub: "Sun N Fun · April's Stage", est: '~5.5 min', theme: 'stage',
-    desc: "April's outdoor show is tonight, and the Warren turned the stage into a fortress. Clear the front of the stage, the light rig, and the beer garden. Encore is waiting in the wings.",
-    routGoal: 140, routCaptain: 'amp',
+    id: 'stage', num: 5, title: 'Stage Fright', sub: "Sun N Fun · April's Stage", est: '~5.5 min', theme: 'stage', mode: 'circles',
+    desc: "April's outdoor show is tonight, and the rabbit cult turned the stage into a fortress. Clear the front of the stage, the light rig, and the beer garden. Encore is waiting in the wings.",
+    routGoal: 230, routCaptain: 'amp',
     keeps: [{ x: 1000, y: 520, name: 'Front of Stage', cap: 'feedback' }, { x: 1540, y: 520, name: 'Light Rig', cap: 'stagehand' }, { x: 1480, y: 1080, name: 'Beer Garden', cap: null }],
     finalCaptain: 'encore', boss: null, finalAt: { x: 1000, y: 470 },
     start: { x: 330, y: 1210 },
@@ -224,34 +281,34 @@ var STAGES = [
     afterNote: '"Dude. You wrecked my encore. April says the show is back on. I\'m not invited. — B."'
   },
   {
-    id: 'woods', num: 6, title: 'The Old Woods', sub: 'Beyond the Pond · Ranger Trail', est: '~5.5 min', theme: 'woods',
-    desc: 'The Warren pulled back past the pond into the old woods. Bramble and his lookouts are hiding in the trees. Ranger Post, Hollow Oak, and Creek Bridge control the trail.',
-    routGoal: 160, routCaptain: 'bramble',
+    id: 'woods', num: 6, title: 'The Old Woods', sub: 'Beyond the Pond · Ranger Trail', est: '~5.5 min', theme: 'woods', mode: 'annihilate',
+    desc: 'The cult fell back past Sun N Fun into the old woods. Bramble and his lookouts are hiding in the trees. Ranger Post, Hollow Oak, and Creek Bridge control the trail.',
+    routGoal: 260, routCaptain: 'bramble',
     keeps: [{ x: 560, y: 470, name: 'Ranger Post', cap: 'briarpatch' }, { x: 1430, y: 940, name: 'Hollow Oak', cap: 'mamahare' }, { x: 1030, y: 430, name: 'Creek Bridge', cap: null }],
     finalCaptain: 'timber', boss: null, finalAt: { x: 1030, y: 400 },
     start: { x: 320, y: 1210 },
     spawns: [{ x: 900, y: 250 }, { x: 1560, y: 320 }, { x: 1620, y: 980 }, { x: 900, y: 1260 }, { x: 440, y: 300 }],
     scrap: 540, steel: 3, xp: 690,
     talks: [
-      { who: 'bunny', text: '"Dude. Nice hammer. Follow the lanterns. Bring a snack. — B."' },
+      { who: 'bunny', text: '"Dude. Nice swing. Follow the lanterns. Judgement Day is waiting. — B."' },
       { who: 'leon', text: '"It\'s a trap. Probably. Keep swinging anyway."' }
     ],
     afterNote: '"Dude. Timber used to be a tree. You know what you did. — B."'
   },
   {
-    id: 'warren', num: 7, title: 'The Warren', sub: "Bunny Man's Stronghold", est: '~6.5 min', theme: 'warren',
-    desc: 'The trail ends at a wall of bone, torchlight, and rabbit ears. Big Thumper, Flop, and Longshadow guard the gates. Bunny Man is waiting inside. End this.',
-    routGoal: 185, routCaptain: null,
+    id: 'warren', num: 7, title: 'Judgement Day', sub: "Bunny Man's Cult Stronghold", est: '~6.5 min', theme: 'warren', mode: 'circles',
+    desc: 'The trail ends at a wall of bone, torchlight, and rabbit ears. Big Thumper, Flop, and Longshadow guard the gates. Bunny Man is waiting inside. Beat him, drag him to Leon\'s garage, and make him drink a beer. End this.',
+    routGoal: 300, routCaptain: null,
     keeps: [{ x: 600, y: 470, name: 'Bone Gate', cap: 'bigthumper' }, { x: 1430, y: 500, name: 'Rabbit Court', cap: 'flop' }, { x: 1400, y: 1060, name: 'Longhouse', cap: 'longshadow' }],
     finalCaptain: null, boss: 'bunny', finalAt: { x: 1000, y: 360 },
     start: { x: 320, y: 1220 },
     spawns: [{ x: 950, y: 240 }, { x: 1620, y: 360 }, { x: 1600, y: 980 }, { x: 950, y: 1280 }, { x: 420, y: 300 }],
     scrap: 670, steel: 3, xp: 860,
     talks: [
-      { who: 'april', text: '"Packed extra bandages. And a crowbar. Bring him home, Marcus."' },
-      { who: 'leon', text: '"I\'ll have the fire hot. Go make some mayham."' }
+      { who: 'april', text: '"Packed extra bandages. And a cold beer. Bring the rabbit home in one piece."' },
+      { who: 'leon', text: '"I\'ll have the fire hot and a stool ready. Go make some mayham."' }
     ],
-    afterNote: '"Dude. Okay. You win. Can we talk about the garage? — B."'
+    afterNote: '"I am not reasonable. One on one. All of you. — B."'
   }
 ];
 
@@ -259,7 +316,7 @@ var STAGES = [
 var SAVE_KEY = 'mm_save_v1', SOUND_KEY = 'mm_sound_v1';
 function freshSave() {
   return {
-    v: 1, started: false, chapter: 0, level: 1, xp: 0, points: 0,
+    v: 1, started: false, chapter: 0, hero: 'marcus', level: 1, xp: 0, points: 0,
     attr: { might: 0, grit: 0, fury: 0 }, scrap: 0, steel: 0, weaponLv: 1, done: false,
     stats: { kos: 0, time: 0, deaths: 0, bestCombo: 0, battles: 0 }
   };
@@ -274,6 +331,9 @@ function loadSave() {
     var f = freshSave();
     save = Object.assign(f, r);
     save.attr = Object.assign(f.attr, r.attr || {});
+    var hid = 'marcus';
+    for (var hi = 0; hi < HEROES.length; hi++) if (HEROES[hi].id === save.hero) hid = save.hero;
+    save.hero = hid;
     save.stats = Object.assign(f.stats, r.stats || {});
     save.level = clamp(parseInt(save.level, 10) || 1, 1, MAX_LEVEL);
     save.weaponLv = clamp(parseInt(save.weaponLv, 10) || 1, 1, MAX_WEAPON_LV);
@@ -292,19 +352,19 @@ function weaponMultiplier(lv) { return 1 + 0.11 * (lv - 1); }
 function learned(lv) { return save.level >= lv; }
 
 function deriveStats() {
-  var lv = save.level;
+  var lv = save.level, hm = heroInfo().mods;
   var atkBase = 18 + (lv - 1) * 1.15;
   var hp = 120 + (lv - 1) * 10;
   if (lv >= 5) hp *= 1.15;
-  hp += save.attr.grit * 10;
+  hp = hp * hm.hp + save.attr.grit * 10;
   var atkMul = 1 + 0.03 * save.attr.might;
   if (lv >= 15) atkMul *= 1.15;
-  var atk = atkBase * weaponMultiplier(save.weaponLv) * atkMul;
+  var atk = atkBase * weaponMultiplier(save.weaponLv) * atkMul * hm.atk;
   var def = Math.min(0.58, 0.022 * save.attr.grit + 0.006 * (lv - 1));
-  var crit = 0.06 + (lv >= 13 ? 0.10 : 0);
+  var crit = 0.06 + (lv >= 13 ? 0.10 : 0) + (hm.crit || 0);
   return {
     maxHp: Math.round(hp), atk: atk, def: def, crit: crit,
-    musouGain: 1 + 0.06 * save.attr.fury,
+    musouGain: (1 + 0.06 * save.attr.fury) * hm.musou,
     skillMul: 1 + 0.03 * save.attr.fury,
     reach: (lv >= 7) ? 9 : 0
   };
@@ -473,16 +533,17 @@ var Sound = (function () {
    ============================================================ */
 var screen = 'title';
 var cut = { queue: [], index: 0, onDone: null };
+var openingHeroPick = false;
 var campNoteTimer = null;
 
 var LEON_LINES = [
-  '"Bring me scrap and rabbit steel. I\'ll make that hammer mean something."',
+  '"Bring me scrap and rabbit steel. I\'ll make that weapon mean something."',
   '"Rebar\'s cheap. Rebar\'s mean. Rebar\'s yours if you stop bleeding on my anvil."',
-  '"Heard you cleared the pond. Heard you hit like a truck. Let\'s make it official."',
-  '"Fun Zone scrap is good steel. Told you I\'d make the trip worth it."',
-  '"April\'s stage, huh? Don\'t wreck the speakers. She\'ll take it out of both of us."',
+  '"Heard you cleared Ponderosa. Heard you hit like a truck. Let\'s make it official."',
+  '"Woodland scrap is good steel. Told you I\'d make the trip worth it."',
+  '"Blackburn steel, huh? Mean stuff. I\'ll make it meaner."',
   '"Rabbit steel from the old woods. Holds an edge. I\'m almost impressed."',
-  '"Last one, Marcus. Whatever you\'re carrying, I\'ll make it heavier."'
+  '"Last one. Whatever you\'re carrying, I\'ll make it heavier."'
 ];
 
 function updateSoundUI() {
@@ -578,17 +639,9 @@ function startNewCampaign(force) {
   save = freshSave();
   persist();
   Sound.resume();
-  playCutscene([
-    { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. The trailers are quiet. <b>Marcus's garage is not.</b>" },
-    { who: 'marcus', text: "Somebody torched my toolbox, stole my engine, and hung a pair of rabbit ears on my bay door. <b>That's a mistake.</b>" },
-    { who: 'note', text: "A note on the door: <b>\"LET'S DO THIS AGAIN. — B.\"</b> Under it, a map of Sun N Fun with seven rabbit-eared pins." },
-    { who: 'leon', text: "You need a real weapon. Bring me scrap and rabbit steel. I'll forge you something that makes rabbits see ghosts." },
-    { who: 'marcus', text: "Stay out of the fight, Leon. Keep the fire hot." },
-    { who: 'leon', text: "Wouldn't dream of it. I'm a lover, not a fighter. <b>I'm a blacksmith.</b>" }
-  ], function () {
-    save.started = true; save.chapter = 0; persist();
-    openCamp();
-  });
+  openingHeroPick = true;
+  openCamp();
+  campNote('Pick your fighter first. Then the story plays.');
 }
 
 /* ---------------- camp ---------------- */
@@ -631,20 +684,22 @@ function renderCamp() {
 
   var actions = $('briefActions');
   if (complete) {
-    $('campKicker').textContent = 'CAMP · SUN N FUN';
-    $('campHeading').textContent = 'The Garage Stands';
+    $('campKicker').textContent = "CAMP · LEON'S GARAGE";
+    $('campHeading').textContent = 'Judgement Day Is Done';
     $('briefKicker').textContent = 'CAMPAIGN COMPLETE · 7 OF 7 BATTLES';
-    $('briefTitle').textContent = 'The park is quiet. For now.';
-    $('briefLoc').textContent = 'Sun N Fun · after the Warren';
-    $('briefDesc').textContent = 'Bunny Man is rebuilding the garage under Leon\'s supervision. April is still charging you for the house call. The rabbits are keeping their ears down. You did that.';
-    $('briefObjs').innerHTML = '<span><b>✓</b>7 battles cleared</span><span><b>✓</b>Bunny Man handled</span><span><b>✓</b>Garage back</span>';
-    $('briefThreat').textContent = 'Bunny Man (supervised)';
-    $('briefReward').textContent = 'One new bay door sign';
+    $('briefTitle').textContent = 'The rabbit is asleep in the garage.';
+    $('briefLoc').textContent = "Leon's garage · Sun N Fun";
+    $('briefDesc').textContent = 'Bunny Man is beaten. The crew made him drink a beer in Leon\'s garage and told him to be reasonable. He is not. He demanded one-on-one combat with every one of them. Each one agreed. Reluctantly. That leads to a whole other game: Live or Let Die. Then the beer won, and Bunny Man fell asleep in Leon\'s garage.';
+    $('briefObjs').innerHTML = '<span><b>✓</b>7 battles cleared</span><span><b>✓</b>Rabbit cult broken</span><span><b>✓</b>Bunny Man asleep</span>';
+    $('briefThreat').textContent = 'Bunny Man (asleep)';
+    $('briefReward').textContent = 'One cold beer';
     $('campTalk').innerHTML = campTalkHTML([
-      pressCut('leon', '"Told you the fire would stay hot. Now hold still — I\'m welding your name on the door."'),
-      pressCut('marcus', '"Make it big. The rabbit reads slow."')
+      pressCut('clyde', '"Oh no. Look. A fire broke out. We need to put it out."'),
+      pressCut('leon', '"I\'ll do it. Quick, Ali, I need your shirt."'),
+      pressCut('ali', '"Not today, Satan."'),
+      pressCut('marcus', '"Ahh, come on."')
     ]);
-    actions.innerHTML = '<button id="btnReplayFinal" class="btn ghost" type="button">REPLAY FINAL BATTLE</button><button id="btnWatchEnding" class="btn gold" type="button">WATCH ENDING ▸</button>';
+    actions.innerHTML = '<button id="btnReplayFinal" class="btn ghost" type="button">REPLAY JUDGEMENT DAY</button><button id="btnWatchEnding" class="btn gold" type="button">WATCH ENDING ▸</button>';
     $('btnReplayFinal').onclick = function () { Sound.play('ui'); startBattle(STAGES.length - 1); };
     $('btnWatchEnding').onclick = function () { Sound.play('ui'); playEnding(); };
   } else {
@@ -654,11 +709,13 @@ function renderCamp() {
     $('briefTitle').textContent = stage.title;
     $('briefLoc').textContent = stage.sub;
     $('briefDesc').textContent = stage.desc;
-    var objs = '<span><b>1</b>Rout ' + stage.routGoal + ' raiders</span><span><b>2</b>Take ' + stage.keeps.length + ' outpost' + (stage.keeps.length > 1 ? 's' : '') + '</span>';
+    var objs = '<span><b>1</b>Rout ' + stage.routGoal + ' raiders</span>';
+    if (stage.mode === 'annihilate') objs += '<span><b>2</b>Annihilate every rabbit</span>';
+    else objs += '<span><b>2</b>Take ' + stage.keeps.length + ' outpost' + (stage.keeps.length > 1 ? 's' : '') + '</span>';
     if (stage.boss) objs += '<span><b>3</b>Defeat Bunny Man</span>';
     else if (stage.finalCaptain) objs += '<span><b>3</b>Defeat ' + esc(CAPTAINS[stage.finalCaptain].name) + '</span>';
     else if (stage.routCaptain) objs += '<span><b>3</b>Defeat the captains</span>';
-    else objs += '<span><b>3</b>Clear the outposts</span>';
+    else objs += '<span><b>3</b>Clear the field</span>';
     $('briefObjs').innerHTML = objs;
     var names = [];
     if (stage.routCaptain) names.push(CAPTAINS[stage.routCaptain].name);
@@ -672,12 +729,68 @@ function renderCamp() {
     (stage.talks || []).forEach(function (t) { talks.push(t); });
     $('campTalk').innerHTML = campTalkHTML(talks);
     actions.innerHTML = '<button id="btnMarch" class="btn gold march" type="button">MARCH OUT — BATTLE ' + (stage.num < 10 ? '0' : '') + stage.num + ' ▸</button>';
-    $('btnMarch').onclick = function () { Sound.resume(); Sound.play('ui'); startBattle(save.chapter); };
+    $('btnMarch').onclick = function () {
+      Sound.resume(); Sound.play('ui');
+      if (openingHeroPick) {
+        openingHeroPick = false;
+        playCutscene([
+          { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. <b>Until now.</b> He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into a rabbit cult. Every one of them wears a rabbit mask." },
+          { who: 'marcus', text: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>" },
+          { who: 'note', text: "A note on the porch: <b>\"THE CULT WANTS YOU, MARCUS. JUDGEMENT DAY IS COMING. — B.\"</b> Under it, a map of Sun N Fun with seven rabbit-eared pins." },
+          { who: 'leon', text: "You don't have to go alone. The whole crew will fight. You picked your fighter. Every one of us has a weapon and two moves." },
+          { who: 'marcus', text: "Fine. Just keep the forge hot and the beer cold." },
+          { who: 'leon', text: "Wouldn't dream of it. <b>Now go pass judgement.</b>" }
+        ], function () {
+          save.started = true; save.chapter = 0; persist();
+          startBattle(save.chapter);
+        });
+        return;
+      }
+      startBattle(save.chapter);
+    };
   }
 
+  renderHeroes();
   renderForge();
   renderRPG(st);
   renderCrew(stage, complete);
+}
+
+function renderHeroes() {
+  var cur = heroInfo(), html = '';
+  HEROES.forEach(function (h) {
+    var on = h.id === cur.id;
+    html += '<button class="hero-pick' + (on ? ' on' : '') + '" type="button" data-hero="' + h.id + '" aria-pressed="' + on + '">' +
+      '<img src="' + h.img + '" alt="' + esc(h.name) + '"><span><b>' + esc(h.name) + '</b><i>' + esc(h.role) + '</i>' +
+      '<em>' + esc(h.weapon) + '</em><small>' + esc(h.q) + ' · ' + esc(h.e) + '</small></span></button>';
+  });
+  $('heroList').innerHTML = html;
+  $('heroKit').innerHTML = '<b>' + esc(cur.name) + ' · ' + esc(cur.weapon) + '</b> ' + esc(cur.kit) + ' Abilities: <b>' + esc(cur.q) + '</b> (ROUT) and <b>' + esc(cur.e) + '</b> (SLAM).';
+}
+function doHero(id) {
+  var h = null;
+  for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === id) h = HEROES[i];
+  if (!h) return;
+  if (save.hero === id && !openingHeroPick) return;
+  save.hero = id; persist();
+  Sound.resume(); Sound.play('ui');
+  if (openingHeroPick) {
+    openingHeroPick = false;
+    playCutscene([
+      { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. <b>Until now.</b> He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into a rabbit cult. Every one of them wears a rabbit mask." },
+      { who: 'marcus', text: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>" },
+      { who: 'note', text: "A note on the porch: <b>\"THE CULT WANTS YOU, MARCUS. JUDGEMENT DAY IS COMING. — B.\"</b> Under it, a map of Sun N Fun with seven rabbit-eared pins." },
+      { who: 'leon', text: "You don't have to go alone. The whole crew will fight. You picked your fighter. Every one of us has a weapon and two moves." },
+      { who: 'marcus', text: "Fine. Just keep the forge hot and the beer cold." },
+      { who: 'leon', text: "Wouldn't dream of it. <b>Now go pass judgement.</b>" }
+    ], function () {
+      save.started = true; save.chapter = 0; persist();
+      openCamp();
+    });
+    return;
+  }
+  renderCamp();
+  campNote('Fighter: ' + h.name + ' · ' + h.weapon + ' · ' + h.q + ' & ' + h.e);
 }
 
 function renderForge() {
@@ -687,7 +800,9 @@ function renderForge() {
   var cost = forgeCost(lv);
   var stNow = deriveStats();
   var atkNow = stNow.atk, atkNext = computeAtk(Math.min(MAX_WEAPON_LV, lv + 1));
-  $('weaponName').textContent = info.name;
+  var hi = heroInfo();
+  if ($('forgeHero')) $('forgeHero').textContent = hi.name.toUpperCase() + '\'S WEAPON · ' + hi.weapon.toUpperCase();
+  $('weaponName').textContent = weaponDisplay(lv, hi);
   $('weaponTag').textContent = info.tag;
   $('weaponLv').textContent = lv;
   var pips = '';
@@ -699,18 +814,18 @@ function renderForge() {
   var nextLv = lv + 1;
   var bonus = '+11% attack';
   if (lv >= MAX_WEAPON_LV) bonus = 'Maxed out';
-  else if (nextLv === 3) bonus = 'New tier: Rebar Maul';
-  else if (nextLv === 5) bonus = 'New tier: Chrome Buster';
+  else if (nextLv === 3) bonus = 'New tier: Rebar-Bound';
+  else if (nextLv === 5) bonus = 'New tier: Chrome-Plated';
   else if (nextLv === 7) bonus = 'Rabbitbane · +reach';
-  else if (nextLv === 9) bonus = 'Sun N Fun Slayer';
+  else if (nextLv === 9) bonus = 'New tier: Judgement-Forged';
   $('forgeBonus').textContent = bonus;
   var ch = clamp(save.chapter, 0, LEON_LINES.length - 1);
-  var line = lv >= MAX_WEAPON_LV ? '"That\'s not a hammer anymore. That\'s a county ordinance."' : LEON_LINES[ch];
+  var line = lv >= MAX_WEAPON_LV ? '"That is not a weapon anymore. That is a county ordinance."' : LEON_LINES[ch];
   $('leonLine').textContent = line;
   var btn = $('btnForge'), label = $('btnForgeLabel'), costEl = $('btnForgeCost'), note = $('forgeNote');
   if (!cost) {
     btn.disabled = true; label.textContent = 'FULLY FORGED'; costEl.textContent = 'Leon\'s finest work';
-    note.textContent = 'Nothing left to add. It is, officially, a lot of hammer.';
+    note.textContent = 'Nothing left to add. It is, officially, a lot of weapon.';
     return;
   }
   var can = save.scrap >= cost.scrap && save.steel >= cost.steel;
@@ -754,6 +869,11 @@ function doAttr(id) {
   campNote(def.name + ' increased to ' + save.attr[id] + ' · ' + (save.points > 0 ? save.points + ' point' + (save.points > 1 ? 's' : '') + ' left' : 'No points left'));
 }
 function renderRPG(st) {
+  var hero = heroInfo();
+  if ($('rpgHero')) $('rpgHero').textContent = hero.name.toUpperCase() + ' · ' + hero.role.toUpperCase();
+  if ($('rpgFace')) { $('rpgFace').src = hero.img; $('rpgFace').alt = hero.name + ', ' + hero.role; }
+  if ($('skillHead')) $('skillHead').textContent = 'What ' + hero.name + ' brings';
+  if ($('skillHeroNote')) $('skillHeroNote').textContent = hero.weapon + ' · ROUT: ' + hero.q + ' · SLAM: ' + hero.e;
   $('rpgLevel').textContent = save.level;
   $('pointsLeft').textContent = save.points;
   var need = xpNeed(save.level);
@@ -779,20 +899,24 @@ function renderRPG(st) {
   var sh = '';
   PASSIVES.forEach(function (p) {
     var ok = save.level >= p.lv;
-    sh += '<div class="skill-row' + (ok ? '' : ' locked') + '"><span class="lv">LV ' + p.lv + '</span><div><b>' + p.name + (ok ? ' <em>READY</em>' : '') + '</b><span>' + p.desc + '</span></div></div>';
+    var pd = p.desc;
+    if (p.lv === 1) pd = 'Three-hit combo and ROUT (' + hero.q + '): a spin that clears a crowd.';
+    else if (p.lv === 3) pd = 'Unlocks SLAM (' + hero.e + '): a leaping shockwave that stuns a crowd.';
+    sh += '<div class="skill-row' + (ok ? '' : ' locked') + '"><span class="lv">LV ' + p.lv + '</span><div><b>' + p.name + (ok ? ' <em>READY</em>' : '') + '</b><span>' + pd + '</span></div></div>';
   });
   $('skillList').innerHTML = sh;
 }
 function renderCrew(stage, complete) {
-  var html = '';
+  var me = heroInfo().id, html = '';
   CREW.forEach(function (c) {
-    html += '<div class="crew-item"><img src="' + c.img + '" alt="' + c.name + '"><div><b>' + c.name + '</b><i>' + c.role + '</i><span>' + c.assist + '</span></div></div>';
+    var out = c.id === me;
+    html += '<div class="crew-item' + (out ? ' out' : '') + '"><img src="' + c.img + '" alt="' + c.name + '"><div><b>' + c.name + '</b><i>' + c.role + (out ? ' · PLAYING NOW' : '') + '</i><span>' + (out ? 'You are playing as ' + c.name + ' this battle. Pick another fighter to get this assist.' : c.assist) + '</span></div></div>';
   });
   $('crewList').innerHTML = html;
   var line;
-  if (complete) line = '<b>Bunny Man is on light duty.</b> "Dude. I\'m helping. I\'m holding the ladder. That counts."';
+  if (complete) line = '<b>Bunny Man is asleep in Leon\'s garage.</b> "Zzz. One on one. All of you. Zzz."';
   else if (save.chapter > 0) line = '<b>Bunny Man left a note:</b> ' + esc(STAGES[save.chapter - 1].afterNote);
-  else line = '<b>Bunny Man left a promise:</b> "Seven battles, Marcus. Bring your hammer. — B."';
+  else line = '<b>Bunny Man left a promise:</b> "Seven battles. A rabbit mask for every raider. Judgement Day is coming. — B."';
   $('crewVillain').innerHTML = line;
 }
 
@@ -862,7 +986,7 @@ function startBattle(stageIdx) {
   Sound.music('battle');
   spawnInitialWave();
   syncHUD();
-  if (stageIdx === 0) setTimeout(function () { if (battle && battle.active && !battle.over) radio('leon', 'Left stick moves. Hold ATTACK. Follow the gold arrow.'); }, 2400);
+  if (stageIdx === 0) setTimeout(function () { if (battle && battle.active && !battle.over) radio(heroInfo().id === 'leon' ? 'marcus' : 'leon', 'Left stick moves. Hold ATTACK. Follow the gold arrow.'); }, 2400);
   lastTs = 0;
   requestAnimationFrame(frame);
 }
@@ -882,13 +1006,13 @@ function makeEnemy(kind, x, y, opts) {
     bossPhase: 1, invulnT: 0, enraged: false, summoned: 0, hitFlash: 0
   };
   if (kind === 'grunt') {
-    e.hp = 28 + s * 14; e.dmg = 6 + s * 1.3; e.speed = 84 + s * 4; e.r = 14; e.h = 40; e.reach = 54; e.windMax = 0.56; e.atkT = rnd(0.35, 1.5);
+    e.hp = 40 + s * 18; e.dmg = 8 + s * 1.6; e.speed = 92 + s * 4; e.r = 14; e.h = 40; e.reach = 54; e.windMax = 0.56; e.atkT = rnd(0.35, 1.5);
   } else if (kind === 'runner') {
-    e.hp = 20 + s * 10; e.dmg = 5 + s * 1.2; e.speed = 142 + s * 5; e.r = 12; e.h = 35; e.reach = 48; e.windMax = 0.4; e.atkT = rnd(0.3, 1.1);
+    e.hp = 28 + s * 12; e.dmg = 7 + s * 1.4; e.speed = 150 + s * 5; e.r = 12; e.h = 35; e.reach = 48; e.windMax = 0.4; e.atkT = rnd(0.3, 1.1);
   } else if (kind === 'slinger') {
-    e.hp = 24 + s * 12; e.dmg = 6 + s * 1.3; e.speed = 70 + s * 2; e.r = 13; e.h = 40; e.reach = 260; e.windMax = 0.82; e.atkT = rnd(1.0, 2.2); e.superArmor = false;
+    e.hp = 34 + s * 16; e.dmg = 8 + s * 1.6; e.speed = 76 + s * 2; e.r = 13; e.h = 40; e.reach = 260; e.windMax = 0.82; e.atkT = rnd(1.0, 2.2); e.superArmor = false;
   } else if (kind === 'brute') {
-    e.hp = 88 + s * 38; e.dmg = 11 + s * 2; e.speed = 62 + s * 2; e.r = 22; e.h = 57; e.reach = 66; e.windMax = 0.8; e.atkT = rnd(0.6, 1.6); e.superArmor = true;
+    e.hp = 120 + s * 48; e.dmg = 14 + s * 2.4; e.speed = 68 + s * 2; e.r = 22; e.h = 57; e.reach = 66; e.windMax = 0.8; e.atkT = rnd(0.6, 1.6); e.superArmor = true;
   } else if (kind === 'captain' || kind === 'boss') {
     var cfg = CAPTAINS[opts.capKey] || CAPTAINS.rocco;
     var baseCap = 250 + s * 100;
@@ -1069,7 +1193,7 @@ function captureKeep(k) {
   battle.rings.push({ x: k.x, y: k.y, r: 78, life: 0.9, max: 0.9, color: '#ffd76a', type: 'capture' });
   floater(k.x, k.y - 50, 'OUTPOST SECURED', '#ffe08a', 1.5, true);
   showToast('OUTPOST SECURED · ' + k.name + '  +25 SCRAP', 'good');
-  radio('marcus', pick(['Outpost is ours.', 'Garage Gate? No. Marcus Gate.', 'One more ring for the rabbits to cry about.']));
+  radio(heroInfo().id, pick(['Outpost is ours.', 'Night Trail? No. Marcus Trail.', 'One more ring for the rabbits to cry about.']));
   Sound.play('capture');
   if (battle.keeps.every(function (x) { return x.captured; })) {
     setTimeout(function () { if (battle && battle.active && !battle.over && battle.phase === 'keeps') beginFinish(); }, 650);
@@ -1114,7 +1238,7 @@ function updateKeeps(dt) {
     k.playerIn = playerIn;
     k.capAlive = capAlive;
     if (!capAlive && inside === 0 && playerIn) {
-      k.progress += dt / 1.8;
+      k.progress += dt / 2.6;
       if (Math.random() < dt * 8) spawnSpark(k.x + rnd(-40, 40), k.y + rnd(-40, 40), '#ffd76a', 1);
       if (k.progress >= 1) captureKeep(k);
     } else if (!playerIn && !p.dead && k.progress > 0) {
@@ -1228,7 +1352,9 @@ function syncBossBar() {
 
 function syncHUD() {
   if (!battle) return;
-  var p = battle.player, st = battle.stats;
+  var p = battle.player, st = battle.stats, hero = heroInfo();
+  if ($('hudName')) $('hudName').textContent = hero.name.toUpperCase();
+  if ($('hudFace')) { $('hudFace').src = hero.img; $('hudFace').alt = hero.name; }
   $('hudLevel').textContent = 'LV ' + save.level;
   $('hpFill').style.width = clamp(p.hp / p.maxHp * 100, 0, 100) + '%';
   $('hpText').textContent = Math.max(0, Math.ceil(p.hp)) + ' / ' + p.maxHp;
@@ -1239,7 +1365,8 @@ function syncHUD() {
   $('musouFill').style.width = musouPct + '%';
   var ready = !isMayham && p.musou >= 100;
   $('musouBar').classList.toggle('full', ready);
-  $('musouText').textContent = isMayham ? 'MAYHAM MODE!' : (ready ? 'MAYHAM READY!' : 'MAYHAM ' + Math.floor(p.musou) + '%');
+  var mw = (hero.musouWord || 'MAYHAM');
+  $('musouText').textContent = isMayham ? (mw + ' MODE!') : (ready ? (mw + ' READY!') : (mw + ' ' + Math.floor(p.musou) + '%'));
   $('koNum').textContent = fmt(battle.kos);
   $('timeNum').textContent = fmtTime(battle.time);
   updateObjectiveUI();
@@ -1262,6 +1389,9 @@ function syncHUD() {
   if (unlocked2) setCool(b2, $('cdSkill2'), p.skill2Cd);
   else { b2.classList.remove('cooling'); $('cdSkill2').classList.remove('on'); $('cdSkill2').textContent = ''; }
   bM.classList.toggle('full', ready);
+  var mwBtn = (hero.musouWord || 'MAYHAM');
+  var musouLabel = bM.querySelector('.tl');
+  if (musouLabel) musouLabel.textContent = mwBtn;
   if (isMayham) {
     bM.classList.add('cooling');
     $('cdMusou').textContent = Math.ceil(p.musouT);
@@ -1467,7 +1597,9 @@ function updateBattle(dt) {
   updateKeeps(dt);
   spawnWaveLogic(dt);
   if (battle.comboTimer > 0) { battle.comboTimer -= dt; if (battle.comboTimer <= 0) battle.combo = 0; }
-  if (battle.phase === 'rout' && battle.phaseKos >= battle.routGoal) beginKeeps();
+  if (battle.phase === 'rout' && battle.phaseKos >= battle.routGoal) {
+    if (battle.stage.mode === 'annihilate') beginFinish(); else beginKeeps();
+  }
   if (battle.phase === 'finish' && livingOfficers().length === 0) winBattle();
   updateFx(dt);
   /* remove dead enemies */
@@ -1521,7 +1653,7 @@ function updatePlayer(dt) {
   p.spinT = tick(p.spinT); p.shieldT = tick(p.shieldT);
   if (p.chainT > 0) { p.chainT -= dt; if (p.chainT <= 0) { p.chainStep = -1; p.chain = 0; } }
   if (p.dead) return;
-  var iv = inputVec(), st = battle.stats, speed = 214 * (p.musouT > 0 ? 1.16 : 1);
+  var iv = inputVec(), st = battle.stats, speed = 214 * (p.musouT > 0 ? 1.16 : 1) * heroInfo().mods.speed;
 
   if (p.musouT > 0) {
     p.musouT -= dt;
@@ -1573,7 +1705,7 @@ function gainMusou(v) {
   p.musou = clamp(p.musou + v, 0, 100);
   if (was < 100 && p.musou >= 100) {
     Sound.play('ready');
-    showToast('MAYHAM READY — HIT THE FLAME!', 'good');
+    showToast((heroInfo().musouWord || 'MAYHAM') + ' READY — HIT THE FLAME!', 'good');
     battle.rings.push({ x: p.x, y: p.y, r: 70, life: 0.5, max: 0.5, color: '#ffd76a', type: 'capture' });
   }
 }
@@ -1629,22 +1761,29 @@ function tryDodge() {
 
 function trySkill1() {
   if (!battle || !battle.active || battle.paused || battle.over) return;
-  var p = battle.player, st = battle.stats, es = battle.enemies;
+  var p = battle.player, st = battle.stats, es = battle.enemies, hero = heroInfo(), hm = hero.mods;
   if (p.dead || p.skill1Cd > 0 || p.slamT > 0 || p.musouT > 0) return;
   autoFace(235);
-  p.skill1Cd = 7 * (save.level >= 11 ? 0.8 : 1);
+  p.skill1Cd = 7 * (save.level >= 11 ? 0.8 : 1) * hm.skillCd;
   p.spinT = 0.42; p.attackCd = Math.max(p.attackCd, 0.34); p.chainT = 0; p.chainStep = -1;
-  var radius = 134 + (st.reach > 0 ? 6 : 0);
+  var radius = (134 + (st.reach > 0 ? 6 : 0)) * hm.spinR;
   battle.slashes.push({ x: p.x, y: p.y, ang: p.facing, range: radius, half: Math.PI, life: 0.36, max: 0.36, step: 9, dir: 1 });
   battle.rings.push({ x: p.x, y: p.y, r: radius, life: 0.38, max: 0.38, color: '#ffd76a', type: 'spin' });
-  var any = 0, dmg = st.atk * 1.65 * st.skillMul;
+  var any = 0, dmg = st.atk * 1.65 * st.skillMul * hm.spinDmg;
   for (var i = 0; i < es.length; i++) {
     var e = es[i]; if (e.dead) continue;
     if (dist2(p.x, p.y, e.x, e.y) < (radius + e.r) * (radius + e.r)) {
       hurtEnemy(e, dmg, { heavy: true, kb: 430, src: 'skill', stun: 0.55 }); any++;
     }
   }
-  floater(p.x, p.y + 18, 'ROUGHHOUSE!', '#ffe08a', 0.75, true);
+  if (hm.healOnQ) {
+    var healQ = Math.round(p.maxHp * hm.healOnQ);
+    p.hp = Math.min(p.maxHp, p.hp + healQ);
+    floater(p.x, p.y - 82, '+' + healQ + ' PATCHED UP', '#9ff0b5', 1.1, true);
+  }
+  if (hm.musouOnQ) gainMusou(hm.musouOnQ * st.musouGain);
+  if (hm.shieldOnQ) { p.shieldT = Math.max(p.shieldT, hm.shieldOnQ); showToast('TAILGATE SHIELD UP', 'good'); }
+  floater(p.x, p.y + 18, hero.q.toUpperCase() + '!', '#ffe08a', 0.75, true);
   Sound.play('skill');
   if (any) Sound.play('heavy');
   shakeCam(7, 0.2);
@@ -1652,9 +1791,9 @@ function trySkill1() {
 
 function trySkill2() {
   if (!battle || !battle.active || battle.paused || battle.over) return;
-  var p = battle.player, st = battle.stats;
+  var p = battle.player, st = battle.stats, hero = heroInfo(), hm = hero.mods;
   if (p.dead || p.slamT > 0 || p.musouT > 0) return;
-  if (save.level < 3) { showToast('GARAGE SLAM UNLOCKS AT LV 3', 'red'); Sound.play('ui'); return; }
+  if (save.level < 3) { showToast(hero.e.toUpperCase() + ' UNLOCKS AT LV 3', 'red'); Sound.play('ui'); return; }
   if (p.skill2Cd > 0) return;
   var tgt = autoFace(250);
   var tx, ty;
@@ -1669,8 +1808,8 @@ function trySkill2() {
   tx = clamp(tx, WORLD_PAD, WORLD_W - WORLD_PAD); ty = clamp(ty, WORLD_PAD, WORLD_H - WORLD_PAD);
   p.facing = Math.atan2(ty - p.y, tx - p.x);
   p.slamSx = p.x; p.slamSy = p.y; p.slamX = tx; p.slamY = ty; p.slamDur = 0.24; p.slamT = 0.24;
-  p.skill2Cd = 11 * (save.level >= 11 ? 0.8 : 1); p.chainT = 0; p.chainStep = -1;
-  battle.queued.push({ type: 'slam', x: tx, y: ty, r: 130, t: 0.24, dur: 0.24, dmg: st.atk * 2.3 * st.skillMul, stun: 1.25 });
+  p.skill2Cd = 11 * (save.level >= 11 ? 0.8 : 1) * hm.skillCd; p.chainT = 0; p.chainStep = -1;
+  battle.queued.push({ type: 'slam', x: tx, y: ty, r: 130, t: 0.24, dur: 0.24, dmg: st.atk * 2.3 * st.skillMul * hm.slamDmg, stun: 1.25 });
   Sound.play('skill');
 }
 
@@ -1678,13 +1817,15 @@ function tryMusou() {
   if (!battle || !battle.active || battle.paused || battle.over) return;
   var p = battle.player;
   if (p.dead || p.musouT > 0) return;
-  if (p.musou < 100) { showToast('MAYHAM GAUGE IS NOT FULL', 'red'); Sound.play('ui'); return; }
+  var mw = (heroInfo().musouWord || 'MAYHAM');
+  if (p.musou < 100) { showToast(mw + ' GAUGE IS NOT FULL', 'red'); Sound.play('ui'); return; }
   var dur = 6 + (save.level >= 9 ? 2 : 0);
   p.musouDur = dur; p.musouT = dur; p.musouPulse = 0.02; p.iframe = Math.max(p.iframe, 0.7);
   p.chainT = 0; p.chainStep = -1; p.attackCd = Math.max(p.attackCd, 0.1);
   if (save.level >= 9) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.25);
   battle.rings.push({ x: p.x, y: p.y, r: 160, life: 0.55, max: 0.55, color: '#ffd76a', type: 'musou' });
-  showBanner('MAYHAM MODE', pick(['RAISE SOME MAYHAM', 'NO RABBITS LEFT', 'WRECKING CREW']), 'Move through them. The hammer does the rest.', 1500, false);
+  var mw2 = (heroInfo().musouWord || 'MAYHAM');
+  showBanner(mw2 + ' MODE', pick(['RAISE SOME ' + mw2, 'NO RABBITS LEFT', 'WRECKING CREW']), 'Move through them. Your weapon does the rest.', 1500, false);
   Sound.play('musou'); shakeCam(9, 0.32);
 }
 
@@ -1751,14 +1892,14 @@ function killEnemy(e, opts) {
     battle.scrapEarned += 25; battle.steelEarned += 1;
     floater(x, y - 34, '+25 scrap  +1 steel', '#ffe08a', 1.5, true);
     showBanner('OFFICER DEFEATED', e.name, e.title, 1700, false);
-    radio('marcus', pick(['Stay down.', 'Tell Bunny Man I\'m coming.', 'That\'s one less rabbit.']));
+    radio(heroInfo().id, pick(['Stay down.', 'Tell Bunny Man I\'m coming.', 'That\'s one less rabbit.']));
     Sound.play('officer'); shakeCam(8, 0.25);
     for (var c = 0; c < 5; c++) spawnSpark(x + rnd(-34, 34), y + rnd(-22, 22), '#ffd76a', 2);
   } else if (e.kind === 'boss') {
     battle.scrapEarned += 100; battle.steelEarned += 3;
     floater(x, y - 50, '+100 scrap  +3 steel', '#ffe08a', 1.9, true);
-    showBanner('BUNNY MAN DEFEATED', 'THE WARREN FALLS', 'Sun N Fun is yours again.', 2200, false);
-    radio('bunny', pick(['Okay! Okay! You got me, Marcus!', 'Dude. My ears are ringing. Literally.']));
+    showBanner('BUNNY MAN DEFEATED', 'JUDGEMENT DAY IS WON', 'Drag him to Leon\'s garage.', 2200, false);
+    radio('bunny', pick(['Okay! Okay! You got me!', 'Dude. My ears are ringing. Literally.']));
     Sound.play('officer'); shakeCam(14, 0.5);
     battle.rings.push({ x: x, y: y, r: 60, life: 0.8, max: 0.8, color: '#ffd76a', type: 'musou' });
     for (var b = 0; b < 12; b++) spawnSpark(x + rnd(-44, 44), y + rnd(-30, 30), '#ffd76a', 2);
@@ -1783,7 +1924,7 @@ function hurtPlayer(amount, sx, sy, opts) {
   if (p.shieldT > 0) dmg *= 0.35;
   if (p.musouT > 0) dmg *= 0.6;
   dmg = Math.max(1, Math.round(dmg));
-  if (p.hp - dmg <= 0 && !battle.assists.april) dmg = Math.max(0, p.hp - 1);
+  if (p.hp - dmg <= 0 && !battle.assists.april && heroInfo().id !== 'april') dmg = Math.max(0, p.hp - 1);
   p.hp -= dmg; p.iframe = 0.52; p.hurtT = 0.26;
   battle.damageTaken += dmg;
   battle.combo = 0; battle.comboTimer = 0;
@@ -1805,14 +1946,14 @@ function hurtPlayer(amount, sx, sy, opts) {
 function checkAllies() {
   var p = battle.player, a = battle.assists, max = p.maxHp;
   if (p.dead || p.hp <= 0) return;
-  if (!a.clyde && p.hp < max * 0.55) {
+  if (!a.clyde && p.hp < max * 0.55 && heroInfo().id !== 'clyde') {
     a.clyde = true; p.shieldT = 5;
     radio('clyde', pick(['Tailgate\'s up! Get behind me!', 'I got you, Marcus! Shield\'s live!']));
     Sound.play('skill');
     floater(p.x, p.y - 84, 'CLYDE\'S TAILGATE SHIELD', '#9fe0ff', 1.3, true);
     battle.rings.push({ x: p.x, y: p.y, r: 74, life: 0.55, max: 0.55, color: '#9fe0ff', type: 'shield' });
   }
-  if (!a.april && p.hp < max * 0.35) {
+  if (!a.april && p.hp < max * 0.35 && heroInfo().id !== 'april') {
     a.april = true;
     var heal = Math.round(max * 0.35);
     p.hp = Math.min(max, p.hp + heal);
@@ -1827,7 +1968,7 @@ function checkAllies() {
 function updateAssists(dt) {
   var a = battle.assists, p = battle.player;
   if (p.dead) return;
-  if (a.courtney > 0) {
+  if (a.courtney > 0 && heroInfo().id !== 'courtney') {
     a.courtney -= dt;
     if (a.courtney <= 0) {
       var es = battle.enemies, cands = [];
@@ -1851,7 +1992,7 @@ function updateAssists(dt) {
       }
     }
   }
-  if (a.ali > 0) {
+  if (a.ali > 0 && heroInfo().id !== 'ali') {
     a.ali -= dt;
     if (a.ali <= 0) {
       a.ali = 0;
@@ -1880,7 +2021,7 @@ function updateQueued(dt) {
       battle.rings.push({ x: it.x, y: it.y, r: it.r * 0.6, life: 0.3, max: 0.3, color: '#fff0c0', type: 'slam' });
       for (var k = 0; k < 12; k++) { var a = Math.random() * TAU; spawnDust(it.x + Math.cos(a) * rnd(20, 90), it.y + Math.sin(a) * rnd(20, 70), '#d7b98a', 1); }
       for (var s = 0; s < 8; s++) spawnSpark(it.x + rnd(-40, 40), it.y + rnd(-24, 24), '#ffe08a', 2, -90);
-      floater(it.x, it.y - 40, 'GARAGE SLAM!', '#ffe08a', 0.95, true);
+      floater(it.x, it.y - 40, heroInfo().e.toUpperCase() + '!', '#ffe08a', 0.95, true);
       if (any) shakeCam(11, 0.3);
       Sound.play('slam');
     } else if (it.type === 'bolt') {
@@ -2176,7 +2317,7 @@ function playerDown() {
   p.dead = true; p.hp = 0; p.musouT = 0;
   battle.over = true; battle.won = false; battle.endT = 1.3; battle.endShown = false;
   battle.combo = 0; clearInputs();
-  showBanner('DOWN', 'MARCUS IS DOWN', 'The rabbits got him. This time.', 1600, true);
+  showBanner('DOWN', heroInfo().name.toUpperCase() + ' IS DOWN', 'The rabbits got him. This time.', 1600, true);
   Sound.play('lose'); Sound.music('none'); shakeCam(9, 0.3);
 }
 function winBattle() {
@@ -2754,8 +2895,9 @@ function drawWorldGround() {
   }
 }
 
-/* ---------------- Marcus ---------------- */
+/* ---------------- Player fighter ---------------- */
 function drawMarcus(c, p) {
+  var HERO = heroInfo(), LK = HERO.look;
   var T = HAMMER_LOOKS[clamp(weaponInfo(save.weaponLv).tier, 0, 4)];
   var slamPr = p.slamT > 0 ? clamp(1 - p.slamT / 0.34, 0, 1) : 0;
   var hop = p.slamT > 0 ? Math.sin(slamPr * Math.PI) * 32 : 0;
@@ -2792,26 +2934,32 @@ function drawMarcus(c, p) {
   c.lineCap = 'round';
   c.strokeStyle = '#080506'; c.lineWidth = 13;
   c.beginPath(); c.moveTo(-7, -27); c.lineTo(-8, -5); c.moveTo(7, -27); c.lineTo(8, -5); c.stroke();
-  c.strokeStyle = '#221e24'; c.lineWidth = 8.5;
+  c.strokeStyle = LK.pants; c.lineWidth = 8.5;
   c.beginPath(); c.moveTo(-7, -27); c.lineTo(-8, -5); c.moveTo(7, -27); c.lineTo(8, -5); c.stroke();
   gRR(c, -15, -6, 13, 9, 3.5, '#0d0a0c', '#000', 1.6);
   gRR(c, 2, -6, 14, 9, 3.5, '#0d0a0c', '#000', 1.6);
 
   /* torso */
   c.beginPath(); c.moveTo(-15, -50); c.quadraticCurveTo(0, -57, 15, -50); c.lineTo(11, -23); c.quadraticCurveTo(0, -20, -11, -23); c.closePath();
-  c.fillStyle = '#17141a'; c.fill(); c.strokeStyle = '#070506'; c.lineWidth = 2.8; c.stroke();
+  c.fillStyle = LK.shirt; c.fill(); c.strokeStyle = '#070506'; c.lineWidth = 2.8; c.stroke();
   c.strokeStyle = 'rgba(255,140,50,.35)'; c.lineWidth = 1.6;
   c.beginPath(); c.moveTo(13, -47); c.lineTo(10, -25); c.stroke();
-  /* scorpion emblem */
-  c.save(); c.translate(0, -39); c.fillStyle = '#ea9a3f'; c.strokeStyle = '#ea9a3f'; c.lineWidth = 1.5; c.lineCap = 'round';
-  gEll(c, -3.4, -1.5, 1.7, 2.8, '#ea9a3f', null, 0); gEll(c, 3.4, -1.5, 1.7, 2.8, '#ea9a3f', null, 0);
-  c.beginPath(); c.moveTo(0, -3); c.lineTo(0, 2); c.moveTo(0, -3); c.quadraticCurveTo(-2, -8, -6, -6); c.moveTo(0, -3); c.quadraticCurveTo(2, -8, 6, -6);
-  c.moveTo(0, 2); c.quadraticCurveTo(5, 5, 3, 9); c.stroke(); c.restore();
+  if (LK.emblem) {
+    /* scorpion emblem */
+    c.save(); c.translate(0, -39); c.fillStyle = '#ea9a3f'; c.strokeStyle = '#ea9a3f'; c.lineWidth = 1.5; c.lineCap = 'round';
+    gEll(c, -3.4, -1.5, 1.7, 2.8, '#ea9a3f', null, 0); gEll(c, 3.4, -1.5, 1.7, 2.8, '#ea9a3f', null, 0);
+    c.beginPath(); c.moveTo(0, -3); c.lineTo(0, 2); c.moveTo(0, -3); c.quadraticCurveTo(-2, -8, -6, -6); c.moveTo(0, -3); c.quadraticCurveTo(2, -8, 6, -6);
+    c.moveTo(0, 2); c.quadraticCurveTo(5, 5, 3, 9); c.stroke(); c.restore();
+  } else {
+    /* crew badge with the fighter's initial */
+    gRR(c, -6.5, -44.5, 13, 13, 3.5, LK.band, '#080506', 2);
+    c.fillStyle = '#1a0f08'; c.font = '900 9px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(HERO.name.charAt(0), 0, -37.8);
+  }
 
   /* belt buckle */
   gRR(c, -5, -26, 10, 5.5, 1.5, '#c98d3a', '#1a0e06', 1.6);
 
-  /* hammer angle + hand */
+  /* weapon angle + hand */
   var hamAng;
   if (p.musouT > 0) hamAng = battle.time * 14;
   else if (p.spinT > 0) hamAng = p.facing + (1 - p.spinT / 0.42) * TAU;
@@ -2822,21 +2970,23 @@ function drawMarcus(c, p) {
 
   /* left arm */
   c.strokeStyle = '#080506'; c.lineWidth = 10; c.beginPath(); c.moveTo(-13, -47); c.lineTo(-19, -31); c.lineTo(-17, -21); c.stroke();
-  c.strokeStyle = '#c78f62'; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-14, -46); c.lineTo(-19, -31); c.lineTo(-17, -21); c.stroke();
-  c.strokeStyle = '#17141a'; c.lineWidth = 8; c.beginPath(); c.moveTo(-13, -47); c.lineTo(-16, -40); c.stroke();
+  c.strokeStyle = LK.skin; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-14, -46); c.lineTo(-19, -31); c.lineTo(-17, -21); c.stroke();
+  c.strokeStyle = LK.shirt; c.lineWidth = 8; c.beginPath(); c.moveTo(-13, -47); c.lineTo(-16, -40); c.stroke();
 
-  /* right arm to hammer hand */
+  /* right arm to weapon hand */
   c.strokeStyle = '#080506'; c.lineWidth = 10.5; c.beginPath(); c.moveTo(13, -47); c.lineTo(handX, handY); c.stroke();
-  c.strokeStyle = '#c78f62'; c.lineWidth = 6.8; c.beginPath(); c.moveTo(13, -47); c.lineTo(handX, handY); c.stroke();
-  c.strokeStyle = '#17141a'; c.lineWidth = 8.5; c.beginPath(); c.moveTo(13, -47); c.lineTo(12, -40); c.stroke();
+  c.strokeStyle = LK.skin; c.lineWidth = 6.8; c.beginPath(); c.moveTo(13, -47); c.lineTo(handX, handY); c.stroke();
+  c.strokeStyle = LK.shirt; c.lineWidth = 8.5; c.beginPath(); c.moveTo(13, -47); c.lineTo(12, -40); c.stroke();
 
   /* head */
-  gEll(c, 0, -62, 8.2, 9.4, '#cf9868', '#080506', 2.4);
-  c.fillStyle = '#3c2616'; c.beginPath(); c.arc(0, -64, 8.6, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(2, -73.5, 0, -72); c.closePath(); c.fill();
-  gEll(c, 0, -68.5, 8.4, 4.6, '#3c2616', null, 0);
+  gEll(c, 0, -62, 8.2, 9.4, LK.skin, '#080506', 2.4);
+  c.fillStyle = LK.hair; c.beginPath(); c.arc(0, -64, 8.6, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(2, -73.5, 0, -72); c.closePath(); c.fill();
+  gEll(c, 0, -68.5, 8.4, 4.6, LK.hair, null, 0);
   /* beard */
-  c.fillStyle = '#3c2616'; c.beginPath(); c.ellipse(0, -57, 7.8, 6.2, 0, 0, Math.PI); c.fill();
-  c.fillStyle = '#cf9868'; c.beginPath(); c.ellipse(fdir * 1.5, -59.5, 3.4, 2.2, 0, 0, TAU); c.fill();
+  if (LK.beard) {
+    c.fillStyle = LK.hair; c.beginPath(); c.ellipse(0, -57, 7.8, 6.2, 0, 0, Math.PI); c.fill();
+    c.fillStyle = LK.skin; c.beginPath(); c.ellipse(fdir * 1.5, -59.5, 3.4, 2.2, 0, 0, TAU); c.fill();
+  }
   /* eyes + brow */
   gEll(c, fdir * 2 - 2.8, -64, 1.35, 1.7, '#120b08', null, 0); gEll(c, fdir * 2 + 2.8, -64, 1.35, 1.7, '#120b08', null, 0);
   c.strokeStyle = '#2a1a10'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(fdir * 2 - 4.6, -66.4); c.lineTo(fdir * 2 - 1, -65.6); c.moveTo(fdir * 2 + 1, -65.6); c.lineTo(fdir * 2 + 4.6, -66.4); c.stroke();
@@ -2853,10 +3003,19 @@ function drawMarcus(c, p) {
     gGlow(c, 42, 0, 38, T.glow, 0.65);
     c.restore();
   }
-  gRR(c, 34, -16, 23, 32, 5.5, T.head, '#080506', 2.8);
-  gRR(c, 49, -12.5, 5, 25, 2, T.edge, null, 0);
-  gRR(c, 34, -16, 23, 6, 3, 'rgba(255,255,255,.22)', null, 0);
-  gEll(c, 45.5, 0, 3.2, 3.2, '#2a2018', '#080506', 1.4);
+  if (LK.axe) {
+    /* fire axe blade */
+    c.beginPath(); c.moveTo(32, -7); c.lineTo(50, -20); c.quadraticCurveTo(62, -14, 60, 0); c.quadraticCurveTo(62, 14, 50, 20); c.lineTo(32, 7); c.closePath();
+    c.fillStyle = T.head; c.fill(); c.strokeStyle = '#080506'; c.lineWidth = 2.8; c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = T.edge; c.lineWidth = 3; c.beginPath(); c.moveTo(56, -14); c.quadraticCurveTo(61.5, 0, 56, 14); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(36, -5); c.lineTo(49, -14); c.stroke();
+    gRR(c, 34, -5, 8, 10, 2, '#2a2018', '#080506', 1.4);
+  } else {
+    gRR(c, 34, -16, 23, 32, 5.5, T.head, '#080506', 2.8);
+    gRR(c, 49, -12.5, 5, 25, 2, T.edge, null, 0);
+    gRR(c, 34, -16, 23, 6, 3, 'rgba(255,255,255,.22)', null, 0);
+    gEll(c, 45.5, 0, 3.2, 3.2, '#2a2018', '#080506', 1.4);
+  }
   c.restore();
 
   c.restore();
@@ -3002,9 +3161,15 @@ function drawEnemy(c, e) {
     c.strokeStyle = 'rgba(28,17,12,.78)'; c.lineWidth = 1.2; c.lineCap = 'round';
     c.beginPath(); c.moveTo(-0.5, -46.5); c.lineTo(2, -42.5); c.lineTo(-2, -39.5); c.moveTo(4.5, -45); c.lineTo(6.4, -41.5); c.stroke();
   }
-  /* bandana */
-  c.beginPath(); c.moveTo(-8.4, -33.5); c.lineTo(8.4, -33.5); c.lineTo(0, -24.5); c.closePath();
-  c.fillStyle = L.bandana; c.fill(); c.strokeStyle = '#0e0705'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke();
+  /* cult bunny mask: raiders wear the full white rabbit mask; officers keep the war bandana */
+  if (isOff) {
+    c.beginPath(); c.moveTo(-8.4, -33.5); c.lineTo(8.4, -33.5); c.lineTo(0, -24.5); c.closePath();
+    c.fillStyle = L.bandana; c.fill(); c.strokeStyle = '#0e0705'; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke();
+  } else {
+    gEll(c, 0, -34, 4.4, 3.4, 'rgba(0,0,0,.08)', null, 0);
+    gRR(c, -2.8, -32.4, 5.6, 3.8, 1, '#fff8e8', '#140c08', 1.5);
+    c.strokeStyle = 'rgba(20,12,8,.55)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -32.2); c.lineTo(0, -28.8); c.stroke();
+  }
   if (e.kind === 'boss') {
     /* small dented crown on the bandana knot side */
     c.save(); c.translate(0, -46); c.fillStyle = '#ffcf5c'; c.strokeStyle = '#2a1505'; c.lineWidth = 1.8;
@@ -3311,6 +3476,7 @@ function showDefeat() {
   if (b.maxCombo > save.stats.bestCombo) save.stats.bestCombo = b.maxCombo;
   persist();
   var phaseTxt = b.phase === 'rout' ? 'Routing raiders' : (b.phase === 'keeps' ? 'Taking outposts' : 'Fighting the captain');
+  if ($('defKicker')) $('defKicker').textContent = heroInfo().name.toUpperCase() + ' IS DOWN';
   $('defStats').innerHTML =
     '<span><i>RAIDERS ROUTED</i>' + fmt(b.kos) + ' / ' + b.routGoal + '</span>' +
     '<span><i>OUTPOSTS</i>' + b.keepsCaptured + ' / ' + b.keeps.length + '</span>' +
@@ -3334,10 +3500,20 @@ function playEnding() {
   clearInputs();
   Sound.music('camp');
   playCutscene([
-    { who: 'narr', text: "The Warren goes quiet. Bunny Man's crown lies cracked in the dirt, and the rabbits lower their ears — and their pipes." },
-    { who: 'bunny', text: "Dude. Okay. You win. I'll rebuild the garage. Under supervision. And I'm keeping the ears." },
-    { who: 'marcus', text: "Sign says no rabbits. Ears count." },
-    { who: 'leon', text: "Shop's closed, Marcus. For real this time. Go home. The garage is yours." }
+    { who: 'narr', text: "Bunny Man is beaten. The crew drags him into Leon's garage, sits him on a stool and hands him a cold beer. They tell him to be reasonable." },
+    { who: 'bunny', text: "Reasonable? I am the rabbit. I demand one-on-one combat with every one of you, one at a time, until Judgement Day is done." },
+    { who: 'leon', text: "Fine. Your way. One on one. All six of us." },
+    { who: 'april', text: "For the record, I am only doing this because the beer is cold." },
+    { who: 'courtney', text: "Six rounds with the rabbit. I already picked my angle." },
+    { who: 'ali', text: "I'll bring the chairs." },
+    { who: 'clyde', text: "And more beer. For after." },
+    { who: 'narr', text: "Each one agrees. Reluctantly. That leads to a whole other game: <b>Live or Let Die.</b> But first, the beer hits. Bunny Man falls asleep in Leon's garage." },
+    { who: 'clyde', text: "Oh no. Look. A fire broke out. We need to put it out." },
+    { who: 'leon', text: "I'll do it. Quick, Ali, I need your shirt." },
+    { who: 'narr', text: "Everyone laughs." },
+    { who: 'ali', text: "Not today, Satan." },
+    { who: 'marcus', text: "Ahh, come on." },
+    { who: 'narr', text: "Everyone just looks at him. <b>The end.</b>" }
   ], function () { endingPlaying = false; showEnding(); });
 }
 
@@ -3353,7 +3529,7 @@ function showEnding() {
     '<span><i>TOTAL KOs</i>' + fmt(stats.kos) + '</span>' +
     '<span><i>TIME PLAYED</i>' + fmtTime(stats.time) + '</span>' +
     '<span><i>FINAL LEVEL</i>' + save.level + '</span>' +
-    '<span><i>WEAPON</i>' + esc(weaponInfo(save.weaponLv).name) + ' · LV ' + save.weaponLv + '</span>' +
+    '<span><i>WEAPON</i>' + esc(weaponDisplay(save.weaponLv)) + ' · LV ' + save.weaponLv + '</span>' +
     '<span><i>BEST COMBO</i>' + fmt(stats.bestCombo) + '</span>' +
     '<span><i>DEATHS</i>' + fmt(stats.deaths) + '</span>';
   $('ending').classList.remove('hidden'); $('ending').scrollTop = 0;
@@ -3411,6 +3587,11 @@ function bindEvents() {
   /* camp */
   $('btnCampTitle').addEventListener('click', function () { Sound.play('ui'); openTitle(); });
   $('btnForge').addEventListener('click', doForge);
+  $('heroList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-hero]') : null;
+    if (!btn) return;
+    doHero(btn.getAttribute('data-hero'));
+  });
   $('attrList').addEventListener('click', function (e) {
     var btn = e.target.closest ? e.target.closest('[data-attr]') : null;
     if (!btn || btn.disabled) return;
