@@ -114,7 +114,13 @@ var HEROES = [
       lead: 'Tonight, Marcus lifts his fire axe and takes back the Woods Trail.',
       night: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>",
       reply: 'Fine. Just keep the forge hot and the beer cold.',
-      camp: "\"Keep the forge hot, Leon. I'll bring the scrap.\""
+      camp: "\"Keep the forge hot, Leon. I'll bring the scrap.\"",
+      replies: {
+        2: "\"Wouldn't dream of it.\"",
+        3: "\"Appreciate it. Keep it off the fish.\"",
+        4: "\"We were never even, Clyde.\"",
+        5: "\"I'll try to bleed quietly.\""
+      }
     },
     look: { shirt: '#17141a', shirt2: '#0c0a0e', skin: '#cf9868', hair: '#3c2616', beard: true, emblem: true, pants: '#221e24', axe: true, band: '#ffb347' },
     mods: { atk: 1.15, hp: 1.0, speed: 1.0, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0 } },
@@ -125,7 +131,13 @@ var HEROES = [
       lead: 'Tonight, Leon takes his forge hammer off the wall and heads for the Woods Trail.',
       night: "Every night, something makes bird sounds in the trees. Every morning, my anvil is cold and my tools have moved. I keep telling everybody: <b>they're out to get me.</b>",
       reply: "Fine. I'll keep the fire hot. Somebody else keeps the beer cold.",
-      camp: "\"I'll keep the fire hot myself. I'll bring the scrap.\""
+      camp: "\"I'll keep the fire hot myself. I'll bring the scrap.\"",
+      replies: {
+        2: "\"Save one for the hammer, Courtney.\"",
+        3: "\"Bring the crate. I'll keep the dock clear.\"",
+        4: "\"Even? Clyde, you still owe me for the last tailgate.\"",
+        5: "\"I'll try to keep it to one bruise.\""
+      }
     },
     look: { shirt: '#3b2a1c', shirt2: '#22160d', skin: '#c08a5e', hair: '#2b1c11', beard: true, emblem: false, pants: '#241d18', axe: false, band: '#ff8a2a' },
     mods: { atk: 1.02, hp: 1.1, speed: 0.96, crit: 0, musou: 1.0, skillCd: 0.9, spinDmg: 1.05, spinR: 1.0, slamDmg: 1.25 } },
@@ -136,7 +148,13 @@ var HEROES = [
       lead: 'Tonight, April grabs her medic crowbar and walks the Woods Trail.',
       night: "Every night, something makes bird sounds in the trees. Every morning, my medic bag is open and my bandages are gone. I keep telling everybody: <b>they're out to get me.</b>",
       reply: "Fine. I'll patch the wounds. You keep the beer cold.",
-      camp: "\"I'll bring the bandages. You keep the scrap coming.\""
+      camp: "\"I'll bring the bandages. You keep the scrap coming.\"",
+      replies: {
+        2: "\"Drop three. I'll patch up whatever's left.\"",
+        3: "\"Drop it near me. I'll keep everyone standing.\"",
+        4: "\"I'll hold you to that shield, Clyde.\"",
+        5: "\"I'll keep the medkit ready. Try to stay on your feet.\""
+      }
     },
     look: { shirt: '#5a2c33', shirt2: '#361a20', skin: '#d7a67c', hair: '#5a3520', beard: false, emblem: false, pants: '#241c20', axe: false, band: '#ff6f91' },
     mods: { atk: 0.94, hp: 1.0, speed: 1.04, crit: 0, musou: 1.1, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, healOnQ: 0.2 } },
@@ -147,7 +165,13 @@ var HEROES = [
       lead: 'Tonight, Courtney slings her scoped rifle and takes the high ground on the Woods Trail.',
       night: "Every night, something makes bird sounds in the trees. Every morning, my scope is smudged and my ammo is missing. I keep telling everybody: <b>they're out to get me.</b>",
       reply: "Fine. I'll take the high ground. Somebody keep the beer cold.",
-      camp: "\"I'll bring the ammo. You keep the scrap coming.\""
+      camp: "\"I'll bring the ammo. You keep the scrap coming.\"",
+      replies: {
+        2: "\"I'll drop the first three. You keep moving.\"",
+        3: "\"I'll watch the water from the high ground. Drop it when I wave.\"",
+        4: "\"Keep that tailgate up. I'll do the rest from here.\"",
+        5: "\"I'll stay on the roof. You won't have to patch me.\""
+      }
     },
     look: { shirt: '#2f4a44', shirt2: '#1c2e2a', skin: '#d2a177', hair: '#8a5a2c', beard: false, emblem: false, pants: '#1e2324', axe: false, band: '#58c9c2' },
     mods: { atk: 1.0, hp: 0.95, speed: 1.1, crit: 0.08, musou: 1.0, skillCd: 1.0, spinDmg: 1.1, spinR: 1.28, slamDmg: 0.95 } },
@@ -158,7 +182,13 @@ var HEROES = [
       lead: 'Tonight, Ali hooks her cargo hook and heads out to the Woods Trail.',
       night: "Every night, something makes bird sounds in the trees. Every morning, my supply crates are picked clean. I keep telling everybody: <b>they're out to get me.</b>",
       reply: "Fine. I'll pack the crates. Just keep the beer cold.",
-      camp: "\"I'll bring the crates. You keep the scrap coming.\""
+      camp: "\"I'll bring the crates. You keep the scrap coming.\"",
+      replies: {
+        2: "\"Three shots, then I'll drop a crate on the rest.\"",
+        3: "\"I'll get the truck through. Keep the rabbits off my tail.\"",
+        4: "\"Good. I'll drop a crate behind that tailgate.\"",
+        5: "\"I'll drop the bandages in a crate. Stay on your feet.\""
+      }
     },
     look: { shirt: '#6b4a22', shirt2: '#412c13', skin: '#d2a177', hair: '#3a2517', beard: false, emblem: false, pants: '#25201c', axe: false, band: '#9ff0b5' },
     mods: { atk: 0.98, hp: 1.05, speed: 1.0, crit: 0, musou: 1.25, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, musouOnQ: 20 } },
@@ -169,7 +199,13 @@ var HEROES = [
       lead: 'Tonight, Clyde picks up his tailgate iron and rolls out to the Woods Trail.',
       night: "Every night, something makes bird sounds in the trees. Every morning, my tailgate is dented and my cooler is empty. I keep telling everybody: <b>they're out to get me.</b>",
       reply: "Fine. I'll bring the tailgate. Somebody keep the beer cold.",
-      camp: "\"I'll bring the tailgate. You keep the scrap coming.\""
+      camp: "\"I'll bring the tailgate. You keep the scrap coming.\"",
+      replies: {
+        2: "\"Nice shooting. I'll hold the gate behind you.\"",
+        3: "\"I'll keep the truck covered. Drop it right on time.\"",
+        4: "\"Tailgate's up. Nobody gets past the bumper.\"",
+        5: "\"I'll keep the shield up. You keep the bandages handy.\""
+      }
     },
     look: { shirt: '#4a3a2b', shirt2: '#2f241b', skin: '#c08a5e', hair: '#4a3320', beard: true, emblem: false, pants: '#26201c', axe: false, band: '#6fe3d2' },
     mods: { atk: 0.96, hp: 1.18, speed: 0.98, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.08, slamDmg: 1.0, shieldOnQ: 3.2 } }
@@ -267,7 +303,7 @@ var STAGES = [
     scrap: 160, steel: 1, xp: 240,
     talks: [
       { who: 'courtney', text: '"I\'ll drop three of them before you swing. Don\'t make me carry the whole fight."' },
-      { who: 'marcus', text: '"Wouldn\'t dream of it."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. Mudflap says you fight dirty. Ponderosa was my best chapter. — B."'
   },
@@ -282,7 +318,7 @@ var STAGES = [
     scrap: 240, steel: 2, xp: 330,
     talks: [
       { who: 'ali', text: '"Watch the water. I\'ll drop a crate when I can get the truck through."' },
-      { who: 'marcus', text: '"Appreciate it. Keep it off the fish."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You wrecked my Woodland chapter. I mean, it\'s still there. But emotionally, wrecked. — B."'
   },
@@ -297,7 +333,7 @@ var STAGES = [
     scrap: 330, steel: 2, xp: 430,
     talks: [
       { who: 'clyde', text: '"I got your back, big man. Tailgate\'s loaded. Use it once and we\'re even."' },
-      { who: 'marcus', text: '"We were never even, Clyde."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You broke the windmill. The windmill! That thing was my cult shrine. — B."'
   },
@@ -312,7 +348,7 @@ var STAGES = [
     scrap: 430, steel: 2, xp: 550,
     talks: [
       { who: 'april', text: '"If you go down, I\'ll patch you up. Try not to go down. I\'m working tonight."' },
-      { who: 'marcus', text: '"I\'ll try to bleed quietly."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You wrecked my encore. April says the show is back on. I\'m not invited. — B."'
   },
@@ -809,8 +845,10 @@ function renderCamp() {
     var talks = [];
     if (save.chapter > 0) talks.push(pressCut('note', STAGES[save.chapter - 1].afterNote));
     (stage.talks || []).forEach(function (t) {
-      if (t.who === 'hero') talks.push(pressCut(hi.id, t.text || hi.open.camp || hi.open.reply));
-      else talks.push(t);
+      if (t.who === 'hero') {
+        var reply = t.text || (hi.open.replies && hi.open.replies[stage.num]) || hi.open.camp || hi.open.reply;
+        talks.push(pressCut(hi.id, reply));
+      } else talks.push(t);
     });
     $('campTalk').innerHTML = campTalkHTML(talks);
     actions.innerHTML = '<button id="btnMarch" class="btn gold march" type="button">MARCH OUT — BATTLE ' + (stage.num < 10 ? '0' : '') + stage.num + ' ▸</button>';
