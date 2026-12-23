@@ -12,10 +12,14 @@
 <meta property="og:description" content="A mobile-first jousting duel. You are Jack, squire of Montrésor: serve Lord Bart Sheen, take up his lance, and ride the lists." />
 <meta property="og:url" content="https://www.leonlink.net/games/joustline/" />
 <meta property="og:image" content="https://www.leonlink.net/img/cards/joustline.jpg" />
+<meta property="og:image:width" content="800" />
+<meta property="og:image:height" content="533" />
+<meta property="og:image:alt" content="JoustLine: a mounted knight in the lists at sunset" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="JoustLine — Chapters One to Six" />
 <meta name="twitter:description" content="A mobile-first jousting duel. You are Jack, squire of Montrésor: serve Lord Bart Sheen, take up his lance, and ride the lists." />
 <meta name="twitter:image" content="https://www.leonlink.net/img/cards/joustline.jpg" />
+<meta name="twitter:image:alt" content="JoustLine: a mounted knight in the lists at sunset" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" />
@@ -83,6 +87,7 @@
       <div class="stack">
         <button class="btn primary" id="btn-play">The Lists at Amboise</button>
         <button class="btn" id="btn-retinue">Your retinue</button>
+        <button class="btn" id="btn-training">Training yard</button>
         <button class="btn" id="btn-armory">The armory</button>
         <button class="btn ghost" id="btn-chapters">Chapters</button>
         <button class="btn ghost" id="btn-endings">Endings</button>
@@ -133,6 +138,7 @@
       <p class="lede" id="ladder-lede">Six riders stand between this house and its honour. Each one rides harder and hits heavier, and every one you unhorse writes a new charge into your arms.</p>
       <div id="ladder-list" class="ladder"></div>
       <div class="screen-foot">
+        <button class="btn" id="btn-ladder-training">Training yard</button>
         <button class="btn" id="btn-ladder-armory">The armory</button>
       </div>
     </section>
@@ -180,6 +186,44 @@
       </div>
     </section>
 
+    <section id="scr-training" class="screen">
+      <header class="screen-head">
+        <button class="back" id="btn-training-back" aria-label="Back">&#8249;</button>
+        <h2>Training Yard</h2>
+        <div class="coin"><span id="training-gold">0</span></div>
+      </header>
+      <div class="training-hero">
+        <img src="assets/scenes/training-yard.jpg" alt="Watercolor painting of the tournament practice yard" loading="lazy" decoding="async" />
+        <p class="lede small">A pell, a lane of sand, and nobody watching. Practice the three taps for free, or take this chapter&rsquo;s drill for a permanent training bonus.</p>
+      </div>
+      <div class="training-card">
+        <div>
+          <h3>Practice tilt</h3>
+          <p>Face the pell. No purse changes hands, no rival is beaten, and you can stop at any time.</p>
+          <button class="btn primary" id="btn-practice">Ride at the pell</button>
+        </div>
+        <div class="training-drill">
+          <h3>The drill <span id="training-level">0 / 6</span></h3>
+          <p id="training-drill-note">Three good taps finish the drill and add +1 permanent training.</p>
+          <button class="btn" id="btn-drill">Start the drill</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="scr-drill" class="screen">
+      <div class="card knot-card drill-card">
+        <div class="story-kicker">The Drill</div>
+        <h2>Three clean taps</h2>
+        <p class="lede center" id="drill-note">Tap when the marker crosses the gold band. Three good taps finish the drill.</p>
+        <div class="drill-track"><i class="drill-band"></i><i id="drill-marker"></i></div>
+        <div class="stack">
+          <button class="btn primary" id="btn-drill-tap">Strike</button>
+          <button class="btn ghost" id="btn-drill-back">Back to the yard</button>
+        </div>
+        <p class="story-progress" id="drill-score">0 / 3</p>
+      </div>
+    </section>
+
     <section id="scr-help" class="screen">
       <header class="screen-head">
         <button class="back" id="btn-help-back" aria-label="Back">&#8249;</button>
@@ -200,10 +244,18 @@
         </div>
         <div class="step">
           <div class="num">4</div>
-          <div><h3>Earn your arms</h3><p>Won tilts pay <b>Glow</b> &mdash; the same Glow your wallet holds across the LeonLink lobby. Here it buys horse armour; heraldic charges have to be earned by beating rivals. Your lady will only wear your colours once you are worth them.</p></div>
+          <div><h3>Learn the rival</h3><p>Every rival has a style. A <b>brute</b> telegraphs a heavy pass, a <b>fencer</b> shortens the strike window, a <b>reader</b> guards your favourite plate after one hit, and a <b>shield wall</b> breaks only on a perfect strike. Change your line.</p></div>
         </div>
         <div class="step">
           <div class="num">5</div>
+          <div><h3>Train and practice</h3><p>The <b>Training yard</b> has a free practice tilt against the pell and a chapter drill. Each drill adds +1 permanent training to your lance, harness and timing. Ten gear levels now last to the end of the game.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">6</div>
+          <div><h3>Earn your arms</h3><p>Won tilts pay <b>Glow</b> &mdash; the same Glow your wallet holds across the LeonLink lobby. Here it buys horse armour; heraldic charges have to be earned by beating rivals. Your lady will only wear your colours once you are worth them.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">7</div>
           <div><h3>The Bart-horse</h3><p>Before the lists, Bart's leg seizes mid-toast. <b>Work the knot</b> &mdash; ten quick taps &mdash; before he topples off Tancrede. He will take the credit either way.</p></div>
         </div>
       </div>

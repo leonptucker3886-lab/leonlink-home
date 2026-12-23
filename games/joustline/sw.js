@@ -18,7 +18,6 @@ const PRECACHE = [
   './js/audio.js',
   './js/crest.js',
   './manifest.webmanifest',
-  '/js/game-version.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
