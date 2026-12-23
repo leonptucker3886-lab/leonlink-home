@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.1.1">
+<meta name="version" content="1.2.0">
 <script src="/js/leonlink-splash.js" data-game="Bunny Man Judgement Day" data-theme="fire" data-spin="sun" data-icon="🐰"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0705">
@@ -126,6 +126,7 @@
         <div class="title-actions">
           <button id="btnContinue" class="btn gold hidden" type="button">CONTINUE CAMPAIGN</button>
           <button id="btnNew" class="btn gold" type="button">START CAMPAIGN</button>
+          <button id="btnCustom" class="btn ghost" type="button">CUSTOM BATTLE</button>
           <button id="btnHow" class="btn ghost" type="button">HOW TO PLAY</button>
         </div>
         <div class="title-meta"><span>7 battles</span><span>6 fighters</span><span>About 35 minutes</span><span>Mobile-first</span><span>RPG levels &amp; forge</span><span>Crew assists</span></div>
@@ -158,6 +159,48 @@
       </div>
       <div class="hs-grid" id="heroPickList"></div>
       <p class="hs-hint">Tap a fighter to pick them and start the story.</p>
+    </div>
+  </section>
+
+  <!-- ============ CUSTOM BATTLE SETUP (non-campaign) ============ -->
+  <section id="customSetup" class="overlay screen custom-setup hero-select hidden" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+    <div class="hs-bg" aria-hidden="true"></div>
+    <div class="hs-wrap cs-wrap">
+      <header class="hs-top">
+        <button id="btnCustomBack" class="sound-pill" type="button">‹ BACK TO TITLE</button>
+        <button id="btnCustomTitle" class="sound-pill" type="button">TITLE</button>
+      </header>
+      <div class="hs-head cs-head">
+        <span class="k">CUSTOM BATTLE · NOT PART OF THE CAMPAIGN</span>
+        <h2 id="customTitle">Set up your fight</h2>
+        <p>Pick a mode, a fighter, a field and how hard the rabbits hit. Custom battles never change your campaign progress or rewards.</p>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-h">1 · MODE</h3>
+        <div class="cs-modes" id="csModes"></div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-h">2 · FIGHTER</h3>
+        <div class="hs-grid cs-heroes" id="csHeroes"></div>
+      </div>
+      <div class="cs-two">
+        <div class="cs-block">
+          <h3 class="cs-h">3 · FIELD</h3>
+          <div class="cs-chips" id="csFields"></div>
+        </div>
+        <div class="cs-block">
+          <h3 class="cs-h">4 · DIFFICULTY</h3>
+          <div class="cs-chips" id="csDiffs"></div>
+        </div>
+      </div>
+      <div class="cs-block" id="csCapturesBlock">
+        <h3 class="cs-h">CAPTURES TO WIN · CAPTURE THE FLAG</h3>
+        <div class="cs-chips" id="csCaptures"></div>
+      </div>
+      <div class="cs-foot">
+        <p class="cs-summary" id="csSummary"></p>
+        <button id="btnCustomStart" class="btn gold cs-start" type="button">START CAPTURE THE FLAG ▸</button>
+      </div>
     </div>
   </section>
 
@@ -299,6 +342,10 @@
         <div class="how-block">
           <h4>4 · Crew assists</h4>
           <p><b>Courtney</b> fires an opening volley. <b>Ali</b> drops a supply crate after 24 seconds. <b>Clyde</b> throws up a tailgate shield when you first drop below 55% health. <b>April</b> patches you up when you first drop below 35% health. Each one triggers once per battle. A crew member cannot assist while you are playing as that member.</p>
+        </div>
+        <div class="how-block">
+          <h4>5 · Custom battles</h4>
+          <p>From the title, tap <b>CUSTOM BATTLE</b>. Choose a mode: <b>Capture the Flag</b>, <b>Outpost Rush</b>, or <b>Annihilate</b>. Then pick a fighter, a field and a difficulty. In <b>Capture the Flag</b>, grab the cult flag at their base and run it to your base. The cult sends a flag runner for your flag. Kill the runner to send your flag home. First to the set number of captures wins. Custom battles never change your campaign progress.</p>
         </div>
       </div>
       <div class="modal-actions"><button id="btnHowClose" class="btn gold" type="button">GOT IT</button></div>
