@@ -9,23 +9,25 @@ export const UPGRADES = {
     name: 'Lance',
     blurb: 'Ash shaft, steel vamplate. Every hit lands harder.',
     blurbMax: 'Masterwork lance. Nothing on the lists can match it.',
-    costs: [70, 140, 240, 380, 560],
+    costs: [60, 120, 200, 310, 450, 620, 830, 1080, 1400, 1780],
   },
   armor: {
     name: 'Harness',
     blurb: 'Full plate and tournament helm. Take more before you fall.',
     blurbMax: 'Gilded plate from Milan. You are a fortress.',
-    costs: [70, 140, 240, 380, 560],
+    costs: [60, 120, 200, 310, 450, 620, 830, 1080, 1400, 1780],
   },
   horse: {
     name: 'Destrier',
     blurb: 'Warhorse with wind to spare. Faster run, wider perfect strike.',
     blurbMax: 'The finest destrier in the kingdom.',
-    costs: [70, 140, 240, 380, 560],
+    costs: [60, 120, 200, 310, 450, 620, 830, 1080, 1400, 1780],
   },
 };
 
-export const MAX_LEVEL = 5;
+// Ten smaller steps instead of five big ones: the full spread now lasts to
+// Chapter Six, where the purse finally catches up with the armory.
+export const MAX_LEVEL = 10;
 
 export const ZONES = [
   { id: 'helm', label: 'HELM', mult: 2.0, note: 'shatters the helm' },
@@ -156,6 +158,72 @@ const RIVAL_STYLES = {
   brute: { helm: 0.64, shield: 0.06, speed: 0.5, gain: 0.4, accuracy: 0.06, jitter: 0.16 },
   fencer: { helm: 0.08, shield: 0.06, speed: 0.44, gain: 0.5, accuracy: 0.08, jitter: 0.08 },
   reader: { helm: 0.14, shield: 0.18, speed: 0.5, gain: 0.55, accuracy: 0.07, jitter: 0.09 },
+};
+
+/* ------------------------------------------------------- rival combat styles */
+
+/**
+ * Each rival rides in one of five styles. The style changes how the tilt plays,
+ * not just the rival's numbers: a brute telegraphs a heavy blow, a fencer cuts
+ * the strike window, a reader guards your favourite plate after one hit, and a
+ * guard leans on the shield until a perfect strike breaks it.
+ */
+export const COMBAT_STYLES = {
+  classic: {
+    label: 'Balanced',
+    note: 'Rides straight. Read the tell and change your line.',
+    strikeScale: 1,
+    aimScale: 1,
+    lanceMul: 1,
+    deflect: 0,
+    learnShift: 0,
+    guardAbsorb: 0.55,
+    special: '',
+  },
+  guard: {
+    label: 'Shield Wall',
+    note: 'Keeps the shield up. A perfect strike breaks the guard.',
+    strikeScale: 1.04,
+    aimScale: 1.04,
+    lanceMul: 0.96,
+    deflect: 0.06,
+    learnShift: 0,
+    guardAbsorb: 0.7,
+    special: 'guard',
+  },
+  brute: {
+    label: 'Heavy Lance',
+    note: 'Slow run-up, crushing blow. Do not trade hits on a heavy pass.',
+    strikeScale: 1.08,
+    aimScale: 1.08,
+    lanceMul: 1.16,
+    deflect: 0,
+    learnShift: 1,
+    guardAbsorb: 0.55,
+    special: 'heavy',
+  },
+  fencer: {
+    label: 'Quick Blade',
+    note: 'Fast hands. The strike window is shorter, so commit early.',
+    strikeScale: 0.8,
+    aimScale: 0.86,
+    lanceMul: 1.02,
+    deflect: 0.03,
+    learnShift: 0,
+    guardAbsorb: 0.55,
+    special: 'feint',
+  },
+  reader: {
+    label: 'Counter',
+    note: 'Learns your line at once. Never hit the same plate twice.',
+    strikeScale: 0.95,
+    aimScale: 0.95,
+    lanceMul: 1.02,
+    deflect: 0.03,
+    learnShift: -1,
+    guardAbsorb: 0.62,
+    special: 'counter',
+  },
 };
 
 /* ------------------------------------------------------------- the retinue */
@@ -358,21 +426,39 @@ export function playerStats(up = {}, save = null) {
   const lance = up.lance || 0;
   const armor = up.armor || 0;
   const horse = up.horse || 0;
+  const training = save ? save.training || 0 : 0;
   const mods = save ? retinueMods(save) : NEUTRAL_MODS;
   const squire = save ? squireOf(save) : null;
   return {
-    lance: (22 + lance * 5.5) * mods.lance,
-    maxHP: (100 + armor * 20) * mods.maxHP,
-    deflect: 0.06 + armor * 0.015,
+    lance: (22 + lance * 2.75 + training * 0.8) * mods.lance,
+    maxHP: (100 + armor * 10 + training * 5) * mods.maxHP,
+    deflect: 0.06 + armor * 0.0075,
     plates: {
-      helm: 20 + armor * 4,
-      chest: 38 + armor * 8,
-      shield: 28 + armor * 6,
+      helm: 20 + armor * 2,
+      chest: 38 + armor * 4,
+      shield: 28 + armor * 3,
     },
-    perfectWindow: 0.055 + horse * 0.016 + mods.perfectBonus + (squire && squire.perfectBonus ? squire.perfectBonus : 0),
-    gallopSweep: 1.0 + horse * 0.05,
+    perfectWindow:
+      0.055 + horse * 0.008 + training * 0.003 + mods.perfectBonus + (squire && squire.perfectBonus ? squire.perfectBonus : 0),
+    gallopSweep: 1.0 + horse * 0.025,
   };
 }
+
+/** A wooden pell for practice: no stakes, no purse, no place on the ladder. */
+export const TRAINING_RIVAL = {
+  id: 'pell',
+  name: 'The Pell',
+  house: 'The practice yard',
+  hp: 82,
+  lance: 14,
+  skill: 0.08,
+  reward: 0,
+  style: 'classic',
+  isTraining: true,
+  tell: 'A wooden post with a shield. No stakes, no purse. Learn the three taps.',
+  taunt: 'The pell does not gloat. It waits.',
+  pal: { horse: '#6f5a44', horseDark: '#403326', cloth: '#7a6a4f', cloth2: '#d9c8a0', plate: '#b6aa92', plateDark: '#766b58', plume: '#d9c8a0' },
+};
 
 /** Rival combat stats derived from ladder data. */
 export function rivalStats(rival) {
@@ -1009,6 +1095,9 @@ export function emptySave() {
     finalPath: '',
     endingsSeen: {},
     up: { lance: 0, armor: 0, horse: 0 },
+    training: 0,
+    trained: {},
+    trainingSeen: {},
     beaten: [],
     runs: 0,
     crowns: 0,
@@ -1033,6 +1122,9 @@ export function loadSave() {
       ...base,
       ...parsed,
       up: { ...base.up, ...(parsed.up || {}) },
+      training: Math.max(0, Math.min(CHAPTERS.length, Number.isFinite(parsed.training) ? Math.floor(parsed.training) : 0)),
+      trained: parsed.trained && typeof parsed.trained === 'object' ? parsed.trained : {},
+      trainingSeen: parsed.trainingSeen && typeof parsed.trainingSeen === 'object' ? parsed.trainingSeen : {},
       coat: { ...base.coat, ...(parsed.coat || {}) },
       tokens: parsed.tokens || 0,
       chapter: Math.max(1, Math.min(CHAPTERS.length, Number.isFinite(parsed.chapter) ? Math.floor(parsed.chapter) : 1)),

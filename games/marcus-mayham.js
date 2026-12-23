@@ -97,60 +97,134 @@ var CREW = [
     line: '"Hold still. You bleed on my boots, I charge extra."' },
   { id: 'courtney', name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg',
     assist: 'Fires an opening volley 2 seconds into every battle. Three raiders eat a round before you swing.',
-    line: '"I\'ll cover your opening. After that, you\'re on your own, big man."' },
+    line: '"I\'ll cover your opening. After that, you\'re on your own."' },
   { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
     assist: 'Drops a supply crate 24 seconds into every battle. Restores 22% health and 35 Mayham.',
     line: '"Crate\'s on the way. Try to be standing under it."' },
   { id: 'clyde', name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg',
     assist: 'Throws up a tailgate shield the first time you drop below 55% health. Cuts damage for 5 seconds.',
-    line: '"I got your back, Marcus. Once. Don\'t waste it."' }
+    line: '"I got your back. Once. Don\'t waste it."' }
 ];
 
 var HEROES = [
   { id: 'marcus', name: 'Marcus', role: 'The Heavy', img: '/img/sun-n-fun/marcus.jpg',
     weapon: 'Fire Axe', q: 'Roughhouse', e: 'Woods Slam', musouWord: 'MAYHAM',
     kit: 'Wide axe swings and the hardest hits in the crew. +15% attack.',
+    open: {
+      lead: 'Tonight, Marcus lifts his fire axe and takes back the Woods Trail.',
+      night: "Every night, birds make sounds in the dark trees. Every morning, people have messed with my stuff. Birds and people are out to get me. Now they have joined Bunny Man's cult. <b>They are all out to get me.</b>",
+      reply: 'Fine. Just keep the forge hot and the beer cold.',
+      camp: "\"Keep the forge hot, Leon. I'll bring the scrap.\"",
+      replies: {
+        2: "\"Wouldn't dream of it.\"",
+        3: "\"Appreciate it. Keep it off the fish.\"",
+        4: "\"We were never even, Clyde.\"",
+        5: "\"I'll try to bleed quietly.\""
+      }
+    },
     look: { shirt: '#17141a', shirt2: '#0c0a0e', skin: '#cf9868', hair: '#3c2616', beard: true, emblem: true, pants: '#221e24', axe: true, band: '#ffb347' },
     mods: { atk: 1.15, hp: 1.0, speed: 1.0, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0 } },
   { id: 'leon', name: 'Leon', role: 'Blacksmith', img: '/img/sun-n-fun/leon.jpg',
-    weapon: 'Forge Hammer', q: 'Anvil Spin', e: 'Quench Drop', musouWord: 'LACERATE',
-    kit: 'Built like a forge. SLAM hits 25% harder and both moves recharge 10% faster.',
-    look: { shirt: '#3b2a1c', shirt2: '#22160d', skin: '#c08a5e', hair: '#2b1c11', beard: true, emblem: false, pants: '#241d18', axe: false, band: '#ff8a2a' },
-    mods: { atk: 1.02, hp: 1.1, speed: 0.96, crit: 0, musou: 1.0, skillCd: 0.9, spinDmg: 1.05, spinR: 1.0, slamDmg: 1.25 } },
+    weapon: 'Twin Forge Hammers', q: 'Anvil Spin', e: 'Quench Drop', musouWord: 'LACERATE',
+    kit: 'Fastest in the crew. Swings two forge hammers and strikes 25% faster.',
+    open: {
+      lead: 'Tonight, Leon takes both forge hammers off the wall and heads for the Woods Trail.',
+      night: "My rivals are cutting me out of chimney work. They took my jobs, then they joined Bunny Man's cult to run me out of Sun N Fun. <b>They want me out of chimney work for good.</b>",
+      reply: "Fine. I'll keep the fire hot. Somebody else keeps the beer cold.",
+      camp: "\"I'll keep the fire hot myself. I'll bring the scrap.\"",
+      replies: {
+        2: "\"Save one for the hammer, Courtney.\"",
+        3: "\"Bring the crate. I'll keep the dock clear.\"",
+        4: "\"Even? Clyde, you still owe me for the last tailgate.\"",
+        5: "\"I'll try to keep it to one bruise.\""
+      }
+    },
+    look: { shirt: '#3b2a1c', shirt2: '#22160d', skin: '#c08a5e', hair: '#2b1c11', beard: true, emblem: false, pants: '#241d18', axe: false, dual: true, band: '#ff8a2a' },
+    mods: { atk: 0.82, hp: 1.06, speed: 1.28, crit: 0, musou: 1.0, skillCd: 0.85, spinDmg: 1.05, spinR: 1.0, slamDmg: 1.18, atkCd: 0.74 } },
   { id: 'april', name: 'April', role: 'Field Medic', img: '/img/sun-n-fun/april.jpg',
     weapon: 'Medic Crowbar', q: 'Triage Spin', e: 'Shock Pad', musouWord: 'TRIAGE',
-    kit: 'Field medic. Triage Spin also patches 20% of her health.',
+    kit: 'Field medic. Triage Spin heals 30% of her health, Shock Pad heals 12%, and she slowly heals when nobody hits her.',
+    open: {
+      lead: 'Tonight, April grabs her medic crowbar and walks the Woods Trail.',
+      night: "People keep coming to my clinic. They want me in Bunny Man's cult. They leave rabbit masks on my cot and say the cult will not take no. <b>They are trying to get me in the cult.</b>",
+      reply: "Fine. I'll patch the wounds. You keep the beer cold.",
+      camp: "\"I'll bring the bandages. You keep the scrap coming.\"",
+      replies: {
+        2: "\"Drop three. I'll patch up whatever's left.\"",
+        3: "\"Drop it near me. I'll keep everyone standing.\"",
+        4: "\"I'll hold you to that shield, Clyde.\"",
+        5: "\"I'll keep the medkit ready. Try to stay on your feet.\""
+      }
+    },
     look: { shirt: '#5a2c33', shirt2: '#361a20', skin: '#d7a67c', hair: '#5a3520', beard: false, emblem: false, pants: '#241c20', axe: false, band: '#ff6f91' },
-    mods: { atk: 0.94, hp: 1.0, speed: 1.04, crit: 0, musou: 1.1, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, healOnQ: 0.2 } },
+    mods: { atk: 0.94, hp: 1.0, speed: 1.04, crit: 0, musou: 1.1, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, healOnQ: 0.3, healOnE: 0.12, regen: 0.016 } },
   { id: 'courtney', name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg',
     weapon: 'Scoped Rifle', q: 'Cover Sweep', e: 'Overwatch Drop', musouWord: 'CRUSADE',
-    kit: 'Overwatch. Faster on her feet, a wider ROUT ring and +8% critical hit chance.',
+    kit: 'Overwatch. Shoots from far away. Faster on her feet, a wider ROUT ring and +8% critical hit chance.',
+    open: {
+      lead: 'Tonight, Courtney slings her scoped rifle and takes the high ground on the Woods Trail.',
+      night: "I have haters. They want me gone. They joined Bunny Man's cult and now they wear rabbit masks and keep my name on a list. <b>My haters are out to get me.</b>",
+      reply: "Fine. I'll take the high ground. Somebody keep the beer cold.",
+      camp: "\"I'll bring the ammo. You keep the scrap coming.\"",
+      replies: {
+        2: "\"I'll drop the first three. You keep moving.\"",
+        3: "\"I'll watch the water from the high ground. Drop it when I wave.\"",
+        4: "\"Keep that tailgate up. I'll do the rest from here.\"",
+        5: "\"I'll stay on the roof. You won't have to patch me.\""
+      }
+    },
     look: { shirt: '#2f4a44', shirt2: '#1c2e2a', skin: '#d2a177', hair: '#8a5a2c', beard: false, emblem: false, pants: '#1e2324', axe: false, band: '#58c9c2' },
-    mods: { atk: 1.0, hp: 0.95, speed: 1.1, crit: 0.08, musou: 1.0, skillCd: 1.0, spinDmg: 1.1, spinR: 1.28, slamDmg: 0.95 } },
+    mods: { atk: 1.0, hp: 0.95, speed: 1.1, crit: 0.08, musou: 1.0, skillCd: 1.0, spinDmg: 1.1, spinR: 1.28, slamDmg: 0.95, ranged: true, atkCd: 1.05 } },
   { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
     weapon: 'Cargo Hook', q: 'Crate Swing', e: 'Drop Zone', musouWord: 'ANNIHILATE',
     kit: 'Supply drop. Gains Mayham 25% faster. Crate Swing adds 20 Mayham.',
+    open: {
+      lead: 'Tonight, Ali hooks her cargo hook and heads out to the Woods Trail.',
+      night: "Creeps keep showing up at my drop zone. They enlisted in Bunny Man's cult just to get at my crates. Now they wear rabbit masks and they are coming for me. <b>The creeps enlisted in the cult.</b>",
+      reply: "Fine. I'll pack the crates. Just keep the beer cold.",
+      camp: "\"I'll bring the crates. You keep the scrap coming.\"",
+      replies: {
+        2: "\"Three shots, then I'll drop a crate on the rest.\"",
+        3: "\"I'll get the truck through. Keep the rabbits off my tail.\"",
+        4: "\"Good. I'll drop a crate behind that tailgate.\"",
+        5: "\"I'll drop the bandages in a crate. Stay on your feet.\""
+      }
+    },
     look: { shirt: '#6b4a22', shirt2: '#412c13', skin: '#d2a177', hair: '#3a2517', beard: false, emblem: false, pants: '#25201c', axe: false, band: '#9ff0b5' },
     mods: { atk: 0.98, hp: 1.05, speed: 1.0, crit: 0, musou: 1.25, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, musouOnQ: 20 } },
   { id: 'clyde', name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg',
     weapon: 'Tailgate Iron', q: 'Tailgate Spin', e: 'Bumper Slam', musouWord: 'CALAMITY',
     kit: 'The wall. +18% health. Tailgate Spin raises a damage shield for 3 seconds.',
+    open: {
+      lead: 'Tonight, Clyde picks up his tailgate iron and rolls out to the Woods Trail.',
+      night: "I have rivals. They want my spot, my truck and my tailgate. They joined Bunny Man's cult to take it all. <b>My rivals are out to get me.</b>",
+      reply: "Fine. I'll bring the tailgate. Somebody keep the beer cold.",
+      camp: "\"I'll bring the tailgate. You keep the scrap coming.\"",
+      replies: {
+        2: "\"Nice shooting. I'll hold the gate behind you.\"",
+        3: "\"I'll keep the truck covered. Drop it right on time.\"",
+        4: "\"Tailgate's up. Nobody gets past the bumper.\"",
+        5: "\"I'll keep the shield up. You keep the bandages handy.\""
+      }
+    },
     look: { shirt: '#4a3a2b', shirt2: '#2f241b', skin: '#c08a5e', hair: '#4a3320', beard: true, emblem: false, pants: '#26201c', axe: false, band: '#6fe3d2' },
     mods: { atk: 0.96, hp: 1.18, speed: 0.98, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.08, slamDmg: 1.0, shieldOnQ: 3.2 } }
 ];
+var heroOverride = null;
 function heroInfo() {
-  var id = save && save.hero;
+  var id = heroOverride || (save && save.hero);
   for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === id) return HEROES[i];
+  if (heroOverride) for (var j = 0; j < HEROES.length; j++) if (HEROES[j].id === heroOverride) return HEROES[j];
   return HEROES[0];
 }
 
 var CAPTAINS = {
   rocco: { name: 'Rocco Rye', title: 'The Torch of the Night Woods', special: 'slam', color: '#ff7a2e', scale: 1.3, hpMul: 0.92, dmgMul: 1.0,
-    line: '"The woods look better burning, Marcus!"' },
+    line: '"The woods look better burning!"' },
   dustdevil: { name: 'Dust Devil', title: 'Outrider of Ponderosa Road', special: 'sweep', color: '#ffb35a', scale: 1.18, hpMul: 0.82, dmgMul: 0.9,
-    line: '"You\'ll never catch me, big man!"' },
+    line: '"You\'ll never catch me!"' },
   mudflap: { name: 'Mudflap', title: 'Road Boss of the Clubhouse', special: 'slam', color: '#c98b4a', scale: 1.4, hpMul: 1.0, dmgMul: 1.05,
-    line: '"Club\'s closed, grease monkey."' },
+    line: '"Club\'s closed."' },
   gill: { name: 'Gill Gaff', title: 'Dock Rat', special: 'volley', color: '#58c9c2', scale: 1.16, hpMul: 0.82, dmgMul: 0.95,
     line: '"Get off my dock!"' },
   trixie: { name: 'Trixie Longears', title: 'Pond Shark', special: 'sweep', color: '#ff6f91', scale: 1.22, hpMul: 0.95, dmgMul: 1.0,
@@ -158,17 +232,17 @@ var CAPTAINS = {
   sinker: { name: "Ol' Sinker", title: 'The Anchor', special: 'slam', color: '#8fa9c2', scale: 1.5, hpMul: 1.12, dmgMul: 1.1,
     line: '"Heavy things sink. So do you."' },
   backspin: { name: 'Backspin', title: 'Clown Mouth Guard', special: 'volley', color: '#8fe05f', scale: 1.2, hpMul: 0.95, dmgMul: 1.0,
-    line: '"Fore! Heads up, hammer guy."' },
+    line: '"Fore! Heads up!"' },
   cueball: { name: 'Cue Ball', title: 'Kingpin of Arcade Alley', special: 'slam', color: '#c79bff', scale: 1.34, hpMul: 1.0, dmgMul: 1.02,
     line: '"Eight ball says you\'re going down."' },
   windmill: { name: 'The Windmill', title: 'Hole 3 Final Boss', special: 'sweep', color: '#ffd45c', scale: 1.42, hpMul: 1.08, dmgMul: 1.05,
-    line: '"Round and round you go, Marcus."' },
+    line: '"Round and round you go."' },
   amp: { name: 'Amp', title: 'Feedback Fiend', special: 'volley', color: '#ff8c42', scale: 1.2, hpMul: 0.9, dmgMul: 1.0,
     line: '"Let\'s turn it up to eleven!"' },
   feedback: { name: 'Feedback', title: 'Stage Front Boss', special: 'sweep', color: '#ff5e9c', scale: 1.28, hpMul: 1.02, dmgMul: 1.02,
     line: '"You\'re not on the set list, pal."' },
   stagehand: { name: 'Stagehand', title: 'Rigger of the Light Rig', special: 'slam', color: '#77d5ff', scale: 1.38, hpMul: 1.05, dmgMul: 1.05,
-    line: '"Watch the lights, tough guy."' },
+    line: '"Watch the lights."' },
   encore: { name: 'Encore', title: 'The Showstopper', special: 'volley', color: '#ffb03b', scale: 1.42, hpMul: 1.18, dmgMul: 1.12,
     line: '"One more song. One more beating."' },
   bramble: { name: 'Bramble', title: 'Thorn of the Old Woods', special: 'sweep', color: '#8fd06a', scale: 1.22, hpMul: 0.95, dmgMul: 1.02,
@@ -200,14 +274,14 @@ var CAPTAINS = {
   'iknoitsridiculous': { name: 'iknoItsRidiculous', title: 'Cult Captain', special: 'sweep', color: '#79c08a', scale: 1.26, hpMul: 0.96, dmgMul: 1.0, line: '"I know. It is."' },
   'knockemout': { name: 'knockEmout', title: 'Cult Captain', special: 'slam', color: '#e5a05a', scale: 1.32, hpMul: 1.02, dmgMul: 1.02, line: '"One punch. That is all it takes."' },
   'meluvuwongtime': { name: 'meluvuwong time', title: 'Cult Captain', special: 'volley', color: '#9aa9ff', scale: 1.24, hpMul: 0.95, dmgMul: 0.98, line: '"Love you long time."' },
-  bunny: { name: 'Bunny Man', title: 'Cult Leader', special: 'boss', color: '#ff4a2e', scale: 1.9, hpMul: 3.9, dmgMul: 1.22, boss: true,
+  bunny: { name: 'Bunny Man', title: 'Cult Leader', special: 'boss', color: '#ff4a2e', scale: 1.9, hpMul: 4.2, dmgMul: 1.3, boss: true,
     line: '"Dude. You brought a weapon to a rabbit fight?"' }
 };
 
 var STAGES = [
   {
     id: 'nightwoods', num: 1, title: 'Bird Sounds at Night', sub: 'Sun N Fun · The Woods Trail', est: '~3 min', theme: 'woods', mode: 'circles',
-    desc: "Something has been making bird sounds in the dark woods at night and messing with Marcus's stuff. It was 'they' all along: Bunny Man. He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into his rabbit cult. Every one of them wears a rabbit mask now. Rocco Rye is holding the trail. Take it back.",
+    desc: "Bunny Man's rabbit cult took the Woods Trail. He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks and gave every one of them a rabbit mask. Rocco Rye is holding the trail. Take it back.",
     routGoal: 80, routCaptain: null,
     keeps: [{ x: 1090, y: 560, name: 'Night Trail', cap: 'rocco' }],
     finalCaptain: null, boss: null, finalAt: { x: 1090, y: 500 },
@@ -216,7 +290,7 @@ var STAGES = [
     scrap: 90, steel: 1, xp: 160,
     talks: [
       { who: 'leon', text: '"Rocco Rye is holding the woods trail. Big fella. Slow. Hit him anyway."' },
-      { who: 'marcus', text: '"Keep the forge hot, Leon. I\'ll bring the scrap."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You broke Rocco. He was my best torch guy. The cult is only getting started. — B."'
   },
@@ -231,7 +305,7 @@ var STAGES = [
     scrap: 160, steel: 1, xp: 240,
     talks: [
       { who: 'courtney', text: '"I\'ll drop three of them before you swing. Don\'t make me carry the whole fight."' },
-      { who: 'marcus', text: '"Wouldn\'t dream of it."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. Mudflap says you fight dirty. Ponderosa was my best chapter. — B."'
   },
@@ -246,7 +320,7 @@ var STAGES = [
     scrap: 240, steel: 2, xp: 330,
     talks: [
       { who: 'ali', text: '"Watch the water. I\'ll drop a crate when I can get the truck through."' },
-      { who: 'marcus', text: '"Appreciate it. Keep it off the fish."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You wrecked my Woodland chapter. I mean, it\'s still there. But emotionally, wrecked. — B."'
   },
@@ -260,8 +334,8 @@ var STAGES = [
     spawns: [{ x: 900, y: 240 }, { x: 1580, y: 320 }, { x: 1600, y: 1180 }, { x: 850, y: 1250 }, { x: 480, y: 300 }],
     scrap: 330, steel: 2, xp: 430,
     talks: [
-      { who: 'clyde', text: '"I got your back, big man. Tailgate\'s loaded. Use it once and we\'re even."' },
-      { who: 'marcus', text: '"We were never even, Clyde."' }
+      { who: 'clyde', text: '"I got your back. Tailgate\'s loaded. Use it once and we\'re even."' },
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You broke the windmill. The windmill! That thing was my cult shrine. — B."'
   },
@@ -276,7 +350,7 @@ var STAGES = [
     scrap: 430, steel: 2, xp: 550,
     talks: [
       { who: 'april', text: '"If you go down, I\'ll patch you up. Try not to go down. I\'m working tonight."' },
-      { who: 'marcus', text: '"I\'ll try to bleed quietly."' }
+      { who: 'hero', text: '' }
     ],
     afterNote: '"Dude. You wrecked my encore. April says the show is back on. I\'m not invited. — B."'
   },
@@ -311,6 +385,79 @@ var STAGES = [
     afterNote: '"I am not reasonable. One on one. All of you. — B."'
   }
 ];
+
+/* ---------------- custom non-campaign battles ---------------- */
+var CUSTOM_MODES = {
+  ctf: { id: 'ctf', name: 'Capture the Flag', short: 'CTF',
+    desc: 'Steal the cult flag from their base and run it home. Stop their flag runner before he does the same.',
+    objs: function (target) { return 'First to ' + target + ' flag capture' + (target > 1 ? 's' : ''); } },
+  outposts: { id: 'outposts', name: 'Outpost Rush', short: 'Outposts',
+    desc: 'Rout the raiders, take the two cult outposts, then clear the field.',
+    objs: function () { return 'Rout raiders, take 2 outposts, clear the field'; } },
+  annihilate: { id: 'annihilate', name: 'Annihilate', short: 'Annihilate',
+    desc: 'Rout the raiders and beat the cult captain in the open field.',
+    objs: function () { return 'Rout raiders and beat the captain'; } }
+};
+var CUSTOM_DIFFS = {
+  easy: { id: 'easy', name: 'Easy', idx: 1, hp: 0.92, dmg: 0.9, carrierT: 6.0, desc: 'A real fight, with slower rabbits.' },
+  normal: { id: 'normal', name: 'Normal', idx: 3, hp: 1.14, dmg: 1.1, carrierT: 4.6, desc: 'Harder rabbits. No slack.' },
+  hard: { id: 'hard', name: 'Hard', idx: 5, hp: 1.42, dmg: 1.34, carrierT: 3.6, desc: 'Brutal rabbits. Watch your health.' }
+};
+var CUSTOM_FIELDS = {
+  woods: { id: 'woods', name: 'The Woods Trail', sub: 'Sun N Fun · The Woods Trail', theme: 'woods',
+    start: { x: 330, y: 1180 }, home: { x: 540, y: 1040 }, mid: { x: 1020, y: 900 }, away: { x: 1380, y: 470 },
+    spawns: [{ x: 1440, y: 270 }, { x: 800, y: 220 }, { x: 1520, y: 930 }, { x: 420, y: 310 }],
+    midName: 'Trail Clearing', awayName: 'Cult Camp', cap1: 'trixie', cap2: 'bramble' },
+  ponderosa: { id: 'ponderosa', name: 'Ponderosa Trailer Park', sub: 'Ponderosa · Sun N Fun Road', theme: 'ponderosa',
+    start: { x: 330, y: 1190 }, home: { x: 540, y: 1050 }, mid: { x: 980, y: 900 }, away: { x: 1380, y: 460 },
+    spawns: [{ x: 920, y: 250 }, { x: 1560, y: 300 }, { x: 1600, y: 1160 }, { x: 500, y: 300 }],
+    midName: 'Trailer Row', awayName: 'Ponderosa Clubhouse', cap1: 'mudflap', cap2: 'dustdevil' },
+  stage: { id: 'stage', name: "April's Stage", sub: "Sun N Fun · April's Stage", theme: 'stage',
+    start: { x: 330, y: 1210 }, home: { x: 540, y: 1060 }, mid: { x: 1220, y: 1020 }, away: { x: 1100, y: 510 },
+    spawns: [{ x: 900, y: 280 }, { x: 1600, y: 340 }, { x: 1620, y: 1000 }, { x: 900, y: 1260 }, { x: 480, y: 320 }],
+    midName: 'Beer Garden', awayName: 'Front of Stage', cap1: 'feedback', cap2: 'amp' },
+  warren: { id: 'warren', name: "Bunny Man's Warren", sub: "The Warren · Cult Stronghold", theme: 'warren',
+    start: { x: 320, y: 1220 }, home: { x: 540, y: 1080 }, mid: { x: 1000, y: 920 }, away: { x: 1000, y: 490 },
+    spawns: [{ x: 950, y: 240 }, { x: 1620, y: 360 }, { x: 1600, y: 980 }, { x: 950, y: 1280 }, { x: 420, y: 300 }],
+    midName: 'Bone Yard', awayName: 'Rabbit Court', cap1: 'flop', cap2: 'bigthumper' }
+};
+var CUSTOM_FIELD_ORDER = ['woods', 'ponderosa', 'stage', 'warren'];
+var custom = { mode: 'ctf', hero: null, field: 'woods', diff: 'normal', captures: 2 };
+function customModeLabel(mode) { return (CUSTOM_MODES[mode] || CUSTOM_MODES.ctf).name; }
+function buildCustomStage(cfg) {
+  cfg = cfg || custom;
+  var mode = CUSTOM_MODES[cfg.mode] ? cfg.mode : 'ctf';
+  var f = CUSTOM_FIELDS[cfg.field] || CUSTOM_FIELDS.woods;
+  var d = CUSTOM_DIFFS[cfg.diff] || CUSTOM_DIFFS.normal;
+  var target = clamp(parseInt(cfg.captures, 10) || 2, 1, 3);
+  var modeDef = CUSTOM_MODES[mode];
+  var stage = {
+    id: 'custom-' + mode, custom: true, num: 8, title: modeDef.name, modeLabel: modeDef.name,
+    sub: f.name + ' · ' + d.name, est: '~4 min', theme: f.theme, mode: mode,
+    desc: modeDef.desc, field: cfg.field, diff: cfg.diff, diffIdx: d.idx, diffHp: d.hp, diffDmg: d.dmg,
+    targetCaptures: target,
+    start: { x: f.start.x, y: f.start.y },
+    spawns: f.spawns.map(function (p) { return { x: p.x, y: p.y }; }),
+    finalAt: { x: f.away.x, y: f.away.y },
+    scrap: 0, steel: 0, xp: 0, talks: [], afterNote: ''
+  };
+  if (mode === 'ctf') {
+    stage.routGoal = 0; stage.routCaptain = null; stage.finalCaptain = null; stage.boss = null;
+    stage.keeps = [];
+    stage.bases = [{ x: f.home.x, y: f.home.y, name: 'Sun N Fun Flag' }, { x: f.away.x, y: f.away.y, name: 'Cult Flag' }];
+    stage.ctf = { home: { x: f.home.x, y: f.home.y }, away: { x: f.away.x, y: f.away.y }, captures: target };
+  } else {
+    stage.routGoal = 70 + d.idx * 20;
+    stage.routCaptain = mode === 'annihilate' ? f.cap1 : null;
+    stage.keeps = mode === 'outposts' ? [
+      { x: f.mid.x, y: f.mid.y, name: f.midName, cap: f.cap1 },
+      { x: f.away.x, y: f.away.y, name: f.awayName, cap: f.cap2 }
+    ] : [];
+    stage.finalCaptain = mode === 'annihilate' ? f.cap2 : null;
+    stage.boss = null;
+  }
+  return stage;
+}
 
 /* ---------------- save + stats ---------------- */
 var SAVE_KEY = 'mm_save_v1', SOUND_KEY = 'mm_sound_v1';
@@ -583,6 +730,8 @@ function updateTitle() {
 }
 function openTitle() {
   hideAllModals();
+  openingHeroPick = false;
+  heroOverride = null;
   if (battle) { battle.active = false; battle.paused = false; clearInputs(); }
   setScreen('title');
   Sound.music('camp');
@@ -591,7 +740,7 @@ function openTitle() {
 }
 function setScreen(name) {
   screen = name;
-  ['title', 'camp', 'cutscene'].forEach(function (id) { $(id).classList.toggle('hidden', id !== name); });
+  ['title', 'heroSelect', 'customSetup', 'camp', 'cutscene'].forEach(function (id) { $(id).classList.toggle('hidden', id !== name); });
   var inBattle = name === 'battle';
   $('battleUI').classList.toggle('hidden', !inBattle);
   if (!inBattle) {
@@ -639,9 +788,127 @@ function startNewCampaign(force) {
   save = freshSave();
   persist();
   Sound.resume();
+  openHeroSelect();
+}
+function renderHeroPicker() {
+  var html = '';
+  HEROES.forEach(function (h) {
+    html += '<button class="hero-pick hs-pick" type="button" data-hero="' + h.id + '">' +
+      '<span class="hs-face"><img src="' + h.img + '" alt="' + esc(h.name) + '"><span class="hs-who"><b>' + esc(h.name) + '</b><i>' + esc(h.role) + '</i></span></span>' +
+      '<span class="hs-weapon">' + esc(h.weapon) + '</span>' +
+      '<span class="hs-kit">' + esc(h.kit) + '</span>' +
+      '<span class="hs-moves"><span>' + esc(h.q) + '</span><span>' + esc(h.e) + '</span><span>' + esc(h.musouWord) + '</span></span>' +
+      '</button>';
+  });
+  $('heroPickList').innerHTML = html;
+}
+function openHeroSelect() {
+  hideAllModals();
+  if (battle) { battle.active = false; battle.paused = false; clearInputs(); }
+  heroOverride = null;
   openingHeroPick = true;
-  openCamp();
-  campNote('Pick your fighter first. Then the story plays.');
+  renderHeroPicker();
+  setScreen('heroSelect');
+  Sound.music('camp');
+  var c = $('heroSelect'); if (c) c.scrollTop = 0;
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function openingCutscene(hero) {
+  var open = hero.open || HEROES[0].open;
+  return [
+    { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. <b>Until now.</b> He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into a rabbit cult. Every one of them wears a rabbit mask. " + open.lead },
+    { who: hero.id, text: open.night },
+    { who: 'note', text: 'A note on the porch: <b>"THE CULT WANTS YOU, ' + hero.name.toUpperCase() + '. JUDGEMENT DAY IS COMING. — B."</b> Under it, a map of Sun N Fun with seven rabbit-eared pins.' },
+    { who: 'leon', text: "You don't have to go alone. The whole crew will fight with you. Every one of us has a weapon and two moves." },
+    { who: hero.id, text: open.reply },
+    { who: 'leon', text: "Wouldn't dream of it. <b>Now go pass judgement.</b>" }
+  ];
+}
+function pickOpeningHero(id) {
+  if (!openingHeroPick) return;
+  var h = null;
+  for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === id) h = HEROES[i];
+  if (!h) return;
+  save.hero = id; persist();
+  openingHeroPick = false;
+  Sound.resume(); Sound.play('ui');
+  playCutscene(openingCutscene(h), function () {
+    save.started = true; save.chapter = 0; persist();
+    openCamp();
+  });
+}
+
+/* ---------------- custom battle setup screen ---------------- */
+function renderCustomSetup() {
+  if (!custom.hero) custom.hero = save.hero || 'marcus';
+  if (!CUSTOM_MODES[custom.mode]) custom.mode = 'ctf';
+  if (!CUSTOM_FIELDS[custom.field]) custom.field = 'woods';
+  if (!CUSTOM_DIFFS[custom.diff]) custom.diff = 'normal';
+  custom.captures = clamp(parseInt(custom.captures, 10) || 2, 1, 3);
+  var modeHtml = '';
+  Object.keys(CUSTOM_MODES).forEach(function (id) {
+    var m = CUSTOM_MODES[id], on = custom.mode === id;
+    modeHtml += '<button class="cs-mode' + (on ? ' on' : '') + '" type="button" data-cs-mode="' + id + '" aria-pressed="' + on + '">' +
+      '<b>' + esc(m.name) + '</b><span>' + esc(m.objs(custom.captures)) + '</span><i>' + esc(m.desc) + '</i></button>';
+  });
+  $('csModes').innerHTML = modeHtml;
+  var heroHtml = '';
+  HEROES.forEach(function (h) {
+    var on = custom.hero === h.id;
+    heroHtml += '<button class="hero-pick hs-pick' + (on ? ' on' : '') + '" type="button" data-cs-hero="' + h.id + '" aria-pressed="' + on + '">' +
+      '<span class="hs-face"><img src="' + h.img + '" alt="' + esc(h.name) + '"><span class="hs-who"><b>' + esc(h.name) + '</b><i>' + esc(h.role) + '</i></span></span>' +
+      '<span class="hs-weapon">' + esc(h.weapon) + '</span>' +
+      '<span class="hs-moves"><span>' + esc(h.q) + '</span><span>' + esc(h.e) + '</span><span>' + esc(h.musouWord) + '</span></span>' +
+      '</button>';
+  });
+  $('csHeroes').innerHTML = heroHtml;
+  var fh = '';
+  CUSTOM_FIELD_ORDER.forEach(function (id) {
+    var f = CUSTOM_FIELDS[id], on = custom.field === id;
+    fh += '<button class="cs-chip' + (on ? ' on' : '') + '" type="button" data-cs-field="' + id + '" aria-pressed="' + on + '">' + esc(f.name) + '</button>';
+  });
+  $('csFields').innerHTML = fh;
+  var dh = '';
+  ['easy', 'normal', 'hard'].forEach(function (id) {
+    var d = CUSTOM_DIFFS[id], on = custom.diff === id;
+    dh += '<button class="cs-chip' + (on ? ' on' : '') + '" type="button" data-cs-diff="' + id + '" aria-pressed="' + on + '">' + esc(d.name) + '</button>';
+  });
+  $('csDiffs').innerHTML = dh;
+  var ch = '';
+  [1, 2, 3].forEach(function (n) {
+    var on = custom.captures === n;
+    ch += '<button class="cs-chip' + (on ? ' on' : '') + '" type="button" data-cs-captures="' + n + '" aria-pressed="' + on + '">' + n + (n === 1 ? ' capture' : ' captures') + '</button>';
+  });
+  $('csCaptures').innerHTML = ch;
+  $('csCapturesBlock').classList.toggle('hidden', custom.mode !== 'ctf');
+  var h2 = HEROES[0];
+  for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === custom.hero) h2 = HEROES[i];
+  var f2 = CUSTOM_FIELDS[custom.field], d2 = CUSTOM_DIFFS[custom.diff], m2 = CUSTOM_MODES[custom.mode];
+  $('csSummary').innerHTML = '<b>' + esc(h2.name) + '</b> · ' + esc(m2.name) + ' on <b>' + esc(f2.name) + '</b> · ' + esc(d2.name) + '. ' + esc(m2.objs(custom.captures)) + '. No campaign change.';
+  $('btnCustomStart').textContent = custom.mode === 'ctf' ? 'START CAPTURE THE FLAG ▸' : ('START ' + m2.name.toUpperCase() + ' ▸');
+}
+function openCustomSetup() {
+  hideAllModals();
+  if (battle) { battle.active = false; battle.paused = false; clearInputs(); }
+  openingHeroPick = false;
+  heroOverride = null;
+  if (!custom.hero) custom.hero = save.hero || 'marcus';
+  setScreen('customSetup');
+  renderCustomSetup();
+  Sound.music('camp');
+  var c = $('customSetup'); if (c) c.scrollTop = 0;
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function startCustomBattle() {
+  custom.captures = clamp(parseInt(custom.captures, 10) || 2, 1, 3);
+  var diff = CUSTOM_DIFFS[custom.diff] || CUSTOM_DIFFS.normal;
+  if (!CUSTOM_FIELDS[custom.field]) custom.field = 'woods';
+  if (!CUSTOM_MODES[custom.mode]) custom.mode = 'ctf';
+  if (!custom.hero) custom.hero = save.hero || 'marcus';
+  var stage = buildCustomStage(custom);
+  heroOverride = custom.hero;
+  Sound.resume(); Sound.play('ui');
+  startBattle(diff.idx, stage);
 }
 
 /* ---------------- camp ---------------- */
@@ -655,6 +922,7 @@ function computeAtk(weaponLv) {
 function openCamp() {
   hideAllModals();
   clearInputs();
+  heroOverride = null;
   setScreen('camp');
   Sound.music('camp');
   renderCamp();
@@ -677,6 +945,7 @@ function renderCamp() {
   var complete = save.chapter >= STAGES.length;
   var stage = complete ? null : STAGES[save.chapter];
   var st = deriveStats();
+  var hi = heroInfo();
   $('campLevel').textContent = save.level;
   $('campScrap').textContent = fmt(save.scrap);
   $('campSteel').textContent = fmt(save.steel);
@@ -726,26 +995,16 @@ function renderCamp() {
     $('briefReward').textContent = fmt(stage.xp) + ' XP · ' + fmt(stage.scrap) + ' scrap · ' + fmt(stage.steel) + ' steel';
     var talks = [];
     if (save.chapter > 0) talks.push(pressCut('note', STAGES[save.chapter - 1].afterNote));
-    (stage.talks || []).forEach(function (t) { talks.push(t); });
+    (stage.talks || []).forEach(function (t) {
+      if (t.who === 'hero') {
+        var reply = t.text || (hi.open.replies && hi.open.replies[stage.num]) || hi.open.camp || hi.open.reply;
+        talks.push(pressCut(hi.id, reply));
+      } else talks.push(t);
+    });
     $('campTalk').innerHTML = campTalkHTML(talks);
     actions.innerHTML = '<button id="btnMarch" class="btn gold march" type="button">MARCH OUT — BATTLE ' + (stage.num < 10 ? '0' : '') + stage.num + ' ▸</button>';
     $('btnMarch').onclick = function () {
       Sound.resume(); Sound.play('ui');
-      if (openingHeroPick) {
-        openingHeroPick = false;
-        playCutscene([
-          { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. <b>Until now.</b> He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into a rabbit cult. Every one of them wears a rabbit mask." },
-          { who: 'marcus', text: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>" },
-          { who: 'note', text: "A note on the porch: <b>\"THE CULT WANTS YOU, MARCUS. JUDGEMENT DAY IS COMING. — B.\"</b> Under it, a map of Sun N Fun with seven rabbit-eared pins." },
-          { who: 'leon', text: "You don't have to go alone. The whole crew will fight. You picked your fighter. Every one of us has a weapon and two moves." },
-          { who: 'marcus', text: "Fine. Just keep the forge hot and the beer cold." },
-          { who: 'leon', text: "Wouldn't dream of it. <b>Now go pass judgement.</b>" }
-        ], function () {
-          save.started = true; save.chapter = 0; persist();
-          startBattle(save.chapter);
-        });
-        return;
-      }
       startBattle(save.chapter);
     };
   }
@@ -771,24 +1030,9 @@ function doHero(id) {
   var h = null;
   for (var i = 0; i < HEROES.length; i++) if (HEROES[i].id === id) h = HEROES[i];
   if (!h) return;
-  if (save.hero === id && !openingHeroPick) return;
+  if (save.hero === id) return;
   save.hero = id; persist();
   Sound.resume(); Sound.play('ui');
-  if (openingHeroPick) {
-    openingHeroPick = false;
-    playCutscene([
-      { who: 'narr', text: "Sun N Fun. The war over Bunny Man is over. <b>Until now.</b> He enlisted raiders from Ponderosa, Woodland and Blackburn trailer parks into a rabbit cult. Every one of them wears a rabbit mask." },
-      { who: 'marcus', text: "Every night, something makes bird sounds in the trees. Every morning, something has messed with my stuff. I keep telling everybody: <b>they're out to get me.</b>" },
-      { who: 'note', text: "A note on the porch: <b>\"THE CULT WANTS YOU, MARCUS. JUDGEMENT DAY IS COMING. — B.\"</b> Under it, a map of Sun N Fun with seven rabbit-eared pins." },
-      { who: 'leon', text: "You don't have to go alone. The whole crew will fight. You picked your fighter. Every one of us has a weapon and two moves." },
-      { who: 'marcus', text: "Fine. Just keep the forge hot and the beer cold." },
-      { who: 'leon', text: "Wouldn't dream of it. <b>Now go pass judgement.</b>" }
-    ], function () {
-      save.started = true; save.chapter = 0; persist();
-      openCamp();
-    });
-    return;
-  }
   renderCamp();
   campNote('Fighter: ' + h.name + ' · ' + h.weapon + ' · ' + h.q + ' & ' + h.e);
 }
@@ -932,9 +1176,15 @@ var hudAcc = 0, lastComboShown = -1, shakeT = 0, lastBossKey = '';
 
 function showStageCard(stage) {
   var el = $('stageCard');
-  $('scKicker').textContent = 'BATTLE ' + (stage.num < 10 ? '0' : '') + stage.num + ' · ' + stage.est;
+  if (stage.custom) {
+    var fld = CUSTOM_FIELDS[stage.field] || CUSTOM_FIELDS.woods;
+    $('scKicker').textContent = 'CUSTOM BATTLE · ' + fld.name.toUpperCase();
+    $('scSub').textContent = stage.sub + ' · ' + (CUSTOM_MODES[stage.mode] || CUSTOM_MODES.ctf).name.toUpperCase();
+  } else {
+    $('scKicker').textContent = 'BATTLE ' + (stage.num < 10 ? '0' : '') + stage.num + ' · ' + stage.est;
+    $('scSub').textContent = stage.sub + ' · ROUT ' + stage.routGoal + ' RAIDERS';
+  }
   $('scTitle').textContent = stage.title;
-  $('scSub').textContent = stage.sub + ' · ROUT ' + stage.routGoal + ' RAIDERS';
   el.classList.remove('hidden', 'on');
   void el.offsetWidth;
   el.classList.add('on');
@@ -943,10 +1193,12 @@ function showStageCard(stage) {
   cardTimer2 = setTimeout(function () { el.classList.add('hidden'); }, 2200);
 }
 
-function startBattle(stageIdx) {
+function startBattle(stageIdx, customStage) {
   Sound.resume();
   hideAllModals();
-  var stage = STAGES[stageIdx];
+  var isCustom = !!customStage;
+  var stage = isCustom ? customStage : STAGES[stageIdx];
+  heroOverride = isCustom ? (custom.hero || save.hero || 'marcus') : null;
   var st = deriveStats();
   var p = {
     x: stage.start.x, y: stage.start.y, r: 17, h: 58, facing: -Math.PI / 2,
@@ -958,8 +1210,9 @@ function startBattle(stageIdx) {
     walkT: 0, moving: false, shieldT: 0, dead: false, dustT: 0
   };
   battle = {
-    active: true, paused: false, over: false, won: false, stageIdx: stageIdx, stage: stage, time: 0,
-    phase: 'rout', phaseKos: 0, routGoal: stage.routGoal, kos: 0, combo: 0, comboTimer: 0, maxCombo: 0,
+    active: true, paused: false, over: false, won: false, stageIdx: stageIdx, stage: stage, isCustom: isCustom,
+    diffHp: stage.diffHp || 1, diffDmg: stage.diffDmg || 1, time: 0,
+    phase: 'rout', phaseKos: 0, routGoal: stage.routGoal || 0, kos: 0, combo: 0, comboTimer: 0, maxCombo: 0,
     damageTaken: 0, scrapEarned: 0, steelEarned: 0, keepsCaptured: 0,
     keeps: [], enemies: [], particles: [], floaters: [], slashes: [], rings: [], projectiles: [], queued: [], drops: [],
     boss: null, finalSpawned: false, routCapSpawned: false,
@@ -968,7 +1221,8 @@ function startBattle(stageIdx) {
     player: p, stats: st, ground: null, hintT: stageIdx === 0 ? 9 : 0, endT: 0,
     aoeId: 0, slowT: 0, hitStop: 0, ui: { dodgeCool: false, s1Cool: false, s2Cool: false }
   };
-  stage.keeps.forEach(function (k, i) {
+  if (stage.mode === 'ctf') initCTF(stage);
+  else stage.keeps.forEach(function (k, i) {
     battle.keeps.push({ idx: i, x: k.x, y: k.y, r: 78, name: k.name, cap: k.cap || null, captured: false, progress: 0, guards: false, trickleT: 1.5 });
   });
   camX = p.x + 120; camY = p.y - 80;
@@ -978,15 +1232,22 @@ function startBattle(stageIdx) {
   clearTimeout(bannerTimer); clearTimeout(toastTimer); clearTimeout(radioTimer);
   ['banner', 'toast', 'radio', 'combo'].forEach(function (id) { $(id).classList.remove('on'); });
   $('bossBar').classList.add('hidden'); lastBossKey = '';
-  $('battleHint').classList.toggle('hidden', stageIdx !== 0);
+  $('battleHint').classList.toggle('hidden', isCustom || stageIdx !== 0);
   $('minimapWrap').style.display = '';
+  $('btnQuitCamp').textContent = isCustom ? 'QUIT TO SETUP' : 'QUIT TO CAMP';
   setScreen('battle');
   clearInputs();
   showStageCard(stage);
   Sound.music('battle');
   spawnInitialWave();
   syncHUD();
-  if (stageIdx === 0) setTimeout(function () { if (battle && battle.active && !battle.over) radio(heroInfo().id === 'leon' ? 'marcus' : 'leon', 'Left stick moves. Hold ATTACK. Follow the gold arrow.'); }, 2400);
+  if (isCustom) {
+    showBanner('CUSTOM BATTLE', stage.title.toUpperCase(), (CUSTOM_FIELDS[stage.field] || CUSTOM_FIELDS.woods).name + ' · ' + (stage.diff || 'normal').toUpperCase(), 2200, false);
+    setTimeout(function () {
+      if (battle && battle.active && !battle.over && battle.isCustom && battle.phase === 'ctf') radio('leon', 'Grab the cult flag at their base. Bring it home. Stop their flag runner.');
+    }, 2400);
+  }
+  if (!isCustom && stageIdx === 0) setTimeout(function () { if (battle && battle.active && !battle.over) radio(heroInfo().id === 'leon' ? 'marcus' : 'leon', 'Left stick moves. Hold ATTACK. Follow the gold arrow.'); }, 2400);
   lastTs = 0;
   requestAnimationFrame(frame);
 }
@@ -1006,21 +1267,26 @@ function makeEnemy(kind, x, y, opts) {
     bossPhase: 1, invulnT: 0, enraged: false, summoned: 0, hitFlash: 0
   };
   if (kind === 'grunt') {
-    e.hp = 40 + s * 18; e.dmg = 8 + s * 1.6; e.speed = 92 + s * 4; e.r = 14; e.h = 40; e.reach = 54; e.windMax = 0.56; e.atkT = rnd(0.35, 1.5);
+    e.hp = 46 + s * 22; e.dmg = 9 + s * 1.9; e.speed = 96 + s * 5; e.r = 14; e.h = 40; e.reach = 54; e.windMax = 0.52; e.atkT = rnd(0.3, 1.3);
   } else if (kind === 'runner') {
-    e.hp = 28 + s * 12; e.dmg = 7 + s * 1.4; e.speed = 150 + s * 5; e.r = 12; e.h = 35; e.reach = 48; e.windMax = 0.4; e.atkT = rnd(0.3, 1.1);
+    e.hp = 32 + s * 14; e.dmg = 8 + s * 1.6; e.speed = 158 + s * 6; e.r = 12; e.h = 35; e.reach = 48; e.windMax = 0.38; e.atkT = rnd(0.25, 1.0);
   } else if (kind === 'slinger') {
-    e.hp = 34 + s * 16; e.dmg = 8 + s * 1.6; e.speed = 76 + s * 2; e.r = 13; e.h = 40; e.reach = 260; e.windMax = 0.82; e.atkT = rnd(1.0, 2.2); e.superArmor = false;
+    e.hp = 38 + s * 18; e.dmg = 9 + s * 1.8; e.speed = 80 + s * 2.5; e.r = 13; e.h = 40; e.reach = 260; e.windMax = 0.76; e.atkT = rnd(0.8, 1.9); e.superArmor = false;
   } else if (kind === 'brute') {
-    e.hp = 120 + s * 48; e.dmg = 14 + s * 2.4; e.speed = 68 + s * 2; e.r = 22; e.h = 57; e.reach = 66; e.windMax = 0.8; e.atkT = rnd(0.6, 1.6); e.superArmor = true;
+    e.hp = 140 + s * 56; e.dmg = 16 + s * 2.7; e.speed = 72 + s * 2.5; e.r = 22; e.h = 57; e.reach = 66; e.windMax = 0.74; e.atkT = rnd(0.5, 1.4); e.superArmor = true;
   } else if (kind === 'captain' || kind === 'boss') {
     var cfg = CAPTAINS[opts.capKey] || CAPTAINS.rocco;
-    var baseCap = 250 + s * 100;
+    var baseCap = 300 + s * 120;
     e.cfg = cfg; e.kind = cfg.boss ? 'boss' : 'captain'; e.capKey = opts.capKey; e.superArmor = true;
     e.hp = Math.round(baseCap * cfg.hpMul); e.maxHp = e.hp;
-    e.dmg = (12 + s * 2.0) * cfg.dmgMul; e.speed = (cfg.boss ? 86 : 94) + s * 3;
-    e.r = cfg.boss ? 31 : 23; e.h = 58 * cfg.scale; e.reach = cfg.boss ? 104 : 76; e.windMax = 0.62; e.atkT = rnd(0.4, 1.1); e.specialT = rnd(2.6, 4.2);
+    e.dmg = (14 + s * 2.3) * cfg.dmgMul; e.speed = (cfg.boss ? 92 : 100) + s * 3.5;
+    e.r = cfg.boss ? 31 : 23; e.h = 58 * cfg.scale; e.reach = cfg.boss ? 104 : 76; e.windMax = 0.58; e.atkT = rnd(0.35, 1.0); e.specialT = rnd(2.2, 3.8);
     e.scale = cfg.scale; e.name = cfg.name; e.title = cfg.title; e.special = cfg.special; e.color = cfg.color;
+  }
+  if (!e.cfg) e.maxHp = e.hp;
+  if (battle && battle.isCustom) {
+    var dmHp = battle.diffHp || 1, dmDmg = battle.diffDmg || 1;
+    e.hp *= dmHp; if (e.maxHp) e.maxHp *= dmHp; e.dmg *= dmDmg;
   }
   e.hp = Math.max(1, Math.round(e.hp)); e.maxHp = Math.max(1, Math.round(e.maxHp || e.hp));
   battle.enemies.push(e);
@@ -1063,7 +1329,7 @@ function rollKind() {
 function spawnInitialWave() {
   var pts = battle.stage.spawns;
   for (var i = 0; i < pts.length; i++) {
-    var n = i === 0 ? 5 : 3;
+    var n = i === 0 ? 6 : 4;
     for (var j = 0; j < n; j++) {
       var e = spawnAt(i === 0 ? 'grunt' : rollKind(), pts[i].x + rnd(-45, 45), pts[i].y + rnd(-45, 45));
     }
@@ -1083,13 +1349,13 @@ function spawnWaveLogic(dt) {
       officerBanner(cap);
       return;
     }
-    var target = Math.min(30 + s * 2, 40);
+    var target = Math.min(36 + s * 3, 52);
     battle.spawnT -= dt;
     if (battle.spawnT <= 0) {
-      battle.spawnT = 0.5;
+      battle.spawnT = 0.44;
       var regs = aliveRegularCount();
-      if (regs < target && aliveCount() < 62) {
-        var batch = Math.min(5, target - regs);
+      if (regs < target && aliveCount() < 70) {
+        var batch = Math.min(6, target - regs);
         var pt = farSpawnPoint(360);
         for (var i = 0; i < batch; i++) {
           var a = Math.random() * TAU, rr = rnd(10, 54);
@@ -1100,20 +1366,30 @@ function spawnWaveLogic(dt) {
   } else if (battle.phase === 'keeps') {
     battle.spawnT -= dt;
     if (battle.spawnT <= 0) {
-      battle.spawnT = 2.8;
-      if (aliveRegularCount() < 7 && aliveCount() < 56) {
+      battle.spawnT = 2.4;
+      if (aliveRegularCount() < 8 && aliveCount() < 62) {
         var pt2 = farSpawnPoint(420);
-        var n2 = rndInt(1, 2);
+        var n2 = rndInt(2, 3);
         for (var j = 0; j < n2; j++) spawnAt(rollKind(), pt2.x + rnd(-36, 36), pt2.y + rnd(-36, 36));
+      }
+    }
+  } else if (battle.phase === 'ctf') {
+    battle.spawnT -= dt;
+    if (battle.spawnT <= 0) {
+      battle.spawnT = 2.4;
+      if (aliveRegularCount() < 9 && aliveCount() < 48) {
+        var pt2c = farSpawnPoint(420);
+        var n2c = rndInt(1, 3);
+        for (var jc = 0; jc < n2c; jc++) spawnAt(rollKind(), pt2c.x + rnd(-36, 36), pt2c.y + rnd(-36, 36));
       }
     }
   } else if (battle.phase === 'finish') {
     battle.spawnT -= dt;
     if (battle.spawnT <= 0) {
-      battle.spawnT = 2.4;
-      if (aliveRegularCount() < 7 && aliveCount() < 22) {
+      battle.spawnT = 2.1;
+      if (aliveRegularCount() < 8 && aliveCount() < 26) {
         var pt3 = farSpawnPoint(380);
-        for (var k = 0; k < 2; k++) spawnAt(rollKind(), pt3.x + rnd(-30, 30), pt3.y + rnd(-30, 30));
+        for (var k = 0; k < 3; k++) spawnAt(rollKind(), pt3.x + rnd(-30, 30), pt3.y + rnd(-30, 30));
       }
     }
   }
@@ -1137,7 +1413,7 @@ function beginKeeps() {
   battle.keeps.forEach(function (k) {
     if (k.guards) return;
     k.guards = true;
-    var count = 5 + Math.min(2, s);
+    var count = 6 + Math.min(2, s);
     for (var i = 0; i < count; i++) {
       var a = Math.random() * TAU, rr = rnd(30, 106);
       spawnAt('grunt', k.x + Math.cos(a) * rr, k.y + Math.sin(a) * rr, { keepIdx: k.idx, guard: true });
@@ -1193,7 +1469,7 @@ function captureKeep(k) {
   battle.rings.push({ x: k.x, y: k.y, r: 78, life: 0.9, max: 0.9, color: '#ffd76a', type: 'capture' });
   floater(k.x, k.y - 50, 'OUTPOST SECURED', '#ffe08a', 1.5, true);
   showToast('OUTPOST SECURED · ' + k.name + '  +25 SCRAP', 'good');
-  radio(heroInfo().id, pick(['Outpost is ours.', 'Night Trail? No. Marcus Trail.', 'One more ring for the rabbits to cry about.']));
+  radio(heroInfo().id, pick(['Outpost is ours.', 'One more ring for the rabbits to cry about.', 'That ring is ours now.']));
   Sound.play('capture');
   if (battle.keeps.every(function (x) { return x.captured; })) {
     setTimeout(function () { if (battle && battle.active && !battle.over && battle.phase === 'keeps') beginFinish(); }, 650);
@@ -1247,10 +1523,132 @@ function updateKeeps(dt) {
   }
 }
 
+/* ---------------- capture the flag (custom battles) ---------------- */
+function initCTF(stage) {
+  var c = stage.ctf;
+  var d = CUSTOM_DIFFS[stage.diff] || CUSTOM_DIFFS.normal;
+  battle.phase = 'ctf';
+  battle.ctf = {
+    home: { x: c.home.x, y: c.home.y, r: 80, name: 'Sun N Fun Flag' },
+    away: { x: c.away.x, y: c.away.y, r: 80, name: 'Cult Flag' },
+    target: clamp(parseInt(c.captures, 10) || 2, 1, 3),
+    score: { player: 0, enemy: 0 },
+    homeAtBase: true, enemyHasHome: false, playerHasAway: false,
+    carrier: null, carrierT: d.carrierT, warnT: 0
+  };
+}
+function ctfCarrierDelay() {
+  var d = CUSTOM_DIFFS[battle.stage.diff] || CUSTOM_DIFFS.normal;
+  return Math.max(3.2, d.carrierT);
+}
+function spawnFlagRunner() {
+  if (!battle || !battle.ctf || battle.over) return;
+  var ctf = battle.ctf;
+  var e = spawnAt('runner', ctf.away.x + rnd(-26, 26), ctf.away.y + rnd(18, 46));
+  e.flagRunner = true; e.carrying = false;
+  e.hp = Math.round(e.hp * 1.7); e.maxHp = e.hp; e.speed += 10;
+  e.name = 'Flag Runner'; e.title = 'Cult Flag Runner'; e.color = '#ff5a3a'; e.drop = false;
+  ctf.carrier = e;
+  showToast('FLAG RUNNER HEADS FOR YOUR FLAG!', 'red');
+  radio('bunny', pick(['Go get their flag, boys!', 'Snatch it and run!', 'Dude. Nobody guards their flag?']));
+  Sound.play('officer');
+  battle.rings.push({ x: ctf.away.x, y: ctf.away.y, r: ctf.away.r, life: 0.5, max: 0.5, color: '#ff5a3a', type: 'capture' });
+}
+function moveFlagRunner(e, dt) {
+  if (!battle || !battle.ctf || battle.over) return;
+  var ctf = battle.ctf;
+  e.state = 'chase'; e.spName = null; e.walk = 1;
+  var tx = e.carrying ? ctf.away.x : ctf.home.x;
+  var ty = e.carrying ? ctf.away.y : ctf.home.y;
+  var dx = tx - e.x, dy = ty - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+  e.face = dx < 0 ? -1 : 1;
+  e.x = clamp(e.x + dx / d * e.speed * dt, WORLD_PAD, WORLD_W - WORLD_PAD);
+  e.y = clamp(e.y + dy / d * e.speed * dt, WORLD_PAD, WORLD_H - WORLD_PAD);
+  if (!e.carrying) {
+    if (ctf.homeAtBase && dist2(e.x, e.y, ctf.home.x, ctf.home.y) < (ctf.home.r - 16) * (ctf.home.r - 16)) {
+      ctf.homeAtBase = false; ctf.enemyHasHome = true; e.carrying = true;
+      showBanner('YOUR FLAG IS TAKEN', 'STOP THE FLAG RUNNER', 'Kill him before he reaches the cult base.', 2000, true);
+      radio('bunny', pick(['Run, rabbit, run!', 'Dude. They left the flag wide open.', 'Bring it home, boys!']));
+      Sound.play('officer');
+      battle.rings.push({ x: ctf.home.x, y: ctf.home.y, r: ctf.home.r, life: 0.5, max: 0.5, color: '#ff5a3a', type: 'capture' });
+    }
+  } else if (dist2(e.x, e.y, ctf.away.x, ctf.away.y) < (ctf.away.r - 16) * (ctf.away.r - 16)) {
+    enemyFlagScore(e);
+  }
+}
+function enemyFlagScore(e) {
+  var ctf = battle && battle.ctf; if (!ctf || battle.over) return;
+  ctf.score.enemy++;
+  ctf.enemyHasHome = false; ctf.homeAtBase = true; ctf.carrier = null;
+  if (e) { e.dead = true; e.carrying = false; }
+  ctf.carrierT = ctfCarrierDelay();
+  battle.rings.push({ x: ctf.away.x, y: ctf.away.y, r: ctf.away.r, life: 0.7, max: 0.7, color: '#ff5a3a', type: 'capture' });
+  floater(ctf.away.x, ctf.away.y - 60, 'CULT CAPTURE', '#ff9272', 1.6, true);
+  showBanner('THE CULT SCORED', ctf.score.player + ' — ' + ctf.score.enemy, 'Get your flag back. Run theirs home.', 2000, true);
+  radio('bunny', pick(['Haha! Rabbit wins!', 'Dude. That was too easy.', 'One more and this is over!']));
+  Sound.play('officer'); shakeCam(8, 0.3);
+  if (ctf.score.enemy >= ctf.target) {
+    loseBattle('DEFEAT', 'THE CULT TOOK THE FLAG', 'They reached ' + ctf.target + ' capture' + (ctf.target > 1 ? 's' : '') + ' first.');
+  }
+}
+function updateCTF(dt) {
+  if (!battle || battle.phase !== 'ctf' || !battle.ctf) return;
+  var ctf = battle.ctf, p = battle.player;
+  if (ctf.warnT > 0) ctf.warnT -= dt;
+  /* flag runner died */
+  if (ctf.carrier && ctf.carrier.dead) {
+    if (ctf.enemyHasHome) {
+      ctf.enemyHasHome = false; ctf.homeAtBase = true;
+      showToast('YOUR FLAG IS BACK!', 'good');
+      floater(ctf.home.x, ctf.home.y - 60, 'FLAG RETURNED', '#9ff0b5', 1.2, true);
+      battle.rings.push({ x: ctf.home.x, y: ctf.home.y, r: ctf.home.r, life: 0.5, max: 0.5, color: '#ffd76a', type: 'capture' });
+      Sound.play('capture');
+    }
+    ctf.carrier = null;
+    ctf.carrierT = ctfCarrierDelay();
+  }
+  if (battle.over || p.dead) return;
+  /* grab the cult flag */
+  if (!ctf.playerHasAway && dist2(p.x, p.y, ctf.away.x, ctf.away.y) < (ctf.away.r - 10) * (ctf.away.r - 10)) {
+    ctf.playerHasAway = true;
+    floater(p.x, p.y - 84, 'CULT FLAG TAKEN', '#ffb79f', 1.4, true);
+    showToast('RUN IT HOME! YOUR FLAG MUST BE AT BASE', 'good');
+    Sound.play('capture');
+    battle.rings.push({ x: p.x, y: p.y, r: 70, life: 0.5, max: 0.5, color: '#ffd76a', type: 'capture' });
+  }
+  /* deliver the cult flag to the Sun N Fun base */
+  if (ctf.playerHasAway && dist2(p.x, p.y, ctf.home.x, ctf.home.y) < (ctf.home.r - 10) * (ctf.home.r - 10)) {
+    if (ctf.homeAtBase) {
+      ctf.score.player++; ctf.playerHasAway = false;
+      battle.rings.push({ x: ctf.home.x, y: ctf.home.y, r: ctf.home.r, life: 0.7, max: 0.7, color: '#ffd76a', type: 'capture' });
+      floater(ctf.home.x, ctf.home.y - 60, 'CAPTURED!', '#ffe08a', 1.6, true);
+      showBanner('FLAG CAPTURED', ctf.score.player + ' — ' + ctf.score.enemy, 'First to ' + ctf.target + ' captures wins.', 2000, false);
+      Sound.play('capture');
+      for (var k = 0; k < 10; k++) spawnSpark(ctf.home.x + rnd(-40, 40), ctf.home.y - rnd(10, 60), '#ffd76a', 2, -70);
+      if (ctf.score.player >= ctf.target) { winBattle(); return; }
+    } else if (ctf.warnT <= 0) {
+      ctf.warnT = 2.4;
+      showToast('YOUR FLAG IS STOLEN — STOP THE RUNNER FIRST', 'red');
+      Sound.play('ui');
+    }
+  }
+  /* the cult sends a new flag runner while your flag is home */
+  if (!ctf.carrier && ctf.homeAtBase) {
+    ctf.carrierT -= dt;
+    if (ctf.carrierT <= 0) spawnFlagRunner();
+  }
+}
+
 /* ---------------- target + HUD ---------------- */
 function getTarget() {
   if (!battle || !battle.active) return null;
   var p = battle.player, es = battle.enemies, i;
+  if (battle.phase === 'ctf' && battle.ctf) {
+    var ctf = battle.ctf;
+    if (ctf.enemyHasHome && ctf.carrier && !ctf.carrier.dead) return { x: ctf.carrier.x, y: ctf.carrier.y, kind: 'flagcarrier', e: ctf.carrier };
+    if (ctf.playerHasAway) return { x: ctf.home.x, y: ctf.home.y, kind: 'flag', base: ctf.home };
+    return { x: ctf.away.x, y: ctf.away.y, kind: 'flag', base: ctf.away };
+  }
   if (battle.phase === 'keeps') {
     var bk = null, bd = 1e9;
     for (i = 0; i < battle.keeps.length; i++) {
@@ -1290,6 +1688,20 @@ function updateObjectiveUI() {
     t.textContent = cap ? (cap.name + ' · ' + cap.title) : 'Clear the outer line';
     pr.textContent = battle.phaseKos + ' / ' + battle.routGoal + ' routed';
     pf.style.width = clamp(battle.phaseKos / battle.routGoal * 100, 0, 100) + '%';
+  } else if (battle.phase === 'ctf' && battle.ctf) {
+    var ctf = battle.ctf;
+    k.textContent = 'CAPTURE THE FLAG · ' + ctf.score.player + ' — ' + ctf.score.enemy;
+    if (ctf.playerHasAway) {
+      t.textContent = ctf.homeAtBase ? 'Run the cult flag to your base' : 'Your flag is stolen. Free it first!';
+      pr.textContent = ctf.homeAtBase ? 'DELIVER IT HOME' : 'STOP THE FLAG RUNNER';
+    } else if (ctf.enemyHasHome) {
+      t.textContent = 'Stop the runner and get your flag back';
+      pr.textContent = 'YOUR FLAG IS STOLEN';
+    } else {
+      t.textContent = 'Grab the cult flag at their base';
+      pr.textContent = ctf.score.player + ' / ' + ctf.target + ' CAPTURES';
+    }
+    pf.style.width = clamp(ctf.score.player / ctf.target * 100, 0, 100) + '%';
   } else if (battle.phase === 'keeps') {
     var tg = getTarget();
     k.textContent = 'TAKE THE OUTPOSTS · ' + battle.keepsCaptured + ' / ' + battle.keeps.length;
@@ -1367,6 +1779,7 @@ function syncHUD() {
   $('musouBar').classList.toggle('full', ready);
   var mw = (hero.musouWord || 'MAYHAM');
   $('musouText').textContent = isMayham ? (mw + ' MODE!') : (ready ? (mw + ' READY!') : (mw + ' ' + Math.floor(p.musou) + '%'));
+  if ($('keyMusouHint')) $('keyMusouHint').innerHTML = '<b>R</b> ' + esc(mw);
   $('koNum').textContent = fmt(battle.kos);
   $('timeNum').textContent = fmtTime(battle.time);
   updateObjectiveUI();
@@ -1595,6 +2008,7 @@ function updateBattle(dt) {
   updateProjectiles(dt);
   updateQueued(dt);
   updateKeeps(dt);
+  updateCTF(dt);
   spawnWaveLogic(dt);
   if (battle.comboTimer > 0) { battle.comboTimer -= dt; if (battle.comboTimer <= 0) battle.combo = 0; }
   if (battle.phase === 'rout' && battle.phaseKos >= battle.routGoal) {
@@ -1653,7 +2067,10 @@ function updatePlayer(dt) {
   p.spinT = tick(p.spinT); p.shieldT = tick(p.shieldT);
   if (p.chainT > 0) { p.chainT -= dt; if (p.chainT <= 0) { p.chainStep = -1; p.chain = 0; } }
   if (p.dead) return;
-  var iv = inputVec(), st = battle.stats, speed = 214 * (p.musouT > 0 ? 1.16 : 1) * heroInfo().mods.speed;
+  var hm = heroInfo().mods;
+  var iv = inputVec(), st = battle.stats, speed = 214 * (p.musouT > 0 ? 1.16 : 1) * hm.speed;
+  if (battle.ctf && battle.ctf.playerHasAway) speed *= 0.86;
+  if (hm.regen && p.hp > 0 && p.hp < p.maxHp && p.hurtT <= 0) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * hm.regen * dt);
 
   if (p.musouT > 0) {
     p.musouT -= dt;
@@ -1712,6 +2129,8 @@ function gainMusou(v) {
 
 function doBasicAttack() {
   var p = battle.player, st = battle.stats, es = battle.enemies, i;
+  var hm = heroInfo().mods;
+  if (hm.ranged) { doRangedAttack(hm); return; }
   var tgt = autoFace(185);
   if (!tgt) {
     var iv = inputVec();
@@ -1726,7 +2145,7 @@ function doBasicAttack() {
   var range = (isFin ? 116 : 95) + st.reach * (isFin ? 1 : 0.6) + (isFin ? 12 : 0);
   var half = isFin ? Math.PI : 1.02;
   p.chainT = 0.95;
-  p.attackCd = isFin ? 0.4 : 0.265;
+  p.attackCd = (isFin ? 0.4 : 0.265) * (hm.atkCd || 1);
   if (isFin) p.spinT = 0.32;
   battle.slashes.push({ x: p.x, y: p.y, ang: p.facing, range: range, half: half, life: isFin ? 0.26 : 0.17, max: isFin ? 0.26 : 0.17, step: isFin ? 3 : step, dir: (p.chain % 2 ? 1 : -1) });
   p.chain++;
@@ -1745,6 +2164,35 @@ function doBasicAttack() {
   if (isFin) { Sound.play('heavy'); shakeCam(5, 0.16); spawnDust(p.x, p.y + 8, '#d7b98a', 3); }
   else Sound.play('swing');
   if (hitAny && Math.random() < 0.75) Sound.play('hit');
+}
+
+function doRangedAttack(hm) {
+  var p = battle.player, st = battle.stats;
+  var tgt = autoFace(560);
+  if (!tgt) {
+    var iv = inputVec();
+    if (iv.len > 0.2) p.facing = Math.atan2(iv.y, iv.x);
+  }
+  if (p.chainT <= 0) { p.chainStep = -1; p.chain = 0; }
+  p.chainStep++;
+  var maxStep = save.level >= 2 ? 3 : 2;
+  if (p.chainStep > maxStep) p.chainStep = 0;
+  var step = p.chainStep, isFin = (maxStep === 3 && step === 3);
+  var mult = isFin ? 1.75 : [0.86, 0.96, 1.1][step];
+  var ang = p.facing;
+  var sx = p.x + Math.cos(ang) * 24, sy = p.y - 34 + Math.sin(ang) * 24;
+  var speed = isFin ? 1010 : 940;
+  battle.projectiles.push({
+    x: sx, y: sy, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+    r: isFin ? 8 : 6, dmg: st.atk * mult * (isFin ? st.skillMul : 1), life: isFin ? 0.72 : 0.62, max: 0.62,
+    color: isFin ? '#fff0b0' : '#ffd76a', ang: ang, spin: 0, dead: false, friendly: true,
+    pierce: isFin ? 3 : 1, hits: [], heavy: isFin, kb: isFin ? 360 : 150, stun: isFin ? 0.25 : 0
+  });
+  battle.slashes.push({ x: p.x, y: p.y, ang: ang, range: 58, half: 0.14, life: 0.1, max: 0.1, step: 9, dir: 1 });
+  p.chainT = 0.95;
+  p.attackCd = (isFin ? 0.44 : 0.29) * (hm.atkCd || 1);
+  spawnSpark(sx, sy, '#ffe08a', isFin ? 4 : 2, -20);
+  if (isFin) { Sound.play('heavy'); shakeCam(4, 0.12); } else Sound.play('swing');
 }
 
 function tryDodge() {
@@ -1766,7 +2214,7 @@ function trySkill1() {
   autoFace(235);
   p.skill1Cd = 7 * (save.level >= 11 ? 0.8 : 1) * hm.skillCd;
   p.spinT = 0.42; p.attackCd = Math.max(p.attackCd, 0.34); p.chainT = 0; p.chainStep = -1;
-  var radius = (134 + (st.reach > 0 ? 6 : 0)) * hm.spinR;
+  var radius = hm.ranged ? 300 * hm.spinR : (134 + (st.reach > 0 ? 6 : 0)) * hm.spinR;
   battle.slashes.push({ x: p.x, y: p.y, ang: p.facing, range: radius, half: Math.PI, life: 0.36, max: 0.36, step: 9, dir: 1 });
   battle.rings.push({ x: p.x, y: p.y, r: radius, life: 0.38, max: 0.38, color: '#ffd76a', type: 'spin' });
   var any = 0, dmg = st.atk * 1.65 * st.skillMul * hm.spinDmg;
@@ -1795,7 +2243,7 @@ function trySkill2() {
   if (p.dead || p.slamT > 0 || p.musouT > 0) return;
   if (save.level < 3) { showToast(hero.e.toUpperCase() + ' UNLOCKS AT LV 3', 'red'); Sound.play('ui'); return; }
   if (p.skill2Cd > 0) return;
-  var tgt = autoFace(250);
+  var tgt = autoFace(hm.ranged ? 520 : 250);
   var tx, ty;
   if (tgt) { tx = clamp(tgt.x, WORLD_PAD, WORLD_W - WORLD_PAD); ty = clamp(tgt.y, WORLD_PAD, WORLD_H - WORLD_PAD); }
   else {
@@ -1803,13 +2251,23 @@ function trySkill2() {
     if (iv.len > 0.2) p.facing = Math.atan2(iv.y, iv.x);
     tx = p.x + Math.cos(p.facing) * 112; ty = p.y + Math.sin(p.facing) * 112;
   }
-  var dx = tx - p.x, dy = ty - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, maxD = 175;
+  var dx = tx - p.x, dy = ty - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1, maxD = hm.ranged ? 480 : 175;
   if (d > maxD) { tx = p.x + dx / d * maxD; ty = p.y + dy / d * maxD; }
   tx = clamp(tx, WORLD_PAD, WORLD_W - WORLD_PAD); ty = clamp(ty, WORLD_PAD, WORLD_H - WORLD_PAD);
   p.facing = Math.atan2(ty - p.y, tx - p.x);
-  p.slamSx = p.x; p.slamSy = p.y; p.slamX = tx; p.slamY = ty; p.slamDur = 0.24; p.slamT = 0.24;
   p.skill2Cd = 11 * (save.level >= 11 ? 0.8 : 1) * hm.skillCd; p.chainT = 0; p.chainStep = -1;
-  battle.queued.push({ type: 'slam', x: tx, y: ty, r: 130, t: 0.24, dur: 0.24, dmg: st.atk * 2.3 * st.skillMul * hm.slamDmg, stun: 1.25 });
+  if (hm.ranged) {
+    battle.queued.push({ type: 'slam', x: tx, y: ty, r: 150, t: 0.3, dur: 0.3, dmg: st.atk * 2.3 * st.skillMul * hm.slamDmg, stun: 1.25 });
+    battle.rings.push({ x: tx, y: ty, r: 150, life: 0.3, max: 0.3, color: '#ffd76a', type: 'capture' });
+  } else {
+    p.slamSx = p.x; p.slamSy = p.y; p.slamX = tx; p.slamY = ty; p.slamDur = 0.24; p.slamT = 0.24;
+    battle.queued.push({ type: 'slam', x: tx, y: ty, r: 130, t: 0.24, dur: 0.24, dmg: st.atk * 2.3 * st.skillMul * hm.slamDmg, stun: 1.25 });
+  }
+  if (hm.healOnE) {
+    var healE = Math.round(p.maxHp * hm.healOnE);
+    p.hp = Math.min(p.maxHp, p.hp + healE);
+    floater(p.x, p.y - 82, '+' + healE + ' PATCHED UP', '#9ff0b5', 1.1, true);
+  }
   Sound.play('skill');
 }
 
@@ -1948,7 +2406,7 @@ function checkAllies() {
   if (p.dead || p.hp <= 0) return;
   if (!a.clyde && p.hp < max * 0.55 && heroInfo().id !== 'clyde') {
     a.clyde = true; p.shieldT = 5;
-    radio('clyde', pick(['Tailgate\'s up! Get behind me!', 'I got you, Marcus! Shield\'s live!']));
+    radio('clyde', pick(['Tailgate\'s up! Get behind me!', 'I got you! Shield\'s live!']));
     Sound.play('skill');
     floater(p.x, p.y - 84, 'CLYDE\'S TAILGATE SHIELD', '#9fe0ff', 1.3, true);
     battle.rings.push({ x: p.x, y: p.y, r: 74, life: 0.55, max: 0.55, color: '#9fe0ff', type: 'shield' });
@@ -1957,7 +2415,7 @@ function checkAllies() {
     a.april = true;
     var heal = Math.round(max * 0.35);
     p.hp = Math.min(max, p.hp + heal);
-    radio('april', pick(['Hold still, big man. Patching you up.', 'Medkit, now. Don\'t make me chase you.']));
+    radio('april', pick(['Hold still. Patching you up.', 'Medkit, now. Don\'t make me chase you.']));
     Sound.play('heal');
     floater(p.x, p.y - 84, '+' + heal + ' · APRIL\'S MEDKIT', '#9ff0b5', 1.45, true);
     battle.rings.push({ x: p.x, y: p.y, r: 66, life: 0.55, max: 0.55, color: '#9ff0b5', type: 'shield' });
@@ -1997,7 +2455,7 @@ function updateAssists(dt) {
     if (a.ali <= 0) {
       a.ali = 0;
       battle.queued.push({ type: 'crate', x: p.x, y: p.y, t: 0.7, dur: 0.7, r: 46 });
-      radio('ali', pick(['Crate inbound! Try to be under it.', 'Supply drop, big man. Don\'t waste it.', 'I rigged a little pick-me-up. Catch.']));
+      radio('ali', pick(['Crate inbound! Try to be under it.', 'Supply drop. Don\'t waste it.', 'I rigged a little pick-me-up. Catch.']));
     }
   }
 }
@@ -2098,7 +2556,7 @@ function executeSpecial(e) {
   }
   e.state = 'recover';
   e.t = e.kind === 'boss' ? (e.bossPhase === 3 ? 0.55 : 0.72) : 0.82;
-  e.specialT = e.kind === 'boss' ? (e.bossPhase === 1 ? 4.7 : (e.bossPhase === 2 ? 3.9 : 3.1)) : rnd(5.0, 6.8);
+  e.specialT = e.kind === 'boss' ? (e.bossPhase === 1 ? 4.1 : (e.bossPhase === 2 ? 3.4 : 2.7)) : rnd(4.2, 5.8);
   e.spName = null;
 }
 
@@ -2153,6 +2611,7 @@ function updateEnemies(dt) {
     e.face = dx < 0 ? -1 : 1; e.dist = d; e.ang = ang; e.walk = 0;
     if (p.dead || e.invulnT > 0) continue;
     if (e.stunT > 0) { e.state = 'chase'; e.spName = null; continue; }
+    if (e.flagRunner) { moveFlagRunner(e, dt); continue; }
     if (e.atkT > 0) e.atkT -= dt;
     if (e.specialT > 0) e.specialT -= dt;
     var ux = dx / d, uy = dy / d;
@@ -2195,7 +2654,7 @@ function updateEnemies(dt) {
       if (e.t <= 0) {
         if (e.attackKind === 'shot') {
           spawnProjectile(e, e.aimAng, e.dmg * 0.9, e.kind === 'captain' ? 330 : 305, e.kind === 'captain');
-          e.state = 'recover'; e.t = 0.5; e.atkT = e.kind === 'captain' ? rnd(1.9, 2.9) : rnd(1.7, 2.7); e.spName = null;
+          e.state = 'recover'; e.t = 0.44; e.atkT = e.kind === 'captain' ? rnd(1.5, 2.4) : rnd(1.3, 2.1); e.spName = null;
           Sound.play('swing');
         } else {
           var reach = e.reach + p.r + 6;
@@ -2205,7 +2664,7 @@ function updateEnemies(dt) {
           }
           e.state = 'recover';
           e.t = (e.kind === 'captain' || e.kind === 'boss') ? 0.62 : (e.kind === 'runner' ? 0.36 : 0.52);
-          e.atkT = (e.kind === 'captain' || e.kind === 'boss') ? rnd(1.1, 1.8) : rnd(1.1, 2.0);
+          e.atkT = (e.kind === 'captain' || e.kind === 'boss') ? rnd(0.85, 1.5) : rnd(0.9, 1.7);
           e.spName = null;
           Sound.play('swing');
         }
@@ -2249,15 +2708,30 @@ function updateEnemies(dt) {
 }
 
 function updateProjectiles(dt) {
-  var prs = battle.projectiles, p = battle.player;
+  var prs = battle.projectiles, p = battle.player, es = battle.enemies;
   if (!prs.length) return;
   for (var i = 0; i < prs.length; i++) {
     var pr = prs[i]; if (pr.dead) continue;
     pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt; pr.spin += dt * 9;
-    if (Math.random() < dt * 26) spawnSpark(pr.x, pr.y, pr.color, 1, 0);
-    if (!p.dead && !battle.over && dist2(pr.x, pr.y, p.x, p.y) < (pr.r + p.r - 5) * (pr.r + p.r - 5)) {
-      hurtPlayer(pr.dmg, pr.x - pr.vx * 0.08, pr.y - pr.vy * 0.08, { dodgeMsg: true });
-      pr.dead = true;
+    if (pr.friendly) {
+      for (var e = 0; e < es.length; e++) {
+        var en = es[e]; if (en.dead) continue;
+        if (pr.hits && pr.hits.indexOf(en) !== -1) continue;
+        if (dist2(pr.x, pr.y, en.x, en.y - en.h * 0.42) < (pr.r + en.r + 10) * (pr.r + en.r + 10)) {
+          hurtEnemy(en, pr.dmg, { heavy: pr.heavy, kb: pr.kb, src: 'basic', stun: pr.stun || 0 });
+          if (pr.hits) pr.hits.push(en);
+          spawnSpark(pr.x, pr.y, '#ffe08a', 3);
+          Sound.play('hit');
+          pr.pierce = (pr.pierce || 1) - 1;
+          if (pr.pierce <= 0) { pr.dead = true; break; }
+        }
+      }
+    } else {
+      if (Math.random() < dt * 26) spawnSpark(pr.x, pr.y, pr.color, 1, 0);
+      if (!p.dead && !battle.over && dist2(pr.x, pr.y, p.x, p.y) < (pr.r + p.r - 5) * (pr.r + p.r - 5)) {
+        hurtPlayer(pr.dmg, pr.x - pr.vx * 0.08, pr.y - pr.vy * 0.08, { dodgeMsg: true });
+        pr.dead = true;
+      }
     }
     if (pr.life <= 0 || pr.x < 20 || pr.x > WORLD_W - 20 || pr.y < 20 || pr.y > WORLD_H - 20) pr.dead = true;
   }
@@ -2317,7 +2791,15 @@ function playerDown() {
   p.dead = true; p.hp = 0; p.musouT = 0;
   battle.over = true; battle.won = false; battle.endT = 1.3; battle.endShown = false;
   battle.combo = 0; clearInputs();
-  showBanner('DOWN', heroInfo().name.toUpperCase() + ' IS DOWN', 'The rabbits got him. This time.', 1600, true);
+  showBanner('DOWN', heroInfo().name.toUpperCase() + ' IS DOWN', 'The rabbits got you. This time.', 1600, true);
+  Sound.play('lose'); Sound.music('none'); shakeCam(9, 0.3);
+}
+function loseBattle(kicker, title, sub) {
+  if (!battle || battle.over) return;
+  battle.over = true; battle.won = false; battle.endT = 1.2; battle.endShown = false;
+  battle.combo = 0; clearInputs();
+  $('bossBar').classList.add('hidden'); $('combo').classList.remove('on'); $('lowHp').classList.remove('on');
+  showBanner(kicker || 'DEFEAT', title || 'DEFEAT', sub || '', 1900, true);
   Sound.play('lose'); Sound.music('none'); shakeCam(9, 0.3);
 }
 function winBattle() {
@@ -2448,8 +2930,8 @@ function buildGround(stage) {
   paintPaths(c, stage, th, rng);
   paintThemeGround(c, stage, th, rng);
 
-  /* outpost clearings */
-  stage.keeps.forEach(function (k) {
+  /* outpost / flag base clearings */
+  (stage.keeps || []).concat(stage.bases || []).forEach(function (k) {
     gEll(c, k.x, k.y, 122, 96, hexA('#d7b98a', 0.09), hexA('#d7b98a', 0.16), 3);
     gEll(c, k.x, k.y, 88, 68, hexA('#d7b98a', 0.08), null, 0);
   });
@@ -2474,11 +2956,14 @@ function buildGround(stage) {
 }
 
 function paintPaths(c, stage, th, rng) {
-  var pts = [stage.start].concat(stage.keeps); if (stage.finalAt) pts.push(stage.finalAt);
+  var keeps = stage.keeps || [], bases = stage.bases || [];
+  var pts = [stage.start].concat(keeps); if (stage.finalAt) pts.push(stage.finalAt);
   var segs = [];
-  for (var i = 0; i < stage.keeps.length; i++) segs.push([stage.start, stage.keeps[i]]);
-  for (var a = 0; a < stage.keeps.length; a++) for (var b = a + 1; b < stage.keeps.length; b++) segs.push([stage.keeps[a], stage.keeps[b]]);
-  if (stage.finalAt) stage.keeps.forEach(function (k) { segs.push([k, stage.finalAt]); });
+  for (var i = 0; i < keeps.length; i++) segs.push([stage.start, keeps[i]]);
+  for (var a = 0; a < keeps.length; a++) for (var b = a + 1; b < keeps.length; b++) segs.push([keeps[a], keeps[b]]);
+  if (stage.finalAt) keeps.forEach(function (k) { segs.push([k, stage.finalAt]); });
+  bases.forEach(function (bz) { segs.push([stage.start, bz]); });
+  if (bases.length > 1) segs.push([bases[0], bases[1]]);
   function strokeSeg(sg, w, col) {
     c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(sg[0].x, sg[0].y);
@@ -2657,8 +3142,10 @@ function paintThemeGround(c, stage, th, rng) {
     /* big hollow oak near Hollow Oak */
     gTree(c, 1650, 880, 128, '#274b2e', '#122516'); gEll(c, 1650, 930, 34, 46, '#1a120c', '#0a0604', 4); gGlow(c, 1650, 930, 46, '#ffb13d', 0.25);
     /* scattered trees, avoiding objectives and paths */
-    var protectedPts = stage.keeps.concat([stage.start, stage.finalAt]);
-    var segs = []; stage.keeps.forEach(function (k) { segs.push([stage.start, k]); });
+    var protectedPts = (stage.keeps || []).concat(stage.bases || []).concat([stage.start, stage.finalAt]);
+    var segs = [];
+    (stage.keeps || []).forEach(function (k) { segs.push([stage.start, k]); });
+    (stage.bases || []).forEach(function (k) { segs.push([stage.start, k]); });
     for (i = 0; i < 70; i++) {
       x = 90 + rng() * (WORLD_W - 180); y = 90 + rng() * (WORLD_H - 180);
       var ok = true;
@@ -2771,6 +3258,18 @@ function renderBattle(dt) {
   drawMinimap(dt);
 }
 
+function drawFlagIcon(c, x, y, color) {
+  var wv = Math.sin(battle.time * 5) * 3;
+  c.save();
+  c.lineCap = 'round';
+  c.strokeStyle = '#1a0c06'; c.lineWidth = 6; c.beginPath(); c.moveTo(x - 2, y + 34); c.lineTo(x - 2, y - 28); c.stroke();
+  c.strokeStyle = '#f4e6c8'; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 2, y + 32); c.lineTo(x - 2, y - 28); c.stroke();
+  c.beginPath(); c.moveTo(x, y - 28); c.quadraticCurveTo(x + 16, y - 24 + wv, x + 30, y - 18 + wv * 0.5); c.lineTo(x + 24, y - 6 + wv * 0.4); c.quadraticCurveTo(x + 12, y - 8, x, y - 10); c.closePath();
+  c.fillStyle = color; c.fill(); c.strokeStyle = '#1a0c06'; c.lineWidth = 2.6; c.lineJoin = 'round'; c.stroke();
+  c.fillStyle = 'rgba(255,246,224,.75)'; c.beginPath(); c.arc(x + 10, y - 17 + wv * 0.4, 3, 0, TAU); c.fill();
+  c.restore();
+}
+
 function drawWorldGround() {
   var c = ctx, p = battle.player, k, i;
   /* outpost rings */
@@ -2817,19 +3316,43 @@ function drawWorldGround() {
     c.restore();
   }
 
+  /* capture-the-flag bases and flags */
+  if (battle.phase === 'ctf' && battle.ctf) {
+    var ctf = battle.ctf;
+    [ { b: ctf.home, col: '#ffd76a', colA: '#ffcf5c', name: 'SUN N FUN FLAG', status: ctf.enemyHasHome ? 'STOLEN!' : (ctf.playerHasAway ? 'YOUR BASE' : 'AT HOME') },
+      { b: ctf.away, col: '#ff6a45', colA: '#ff5a3a', name: 'CULT FLAG', status: ctf.playerHasAway ? 'YOU HAVE IT!' : 'AT THEIR BASE' } ].forEach(function (it, bi) {
+      var b = it.b, pul = 0.5 + 0.5 * Math.sin(battle.time * 5 + bi * 1.7);
+      c.fillStyle = hexA(it.colA, 0.06 + 0.05 * pul); c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill();
+      c.strokeStyle = hexA(it.col, 0.35 + 0.4 * pul); c.lineWidth = 3; c.beginPath(); c.arc(b.x, b.y, b.r + 8 + pul * 4, 0, TAU); c.stroke();
+      c.lineWidth = 4; c.strokeStyle = it.col; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.stroke();
+      c.beginPath(); c.arc(b.x, b.y, b.r - 12, 0, TAU); c.strokeStyle = hexA(it.col, 0.22); c.lineWidth = 2; c.stroke();
+      if (bi === 0 ? ctf.homeAtBase : !ctf.playerHasAway) drawFlagIcon(c, b.x, b.y - 8, bi === 0 ? '#ffd76a' : '#ff6a45');
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.font = '800 16px "Barlow Condensed","Arial Narrow",sans-serif';
+      c.lineWidth = 5; c.strokeStyle = 'rgba(8,5,4,.88)'; c.strokeText(it.name, b.x, b.y + b.r + 22);
+      c.fillStyle = '#ffe6cf'; c.fillText(it.name, b.x, b.y + b.r + 22);
+      c.font = '700 11.5px "Barlow Condensed","Arial Narrow",sans-serif';
+      c.lineWidth = 4; c.strokeStyle = 'rgba(8,5,4,.85)'; c.strokeText(it.status, b.x, b.y + b.r + 38);
+      c.fillStyle = it.col; c.fillText(it.status, b.x, b.y + b.r + 38);
+    });
+  }
+
   /* target beacon */
   var tg = getTarget();
   if (tg) {
-    if (tg.kind === 'keep' && tg.keep && !tg.keep.captured) {
-      var kk = tg.keep, bob = Math.sin(battle.time * 5) * 5;
-      c.save(); c.translate(kk.x, kk.y - kk.r - 32 + bob);
-      c.fillStyle = '#ffd76a'; c.strokeStyle = '#2a1005'; c.lineWidth = 3;
-      c.beginPath(); c.moveTo(0, 14); c.lineTo(-12, -4); c.lineTo(0, 2); c.lineTo(12, -4); c.closePath(); c.fill(); c.stroke();
-      c.restore();
-      gGlow(c, kk.x, kk.y, 120, '#ffcf5c', 0.07);
-    } else if (tg.kind === 'officer' && tg.e) {
+    if (tg.kind === 'keep' || tg.kind === 'flag') {
+      var kk = tg.kind === 'flag' ? tg.base : tg.keep;
+      if (kk && (tg.kind === 'flag' || !kk.captured)) {
+        var bob = Math.sin(battle.time * 5) * 5;
+        c.save(); c.translate(kk.x, kk.y - kk.r - 32 + bob);
+        c.fillStyle = '#ffd76a'; c.strokeStyle = '#2a1005'; c.lineWidth = 3;
+        c.beginPath(); c.moveTo(0, 14); c.lineTo(-12, -4); c.lineTo(0, 2); c.lineTo(12, -4); c.closePath(); c.fill(); c.stroke();
+        c.restore();
+        gGlow(c, kk.x, kk.y, 120, tg.kind === 'flag' ? '#ffd76a' : '#ffcf5c', 0.07);
+      }
+    } else if ((tg.kind === 'officer' || tg.kind === 'flagcarrier') && tg.e) {
       var oe = tg.e, bob2 = Math.sin(battle.time * 6) * 4;
-      gGlow(c, oe.x, oe.y, 90, '#ffcf5c', 0.12);
+      gGlow(c, oe.x, oe.y, 90, tg.kind === 'flagcarrier' ? '#ff5a3a' : '#ffcf5c', 0.12);
       c.save(); c.translate(oe.x, oe.y - oe.h - 34 + bob2);
       c.fillStyle = '#ffd76a'; c.strokeStyle = '#2a1005'; c.lineWidth = 3;
       c.beginPath(); c.moveTo(0, 12); c.lineTo(-11, -4); c.lineTo(0, 2); c.lineTo(11, -4); c.closePath(); c.fill(); c.stroke();
@@ -2968,9 +3491,21 @@ function drawMarcus(c, p) {
   else hamAng = p.facing + 0.62;
   var handX = fdir * 9 + Math.cos(hamAng) * 8, handY = -36 + Math.sin(hamAng) * 8;
 
+  var dual = !!LK.dual;
+  var offAng = 0;
+  if (dual) {
+    if (p.musouT > 0) offAng = hamAng + Math.PI;
+    else if (p.spinT > 0) offAng = hamAng + Math.PI * 0.9;
+    else if (p.chainT > 0.65) offAng = p.facing + ((p.chain % 2) ? -1 : 1) * (((p.chainT - 0.65) / 0.3) - 0.5) * 2.3;
+    else if (p.slamT > 0) offAng = hamAng + Math.PI * 0.9;
+    else offAng = p.facing + 0.62 + Math.PI * 0.8;
+  }
+  var lhx = dual ? (-fdir * 9 + Math.cos(offAng) * 8) : -17;
+  var lhy = dual ? (-36 + Math.sin(offAng) * 8) : -21;
+
   /* left arm */
-  c.strokeStyle = '#080506'; c.lineWidth = 10; c.beginPath(); c.moveTo(-13, -47); c.lineTo(-19, -31); c.lineTo(-17, -21); c.stroke();
-  c.strokeStyle = LK.skin; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-14, -46); c.lineTo(-19, -31); c.lineTo(-17, -21); c.stroke();
+  c.strokeStyle = '#080506'; c.lineWidth = 10; c.beginPath(); c.moveTo(-13, -47); c.lineTo((-13 + lhx) / 2 - 3, (-47 + lhy) / 2); c.lineTo(lhx, lhy); c.stroke();
+  c.strokeStyle = LK.skin; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-14, -46); c.lineTo((-14 + lhx) / 2 - 3, (-46 + lhy) / 2); c.lineTo(lhx, lhy); c.stroke();
   c.strokeStyle = LK.shirt; c.lineWidth = 8; c.beginPath(); c.moveTo(-13, -47); c.lineTo(-16, -40); c.stroke();
 
   /* right arm to weapon hand */
@@ -2991,32 +3526,36 @@ function drawMarcus(c, p) {
   gEll(c, fdir * 2 - 2.8, -64, 1.35, 1.7, '#120b08', null, 0); gEll(c, fdir * 2 + 2.8, -64, 1.35, 1.7, '#120b08', null, 0);
   c.strokeStyle = '#2a1a10'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(fdir * 2 - 4.6, -66.4); c.lineTo(fdir * 2 - 1, -65.6); c.moveTo(fdir * 2 + 1, -65.6); c.lineTo(fdir * 2 + 4.6, -66.4); c.stroke();
 
-  /* hammer */
-  c.save(); c.translate(handX, handY); c.rotate(hamAng);
-  c.lineCap = 'round';
-  c.strokeStyle = '#080506'; c.lineWidth = 7; c.beginPath(); c.moveTo(-12, 0); c.lineTo(44, 0); c.stroke();
-  c.strokeStyle = '#8a5a2b'; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, 0); c.lineTo(42, 0); c.stroke();
-  c.strokeStyle = '#d9c9a8'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, 0); c.stroke();
-  var swinging = p.chainT > 0.65 || p.spinT > 0 || p.musouT > 0 || p.slamT > 0;
-  if (swinging) {
-    c.save(); c.globalCompositeOperation = 'lighter';
-    gGlow(c, 42, 0, 38, T.glow, 0.65);
+  /* hammer(s) */
+  var drawFighterWeapon = function (hx, hy, ang) {
+    c.save(); c.translate(hx, hy); c.rotate(ang);
+    c.lineCap = 'round';
+    c.strokeStyle = '#080506'; c.lineWidth = 7; c.beginPath(); c.moveTo(-12, 0); c.lineTo(44, 0); c.stroke();
+    c.strokeStyle = '#8a5a2b'; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, 0); c.lineTo(42, 0); c.stroke();
+    c.strokeStyle = '#d9c9a8'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, 0); c.stroke();
+    var swinging = p.chainT > 0.65 || p.spinT > 0 || p.musouT > 0 || p.slamT > 0;
+    if (swinging) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      gGlow(c, 42, 0, 38, T.glow, 0.65);
+      c.restore();
+    }
+    if (LK.axe) {
+      /* fire axe blade */
+      c.beginPath(); c.moveTo(32, -7); c.lineTo(50, -20); c.quadraticCurveTo(62, -14, 60, 0); c.quadraticCurveTo(62, 14, 50, 20); c.lineTo(32, 7); c.closePath();
+      c.fillStyle = T.head; c.fill(); c.strokeStyle = '#080506'; c.lineWidth = 2.8; c.lineJoin = 'round'; c.stroke();
+      c.strokeStyle = T.edge; c.lineWidth = 3; c.beginPath(); c.moveTo(56, -14); c.quadraticCurveTo(61.5, 0, 56, 14); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(36, -5); c.lineTo(49, -14); c.stroke();
+      gRR(c, 34, -5, 8, 10, 2, '#2a2018', '#080506', 1.4);
+    } else {
+      gRR(c, 34, -16, 23, 32, 5.5, T.head, '#080506', 2.8);
+      gRR(c, 49, -12.5, 5, 25, 2, T.edge, null, 0);
+      gRR(c, 34, -16, 23, 6, 3, 'rgba(255,255,255,.22)', null, 0);
+      gEll(c, 45.5, 0, 3.2, 3.2, '#2a2018', '#080506', 1.4);
+    }
     c.restore();
-  }
-  if (LK.axe) {
-    /* fire axe blade */
-    c.beginPath(); c.moveTo(32, -7); c.lineTo(50, -20); c.quadraticCurveTo(62, -14, 60, 0); c.quadraticCurveTo(62, 14, 50, 20); c.lineTo(32, 7); c.closePath();
-    c.fillStyle = T.head; c.fill(); c.strokeStyle = '#080506'; c.lineWidth = 2.8; c.lineJoin = 'round'; c.stroke();
-    c.strokeStyle = T.edge; c.lineWidth = 3; c.beginPath(); c.moveTo(56, -14); c.quadraticCurveTo(61.5, 0, 56, 14); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(36, -5); c.lineTo(49, -14); c.stroke();
-    gRR(c, 34, -5, 8, 10, 2, '#2a2018', '#080506', 1.4);
-  } else {
-    gRR(c, 34, -16, 23, 32, 5.5, T.head, '#080506', 2.8);
-    gRR(c, 49, -12.5, 5, 25, 2, T.edge, null, 0);
-    gRR(c, 34, -16, 23, 6, 3, 'rgba(255,255,255,.22)', null, 0);
-    gEll(c, 45.5, 0, 3.2, 3.2, '#2a2018', '#080506', 1.4);
-  }
-  c.restore();
+  };
+  drawFighterWeapon(handX, handY, hamAng);
+  if (dual) drawFighterWeapon(lhx, lhy, offAng);
 
   c.restore();
 
@@ -3025,6 +3564,7 @@ function drawMarcus(c, p) {
     c.save(); c.globalCompositeOperation = 'lighter'; gGlow(c, p.x, p.y - 32 - hop, 62, '#6fe3d2', 0.22); c.restore();
     c.strokeStyle = 'rgba(130,240,225,.85)'; c.lineWidth = 3; c.beginPath(); c.ellipse(p.x, p.y - 32 - hop - bob, 36, 46, 0, 0, TAU); c.stroke();
   }
+  if (battle.ctf && battle.ctf.playerHasAway && !p.dead) drawFlagIcon(c, p.x + 18, p.y - 58 - hop, '#ff6a45');
 }
 
 /* ---------------- Enemies ---------------- */
@@ -3196,14 +3736,16 @@ function drawEnemy(c, e) {
   }
   c.restore();
 
-  /* officer nameplate + hp bar */
-  if (isOff) {
+  if (e.flagRunner && e.carrying) drawFlagIcon(c, e.x + 20, e.y - 46, '#ffd76a');
+
+  /* officer / flag runner nameplate + hp bar */
+  if (isOff || e.flagRunner) {
     var ny = e.y - e.h - 14;
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     c.font = '800 12.5px "Barlow Condensed","Arial Narrow",sans-serif';
-    c.lineWidth = 4; c.strokeStyle = 'rgba(8,5,4,.85)'; c.strokeText((e.name || '').toUpperCase(), e.x, ny);
-    c.fillStyle = e.kind === 'boss' ? '#ff9272' : '#ffe0a8'; c.fillText((e.name || '').toUpperCase(), e.x, ny);
-    var bw = e.kind === 'boss' ? 86 : 62, bh = 6;
+    c.lineWidth = 4; c.strokeStyle = 'rgba(8,5,4,.85)'; c.strokeText((e.name || (e.flagRunner ? 'FLAG RUNNER' : '')).toUpperCase(), e.x, ny);
+    c.fillStyle = e.kind === 'boss' ? '#ff9272' : '#ffe0a8'; c.fillText((e.name || (e.flagRunner ? 'FLAG RUNNER' : '')).toUpperCase(), e.x, ny);
+    var bw = e.kind === 'boss' ? 86 : (e.kind === 'captain' ? 62 : 56), bh = 6;
     gRR(c, e.x - bw / 2, ny + 9, bw, bh, 3, 'rgba(10,6,5,.82)', 'rgba(0,0,0,.85)', 1.5);
     var hpr = clamp(e.hp / e.maxHp, 0, 1);
     if (hpr > 0.02) gRR(c, e.x - bw / 2 + 1.5, ny + 10.5, (bw - 3) * hpr, bh - 3, 1.5, e.kind === 'boss' ? '#ff5a3c' : (e.color || '#ff9a4a'), null, 0);
@@ -3261,6 +3803,15 @@ function drawProjectiles() {
   var c = ctx, arr = battle.projectiles;
   for (var i = 0; i < arr.length; i++) {
     var pr = arr[i]; if (pr.dead) continue;
+    if (pr.friendly) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = hexA(pr.color, 0.75); c.lineWidth = pr.r * 0.75; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(pr.x, pr.y); c.lineTo(pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05); c.stroke();
+      gGlow(c, pr.x, pr.y, pr.r * 4.2, pr.color, 0.65);
+      c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(pr.x, pr.y, pr.r * 0.6, 0, TAU); c.fill();
+      c.restore();
+      continue;
+    }
     c.save(); c.globalCompositeOperation = 'lighter';
     /* trail */
     c.strokeStyle = hexA(pr.color, 0.4); c.lineWidth = pr.r * 1.1; c.lineCap = 'round';
@@ -3339,7 +3890,7 @@ function drawEdgeArrow(tx, ty) {
   c.font = '800 14px "Barlow Condensed","Arial Narrow",sans-serif';
   c.lineWidth = 4; c.strokeStyle = 'rgba(8,5,4,.9)'; c.strokeText(d + 'm', ax, ay + 36);
   c.fillStyle = '#ffe6b0'; c.fillText(d + 'm', ax, ay + 36);
-  var lbl = tg.kind === 'keep' ? 'OUTPOST' : ((tg.e && tg.e.kind === 'boss') ? 'BUNNY MAN' : 'CAPTAIN');
+  var lbl = tg.kind === 'keep' ? 'OUTPOST' : tg.kind === 'flag' ? (battle.ctf && battle.ctf.playerHasAway ? 'YOUR BASE' : 'CULT FLAG') : tg.kind === 'flagcarrier' ? 'FLAG RUNNER' : ((tg.e && tg.e.kind === 'boss') ? 'BUNNY MAN' : 'CAPTAIN');
   c.font = '800 10px "Barlow Condensed","Arial Narrow",sans-serif';
   c.lineWidth = 3.5; c.strokeStyle = 'rgba(8,5,4,.9)'; c.strokeText(lbl, ax, ay - 36);
   c.fillStyle = '#ffcf6a'; c.fillText(lbl, ax, ay - 36);
@@ -3371,6 +3922,20 @@ function drawMinimap(dt) {
     if (tg && tg.kind === 'keep' && tg.keep === k) {
       var pp = 9 + 2.5 * Math.sin(battle.time * 6);
       m.strokeStyle = '#fff6d8'; m.lineWidth = 1.6; m.beginPath(); m.arc(kx, ky, pp, 0, TAU); m.stroke();
+    }
+  }
+  /* capture-the-flag bases + runner */
+  if (battle.phase === 'ctf' && battle.ctf) {
+    var ctfM = battle.ctf;
+    [ [ctfM.home, '#ffd76a'], [ctfM.away, '#ff6a45'] ].forEach(function (pair) {
+      var b = pair[0], col = pair[1], bx = b.x * sx, by = b.y * sy;
+      m.beginPath(); m.arc(bx, by, 7.5, 0, TAU);
+      m.fillStyle = hexA(col, 0.28); m.fill(); m.strokeStyle = col; m.lineWidth = 2; m.stroke();
+      if (tg && tg.kind === 'flag' && tg.base === b) { m.strokeStyle = '#fff6d8'; m.lineWidth = 1.6; m.beginPath(); m.arc(bx, by, 10 + 2 * Math.sin(battle.time * 6), 0, TAU); m.stroke(); }
+    });
+    for (i = 0; i < battle.enemies.length; i++) {
+      var fe = battle.enemies[i]; if (fe.dead || !fe.flagRunner) continue;
+      m.strokeStyle = '#ff5a3a'; m.lineWidth = 2; m.beginPath(); m.arc(fe.x * sx, fe.y * sy, 6.5, 0, TAU); m.stroke();
     }
   }
   /* enemies */
@@ -3406,6 +3971,40 @@ var endingPlaying = false, howFromPause = false;
 function showResult() {
   if (!battle) return;
   var b = battle, stage = b.stage, p = b.player;
+  if (b.isCustom) {
+    var parC = 200;
+    var dmgPctC = b.damageTaken / Math.max(1, p.maxHp);
+    var scoreC = 100 - Math.min(30, dmgPctC * 26) - clamp((b.time - parC) / parC, 0, 1) * 20 + clamp(b.maxCombo / 8, 0, 8);
+    var rankC = scoreC >= 96 ? 'S' : scoreC >= 85 ? 'A' : scoreC >= 70 ? 'B' : 'C';
+    var rankNoteC = { S: 'Sun N Fun legend.', A: 'Clean work.', B: 'Rough and rowdy.', C: 'A win is a win.' }[rankC];
+    var modeC = CUSTOM_MODES[stage.mode] || CUSTOM_MODES.ctf;
+    var fieldC = CUSTOM_FIELDS[stage.field] || CUSTOM_FIELDS.woods;
+    var diffC = CUSTOM_DIFFS[stage.diff] || CUSTOM_DIFFS.normal;
+    $('resKicker').textContent = 'CUSTOM BATTLE CLEARED · ' + modeC.name.toUpperCase();
+    $('resTitle').textContent = modeC.name;
+    $('resRank').textContent = rankC; $('resRankNote').textContent = rankNoteC;
+    var statsC = '<div><span>RAIDERS ROUTED</span><b>' + fmt(b.kos) + '</b></div>' +
+      '<div><span>TIME</span><b>' + fmtTime(b.time) + '</b></div>' +
+      '<div><span>BEST COMBO</span><b>' + fmt(b.maxCombo) + '</b></div>' +
+      '<div><span>DAMAGE TAKEN</span><b>' + fmt(b.damageTaken) + '</b></div>';
+    if (stage.mode === 'ctf' && b.ctf) statsC += '<div><span>FLAGS</span><b>' + b.ctf.score.player + ' — ' + b.ctf.score.enemy + '</b></div>';
+    $('resStats').innerHTML = statsC;
+    $('resRewards').innerHTML =
+      '<span class="xp"><i>MODE</i>' + esc(modeC.name) + '</span>' +
+      '<span class="scrap"><i>FIELD</i>' + esc(fieldC.name) + '</span>' +
+      '<span class="steel"><i>DIFFICULTY</i>' + esc(diffC.name) + '</span>' +
+      '<span><i>CAMPAIGN</i>Unchanged</span>';
+    $('resLevels').innerHTML = '';
+    var idxC = b.stageIdx, stageRef = b.stage;
+    $('btnResContinue').textContent = 'BACK TO SETUP ▸';
+    $('btnResContinue').onclick = function () { Sound.resume(); Sound.play('ui'); hideAllModals(); openCustomSetup(); };
+    $('btnResReplay').textContent = 'PLAY AGAIN';
+    $('btnResReplay').onclick = function () { Sound.resume(); Sound.play('ui'); hideAllModals(); startBattle(idxC, stageRef); };
+    $('lowHp').classList.remove('on'); $('combo').classList.remove('on');
+    $('result').classList.remove('hidden'); $('result').scrollTop = 0;
+    Sound.music('camp');
+    return;
+  }
   var complete = stage.num >= STAGES.length;
   /* rank */
   var par = [170, 250, 250, 280, 310, 310, 360][stage.num - 1] || 300;
@@ -3460,8 +4059,10 @@ function showResult() {
 
   var btnC = $('btnResContinue'), btnR = $('btnResReplay'), idx = b.stageIdx;
   btnC.textContent = complete ? 'WATCH ENDING ▸' : 'RETURN TO CAMP ▸';
+  btnR.textContent = 'REPLAY BATTLE';
   btnC.onclick = function () { Sound.resume(); Sound.play('ui'); hideAllModals(); if (complete) playEnding(); else openCamp(); };
   btnR.onclick = function () { Sound.resume(); Sound.play('ui'); hideAllModals(); startBattle(idx); };
+  if (complete) { setTimeout(function () { if ($('result') && !$('result').classList.contains('hidden')) { Sound.resume(); playEnding(); } }, 1600); }
 
   $('lowHp').classList.remove('on'); $('combo').classList.remove('on');
   $('result').classList.remove('hidden'); $('result').scrollTop = 0;
@@ -3471,21 +4072,34 @@ function showResult() {
 
 function showDefeat() {
   if (!battle) return;
-  var b = battle;
-  save.stats.deaths++; save.stats.kos += b.kos; save.stats.time += b.time;
-  if (b.maxCombo > save.stats.bestCombo) save.stats.bestCombo = b.maxCombo;
-  persist();
-  var phaseTxt = b.phase === 'rout' ? 'Routing raiders' : (b.phase === 'keeps' ? 'Taking outposts' : 'Fighting the captain');
-  if ($('defKicker')) $('defKicker').textContent = heroInfo().name.toUpperCase() + ' IS DOWN';
-  $('defStats').innerHTML =
-    '<span><i>RAIDERS ROUTED</i>' + fmt(b.kos) + ' / ' + b.routGoal + '</span>' +
-    '<span><i>OUTPOSTS</i>' + b.keepsCaptured + ' / ' + b.keeps.length + '</span>' +
-    '<span><i>TIME</i>' + fmtTime(b.time) + '</span>' +
-    '<span><i>STOPPED AT</i>' + phaseTxt + '</span>' +
-    '<span><i>LEVEL</i>' + save.level + ' · WEAPON LV ' + save.weaponLv + '</span>';
-  var idx = b.stageIdx;
-  $('btnRetry').onclick = function () { Sound.resume(); Sound.play('ui'); hideAllModals(); startBattle(idx); };
-  $('btnDefeatCamp').onclick = function () { Sound.play('ui'); hideAllModals(); openCamp(); };
+  var b = battle, isCustom = !!b.isCustom;
+  var modeD = CUSTOM_MODES[b.stage.mode] || CUSTOM_MODES.ctf;
+  if (!isCustom) {
+    save.stats.deaths++; save.stats.kos += b.kos; save.stats.time += b.time;
+    if (b.maxCombo > save.stats.bestCombo) save.stats.bestCombo = b.maxCombo;
+    persist();
+  }
+  var phaseTxt = b.phase === 'rout' ? 'Routing raiders' : (b.phase === 'keeps' ? 'Taking outposts' : (b.phase === 'ctf' ? 'Fighting for the flags' : 'Fighting the captain'));
+  if ($('defKicker')) $('defKicker').textContent = isCustom ? ('CUSTOM BATTLE · ' + modeD.name.toUpperCase() + ' · DEFEAT') : (heroInfo().name.toUpperCase() + ' IS DOWN');
+  $('defeatTitle').textContent = isCustom ? 'The rabbits won this round.' : 'The rabbits got the drop on you.';
+  if (isCustom) {
+    $('defStats').innerHTML =
+      '<span><i>RAIDERS ROUTED</i>' + fmt(b.kos) + '</span>' +
+      (b.phase === 'ctf' && b.ctf ? '<span><i>FLAGS</i>' + b.ctf.score.player + ' — ' + b.ctf.score.enemy + '</span>' : '<span><i>OUTPOSTS</i>' + b.keepsCaptured + ' / ' + b.keeps.length + '</span>') +
+      '<span><i>TIME</i>' + fmtTime(b.time) + '</span>' +
+      '<span><i>MODE</i>' + esc(modeD.name) + '</span>';
+  } else {
+    $('defStats').innerHTML =
+      '<span><i>RAIDERS ROUTED</i>' + fmt(b.kos) + ' / ' + b.routGoal + '</span>' +
+      '<span><i>OUTPOSTS</i>' + b.keepsCaptured + ' / ' + b.keeps.length + '</span>' +
+      '<span><i>TIME</i>' + fmtTime(b.time) + '</span>' +
+      '<span><i>STOPPED AT</i>' + phaseTxt + '</span>' +
+      '<span><i>LEVEL</i>' + save.level + ' · WEAPON LV ' + save.weaponLv + '</span>';
+  }
+  var idx = b.stageIdx, stageRef = b.stage;
+  $('btnRetry').onclick = function () { Sound.resume(); Sound.play('ui'); hideAllModals(); if (isCustom) startBattle(idx, stageRef); else startBattle(idx); };
+  $('btnDefeatCamp').textContent = isCustom ? 'BACK TO SETUP' : 'BACK TO CAMP';
+  $('btnDefeatCamp').onclick = function () { Sound.play('ui'); hideAllModals(); if (isCustom) openCustomSetup(); else openCamp(); };
   $('lowHp').classList.remove('on'); $('combo').classList.remove('on');
   $('defeat').classList.remove('hidden'); $('defeat').scrollTop = 0;
   Sound.music('camp');
@@ -3514,12 +4128,23 @@ function playEnding() {
     { who: 'ali', text: "Not today, Satan." },
     { who: 'marcus', text: "Ahh, come on." },
     { who: 'narr', text: "Everyone just looks at him. <b>The end.</b>" }
-  ], function () { endingPlaying = false; showEnding(); });
+  ], function () {
+    playCutscene([
+      { who: 'narr', text: "Later that night. Marcus is alone. The park is quiet. Then he sees him — himself, in a cracked white rabbit mask, across a moonlit trailer park." },
+      { who: 'marcus', text: "Who are you?" },
+      { who: 'bunny', text: "I am you, Marcus. The part of you that never put the mask down." },
+      { who: 'narr', text: "Sheep with glowing eyes watch from the fence line. The double holds a beer and does not blink." },
+      { who: 'marcus', text: "You are not me. You are the rabbit." },
+      { who: 'bunny', text: "Maybe. Maybe the rabbit is just you in a mask, the same as Danny." },
+      { who: 'narr', text: "Marcus wakes up. The beer is warm. The mask is on the table. He puts it in the drawer and goes to work." },
+      { who: 'narr', text: "<b>Marcus vs Marcus. The end.</b>" }
+    ], function () { endingPlaying = false; showEnding(); });
+  });
 }
 
 function showEnding() {
   endingPlaying = false;
-  ['title', 'camp', 'cutscene'].forEach(function (id) { $(id).classList.add('hidden'); });
+  ['title', 'heroSelect', 'customSetup', 'camp', 'cutscene'].forEach(function (id) { $(id).classList.add('hidden'); });
   $('battleUI').classList.add('hidden');
   $('stageCard').classList.add('hidden'); $('stageCard').classList.remove('on');
   screen = 'ending';
@@ -3580,6 +4205,33 @@ function bindEvents() {
   $('btnContinue').addEventListener('click', function () { Sound.resume(); Sound.play('ui'); openCamp(); });
   $('btnNew').addEventListener('click', function () { Sound.resume(); Sound.play('ui'); startNewCampaign(); });
   $('btnHow').addEventListener('click', function () { openHow(false); });
+  /* custom battle setup */
+  $('btnCustom').addEventListener('click', function () { Sound.resume(); Sound.play('ui'); openCustomSetup(); });
+  $('btnCustomBack').addEventListener('click', function () { Sound.play('ui'); openTitle(); });
+  $('btnCustomTitle').addEventListener('click', function () { Sound.play('ui'); openTitle(); });
+  function customPick(containerId, attr, field) {
+    $(containerId).addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[' + attr + ']') : null;
+      if (!btn) return;
+      custom[field] = btn.getAttribute(attr);
+      if (field === 'captures') custom.captures = parseInt(custom[field], 10) || 2;
+      Sound.play('ui');
+      renderCustomSetup();
+    });
+  }
+  customPick('csModes', 'data-cs-mode', 'mode');
+  customPick('csHeroes', 'data-cs-hero', 'hero');
+  customPick('csFields', 'data-cs-field', 'field');
+  customPick('csDiffs', 'data-cs-diff', 'diff');
+  customPick('csCaptures', 'data-cs-captures', 'captures');
+  $('btnCustomStart').addEventListener('click', startCustomBattle);
+  /* fighter select (new campaign, before the story) */
+  $('btnHeroBack').addEventListener('click', function () { Sound.play('ui'); openTitle(); });
+  $('heroPickList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-hero]') : null;
+    if (!btn) return;
+    pickOpeningHero(btn.getAttribute('data-hero'));
+  });
   /* cutscene */
   $('cutNext').addEventListener('click', function (e) { e.stopPropagation(); nextCutscene(); });
   $('cutSkip').addEventListener('click', function (e) { e.stopPropagation(); Sound.play('ui'); finishCutscene(); });
@@ -3605,8 +4257,18 @@ function bindEvents() {
   $('btnBattlePause').addEventListener('click', function () { pauseBattle(); });
   $('btnResume').addEventListener('click', resumeBattle);
   $('btnPauseHow').addEventListener('click', function () { openHow(true); });
-  $('btnRestart').addEventListener('click', function () { if (!battle) return; var idx = battle.stageIdx; Sound.play('ui'); startBattle(idx); });
-  $('btnQuitCamp').addEventListener('click', function () { Sound.play('ui'); hideAllModals(); if (battle) { battle.active = false; battle.paused = false; } openCamp(); });
+  $('btnRestart').addEventListener('click', function () {
+    if (!battle) return;
+    var idx = battle.stageIdx, stageRef = battle.stage, wasCustom = !!battle.isCustom;
+    Sound.play('ui');
+    if (wasCustom) startBattle(idx, stageRef); else startBattle(idx);
+  });
+  $('btnQuitCamp').addEventListener('click', function () {
+    var wasCustom = !!(battle && battle.isCustom);
+    Sound.play('ui'); hideAllModals();
+    if (battle) { battle.active = false; battle.paused = false; }
+    if (wasCustom) openCustomSetup(); else openCamp();
+  });
   /* ending */
   $('btnEndAgain').addEventListener('click', function () { hideAllModals(); Sound.resume(); Sound.play('ui'); startNewCampaign(true); });
   $('btnEndTitle').addEventListener('click', function () { Sound.play('ui'); openTitle(); });

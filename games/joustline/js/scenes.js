@@ -167,6 +167,25 @@ export const SCENES = {
     ],
   },
 
+  training: {
+    id: 'training',
+    shots: [
+      {
+        img: 'training-yard.jpg',
+        d: 4.4,
+        sfx: 'crowdMurmur',
+        who: 'The practice yard',
+        cap: 'Behind the inn: a pell, a split-rail fence, and a lane of packed sand that belongs to nobody.',
+      },
+      {
+        img: 'practice-pell.jpg',
+        d: 4.6,
+        who: 'The master-at-arms',
+        cap: 'Three taps make a pass. Gallop, aim, strike. The pell keeps no score, and no one writes down how you do.',
+      },
+    ],
+  },
+
   knighthood: {
     id: 'knighthood',
     shots: [
@@ -748,6 +767,60 @@ export const SCENES = {
     ],
   },
 };
+
+/* ------------------------------------------------- painted interludes */
+
+// Every chapter has its own painted plates. Rival introductions and the pass
+// after a tilt are cutscenes now: they auto-advance like the chapter scenes,
+// instead of asking the player to click through a stack of text cards.
+const CHAPTER_PLATES = {
+  1: ['stand.jpg', 'mounted.jpg', 'fall-lists.jpg', 'herald.jpg', 'ledger.jpg'],
+  2: ['ch2-dawn.jpg', 'ch2-inn.jpg', 'ch2-hall.jpg', 'ch2-armour.jpg', 'ch2-charles.jpg'],
+  3: ['ch3-field.jpg', 'ch3-road.jpg', 'ch3-duke.jpg'],
+  4: ['ch4-pavia.jpg', 'ch4-road.jpg', 'ch4-charles.jpg', 'ch4-sword.jpg'],
+  5: ['ch5-court.jpg', 'ch5-road.jpg', 'ch5-fontaine.jpg', 'ch5-chest.jpg'],
+  6: ['ch6-paris.jpg', 'ch6-road.jpg', 'ch6-battle.jpg', 'ch6-final.jpg'],
+};
+
+const shotTime = (text, min = 3.4, max = 6.4) => Math.max(min, Math.min(max, 0.9 + String(text || '').length / 34));
+
+/** Turn a rival's story panels into a painted, auto-advancing cutscene. */
+export function storyScene(panels, chapterN, id = 'story') {
+  const pool = CHAPTER_PLATES[chapterN] || CHAPTER_PLATES[1];
+  const shots = (panels || []).map((p, i) => ({
+    img: pool[i % pool.length],
+    d: shotTime(p.text),
+    who: p.title || p.kicker || '',
+    cap: p.text || '',
+  }));
+  return { id, shots };
+}
+
+/** The short painted interlude after a tilt, win or lose. */
+export function resultScene({ chapterN, rival, win, text }) {
+  const pool = CHAPTER_PLATES[chapterN] || CHAPTER_PLATES[1];
+  const img = win ? pool[0] : pool[Math.min(1, pool.length - 1)];
+  const cap = text || (win
+    ? 'You put ' + rival.name + ' in the sand. The purse is counted out before the dust settles.'
+    : 'You hit the sand. ' + rival.name + ' rides on, and the next pass is still yours to win.');
+  return {
+    id: 'result',
+    shots: [
+      {
+        img,
+        d: shotTime(cap, 4.0, 6.6),
+        sfx: win ? 'crowdSwell' : 'thump',
+        who: rival.name,
+        cap,
+      },
+    ],
+  };
+}
+
+/** The training yard opens with its own two painted plates. */
+export function trainingScene() {
+  return SCENES.training;
+}
 
 /* --------------------------------------------------------------- plates */
 
