@@ -4,6 +4,10 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'canon-fix-20261223',d:'2026-12-23',cat:'site',v:'Sun N Fun Canon',
+ t:'Canon page fixed: Danny first, April the star',
+ s:'The canon page had the order wrong. It now runs The Silly Rabbit, War Over Bunny Man, Ali, Clyde, Courtney, Live or Let Die, with April appearances called out.',
+ details:['Order corrected to Danny / The Silly Rabbit first','April appearances listed: War, Courtney Ch.6, Live or Let Die, April Quest, Judgement Day','Judgement Day moved to Around the park']},
 {id:'polish-20261222-ledgerline-page',d:'2026-12-22',cat:'site',v:'Ledgerline',
  t:'Ledgerline page: 44px tap targets, stale copy cleaned',
  s:'The Ledgerline page at onetruck.leonlink.net/ledgerline/ had nav, trade-list, card and footer links only about 25px tall on a phone. They are now a full 44px, keyboard focus gets a gold outline, the share card declares its 1200x630 image, and stale copy that said NOW LIVE (it is a coming-soon preview) plus a duplicated $15 price line were cleaned up. Price unchanged: $15/month paid at signup, small crews.',
