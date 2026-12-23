@@ -42,9 +42,11 @@ def replace_grid(text, grid_id, items):
     prefix = text[:start + len('<div class="grid" id="' + grid_id + '">')]
     return prefix + ''.join(card_html(g) for g in items) + text[end:]
 
-non_casino = [g for g in games if g["category"] != "casino"]
+saga = [g for g in games if g.get("saga")]
+non_casino = [g for g in games if g["category"] != "casino" and not g.get("saga")]
 casino = [g for g in games if g["category"] == "casino"]
 s = replace_grid(s, "all", non_casino)
+s = replace_grid(s, "saga-grid", saga)
 s = replace_grid(s, "casino-grid", casino)
 
 lobby.write_text(s, encoding="utf-8")
