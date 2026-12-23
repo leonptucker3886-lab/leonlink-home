@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'canon-order-judgement-schism-20261223',d:'2026-12-23',cat:'site',v:'Sun N Fun Canon',
+ t:'Canon order set: Judgement Day before Live or Let Die, Ride the Schism last',
+ s:'Leon set the tail of the canon: Courtney, then Bunny Man Judgement Day, then Live or Let Die, then Ride the Schism. The canon page and the lobby Ethos section now run in that order.',
+ details:['Judgement Day moved onto the main canon timeline at step 6','Live or Let Die is step 7; Ride the Schism closes the canon at step 8, coming soon','Lobby Bunny Man: Ethos cards reordered to canon order'],
+ u:'/sun-n-fun-canon.html',ul:'See the canon'},
 {id:'trailer-house-ethos-20261223',d:'2026-12-23',cat:'site',v:'Games lobby',
  t:'Trailer House Rules joins Bunny Man: Ethos',
  s:'Trailer House Rules moved out of the Casino floor into the Bunny Man: Ethos section of the games lobby, where Clyde and the Sun N Fun crew live.',
