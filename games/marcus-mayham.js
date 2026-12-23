@@ -4062,6 +4062,7 @@ function showResult() {
   btnR.textContent = 'REPLAY BATTLE';
   btnC.onclick = function () { Sound.resume(); Sound.play('ui'); hideAllModals(); if (complete) playEnding(); else openCamp(); };
   btnR.onclick = function () { Sound.resume(); Sound.play('ui'); hideAllModals(); startBattle(idx); };
+  if (complete) { setTimeout(function () { if ($('result') && !$('result').classList.contains('hidden')) { Sound.resume(); playEnding(); } }, 1600); }
 
   $('lowHp').classList.remove('on'); $('combo').classList.remove('on');
   $('result').classList.remove('hidden'); $('result').scrollTop = 0;
