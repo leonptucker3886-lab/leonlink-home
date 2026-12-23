@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="version" content="1.0.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0a12">
+<title>Sun N Fun: Ride the Schism — A Sun N Fun Musou | LeonLink</title>
+<meta name="description" content="Sun N Fun has split in two. Team Leon against Team Marcus. Pick any of six generals, fight through the horde, and ride the glowing crack in the park. A free mobile and keyboard musou battle game.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="https://www.leonlink.net/games/ride-the-schism/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeonLink">
+<meta property="og:title" content="Sun N Fun: Ride the Schism">
+<meta property="og:description" content="The park split in two. Pick a side. Pick a general. Ride the crack in the world. Team Leon vs Team Marcus.">
+<meta property="og:url" content="https://www.leonlink.net/games/ride-the-schism/">
+<meta property="og:image" content="https://www.leonlink.net/img/cards/ride-the-schism.jpg">
+<meta property="og:image:width" content="1392">
+<meta property="og:image:height" content="752">
+<meta property="og:image:alt" content="Sun N Fun split down the middle by a glowing crack: Leon with twin glowing blades and a gold-teal army on the left, Marcus raising a bunny mask on a stick with a crimson-violet army on the right, under a huge moon.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sun N Fun: Ride the Schism">
+<meta name="twitter:description" content="Team Leon vs Team Marcus. Six generals. Five battles. Ride the Schism.">
+<meta name="twitter:image" content="https://www.leonlink.net/img/cards/ride-the-schism.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Sun N Fun: Ride the Schism","description":"A mobile and keyboard musou battle game. Sun N Fun has split into Team Leon and Team Marcus. Pick any of six generals, rout enemy hordes, take outposts, defeat enemy officers, and ride the glowing Schism. Five battles.","url":"https://www.leonlink.net/games/ride-the-schism/","image":"https://www.leonlink.net/img/cards/ride-the-schism.jpg","gamePlatform":"Web browser","genre":"Musou action","isAccessibleForFree":true,"partOfSeries":{"@type":"CreativeWorkSeries","name":"Sun N Fun saga"},"publisher":{"@type":"Organization","name":"LeonLink"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<noscript><p style="color:#fff;padding:24px;font-family:Georgia,serif">Sun N Fun: Ride the Schism needs JavaScript. Turn it on and reload.</p></noscript>
+
+<div id="app">
+  <canvas id="game" aria-label="Sun N Fun battlefield"></canvas>
+  <div id="hitFlash" aria-hidden="true"></div>
+
+  <!-- ================= BATTLE HUD ================= -->
+  <div id="battleUI" class="hidden">
+    <header class="hud-top">
+      <div class="hud-id">
+        <div class="hud-face"><img id="hudFace" src="/img/sun-n-fun/leon.jpg" alt=""></div>
+        <div class="hud-bars">
+          <div class="idline"><b id="hudName">LEON</b><span id="hudRole">THE FORGE</span></div>
+          <div class="bar hp" id="hpBar"><i id="hpFill"></i><span id="hpText">440 / 440</span></div>
+          <div class="bar schism" id="schismBar"><i id="schismFill"></i><span id="schismText">SCHISM 35%</span></div>
+        </div>
+      </div>
+      <div class="hud-obj">
+        <span class="k" id="objKicker">PHASE 1 · BREAK THE PARK</span>
+        <b id="objText">Rout the horde</b>
+        <div class="obj-track"><i id="objProgFill"></i></div>
+        <div class="obj-line"><em id="objProg">KO 0 / 32</em><div class="morale" aria-label="Army morale"><span class="m-leon">LEON</span><div class="morale-track"><i id="moraleFill"></i></div><span class="m-marcus">MARCUS</span></div></div>
+      </div>
+      <div class="hud-right">
+        <div class="ko-chip"><span>KO</span><b id="koNum">0</b></div>
+        <div class="time-chip"><span>TIME</span><b id="timeNum">0:00</b></div>
+        <button id="btnPause" class="hud-btn" type="button" aria-label="Pause">❚❚</button>
+      </div>
+    </header>
+
+    <div id="bossPanel" class="hidden" aria-live="polite"></div>
+    <div id="minimapWrap"><canvas id="minimap" width="300" height="219" aria-label="Park map"></canvas><span>PARK MAP</span></div>
+
+    <div id="combo" aria-live="polite"><b id="comboNum">0</b><span>COMBO</span></div>
+    <div id="banner" role="status" aria-live="polite"><span id="bannerK"></span><b id="bannerT"></b><small id="bannerS"></small></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="radio" role="status" aria-live="polite"><b id="radioWho"></b><span id="radioText"></span></div>
+    <div id="keyHints" aria-hidden="true"></div>
+
+    <div id="touch" aria-label="Touch controls">
+      <div id="stick" aria-label="Move joystick"><div id="knob"></div><small>MOVE</small></div>
+      <div class="pad">
+        <button id="btnS2" class="tbtn skill2" type="button" aria-label="Second skill">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10M7.5 9.5 12 14l4.5-4.5"/><path d="M4 18.5c2.4 1.6 5 2.4 8 2.4s5.6-.8 8-2.4"/></svg>
+          <span class="tl" id="labS2">SLAM</span><i class="cd" id="cdS2"></i>
+        </button>
+        <button id="btnRide" class="tbtn ride" type="button" aria-label="Ride the Schism">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.2h5.2L8.6 22 19 10.2h-5.6L13.5 2Z"/></svg>
+          <span class="tl">SCHISM</span><i class="cd" id="cdRide"></i>
+        </button>
+        <button id="btnS1" class="tbtn skill1" type="button" aria-label="First skill">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20.5 3.5v4.8h-4.8"/><path d="M12 8.2v7.6M8.2 12h7.6"/></svg>
+          <span class="tl" id="labS1">SPIN</span><i class="cd" id="cdS1"></i>
+        </button>
+        <button id="btnDodge" class="tbtn dodge" type="button" aria-label="Dodge">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5 10 12l-5 5.5M12.5 6.5 17.5 12l-5 5.5"/></svg>
+          <span class="tl">DODGE</span><i class="cd" id="cdDodge"></i>
+        </button>
+        <button id="btnAtk" class="tbtn atk" type="button" aria-label="Attack">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.3 3.2 20.8 9.7 18.7 11.8 12.2 5.3Z"/><path d="m10.6 7.3 6.1 6.1"/><path d="M11.4 11.2 3.6 19c-.6.6-.6 1.5 0 2.1s1.5.6 2.1 0l7.8-7.8"/></svg>
+          <span class="tl">ATTACK</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stageCard" class="hidden" aria-hidden="true"><span id="scKicker"></span><b id="scTitle"></b><small id="scSub"></small></div>
+
+  <!-- ================= TITLE ================= -->
+  <section id="titleScreen" class="screen title" aria-label="Sun N Fun: Ride the Schism title screen">
+    <div class="title-bg" role="img" aria-label="Sun N Fun split down the middle by a glowing crack: Leon with twin glowing blades and a gold-teal army on the left, Marcus raising a bunny mask on a stick with a crimson-violet army on the right."></div>
+    <div class="title-shade" aria-hidden="true"></div>
+    <div class="title-inner">
+      <header class="title-top">
+        <a class="back-link" href="/lobby/">‹ All games</a>
+        <span class="tk">A SUN N FUN MUSOU</span>
+        <button id="btnSoundTitle" class="sound-pill" type="button" aria-label="Toggle sound">SOUND: ON</button>
+      </header>
+      <div class="title-main">
+        <p class="title-pre">SUN N FUN PRESENTS</p>
+        <h1 class="title-logo"><span class="logo-top">SUN N FUN</span><span class="logo-main">RIDE THE SCHISM</span></h1>
+        <p class="title-tag">The park split in two. Pick a side. Pick a general. Ride the crack in the world.</p>
+        <p class="title-blurb">Everybody at Sun N Fun has gone mad. Marcus carries the Bunny Man mask on a stick and calls it Beloved Rabbit when he is not fighting. Leon says put it down. Nobody puts it down. Two kingdoms. Six generals. One glowing schism. Take the field, cut through the horde, and when the crack calls you, ride it.</p>
+        <div class="title-actions">
+          <button id="btnStart" class="btn gold" type="button">CHOOSE YOUR GENERAL</button>
+          <button id="btnHowTitle" class="btn ghost" type="button">HOW TO PLAY</button>
+          <a class="btn ghost" href="/sun-n-fun-canon.html">THE CANON</a>
+        </div>
+        <div class="title-meta"><span>6 generals</span><span>Team Leon vs Team Marcus</span><span>5 battles</span><span>Ride the Schism</span><span>Phone + keyboard</span></div>
+        <div class="title-versus" aria-hidden="true"><span class="vs-leon">LEON · ALI · COURTNEY</span><b>VS</b><span class="vs-marcus">MARCUS · CLYDE · APRIL</span></div>
+      </div>
+      <footer class="title-foot">Free in your browser · <a href="/lobby/">More LeonLink games</a> · <a href="/games/marcus-mayham.html">Bunny Man Judgement Day</a></footer>
+    </div>
+  </section>
+
+  <!-- ================= GENERAL SELECT ================= -->
+  <section id="selectScreen" class="screen page select-screen hidden" aria-label="Choose your general">
+    <div class="page-inner">
+      <header class="page-top">
+        <a class="back-link" href="/lobby/">‹ All games</a>
+        <span class="tk">STEP 1 · PICK A SIDE · PICK A GENERAL</span>
+        <div class="top-actions"><button id="btnSoundSelect" class="sound-pill" type="button">SOUND: ON</button><button id="btnSelectTitle" class="sound-pill" type="button">TITLE</button></div>
+      </header>
+      <div class="page-head">
+        <span class="k">SIX GENERALS · TWO KINGDOMS</span>
+        <h2>Who takes the field?</h2>
+        <p>Sun N Fun is split in two. Pick any general from either side. Each one has their own weapon, two skills and their own way of riding the Schism. The war has five battles.</p>
+      </div>
+      <div id="generalPick" class="pick-grid"></div>
+      <div class="select-foot">
+        <div class="select-detail" id="selectDetail"></div>
+        <div class="select-go">
+          <span class="diff-label">WAR FOOTING</span>
+          <div id="diffChips" class="diff-chips"></div>
+          <button id="btnTakeCommand" class="btn gold" type="button">TAKE COMMAND ▸</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WAR TABLE ================= -->
+  <section id="warScreen" class="screen page war-screen hidden" aria-label="War table">
+    <div class="page-inner">
+      <header class="page-top">
+        <a class="back-link" href="/lobby/">‹ All games</a>
+        <span class="tk">WAR TABLE · SUN N FUN</span>
+        <div class="top-actions"><button id="btnSoundWar" class="sound-pill" type="button">SOUND: ON</button><button id="btnWarTitle" class="sound-pill" type="button">TITLE</button></div>
+      </header>
+      <div class="war-head">
+        <div class="war-heading">
+          <span class="k" id="warKicker">TEAM LEON · CAMPAIGN</span>
+          <h2 id="warTitle">The park is split.</h2>
+          <p id="warSub"></p>
+        </div>
+        <div class="commander" id="warGeneral"></div>
+      </div>
+      <div class="war-diff-row"><span class="diff-label">WAR FOOTING</span><div id="warDiff" class="diff-chips"></div><span class="war-diff-note" id="warDiffNote"></span></div>
+      <div id="warGrid" class="war-grid"></div>
+      <div class="war-foot">
+        <button id="btnChangeGeneral" class="btn ghost small" type="button">‹ CHANGE GENERAL</button>
+        <span class="war-save-note">Progress saves on this device.</span>
+        <a class="btn ghost small" href="/games/marcus-mayham.html">BUNNY MAN JUDGEMENT DAY</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BRIEFING ================= -->
+  <section id="briefModal" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+    <div class="modal-card brief-card-modal">
+      <button class="modal-x" id="btnBriefX" type="button" aria-label="Close">×</button>
+      <div id="briefBody"></div>
+    </div>
+  </section>
+
+  <!-- ================= HOW TO PLAY ================= -->
+  <section id="helpModal" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card how-card">
+      <button class="modal-x" id="btnHelpX" type="button" aria-label="Close">×</button>
+      <span class="k">FIELD GUIDE</span>
+      <h2 id="helpTitle">How to ride the Schism</h2>
+      <p class="modal-lede">Sun N Fun has split into two kingdoms. Team Leon wears gold and teal. Team Marcus wears crimson and violet. Any of the six generals can be yours. The other three generals on your side fight beside you. The other side's generals get in your way.</p>
+      <div class="how-grid">
+        <div class="how-block">
+          <h4>1 · Move and swing</h4>
+          <p><b>Phone:</b> use the left stick. Hold <b>ATTACK</b> to chain a combo. <b>DODGE</b> gives a quick dash with a moment of safety. Your two named skills sit above the attack button. <b>SCHISM</b> is the lightning button: press it when the gauge is full.</p>
+          <p class="keys-line"><b>Keyboard:</b> WASD or arrows move. J or Space attacks. K or Shift dodges. Q is skill one. E is skill two. R rides the Schism. Esc or P pauses.</p>
+        </div>
+        <div class="how-block">
+          <h4>2 · Win each battle</h4>
+          <p>First <b>rout the horde</b>: get the required KOs. Then <b>take the outposts</b>: step in the ring and clear the guards inside it. The ring fills when the circle is mostly empty. A captured outpost heals you and refills some Schism. When both goals are done, the enemy general arrives. <b>Defeat them</b> to win.</p>
+          <p>The gold arrow and the map show where to go next. In the last battle the enemy leader has a second phase.</p>
+        </div>
+        <div class="how-block">
+          <h4>3 · Ride the Schism</h4>
+          <p>Deal damage, take hits and score KOs to fill the <b>Schism gauge</b>. When it is full, press <b>SCHISM</b> (or R). You mount the crack in the park for eight seconds. You cannot be hurt. You move fast, trample hordes, pulse shock rings and finish with a fault-line slam.</p>
+          <p>Every general rides it differently: Forgebreak, Air Mail, Crusade, Maskfall, Road Rage, Flatline.</p>
+        </div>
+        <div class="how-block">
+          <h4>4 · Enemy officers</h4>
+          <p>Enemy generals hit hard and paint <b>red circles</b> on the ground. The circle fills, then explodes. Dodge out before it closes. Their swings are slower than yours. Hit, move, hit again. Your allies keep the horde busy while you work.</p>
+          <p>Captains and leaders have a big health bar at the top. When a general drops to half health, they enter a second phase.</p>
+        </div>
+        <div class="how-block">
+          <h4>5 · The six generals</h4>
+          <p><b>Team Leon:</b> Leon is fast with twin blades. Ali cuts from long range with her grim reaper blade and drops crates. Courtney sweeps her giant war fan and throws ninja stars across the field. <b>Team Marcus:</b> Marcus swings his fire axe for the hardest hits and carries Beloved Rabbit, the mask on a stick. Clyde is a wall with a sledgehammer. April heals herself with her medic crowbar and stuns a crowd.</p>
+        </div>
+        <div class="how-block">
+          <h4>6 · Pick a side, any side</h4>
+          <p>Every general has their own five-battle campaign from their side of the park. Team Leon ends at the pond against Marcus and his fire axe. Team Marcus ends at the pond against Leon and both blades. You can replay cleared battles at the war table, or switch to a new general at any time.</p>
+        </div>
+      </div>
+      <div class="modal-actions"><button id="btnHelpClose" class="btn gold" type="button">GOT IT</button></div>
+    </div>
+  </section>
+
+  <!-- ================= PAUSE ================= -->
+  <section id="pauseModal" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+    <div class="modal-card pause-card">
+      <span class="k">TAKE A BREATHER</span>
+      <h2 id="pauseTitle">Paused</h2>
+      <p class="modal-lede" id="pauseSub">The horde can wait. The crack is not going anywhere.</p>
+      <div class="pause-actions">
+        <button id="btnResume" class="btn gold" type="button">RESUME ▸</button>
+        <button id="btnPauseHow" class="btn ghost" type="button">HOW TO PLAY</button>
+        <button id="btnPauseSound" class="btn ghost" type="button">SOUND: ON</button>
+        <button id="btnRestart" class="btn ghost" type="button">RESTART BATTLE</button>
+        <button id="btnQuit" class="btn ghost" type="button">QUIT TO WAR TABLE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="resultModal" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="modal-card result-card" id="resultBody"></div>
+  </section>
+
+  <!-- ================= DEFEAT ================= -->
+  <section id="defeatModal" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="defTitle">
+    <div class="modal-card defeat-card" id="defeatBody"></div>
+  </section>
+
+  <!-- ================= ENDING ================= -->
+  <section id="endingModal" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="modal-card ending-card" id="endingBody"></div>
+  </section>
+</div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="/js/game-version.js" defer></script>
+</body>
+</html>

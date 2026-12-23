@@ -83,7 +83,7 @@ var CAST = {
   marcus: { name: 'Marcus', role: 'The Heavy', img: '/img/sun-n-fun/marcus.jpg' },
   leon: { name: 'Leon', role: 'Blacksmith', img: '/img/sun-n-fun/leon.jpg' },
   april: { name: 'April', role: 'Field Medic', img: '/img/sun-n-fun/april.jpg' },
-  courtney: { name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg' },
+  courtney: { name: 'Courtney', role: 'Star Thrower', img: '/img/sun-n-fun/courtney.jpg' },
   ali: { name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg' },
   clyde: { name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg' },
   bunny: { name: 'Bunny Man', role: 'Cult Leader', img: '/img/sun-n-fun/bunny-man.jpg' },
@@ -95,8 +95,8 @@ var CREW = [
   { id: 'april', name: 'April', role: 'Field Medic', img: '/img/sun-n-fun/april.jpg',
     assist: 'Auto-patches you once per battle when you drop below 35% health. Heals 35% max HP.',
     line: '"Hold still. You bleed on my boots, I charge extra."' },
-  { id: 'courtney', name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg',
-    assist: 'Fires an opening volley 2 seconds into every battle. Three raiders eat a round before you swing.',
+  { id: 'courtney', name: 'Courtney', role: 'Star Thrower', img: '/img/sun-n-fun/courtney.jpg',
+    assist: 'Throws an opening fan of ninja stars 2 seconds into every battle. Three raiders eat a star before you swing.',
     line: '"I\'ll cover your opening. After that, you\'re on your own."' },
   { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
     assist: 'Drops a supply crate 24 seconds into every battle. Restores 22% health and 35 Mayham.',
@@ -122,24 +122,24 @@ var HEROES = [
         5: "\"I'll try to bleed quietly.\""
       }
     },
-    look: { shirt: '#17141a', shirt2: '#0c0a0e', skin: '#cf9868', hair: '#3c2616', beard: true, emblem: true, pants: '#221e24', axe: true, band: '#ffb347' },
+    look: { bare: true, shirt: '#1b171c', shirt2: '#0f0d11', skin: '#d7a17a', hair: '#5a3a22', beard: true, stubble: true, emblem: true, pants: '#262126', weapon: 'axe', band: '#ffb347' },
     mods: { atk: 1.15, hp: 1.0, speed: 1.0, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0 } },
   { id: 'leon', name: 'Leon', role: 'Blacksmith', img: '/img/sun-n-fun/leon.jpg',
-    weapon: 'Twin Forge Hammers', q: 'Anvil Spin', e: 'Quench Drop', musouWord: 'LACERATE',
-    kit: 'Fastest in the crew. Swings two forge hammers and strikes 25% faster.',
+    weapon: 'Twin Forge Blades', q: 'Anvil Spin', e: 'Quench Drop', musouWord: 'LACERATE',
+    kit: 'Fastest in the crew. Swings two forge blades and strikes 25% faster.',
     open: {
-      lead: 'Tonight, Leon takes both forge hammers off the wall and heads for the Woods Trail.',
+      lead: 'Tonight, Leon takes both forge blades off the wall and heads for the Woods Trail.',
       night: "My rivals are cutting me out of chimney work. They took my jobs, then they joined Bunny Man's cult to run me out of Sun N Fun. <b>They want me out of chimney work for good.</b>",
       reply: "Fine. I'll keep the fire hot. Somebody else keeps the beer cold.",
       camp: "\"I'll keep the fire hot myself. I'll bring the scrap.\"",
       replies: {
-        2: "\"Save one for the hammer, Courtney.\"",
+        2: "\"Save one for the blade, Courtney.\"",
         3: "\"Bring the crate. I'll keep the dock clear.\"",
         4: "\"Even? Clyde, you still owe me for the last tailgate.\"",
         5: "\"I'll try to keep it to one bruise.\""
       }
     },
-    look: { shirt: '#3b2a1c', shirt2: '#22160d', skin: '#c08a5e', hair: '#2b1c11', beard: true, emblem: false, pants: '#241d18', axe: false, dual: true, band: '#ff8a2a' },
+    look: { shirt: '#2e2922', shirt2: '#1c1815', skin: '#c99670', hair: '#6b5a48', beard: true, stubble: true, hairStyle: 'capBandana', armTattoo: true, emblem: false, pants: '#1e1c20', weapon: 'blades', dual: true, band: '#b3232a' },
     mods: { atk: 0.82, hp: 1.06, speed: 1.28, crit: 0, musou: 1.0, skillCd: 0.85, spinDmg: 1.05, spinR: 1.0, slamDmg: 1.18, atkCd: 0.74 } },
   { id: 'april', name: 'April', role: 'Field Medic', img: '/img/sun-n-fun/april.jpg',
     weapon: 'Medic Crowbar', q: 'Triage Spin', e: 'Shock Pad', musouWord: 'TRIAGE',
@@ -156,58 +156,58 @@ var HEROES = [
         5: "\"I'll keep the medkit ready. Try to stay on your feet.\""
       }
     },
-    look: { shirt: '#5a2c33', shirt2: '#361a20', skin: '#d7a67c', hair: '#5a3520', beard: false, emblem: false, pants: '#241c20', axe: false, band: '#ff6f91' },
+    look: { floral: true, shirt: '#d9776a', shirt2: '#b65a4e', skin: '#e6b696', hair: '#7a3320', beard: false, hairStyle: 'longWavy', female: true, freckles: true, lip: '#b34a44', emblem: false, pants: '#2a2028', weapon: 'crowbar', band: '#ff6f91' },
     mods: { atk: 0.94, hp: 1.0, speed: 1.04, crit: 0, musou: 1.1, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, healOnQ: 0.3, healOnE: 0.12, regen: 0.016 } },
-  { id: 'courtney', name: 'Courtney', role: 'Overwatch', img: '/img/sun-n-fun/courtney.jpg',
-    weapon: 'Scoped Rifle', q: 'Cover Sweep', e: 'Overwatch Drop', musouWord: 'CRUSADE',
-    kit: 'Overwatch. Shoots from far away. Faster on her feet, a wider ROUT ring and +8% critical hit chance.',
+  { id: 'courtney', name: 'Courtney', role: 'Star Thrower', img: '/img/sun-n-fun/courtney.jpg',
+    weapon: 'Giant War Fan', q: 'Fan Sweep', e: 'Starfall', musouWord: 'CRUSADE',
+    kit: 'Fan and stars. Throws ninja stars from far away. Faster on her feet, a wider ROUT ring and +8% critical hit chance.',
     open: {
-      lead: 'Tonight, Courtney slings her scoped rifle and takes the high ground on the Woods Trail.',
+      lead: 'Tonight, Courtney opens her giant war fan and takes the high ground on the Woods Trail.',
       night: "I have haters. They want me gone. They joined Bunny Man's cult and now they wear rabbit masks and keep my name on a list. <b>My haters are out to get me.</b>",
       reply: "Fine. I'll take the high ground. Somebody keep the beer cold.",
-      camp: "\"I'll bring the ammo. You keep the scrap coming.\"",
+      camp: "\"I'll bring the stars. You keep the scrap coming.\"",
       replies: {
-        2: "\"I'll drop the first three. You keep moving.\"",
+        2: "\"I'll throw the first three. You keep moving.\"",
         3: "\"I'll watch the water from the high ground. Drop it when I wave.\"",
         4: "\"Keep that tailgate up. I'll do the rest from here.\"",
         5: "\"I'll stay on the roof. You won't have to patch me.\""
       }
     },
-    look: { shirt: '#2f4a44', shirt2: '#1c2e2a', skin: '#d2a177', hair: '#8a5a2c', beard: false, emblem: false, pants: '#1e2324', axe: false, band: '#58c9c2' },
+    look: { tank: true, shirt: '#17161a', shirt2: '#0d0c0f', skin: '#d9a67f', hair: '#1b1412', beard: false, hairStyle: 'undercut', female: true, freckles: true, mark: 'cross', lip: '#b34a44', emblem: false, pants: '#22242c', weapon: 'fan', band: '#58c9c2' },
     mods: { atk: 1.0, hp: 0.95, speed: 1.1, crit: 0.08, musou: 1.0, skillCd: 1.0, spinDmg: 1.1, spinR: 1.28, slamDmg: 0.95, ranged: true, atkCd: 1.05 } },
   { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
-    weapon: 'Cargo Hook', q: 'Crate Swing', e: 'Drop Zone', musouWord: 'ANNIHILATE',
-    kit: 'Supply drop. Gains Mayham 25% faster. Crate Swing adds 20 Mayham.',
+    weapon: 'Grim Reaper Blade', q: 'Crate Swing', e: 'Drop Zone', musouWord: 'ANNIHILATE',
+    kit: 'Supply drop. Swings a grim reaper blade. Gains Mayham 25% faster. Crate Swing adds 20 Mayham.',
     open: {
-      lead: 'Tonight, Ali hooks her cargo hook and heads out to the Woods Trail.',
+      lead: 'Tonight, Ali lifts her grim reaper blade and heads out to the Woods Trail.',
       night: "Creeps keep showing up at my drop zone. They enlisted in Bunny Man's cult just to get at my crates. Now they wear rabbit masks and they are coming for me. <b>The creeps enlisted in the cult.</b>",
       reply: "Fine. I'll pack the crates. Just keep the beer cold.",
       camp: "\"I'll bring the crates. You keep the scrap coming.\"",
       replies: {
-        2: "\"Three shots, then I'll drop a crate on the rest.\"",
+        2: "\"Three stars, then I'll drop a crate on the rest.\"",
         3: "\"I'll get the truck through. Keep the rabbits off my tail.\"",
         4: "\"Good. I'll drop a crate behind that tailgate.\"",
         5: "\"I'll drop the bandages in a crate. Stay on your feet.\""
       }
     },
-    look: { shirt: '#6b4a22', shirt2: '#412c13', skin: '#d2a177', hair: '#3a2517', beard: false, emblem: false, pants: '#25201c', axe: false, band: '#9ff0b5' },
+    look: { tank: true, shirt: '#141318', shirt2: '#0b0a0e', skin: '#e3b596', hair: '#15121a', beard: false, hairStyle: 'longWavy', female: true, freckles: true, mark: 'stars', lip: '#b34a44', emblem: false, pants: '#1c1a22', weapon: 'scythe', band: '#9ff0b5' },
     mods: { atk: 0.98, hp: 1.05, speed: 1.0, crit: 0, musou: 1.25, skillCd: 1.0, spinDmg: 1.0, spinR: 1.0, slamDmg: 1.0, musouOnQ: 20 } },
   { id: 'clyde', name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg',
-    weapon: 'Tailgate Iron', q: 'Tailgate Spin', e: 'Bumper Slam', musouWord: 'CALAMITY',
-    kit: 'The wall. +18% health. Tailgate Spin raises a damage shield for 3 seconds.',
+    weapon: 'Sledgehammer', q: 'Tailgate Spin', e: 'Bumper Slam', musouWord: 'CALAMITY',
+    kit: 'The wall. Swings a sledgehammer. +18% health. Tailgate Spin raises a damage shield for 3 seconds.',
     open: {
-      lead: 'Tonight, Clyde picks up his tailgate iron and rolls out to the Woods Trail.',
+      lead: 'Tonight, Clyde picks up his sledgehammer and rolls out to the Woods Trail.',
       night: "I have rivals. They want my spot, my truck and my tailgate. They joined Bunny Man's cult to take it all. <b>My rivals are out to get me.</b>",
       reply: "Fine. I'll bring the tailgate. Somebody keep the beer cold.",
       camp: "\"I'll bring the tailgate. You keep the scrap coming.\"",
       replies: {
-        2: "\"Nice shooting. I'll hold the gate behind you.\"",
+        2: "\"Nice throws. I'll hold the gate behind you.\"",
         3: "\"I'll keep the truck covered. Drop it right on time.\"",
         4: "\"Tailgate's up. Nobody gets past the bumper.\"",
         5: "\"I'll keep the shield up. You keep the bandages handy.\""
       }
     },
-    look: { shirt: '#4a3a2b', shirt2: '#2f241b', skin: '#c08a5e', hair: '#4a3320', beard: true, emblem: false, pants: '#26201c', axe: false, band: '#6fe3d2' },
+    look: { shirt: '#55603c', shirt2: '#3a442a', skin: '#c99b78', hair: '#8a7f72', beard: true, sleeves: true, hairStyle: 'cap', emblem: false, pants: '#23251f', weapon: 'sledge', band: '#6fe3d2' },
     mods: { atk: 0.96, hp: 1.18, speed: 0.98, crit: 0, musou: 1.0, skillCd: 1.0, spinDmg: 1.0, spinR: 1.08, slamDmg: 1.0, shieldOnQ: 3.2 } }
 ];
 var heroOverride = null;
@@ -2444,7 +2444,7 @@ function updateAssists(dt) {
           var t = cands[j].e;
           battle.queued.push({ type: 'bolt', x: t.x, y: t.y, t: 0.3 + j * 0.14, dur: 0.3 + j * 0.14, r: 44, dmg: st.atk * 1.3, target: t });
         }
-        radio('courtney', pick(['Opening volley. You\'re welcome.', 'Three shots, three rabbits. Keep moving.', 'I had the angle. You\'re welcome.']));
+        radio('courtney', pick(['Opening fan. You\'re welcome.', 'Three stars, three rabbits. Keep moving.', 'I had the angle. You\'re welcome.']));
         Sound.play('swing');
         a.courtney = 0;
       }
@@ -3418,9 +3418,95 @@ function drawWorldGround() {
   }
 }
 
+/* ---------------- Player weapons ---------------- */
+function drawHeroWeapon(c, hid, hx, hy, ang, T, swinging) {
+  c.save(); c.translate(hx, hy); c.rotate(ang);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  var outl = '#080506';
+  if (hid === 'leon') {
+    /* twin forge blades */
+    if (swinging) { c.save(); c.globalCompositeOperation = 'lighter'; gGlow(c, 34, 0, 40, T.glow, 0.55); c.restore(); }
+    c.strokeStyle = outl; c.lineWidth = 6; c.beginPath(); c.moveTo(-9, 0); c.lineTo(5, 0); c.stroke();
+    c.strokeStyle = '#c98d3a'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-9, 0); c.lineTo(5, 0); c.stroke();
+    gRR(c, 5, -8, 4.4, 16, 1.6, T.edge, outl, 1.8);
+    c.beginPath(); c.moveTo(9, -5); c.lineTo(40, -4.4); c.lineTo(53, 0); c.lineTo(40, 4.4); c.lineTo(9, 5); c.closePath();
+    c.fillStyle = T.head; c.fill(); c.strokeStyle = outl; c.lineWidth = 2.4; c.stroke();
+    c.beginPath(); c.moveTo(11, -3.4); c.lineTo(39, -2.8); c.lineTo(48, -0.4); c.lineTo(38, 0.4); c.lineTo(11, 0.6); c.closePath();
+    c.fillStyle = T.edge; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(14, -1.8); c.lineTo(36, -1.8); c.stroke();
+  } else if (hid === 'courtney') {
+    /* giant folding war fan */
+    if (swinging) { c.save(); c.globalCompositeOperation = 'lighter'; gGlow(c, 26, 0, 46, T.glow, 0.45); c.restore(); }
+    var R = 42, spread = 1.08, ri, ra;
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, -spread, spread); c.closePath();
+    c.fillStyle = '#b3232a'; c.fill(); c.strokeStyle = outl; c.lineWidth = 2.6; c.stroke();
+    c.save(); c.clip();
+    ra = c.createRadialGradient(0, 0, 6, 0, 0, R); ra.addColorStop(0, 'rgba(255,214,120,.9)'); ra.addColorStop(0.45, 'rgba(255,190,95,.28)'); ra.addColorStop(1, 'rgba(60,10,12,.5)');
+    c.fillStyle = ra; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, -spread, spread); c.closePath(); c.fill();
+    for (ri = -2; ri <= 2; ri++) {
+      c.save(); c.rotate(ri * spread / 3.2); c.fillStyle = 'rgba(255,235,196,.86)';
+      for (var pt = 0; pt < 5; pt++) { var pa2 = pt * TAU / 5; c.beginPath(); c.ellipse(Math.sin(pa2) * 0.55, 30 + Math.cos(pa2) * 0.55, 1.6, 2.6, -pa2 * 0.4, 0, TAU); c.fill(); }
+      c.fillStyle = '#b3232a'; c.beginPath(); c.arc(0, 30, 1.8, 0, TAU); c.fill(); c.restore();
+    }
+    c.restore();
+    for (ri = -4; ri <= 4; ri++) {
+      var rb = ri * spread / 4.2;
+      c.strokeStyle = 'rgba(28,12,12,.55)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(rb) * (R - 5), Math.sin(rb) * (R - 5)); c.stroke();
+    }
+    c.strokeStyle = T.edge; c.lineWidth = 4.2; c.beginPath(); c.arc(0, 0, R - 7.5, -spread, spread); c.stroke();
+    c.strokeStyle = '#f0c35c'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(-spread) * (R + 2), Math.sin(-spread) * (R + 2)); c.moveTo(0, 0); c.lineTo(Math.cos(spread) * (R + 2), Math.sin(spread) * (R + 2)); c.stroke();
+    gEll(c, 0, 0, 4.4, 4.4, '#f0c35c', outl, 1.8);
+    c.fillStyle = '#e04a3a'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-7, 8 + Math.sin(battle.time * 5) * 1.5); c.lineTo(-2, 5); c.lineTo(-4, 12); c.closePath(); c.fill();
+  } else if (hid === 'marcus') {
+    /* fire axe */
+    if (swinging) { c.save(); c.globalCompositeOperation = 'lighter'; gGlow(c, 44, 0, 40, T.glow, 0.65); c.restore(); }
+    c.strokeStyle = outl; c.lineWidth = 7.2; c.beginPath(); c.moveTo(-12, 0); c.lineTo(45, 0); c.stroke();
+    c.strokeStyle = '#8a5a2b'; c.lineWidth = 4.2; c.beginPath(); c.moveTo(-12, 0); c.lineTo(43, 0); c.stroke();
+    c.strokeStyle = '#d9c9a8'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, 0); c.stroke();
+    c.beginPath(); c.moveTo(32, -7); c.lineTo(50, -21); c.quadraticCurveTo(63, -14, 61, 0); c.quadraticCurveTo(63, 14, 50, 21); c.lineTo(32, 7); c.closePath();
+    c.fillStyle = T.head; c.fill(); c.strokeStyle = outl; c.lineWidth = 2.8; c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = T.edge; c.lineWidth = 3; c.beginPath(); c.moveTo(57, -14.5); c.quadraticCurveTo(62.5, 0, 57, 14.5); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(36, -5); c.lineTo(49, -14); c.stroke();
+    gRR(c, 34, -5, 8, 10, 2, '#2a2018', outl, 1.4);
+    c.beginPath(); c.moveTo(36, -9); c.lineTo(30, -18); c.lineTo(42, -13); c.closePath(); c.fillStyle = T.head; c.fill(); c.strokeStyle = outl; c.lineWidth = 2; c.stroke();
+  } else if (hid === 'clyde') {
+    /* sledgehammer */
+    if (swinging) { c.save(); c.globalCompositeOperation = 'lighter'; gGlow(c, 52, 0, 44, T.glow, 0.65); c.restore(); }
+    c.strokeStyle = outl; c.lineWidth = 7.4; c.beginPath(); c.moveTo(-10, 0); c.lineTo(56, 0); c.stroke();
+    c.strokeStyle = '#8a5a2b'; c.lineWidth = 4.4; c.beginPath(); c.moveTo(-10, 0); c.lineTo(54, 0); c.stroke();
+    c.strokeStyle = '#d9c9a8'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(-8, 0); c.lineTo(-1, 0); c.stroke();
+    gRR(c, 48, -18, 24, 36, 5.5, T.head, outl, 3);
+    gRR(c, 65, -14.5, 5.5, 29, 2.2, T.edge, null, 0);
+    gRR(c, 48, -18, 24, 6.4, 3, 'rgba(255,255,255,.22)', null, 0);
+    gRR(c, 48, 4, 24, 5, 2, 'rgba(0,0,0,.28)', null, 0);
+    gEll(c, 59, 0, 3.4, 3.4, '#2a2018', outl, 1.4);
+  } else if (hid === 'ali') {
+    /* grim reaper blade */
+    if (swinging) { c.save(); c.globalCompositeOperation = 'lighter'; gGlow(c, 62, 4, 46, T.glow, 0.55); c.restore(); }
+    c.strokeStyle = outl; c.lineWidth = 7; c.beginPath(); c.moveTo(-18, 0); c.lineTo(54, 0); c.stroke();
+    c.strokeStyle = '#3d3142'; c.lineWidth = 3.8; c.beginPath(); c.moveTo(-18, 0); c.lineTo(52, 0); c.stroke();
+    c.strokeStyle = '#b3232a'; c.lineWidth = 3.8; c.beginPath(); c.moveTo(-12, 0); c.lineTo(-7, 0); c.moveTo(22, 0); c.lineTo(27, 0); c.stroke();
+    c.beginPath(); c.moveTo(49, -4); c.quadraticCurveTo(74, -22, 92, 4); c.quadraticCurveTo(74, -3, 56, 5); c.quadraticCurveTo(52, 2, 49, -4); c.closePath();
+    c.fillStyle = T.head; c.fill(); c.strokeStyle = outl; c.lineWidth = 2.8; c.stroke();
+    c.strokeStyle = T.edge; c.lineWidth = 2.8; c.beginPath(); c.moveTo(54, -5.4); c.quadraticCurveTo(75, -19, 90, 3); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(62, -6.6); c.quadraticCurveTo(74, -10, 82, -3); c.stroke();
+    gRR(c, 48, -5, 7, 10, 2, '#2a2018', outl, 1.4);
+    c.fillStyle = '#b3232a'; c.beginPath(); c.moveTo(47, 4); c.lineTo(42, 15 + Math.sin(battle.time * 5) * 2); c.lineTo(51, 8); c.closePath(); c.fill();
+  } else if (hid === 'april') {
+    /* red medic crowbar */
+    c.strokeStyle = outl; c.lineWidth = 9; c.beginPath(); c.moveTo(-5, 0); c.lineTo(35, 0); c.arc(35, -7, 7, Math.PI / 2, -Math.PI * 0.88, true); c.stroke();
+    c.strokeStyle = '#b8392f'; c.lineWidth = 5.2; c.beginPath(); c.moveTo(-5, 0); c.lineTo(35, 0); c.arc(35, -7, 7, Math.PI / 2, -Math.PI * 0.88, true); c.stroke();
+    c.strokeStyle = '#ff9a8a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-2, -1.6); c.lineTo(32, -1.6); c.stroke();
+    c.strokeStyle = '#e6edf2'; c.lineWidth = 2; c.beginPath(); c.arc(35, -7, 7.4, Math.PI * 0.5, -Math.PI * 0.3, true); c.stroke();
+  } else {
+    c.strokeStyle = outl; c.lineWidth = 6; c.beginPath(); c.moveTo(-10, 0); c.lineTo(40, 0); c.stroke();
+  }
+  c.restore();
+}
+
 /* ---------------- Player fighter ---------------- */
 function drawMarcus(c, p) {
-  var HERO = heroInfo(), LK = HERO.look;
+  var HERO = heroInfo(), LK = HERO.look, hid = HERO.id, female = !!LK.female;
   var T = HAMMER_LOOKS[clamp(weaponInfo(save.weaponLv).tier, 0, 4)];
   var slamPr = p.slamT > 0 ? clamp(1 - p.slamT / 0.34, 0, 1) : 0;
   var hop = p.slamT > 0 ? Math.sin(slamPr * Math.PI) * 32 : 0;
@@ -3453,34 +3539,78 @@ function drawMarcus(c, p) {
     c.restore();
   }
 
+  /* back hair (long styles) and hood behind the shoulders */
+  if (LK.hairStyle === 'longWavy') {
+    c.fillStyle = LK.hair; c.strokeStyle = '#080506'; c.lineWidth = 2.2; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-7, -69); c.quadraticCurveTo(-17, -58, -16, -38); c.quadraticCurveTo(-13, -31, -8, -37); c.quadraticCurveTo(-5, -48, -6, -58); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(7, -69); c.quadraticCurveTo(17, -58, 16, -38); c.quadraticCurveTo(13, -31, 8, -37); c.quadraticCurveTo(5, -48, 6, -58); c.closePath(); c.fill(); c.stroke();
+  } else if (LK.hairStyle === 'undercut') {
+    c.fillStyle = LK.hair; c.beginPath(); c.moveTo(-2, -70); c.quadraticCurveTo(12, -70, 12, -56); c.quadraticCurveTo(12, -48, 8, -42); c.quadraticCurveTo(8, -52, 2, -60); c.closePath(); c.fill();
+  }
+  if (LK.sleeves) { gEll(c, 0, -52, 13, 11, LK.shirt2, '#070506', 2.6); }
+
   /* legs */
   c.lineCap = 'round';
-  c.strokeStyle = '#080506'; c.lineWidth = 13;
+  c.strokeStyle = '#080506'; c.lineWidth = female ? 12 : 13;
   c.beginPath(); c.moveTo(-7, -27); c.lineTo(-8, -5); c.moveTo(7, -27); c.lineTo(8, -5); c.stroke();
-  c.strokeStyle = LK.pants; c.lineWidth = 8.5;
+  c.strokeStyle = LK.pants; c.lineWidth = female ? 7.4 : 8.5;
   c.beginPath(); c.moveTo(-7, -27); c.lineTo(-8, -5); c.moveTo(7, -27); c.lineTo(8, -5); c.stroke();
   gRR(c, -15, -6, 13, 9, 3.5, '#0d0a0c', '#000', 1.6);
   gRR(c, 2, -6, 14, 9, 3.5, '#0d0a0c', '#000', 1.6);
 
-  /* torso */
-  c.beginPath(); c.moveTo(-15, -50); c.quadraticCurveTo(0, -57, 15, -50); c.lineTo(11, -23); c.quadraticCurveTo(0, -20, -11, -23); c.closePath();
-  c.fillStyle = LK.shirt; c.fill(); c.strokeStyle = '#070506'; c.lineWidth = 2.8; c.stroke();
-  c.strokeStyle = 'rgba(255,140,50,.35)'; c.lineWidth = 1.6;
-  c.beginPath(); c.moveTo(13, -47); c.lineTo(10, -25); c.stroke();
-  if (LK.emblem) {
-    /* scorpion emblem */
-    c.save(); c.translate(0, -39); c.fillStyle = '#ea9a3f'; c.strokeStyle = '#ea9a3f'; c.lineWidth = 1.5; c.lineCap = 'round';
-    gEll(c, -3.4, -1.5, 1.7, 2.8, '#ea9a3f', null, 0); gEll(c, 3.4, -1.5, 1.7, 2.8, '#ea9a3f', null, 0);
-    c.beginPath(); c.moveTo(0, -3); c.lineTo(0, 2); c.moveTo(0, -3); c.quadraticCurveTo(-2, -8, -6, -6); c.moveTo(0, -3); c.quadraticCurveTo(2, -8, 6, -6);
-    c.moveTo(0, 2); c.quadraticCurveTo(5, 5, 3, 9); c.stroke(); c.restore();
+  /* torso: each fighter gets their own build and outfit from their portrait */
+  var shW = female ? 12.5 : 15, waW = female ? 9.2 : 11;
+  c.beginPath(); c.moveTo(-shW, -50); c.quadraticCurveTo(0, -56, shW, -50); c.lineTo(waW, -23); c.quadraticCurveTo(0, -20, -waW, -23); c.closePath();
+  c.fillStyle = LK.bare || LK.tank ? LK.skin : LK.shirt; c.fill(); c.strokeStyle = '#070506'; c.lineWidth = 2.8; c.lineJoin = 'round'; c.stroke();
+
+  if (LK.bare) {
+    /* bare chest (Marcus): scorpion tattoo and old scratches */
+    c.save(); c.translate(1, -37.5); c.fillStyle = '#231b1c'; c.strokeStyle = '#231b1c'; c.lineWidth = 1.6; c.lineCap = 'round';
+    gEll(c, -3.8, -1, 2.1, 3.2, '#231b1c', null, 0); gEll(c, 3.8, -1, 2.1, 3.2, '#231b1c', null, 0);
+    gEll(c, 0, 0, 1.7, 2.1, '#231b1c', null, 0);
+    c.beginPath(); c.moveTo(0, -1.5); c.lineTo(0, 5); c.moveTo(0, -2); c.quadraticCurveTo(-4, -7, -8, -4.5); c.moveTo(0, -2); c.quadraticCurveTo(4, -7, 8, -4.5);
+    c.moveTo(0, 5); c.quadraticCurveTo(6, 8, 4, 12); c.moveTo(0, 5); c.quadraticCurveTo(-6, 8, -4, 12);
+    c.moveTo(-2.6, 3); c.lineTo(-6, 1.4); c.moveTo(2.6, 3); c.lineTo(6, 1.4); c.stroke(); c.restore();
+    c.strokeStyle = 'rgba(100,60,40,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-7, -32); c.lineTo(-5, -30); c.moveTo(7, -30); c.lineTo(5, -28); c.stroke();
+  } else if (LK.tank) {
+    /* tank top (Courtney, Ali): shoulders stay bare, straps cross the collarbone */
+    c.fillStyle = LK.shirt; c.strokeStyle = '#070506'; c.lineWidth = 2.2; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-shW + 3.4, -51); c.lineTo(-shW + 6.8, -51); c.lineTo(-7.4, -42); c.lineTo(7.4, -42); c.lineTo(shW - 6.8, -51); c.lineTo(shW - 3.4, -51); c.lineTo(waW - 1, -23.6); c.lineTo(-waW + 1, -23.6); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = LK.shirt; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, -42.4); c.quadraticCurveTo(0, -40, 6, -42.4); c.stroke();
+  } else if (LK.hairStyle === 'capBandana' || hid === 'leon') {
+    /* Leon: dark forge vest open at the chest */
+    c.fillStyle = LK.skin; c.beginPath(); c.moveTo(-5, -54); c.lineTo(5, -54); c.lineTo(0, -38); c.closePath(); c.fill();
+    c.fillStyle = LK.shirt; c.strokeStyle = '#070506'; c.lineWidth = 2.4; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-shW + 1, -50.5); c.lineTo(-3.4, -53); c.lineTo(0, -38); c.lineTo(-waW + 1, -23.6); c.lineTo(-shW + 4, -47); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(shW - 1, -50.5); c.lineTo(3.4, -53); c.lineTo(0, -38); c.lineTo(waW - 1, -23.6); c.lineTo(shW - 4, -47); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = '#c98d3a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -38); c.lineTo(0, -25); c.stroke();
+  } else if (LK.floral) {
+    /* April: coral top with white flowers and lace trim */
+    c.fillStyle = LK.skin; c.beginPath(); c.moveTo(-6, -55); c.lineTo(6, -55); c.lineTo(0, -45); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(30,16,18,.55)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-7, -45.6); c.quadraticCurveTo(0, -42.6, 7, -45.6); c.stroke();
+    var fl = [[-5, -36, '#ffe7df'], [4.6, -33, '#ffd2c6'], [-1.5, -28, '#fff1e8'], [5.5, -41, '#ffe0d4'], [-6.4, -42.6, '#ffd8cc']];
+    for (var fi = 0; fi < fl.length; fi++) { var fx = fl[fi][0] + fdir * 1.2, fy = fl[fi][1]; c.fillStyle = fl[fi][2]; for (var pa = 0; pa < 5; pa++) { c.beginPath(); c.arc(fx + Math.cos(pa * TAU / 5) * 1.7, fy + Math.sin(pa * TAU / 5) * 1.7, 1.05, 0, TAU); c.fill(); } c.fillStyle = '#f2a23c'; c.beginPath(); c.arc(fx, fy, 0.85, 0, TAU); c.fill(); }
+  } else if (LK.sleeves) {
+    /* Clyde: olive hoodie with a neck opening, pocket and drawstrings */
+    c.fillStyle = '#141310'; c.beginPath(); c.moveTo(-5.5, -54.5); c.quadraticCurveTo(0, -50.5, 5.5, -54.5); c.closePath(); c.fill();
+    c.strokeStyle = LK.shirt2; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-5.4, -49.5); c.lineTo(-6.8, -36); c.moveTo(5.4, -49.5); c.lineTo(6.8, -36); c.stroke();
+    c.strokeStyle = 'rgba(20,24,14,.5)'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-7.5, -28.5); c.lineTo(7.5, -28.5); c.stroke();
+    c.fillStyle = '#d9c9a8'; c.beginPath(); c.arc(-5.4, -49.5, 1.1, 0, TAU); c.fill(); c.beginPath(); c.arc(5.4, -49.5, 1.1, 0, TAU); c.fill();
   } else {
-    /* crew badge with the fighter's initial */
-    gRR(c, -6.5, -44.5, 13, 13, 3.5, LK.band, '#080506', 2);
-    c.fillStyle = '#1a0f08'; c.font = '900 9px "Barlow Condensed",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(HERO.name.charAt(0), 0, -37.8);
+    c.fillStyle = LK.shirt2; c.beginPath(); c.moveTo(-shW + 3, -49.4); c.lineTo(shW - 3, -49.4); c.lineTo(waW - 2, -45.5); c.lineTo(waW - 4, -23.6); c.lineTo(-waW + 4, -23.6); c.lineTo(-waW + 2, -45.5); c.closePath(); c.fill();
   }
 
-  /* belt buckle */
-  gRR(c, -5, -26, 10, 5.5, 1.5, '#c98d3a', '#1a0e06', 1.6);
+  /* chest details from the portraits */
+  if (hid === 'ali' && LK.tank) {
+    c.strokeStyle = '#3a3532'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-1, -42); c.quadraticCurveTo(-4, -38, -4.6, -34); c.moveTo(1, -42); c.quadraticCurveTo(4, -38, 4.6, -34); c.stroke();
+    gRR(c, -4.4, -31.5, 4.4, 5.4, 1.6, '#15161a', '#080506', 1); gRR(c, 0, -31.5, 4.4, 5.4, 1.6, '#15161a', '#080506', 1);
+  }
+  if (hid === 'courtney') {
+    c.strokeStyle = 'rgba(225,228,235,.9)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(-5.4, -49); c.quadraticCurveTo(0, -42, 5.4, -49); c.stroke();
+    gEll(c, fdir * 0.6, -42, 1.1, 1.1, '#e6e8ee', null, 0);
+  }
+  if (!female && !LK.bare) gRR(c, -6, -26.5, 12, 5.5, 1.5, '#c98d3a', '#1a0e06', 1.6);
+  if (LK.bare) { c.fillStyle = '#c98d3a'; c.fillRect(-waW, -24.6, waW * 2, 3); c.fillStyle = '#1a0e06'; c.fillRect(-2.4, -25.2, 4.8, 4.2); }
 
   /* weapon angle + hand */
   var hamAng;
@@ -3491,7 +3621,7 @@ function drawMarcus(c, p) {
   else hamAng = p.facing + 0.62;
   var handX = fdir * 9 + Math.cos(hamAng) * 8, handY = -36 + Math.sin(hamAng) * 8;
 
-  var dual = !!LK.dual;
+  var dual = hid === 'leon' || !!LK.dual;
   var offAng = 0;
   if (dual) {
     if (p.musouT > 0) offAng = hamAng + Math.PI;
@@ -3504,58 +3634,114 @@ function drawMarcus(c, p) {
   var lhy = dual ? (-36 + Math.sin(offAng) * 8) : -21;
 
   /* left arm */
-  c.strokeStyle = '#080506'; c.lineWidth = 10; c.beginPath(); c.moveTo(-13, -47); c.lineTo((-13 + lhx) / 2 - 3, (-47 + lhy) / 2); c.lineTo(lhx, lhy); c.stroke();
-  c.strokeStyle = LK.skin; c.lineWidth = 6.5; c.beginPath(); c.moveTo(-14, -46); c.lineTo((-14 + lhx) / 2 - 3, (-46 + lhy) / 2); c.lineTo(lhx, lhy); c.stroke();
-  c.strokeStyle = LK.shirt; c.lineWidth = 8; c.beginPath(); c.moveTo(-13, -47); c.lineTo(-16, -40); c.stroke();
+  var armW = female ? 5.8 : 6.5, armO = female ? 9 : 10, asx = -(shW - 2.2);
+  var sleeveCol = LK.sleeves ? LK.shirt : (LK.tank || LK.bare || hid === 'leon' || LK.floral ? null : LK.shirt);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = '#080506'; c.lineWidth = armO; c.beginPath(); c.moveTo(asx, -47); c.lineTo((asx + lhx) / 2 - 3, (-47 + lhy) / 2); c.lineTo(lhx, lhy); c.stroke();
+  c.strokeStyle = sleeveCol || LK.skin; c.lineWidth = armW; c.beginPath(); c.moveTo(asx, -47); c.lineTo((asx + lhx) / 2 - 3, (-47 + lhy) / 2); c.lineTo(lhx, lhy); c.stroke();
+  if (LK.armTattoo && !sleeveCol) {
+    /* dark tribal marks on the left arm */
+    c.strokeStyle = 'rgba(24,18,20,.78)'; c.lineWidth = 2.1;
+    c.beginPath(); c.moveTo(asx - 2.6, -44.2); c.lineTo(asx + 2.2, -43.4); c.moveTo(asx - 2.8, -41.4); c.lineTo(asx + 2, -40.6); c.moveTo(asx - 2.4, -38.8); c.lineTo(asx + 1.4, -38); c.stroke();
+  }
 
   /* right arm to weapon hand */
-  c.strokeStyle = '#080506'; c.lineWidth = 10.5; c.beginPath(); c.moveTo(13, -47); c.lineTo(handX, handY); c.stroke();
-  c.strokeStyle = LK.skin; c.lineWidth = 6.8; c.beginPath(); c.moveTo(13, -47); c.lineTo(handX, handY); c.stroke();
-  c.strokeStyle = LK.shirt; c.lineWidth = 8.5; c.beginPath(); c.moveTo(13, -47); c.lineTo(12, -40); c.stroke();
+  c.strokeStyle = '#080506'; c.lineWidth = armO + 0.5; c.beginPath(); c.moveTo(-asx, -47); c.lineTo(handX, handY); c.stroke();
+  c.strokeStyle = sleeveCol || LK.skin; c.lineWidth = armW + 0.3; c.beginPath(); c.moveTo(-asx, -47); c.lineTo(handX, handY); c.stroke();
+  if (sleeveCol) { c.strokeStyle = LK.shirt2 || LK.shirt; c.lineWidth = armW + 0.6; c.beginPath(); c.moveTo(-asx, -47); c.lineTo(-asx + (handX + asx) * 0.32, -47 + (handY + 47) * 0.32); c.stroke(); }
+  if (hid === 'marcus') {
+    c.strokeStyle = 'rgba(24,18,20,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(10.6, -43.6); c.lineTo(14.2, -42.6); c.moveTo(10.2, -40.8); c.lineTo(13.8, -39.8); c.stroke();
+  }
+
+  /* neck */
+  c.fillStyle = LK.skin; c.strokeStyle = '#080506'; c.lineWidth = 2; c.beginPath(); c.rect(-3.4, -55, 6.8, 5); c.fill(); c.stroke();
 
   /* head */
-  gEll(c, 0, -62, 8.2, 9.4, LK.skin, '#080506', 2.4);
-  c.fillStyle = LK.hair; c.beginPath(); c.arc(0, -64, 8.6, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(2, -73.5, 0, -72); c.closePath(); c.fill();
-  gEll(c, 0, -68.5, 8.4, 4.6, LK.hair, null, 0);
-  /* beard */
-  if (LK.beard) {
-    c.fillStyle = LK.hair; c.beginPath(); c.ellipse(0, -57, 7.8, 6.2, 0, 0, Math.PI); c.fill();
-    c.fillStyle = LK.skin; c.beginPath(); c.ellipse(fdir * 1.5, -59.5, 3.4, 2.2, 0, 0, TAU); c.fill();
-  }
-  /* eyes + brow */
-  gEll(c, fdir * 2 - 2.8, -64, 1.35, 1.7, '#120b08', null, 0); gEll(c, fdir * 2 + 2.8, -64, 1.35, 1.7, '#120b08', null, 0);
-  c.strokeStyle = '#2a1a10'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(fdir * 2 - 4.6, -66.4); c.lineTo(fdir * 2 - 1, -65.6); c.moveTo(fdir * 2 + 1, -65.6); c.lineTo(fdir * 2 + 4.6, -66.4); c.stroke();
+  var hxr = female ? 7.8 : 8.2;
+  gEll(c, 0, -62, hxr, 9.4, LK.skin, '#080506', 2.4);
 
-  /* hammer(s) */
-  var drawFighterWeapon = function (hx, hy, ang) {
-    c.save(); c.translate(hx, hy); c.rotate(ang);
-    c.lineCap = 'round';
-    c.strokeStyle = '#080506'; c.lineWidth = 7; c.beginPath(); c.moveTo(-12, 0); c.lineTo(44, 0); c.stroke();
-    c.strokeStyle = '#8a5a2b'; c.lineWidth = 4; c.beginPath(); c.moveTo(-12, 0); c.lineTo(42, 0); c.stroke();
-    c.strokeStyle = '#d9c9a8'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(-9, 0); c.lineTo(-2, 0); c.stroke();
-    var swinging = p.chainT > 0.65 || p.spinT > 0 || p.musouT > 0 || p.slamT > 0;
-    if (swinging) {
-      c.save(); c.globalCompositeOperation = 'lighter';
-      gGlow(c, 42, 0, 38, T.glow, 0.65);
-      c.restore();
-    }
-    if (LK.axe) {
-      /* fire axe blade */
-      c.beginPath(); c.moveTo(32, -7); c.lineTo(50, -20); c.quadraticCurveTo(62, -14, 60, 0); c.quadraticCurveTo(62, 14, 50, 20); c.lineTo(32, 7); c.closePath();
-      c.fillStyle = T.head; c.fill(); c.strokeStyle = '#080506'; c.lineWidth = 2.8; c.lineJoin = 'round'; c.stroke();
-      c.strokeStyle = T.edge; c.lineWidth = 3; c.beginPath(); c.moveTo(56, -14); c.quadraticCurveTo(61.5, 0, 56, 14); c.stroke();
-      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.beginPath(); c.moveTo(36, -5); c.lineTo(49, -14); c.stroke();
-      gRR(c, 34, -5, 8, 10, 2, '#2a2018', '#080506', 1.4);
-    } else {
-      gRR(c, 34, -16, 23, 32, 5.5, T.head, '#080506', 2.8);
-      gRR(c, 49, -12.5, 5, 25, 2, T.edge, null, 0);
-      gRR(c, 34, -16, 23, 6, 3, 'rgba(255,255,255,.22)', null, 0);
-      gEll(c, 45.5, 0, 3.2, 3.2, '#2a2018', '#080506', 1.4);
-    }
-    c.restore();
-  };
-  drawFighterWeapon(handX, handY, hamAng);
-  if (dual) drawFighterWeapon(lhx, lhy, offAng);
+  if (LK.hairStyle === 'capBandana') {
+    /* Leon: backwards black cap over a red paisley bandana */
+    c.fillStyle = LK.hair; c.beginPath(); c.arc(0, -63.4, 8.5, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(fdir * 2, -52, 0, -53.5); c.closePath(); c.fill();
+    c.fillStyle = '#1c1c21'; c.strokeStyle = '#080506'; c.lineWidth = 2.2; c.beginPath(); c.arc(0, -64.4, 9.2, Math.PI * 1.03, Math.PI * 1.97); c.lineTo(7.6, -67); c.quadraticCurveTo(0, -72, -7.6, -67); c.closePath(); c.fill(); c.stroke();
+    gRR(c, -17.4, -70.4, 11, 4.2, 2.1, '#1c1c21', '#080506', 2);
+    c.fillStyle = '#b3232a'; c.strokeStyle = '#5a1014'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-8.6, -67.6); c.quadraticCurveTo(0, -65.2, 8.6, -67.6); c.lineTo(8.2, -63.6); c.quadraticCurveTo(0, -61.4, -8.2, -63.6); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#b3232a'; c.beginPath(); c.moveTo(-8.4, -66.4); c.lineTo(-14.4, -62); c.lineTo(-11.2, -66.2); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(255,238,220,.45)'; for (var pk = 0; pk < 3; pk++) { c.beginPath(); c.arc(-4 + pk * 4, -65.4, 0.7, 0, TAU); c.fill(); }
+  } else if (LK.hairStyle === 'cap') {
+    /* Clyde: black ball cap, grey hair at the temples */
+    c.fillStyle = LK.hair; c.beginPath(); c.arc(0, -64, 8.5, Math.PI * 1.04, Math.PI * 1.96); c.lineTo(7.4, -60); c.lineTo(-7.4, -60); c.closePath(); c.fill();
+    c.fillStyle = '#1f1f24'; c.beginPath(); c.arc(0, -64.6, 9.2, Math.PI * 1.02, Math.PI * 1.98); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(fdir * 3, -69); c.quadraticCurveTo(fdir * 17, -68, fdir * 14, -64.2); c.lineTo(fdir * 2, -63.4); c.closePath(); c.fill(); c.strokeStyle = '#080506'; c.lineWidth = 2.2; c.stroke();
+    c.fillStyle = '#2e2e35'; c.beginPath(); c.arc(0, -68.6, 1.2, 0, TAU); c.fill();
+  } else if (LK.hairStyle === 'undercut') {
+    /* Courtney: shaved sides, long dark sweep over the top */
+    c.fillStyle = 'rgba(30,22,20,.28)'; c.beginPath(); c.arc(-4, -61.6, 5, 0, TAU); c.fill();
+    c.fillStyle = LK.hair; c.strokeStyle = '#080506'; c.lineWidth = 2; c.beginPath(); c.moveTo(-8.6, -66.6); c.quadraticCurveTo(-5, -74, 4.6, -71.6); c.quadraticCurveTo(12, -69.4, 11.2, -62); c.quadraticCurveTo(16, -52, 11.4, -42.6); c.quadraticCurveTo(9, -48, 9.4, -56); c.quadraticCurveTo(6, -63, -1, -64.8); c.quadraticCurveTo(-5, -65.6, -8.6, -66.6); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-2, -70.6); c.quadraticCurveTo(5, -69.6, 8.6, -64.4); c.stroke();
+  } else if (LK.hairStyle === 'longWavy') {
+    /* Ali and April: wavy hair over the top and down both sides */
+    c.fillStyle = LK.hair; c.strokeStyle = '#080506'; c.lineWidth = 2; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(-8.8, -63); c.quadraticCurveTo(-9.4, -72, 0, -73.2); c.quadraticCurveTo(9.4, -72, 8.8, -63); c.quadraticCurveTo(6, -67.6, 0, -68.4); c.quadraticCurveTo(-6, -67.6, -8.8, -63); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-8.6, -65); c.quadraticCurveTo(-13.4, -58, -10.4, -50); c.quadraticCurveTo(-13, -44, -9.4, -36.6); c.quadraticCurveTo(-4.6, -44, -6.4, -52); c.quadraticCurveTo(-4.4, -59, -5.2, -66); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(8.6, -65); c.quadraticCurveTo(13.4, -58, 10.4, -50); c.quadraticCurveTo(13, -44, 9.4, -36.6); c.quadraticCurveTo(4.6, -44, 6.4, -52); c.quadraticCurveTo(4.4, -59, 5.2, -66); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = hexA(LK.hair, 0.55); c.lineWidth = 1.3; c.beginPath(); c.moveTo(-11, -52); c.quadraticCurveTo(-10, -46, -10.6, -40); c.moveTo(10.6, -57); c.quadraticCurveTo(11, -49, 10.4, -42); c.moveTo(-2.6, -70.6); c.quadraticCurveTo(2.6, -71.2, 5, -67); c.stroke();
+  } else {
+    /* Marcus: short brown hair */
+    c.fillStyle = LK.hair; c.beginPath(); c.arc(0, -64, 8.6, Math.PI * 1.02, Math.PI * 1.98); c.quadraticCurveTo(2, -73.5, 0, -72); c.closePath(); c.fill();
+    gEll(c, 0, -68.5, 8.4, 4.6, LK.hair, null, 0);
+    c.fillStyle = 'rgba(20,14,10,.2)'; gEll(c, -7.6, -61, 1.6, 4.4, 'rgba(20,14,10,.2)', null, 0); gEll(c, 7.6, -61, 1.6, 4.4, 'rgba(20,14,10,.2)', null, 0);
+  }
+
+  /* beards and stubble */
+  if (LK.beard) {
+    c.fillStyle = LK.hair; c.beginPath(); c.ellipse(0, -57, 7.6, 6, 0, 0, Math.PI); c.fill();
+    if (LK.stubble) { c.fillStyle = hexA(LK.hair, 0.55); c.beginPath(); c.ellipse(0, -57.4, 8, 5.4, 0, 0, Math.PI); c.fill(); }
+    c.fillStyle = LK.skin; c.beginPath(); c.ellipse(fdir * 1.5, -59.5, 3.2, 2, 0, 0, TAU); c.fill();
+  }
+
+  /* eyes, brows and mouth */
+  if (female) {
+    gEll(c, fdir * 2 - 2.9, -63.8, 1.55, 1.85, '#1a110d', null, 0); gEll(c, fdir * 2 + 2.9, -63.8, 1.55, 1.85, '#1a110d', null, 0);
+    c.fillStyle = '#120b08'; c.beginPath(); c.arc(fdir * 2 - 2.7, -63.6, 0.65, 0, TAU); c.fill(); c.beginPath(); c.arc(fdir * 2 + 3.1, -63.6, 0.65, 0, TAU); c.fill();
+    c.strokeStyle = '#120b08'; c.lineWidth = 1.3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(fdir * 2 - 4.5, -64); c.lineTo(fdir * 2 - 5.6, -65.1); c.moveTo(fdir * 2 - 4.2, -63.2); c.lineTo(fdir * 2 - 5.6, -63.1); c.moveTo(fdir * 2 + 4.5, -64); c.lineTo(fdir * 2 + 5.6, -65.1); c.moveTo(fdir * 2 + 4.2, -63.2); c.lineTo(fdir * 2 + 5.6, -63.1); c.stroke();
+    c.strokeStyle = '#2a1a10'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(fdir * 2 - 4.4, -66.6); c.quadraticCurveTo(fdir * 2 - 2.8, -67.5, fdir * 2 - 1, -66.6); c.moveTo(fdir * 2 + 1, -66.6); c.quadraticCurveTo(fdir * 2 + 2.8, -67.5, fdir * 2 + 4.4, -66.6); c.stroke();
+    c.fillStyle = LK.lip || '#b34a44'; c.beginPath(); c.ellipse(fdir * 1.1, -56.6, 2.7, 1.5, 0, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(40,20,16,.7)'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(fdir * 1.1 - 2.1, -56.4); c.quadraticCurveTo(fdir * 1.1, -55.4, fdir * 1.1 + 2.1, -56.4); c.stroke();
+  } else {
+    gEll(c, fdir * 2 - 2.8, -64, 1.35, 1.7, '#120b08', null, 0); gEll(c, fdir * 2 + 2.8, -64, 1.35, 1.7, '#120b08', null, 0);
+    c.fillStyle = '#4f7ea8'; c.beginPath(); c.arc(fdir * 2 - 2.7, -63.9, 0.6, 0, TAU); c.fill(); c.beginPath(); c.arc(fdir * 2 + 2.9, -63.9, 0.6, 0, TAU); c.fill();
+    c.strokeStyle = '#2a1a10'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(fdir * 2 - 4.6, -66.4); c.lineTo(fdir * 2 - 1, -65.6); c.moveTo(fdir * 2 + 1, -65.6); c.lineTo(fdir * 2 + 4.6, -66.4); c.stroke();
+  }
+  if (LK.freckles) {
+    c.fillStyle = 'rgba(130,74,52,.55)';
+    for (var fk = 0; fk < 5; fk++) { c.beginPath(); c.arc(fdir * (1.2 + fk * 0.9) - (fk % 2 ? 3.2 : 5), -59.6 - (fk % 3) * 1.1, 0.55, 0, TAU); c.fill(); }
+  }
+  if (LK.mark === 'cross') {
+    /* Courtney: small black cross under the eye */
+    c.strokeStyle = '#1c1516'; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(fdir * 3.4, -60.2); c.lineTo(fdir * 3.4, -56.2); c.moveTo(fdir * 2.2, -59); c.lineTo(fdir * 4.6, -59); c.stroke();
+  } else if (LK.mark === 'stars') {
+    /* Ali: tiny star tattoos by the eye */
+    c.fillStyle = '#1c1516';
+    var sx = fdir * 4.4, sy = -59.6, ss = [1.5, 1.1];
+    for (var sk = 0; sk < 2; sk++) { var sr = ss[sk], ox2 = sx + sk * 2.4, oy2 = sy - sk * 1.8; c.beginPath(); for (var sn = 0; sn < 8; sn++) { var sna = sn * Math.PI / 4, rn = sn % 2 ? sr * 0.42 : sr; if (sn === 0) c.moveTo(ox2 + Math.cos(sna) * rn, oy2 + Math.sin(sna) * rn); else c.lineTo(ox2 + Math.cos(sna) * rn, oy2 + Math.sin(sna) * rn); } c.closePath(); c.fill(); }
+  }
+
+  /* weapon(s): one per fighter, drawn after their portrait */
+  var swingingNow = p.chainT > 0.65 || p.spinT > 0 || p.musouT > 0 || p.slamT > 0;
+  drawHeroWeapon(c, hid, handX, handY, hamAng, T, swingingNow);
+  if (dual) drawHeroWeapon(c, hid, lhx, lhy, offAng, T, swingingNow);
+  if (hid === 'courtney') {
+    /* a ninja star ready in the off hand */
+    c.save(); c.translate(lhx, lhy); c.rotate(battle.time * 9);
+    c.beginPath(); for (var nk = 0; nk < 8; nk++) { var nr = nk % 2 ? 2.2 : 6.4, na = nk * Math.PI / 4; if (nk === 0) c.moveTo(Math.cos(na) * nr, Math.sin(na) * nr); else c.lineTo(Math.cos(na) * nr, Math.sin(na) * nr); } c.closePath();
+    c.fillStyle = '#3c4250'; c.fill(); c.strokeStyle = '#f4f8ff'; c.lineWidth = 1.2; c.stroke(); c.restore();
+  }
+  if (hid === 'april') {
+    /* medic satchel on the hip */
+    gRR(c, -18, -25, 9.5, 11, 2.6, '#f0d9b0', '#080506', 1.8); c.fillStyle = '#c0392f'; c.fillRect(-15, -22.8, 2.4, 6.4); c.fillRect(-17.2, -20.8, 6.8, 2.4);
+  }
 
   c.restore();
 
@@ -3804,11 +3990,18 @@ function drawProjectiles() {
   for (var i = 0; i < arr.length; i++) {
     var pr = arr[i]; if (pr.dead) continue;
     if (pr.friendly) {
+      /* Courtney's ninja stars: a spinning steel star with a short gold trail */
       c.save(); c.globalCompositeOperation = 'lighter';
-      c.strokeStyle = hexA(pr.color, 0.75); c.lineWidth = pr.r * 0.75; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(pr.x, pr.y); c.lineTo(pr.x - pr.vx * 0.05, pr.y - pr.vy * 0.05); c.stroke();
-      gGlow(c, pr.x, pr.y, pr.r * 4.2, pr.color, 0.65);
-      c.fillStyle = '#fff6d8'; c.beginPath(); c.arc(pr.x, pr.y, pr.r * 0.6, 0, TAU); c.fill();
+      c.strokeStyle = hexA(pr.color, 0.5); c.lineWidth = pr.r * 0.9; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(pr.x, pr.y); c.lineTo(pr.x - pr.vx * 0.045, pr.y - pr.vy * 0.045); c.stroke();
+      gGlow(c, pr.x, pr.y, pr.r * 4.4, pr.color, 0.55);
+      c.restore();
+      c.save(); c.translate(pr.x, pr.y); c.rotate(battle.time * 26 * (pr.vx < 0 ? -1 : 1));
+      var so = pr.r + 5, si = pr.r * 0.5;
+      c.beginPath(); for (var sn = 0; sn < 8; sn++) { var sr = sn % 2 ? si : so, sa = sn * Math.PI / 4; if (sn === 0) c.moveTo(Math.cos(sa) * sr, Math.sin(sa) * sr); else c.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr); } c.closePath();
+      c.fillStyle = '#3c4250'; c.fill(); c.strokeStyle = '#f4f8ff'; c.lineWidth = 1.6; c.stroke();
+      c.beginPath(); c.arc(0, 0, si * 0.5, 0, TAU); c.fillStyle = '#0d0f14'; c.fill();
+      c.strokeStyle = 'rgba(255,236,170,.85)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(0, 0); c.lineTo(so * 0.8, 0); c.stroke();
       c.restore();
       continue;
     }
