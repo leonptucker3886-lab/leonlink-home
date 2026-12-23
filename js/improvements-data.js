@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'trailer-house-ethos-20261223',d:'2026-12-23',cat:'site',v:'Games lobby',
+ t:'Trailer House Rules joins Bunny Man: Ethos',
+ s:'Trailer House Rules moved out of the Casino floor into the Bunny Man: Ethos section of the games lobby, where Clyde and the Sun N Fun crew live.',
+ details:['Card moved from Casino · Glow to Bunny Man: Ethos','Ethos count corrected to ten games; casino floor now 14'],
+ u:'/lobby/',ul:'Open the games lobby'},
 {id:'canon-fix-20261223',d:'2026-12-23',cat:'site',v:'Sun N Fun Canon',
  t:'Canon page fixed: Danny first, April the star',
  s:'The canon page had the order wrong. It now runs The Silly Rabbit, War Over Bunny Man, Ali, Clyde, Courtney, Live or Let Die, with April appearances called out.',
