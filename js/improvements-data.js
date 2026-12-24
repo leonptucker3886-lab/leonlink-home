@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ride-the-schism-out-20261223',d:'2026-12-23',cat:'game',v:'Ride the Schism',
+ t:'Sun N Fun: Ride the Schism is out — canon step 8 playable',
+ s:'The park splits: Team Leon vs Team Marcus, six generals including April, five battles through the horde to ride the glowing crack. Canon page and lobby Ethos section link straight in.',
+ details:['Canon step 8 now playable at /games/ride-the-schism/','Lobby Bunny Man: Ethos is eleven games, Schism card in canon order','April is one of the six generals'],
+ u:'/games/ride-the-schism/',ul:'Play Ride the Schism'},
 {id:'canon-order-judgement-schism-20261223',d:'2026-12-23',cat:'site',v:'Sun N Fun Canon',
  t:'Canon order set: Judgement Day before Live or Let Die, Ride the Schism last',
  s:'Leon set the tail of the canon: Courtney, then Bunny Man Judgement Day, then Live or Let Die, then Ride the Schism. The canon page and the lobby Ethos section now run in that order.',
