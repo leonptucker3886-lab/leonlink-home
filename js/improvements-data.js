@@ -6,8 +6,8 @@
 window.LL_IMPROVEMENTS=[
 {id:'hammer-time-edit-20261225',d:'2026-12-25',cat:'material',v:'Blog',
  t:'Hammer Time, corrected',
- s:'The playlist reads right now — End of the World, then R.E.M. feeling fine about it — and the point lands on people looking after each other.',
- details:['Track three corrected to End of the World; track four is It\\'s the End of the World as We Know It (And I Feel Fine); Hammer Time stays fifth'],
+ s:'The playlist reads right now — Bad Moon Rising, then R.E.M. feeling fine about it — and the point lands on people looking after each other.',
+ details:['Track three swapped to Bad Moon Rising; track four is It\\'s the End of the World as We Know It (And I Feel Fine); Hammer Time stays fifth'],
  u:'/journal/hammer-time.html',ul:'Read Hammer Time'},
 {id:'workfolk-rename-20261225',d:'2026-12-25',cat:'site',v:'Workfolk',
  t:'OneTruck is now Workfolk; Ledgerline stands on its own',
