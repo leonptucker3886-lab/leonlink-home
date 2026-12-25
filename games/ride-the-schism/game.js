@@ -523,18 +523,8 @@
     B.outposts.forEach(function (op) {
       for (i = 0; i < 7; i++) { var ang = rnd(0, TAU), rr2 = rnd(18, 92); var u = spawnUnit(B, i === 0 ? 'brute' : (i === 1 ? 'archer' : 'grunt'), 'enemy', op.x + Math.cos(ang) * rr2, op.y + Math.sin(ang) * rr2); clampPos(B, u); }
     });
-    for (i = 0; i < 22; i++) {
-      var ang2 = rnd(0, TAU), rad = rnd(56, 215), ax = B.playerBase.x + Math.cos(ang2) * rad, ay = B.playerBase.y - 30 + Math.sin(ang2) * rad * 0.72;
-      if (ax < WORLD.left + 30 || ax > WORLD.w - WORLD.right - 30) ax = B.playerBase.x + (B.side === 'leon' ? 1 : -1) * rnd(40, 190);
-      var au = spawnUnit(B, i % 7 === 0 ? 'archer' : 'grunt', 'ally', clamp(ax, WORLD.left + 24, WORLD.w - WORLD.right - 24), clamp(ay, WORLD.top + 50, WORLD.h - WORLD.bottom - 16));
-      clampPos(B, au);
-    }
-    var mates = D.TEAM_ROSTER[B.side].filter(function (id) { return id !== B.generalId; });
-    mates.forEach(function (id, idx) { makeAllyGeneral(B, id, idx); });
     var target = B.stage.spawnTarget;
     while (countTeam(B, 'enemy', false) < target) spawnRandomGrunt(B, 'enemy', randomEnemyKind(B));
-    var at = Math.max(18, B.stage.allyTarget - 4);
-    while (countTeam(B, 'ally', false) < at) { var s = spawnUnit(B, 'grunt', 'ally', B.playerBase.x + (B.side === 'leon' ? 1 : -1) * rnd(20, 160), B.playerBase.y - rnd(10, 110)); clampPos(B, s); }
     B.showHint = 5.5;
   }
 
@@ -590,10 +580,6 @@
   function clearToast(B) { B.toastTimer = 0; $('toast').className = ''; }
   function queueRadio(B, who, text, dur) { B.radioQueue.push({ who: who, text: text, dur: dur || 3.4 }); if (B.radioQueue.length > 5) B.radioQueue.shift(); }
   function clearRadio(B) { B.radioQueue = []; B.radioTimer = 0; B.radioWait = 0; var el = $('radio'); el.classList.remove('on'); }
-  function allyLine(B, key) {
-    var mates = D.TEAM_ROSTER[B.side].filter(function (id) { return id !== B.generalId; });
-    var id = pick(mates); queueRadio(B, D.GENERALS[id].name, D.GENERALS[id].banter[key]);
-  }
   function updateMessages(B, dt) {
     if (B.bannerTimer > 0) { B.bannerTimer -= dt; if (B.bannerTimer <= 0) $('banner').className = ''; }
     if (B.toastTimer > 0) { B.toastTimer -= dt; if (B.toastTimer <= 0) $('toast').className = ''; }
@@ -1003,7 +989,7 @@
     if (p.hp <= 0) { p.hp = 0; playerDown(B); return; }
     if (opts.boss || dmg > 16) { shake(B, 8); flashScreen(B, '#ff3a24', .26); Sound.sfx('hurt'); addFloat(B, p.x, p.y - 48, '-' + dmg, '#ff7a66', 24, { heavy: true }); }
     else { shake(B, 2.5); sfxThrottle('hurt', B); }
-    if (p.hp < p.maxHp * 0.3 && !B.lowWarned) { B.lowWarned = true; allyLine(B, 'low'); showToast(B, 'LOW HEALTH — GRAB A GREEN ORB', 'red', 2.2); }
+    if (p.hp < p.maxHp * 0.3 && !B.lowWarned) { B.lowWarned = true; showToast(B, 'LOW HEALTH — GRAB A GREEN ORB', 'red', 2.2); }
   }
 
   function playerDown(B) {
@@ -1142,7 +1128,7 @@
     Sound.sfx('ride'); flashScreen(B, '#bff6ff', 0.45); shake(B, 14);
     ringFX(B, p.x, p.y, 30, 340, 0.55, '#8ff3ff', 17, true); ringFX(B, p.x, p.y, 10, 225, 0.4, '#ffe08a', 10, false);
     showBanner(B, 'THE PARK SPLITS', 'RIDE THE SCHISM', p.gen.schism.name + ' · 8 SECONDS', 'schism', 2.5);
-    allyLine(B, 'ride'); dustPuff(B, p.x, p.y, 14, 'rgba(160,236,255,.42)'); buzz(40);
+    dustPuff(B, p.x, p.y, 14, 'rgba(160,236,255,.42)'); buzz(40);
   }
 
   /* ============================================================
@@ -1221,26 +1207,20 @@
     var eTarget = B.stage.spawnTarget - (B.phase === 'boss' || B.phase === 'bossIntro' ? 16 : 0);
     var ec = countTeam(B, 'enemy', false), i;
     if (ec < eTarget) { var ne = Math.min(2, eTarget - ec); for (i = 0; i < ne; i++) spawnRandomGrunt(B, 'enemy', randomEnemyKind(B)); }
-    if (B.phase !== 'bossIntro') {
-      var aTarget = B.stage.allyTarget + B.captured * 3;
-      var ac = countTeam(B, 'ally', false);
-      if (ac < aTarget) { var na = Math.min(2, aTarget - ac); for (i = 0; i < na; i++) spawnRandomGrunt(B, 'ally', Math.random() < 0.14 ? 'archer' : 'grunt'); }
-    }
   }
 
   function updateOutposts(B, dt) {
     var p = B.player; if (p.dead) return;
     for (var oi = 0; oi < B.outposts.length; oi++) {
       var op = B.outposts[oi], i; if (op.owner === 'ally') { if (op.pulse > 0) op.pulse -= dt; continue; }
-      var foes = 0, allies = 0, rr2 = (op.r + 6) * (op.r + 6);
+      var foes = 0, rr2 = (op.r + 6) * (op.r + 6);
       for (i = 0; i < B.units.length; i++) {
         var u = B.units[i]; if (u.dead) continue; if (dist2(u.x, u.y, op.x, op.y) > rr2) continue;
-        if (u.team === 'enemy' && !u.isBoss) foes++; else if (u.team === 'ally' && !u.isGeneral) allies++;
+        if (u.team === 'enemy' && !u.isBoss) foes++;
       }
       var inP = dist2(p.x, p.y, op.x, op.y) < (op.r - 4) * (op.r - 4), rate = 0;
       op.contested = inP;
       if (inP) rate = (foes <= 1 ? 1 / 2.8 : 1 / 8.5) * (p.rideTimer > 0 ? 1.5 : 1);
-      else if (allies > 0 && foes === 0) rate = 1 / 9;
       if (rate > 0) { op.progress = Math.min(1, op.progress + rate * dt); if (rate > 0.2 && Math.random() < dt * 8) spark(B, op.x + rnd(-60, 60), op.y + rnd(-40, 40), 1, B.palAlly.main, 60, 2.4); }
       else if (op.progress > 0) op.progress = Math.max(0, op.progress - 0.02 * dt);
       if (op.progress >= 1) captureOutpost(B, op);
@@ -1253,8 +1233,7 @@
     spark(B, op.x, op.y, 26, col, 300, 4.2); shake(B, 7); flashScreen(B, col, 0.16); Sound.sfx('capture');
     healPlayer(B, B.player.maxHp * 0.2); addSchism(B, 24);
     showBanner(B, 'OUTPOST TAKEN', op.name.toUpperCase(), '+20% HEALTH · +24 SCHISM', '', 2.0);
-    allyLine(B, 'capture');
-    for (var k = 0; k < 5; k++) { var a = rnd(0, TAU), r = rnd(40, 120); var u = spawnUnit(B, 'grunt', 'ally', op.x + Math.cos(a) * r, op.y + Math.sin(a) * r); clampPos(B, u); }
+
   }
 
   function checkPhase(B, dt) {
@@ -2289,9 +2268,7 @@
     $('bossPanel').innerHTML = ''; $('bossPanel').classList.add('hidden');
     Sound.ensure(); Sound.startMusic();
     showBanner(B, 'BATTLE 0' + B.stage.num, 'TAKE THE FIELD', 'Rout ' + B.stage.koGoal + ' enemies · Take ' + B.outposts.length + ' outposts · Break the other side.', '', 2.7);
-    var mates = D.TEAM_ROSTER[B.side].filter(function (id) { return id !== B.generalId; });
-    if (mates.length) queueRadio(B, D.GENERALS[mates[0]].name, D.GENERALS[mates[0]].banter.start, 3.4);
-    setTimeout(function () { if (G.battle === B && B.state === 'play') queueRadio(B, g.name, g.banter.start, 3.4); }, 2300);
+    setTimeout(function () { if (G.battle === B && B.state === 'play') queueRadio(B, g.name, g.banter.start, 3.4); }, 1200);
   }
 
   /* ============================================================

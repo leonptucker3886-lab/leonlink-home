@@ -93,16 +93,12 @@ var CAST = {
 
 var CREW = [
   { id: 'april', name: 'April', role: 'Field Medic', img: '/img/sun-n-fun/april.jpg',
-    assist: 'Auto-patches you once per battle when you drop below 35% health. Heals 35% max HP.',
     line: '"Hold still. You bleed on my boots, I charge extra."' },
   { id: 'courtney', name: 'Courtney', role: 'Star Thrower', img: '/img/sun-n-fun/courtney.jpg',
-    assist: 'Throws an opening fan of ninja stars 2 seconds into every battle. Three raiders eat a star before you swing.',
     line: '"I\'ll cover your opening. After that, you\'re on your own."' },
   { id: 'ali', name: 'Ali', role: 'Supply Drop', img: '/img/sun-n-fun/ali.jpg',
-    assist: 'Drops a supply crate 24 seconds into every battle. Restores 22% health and 35 Mayham.',
     line: '"Crate\'s on the way. Try to be standing under it."' },
   { id: 'clyde', name: 'Clyde', role: 'Tailgate', img: '/img/sun-n-fun/clyde.jpg',
-    assist: 'Throws up a tailgate shield the first time you drop below 55% health. Cuts damage for 5 seconds.',
     line: '"I got your back. Once. Don\'t waste it."' }
 ];
 
@@ -1154,7 +1150,7 @@ function renderCrew(stage, complete) {
   var me = heroInfo().id, html = '';
   CREW.forEach(function (c) {
     var out = c.id === me;
-    html += '<div class="crew-item' + (out ? ' out' : '') + '"><img src="' + c.img + '" alt="' + c.name + '"><div><b>' + c.name + '</b><i>' + c.role + (out ? ' · PLAYING NOW' : '') + '</i><span>' + (out ? 'You are playing as ' + c.name + ' this battle. Pick another fighter to get this assist.' : c.assist) + '</span></div></div>';
+    html += '<div class="crew-item' + (out ? ' out' : '') + '"><img src="' + c.img + '" alt="' + c.name + '"><div><b>' + c.name + '</b><i>' + c.role + (out ? ' · PLAYING NOW' : '') + '</i><span>' + c.line + '</span></div></div>';
   });
   $('crewList').innerHTML = html;
   var line;
@@ -1217,7 +1213,6 @@ function startBattle(stageIdx, customStage) {
     keeps: [], enemies: [], particles: [], floaters: [], slashes: [], rings: [], projectiles: [], queued: [], drops: [],
     boss: null, finalSpawned: false, routCapSpawned: false,
     spawnT: 0.2, keepTrickleT: 0, keepPulseT: 0, bossAddT: 12,
-    assists: { courtney: 2.2, ali: 24, april: false, clyde: false },
     player: p, stats: st, ground: null, hintT: stageIdx === 0 ? 9 : 0, endT: 0,
     aoeId: 0, slowT: 0, hitStop: 0, ui: { dodgeCool: false, s1Cool: false, s2Cool: false }
   };
@@ -1975,7 +1970,7 @@ function initInput() {
 }
 
 /* ============================================================
-   GAME LOOP, PLAYER COMBAT, TEAM ASSISTS
+   GAME LOOP, PLAYER COMBAT
    ============================================================ */
 var lastTs = 0, camShake = 0;
 function shakeCam(amt, dur) { camShake = Math.max(camShake, amt); if (dur) battle && (battle.shakeDur = Math.max(battle.shakeDur || 0, dur)); }
@@ -2003,7 +1998,6 @@ function updateBattle(dt) {
     if (battle.hintT <= 0) $('battleHint').classList.add('hidden');
   }
   updatePlayer(dt);
-  updateAssists(dt);
   updateEnemies(dt);
   updateProjectiles(dt);
   updateQueued(dt);
@@ -2382,7 +2376,6 @@ function hurtPlayer(amount, sx, sy, opts) {
   if (p.shieldT > 0) dmg *= 0.35;
   if (p.musouT > 0) dmg *= 0.6;
   dmg = Math.max(1, Math.round(dmg));
-  if (p.hp - dmg <= 0 && !battle.assists.april && heroInfo().id !== 'april') dmg = Math.max(0, p.hp - 1);
   p.hp -= dmg; p.iframe = 0.52; p.hurtT = 0.26;
   battle.damageTaken += dmg;
   battle.combo = 0; battle.comboTimer = 0;
@@ -2397,67 +2390,7 @@ function hurtPlayer(amount, sx, sy, opts) {
     spawnSpark(p.x, p.y - 34, '#ff6a4a', 6);
     gainMusou(1.6);
   }
-  checkAllies();
   if (p.hp <= 0) playerDown();
-}
-
-function checkAllies() {
-  var p = battle.player, a = battle.assists, max = p.maxHp;
-  if (p.dead || p.hp <= 0) return;
-  if (!a.clyde && p.hp < max * 0.55 && heroInfo().id !== 'clyde') {
-    a.clyde = true; p.shieldT = 5;
-    radio('clyde', pick(['Tailgate\'s up! Get behind me!', 'I got you! Shield\'s live!']));
-    Sound.play('skill');
-    floater(p.x, p.y - 84, 'CLYDE\'S TAILGATE SHIELD', '#9fe0ff', 1.3, true);
-    battle.rings.push({ x: p.x, y: p.y, r: 74, life: 0.55, max: 0.55, color: '#9fe0ff', type: 'shield' });
-  }
-  if (!a.april && p.hp < max * 0.35 && heroInfo().id !== 'april') {
-    a.april = true;
-    var heal = Math.round(max * 0.35);
-    p.hp = Math.min(max, p.hp + heal);
-    radio('april', pick(['Hold still. Patching you up.', 'Medkit, now. Don\'t make me chase you.']));
-    Sound.play('heal');
-    floater(p.x, p.y - 84, '+' + heal + ' · APRIL\'S MEDKIT', '#9ff0b5', 1.45, true);
-    battle.rings.push({ x: p.x, y: p.y, r: 66, life: 0.55, max: 0.55, color: '#9ff0b5', type: 'shield' });
-    for (var i = 0; i < 6; i++) spawnSpark(p.x + rnd(-20, 20), p.y - rnd(10, 50), '#9ff0b5', 1, -60);
-  }
-}
-
-function updateAssists(dt) {
-  var a = battle.assists, p = battle.player;
-  if (p.dead) return;
-  if (a.courtney > 0 && heroInfo().id !== 'courtney') {
-    a.courtney -= dt;
-    if (a.courtney <= 0) {
-      var es = battle.enemies, cands = [];
-      for (var i = 0; i < es.length; i++) {
-        var e = es[i];
-        if (e.dead || (e.kind === 'captain' || e.kind === 'boss')) continue;
-        var d = dist(e.x, e.y, p.x, p.y);
-        if (d < 640) cands.push({ e: e, d: d });
-      }
-      cands.sort(function (x, y) { return x.d - y.d; });
-      if (!cands.length) { a.courtney = 2.4; }
-      else {
-        var st = battle.stats, n = Math.min(3, cands.length);
-        for (var j = 0; j < n; j++) {
-          var t = cands[j].e;
-          battle.queued.push({ type: 'bolt', x: t.x, y: t.y, t: 0.3 + j * 0.14, dur: 0.3 + j * 0.14, r: 44, dmg: st.atk * 1.3, target: t });
-        }
-        radio('courtney', pick(['Opening fan. You\'re welcome.', 'Three stars, three rabbits. Keep moving.', 'I had the angle. You\'re welcome.']));
-        Sound.play('swing');
-        a.courtney = 0;
-      }
-    }
-  }
-  if (a.ali > 0 && heroInfo().id !== 'ali') {
-    a.ali -= dt;
-    if (a.ali <= 0) {
-      a.ali = 0;
-      battle.queued.push({ type: 'crate', x: p.x, y: p.y, t: 0.7, dur: 0.7, r: 46 });
-      radio('ali', pick(['Crate inbound! Try to be under it.', 'Supply drop. Don\'t waste it.', 'I rigged a little pick-me-up. Catch.']));
-    }
-  }
 }
 
 function updateQueued(dt) {
