@@ -35,7 +35,7 @@ document.body.appendChild(f)}catch(e){}})();
 
 /* LeonLink unified skin: shared theme + per-zone accents (arcade, casino, blog keep their own flavour) */
 ;(function(){try{var p=location.pathname,h=location.hostname;
-if(/onetruck|ledger/i.test(h+p))return;
+if(/workfolk|onetruck|ledger/i.test(h+p))return;
 if(/^\/games\/(?!tarots)/.test(p)&&!/\/games\/?$|index\.html$/.test(p))return;
 var z=/arcade/i.test(p)?"arcade":/casino|afterglow/i.test(p)?"casino":/tarot/i.test(p)?"tarot":/^\/(blog|journal|ebooks|series|read)/.test(p)?"blog":/watch|clock|lineup/.test(p)?"watch":/game|snes|kids|pack|glowline/.test(p)?"games":"core";
 var r=document.documentElement;r.setAttribute("data-ll-skin","1");r.setAttribute("data-ll-zone",z);

@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'workfolk-rename-20261225',d:'2026-12-25',cat:'site',v:'Workfolk',
+ t:'OneTruck is now Workfolk; Ledgerline stands on its own',
+ s:'The trades side of LeonLink carries one name now: Workfolk, with the blog, trade pages and generated art moved in. Ledgerline is just Ledgerline — not by anyone. Old OneTruck links land on their Workfolk equivalents.',
+ details:['workfolk.leonlink.net carries the former OneTruck blog (9 articles), 7 trade pages, Bible and software links','onetruck.leonlink.net permanently redirects, path for path, to Workfolk','Everything free until January 31, 2027 — no card needed'],
+ u:'https://workfolk.leonlink.net/',ul:'Visit Workfolk'},
 {id:'new-tests-20261225',d:'2026-12-25',cat:'material',v:'Tests',
  t:'Five new tests: storm, shadow job, flags, era',
  s:'Know Thyself got five new one-minute tests with shareable result cards — and Tarots+ and The Loop now count their visitors too.',
@@ -87,7 +92,7 @@ window.LL_IMPROVEMENTS=[
  t:'Ledgerline page: 44px tap targets, stale copy cleaned',
  s:'The Ledgerline page at onetruck.leonlink.net/ledgerline/ had nav, trade-list, card and footer links only about 25px tall on a phone. They are now a full 44px, keyboard focus gets a gold outline, the share card declares its 1200x630 image, and stale copy that said NOW LIVE (it is a coming-soon preview) plus a duplicated $15 price line were cleaned up. Price unchanged: $15/month paid at signup, small crews.',
  details:['Nav/trade/card/footer/coming-soon links ~25px -> 44px minimum tap height','Gold focus-visible outline; aria-current on the Ledgerline nav link','og:image type/1200/630/alt added for the share card','Removed NOW LIVE tag contradicting the coming-soon banner; duplicate $15 lines deduped'],
- u:'https://onetruck.leonlink.net/ledgerline/',ul:'See the Ledgerline page'},
+ u:'https://workfolk.leonlink.net/ledgerline/',ul:'See the Ledgerline page'},
 {id:'polish-20261221-lantern-lanes',d:'2026-12-21',cat:'game',v:'Lantern Lanes',
  t:'Lantern Lanes: bigger tap targets on phones',
  s:'The in-game HUD buttons (Alley, Card, Sound, Menu) were shrinking to 31px tall on phone screens. Their tap area is now at least 45px tall with no visual change, small and quiet buttons are a full 44px, and keyboard focus gets a gold outline. The games lobby and Visiting Room picked up the same tap-target and share-card fixes in this release.',
