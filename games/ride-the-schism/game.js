@@ -1261,8 +1261,8 @@
     });
     Sound.sfx('boss'); shake(B, 12); flashScreen(B, '#ff8a6a', 0.28);
     var names = list.map(function (bd) { return bd.vanguard ? 'VANGUARD CAPTAIN' : D.GENERALS[bd.gen].name.toUpperCase(); });
-    showBanner(B, list.length > 1 ? 'TWO GENERALS ENTER' : 'GENERAL ON THE FIELD', names.join('  &  '), list.length > 1 ? 'Defeat both enemy generals.' : 'Defeat ' + (list[0].vanguard ? 'the vanguard captain.' : 'General ' + D.GENERALS[first.gen].name + '.'), 'red', 2.9);
     var first = list[0], firstGen = first.gen;
+    showBanner(B, list.length > 1 ? 'TWO GENERALS ENTER' : 'GENERAL ON THE FIELD', names.join('  &  '), list.length > 1 ? 'Defeat both enemy generals.' : 'Defeat ' + (first.vanguard ? 'the vanguard captain.' : 'General ' + D.GENERALS[firstGen].name + '.'), 'red', 2.9);
     queueRadio(B, firstGen ? D.GENERALS[firstGen].name : D.VANGUARDS[first.side].name, (firstGen ? D.TAUNTS[firstGen] : D.VANGUARD_TAUNTS).spawn, 3.6);
     buildBossPanel(B);
   }
