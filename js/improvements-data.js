@@ -4,10 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'video-room-share-video-20261225',d:'2026-12-25',cat:'site',v:'Videos',
+ t:'Share sends the video itself',
+ s:'Tapping Share on a video card now sends that video \u2014 the original TikTok or YouTube link with its title \u2014 ready to watch wherever it lands. Collection share buttons still send the collection page.',
+ details:['Card Share, Facebook and X links point at the original video','Collection and Video Room share buttons unchanged'],
+ u:'/videos.html',ul:'Enter the Video Room'},
 {id:'viral-videos-shuffle-ten-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'Viral Videos shuffles all ten',
- s:'All ten funny shorts now deal into a fresh order on every load, and Shuffle again re-deals the whole set. Shared links still land on the exact video.',
- details:['Every load and every Shuffle deals all ten','Shared links still open on the right video, highlighted'],
+ s:'All ten funny shorts now deal into a fresh order on every load, and Shuffle again re-deals the whole set.',
+ details:['Every load and every Shuffle deals all ten','Shuffle again re-deals the whole set'],
  u:'/viral-videos.html',ul:'Watch Viral Videos'},
 {id:'video-room-art-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'The Video Room gets painted walls',
@@ -16,8 +21,8 @@ window.LL_IMPROVEMENTS=[
  u:'/videos.html',ul:'Enter the Video Room'},
 {id:'video-room-share-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'The Video Room is shareable, video by video',
- s:'Every video in the Video Room now has its own Share button, plus Facebook and X links. A shared link lands on that exact video at the top of the page, even though the order shuffles on every load. Each collection, and the Video Room itself, can be shared too.',
- details:['Share button on every video card, with Facebook and X links','Shared links open on the right video, highlighted, first in line','Share buttons for each collection and the Video Room hub'],
+ s:'Every video in the Video Room now has its own Share button, plus Facebook and X links, sending the video itself. Each collection, and the Video Room itself, can be shared too.',
+ details:['Share button on every video card, with Facebook and X links','Card Share sends the original video','Share buttons for each collection and the Video Room hub'],
  u:'/videos.html',ul:'Enter the Video Room'},
 {id:'video-room-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'The Video Room: viral shorts and talks beside the blogs',
