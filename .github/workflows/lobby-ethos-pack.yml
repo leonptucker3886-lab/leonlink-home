@@ -1,0 +1,54 @@
+name: Lobby pack button
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Add the pack download button to the lobby
+        run: |
+          python3 - <<'PY'
+          p = 'lobby/index.html'
+          s = open(p, encoding='utf-8').read()
+          css_old = '.saga-head h2{color:#ffd25a}'
+          css_new = '.saga-head{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.saga-head h2{color:#ffd25a}.saga-head .sagapack{margin-left:auto}@media(max-width:640px){.saga-head .sagapack{margin-left:0}}'
+          head_old = '<div class="saga-head"><h2 class="sec">Bunny Man: Ethos</h2></div>'
+          head_new = '<div class="saga-head"><h2 class="sec">Bunny Man: Ethos</h2><a class="dlbtn sagapack" href="https://ethos-collection-download-s5836p-preview.freebuff.site/ethos-collection.zip" download>⬇ Download the pack (.zip, 55 MB)</a></div>'
+          sub_old = '<p class="sub saga-sub">The ethos of Bunny Man. Eleven games, one rabbit, one pond — in canon order, Danny through Judgement Day and Live or Let Die, then Ride the Schism.</p>'
+          sub_new = '<p class="sub saga-sub">The ethos of Bunny Man. Eleven games, one rabbit, one pond — in canon order, Danny through Judgement Day and Live or Let Die, then Ride the Schism. Download the pack to play all eleven offline in one player.</p>'
+          if 'class="dlbtn sagapack"' in s:
+              print('Pack button already present. Nothing to do.')
+              raise SystemExit(0)
+          for name, old, new in (('css', css_old, css_new), ('head', head_old, head_new), ('sub', sub_old, sub_new)):
+              found = s.count(old)
+              if found != 1:
+                  raise SystemExit('Could not patch lobby: expected one match for ' + name + ', found ' + str(found))
+              s = s.replace(old, new)
+          open(p, 'w', encoding='utf-8', newline='').write(s)
+          print('Lobby patched.')
+          PY
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- lobby/index.html; then echo "No change to commit."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lobby/index.html
+          git commit -F - <<'MSG'
+          Add the Bunny Man: Ethos pack download button to the game lobby
+
+          The Ethos section now has a Download the pack button. It downloads the
+          offline player pack with all eleven games from the pack page.
+
+          🤖 Generated with Freebuff
+          Co-Authored-By: Freebuff <noreply@freebuff.com>
+          MSG
+          git pull --rebase origin main
+          git push origin HEAD:main
