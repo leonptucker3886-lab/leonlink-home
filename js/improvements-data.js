@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'doors-folded-20261225',d:'2026-12-25',cat:'site',v:'Site',
+ t:'Homepage doors fold shut again — tap to unfold',
+ s:'Read, Play, and Know Thyself load closed like doors should. Tap a face and it unfolds; opening one folds the others.',
+ details:['Doors no longer arrive already open on the homepage','One door open at a time, anchor links still open their door','Works the same on phone and desktop'],
+ u:'/#doors',ul:'Try the doors'},
 {id:'more-tests-20261225',d:'2026-12-25',cat:'site',v:'Tests',
  t:'Six more tests — three real, three silly — and After Dark leads the hub',
  s:'How you love, how you fight fair, how you rest. Plus gas station snacks, cryptids, and your villain origin. After Dark sits on top where it belongs, and its duplicate menu link is gone.',
