@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'workfolk-seo-20261225',d:'2026-12-25',cat:'site',v:'Workfolk',
+ t:'Workfolk is here; meta and SEO swept clean',
+ s:'Workfolk pages and the software doors now carry complete share cards, search descriptions and visitor counting — and the homepage says it plain: Workfolk is here.',
+ details:['Every Workfolk page: unique title and description, canonical, Open Graph and Twitter cards, structured data, Analytics','Software hub, free tools and each software door got the same treatment','Ledgerline stands alone in every heading — not by anyone','Everything free until January 31, 2027 — no card needed'],
+ u:'https://workfolk.leonlink.net/',ul:'Visit Workfolk'},
 {id:'hammer-time-edit-20261225',d:'2026-12-25',cat:'material',v:'Blog',
  t:'Hammer Time, corrected',
  s:'The playlist reads right now — Bad Moon Rising, then R.E.M. feeling fine about it — and the point lands on people looking after each other.',
