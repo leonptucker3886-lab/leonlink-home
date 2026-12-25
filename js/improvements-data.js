@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'video-room-share-20261225',d:'2026-12-25',cat:'site',v:'Videos',
+ t:'The Video Room is shareable, video by video',
+ s:'Every video in the Video Room now has its own Share button, plus Facebook and X links. A shared link lands on that exact video at the top of the page, even though the order shuffles on every load. Each collection, and the Video Room itself, can be shared too.',
+ details:['Share button on every video card, with Facebook and X links','Shared links open on the right video, highlighted, first in line','Share buttons for each collection and the Video Room hub'],
+ u:'/videos.html',ul:'Enter the Video Room'},
 {id:'video-room-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'The Video Room: viral shorts and talks beside the blogs',
  s:'A proper video section. Viral Videos pins Leon\'s peanut-butter pick first with nine of the most viral funny shorts shuffled fresh on every load. Five more collections sit beside the series they belong to: near-death talks, My Big TOE, religions and history, Visiting Room documentaries, and mythology and Enoch. Tap to play; nothing loads until you tap.',
