@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'video-room-expand-20261225',d:'2026-12-25',cat:'site',v:'Videos',
+ t:'The Video Room grows — and the players get bigger',
+ s:'Every collection expanded: 30 viral funny shorts, and 14–19 videos each for near death, My Big TOE, religions and history, the Visiting Room, and mythology. Players now run near full-width on phones and larger on desktop.',
+ details:['116 videos across six collections, shuffled fresh every load','Bigger players: full-width on phone, larger grid on desktop','Nothing loads until you tap — still light on data'],
+ u:'/videos.html',ul:'Enter the Video Room'},
 {id:'video-room-share-video-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'Share sends the video itself',
  s:'Tapping Share on a video card now sends that video \u2014 the original TikTok or YouTube link with its title \u2014 ready to watch wherever it lands. Collection share buttons still send the collection page.',
