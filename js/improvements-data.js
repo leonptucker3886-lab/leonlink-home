@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'new-tests-20261225',d:'2026-12-25',cat:'material',v:'Tests',
+ t:'Five new tests: storm, shadow job, flags, era',
+ s:'Know Thyself got five new one-minute tests with shareable result cards — and Tarots+ and The Loop now count their visitors too.',
+ details:['What Kind of Storm Are You?','What\'s Your Shadow Job?','How Do People Actually See You?','Your Red Flag & Your Green Flag','What Era Do You Belong To?','Every result shares as a card with your archetype — send it to somebody and compare'],
+ u:'/quizzes/',ul:'Take a test'},
 {id:'software-free-jan31-20261225',d:'2026-12-25',cat:'site',v:'Software',
  t:'All LeonLink software: free until January 31, no card',
  s:'Every piece of software Leon built now has its own address and a free signup — no card needed until January 31, 2027.',
