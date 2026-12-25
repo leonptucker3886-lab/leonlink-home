@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#070a10">
+<title>TITAN RAMPAGE — World Tour '97, Rebuilt for Today</title>
+<meta name="description" content="Play as KONG, a giant ape tearing through three cities. Climb towers, shear off skylines, stomp tanks, swat gunships and break Helix HQ. Free in your browser.">
+<link rel="canonical" href="https://www.leonlink.net/worlds/titan-rampage/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TITAN RAMPAGE — World Tour '97">
+<meta property="og:description" content="A 3D monster-smash arcade rebuilt for today. Climb. Crush. Clear the tour.">
+<meta property="og:url" content="https://www.leonlink.net/worlds/titan-rampage/">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="boot">
+<div id="app">
+  <canvas id="game" aria-label="Titan Rampage 3D game view"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- ===== IN-GAME HUD ===== -->
+  <div id="hud" class="hidden" aria-live="off">
+    <div class="hud-top">
+      <div class="hud-left panel">
+        <div class="stage-tag" id="hud-stage">NEON HARBOR · CITY 01</div>
+        <div class="score-row">
+          <span id="hud-score">0</span>
+          <span class="best-chip">BEST <b id="hud-best">0</b></span>
+        </div>
+        <div class="tower-row">
+          <span class="lbl">SKYLINE</span>
+          <div id="tower-pips" class="pips" aria-hidden="true"></div>
+          <span id="hud-towers" class="count">0/8</span>
+        </div>
+        <div class="combo" id="combo">
+          <b id="combo-mult">x1.0</b><span id="combo-count">0 HITS</span><i id="combo-bar"></i>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div id="objective" class="objective"><span class="dot"></span><span id="objective-txt">LEVEL THE EIGHT TOWERS</span></div>
+        <div id="boss-bar" class="boss hidden">
+          <div class="boss-head"><span id="boss-name">HELIX HQ</span><span id="boss-pct">100%</span></div>
+          <div class="bar boss-track"><i id="boss-fill"></i></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button class="icon-btn" id="btn-sound" type="button" aria-label="Mute sound" title="Sound">
+          <svg class="ico-on" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zm2.5 0a7 7 0 0 0-5-6.7v2.1a5 5 0 0 1 0 9.2v2.1A7 7 0 0 0 18 12z"/></svg>
+          <svg class="ico-off" viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4zm12.6.1-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1 2.1-2.1-1.4-1.4-2.1 2.1-2.1-2.1z"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause game" title="Pause (Esc)">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path fill="currentColor" d="M7 5h4v14H7V5zm6 0h4v14h-4V5z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="vital-panel panel">
+        <div class="vital-label"><span>VITALITY</span><b id="hp-num">100</b></div>
+        <div class="bar hp-track"><i id="hp-fill"></i></div>
+        <div class="fury-line">
+          <span class="fury-key" id="fury-key">Q</span>
+          <div class="bar fury-track"><i id="fury-fill"></i></div>
+          <span id="fury-txt">FURY</span>
+        </div>
+      </div>
+      <div class="hint" id="hint"></div>
+      <div class="map-panel panel"><canvas id="minimap" width="176" height="176" aria-label="City minimap"></canvas></div>
+    </div>
+
+    <div id="context" class="context hidden"><kbd id="context-key">F</kbd><span id="context-txt">CLIMB</span></div>
+    <div id="toast" class="toast hidden"></div>
+    <div id="stage-banner" class="stage-banner hidden"><span class="kicker" id="banner-kicker"></span><h2 id="banner-title"></h2><p id="banner-sub"></p></div>
+    <div id="markers" aria-hidden="true"></div>
+    <div id="floaters" aria-hidden="true"></div>
+
+    <!-- ===== TOUCH CONTROLS ===== -->
+    <div id="touch" class="touch hidden" aria-label="Touch controls">
+      <div id="joystick" class="joystick"><div class="stick" id="stick"></div></div>
+      <div class="touch-actions">
+        <button class="tbtn" id="tb-fury" data-act="fury" type="button">FURY</button>
+        <button class="tbtn" id="tb-grab" data-act="grab" type="button">GRAB</button>
+        <button class="tbtn" id="tb-jump" data-act="jump" type="button">JUMP</button>
+        <button class="tbtn t-kick" id="tb-kick" data-act="kick" type="button">KICK</button>
+        <button class="tbtn t-punch" id="tb-punch" data-act="punch" type="button">PUNCH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TITLE ===== -->
+  <section id="screen-title" class="screen title-screen" aria-label="Title screen">
+    <div class="title-left">
+      <div class="eyebrow"><span></span>WORLD TOUR '97 · REBUILT FOR TODAY</div>
+      <h1 class="logo"><span class="logo-top">TITAN</span><span class="logo-big">RAMPAGE</span></h1>
+      <p class="tagline">The city built its last skyline.<br>You are the answer.</p>
+      <div class="title-actions">
+        <button id="btn-start" class="btn primary" type="button">START RAMPAGE <span aria-hidden="true">→</span></button>
+        <button id="btn-how" class="btn ghost" type="button">HOW TO PLAY</button>
+      </div>
+      <div class="title-meta"><span>BEST <b id="title-best">0</b></span><i></i><span>3 CITIES</span><i></i><span>KEYBOARD + TOUCH</span></div>
+    </div>
+    <div class="title-cities" aria-hidden="true">
+      <div class="city-chip"><b>01</b><div><strong>NEON HARBOR</strong><small>Sunset district</small></div></div>
+      <div class="city-chip"><b>02</b><div><strong>SOLANA BAY</strong><small>Gold coast</small></div></div>
+      <div class="city-chip"><b>03</b><div><strong>FROSTLINE</strong><small>Arctic ring</small></div></div>
+    </div>
+    <div class="title-foot">
+      <span>PLAY AS KONG · CLIMB · CRUSH · SURVIVE THE RESPONSE</span>
+      <span class="credit">An original fan-made tribute to the 1997 monster-smash arcade.</span>
+    </div>
+  </section>
+
+  <!-- ===== HOW TO PLAY ===== -->
+  <section id="screen-how" class="screen modal hidden" role="dialog" aria-modal="true" aria-labelledby="how-title">
+    <div class="modal-card">
+      <button class="modal-x" id="btn-how-close" type="button" aria-label="Close how to play">×</button>
+      <span class="kicker">FIELD MANUAL</span>
+      <h2 id="how-title">How to rampage</h2>
+      <div class="how-grid">
+        <div class="how-item"><kbd>W A S D</kbd><div><b>Move</b><p>Run the avenues. In the air, steer your jump. On a tower, W / S climb and A / D sidle around the facade.</p></div></div>
+        <div class="how-item"><kbd>MOUSE</kbd><div><b>Look around</b><p>Drag to orbit the camera. Scroll to zoom. The camera follows behind you when you run forward.</p></div></div>
+        <div class="how-item"><kbd>LEFT CLICK</kbd><span class="or">/</span><kbd>J</kbd><div><b>Punch</b><p>Smash the facade to shear off whole sections. Alternates fists. Hold to keep swinging.</p></div></div>
+        <div class="how-item"><kbd>RIGHT CLICK</kbd><span class="or">/</span><kbd>K</kbd><div><b>Kick</b><p>Heavier and slower. Great for kicking tanks and taking out a whole floor.</p></div></div>
+        <div class="how-item"><kbd>F</kbd><div><b>Climb / leap</b><p>Near a tower, F latches on. While climbing, F or SPACE leaps off. Reaching the roof lip vaults you over.</p></div></div>
+        <div class="how-item"><kbd>SPACE</kbd><div><b>Jump / slam</b><p>Jump. Press again in mid-air to ground-slam. The shockwave levels tanks, crowds and nearby towers.</p></div></div>
+        <div class="how-item"><kbd>Q</kbd><div><b>Titan Fury</b><p>When the fury meter is full, unleash it. Double damage, faster movement and a lot more noise.</p></div></div>
+        <div class="how-item"><kbd>ESC</kbd><span class="or">/</span><kbd>P</kbd><div><b>Pause</b><p>Stop the clock. Adjust sound and visual quality, restart the city or return to the title.</p></div></div>
+      </div>
+      <div class="how-tips">
+        <p><b>Win a city:</b> level all eight skyline towers, then break Helix HQ. Its shield holds until the other towers are rubble.</p>
+        <p><b>Stay alive:</b> grab bananas to heal, golden cores to fill fury, and swat gunships when they swoop low. Ground-slam a crowd for bonus score and a little vitality.</p>
+        <p><b>On a phone:</b> use the left stick to move and the buttons on the right to punch, kick, jump / slam, grab / leap and unleash fury. Drag any empty space to look around.</p>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-how-start" class="btn primary" type="button">START RAMPAGE <span aria-hidden="true">→</span></button>
+        <button id="btn-how-back" class="btn ghost" type="button">BACK</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAUSE ===== -->
+  <section id="screen-pause" class="screen modal hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="modal-card narrow">
+      <span class="kicker">TAKE FIVE</span>
+      <h2 id="pause-title">Paused</h2>
+      <p class="modal-sub">The city will wait. It has nowhere to go.</p>
+      <div class="settings">
+        <div class="setting-row"><div><b>Sound</b><small>Effects and soundtrack</small></div><div class="seg" id="seg-sound"><button type="button" data-v="on">ON</button><button type="button" data-v="off">OFF</button></div></div>
+        <div class="setting-row"><div><b>Visual quality</b><small>Shadows and resolution</small></div><div class="seg" id="seg-quality"><button type="button" data-v="high">HIGH</button><button type="button" data-v="lite">LITE</button></div></div>
+      </div>
+      <div class="modal-actions vertical">
+        <button id="btn-resume" class="btn primary" type="button">RESUME</button>
+        <button id="btn-restart" class="btn ghost" type="button">RESTART CITY</button>
+        <button id="btn-quit" class="btn ghost quiet" type="button">QUIT TO TITLE</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESULT: CLEAR / VICTORY / GAME OVER ===== -->
+  <section id="screen-result" class="screen modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal-card result-card">
+      <span class="kicker" id="result-kicker">CITY CLEARED</span>
+      <h2 id="result-title">Neon Harbor is rubble</h2>
+      <p class="modal-sub" id="result-sub"></p>
+      <div class="result-stats">
+        <div><small>SCORE</small><b id="result-score">0</b></div>
+        <div><small>TIME</small><b id="result-time">0:00</b></div>
+        <div><small>BEST COMBO</small><b id="result-combo">x1.0</b></div>
+      </div>
+      <div class="result-best" id="result-best"></div>
+      <div class="modal-actions">
+        <button id="btn-result-primary" class="btn primary" type="button">NEXT CITY <span aria-hidden="true">→</span></button>
+        <button id="btn-result-secondary" class="btn ghost" type="button">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== BOOT ===== -->
+  <div id="boot">
+    <div class="boot-inner">
+      <div class="boot-top">TITAN</div>
+      <div class="boot-logo">RAMPAGE</div>
+      <div class="boot-bar"><i></i></div>
+      <p id="boot-msg">Waking the beast…</p>
+    </div>
+  </div>
+  <noscript><div class="noscript">TITAN RAMPAGE needs JavaScript and WebGL. Turn both on, then reload.</div></noscript>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
