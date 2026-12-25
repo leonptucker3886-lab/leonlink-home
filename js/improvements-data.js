@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'viral-videos-shuffle-ten-20261225',d:'2026-12-25',cat:'site',v:'Videos',
+ t:'Viral Videos shuffles all ten',
+ s:'All ten funny shorts now deal into a fresh order on every load, and Shuffle again re-deals the whole set. Shared links still land on the exact video.',
+ details:['Every load and every Shuffle deals all ten','Shared links still open on the right video, highlighted'],
+ u:'/viral-videos.html',ul:'Watch Viral Videos'},
 {id:'video-room-art-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'The Video Room gets painted walls',
  s:'Every Video Room collection now carries its own watercolor painting \u2014 movie night on the square, the light at the end of the passage, the cosmic rings, temples under stars, the quiet visiting room, scrolls into the night sky. The art blends straight into the cards and page tops, no hard edges, and stays light on data.',
@@ -16,8 +21,8 @@ window.LL_IMPROVEMENTS=[
  u:'/videos.html',ul:'Enter the Video Room'},
 {id:'video-room-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'The Video Room: viral shorts and talks beside the blogs',
- s:'A proper video section. Viral Videos pins Leon\'s peanut-butter pick first with nine of the most viral funny shorts shuffled fresh on every load. Five more collections sit beside the series they belong to: near-death talks, My Big TOE, religions and history, Visiting Room documentaries, and mythology and Enoch. Tap to play; nothing loads until you tap.',
- details:['Viral Videos: Leon\'s pick pinned first, nine funny shorts shuffled every load','Near-death, My Big TOE, religions/history, Visiting Room and mythology/Enoch collections','Watch links added to the series page; homepage Play door and quick links wired in'],
+ s:'A proper video section. Viral Videos deals ten of the most viral funny shorts in a fresh order on every load. Five more collections sit beside the series they belong to: near-death talks, My Big TOE, religions and history, Visiting Room documentaries, and mythology and Enoch. Tap to play; nothing loads until you tap.',
+ details:['Viral Videos: ten funny shorts, new order every load','Near-death, My Big TOE, religions/history, Visiting Room and mythology/Enoch collections','Watch links added to the series page; homepage Play door and quick links wired in'],
  u:'/videos.html',ul:'Enter the Video Room'},
 {id:'visiting-room-givens-mockaitis-20261224',d:'2026-12-24',cat:'site',v:'Visiting Room',
  t:'Visiting Room: the executioner and the taped confession',
