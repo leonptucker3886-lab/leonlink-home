@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'software-free-jan31-20261225',d:'2026-12-25',cat:'site',v:'Software',
+ t:'All LeonLink software: free until January 31, no card',
+ s:'Every piece of software Leon built now has its own address and a free signup — no card needed until January 31, 2027.',
+ details:['New addresses: ledgerline, dashline, inkline (beta), tarots, stich-us and software .leonlink.net, plus workfolk.leonlink.net','Linkline and Botline keep their addresses, free the same way','Software hub updated with the free-until-January-31 offer and what happens after'],
+ u:'/software.html',ul:'Browse the software'},
 {id:'video-room-seo-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'The Video Room, easier to find',
  s:'Every Video Room page now carries proper titles, descriptions, share cards and structured data, so search engines and shared links describe each collection accurately.',
