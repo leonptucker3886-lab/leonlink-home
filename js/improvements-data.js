@@ -7,7 +7,7 @@ window.LL_IMPROVEMENTS=[
 {id:'quiz-blank-button-20261225',d:'2026-12-25',cat:'site',v:'Tests',
  t:'Quiz pages: blank box fixed, Share button added',
  s:'The empty box beside See All Cards on the older quizzes is gone — in its place, a Share This Quiz button. The top menu also fits a phone screen now instead of clipping After Dark off the edge.',
- details:['Spirit Animal, Aura Color, Dog Type and Toxic Trait all get a working Share This Quiz button','Last-result button only shows when you actually have a saved result','Quiz top nav wraps cleanly at phone width','Quizzes hub cards without art now use the full card width instead of a narrow column'],
+ details:['Spirit Animal, Aura Color, Dog Type and Toxic Trait all get a working Share This Quiz button','Last-result button only shows when you actually have a saved result','Quiz top nav wraps cleanly at phone width','Quizzes hub cards without art now use the full card width instead of a narrow column','Five new tests get painted watercolor card art on the hub — storm, shadow job, mirrors, flags and eras, art on top with text below'],
  u:'/quizzes/spirit-animal.html',ul:'Take the quiz'},
 {id:'after-dark-quizzes-20261225',d:'2026-12-25',cat:'site',v:'Tests',
  t:'After Dark moves in with Quizzes & Tests',
