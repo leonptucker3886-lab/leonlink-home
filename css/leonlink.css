@@ -1,0 +1,110 @@
+/* LeonLink site style — homepage is the example. See STYLE.md.
+   Night square, parchment, one gold accent. Readability is law. */
+:root{
+  --night:#0a0f16;--night2:#101722;--panel:#141c29;--line:#26334a;
+  --ink:#f3ead8;--ink-dim:#c9bfa8;--gold:#e8a33d;--gold-ink:#241503;
+  --red:#b3232a;--paper:#fdf6df;--paper-ink:#26324a;
+  /* remap the old neon theme variables onto Leon's palette */
+  --bg:#0a0f16;--bg2:#101722;--top:#0a0f16;--panel2:#1a2436;
+  --line2:#33445f;--txt:#f3ead8;--dim:#c9bfa8;--faint:#a99c80;--hi:#fff8ea;
+  --gold2:#c9822a;--lime:#e8a33d;--rose:#c94f4f;--forest:#101722;--forest2:#1a2436;
+  --glow:0 0 0 1px rgba(232,163,61,.45),0 0 18px rgba(232,163,61,.14);
+  --glowp:0 0 0 1px rgba(185,35,42,.45),0 0 18px rgba(185,35,42,.14);
+  --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
+  --sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --marker:'Permanent Marker',cursive;--hand:'Caveat',cursive;
+}
+/* journal light mode: parchment paper, readable gold-brown accent */
+html[data-theme="light"]{
+  --bg:#faf6ee;--bg2:#f3ecdc;--top:#faf6ee;--panel:#fffdf8;--panel2:#f6efe0;
+  --line:#e3d9c6;--line2:#d5c8ab;--txt:#262219;--dim:#5d5647;--faint:#6f6653;--hi:#171410;
+  --gold:#9a5b08;--gold2:#7c4706;--lime:#5d6b1f;--rose:#a12633;--forest:#f3ecdc;--forest2:#e9dfc9;
+  --ink:#262219;--ink-dim:#5d5647;--night:#faf6ee;--night2:#f3ecdc;
+  --glow:0 0 0 1px rgba(154,91,8,.4),0 0 18px rgba(154,91,8,.12);
+  --glowp:0 0 0 1px rgba(161,38,51,.4),0 0 18px rgba(161,38,51,.12);
+}
+/* no yellow highlight bars, ever */
+mark{background:transparent;color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+/* ---- unified site navigation (matches homepage) ---- */
+.ll-nav{position:sticky;top:0;z-index:9999;background:rgba(10,15,22,.94);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);border-bottom:1px solid #26334a;
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-sizing:border-box}
+.ll-nav *{box-sizing:border-box;margin:0;padding:0}
+.ll-nav .ll-in{display:flex;align-items:center;justify-content:space-between;height:58px;max-width:1100px;margin:0 auto;padding:0 20px}
+.ll-nav .ll-logo{font-family:'Permanent Marker',cursive;font-size:21px;letter-spacing:.04em;color:#f3ead8;
+  text-decoration:none;transform:rotate(-1.5deg);white-space:nowrap}
+.ll-nav .ll-logo b{color:#e8a33d;font-weight:400}
+.ll-nav ul{display:flex;gap:2px;list-style:none;align-items:center}
+.ll-nav li a{display:block;padding:10px 12px;border-radius:9px;font-weight:600;font-size:15px;color:#c9bfa8;text-decoration:none;white-space:nowrap}
+.ll-nav li a:hover{color:#f3ead8;background:#141c29}
+.ll-nav li a.ll-si{border:1px solid #e8a33d;color:#e8a33d;margin-left:6px}
+.ll-nav li a.ll-si:hover{background:#e8a33d;color:#241503}
+.ll-nav #llnt{display:none}
+.ll-nav .ll-burger{display:none;font-size:26px;cursor:pointer;padding:8px 10px;line-height:1;color:#f3ead8}
+@media(max-width:820px){
+  .ll-nav .ll-burger{display:block}
+  .ll-nav ul{display:none;position:absolute;top:58px;left:0;right:0;flex-direction:column;align-items:stretch;
+    background:#101722;padding:10px 20px 18px;border-bottom:1px solid #26334a;
+    max-height:calc(100dvh - 58px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .ll-nav #llnt:checked~ul{display:flex}
+  .ll-nav li a{padding:13px 12px;font-size:17px}
+  .ll-nav li a.ll-si{margin:8px 0 0;text-align:center}
+}
+/* slim variant for games/apps: same nav, floating, scrollable row */
+.ll-nav--slim{position:fixed;top:10px;left:10px;right:auto;max-width:calc(100vw - 20px);border:1px solid #26334a;border-radius:999px}
+.ll-nav--slim .ll-in{height:44px;padding:0 8px 0 16px;gap:4px;overflow-x:auto;scrollbar-width:none}
+.ll-nav--slim .ll-in::-webkit-scrollbar{display:none}
+.ll-nav--slim .ll-logo{font-size:16px}
+.ll-nav--slim li a{padding:8px 9px;font-size:13.5px}
+.ll-nav--slim li a.ll-si{margin-left:2px}
+.ll-nav--slim .ll-burger{display:none!important}
+.ll-nav--slim ul{display:flex!important;position:static;flex-direction:row;background:none;border:0;padding:0;max-height:none;overflow:visible}
+/* old duplicate navs are replaced by .ll-nav; hide any stragglers */
+header.gh,nav.gnav,nav.snav,.snav-wrap,nav.bnav,.llh{display:none!important}
+/* footer sign-off voice */
+.llfoot{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.llfoot a{color:var(--ink-dim)}
+.llfoot a:hover{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.ll-nav *{transition:none!important;animation:none!important}}
+
+/* ===== LeonLink shared wrap v1 (2026-12-25) =====
+   One style layer for every page. Loaded early in <head> so each page's
+   own functional styles still win; this fills gaps and carries chrome. */
+:root{--ll-night:#0a0f16;--ll-night2:#101722;--ll-panel:#141c29;--ll-line:#26334a;
+  --ll-ink:#f3ead8;--ll-dim:#c9bfa8;--ll-gold:#e8a33d;--ll-gold-ink:#241503;
+  --ll-paper:#fdf6df;--ll-paper-ink:#26324a;--ll-radius:14px;--ll-wrap:760px}
+body.ll-page{background:var(--ll-night);color:var(--ll-ink);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  line-height:1.6;-webkit-text-size-adjust:100%}
+body.ll-page h1,body.ll-page h2,body.ll-page h3{font-family:Georgia,'Iowan Old Style','Times New Roman',serif;line-height:1.2}
+body.ll-page a{color:var(--ll-gold)}
+body.ll-page img{max-width:100%}
+.ll-kicker{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--ll-gold)}
+.ll-btn{display:inline-block;padding:13px 22px;border-radius:999px;font-weight:700;font-size:16px;
+  border:1px solid var(--ll-gold);color:var(--ll-gold);text-decoration:none;background:transparent;min-height:44px}
+.ll-btn--solid{background:var(--ll-gold);color:var(--ll-gold-ink)}
+.ll-card{display:block;background:var(--ll-panel);border:1px solid var(--ll-line);border-radius:var(--ll-radius);
+  padding:18px;color:var(--ll-ink);text-decoration:none}
+.ll-wrap{max-width:var(--ll-wrap);margin:0 auto;padding:0 20px}
+/* shared footer */
+.ll-foot{border-top:1px solid var(--ll-line);background:var(--ll-night2);color:var(--ll-dim);
+  font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;margin-top:56px}
+.ll-foot .ll-fin{max-width:1100px;margin:0 auto;padding:28px 20px 36px;display:flex;flex-wrap:wrap;
+  gap:16px 32px;justify-content:space-between;align-items:flex-start}
+.ll-foot .ll-sig{font-family:'Caveat',cursive;font-size:24px;color:var(--ll-ink)}
+.ll-foot .ll-tag{font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--ll-gold);margin-top:6px}
+.ll-foot nav{display:flex;flex-wrap:wrap;gap:8px 18px;max-width:560px}
+.ll-foot nav a{color:var(--ll-dim);text-decoration:none;font-size:15px;padding:4px 0}
+.ll-foot nav a:hover{color:var(--ll-ink)}
+.ll-foot a{color:var(--ll-dim)}
+/* homepage Viral Videos card: blended art, no hard seam */
+.ll-viral{display:block;position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--ll-line);
+  background:var(--ll-panel);color:var(--ll-ink);text-decoration:none;margin:26px 0 6px}
+.ll-viral img{display:block;width:100%;height:210px;object-fit:cover;
+  -webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 55%,transparent 100%)}
+.ll-viral .ll-vin{padding:0 20px 20px;margin-top:-52px;position:relative}
+.ll-viral .ll-vt{font-family:'Permanent Marker',cursive;font-size:30px;line-height:1.1;color:var(--ll-ink)}
+.ll-viral .ll-vt b{color:var(--ll-gold);font-weight:400}
+.ll-viral p{color:var(--ll-dim);margin:6px 0 14px;font-size:16px}
+@media(max-width:640px){.ll-viral img{height:170px}.ll-viral .ll-vt{font-size:26px}}
