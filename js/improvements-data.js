@@ -4,6 +4,15 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'judgement-epilogue-20261225',d:'2026-12-25',cat:'game',v:'v1.3.7',
+ t:'Bunny Man Judgement Day: epilogue — Marcus puts on the mask',
+ s:'After the ending, Marcus takes the rabbit mask out of the drawer and puts it on. He invites Elmo over, the old man from the woods, and Elmo hypnotizes Clyde and April — they wake up wearing rabbit face paint. Three new painted panels, tap to advance, skip anytime, replayable from camp after you finish.',
+ details:['New epilogue scene after Marcus vs Marcus, leading into Live or Let Die','Elmo, the old man who lives in the woods, joins the cast','Clyde and April end the scene in rabbit face paint','Replay from camp with EPILOGUE: THE MASK once seen']},
+{id:'judgement-tuning-20261225',d:'2026-12-25',cat:'game',v:'v1.3.6',
+ t:'Bunny Man Judgement Day: tuning patch — the captains actually show up',
+ s:'Battles 2, 4 and 6 now spawn their named outposts and captains (Mudflap, the Blackburn three, Briar Patch and Mama Hare). Woodland\'s rout drops to 210, April\'s heals and the Mayham Mastery heal are toned down, custom battles use a fixed Lv 6 build so difficulty means something, and the campaign honestly says 15–20 minutes.',
+ details:['Ponderosa, Blackburn and Old Woods: rout, then take the outposts and beat their captains, same as the other battles — Blackburn is no longer over at the rout','Battle 3 Woodland rout 260 → 210 raiders','Mayham Mastery heal 25% → 10%; April heals halved (Triage Spin 15%, Shock Pad 6%, slower regen) — she is still the easy pick, not immortal','Custom battles: everyone fights at Lv 6 with a Lv 5 weapon, fresh save or finished — Easy is easy, Normal is a fight, Hard is hard','Forge preview now counts your fighter\'s own attack modifier; reach comes from fighter Lv 7, not weapon Lv 7, and the notes say so','XP pays on battle wins only; replaying a cleared battle pays 25% rewards','Time copy corrected to about 15–20 minutes; stage estimates and rank pars roughly halved'],
+ u:'/games/marcus-mayham.html',ul:'Pass judgement'},
 {id:'doors-folded-20261225',d:'2026-12-25',cat:'site',v:'Site',
  t:'Homepage doors fold shut again — tap to unfold',
  s:'Read, Play, and Know Thyself load closed like doors should. Tap a face and it unfolds; opening one folds the others.',
