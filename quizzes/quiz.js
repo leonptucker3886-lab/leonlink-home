@@ -249,6 +249,23 @@
     }
   }
 
+
+  async function shareQuiz() {
+    var b = $("q-share-quiz"); if (!b || b.dataset.busy) return;
+    b.dataset.busy = "1"; b.disabled = true;
+    llEvt("quiz_share_quiz", { quiz: Q.slug });
+    var url = Q.shareUrl || location.href.split("?")[0];
+    var text = (Q.shareQuestion || Q.shareTitle || document.title) + " " + url;
+    try {
+      if (navigator.share) { await navigator.share({ title: Q.shareTitle || document.title, text: Q.shareQuestion || "", url: url }); flashBtn(b, "Shared", "Share this quiz"); return; }
+      await navigator.clipboard.writeText(text); flashBtn(b, "Link copied", "Share this quiz");
+    } catch (e) {
+      if (e && e.name === "AbortError") { b.dataset.busy = ""; b.disabled = false; return; }
+      try { await navigator.clipboard.writeText(text); flashBtn(b, "Link copied", "Share this quiz"); }
+      catch (e2) { flashBtn(b, "Copy failed — long-press the address bar", "Share this quiz"); }
+    }
+  }
+
   // ---- share card (1080 x 1350 PNG)
   function loadArt(src) {
     return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error("art")); }; im.src = src; });
@@ -458,6 +475,7 @@
     if (prev) { prev.innerHTML = Q.results.map(cardButton).join(""); wireCardButtons(prev, openPreviewCard); }
     var s = $("q-start"); if (s) s.onclick = start;
     var peek = $("q-peek"); if (peek) peek.onclick = function () { openAll(null); };
+    var sq = $("q-share-quiz"); if (sq) sq.onclick = shareQuiz;
     var back = $("q-back"); if (back) back.onclick = function () { if (idx > 0) { idx--; renderQuestion(); } };
     var ab = $("q-all-back"); if (ab) ab.onclick = function () { show(lastResult ? "q-result" : "q-intro"); };
     // hash: #all opens the cards screen
