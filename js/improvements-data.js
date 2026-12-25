@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'hammer-time-edit-20261225',d:'2026-12-25',cat:'material',v:'Blog',
+ t:'Hammer Time, corrected',
+ s:'The playlist reads right now — End of the World is track three — and the point lands on people looking after each other.',
+ details:['Track three corrected to End of the World; Hammer Time stays fifth'],
+ u:'/journal/hammer-time.html',ul:'Read Hammer Time'},
 {id:'workfolk-rename-20261225',d:'2026-12-25',cat:'site',v:'Workfolk',
  t:'OneTruck is now Workfolk; Ledgerline stands on its own',
  s:'The trades side of LeonLink carries one name now: Workfolk, with the blog, trade pages and generated art moved in. Ledgerline is just Ledgerline — not by anyone. Old OneTruck links land on their Workfolk equivalents.',
