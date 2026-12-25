@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'site-wrap-20261225',d:'2026-12-25',cat:'site',v:'Site',
+ t:'One look across the whole square — and Viral Videos on the homepage',
+ s:'Every LeonLink page now wears the same night-square style, the same header and footer, and the homepage carries a Viral Videos card.',
+ details:['Shared stylesheet across all public pages: night, parchment, one gold accent','Same navigation everywhere: The Square, Read, Play, Know Thyself, Videos, Software','Viral Videos card on the homepage, blended art, straight to the funny shorts','Games keep their own screens — just the slim LeonLink bar rides along','Final meta and sitemap pass after the Workfolk and quizzes moves'],
+ u:'/',ul:'Enter The Square'},
 {id:'quiz-blank-button-20261225',d:'2026-12-25',cat:'site',v:'Tests',
  t:'Quiz pages: blank box fixed, Share button added',
  s:'The empty box beside See All Cards on the older quizzes is gone — in its place, a Share This Quiz button. The top menu also fits a phone screen now instead of clipping After Dark off the edge.',
