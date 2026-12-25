@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'video-room-art-20261225',d:'2026-12-25',cat:'site',v:'Videos',
+ t:'The Video Room gets painted walls',
+ s:'Every Video Room collection now carries its own watercolor painting \u2014 movie night on the square, the light at the end of the passage, the cosmic rings, temples under stars, the quiet visiting room, scrolls into the night sky. The art blends straight into the cards and page tops, no hard edges, and stays light on data.',
+ details:['Six original watercolor paintings, one per collection','Art fades into the card and page background instead of sitting in a box','Hub cards and every collection page top painted; videos still tap-to-play'],
+ u:'/videos.html',ul:'Enter the Video Room'},
 {id:'video-room-share-20261225',d:'2026-12-25',cat:'site',v:'Videos',
  t:'The Video Room is shareable, video by video',
  s:'Every video in the Video Room now has its own Share button, plus Facebook and X links. A shared link lands on that exact video at the top of the page, even though the order shuffles on every load. Each collection, and the Video Room itself, can be shared too.',
