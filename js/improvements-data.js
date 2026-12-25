@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'more-tests-20261225',d:'2026-12-25',cat:'site',v:'Tests',
+ t:'Six more tests — three real, three silly — and After Dark leads the hub',
+ s:'How you love, how you fight fair, how you rest. Plus gas station snacks, cryptids, and your villain origin. After Dark sits on top where it belongs, and its duplicate menu link is gone.',
+ details:['Real ones: How Do You Love?, What\'s Your Conflict Style?, How Do You Rest?','Silly ones: What Gas Station Snack Are You?, Which Cryptid Are You?, What\'s Your Villain Origin Story?','Seven questions each, painted art cards, shareable results with the compare-with-a-friend hook','After Dark featured first on Quizzes & Tests; top-menu After Dark link removed','Sixteen quizzes & tests on the hub now'],
+ u:'/quizzes/',ul:'Get your results'},
 {id:'site-wrap-20261225',d:'2026-12-25',cat:'site',v:'Site',
  t:'One look across the whole square — and Viral Videos on the homepage',
  s:'Every LeonLink page now wears the same night-square style, the same header and footer, and the homepage carries a Viral Videos card.',
