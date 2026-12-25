@@ -4,6 +4,16 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'visiting-room-givens-mockaitis-20261224',d:'2026-12-24',cat:'site',v:'Visiting Room',
+ t:'Visiting Room: the executioner and the taped confession',
+ s:'Two new pieces: Jerry Givens, who executed 62 men for Virginia and then begged Virginia to stop, and Father Timothy Mockaitis, whose jailhouse confession was secretly taped in 1996. Conjecture labeled, sources on each piece.',
+ details:['Piece 12: Jerry Givens, the executioner','Piece 13: Father Timothy Mockaitis, the taped confession','Both wired into the Visiting Room index and sitemap'],
+ u:'/visiting-room.html',ul:'Enter the Visiting Room'},
+{id:'polish-20261224-tarots-plus',d:'2026-12-24',cat:'site',v:'Tarots+',
+ t:'Tarots+: footer tap target, tab state for screen readers',
+ s:'The LeonLink link in the Tarots+ footer was only about 26px tall on a phone; it is now a full 44px. The bottom tab bar told sighted visitors which screen they were on but said nothing to a screen reader — the active tab now carries aria-current and updates as you move. Keyboard focus gets a gold outline, and the share card declares its image type.',
+ details:['Footer LeonLink link ~26px -> 44px minimum tap height','Active bottom tab now sets aria-current="page" and moves with the screen','Gold focus-visible outline on links and buttons','og:image:type image/jpeg added to the share card'],
+ u:'/games/tarots-plus.html',ul:'Open Tarots+'},
 {id:'ride-the-schism-out-20261223',d:'2026-12-23',cat:'game',v:'Ride the Schism',
  t:'Sun N Fun: Ride the Schism is out — canon step 8 playable',
  s:'The park splits: Team Leon vs Team Marcus, six generals including April, five battles through the horde to ride the glowing crack. Canon page and lobby Ethos section link straight in.',
