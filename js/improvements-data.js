@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'video-room-20261225',d:'2026-12-25',cat:'site',v:'Videos',
+ t:'The Video Room: viral shorts and talks beside the blogs',
+ s:'A proper video section. Viral Videos pins Leon\'s peanut-butter pick first with nine of the most viral funny shorts shuffled fresh on every load. Five more collections sit beside the series they belong to: near-death talks, My Big TOE, religions and history, Visiting Room documentaries, and mythology and Enoch. Tap to play; nothing loads until you tap.',
+ details:['Viral Videos: Leon\'s pick pinned first, nine funny shorts shuffled every load','Near-death, My Big TOE, religions/history, Visiting Room and mythology/Enoch collections','Watch links added to the series page; homepage Play door and quick links wired in'],
+ u:'/videos.html',ul:'Enter the Video Room'},
 {id:'visiting-room-givens-mockaitis-20261224',d:'2026-12-24',cat:'site',v:'Visiting Room',
  t:'Visiting Room: the executioner and the taped confession',
  s:'Two new pieces: Jerry Givens, who executed 62 men for Virginia and then begged Virginia to stop, and Father Timothy Mockaitis, whose jailhouse confession was secretly taped in 1996. Conjecture labeled, sources on each piece.',
