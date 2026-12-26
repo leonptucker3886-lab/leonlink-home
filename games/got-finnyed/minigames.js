@@ -1743,10 +1743,10 @@
   }
   function slotOutcome(a, b, c){
     if (a === b && b === c){
-      if (a === 'seven') return { payout: 100, label: 'THREE SEVENS! +$100', cls: 'win' };
-      if (a === 'diamond') return { payout: 60, label: 'THREE DIAMONDS! +$60', cls: 'win' };
-      if (a === 'bell') return { payout: 40, label: 'THREE BELLS! +$40', cls: 'win' };
-      if (a === 'cherry') return { payout: 25, label: 'THREE CHERRIES! +$25', cls: 'win' };
+      if (a === 'seven') return { payout: 150, label: 'THREE SEVENS! +$150', cls: 'win' };
+      if (a === 'diamond') return { payout: 70, label: 'THREE DIAMONDS! +$70', cls: 'win' };
+      if (a === 'bell') return { payout: 50, label: 'THREE BELLS! +$50', cls: 'win' };
+      if (a === 'cherry') return { payout: 30, label: 'THREE CHERRIES! +$30', cls: 'win' };
       return { payout: 0, label: 'THREE BARS. NOTHING.', cls: 'lose' };
     }
     if (a === b || b === c || a === c) return { payout: 15, label: 'A PAIR! +$15', cls: 'win' };
@@ -1779,7 +1779,7 @@
                 '</div>' +
                 '<div class="slots-result" id="slotResult" role="status">One spin costs $10. You have $60 of June\'s money.</div>' +
                 '<div class="slot-paytable">' +
-                  '<span><b>3× 7</b> $100</span><span><b>3◆</b> $60</span><span><b>3 bells</b> $40</span><span><b>3 cherries</b> $25</span><span><b>any pair</b> $15</span>' +
+                  '<span><b>3× 7</b> $150</span><span><b>3◆</b> $70</span><span><b>3 bells</b> $50</span><span><b>3 cherries</b> $30</span><span><b>any pair</b> $15</span>' +
                 '</div>' +
                 '<div class="slot-actions">' +
                   '<button class="btn gold" id="slotSpin" type="button">SPIN · $10 <kbd>SPACE</kbd></button>' +
