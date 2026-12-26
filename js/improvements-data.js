@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'seo-sweep-20261226',d:'2026-12-26',cat:'site',v:'SEO',
+ t:'Sitemaps, meta tags and SEO sweep',
+ s:'Checked every sitemap page on LeonLink and Workfolk: titles, descriptions, canonicals, share cards and analytics. Fixed the gaps, added the software pages to the sitemap, and cleared the last stale January 31 offer lines — free runs to February 28, 2027.',
+ details:['216 LeonLink + 27 Workfolk sitemap URLs verified live, no dead or redirect entries','Software landing pages added to sitemap; lastmod refreshed','Twitter cards, canonical and robots meta filled in where missing; After Dark quiz tagged in analytics'],
+ u:'https://www.leonlink.net/sitemap.xml',ul:'See the sitemap'},
 {id:'ledgerline-screenshots-20261226',d:'2026-12-26',cat:'site',v:'Ledgerline',
  t:'Real Ledgerline screenshots on the funnel',
  s:'Say less, show proof — the Ledgerline page now shows actual app screenshots: the menu with clients, estimates, invoices and customer portal, prebuilt trade forms, the item pricebook, and one-tap export. No mockups.',
