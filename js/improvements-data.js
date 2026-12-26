@@ -4,6 +4,10 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ahrefs-fix-20261226',d:'2026-12-26',cat:'site',v:'SEO',
+ t:'Ahrefs crawl errors fixed',
+ s:'Orphan pages linked, sitemap and canonical plumbing fixed, oversized card images served optimized.',
+ details:['9 orphan pages linked from their hubs','5 non-canonical software pages removed from sitemap; subdomain roots now rewrite instead of redirect','6 oversized images served through image optimization']},
 {id:'clarity-indexnow-20261226',d:'2026-12-26',cat:'site',v:'SEO',
  t:'Microsoft Clarity + IndexNow installed',
  s:'Clarity session insight (strict masking) is live site-wide so we can see where visitors tap or get stuck, and IndexNow now pings Bing the moment pages change.',
