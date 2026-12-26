@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'clarity-indexnow-20261226',d:'2026-12-26',cat:'site',v:'SEO',
+ t:'Microsoft Clarity + IndexNow installed',
+ s:'Clarity session insight (strict masking) is live site-wide so we can see where visitors tap or get stuck, and IndexNow now pings Bing the moment pages change.',
+ details:['Clarity tag on every public page, strict masking','IndexNow key file at root, sitemap URLs submitted'],
+ u:'https://www.leonlink.net/',ul:'Visit LeonLink'},
 {id:'book-of-enoch-series-20261226',d:'2026-12-26',cat:'material',v:'Enoch',
  t:'The Book of Enoch series: four new pieces + refreshed videos',
  s:'Genesis gives Enoch four verses. Behind them: five ancient books, 200 Watchers, giants, and the Ethiopian Bible that kept the whole thing. A plain reader’s guide, the Ethiopian story, the Watchers explained, and why Jude quotes a book outside most canons — plus six new Enoch talks in the Video Room.',
