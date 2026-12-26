@@ -397,7 +397,7 @@
       schism: 35, damageTaken: 0, captured: 0, outpostsReq: stage.outposts.length,
       phase: 'rout', bossSpawned: false, bossIntroTimer: 0, bosses: [], winStarted: false, resultShown: false, endTimer: 0,
       player: p, units: [], projectiles: [], pickups: [], effects: [], particles: [], floaters: [], telegraphs: [], shockwaves: [],
-      radioQueue: [], radioTimer: 0, radioWait: 0, bannerTimer: 0, toastTimer: 0, spawnT: 0.4, allySpawnT: 1.0,
+      radioQueue: [], radioTimer: 0, radioWait: 0, bannerTimer: 0, toastTimer: 0, spawnT: 0.4, allySpawnT: 1.0, secondWind: stageIdx === 4,
       camera: { x: sx, y: stage.start.y }, shake: 0, flash: 0, flashColor: '#ffffff',
       palAlly: D.PALETTES[side], palEnemy: D.PALETTES[eSide], theme: D.THEMES[stage.theme],
       playerBase: { x: sx, y: stage.start.y }, enemyBase: { x: mirrorX(stage.start.x, eSide), y: stage.start.y - 70 },
@@ -986,7 +986,16 @@
     if (!opts.keepCombo) { B.combo = 0; B.comboTimer = 0; }
     addSchism(B, 0.3);
     if (opts.fromX != null && !opts.noKnock) { var a = Math.atan2(p.y - opts.fromY, p.x - opts.fromX); var kb = (opts.knock || 130) * (p.shieldTime > 0 ? 0.25 : 1); p.kx += Math.cos(a) * kb; p.ky += Math.sin(a) * kb; }
-    if (p.hp <= 0) { p.hp = 0; playerDown(B); return; }
+    if (p.hp <= 0) {
+      if (B.secondWind) {
+        B.secondWind = false; p.hp = Math.round(p.maxHp * 0.20); p.invuln = Math.max(p.invuln, 2); p.hurtGrace = 0.4;
+        showBanner(B, 'SECOND WIND', 'NOT DONE YET', 'Back on your feet at 20% — make it count.', '', 2.2);
+        ringFX(B, p.x, p.y, 20, 280, .6, '#ffd76a', 14, true); spark(B, p.x, p.y - 10, 24, '#ffe6a0', 260, 4);
+        addFloat(B, p.x, p.y - 58, 'SECOND WIND', '#ffe6a0', 24, { heavy: true }); Sound.sfx('heal'); shake(B, 6);
+        return;
+      }
+      p.hp = 0; playerDown(B); return;
+    }
     if (opts.boss || dmg > 16) { shake(B, 8); flashScreen(B, '#ff3a24', .26); Sound.sfx('hurt'); addFloat(B, p.x, p.y - 48, '-' + dmg, '#ff7a66', 24, { heavy: true }); }
     else { shake(B, 2.5); sfxThrottle('hurt', B); }
     if (p.hp < p.maxHp * 0.3 && !B.lowWarned) { B.lowWarned = true; showToast(B, 'LOW HEALTH — GRAB A GREEN ORB', 'red', 2.2); }
@@ -1204,7 +1213,7 @@
 
   function updateSpawns(B, dt) {
     B.spawnT -= dt; if (B.spawnT > 0) return; B.spawnT = 0.34;
-    var eTarget = B.stage.spawnTarget - (B.phase === 'boss' || B.phase === 'bossIntro' ? 16 : 0);
+    var eTarget = B.stage.spawnTarget - (B.phase === 'boss' || B.phase === 'bossIntro' ? 24 : 0);
     var ec = countTeam(B, 'enemy', false), i;
     if (ec < eTarget) { var ne = Math.min(2, eTarget - ec); for (i = 0; i < ne; i++) spawnRandomGrunt(B, 'enemy', randomEnemyKind(B)); }
   }
@@ -1436,7 +1445,7 @@
   function castBossAbility(B, u) {
     if (u._phaseShift > 0) { u._phaseShift -= 0.4; return; }
     var p = B.player, id = u.gen ? u.gen.id : 'vanguard', col = u.skillColor || '#ff9a68', p2 = u.phase === 2;
-    var dmg = (30 + B.stageIdx * 1.8) * (u.dmg || 1), dl = p2 ? 0.86 : 1.0, k, n, a, g;
+    var dmg = (28 + B.stageIdx * 1.8) * (u.dmg || 1), dl = p2 ? 0.86 : 1.0, k, n, a, g;
     function tele(x, y, r, mult, d, kind) { spawnEnemyTelegraph(B, u, x, y, r, d || dl, dmg * (mult || 1), { color: col, kind: kind || 'blast' }); }
     if (id === 'marcus') {
       tele(p.x, p.y, 146, 1.0, 0, 'rabbit');
@@ -1491,7 +1500,7 @@
     if (d > 126) { u.x += ux * u.speed * dt; u.y += uy * u.speed * dt; u.moving = true; u.runPhase += dt * 8; } else u.moving = false;
     if (d <= 138 && u.atkCd <= 0 && B.state === 'play') {
       u.atkCd = u.phase === 2 ? 1.05 : 1.38; u.swing = 0.28; u.swingDur = 0.28; u.swingSign *= -1;
-      hurtPlayer(B, 24 * (u.dmg || 1), { fromX: u.x, fromY: u.y, knock: 330 });
+      hurtPlayer(B, 20 * (u.dmg || 1), { fromX: u.x, fromY: u.y, knock: 330 });
       slashFX(B, u.x, u.y - 10, u.facing, 152, 1.3, u.skillColor || '#ffd0a0', 0.24, 14, 'heavy'); Sound.sfx('swingBig'); shake(B, 3);
     }
     if (u.abilityCd > 0) u.abilityCd -= dt;
@@ -2424,7 +2433,7 @@
       '<div class="def-stats"><span><i>KO</i>' + B.ko + ' / ' + stage.koGoal + '</span><span><i>OUTPOSTS</i>' + B.captured + ' / ' + B.outpostsReq + '</span><span><i>TIME</i>' + fmtTime(B.time) + '</span><span><i>DIFFICULTY</i>' + esc(D.DIFFS[B.diffId].name) + '</span></div>' +
       '<p class="def-quote">"' + esc(g.banter.low) + '" — ' + esc(g.name) + '</p>' +
       '<div class="modal-actions"><button class="btn gold" id="btnDefRetry" type="button">TRY AGAIN ▸</button><button class="btn ghost" id="btnDefWar" type="button">WAR TABLE</button></div>' +
-      '<p class="end-fine">Tip: hold the outpost ring to heal. Save the Schism gauge for the enemy general.</p>';
+      '<p class="end-fine">Tip: capturing an outpost heals you once — standing in a captured ring does not. Save the Schism gauge for the enemy general.</p>';
     $('defeatModal').classList.remove('hidden');
     $('btnDefRetry').addEventListener('click', function () { Sound.sfx('click'); $('defeatModal').classList.add('hidden'); startBattle(B.stageIdx); });
     $('btnDefWar').addEventListener('click', function () { $('defeatModal').classList.add('hidden'); quitToWar(); });

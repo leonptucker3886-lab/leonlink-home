@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'schism-tuning-20261225',d:'2026-12-25',cat:'game',v:'Tuning',
+ t:'Ride the Schism: tuning patch — Leon can win his own war now',
+ s:'Simulated thousands of runs and fixed the cliff: battles 4 and 5 generals have less health, boss hits land softer, fewer raiders crowd the boss fight, and Leon himself is tougher. Battle 5 also keeps its promise — you get a second wind, back on your feet at 20% health, once.',
+ details:['Battle 4 generals 1950 → 1750 HP; battle 5 leader 4700 → 3900 HP','Boss melee and telegraph damage toned down; boss-phase crowd thinned','Leon: +8% health, armor 0.02 → 0.06 — no longer the weakest general in his own game','Second wind in battle 5: revive once at 20% health with 2 seconds untouchable (20% chosen over 30% so the finale stays the finale)','Rank par times now match real clear times: 70/85/95/110/130','Defeat tip corrected: capturing an outpost heals once; standing in the ring does not','Solo play stays solo — no ally generals re-added'],
+ u:'/games/ride-the-schism/',ul:'Ride it'},
 {id:'judgement-epilogue-20261225',d:'2026-12-25',cat:'game',v:'v1.3.7',
  t:'Bunny Man Judgement Day: epilogue — Marcus puts on the mask',
  s:'After the ending, Marcus takes the rabbit mask out of the drawer and puts it on. He invites Elmo over, the old man from the woods, and Elmo hypnotizes Clyde and April — they wake up wearing rabbit face paint. Three new painted panels, tap to advance, skip anytime, replayable from camp after you finish.',
