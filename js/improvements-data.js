@@ -4,6 +4,10 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ledgerline-funnel-20261225',d:'2026-12-25',cat:'site',v:'Funnel',
+ t:'Ledgerline gets its own funnel at ledgerline.leonlink.net',
+ s:'A dedicated page for small crews: the paper problem, quote-schedule-invoice-paid in three steps, plain terms (free until January 31, 2027, no card; then $15/month whole crew), by-trade links and honest answers. Every signup button is measured.',
+ details:['Hook first: getting paid should not be the hard part','Free-until-January-31 offer up top and at the close, $15/month stated plainly','By-trade links to the Workfolk trade pages','FAQ with no fine-print games; nothing auto-charges']},
 {id:'schism-tuning-20261225',d:'2026-12-25',cat:'game',v:'Tuning',
  t:'Ride the Schism: tuning patch — Leon can win his own war now',
  s:'Simulated thousands of runs and fixed the cliff: battles 4 and 5 generals have less health, boss hits land softer, fewer raiders crowd the boss fight, and Leon himself is tougher. Battle 5 also keeps its promise — you get a second wind, back on your feet at 20% health, once.',
