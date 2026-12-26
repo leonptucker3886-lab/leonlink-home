@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ledgerline-pricing-20261225',d:'2026-12-25',cat:'site',v:'Pricing',
+ t:'Ledgerline $25/month — members $15',
+ s:'Past five customers Ledgerline is $25/month, whole crew. Ask how to save $10 and join the group — Brotherhood members pay $15 with the promo we send when you ask. Free until February 28, 2027 and free up to 5 customers for life unchanged.',
+ details:['Standard checkout $25/month; promo code field on at Stripe checkout','Member promo issued on ask/join, not posted publicly','Existing subscribers keep their rate'],
+ u:'https://ledgerline.leonlink.net/',ul:'See Ledgerline'},
 {id:'ledgerline-casual-20261225',d:'2026-12-25',cat:'site',v:'Funnel',
  t:'Ledgerline: just be casual — it goes both ways',
  s:'Funnel and blog loosened up in Leon\'s words: I\'m here to help, try the software out, tell me what\'s missing, and we tune it for the small guys in the field. Beta feedback as a reciprocal benefit, not a sales pitch. Offer unchanged: free until February 28, 2027, no card; free up to 5 customers for life; 6th customer $15/month.',
