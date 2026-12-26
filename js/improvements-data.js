@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ledgerline-free-five-20261225',d:'2026-12-25',cat:'site',v:'Free five',
+ t:'Ledgerline: free until February 28, then free for up to 5 customers for life',
+ s:'The full-free period now runs through February 28, 2027, no card. After that Ledgerline stays free for up to 5 customers, for life — customer portal, estimates, invoices and card payments included. A 6th customer is when the $15/month plan starts. Nothing is deleted either way.',
+ details:['Everything open, no card, through February 28, 2027','Free for life at 5 customers or fewer — enforced in the app, not just promised','Adding a 6th customer after February prompts $15/month; data stays readable and exportable','New signups always open free — no card at signup, ever, at five or fewer'],
+ u:'https://ledgerline.leonlink.net/',ul:'See Ledgerline'},
 {id:'ledgerline-funnel-20261225',d:'2026-12-25',cat:'site',v:'Funnel',
  t:'Ledgerline gets its own funnel at ledgerline.leonlink.net',
  s:'A dedicated page for small crews: the paper problem, quote-schedule-invoice-paid in three steps, plain terms (free until January 31, 2027, no card; then $15/month whole crew), by-trade links and honest answers. Every signup button is measured.',
