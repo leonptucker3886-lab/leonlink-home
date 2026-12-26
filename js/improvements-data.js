@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'book-of-enoch-series-20261226',d:'2026-12-26',cat:'material',v:'Enoch',
+ t:'The Book of Enoch series: four new pieces + refreshed videos',
+ s:'Genesis gives Enoch four verses. Behind them: five ancient books, 200 Watchers, giants, and the Ethiopian Bible that kept the whole thing. A plain reader’s guide, the Ethiopian story, the Watchers explained, and why Jude quotes a book outside most canons — plus six new Enoch talks in the Video Room.',
+ details:['Four sourced journal pieces with painted card art, fact vs allegation kept separate, free public-domain reading link','Video Room Enoch collection refreshed to 24 talks, Enoch-first title and search phrasing','Blog index cards and sitemap updated'],
+ u:'https://www.leonlink.net/journal/book-of-enoch.html',ul:'Read the guide'},
 {id:'seo-sweep-20261226',d:'2026-12-26',cat:'site',v:'SEO',
  t:'Sitemaps, meta tags and SEO sweep',
  s:'Checked every sitemap page on LeonLink and Workfolk: titles, descriptions, canonicals, share cards and analytics. Fixed the gaps, added the software pages to the sitemap, and cleared the last stale January 31 offer lines — free runs to February 28, 2027.',
