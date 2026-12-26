@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ledgerline-casual-20261225',d:'2026-12-25',cat:'site',v:'Funnel',
+ t:'Ledgerline: just be casual — it goes both ways',
+ s:'Funnel and blog loosened up in Leon\'s words: I\'m here to help, try the software out, tell me what\'s missing, and we tune it for the small guys in the field. Beta feedback as a reciprocal benefit, not a sales pitch. Offer unchanged: free until February 28, 2027, no card; free up to 5 customers for life; 6th customer $15/month.',
+ details:['Casual voice on funnel lede, beta note and questions','Reciprocal benefit stated plainly: field feedback shapes the updates','Workfolk blog carries the same line'],
+ u:'https://ledgerline.leonlink.net/',ul:'See Ledgerline'},
 {id:'ledgerline-funnel-voice-20261225',d:'2026-12-25',cat:'site',v:'Funnel',
  t:'Ledgerline funnel says less, shows proof',
  s:'New headline in Leon\'s voice — "Hey. I see you\'re stressed. Need some help?" — then features, example beta screens for estimates, the customer portal, invoices and card payment, and an honest beta note asking for feedback. Free until February 28, 2027, no card, and free for up to 5 customers for life.',
