@@ -39,7 +39,7 @@
       root.innerHTML =
         '<div class="mini mini-sneak">' +
           '<div class="mini-top">' +
-            '<div class="mini-title"><small>CHALLENGE 01 · AUNT RUBY\'S BACKYARD</small><b>HIDE &amp; GO BORROW</b></div>' +
+            '<div class="mini-title"><small>CHALLENGE 02 · AUNT RUBY\'S BACKYARD</small><b>HIDE &amp; GO BORROW</b></div>' +
             '<div class="mini-stats">' +
               '<div class="stat-pill" id="sneakHeartsPill"><span class="hearts" id="sneakHearts"></span></div>' +
               '<div class="stat-pill count"><small>RUBY COUNTS</small><b id="sneakCount">20</b></div>' +
@@ -238,7 +238,7 @@
       root.innerHTML =
         '<div class="mini mini-hoops">' +
           '<div class="mini-top">' +
-            '<div class="mini-title"><small>CHALLENGE 02 · COUNTY FAIR MIDWAY</small><b>FREE THROW FRENZY</b></div>' +
+            '<div class="mini-title"><small>CHALLENGE 03 · COUNTY FAIR MIDWAY</small><b>FREE THROW FRENZY</b></div>' +
             '<div class="scoreboard" aria-label="Scoreboard: Finny against Ranger Peg">' +
               '<div class="sb-side finny"><small>FINNY</small><b id="hoopYou">0</b></div>' +
               '<div class="sb-mid">FIRST TO<br>5 BUCKETS</div>' +
@@ -472,7 +472,7 @@
       root.innerHTML =
         '<div class="mini mini-arm">' +
           '<div class="mini-top">' +
-            '<div class="mini-title"><small>CHALLENGE 03 · BIG EARL\'S TIRE BARN</small><b>ARM &amp; HAMMERED</b></div>' +
+            '<div class="mini-title"><small>CHALLENGE 05 · MUDDY FORK FLEA MARKET</small><b>ARM &amp; HAMMERED</b></div>' +
             '<div class="mini-stats"><div class="arm-pips" aria-label="Rounds won"><small>ROUNDS</small><i></i><i></i><i></i></div></div>' +
           '</div>' +
           '<div class="arm-tension" id="armTension" aria-hidden="true">' +
@@ -697,7 +697,7 @@
       root.innerHTML =
         '<div class="mini mini-dig">' +
           '<div class="mini-top">' +
-            '<div class="mini-title"><small>CHALLENGE 04 · BONE HOLLOW QUARRY</small><b>BONE TO PICK</b></div>' +
+            '<div class="mini-title"><small>CHALLENGE 06 · BONE HOLLOW QUARRY</small><b>BONE TO PICK</b></div>' +
             '<div class="mini-stats">' +
               '<div class="stat-pill">FOUND <b id="digFound">0</b>/3</div>' +
               '<div class="stat-pill count"><small>DIGS LEFT</small><b id="digLeft">14</b></div>' +
@@ -1317,8 +1317,581 @@
   };
 
   /* ============================================================
-     CHAPTER 6 — THE MAKE-IT-RIGHT SUPPER
-     Pick a gift, then tap who it belongs to. Five for five.
+     CHAPTER 1 — PUMP IT UP (Leon's Garage)
+     Hold SPACE (or the PUMP button) to add air. Let go in the green.
+     Three tires. Three patches.
+     ============================================================ */
+  games.pumpTires = function(root, api){
+    return new Promise(function(resolve){
+      var ac = new AbortController(), sig = ac.signal;
+      var ZONE_LO = 58, ZONE_HI = 82, RATE = 46, TOTAL_TIRES = 3, PATCHES = 3;
+      var tire = 0, patches = PATCHES, pressure = 0, pumping = false, over = false, finished = false;
+      var rafId = 0, lastTs = 0, toastTimer = null, popTimer = null, winTimer = null;
+
+      root.innerHTML =
+        '<div class="mini mini-pump">' +
+          '<div class="mini-top">' +
+            '<div class="mini-title"><small>CHALLENGE 01 · LEON\'S GARAGE</small><b>PUMP IT UP</b></div>' +
+            '<div class="mini-stats">' +
+              '<div class="stat-pill">TIRES <b id="pumpTires">0</b>/3</div>' +
+              '<div class="stat-pill">PATCHES <span class="pump-patches" id="pumpPatches"></span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pump-stage" id="pumpStage">' +
+            '<div class="pump-bg">' + GF.backdrop('garage') + '</div>' +
+            '<div class="pump-leon">' +
+              '<div class="pl-face">' + GF.bust('leon') + '</div>' +
+              '<div class="pump-say" id="pumpSay"><b>LEON</b>“Green is good. Past the red and she pops. Mushroom could do this, and he has no thumbs.”</div>' +
+            '</div>' +
+            '<div class="pump-rig">' +
+              '<div class="pump-tire" id="pumpTire"><i class="pt-tread"></i><i class="pt-hub"></i></div>' +
+              '<div class="pump-readout"><small>TIRE PRESSURE</small><b id="pumpPsi">0 PSI</b></div>' +
+            '</div>' +
+            '<div class="pump-gauge">' +
+              '<div class="pump-track"><div class="pump-zone" id="pumpZone"></div><div class="pump-danger"></div><div class="pump-fill" id="pumpFill"></div><div class="pump-needle" id="pumpNeedle"></div></div>' +
+              '<div class="pump-scale"><span>FLAT</span><span class="pz">GREEN = GOOD</span><span>POP</span></div>' +
+            '</div>' +
+            '<div class="pump-toast" id="pumpToast" role="status"></div>' +
+          '</div>' +
+          '<p class="mini-tip">Hold <b>SPACE</b> or the <b>PUMP</b> button to add air. Let go in the green. <b>Three tires, three patches.</b></p>' +
+          '<div class="mini-bottom pump-bottom" id="pumpBottom">' +
+            '<div class="sneak-progress"><small>TIRE <span id="pumpTireNo">1</span> OF 3</small><div class="sp-row"><div class="sp-bar"><i id="pumpProgress"></i></div><span id="pumpPatchesText">3 patches</span></div></div>' +
+            '<button class="btn big green" id="pumpBtn" type="button">HOLD TO PUMP <kbd>SPACE</kbd></button>' +
+            '<div class="mini-retry" id="pumpRetry" hidden><b>THE SNAPPER STAYS PUT</b><p>Three patches, zero tires left in the kit. Leon is not impressed. Neither is Mushroom.</p><button class="btn small gold" id="pumpAgain" type="button">TRY AGAIN</button></div>' +
+          '</div>' +
+        '</div>';
+
+      var tireEl = $('pumpTire'), psiEl = $('pumpPsi'), fillEl = $('pumpFill'), needleEl = $('pumpNeedle'), zoneEl = $('pumpZone');
+      var tiresEl = $('pumpTires'), patchesEl = $('pumpPatches'), patchesTextEl = $('pumpPatchesText'), tireNoEl = $('pumpTireNo'), progressEl = $('pumpProgress');
+      var toastEl = $('pumpToast'), btn = $('pumpBtn'), bottom = $('pumpBottom'), retry = $('pumpRetry'), again = $('pumpAgain'), sayEl = $('pumpSay');
+
+      zoneEl.style.left = ZONE_LO + '%';
+      zoneEl.style.width = (ZONE_HI - ZONE_LO) + '%';
+
+      function renderPatches(){
+        var h = '';
+        for (var i = 0; i < PATCHES; i++) h += '<i class="' + (i < patches ? '' : 'lost') + '"></i>';
+        patchesEl.innerHTML = h;
+        patchesTextEl.textContent = patches + ' patch' + (patches === 1 ? '' : 'es');
+        progressEl.style.width = (tire / TOTAL_TIRES * 100) + '%';
+        tiresEl.textContent = tire;
+        tireNoEl.textContent = Math.min(TOTAL_TIRES, tire + 1);
+      }
+      function render(){
+        fillEl.style.width = pressure + '%';
+        needleEl.style.left = pressure + '%';
+        psiEl.textContent = Math.round(pressure * 0.45) + ' PSI';
+      }
+      function sayLeon(text){ sayEl.innerHTML = '<b>LEON</b>“' + text + '”'; }
+      function toast(text, cls){
+        toastEl.textContent = text;
+        toastEl.className = 'pump-toast show ' + cls;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1100);
+      }
+      function stopPump(){
+        pumping = false;
+        btn.classList.remove('pumping');
+        tireEl.classList.remove('pumping');
+      }
+      function resetPressure(){ pressure = 0; render(); }
+      function loop(ts){
+        if (!pumping || over || finished) return;
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        pressure += RATE * dt;
+        if (pressure >= 100){
+          pressure = 100; render();
+          popTire();
+          return;
+        }
+        render();
+        rafId = requestAnimationFrame(loop);
+      }
+      function startPump(){
+        if (pumping || over || finished || GF.overlayOpen) return;
+        pumping = true; lastTs = 0;
+        btn.classList.add('pumping'); tireEl.classList.add('pumping');
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      }
+      function spendPatch(){
+        patches--;
+        renderPatches();
+        clearTimeout(popTimer);
+        tireEl.classList.remove('pop'); void tireEl.offsetWidth; tireEl.classList.add('pop');
+        popTimer = setTimeout(function(){ tireEl.classList.remove('pop'); }, 420);
+        if (patches <= 0){
+          over = true; stopPump(); cancelAnimationFrame(rafId);
+          api.audio.bad();
+          bottom.classList.add('failed'); retry.hidden = false;
+          sayLeon('That was my last patch. Take a breath, Finny. Try her again.');
+          return false;
+        }
+        return true;
+      }
+      function releasePump(){
+        if (!pumping) return;
+        stopPump();
+        cancelAnimationFrame(rafId);
+        if (over || finished) return;
+        if (pressure >= ZONE_LO && pressure <= ZONE_HI) tireGood();
+        else if (pressure < ZONE_LO) tireBad('TOO SOFT');
+        else tireBad('OVERINFLATED');
+      }
+      function tireGood(){
+        tire++;
+        api.audio.good();
+        toast('TIRE ' + tire + ' — GOOD!', 'good');
+        resetPressure();
+        renderPatches();
+        if (tire >= TOTAL_TIRES){ finishWin(); return; }
+        sayLeon(['One down. Two to go.', 'Two down. Last one, and easy on the air.'][tire - 1] || 'Green on all three.');
+        tireEl.classList.add('done');
+        clearTimeout(popTimer);
+        popTimer = setTimeout(function(){ tireEl.classList.remove('done'); }, 600);
+      }
+      function tireBad(label){
+        api.audio.bad();
+        toast(label + (label === 'TOO SOFT' ? ' — PUMP AGAIN' : ' — THAT POPPED'), 'bad');
+        resetPressure();
+        if (!spendPatch()) return;
+        sayLeon(label === 'TOO SOFT' ? 'That tire is still soft. Give it more air.' : 'Too much air! Put a patch on that and try again.');
+      }
+      function popTire(){
+        stopPump();
+        cancelAnimationFrame(rafId);
+        if (over || finished) return;
+        pressure = 100; render();
+        api.audio.bad();
+        toast('POP!', 'bad');
+        sayLeon('POP! There goes a patch. Listen to that hiss.');
+        resetPressure();
+        spendPatch();
+      }
+      function finishWin(){
+        if (finished) return;
+        finished = true; over = true;
+        stopPump(); cancelAnimationFrame(rafId);
+        renderPatches();
+        btn.disabled = true;
+        sayLeon('Green on all three. I\'ll be. She\'s yours, Finny — one day.');
+        api.audio.good();
+        clearTimeout(winTimer);
+        winTimer = setTimeout(function(){
+          clearTimeout(toastTimer); clearTimeout(popTimer);
+          ac.abort(); clearActive(); resolve();
+        }, reduceMotion ? 350 : 800);
+      }
+      function resetGame(){
+        cancelAnimationFrame(rafId); clearTimeout(toastTimer); clearTimeout(popTimer); clearTimeout(winTimer);
+        tire = 0; patches = PATCHES; pressure = 0; pumping = false; over = false; finished = false;
+        toastEl.className = 'pump-toast'; toastEl.textContent = '';
+        tireEl.classList.remove('done', 'pop', 'pumping');
+        btn.classList.remove('pumping'); btn.disabled = false;
+        bottom.classList.remove('failed'); retry.hidden = true;
+        sayLeon('Green is good. Past the red and she pops. Mushroom could do this, and he has no thumbs.');
+        renderPatches(); render();
+      }
+      function debugSolve(){
+        if (finished) return;
+        tire = TOTAL_TIRES; over = true; pumping = false; cancelAnimationFrame(rafId);
+        finished = true; clearTimeout(toastTimer); clearTimeout(popTimer); clearTimeout(winTimer);
+        ac.abort(); clearActive(); resolve();
+      }
+
+      btn.addEventListener('pointerdown', function(e){ e.preventDefault(); if (e.button !== undefined && e.button !== 0) return; startPump(); }, { signal: sig });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ btn.addEventListener(ev, function(){ releasePump(); }, { signal: sig }); });
+      btn.addEventListener('contextmenu', function(e){ e.preventDefault(); }, { signal: sig });
+      window.addEventListener('pointerup', function(){ releasePump(); }, { signal: sig });
+      window.addEventListener('keydown', function(e){
+        if (e.code !== 'Space' && e.code !== 'Enter' && e.key !== ' ') return;
+        if (over || finished) return;
+        e.preventDefault();
+        if (e.repeat || GF.overlayOpen) return;
+        startPump();
+      }, { signal: sig });
+      window.addEventListener('keyup', function(e){
+        if (e.code !== 'Space' && e.code !== 'Enter' && e.key !== ' ') return;
+        releasePump();
+      }, { signal: sig });
+      window.addEventListener('blur', function(){ releasePump(); }, { signal: sig });
+      again.addEventListener('click', resetGame, { signal: sig });
+
+      setActive('pump', debugSolve, function(){ return { tire: tire, patches: patches, pressure: Math.round(pressure), pumping: pumping, over: over, finished: finished }; });
+      resetGame();
+    });
+  };
+
+  /* ============================================================
+     CHAPTER 4 — CURTIS LOWE'S BLUES (Muddy Fork Flea Market)
+     Tap the four strings (D F J K, or the pads) as notes hit the line.
+     Fill the tip jar before the song runs out.
+     ============================================================ */
+  games.curtisBlues = function(root, api){
+    return new Promise(function(resolve){
+      var ac = new AbortController(), sig = ac.signal;
+      var LANES = ['D', 'F', 'J', 'K'];
+      var KEYS = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
+      var PATTERN = [0, 2, 1, 3, 0, 1, 2, 3, 1, 3, 0, 2, 2, 1, 3, 0, 0, 2, 3, 1, 3, 1, 0, 2];
+      var GAP = 0.58, START_DELAY = 2.5, APPROACH = 1.75, HIT_PCT = 86, WINDOW = 0.19, PERFECT = 0.08;
+      var NEED = 14;
+      var hits = 0, misses = 0, combo = 0, bestCombo = 0, phase = 'ready';
+      var notes = [], rafId = 0, t0 = 0, judgeTimer = null, finishTimer = null;
+      var lanesHTML = '', padsHTML = '', i;
+      for (i = 0; i < 4; i++){
+        lanesHTML += '<div class="blues-lane" data-lane="' + i + '" aria-label="Guitar string ' + LANES[i] + '"><div class="blues-notes"></div><div class="bl-zone"></div><span class="bl-lbl">' + LANES[i] + '</span></div>';
+        padsHTML += '<button class="blues-pad" type="button" data-lane="' + i + '" aria-label="Strum string ' + LANES[i] + '"><kbd>' + LANES[i] + '</kbd></button>';
+      }
+
+      root.innerHTML =
+        '<div class="mini mini-blues">' +
+          '<div class="mini-top">' +
+            '<div class="mini-title"><small>CHALLENGE 04 · MUDDY FORK FLEA MARKET</small><b>CURTIS LOWE\'S BLUES</b></div>' +
+            '<div class="mini-stats">' +
+              '<div class="stat-pill">TIP JAR <b id="bluesHits">0</b>/' + NEED + '</div>' +
+              '<div class="blues-combo">COMBO <b id="bluesCombo">0</b></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="blues-stage" id="bluesStage">' +
+            '<div class="blues-bg">' + GF.backdrop('flea') + '</div>' +
+            '<div class="blues-side">' +
+              '<div class="blues-face">' + GF.bust('curtis') + '</div>' +
+              '<span class="bf-name">CURTIS LOWE</span>' +
+              '<div class="blues-bubble"><b>CURTIS LOWE</b>“Keep time, kid. Fill that jar.”</div>' +
+            '</div>' +
+            '<div class="blues-board" id="bluesBoard">' + lanesHTML + '<div class="blues-judge" id="bluesJudge" role="status"></div></div>' +
+            '<div class="blues-side">' +
+              '<div class="blues-face dog">' + GF.bust('mushroom') + '</div>' +
+              '<span class="bf-name">MUSHROOM</span>' +
+              '<div class="blues-jar"><i id="bluesJarFill"></i><small id="bluesJarText">$0</small></div>' +
+              '<small>TIP JAR</small>' +
+            '</div>' +
+          '</div>' +
+          '<p class="mini-tip">Strum the strings with <b>D F J K</b> — or tap a lane or pad — when a note reaches the <b>gold line</b>. Hit <b>' + NEED + '</b> to fill the tip jar.</p>' +
+          '<div class="blues-pads mini-bottom" id="bluesPads">' + padsHTML +
+            '<div class="mini-retry" id="bluesRetry" hidden><b>THE CROWD WANDERS OFF</b><p id="bluesRetryMsg">Too many missed notes. Curtis gives you a look. Mushroom gives you a longer one.</p><button class="btn small gold" id="bluesAgain" type="button">TRY THE SONG AGAIN</button></div>' +
+          '</div>' +
+        '</div>';
+
+      var board = $('bluesBoard'), judgeEl = $('bluesJudge'), jarFill = $('bluesJarFill'), jarText = $('bluesJarText');
+      var hitsEl = $('bluesHits'), comboEl = $('bluesCombo'), padsEl = $('bluesPads'), retry = $('bluesRetry'), again = $('bluesAgain'), retryMsg = $('bluesRetryMsg');
+      var laneEls = [].slice.call(board.querySelectorAll('.blues-lane'));
+      var noteLayers = laneEls.map(function(l){ return l.querySelector('.blues-notes'); });
+
+      function renderHud(){
+        hitsEl.textContent = Math.min(NEED, hits);
+        comboEl.textContent = combo;
+        jarFill.style.height = Math.min(100, Math.round(hits / NEED * 100)) + '%';
+        jarText.textContent = '$' + Math.min(56, hits * 4);
+      }
+      function buildChart(){
+        notes = [];
+        noteLayers.forEach(function(l){ l.innerHTML = ''; });
+        PATTERN.forEach(function(lane, idx){
+          var el = document.createElement('div');
+          el.className = 'blues-note';
+          el.style.top = '-8%';
+          el.style.opacity = '0';
+          noteLayers[lane].appendChild(el);
+          notes.push({ lane: lane, t: START_DELAY + idx * GAP, el: el, hit: false, missed: false });
+        });
+      }
+      function showJudge(text, cls){
+        judgeEl.textContent = text;
+        judgeEl.className = 'blues-judge show ' + cls;
+        clearTimeout(judgeTimer);
+        judgeTimer = setTimeout(function(){ judgeEl.classList.remove('show'); }, 420);
+      }
+      function flashLane(lane){
+        var l = laneEls[lane], p = padsEl.querySelector('.blues-pad[data-lane="' + lane + '"]');
+        if (l){ l.classList.add('active'); setTimeout(function(){ l.classList.remove('active'); }, 120); }
+        if (p){ p.classList.add('pressed'); setTimeout(function(){ p.classList.remove('pressed'); }, 110); }
+      }
+      function hitLane(lane){
+        if (phase !== 'playing') return;
+        var now = (performance.now() - t0) / 1000, best = null, bestDist = 999;
+        for (var k = 0; k < notes.length; k++){
+          var n = notes[k];
+          if (n.hit || n.missed || n.lane !== lane) continue;
+          var d = Math.abs(n.t - now);
+          if (d <= WINDOW && d < bestDist){ best = n; bestDist = d; }
+        }
+        flashLane(lane);
+        if (!best){ api.audio.blip(190); return; }
+        best.hit = true;
+        best.el.classList.add('hit');
+        best.el.style.opacity = '1';
+        (function(el){ setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 300); })(best.el);
+        hits++; combo++; if (combo > bestCombo) bestCombo = combo;
+        var perfect = bestDist <= PERFECT;
+        showJudge(perfect ? 'PERFECT!' : 'GOOD', perfect ? 'perfect' : 'good');
+        api.audio.blip(perfect ? 520 + lane * 70 : 380 + lane * 60);
+        renderHud();
+        if (hits >= NEED) finishWin();
+      }
+      function finishWin(){
+        if (phase === 'won') return;
+        phase = 'won';
+        cancelAnimationFrame(rafId);
+        noteLayers.forEach(function(l){ l.innerHTML = ''; });
+        showJudge('TIP JAR FULL!', 'perfect');
+        api.audio.good();
+        clearTimeout(finishTimer);
+        finishTimer = setTimeout(function(){
+          clearTimeout(judgeTimer);
+          ac.abort(); clearActive(); resolve();
+        }, reduceMotion ? 350 : 900);
+      }
+      function failGame(){
+        phase = 'failed';
+        cancelAnimationFrame(rafId);
+        noteLayers.forEach(function(l){ l.innerHTML = ''; });
+        padsEl.classList.add('failed');
+        retry.hidden = false;
+        retryMsg.textContent = 'You hit ' + hits + ' of the ' + NEED + ' notes you needed. Curtis keeps playing. Mushroom looks disappointed.';
+        api.audio.bad();
+      }
+      function tick(ts){
+        if (phase !== 'playing') return;
+        if (!t0) t0 = ts;
+        var now = (ts - t0) / 1000, remaining = 0;
+        for (var k = 0; k < notes.length; k++){
+          var n = notes[k];
+          if (n.hit || n.missed) continue;
+          if (now > n.t + WINDOW){
+            n.missed = true; misses++; combo = 0;
+            if (n.el.parentNode) n.el.parentNode.removeChild(n.el);
+            showJudge('MISS', 'miss');
+            api.audio.bad();
+            renderHud();
+            continue;
+          }
+          remaining++;
+          var p = 1 - (n.t - now) / APPROACH;
+          if (p >= 0){
+            n.el.style.opacity = '1';
+            n.el.style.top = (-8 + Math.min(p, 1.12) * (HIT_PCT + 8)) + '%';
+          }
+        }
+        if (hits + remaining < NEED){ failGame(); return; }
+        rafId = requestAnimationFrame(tick);
+      }
+      function resetGame(){
+        cancelAnimationFrame(rafId); clearTimeout(judgeTimer); clearTimeout(finishTimer);
+        hits = 0; misses = 0; combo = 0; bestCombo = 0; phase = 'playing'; t0 = 0;
+        judgeEl.className = 'blues-judge'; judgeEl.textContent = '';
+        padsEl.classList.remove('failed'); retry.hidden = true;
+        buildChart(); renderHud();
+        rafId = requestAnimationFrame(tick);
+      }
+      function debugSolve(){
+        if (phase === 'won') return;
+        phase = 'won'; hits = NEED;
+        cancelAnimationFrame(rafId); clearTimeout(judgeTimer); clearTimeout(finishTimer);
+        ac.abort(); clearActive(); resolve();
+      }
+
+      padsEl.addEventListener('pointerdown', function(e){
+        var b = e.target.closest ? e.target.closest('.blues-pad') : null;
+        if (!b) return;
+        e.preventDefault();
+        hitLane(parseInt(b.getAttribute('data-lane'), 10));
+      }, { signal: sig });
+      board.addEventListener('pointerdown', function(e){
+        if (phase !== 'playing') return;
+        var l = e.target.closest ? e.target.closest('.blues-lane') : null;
+        if (!l) return;
+        e.preventDefault();
+        hitLane(parseInt(l.getAttribute('data-lane'), 10));
+      }, { signal: sig });
+      window.addEventListener('keydown', function(e){
+        if (GF.overlayOpen || e.repeat) return;
+        var lane = KEYS[e.code];
+        if (lane === undefined) return;
+        e.preventDefault();
+        hitLane(lane);
+      }, { signal: sig });
+      again.addEventListener('click', resetGame, { signal: sig });
+
+      setActive('blues', debugSolve, function(){ return { hits: hits, misses: misses, combo: combo, need: NEED, phase: phase }; });
+      resetGame();
+    });
+  };
+
+  /* ============================================================
+     CHAPTER 7 — LUCKY SEVENS (The Silver Spur Casino)
+     Finny has June's $60. Each spin costs $10. Spin again or cash out.
+     ============================================================ */
+  var SLOT_SYMBOLS = {
+    seven: { html: '<span class="sy sy7">7</span>', weight: 1 },
+    diamond: { html: '<span class="sy syDia">◆</span>', weight: 2 },
+    bell: { html: '<svg class="syBellSvg" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7c-8 0-12 6-12 15v9l-5 7h34l-5-7v-9c0-9-4-15-12-15z" fill="#e8b33d" stroke="#3a2408" stroke-width="3"/><circle cx="24" cy="41" r="4" fill="#c98e2e" stroke="#3a2408" stroke-width="2.5"/><path d="M24 7v-3" stroke="#3a2408" stroke-width="3" stroke-linecap="round"/></svg>', weight: 3 },
+    cherry: { html: '<svg class="syCherrySvg" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10c6 8 10 14 12 20M24 10c-4 9-8 15-10 21" fill="none" stroke="#3f6a34" stroke-width="3.4" stroke-linecap="round"/><path d="M24 10c4-4 9-4 13-1-5 0-9 2-13 5z" fill="#4f8a42" stroke="#2c4a24" stroke-width="2"/><circle cx="15" cy="33" r="8" fill="#c33237" stroke="#5a1216" stroke-width="3"/><circle cx="33" cy="34" r="8" fill="#c33237" stroke="#5a1216" stroke-width="3"/><circle cx="12.5" cy="30.5" r="2" fill="#ff9a94"/><circle cx="30.5" cy="31.5" r="2" fill="#ff9a94"/></svg>', weight: 4 },
+    bar: { html: '<span class="sy syBar">BAR</span>', weight: 4 }
+  };
+  function slotPick(){
+    var total = 0, k, keys = Object.keys(SLOT_SYMBOLS);
+    for (var i = 0; i < keys.length; i++) total += SLOT_SYMBOLS[keys[i]].weight;
+    var r = Math.random() * total;
+    for (var j = 0; j < keys.length; j++){
+      r -= SLOT_SYMBOLS[keys[j]].weight;
+      if (r < 0) return keys[j];
+    }
+    return 'bar';
+  }
+  function slotOutcome(a, b, c){
+    if (a === b && b === c){
+      if (a === 'seven') return { payout: 100, label: 'THREE SEVENS! +$100', cls: 'win' };
+      if (a === 'diamond') return { payout: 60, label: 'THREE DIAMONDS! +$60', cls: 'win' };
+      if (a === 'bell') return { payout: 40, label: 'THREE BELLS! +$40', cls: 'win' };
+      if (a === 'cherry') return { payout: 25, label: 'THREE CHERRIES! +$25', cls: 'win' };
+      return { payout: 0, label: 'THREE BARS. NOTHING.', cls: 'lose' };
+    }
+    if (a === b || b === c || a === c) return { payout: 15, label: 'A PAIR! +$15', cls: 'win' };
+    return { payout: 0, label: 'NO LUCK. −$10', cls: 'lose' };
+  }
+  games.slotMachine = function(root, api){
+    return new Promise(function(resolve){
+      var ac = new AbortController(), sig = ac.signal;
+      var START = 60, BET = 10;
+      var bank = START, spins = 0, spinning = false, done = false;
+      var cycleTimers = [], stopTimers = [];
+      var SYMBOL_KEYS = ['seven', 'diamond', 'bell', 'cherry', 'bar'];
+
+      root.innerHTML =
+        '<div class="mini mini-casino">' +
+          '<div class="mini-top">' +
+            '<div class="mini-title"><small>CHALLENGE 07 · THE SILVER SPUR CASINO</small><b>LUCKY SEVENS</b></div>' +
+            '<div class="mini-stats">' +
+              '<div class="stat-pill">BANKROLL <b id="slotBank">$60</b></div>' +
+              '<div class="stat-pill">SPINS <b id="slotSpins">0</b></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="slots-stage">' +
+            '<div class="casino-bg">' + GF.backdrop('casino') + '</div>' +
+            '<div class="slots-wrap">' +
+              '<div class="slot-machine" role="group" aria-label="Silver Spur slot machine">' +
+                '<div class="slot-marquee">SILVER SPUR <i>7</i></div>' +
+                '<div class="slot-reels" id="slotReels" aria-live="polite">' +
+                  '<div class="slot-reel" id="reel0"></div><div class="slot-reel" id="reel1"></div><div class="slot-reel" id="reel2"></div>' +
+                '</div>' +
+                '<div class="slots-result" id="slotResult" role="status">One spin costs $10. You have $60 of June\'s money.</div>' +
+                '<div class="slot-paytable">' +
+                  '<span><b>3× 7</b> $100</span><span><b>3◆</b> $60</span><span><b>3 bells</b> $40</span><span><b>3 cherries</b> $25</span><span><b>any pair</b> $15</span>' +
+                '</div>' +
+                '<div class="slot-actions">' +
+                  '<button class="btn gold" id="slotSpin" type="button">SPIN · $10 <kbd>SPACE</kbd></button>' +
+                  '<button class="btn ghost" id="slotCash" type="button" disabled>CASH OUT · $60</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="slots-finny">' +
+                '<div class="sf-bust">' + GF.bust('finny') + '</div>' +
+                '<span class="sf-name">FINNY</span>' +
+                '<div class="slot-say" id="slotSay"><b>FINNY</b>“One spin. Just one. I\'ve got a feeling about this machine.”</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<p class="mini-tip">Every spin costs <b>$10</b> of June\'s $60. Spin, then decide: <b>spin again or cash out.</b> No real money. Only Finny\'s.</p>' +
+        '</div>';
+
+      var reels = [$('reel0'), $('reel1'), $('reel2')];
+      var bankEl = $('slotBank'), spinsEl = $('slotSpins'), resultEl = $('slotResult'), sayEl = $('slotSay');
+      var spinBtn = $('slotSpin'), cashBtn = $('slotCash');
+
+      function setReel(idx, key){ reels[idx].innerHTML = SLOT_SYMBOLS[key].html; reels[idx].setAttribute('data-sym', key); }
+      function clearReelWin(){ reels.forEach(function(el){ el.classList.remove('win'); }); }
+      function setResult(text, cls){ resultEl.textContent = text; resultEl.className = 'slots-result' + (cls ? ' ' + cls : ''); }
+      function sayFinny(text){ sayEl.innerHTML = '<b>FINNY</b>“' + text + '”'; }
+      function clearSpinTimers(){
+        cycleTimers.forEach(clearInterval); cycleTimers = [];
+        stopTimers.forEach(clearTimeout); stopTimers = [];
+      }
+      function updateHud(){
+        bankEl.textContent = '$' + bank;
+        spinsEl.textContent = spins;
+        cashBtn.textContent = 'CASH OUT · $' + bank;
+        spinBtn.disabled = spinning || done || bank < BET;
+        cashBtn.disabled = spinning || done || spins === 0;
+      }
+      function spin(){
+        if (spinning || done || bank < BET || GF.overlayOpen) return;
+        spinning = true; spins++; bank -= BET;
+        clearReelWin(); clearSpinTimers();
+        setResult('THE REELS ARE SPINNING…', '');
+        sayFinny(spins === 1 ? 'Come on, little sevens. Finny needs a new pair of everything.' : (bank >= 30 ? 'One more. This one feels different.' : 'This is the one. I can feel it in my socks.'));
+        updateHud();
+        var finals = [slotPick(), slotPick(), slotPick()];
+        var stops = [820, 1100, 1400];
+        reels.forEach(function(el, idx){
+          el.classList.remove('win'); el.classList.add('spinning');
+          var cycle = setInterval(function(){ setReel(idx, SYMBOL_KEYS[Math.floor(Math.random() * SYMBOL_KEYS.length)]); }, 65);
+          cycleTimers.push(cycle);
+          var stop = setTimeout(function(){ clearInterval(cycle); setReel(idx, finals[idx]); reels[idx].classList.remove('spinning'); }, reduceMotion ? stops[idx] / 4 : stops[idx]);
+          stopTimers.push(stop);
+        });
+        var settle = setTimeout(function(){
+          clearSpinTimers();
+          reels.forEach(function(el){ el.classList.remove('spinning'); });
+          var out = slotOutcome(finals[0], finals[1], finals[2]);
+          bank += out.payout;
+          spinning = false;
+          if (out.payout > 0){
+            reels.forEach(function(el){ el.classList.add('win'); });
+            api.audio.good();
+          } else {
+            api.audio.bad();
+          }
+          setResult(out.label + (bank < BET ? ' · OUT OF $10 SPINS' : ''), out.cls);
+          sayFinny(out.payout >= 40 ? 'Well, I\'ll be! The Silver Spur likes me!' : out.payout > 0 ? 'Look at that! I\'m basically a professional.' : 'Bad machine. Terrible machine. One more.');
+          updateHud();
+          if (bank < BET){
+            spinBtn.disabled = true;
+            sayFinny(bank <= 0 ? 'That\'s... that\'s all of it. Sixty dollars. Gone.' : 'That\'s all I can spin. I still have $' + bank + '. That\'s something.');
+          }
+        }, reduceMotion ? 500 : 1500);
+        stopTimers.push(settle);
+      }
+      function cashOut(){
+        if (spinning || done || spins === 0) return;
+        done = true;
+        clearSpinTimers();
+        spinBtn.disabled = true; cashBtn.disabled = true;
+        var result = bank > START ? 'won' : (bank === START ? 'even' : 'lost');
+        if (result === 'lost') api.audio.bad(); else api.audio.good();
+        setResult('CASHED OUT WITH $' + bank, result === 'lost' ? 'lose' : 'win');
+        sayFinny(result === 'won' ? 'I\'m walking out a winner! Don\'t tell the machine.' : result === 'even' ? 'Sixty in, sixty out. A clean getaway.' : 'I\'m walking away. That\'s the same as winning, right?');
+        var finishTimer = setTimeout(function(){
+          ac.abort(); clearActive(); resolve({ result: result, bankroll: bank, spins: spins });
+        }, reduceMotion ? 300 : 700);
+        stopTimers.push(finishTimer);
+      }
+      function debugSolve(){
+        if (done) return;
+        done = true; spinning = false;
+        clearSpinTimers(); ac.abort(); clearActive();
+        var result = bank > START ? 'won' : (bank === START ? 'even' : 'lost');
+        resolve({ result: result, bankroll: bank, spins: spins });
+      }
+
+      spinBtn.addEventListener('click', spin, { signal: sig });
+      cashBtn.addEventListener('click', cashOut, { signal: sig });
+      window.addEventListener('keydown', function(e){
+        if (GF.overlayOpen || e.repeat) return;
+        if (e.code === 'Space' || e.key === ' '){ e.preventDefault(); if (!spinBtn.disabled) spin(); }
+        else if (e.code === 'KeyC' || e.key === 'c' || e.key === 'C'){ if (!cashBtn.disabled) cashOut(); }
+      }, { signal: sig });
+
+      setReel(0, 'seven'); setReel(1, 'diamond'); setReel(2, 'cherry');
+      setActive('slots', debugSolve, function(){ return { bankroll: bank, spins: spins, spinning: spinning, done: done }; });
+      updateHud();
+    });
+  };
+
+  /* ============================================================
+     FINALE — THE MAKE-IT-RIGHT SUPPER
+     Pick a gift, then tap who it belongs to. Eight for eight.
      ============================================================ */
   games.makeItRight = function(root, api){
     return new Promise(function(resolve){
@@ -1328,28 +1901,40 @@
         { id: 'peg', name: 'Ranger Peg', bubble: '"That bike was meant for the kids\' derby."' },
         { id: 'june', name: 'Professor June', bubble: '"My trilobite belongs in a museum."' },
         { id: 'earl', name: 'Big Earl', bubble: '"My truck still smells like your air freshener."' },
-        { id: 'opal', name: 'Officer Opal', bubble: '"I had paperwork because of you."' }
+        { id: 'opal', name: 'Officer Opal', bubble: '"I had paperwork because of you."' },
+        { id: 'leon', name: 'Leon', bubble: '"My mower better still cut grass."' },
+        { id: 'curtis', name: 'Curtis Lowe', bubble: '"My tip jar looks a little light, kid."' },
+        { id: 'mushroom', name: 'Mushroom', bubble: '"(Mushroom is watching the pie.)"' }
       ];
       var gifts = [
         { id: 'cash', to: 'ruby', icon: 'cash', title: '$12 in an envelope', note: 'The ten, plus $2 interest' },
         { id: 'bike', to: 'peg', icon: 'bike', title: 'The Buzzard, detailed', note: 'Washed, greased, new bell' },
         { id: 'trilobite', to: 'june', icon: 'tri', title: 'Trilobite, mounted', note: 'Labeled, polished, bow on top' },
         { id: 'truck', to: 'earl', icon: 'truck', title: 'Full tank + a favor', note: 'Scratch buffed out, thank-you note' },
-        { id: 'pie', to: 'opal', icon: 'pie', title: 'Apology pie + $20', note: 'For the county\'s wasted time' }
+        { id: 'pie', to: 'opal', icon: 'pie', title: 'Apology pie + $20', note: 'For the county\'s wasted time' },
+        { id: 'mower', to: 'leon', icon: 'mower', title: 'The Snapper, tuned up', note: 'Fresh blade, new plug, full tank' },
+        { id: 'jar', to: 'curtis', icon: 'jar', title: 'Tip jar + interest', note: 'Every dollar, plus $5 for the band' },
+        { id: 'bone', to: 'mushroom', icon: 'bone', title: 'A giant dog bone', note: 'With a bow on it. And ear scratches' }
       ];
       var reactions = {
         ruby: 'I got my ten dollars back, plus interest. Well, I\'ll be — Ahh, I just got Finny\'ed! The good kind.',
         peg: 'Washed, greased, and a new bell on The Buzzard. Ahh, I just got Finny\'ed — and I ain\'t even mad.',
         june: 'Look at that label. Look at that bow. I forgive you, Finny. Ahh, I just got Finny\'ed!',
         earl: 'A full tank and my scratch is gone. You\'re still a knucklehead. Ahh, I just got Finny\'ed!',
-        opal: 'Apology pie and twenty dollars for the county\'s time. I\'ll file this under \'unusual.\' Ahh, I just got Finny\'ed!'
+        opal: 'Apology pie and twenty dollars for the county\'s time. I\'ll file this under \'unusual.\' Ahh, I just got Finny\'ed!',
+        leon: 'Tuned up, fresh blade, new plug? You even sharpened the chain. Ahh, I just got Finny\'ed — the good kind!',
+        curtis: 'Every dollar back, plus a five for the band. You\'re a piece of work, kid. Ahh, I just got Finny\'ed!',
+        mushroom: 'Woof! (Translation: Ahh, I just got Finny\'ed! Also, more pie.)'
       };
       var wrong = {
         ruby: 'That is not mine, sugar. Check the tag.',
         peg: 'Does that look like a bike to you, hon?',
         june: 'I would remember that in my collection.',
         earl: 'I drive a pickup, Finny.',
-        opal: 'I am not signing for that.'
+        opal: 'I am not signing for that.',
+        leon: 'That wouldn\'t cut grass in a hurricane, Finny.',
+        curtis: 'That\'s not my tip jar, kid.',
+        mushroom: '(Mushroom is not interested in that.)'
       };
       var selected = null, busy = false, done = false, returned = {};
 
@@ -1373,12 +1958,12 @@
         '<div class="mini mini-potluck">' +
           '<div class="mini-top">' +
             '<div class="mini-title"><small>FINALE · AUNT RUBY\'S BACKYARD</small><b>THE MAKE-IT-RIGHT SUPPER</b></div>' +
-            '<div class="mini-stats"><div class="stat-pill">RETURNED <b id="potluckCount">0</b>/5</div></div>' +
+            '<div class="mini-stats"><div class="stat-pill">RETURNED <b id="potluckCount">0</b>/8</div></div>' +
           '</div>' +
           '<div class="potluck-people" id="potluckPeople">' + peopleHTML + '</div>' +
           '<p class="potluck-say" id="potluckSay" aria-live="polite"><b>FINNY</b>Pick a gift from the tray, then tap who it belongs to.</p>' +
           '<div class="potluck-tray-wrap">' +
-            '<div class="tray-head"><b>YOUR TRAY</b><span>Five gifts. Five people. No tricks this time.</span></div>' +
+            '<div class="tray-head"><b>YOUR TRAY</b><span>Eight gifts. Seven people, one very good dog. No tricks this time.</span></div>' +
             '<div class="potluck-tray" id="potluckTray">' + giftsHTML + '</div>' +
           '</div>' +
         '</div>';
