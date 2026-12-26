@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'swb-home-link-20261226',d:'2026-12-26',cat:'site',v:'Workfolk',
+ t:'Small Workingman\'s Brotherhood link above the LeonLink graphic',
+ s:'The homepage now opens with the Brotherhood seal and name, linking straight to Workfolk — you need any help? Free tools and software for small crews. The ask-how-to-save-$10 links on Workfolk and the Ledgerline blog now land on the join page, and the Ledgerline funnel states $25/month ($15 for members) everywhere.',
+ details:['Seal + official name banner above the hero, phone-first','Workfolk homepage and blog ask links point to workfolk.leonlink.net/join/','Funnel pricing wording restored: $25/month, members $15, ask links kept'],
+ u:'https://workfolk.leonlink.net/',ul:'Visit Workfolk'},
 {id:'ledgerline-pricing-20261225',d:'2026-12-25',cat:'site',v:'Pricing',
  t:'Ledgerline $25/month — members $15',
  s:'Past five customers Ledgerline is $25/month, whole crew. Ask how to save $10 and join the group — Brotherhood members pay $15 with the promo we send when you ask. Free until February 28, 2027 and free up to 5 customers for life unchanged.',
