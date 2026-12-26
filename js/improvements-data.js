@@ -4,6 +4,11 @@
    /improvements.html both pull from here automatically. Nothing else to edit.
    cat: 'game' | 'site' | 'material'   details: full patch notes, one string per line. */
 window.LL_IMPROVEMENTS=[
+{id:'ledgerline-screenshots-20261226',d:'2026-12-26',cat:'site',v:'Ledgerline',
+ t:'Real Ledgerline screenshots on the funnel',
+ s:'Say less, show proof — the Ledgerline page now shows actual app screenshots: the menu with clients, estimates, invoices and customer portal, prebuilt trade forms, the item pricebook, and one-tap export. No mockups.',
+ details:['Hero screenshot under the free offer','Proof section replaced example cards with real phone screenshots','Free until February 28, 2027, free up to 5 customers for life'],
+ u:'https://ledgerline.leonlink.net/',ul:'See Ledgerline'},
 {id:'swb-home-link-20261226',d:'2026-12-26',cat:'site',v:'Workfolk',
  t:'Small Workingman\'s Brotherhood link above the LeonLink graphic',
  s:'The homepage now opens with the Brotherhood seal and name, linking straight to Workfolk — you need any help? Free tools and software for small crews. The ask-how-to-save-$10 links on Workfolk and the Ledgerline blog now land on the join page, and the Ledgerline funnel states $25/month ($15 for members) everywhere.',
